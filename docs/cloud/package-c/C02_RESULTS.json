@@ -1,0 +1,370 @@
+{
+ "task": "CLAUDE.C02",
+ "status": "IMPLEMENTED_PROTOTYPE_REVIEWED_UNPUBLISHED",
+ "scope_statement": "Standalone mathematical reference prototype. Not P20/P26 completion, not EXP-05/EXP-07 execution, not a BB execution.",
+ "branch": "research/veritrace-mathematics",
+ "c01_baseline_commit": "ad03e4bc3a21b31c25f17c7a37f9e277b575bc22",
+ "git": {
+  "head": "ad03e4bc3a21b31c25f17c7a37f9e277b575bc22",
+  "committed": false,
+  "pushed": false,
+  "tracked_files_changed": 0,
+  "protected_refs": {
+   "main": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "origin/feature/veritrace-v0-foundation": "28968c9e35f5a7b7231825e94e3bf8bea0950558"
+  }
+ },
+ "engines": {
+  "G": {
+   "innovation": "IN-02",
+   "phase": "P20",
+   "phase_status": "PLANNED",
+   "module": "veritrace_c02.graph"
+  },
+  "H": {
+   "innovation": "IN-03",
+   "phase": "P26",
+   "phase_status": "PLANNED",
+   "module": "veritrace_c02.gaps",
+   "mechanisms_implemented": [
+    "A: authenticated sequence scoreboard + SM-06",
+    "E: heartbeat health only"
+   ],
+   "mechanisms_deferred": [
+    "B temporal",
+    "C volume",
+    "D cross-source"
+   ]
+  },
+  "cross_engine": {
+   "module": "veritrace_c02.consistency",
+   "c01_reused": [
+    "raw",
+    "jcs",
+    "hashchain",
+    "digest",
+    "outcomes"
+   ]
+  }
+ },
+ "deferred": [
+  "CAP-14-03 mechanisms B-D (PD-08)",
+  "checkpoint signature/encoding verification (C01-07)",
+  "persistence, API, authN/authZ, RLS, rate limiting, audit service (adapters)",
+  "Registry/BCBCTI/anchoring integration"
+ ],
+ "source_sha256": {
+  "__init__.py": "923ddd4de245b96c4846c8d75bd272a03354d17a38f98d1ead054c6c2abefe6b",
+  "common.py": "1a786bd28119084ce5511568712af4bb3893522cb8e12395e4202d9f03e11336",
+  "consistency.py": "662f8d05622caa0b7ffa5cebcb29786091fddd5060ef484a113ea22ace8a2c0c",
+  "gaps.py": "c278af70efdac1187f7a99314fed5df7ec608a725103736618d08d41776c5fe3",
+  "graph.py": "034ee73e917f3e77f9e894f4341ef8d84321aa81bfecc4982b36998a83be8bd9",
+  "scenarios.py": "2cc89904b38c7fd3b8398309ac4924ce3b23e5e9994397defc1c20aea7db7288"
+ },
+ "tests": {
+  "c02": {
+   "py3.13": {
+    "tests": 245,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time_s": 14.65
+   },
+   "py3.12": {
+    "tests": 245,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time_s": 7.17
+   },
+   "fresh_venv_py3.12": {
+    "tests": 245,
+    "failures": 0
+   },
+   "per_module": {
+    "test_graph.py": 86,
+    "test_gaps.py": 54,
+    "test_state_machine.py": 39,
+    "test_scenarios.py": 22,
+    "test_consistency.py": 15,
+    "test_edge_cases.py": 11,
+    "test_c01_isolation.py": 8,
+    "test_graph_oracle.py": 7,
+    "test_sequence_oracle.py": 3
+   }
+  },
+  "c01_regression": {
+   "py3.13": {
+    "tests": 589,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time_s": 7.83
+   },
+   "py3.12": {
+    "tests": 589,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time_s": 5.35
+   }
+  },
+  "note": "C01 and C02 counts are separate suites and are not summed."
+ },
+ "coverage": {
+  "c02": {
+   "statements": 1939,
+   "covered_statements": 1926,
+   "statement_pct": 99.33,
+   "branches": 678,
+   "covered_branches": 667,
+   "branch_pct": 98.38
+  },
+  "c01": {
+   "statements": 720,
+   "covered_statements": 708,
+   "statement_pct": 98.33,
+   "branches": 208,
+   "covered_branches": 203,
+   "branch_pct": 97.6
+  }
+ },
+ "property_based": {
+  "hypothesis_tests": 10,
+  "examples_per_test": 300,
+  "stateful": {
+   "cases": 150,
+   "max_steps": 40
+  },
+  "profile": "derandomized, no example database",
+  "result": "all passed"
+ },
+ "independent_oracles": [
+  "Warshall closure",
+  "brute-force simple paths",
+  "SCC by mutual reachability",
+  "per-sequence set replay",
+  "instant-by-instant heartbeat coverage",
+  "hand-transcribed SM-06 table"
+ ],
+ "mutation": {
+  "python": "3.13.18",
+  "mutants": 24,
+  "killed": 24,
+  "survived": [],
+  "not_applied": []
+ },
+ "scenarios": {
+  "A": "VALID LINEAGE_INTEGRITY_VERIFIED",
+  "B": "UNAVAILABLE ORIGINAL_UNAVAILABLE",
+  "C": "gap [2,3] -> DELAYED_RESOLVED",
+  "D": "trusted tail [3,5] CONFIRMED_OBSERVABLE; silent stream UNKNOWN; chain MISSING",
+  "E": "DUPLICATE (obs/node/edge/assertion)",
+  "F": "CONFLICT_SEQUENCE, CONFLICT_IDENTITY, IDENTITY_CONFLICT, PARALLEL_CUSTODY_CLAIM",
+  "G": "isolation; AUTHENTICATED_RESET; UNKNOWN_EPOCH; NOT_VISIBLE",
+  "H": "INVALID_ENDPOINT_TYPE, FORBIDDEN_CYCLE, SELF_REFERENCE, STALE_REVISION",
+  "I": "INVALID_LINEAGE; FULLY_DEPENDENT",
+  "J": "INDETERMINATE INCOMPLETE_PROVENANCE; MISSING_SUPPORT"
+ },
+ "defects_found_and_fixed": 8,
+ "benchmarks": {
+  "python": "3.13.18",
+  "file": "C02_BENCHMARK_RESULTS.json",
+  "graph_100k": {
+   "sparse": {
+    "nodes": 100000,
+    "edges": 135016,
+    "build_s": 2.0850828229995386,
+    "edges_per_s": 64753.30308739006,
+    "ancestors_p50_ms": 0.02394599960098276,
+    "descendants_p50_ms": 0.10967300022457493,
+    "impact_of_p50_ms": 0.22929999977350235,
+    "verify_snapshot_s": 1.6745132679998278,
+    "retained_bytes": 114451286,
+    "child_max_rss_kib": 353972
+   },
+   "dense": {
+    "nodes": 100000,
+    "edges": 720000,
+    "build_s": 10.62985472499986,
+    "edges_per_s": 67733.75729271874,
+    "ancestors_p50_ms": 230.859885999962,
+    "descendants_p50_ms": 903.8060699995185,
+    "impact_of_p50_ms": 3638.352128000406,
+    "verify_snapshot_s": 6.748513765000098,
+    "retained_bytes": 449292630,
+    "child_max_rss_kib": 1171524
+   },
+   "disconnected": {
+    "nodes": 100000,
+    "edges": 90000,
+    "build_s": 1.2968985929992414,
+    "edges_per_s": 69396.32789011179,
+    "ancestors_p50_ms": 0.023335999685514253,
+    "descendants_p50_ms": 0.034314000004087575,
+    "impact_of_p50_ms": 0.05467000028147595,
+    "verify_snapshot_s": 1.2317996750007296,
+    "retained_bytes": 101738078,
+    "child_max_rss_kib": 310940
+   },
+   "long_chain": {
+    "nodes": 100000,
+    "edges": 99999,
+    "build_s": 1.5480604410004162,
+    "edges_per_s": 64596.31507370397,
+    "ancestors_p50_ms": 167.09848000027705,
+    "descendants_p50_ms": 382.16517599994404,
+    "impact_of_p50_ms": 544.8092549995636,
+    "verify_snapshot_s": 1.2706452460006403,
+    "retained_bytes": 107447507,
+    "child_max_rss_kib": 327124
+   }
+  },
+  "adversarial_cycle_check": {
+   "2000/cap=None": {
+    "per_edge_ms": 1.1791087148573742,
+    "outcomes": {
+     "OK": 1999
+    }
+   },
+   "500/cap=None": {
+    "per_edge_ms": 0.2837127474955553,
+    "outcomes": {
+     "OK": 499
+    }
+   },
+   "5000/cap=None": {
+    "per_edge_ms": 3.166190657531608,
+    "outcomes": {
+     "OK": 4999
+    }
+   },
+   "50000/cap=1000": {
+    "per_edge_ms": 0.6815935285305574,
+    "outcomes": {
+     "CYCLE_CHECK_BUDGET_EXCEEDED": 49999
+    }
+   }
+  },
+  "sequence_1M": {
+   "in_order": {
+    "observations": 1000000,
+    "observations_per_s": 93246.1055403136,
+    "evaluate_first_s": 2.0000999938929453e-05,
+    "open_gaps": 0,
+    "retained_bytes": 473662840,
+    "child_max_rss_kib": 926524
+   },
+   "windowed_reorder_64": {
+    "observations": 1000000,
+    "observations_per_s": 32757.945798256307,
+    "evaluate_first_s": 1.3840000065101776e-05,
+    "open_gaps": 0,
+    "retained_bytes": 1990588286,
+    "child_max_rss_kib": 2606296
+   },
+   "drops_1pct": {
+    "observations": 990084,
+    "observations_per_s": 84329.16421486087,
+    "evaluate_first_s": 0.09070276100010233,
+    "open_gaps": 9817,
+    "retained_bytes": 476509204,
+    "child_max_rss_kib": 936508
+   },
+   "duplicates_1pct": {
+    "observations": 1009916,
+    "observations_per_s": 95044.24990604755,
+    "evaluate_first_s": 1.6963000234682113e-05,
+    "open_gaps": 0,
+    "retained_bytes": 473674155,
+    "child_max_rss_kib": 931792
+   },
+   "conflicts_0_1pct": {
+    "observations": 1000949,
+    "observations_per_s": 90876.59627741651,
+    "evaluate_first_s": 1.9156999769620597e-05,
+    "open_gaps": 0,
+    "retained_bytes": 474051234,
+    "child_max_rss_kib": 926984
+   },
+   "sparse_1e9_stride": {
+    "observations": 1000000,
+    "observations_per_s": 51779.97694304786,
+    "evaluate_first_s": 13.173503804000575,
+    "open_gaps": 999999,
+    "retained_bytes": 1201724571,
+    "child_max_rss_kib": 2606860
+   }
+  },
+  "not_extrapolated": true
+ },
+ "dependencies": {
+  "new_third_party": 0,
+  "install_verified": "fresh py3.12 venv, --require-hashes --only-binary :all:",
+  "vulnerability_audit": "NOT_RE_RUN in C02; C01 audit obligation remains open"
+ },
+ "open_design_decisions": [
+  "OD-G-1",
+  "OD-G-2",
+  "OD-G-3",
+  "OD-G-4",
+  "OD-G-5",
+  "OD-G-6",
+  "OD-H-1",
+  "OD-H-2",
+  "OD-H-3",
+  "OD-H-4",
+  "OD-H-5",
+  "OD-H-6",
+  "OD-H-7",
+  "OD-H-8",
+  "OD-H-9",
+  "OD-X-1"
+ ],
+ "source_disagreements": [
+  "SD-C02-1",
+  "SD-C02-2",
+  "SD-C02-3"
+ ],
+ "c01_open_items_preserved": {
+  "C01-07": "PARTIAL",
+  "C01-17": "PARTIAL"
+ },
+ "canonical_status_unchanged": {
+  "P20": "PLANNED",
+  "P26": "PLANNED",
+  "EXP-05": "NOT_EXECUTED",
+  "EXP-07": "NOT_EXECUTED"
+ },
+ "acceptance_criteria": {
+  "C02-01": "PASS",
+  "C02-02": "PASS",
+  "C02-03": "PASS",
+  "C02-04": "PASS",
+  "C02-05": "PASS",
+  "C02-06": "PASS",
+  "C02-07": "PASS",
+  "C02-08": "PASS",
+  "C02-09": "PASS",
+  "C02-10": "PASS",
+  "C02-11": "PASS",
+  "C02-12": "PASS",
+  "C02-13": "PASS",
+  "C02-14": "PASS",
+  "C02-15": "PASS",
+  "C02-16": "PASS",
+  "C02-17": "PASS",
+  "C02-18": "PASS",
+  "C02-19": "PASS",
+  "C02-20": "PASS",
+  "C02-21": "PASS",
+  "C02-22": "PASS",
+  "C02-23": "PASS",
+  "C02-24": "PASS",
+  "C02-25": "PASS",
+  "C02-26": "PASS",
+  "C02-27": "PASS",
+  "C02-28": "PASS"
+ },
+ "next_required_action": "Developer review; explicit authorization required before commit/push/publication. CLAUDE.C03 not started."
+}

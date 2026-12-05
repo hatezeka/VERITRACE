@@ -1,0 +1,21 @@
+[project]
+name = "veritrace-c02"
+version = "0.1.0.dev0"
+description = "VERITRACE CLAUDE.C02 provenance graph and missing-evidence reference engines (prototype, not production)"
+requires-python = ">=3.12"
+license = "LicenseRef-VERITRACE-Private"
+# Runtime: Python standard library plus the unchanged C01 package (../src, imported read-only),
+# which pins rfc8785 0.1.4 and cryptography 51.0.1. C02 adds no third-party dependency.
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "../src"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -p no:cacheprovider"
+
+[tool.coverage.run]
+branch = true
+source = ["veritrace_c02"]
+
+[tool.coverage.report]
+show_missing = true

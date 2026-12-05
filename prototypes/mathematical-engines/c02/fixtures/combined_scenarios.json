@@ -1,0 +1,2304 @@
+{
+ "notice": "CLAUDE.C02 synthetic scenario INPUTS only. No expected outcomes are stored here; outcomes are computed by the engines and checked against independently written test expectations. Synthetic data, no real evidence.",
+ "scenarios": [
+  {
+   "id": "A",
+   "title": "Valid evidence derivation with complete provenance",
+   "tenant": "tenant-a",
+   "budget": [
+    50,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "profile",
+     "stream": [
+      "src-a",
+      "stream-a"
+     ],
+     "semantics": "CONTIGUOUS",
+     "profileVersion": "pv-1"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "src-a",
+      "stream-a",
+      "ep-1"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "restart-evidence-stream-a-ep-1"
+    },
+    {
+     "op": "heartbeat_policy",
+     "stream": [
+      "src-a",
+      "stream-a"
+     ],
+     "policy": [
+      10,
+      2,
+      1
+     ]
+    },
+    {
+     "op": "heartbeats",
+     "stream": [
+      "src-a",
+      "stream-a"
+     ],
+     "epoch": "ep-1",
+     "from": 0,
+     "to": 300,
+     "every": 10
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-a",
+      "stream-a",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "raw-A",
+     "content": "raw syslog record A",
+     "t": 5,
+     "id": "obs-A0"
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-A",
+     "version": 1,
+     "content": "raw syslog record A",
+     "interval": [
+      0,
+      5
+     ],
+     "origin": [
+      "src-a",
+      "stream-a",
+      "ep-1",
+      0
+     ]
+    },
+    {
+     "op": "node",
+     "type": "ACTIVITY",
+     "key": "parse-A",
+     "version": 1,
+     "interval": [
+      6,
+      8
+     ]
+    },
+    {
+     "op": "node",
+     "type": "AGENT",
+     "key": "worker-1",
+     "version": 1
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "parsed-A",
+     "version": 1,
+     "content": "normalized event A",
+     "interval": [
+      8,
+      9
+     ],
+     "parents": [
+      {
+       "ref": [
+        "EVIDENCE",
+        "raw-A",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "report-A",
+     "version": 1,
+     "content": "incident report excerpt A",
+     "interval": [
+      20,
+      21
+     ],
+     "parents": [
+      {
+       "ref": [
+        "DERIVED",
+        "parsed-A",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "node",
+     "type": "VERIFICATION_RESULT",
+     "key": "vr-raw-A",
+     "version": 1,
+     "subject": [
+      "EVIDENCE",
+      "raw-A",
+      1
+     ],
+     "subjectDigestOf": "raw syslog record A",
+     "outcome": "VALID"
+    },
+    {
+     "op": "node",
+     "type": "EVENT",
+     "key": "evt-A",
+     "version": 1
+    },
+    {
+     "op": "edge",
+     "id": "a1",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "parsed-A",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-A",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "a2",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "report-A",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "parsed-A",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "a3",
+     "type": "generated_by",
+     "source": [
+      "DERIVED",
+      "parsed-A",
+      1
+     ],
+     "target": [
+      "ACTIVITY",
+      "parse-A",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "a4",
+     "type": "performed_by",
+     "source": [
+      "ACTIVITY",
+      "parse-A",
+      1
+     ],
+     "target": [
+      "AGENT",
+      "worker-1",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "a5",
+     "type": "verified_by",
+     "source": [
+      "EVIDENCE",
+      "raw-A",
+      1
+     ],
+     "target": [
+      "VERIFICATION_RESULT",
+      "vr-raw-A",
+      1
+     ],
+     "actor": "verifier-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "a6",
+     "type": "reports",
+     "source": [
+      "EVENT",
+      "evt-A",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-A",
+      1
+     ],
+     "actor": "analyst-1",
+     "receipt": 10,
+     "evidence": [
+      "EVIDENCE",
+      "raw-A",
+      1
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "a7",
+     "type": "reports",
+     "source": [
+      "EVENT",
+      "evt-A",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "parsed-A",
+      1
+     ],
+     "actor": "analyst-1",
+     "receipt": 10,
+     "basis": "INDEPENDENTLY_VERIFIED"
+    },
+    {
+     "op": "query",
+     "kind": "origins",
+     "node": [
+      "DERIVED",
+      "report-A",
+      1
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "paths",
+     "node": [
+      "DERIVED",
+      "report-A",
+      1
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "support",
+     "edge": "a6"
+    },
+    {
+     "op": "query",
+     "kind": "support",
+     "edge": "a7"
+    },
+    {
+     "op": "query",
+     "kind": "binding",
+     "obs": "obs-A0",
+     "node": [
+      "EVIDENCE",
+      "raw-A",
+      1
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "consistency"
+    },
+    {
+     "op": "assess",
+     "node": [
+      "DERIVED",
+      "report-A",
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "title": "Derived evidence referencing an unavailable original record",
+   "tenant": "tenant-a",
+   "budget": [
+    50,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-B",
+     "version": 1,
+     "content": "endpoint telemetry B"
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-B2",
+     "version": 1,
+     "content": "firewall record B2"
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "parsed-B",
+     "version": 1,
+     "content": "parsed B",
+     "parents": [
+      {
+       "ref": [
+        "EVIDENCE",
+        "raw-B",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "merged-B",
+     "version": 1,
+     "content": "merged B",
+     "parents": [
+      {
+       "ref": [
+        "DERIVED",
+        "parsed-B",
+        1
+       ]
+      },
+      {
+       "ref": [
+        "EVIDENCE",
+        "raw-B2",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "b1",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "parsed-B",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-B",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "b2",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "merged-B",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "parsed-B",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "b3",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "merged-B",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-B2",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "availability",
+     "node": [
+      "EVIDENCE",
+      "raw-B",
+      1
+     ],
+     "availability": "UNAVAILABLE",
+     "actor": "vault-monitor",
+     "reason": "vault read failure"
+    },
+    {
+     "op": "query",
+     "kind": "origins",
+     "node": [
+      "DERIVED",
+      "parsed-B",
+      1
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "impact",
+     "node": [
+      "EVIDENCE",
+      "raw-B",
+      1
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "missingReferences"
+    },
+    {
+     "op": "assess",
+     "node": [
+      "DERIVED",
+      "parsed-B",
+      1
+     ]
+    },
+    {
+     "op": "assess",
+     "node": [
+      "DERIVED",
+      "merged-B",
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "title": "Sequence gap later resolved by delayed evidence",
+   "tenant": "tenant-a",
+   "budget": [
+    50,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "profile",
+     "stream": [
+      "src-c",
+      "stream-c"
+     ],
+     "semantics": "CONTIGUOUS",
+     "profileVersion": "pv-1"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "src-c",
+      "stream-c",
+      "ep-1"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "restart-evidence-stream-c-ep-1"
+    },
+    {
+     "op": "heartbeat_policy",
+     "stream": [
+      "src-c",
+      "stream-c"
+     ],
+     "policy": [
+      10,
+      2,
+      1
+     ]
+    },
+    {
+     "op": "heartbeats",
+     "stream": [
+      "src-c",
+      "stream-c"
+     ],
+     "epoch": "ep-1",
+     "from": 0,
+     "to": 300,
+     "every": 10
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-c",
+      "stream-c",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "ev-c0",
+     "content": "c0",
+     "t": 1,
+     "id": "o-c0"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-c",
+      "stream-c",
+      "ep-1"
+     ],
+     "seq": 1,
+     "evidence": "ev-c1",
+     "content": "c1",
+     "t": 2,
+     "id": "o-c1"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-c",
+      "stream-c",
+      "ep-1"
+     ],
+     "seq": 4,
+     "evidence": "ev-c4",
+     "content": "c4",
+     "t": 3,
+     "id": "o-c4"
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "src-c",
+      "stream-c",
+      "ep-1"
+     ]
+    },
+    {
+     "op": "evaluate",
+     "now": 10,
+     "grace": {
+      "src-c/stream-c": {
+       "kind": "fixed",
+       "window": 30,
+       "policy": "fixed-30"
+      }
+     },
+     "clock": {
+      "src-c/stream-c": true
+     }
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-c",
+      "stream-c",
+      "ep-1"
+     ],
+     "seq": 3,
+     "evidence": "ev-c3",
+     "content": "c3",
+     "t": 12,
+     "id": "o-c3"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-c",
+      "stream-c",
+      "ep-1"
+     ],
+     "seq": 2,
+     "evidence": "ev-c2",
+     "content": "c2",
+     "t": 15,
+     "id": "o-c2"
+    },
+    {
+     "op": "evaluate",
+     "now": 100,
+     "grace": {
+      "src-c/stream-c": {
+       "kind": "fixed",
+       "window": 30,
+       "policy": "fixed-30"
+      }
+     },
+     "clock": {
+      "src-c/stream-c": true
+     }
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "src-c",
+      "stream-c",
+      "ep-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "title": "Confirmed gap supported by an authorized expected-sequence reference",
+   "tenant": "tenant-a",
+   "budget": [
+    50,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "profile",
+     "stream": [
+      "src-d",
+      "stream-d"
+     ],
+     "semantics": "CONTIGUOUS",
+     "profileVersion": "pv-1"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "src-d",
+      "stream-d",
+      "ep-1"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "restart-evidence-stream-d-ep-1"
+    },
+    {
+     "op": "heartbeat_policy",
+     "stream": [
+      "src-d",
+      "stream-d"
+     ],
+     "policy": [
+      10,
+      2,
+      1
+     ]
+    },
+    {
+     "op": "heartbeats",
+     "stream": [
+      "src-d",
+      "stream-d"
+     ],
+     "epoch": "ep-1",
+     "from": 0,
+     "to": 300,
+     "every": 10
+    },
+    {
+     "op": "profile",
+     "stream": [
+      "src-d",
+      "stream-d2"
+     ],
+     "semantics": "CONTIGUOUS",
+     "profileVersion": "pv-1"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "src-d",
+      "stream-d2",
+      "ep-1"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "restart-evidence-stream-d2-ep-1"
+    },
+    {
+     "op": "heartbeat_policy",
+     "stream": [
+      "src-d",
+      "stream-d2"
+     ],
+     "policy": [
+      10,
+      2,
+      1
+     ]
+    },
+    {
+     "op": "heartbeats",
+     "stream": [
+      "src-d",
+      "stream-d2"
+     ],
+     "epoch": "ep-1",
+     "from": 0,
+     "to": 10,
+     "every": 10
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-d",
+      "stream-d",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "ev-d0",
+     "content": "d0",
+     "t": 1,
+     "id": "o-d0",
+     "manifest": "m-d0"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-d",
+      "stream-d",
+      "ep-1"
+     ],
+     "seq": 1,
+     "evidence": "ev-d1",
+     "content": "d1",
+     "t": 2,
+     "id": "o-d1",
+     "manifest": "m-d1"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-d",
+      "stream-d",
+      "ep-1"
+     ],
+     "seq": 2,
+     "evidence": "ev-d2",
+     "content": "d2",
+     "t": 3,
+     "id": "o-d2",
+     "manifest": "m-d2"
+    },
+    {
+     "op": "checkpoint",
+     "scope": [
+      "src-d",
+      "stream-d",
+      "ep-1"
+     ],
+     "last": 9,
+     "ref": "cp-untrusted",
+     "trusted": false,
+     "t": 4
+    },
+    {
+     "op": "checkpoint",
+     "scope": [
+      "src-d",
+      "stream-d",
+      "ep-1"
+     ],
+     "last": 5,
+     "ref": "cp-1",
+     "trusted": true,
+     "t": 4,
+     "chainHeadFromManifests": [
+      "m-d0",
+      "m-d1",
+      "m-d2",
+      "m-d3",
+      "m-d4",
+      "m-d5"
+     ]
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-d",
+      "stream-d2",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "ev-e0",
+     "content": "e0",
+     "t": 1,
+     "id": "o-e0"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-d",
+      "stream-d2",
+      "ep-1"
+     ],
+     "seq": 3,
+     "evidence": "ev-e3",
+     "content": "e3",
+     "t": 3,
+     "id": "o-e3"
+    },
+    {
+     "op": "evaluate",
+     "now": 50,
+     "grace": {
+      "src-d/stream-d": {
+       "kind": "adaptive",
+       "wMin": 5,
+       "wMax": 40,
+       "q": 0.95,
+       "clockMargin": 2,
+       "policy": "adaptive-v1",
+       "history": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+       ]
+      },
+      "src-d/stream-d2": {
+       "kind": "adaptive",
+       "wMin": 5,
+       "wMax": 40,
+       "q": 0.95,
+       "clockMargin": 2,
+       "policy": "adaptive-v1",
+       "history": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+       ]
+      }
+     },
+     "clock": {
+      "src-d/stream-d": true,
+      "src-d/stream-d2": true
+     }
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "src-d",
+      "stream-d",
+      "ep-1"
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "src-d",
+      "stream-d2",
+      "ep-1"
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "chain",
+     "scope": [
+      "src-d",
+      "stream-d",
+      "ep-1"
+     ],
+     "chainOrderEqualsSequence": true
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "title": "Duplicate evidence with matching identity and content",
+   "tenant": "tenant-a",
+   "budget": [
+    50,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "profile",
+     "stream": [
+      "src-e",
+      "stream-e"
+     ],
+     "semantics": "CONTIGUOUS",
+     "profileVersion": "pv-1"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "src-e",
+      "stream-e",
+      "ep-1"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "restart-evidence-stream-e-ep-1"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-e",
+      "stream-e",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "ev-e0",
+     "content": "exact bytes E0",
+     "t": 1,
+     "id": "o-e0"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-e",
+      "stream-e",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "ev-e0",
+     "content": "exact bytes E0",
+     "t": 2,
+     "id": "o-e0-replay"
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "ev-e0",
+     "version": 1,
+     "content": "exact bytes E0"
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "ev-e0",
+     "version": 1,
+     "content": "exact bytes E0"
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "parsed-e0",
+     "version": 1,
+     "content": "parsed E0",
+     "parents": [
+      {
+       "ref": [
+        "EVIDENCE",
+        "ev-e0",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "e1",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "parsed-e0",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "ev-e0",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "e1",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "parsed-e0",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "ev-e0",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "e1-other-id",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "parsed-e0",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "ev-e0",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "src-e",
+      "stream-e",
+      "ep-1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "F",
+   "title": "Conflicting evidence sharing an identity or sequence",
+   "tenant": "tenant-a",
+   "budget": [
+    50,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "profile",
+     "stream": [
+      "src-f",
+      "stream-f"
+     ],
+     "semantics": "CONTIGUOUS",
+     "profileVersion": "pv-1"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "src-f",
+      "stream-f",
+      "ep-1"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "restart-evidence-stream-f-ep-1"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-f",
+      "stream-f",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "ev-f0",
+     "content": "content F0",
+     "t": 1,
+     "id": "o-f0"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-f",
+      "stream-f",
+      "ep-1"
+     ],
+     "seq": 3,
+     "evidence": "ev-f3",
+     "content": "content F3",
+     "t": 2,
+     "id": "o-f3"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-f",
+      "stream-f",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "ev-f0",
+     "content": "DIFFERENT content F0",
+     "t": 3,
+     "id": "o-f0-conflict"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-f",
+      "stream-f",
+      "ep-1"
+     ],
+     "seq": 1,
+     "evidence": "ev-f0",
+     "content": "content F0",
+     "t": 4,
+     "id": "o-f0-replayed-at-1"
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "src-f",
+      "stream-f",
+      "ep-1"
+     ]
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-F",
+     "version": 1,
+     "content": "content F0"
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-F",
+     "version": 1,
+     "content": "DIFFERENT content F0"
+    },
+    {
+     "op": "node",
+     "type": "CUSTODY_ACTION",
+     "key": "c0",
+     "version": 1,
+     "subject": [
+      "EVIDENCE",
+      "raw-F",
+      1
+     ],
+     "interval": [
+      0,
+      1
+     ]
+    },
+    {
+     "op": "node",
+     "type": "CUSTODY_ACTION",
+     "key": "c1a",
+     "version": 1,
+     "subject": [
+      "EVIDENCE",
+      "raw-F",
+      1
+     ],
+     "interval": [
+      2,
+      3
+     ]
+    },
+    {
+     "op": "node",
+     "type": "CUSTODY_ACTION",
+     "key": "c1b",
+     "version": 1,
+     "subject": [
+      "EVIDENCE",
+      "raw-F",
+      1
+     ],
+     "interval": [
+      2,
+      4
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "f1",
+     "type": "custody_successor",
+     "source": [
+      "CUSTODY_ACTION",
+      "c1a",
+      1
+     ],
+     "target": [
+      "CUSTODY_ACTION",
+      "c0",
+      1
+     ],
+     "actor": "custodian-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "f2",
+     "type": "custody_successor",
+     "source": [
+      "CUSTODY_ACTION",
+      "c1b",
+      1
+     ],
+     "target": [
+      "CUSTODY_ACTION",
+      "c0",
+      1
+     ],
+     "actor": "custodian-2",
+     "receipt": 10
+    },
+    {
+     "op": "query",
+     "kind": "support",
+     "edge": "f1"
+    }
+   ]
+  },
+  {
+   "id": "G",
+   "title": "Multiple independent streams with overlapping sequence values",
+   "tenant": "tenant-a",
+   "budget": [
+    50,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "profile",
+     "stream": [
+      "src-g",
+      "stream-1"
+     ],
+     "semantics": "CONTIGUOUS",
+     "profileVersion": "pv-1"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "src-g",
+      "stream-1",
+      "ep-1"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "restart-evidence-stream-1-ep-1"
+    },
+    {
+     "op": "profile",
+     "stream": [
+      "src-g",
+      "stream-2"
+     ],
+     "semantics": "CONTIGUOUS",
+     "profileVersion": "pv-1"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "src-g",
+      "stream-2",
+      "ep-1"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "restart-evidence-stream-2-ep-1"
+    },
+    {
+     "op": "profile",
+     "stream": [
+      "tenant-b",
+      "src-g",
+      "stream-1"
+     ],
+     "semantics": "CONTIGUOUS",
+     "profileVersion": "pv-1"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "tenant-b",
+      "src-g",
+      "stream-1",
+      "ep-1"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "restart-b"
+    },
+    {
+     "op": "epoch",
+     "scope": [
+      "src-g",
+      "stream-2",
+      "ep-2"
+     ],
+     "authenticated": true,
+     "start": 0,
+     "basisRef": "authenticated-restart-2"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-g",
+      "stream-1",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "g1-0",
+     "content": "g1-0",
+     "t": 1,
+     "id": "o-g1-0"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-g",
+      "stream-1",
+      "ep-1"
+     ],
+     "seq": 1,
+     "evidence": "g1-1",
+     "content": "g1-1",
+     "t": 2,
+     "id": "o-g1-1"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-g",
+      "stream-1",
+      "ep-1"
+     ],
+     "seq": 3,
+     "evidence": "g1-3",
+     "content": "g1-3",
+     "t": 3,
+     "id": "o-g1-3"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-g",
+      "stream-2",
+      "ep-1"
+     ],
+     "seq": 0,
+     "evidence": "g2-0",
+     "content": "g2-0",
+     "t": 1,
+     "id": "o-g2-0"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-g",
+      "stream-2",
+      "ep-1"
+     ],
+     "seq": 1,
+     "evidence": "g2-1",
+     "content": "g2-1",
+     "t": 2,
+     "id": "o-g2-1"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-g",
+      "stream-2",
+      "ep-1"
+     ],
+     "seq": 2,
+     "evidence": "g2-2",
+     "content": "g2-2",
+     "t": 3,
+     "id": "o-g2-2"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-g",
+      "stream-2",
+      "ep-1"
+     ],
+     "seq": 3,
+     "evidence": "g2-3",
+     "content": "g2-3",
+     "t": 4,
+     "id": "o-g2-3"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "tenant-b",
+      "src-g",
+      "stream-1",
+      "ep-1"
+     ],
+     "seq": 2,
+     "evidence": "b-2",
+     "content": "b-2",
+     "t": 1,
+     "id": "o-b-2"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-g",
+      "stream-2",
+      "ep-2"
+     ],
+     "seq": 0,
+     "evidence": "g2-e2-0",
+     "content": "g2 epoch2 record 0",
+     "t": 5,
+     "id": "o-g2-e2-0"
+    },
+    {
+     "op": "observe",
+     "scope": [
+      "src-g",
+      "stream-1",
+      "ep-unauth"
+     ],
+     "seq": 0,
+     "evidence": "g1-x",
+     "content": "g1 unknown epoch",
+     "t": 6,
+     "id": "o-g1-x"
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "src-g",
+      "stream-1",
+      "ep-1"
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "src-g",
+      "stream-2",
+      "ep-1"
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "src-g",
+      "stream-2",
+      "ep-2"
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "gaps",
+     "scope": [
+      "tenant-b",
+      "src-g",
+      "stream-1",
+      "ep-1"
+     ]
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-tb",
+     "version": 1,
+     "content": "tenant b evidence",
+     "tenant": "tenant-b"
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "parsed-ta",
+     "version": 1,
+     "content": "tenant a derived",
+     "parents": []
+    },
+    {
+     "op": "edge",
+     "id": "g-cross",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "parsed-ta",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-tb",
+      1,
+      "tenant-b"
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "g-missing",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "parsed-ta",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "never-recorded",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    }
+   ]
+  },
+  {
+   "id": "H",
+   "title": "An invalid derivation relationship",
+   "tenant": "tenant-a",
+   "budget": [
+    50,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-H",
+     "version": 1,
+     "content": "raw H"
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "d1-H",
+     "version": 1,
+     "content": "d1 H",
+     "parents": [
+      {
+       "ref": [
+        "EVIDENCE",
+        "raw-H",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "d2-H",
+     "version": 1,
+     "content": "d2 H",
+     "parents": [
+      {
+       "ref": [
+        "DERIVED",
+        "d1-H",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "node",
+     "type": "ACTIVITY",
+     "key": "act-H",
+     "version": 1
+    },
+    {
+     "op": "edge",
+     "id": "h-ok1",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "d1-H",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-H",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "h-ok2",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "d2-H",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "d1-H",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "h-orig-as-derived",
+     "type": "derived_from",
+     "source": [
+      "EVIDENCE",
+      "raw-H",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "d1-H",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "h-cycle",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "d1-H",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "d2-H",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "h-self",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "d2-H",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "d2-H",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "h-to-activity",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "d2-H",
+      1
+     ],
+     "target": [
+      "ACTIVITY",
+      "act-H",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "h-correlation-1",
+     "type": "correlates_with",
+     "source": [
+      "DERIVED",
+      "d1-H",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "d2-H",
+      1
+     ],
+     "actor": "analyst-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "h-correlation-2",
+     "type": "correlates_with",
+     "source": [
+      "DERIVED",
+      "d2-H",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "d1-H",
+      1
+     ],
+     "actor": "analyst-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "h-stale",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "d2-H",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-H",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10,
+     "expectedRevision": 1
+    },
+    {
+     "op": "query",
+     "kind": "consistency"
+    }
+   ]
+  },
+  {
+   "id": "I",
+   "title": "An altered evidence hash referenced by downstream evidence",
+   "tenant": "tenant-a",
+   "budget": [
+    50,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-I",
+     "version": 1,
+     "content": "ALTERED raw bytes I"
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "parsed-I",
+     "version": 1,
+     "content": "parsed I",
+     "parents": [
+      {
+       "ref": [
+        "EVIDENCE",
+        "raw-I",
+        1
+       ],
+       "digestOf": "original raw bytes I"
+      }
+     ]
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "report-I",
+     "version": 1,
+     "content": "report I",
+     "parents": [
+      {
+       "ref": [
+        "DERIVED",
+        "parsed-I",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "i1",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "parsed-I",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-I",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "edge",
+     "id": "i2",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "report-I",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "parsed-I",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-I2",
+     "version": 1,
+     "content": "tampered stored bytes I2",
+     "recordedDigestOf": "original bytes I2"
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "parsed-I2",
+     "version": 1,
+     "content": "parsed I2",
+     "parents": [
+      {
+       "ref": [
+        "EVIDENCE",
+        "raw-I2",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "i3",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "parsed-I2",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-I2",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "assess",
+     "node": [
+      "DERIVED",
+      "report-I",
+      1
+     ]
+    },
+    {
+     "op": "assess",
+     "node": [
+      "DERIVED",
+      "parsed-I2",
+      1
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "impact",
+     "node": [
+      "EVIDENCE",
+      "raw-I",
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "J",
+   "title": "Incomplete provenance that cannot support a verified conclusion",
+   "tenant": "tenant-a",
+   "budget": [
+    3,
+    10000,
+    100,
+    100
+   ],
+   "steps": [
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "raw-J1",
+     "version": 1,
+     "content": "raw J1"
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "summary-J",
+     "version": 1,
+     "content": "summary J",
+     "parents": [
+      {
+       "ref": [
+        "EVIDENCE",
+        "raw-J1",
+        1
+       ]
+      },
+      {
+       "ref": [
+        "EVIDENCE",
+        "raw-J2-never-recorded",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "j1",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "summary-J",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-J1",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "orphan-J",
+     "version": 1,
+     "content": "orphan J"
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "c0-J",
+     "version": 1,
+     "content": "chain origin J"
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "c1-J",
+     "version": 1,
+     "content": "chain J 1",
+     "parents": [
+      {
+       "ref": [
+        "EVIDENCE",
+        "c0-J",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "jc1",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "c1-J",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "c0-J",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "c2-J",
+     "version": 1,
+     "content": "chain J 2",
+     "parents": [
+      {
+       "ref": [
+        "DERIVED",
+        "c1-J",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "jc2",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "c2-J",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "c1-J",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "c3-J",
+     "version": 1,
+     "content": "chain J 3",
+     "parents": [
+      {
+       "ref": [
+        "DERIVED",
+        "c2-J",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "jc3",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "c3-J",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "c2-J",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "c4-J",
+     "version": 1,
+     "content": "chain J 4",
+     "parents": [
+      {
+       "ref": [
+        "DERIVED",
+        "c3-J",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "jc4",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "c4-J",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "c3-J",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "node",
+     "type": "DERIVED",
+     "key": "c5-J",
+     "version": 1,
+     "content": "chain J 5",
+     "parents": [
+      {
+       "ref": [
+        "DERIVED",
+        "c4-J",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "edge",
+     "id": "jc5",
+     "type": "derived_from",
+     "source": [
+      "DERIVED",
+      "c5-J",
+      1
+     ],
+     "target": [
+      "DERIVED",
+      "c4-J",
+      1
+     ],
+     "actor": "worker-1",
+     "receipt": 10
+    },
+    {
+     "op": "node",
+     "type": "EVENT",
+     "key": "evt-J",
+     "version": 1
+    },
+    {
+     "op": "node",
+     "type": "EVIDENCE",
+     "key": "support-J",
+     "version": 1,
+     "content": "supporting record J"
+    },
+    {
+     "op": "edge",
+     "id": "j-support",
+     "type": "reports",
+     "source": [
+      "EVENT",
+      "evt-J",
+      1
+     ],
+     "target": [
+      "EVIDENCE",
+      "raw-J1",
+      1
+     ],
+     "actor": "analyst-2",
+     "receipt": 10,
+     "evidence": [
+      "EVIDENCE",
+      "support-J",
+      1
+     ]
+    },
+    {
+     "op": "availability",
+     "node": [
+      "EVIDENCE",
+      "support-J",
+      1
+     ],
+     "availability": "TOMBSTONED",
+     "actor": "retention-1",
+     "reason": "authorized disposal"
+    },
+    {
+     "op": "assess",
+     "node": [
+      "DERIVED",
+      "summary-J",
+      1
+     ]
+    },
+    {
+     "op": "assess",
+     "node": [
+      "DERIVED",
+      "orphan-J",
+      1
+     ]
+    },
+    {
+     "op": "assess",
+     "node": [
+      "DERIVED",
+      "c5-J",
+      1
+     ]
+    },
+    {
+     "op": "query",
+     "kind": "support",
+     "edge": "j-support"
+    },
+    {
+     "op": "query",
+     "kind": "missingReferences"
+    }
+   ]
+  }
+ ]
+}
