@@ -1,0 +1,454 @@
+{
+  "protocols": "SCIENTIFIC_EXPERIMENTS.md",
+  "experiments": [
+    {
+      "id": "EXP-01",
+      "title": "Original Evidence Content Integrity",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-01"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "SHA-256",
+      "sources": [
+        "H01"
+      ],
+      "requirements": [
+        "CMP-05"
+      ],
+      "modules": [
+        "M07",
+        "M08",
+        "M22"
+      ],
+      "data": "CEIB",
+      "procedure": "Verify original and altered bytes against oracle",
+      "pass": "All expected results",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "tiny sample; retain byte hashes and output",
+      "executionPhases": [
+        "P15",
+        "P16"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "Original evidence content integrity"
+    },
+    {
+      "id": "EXP-02",
+      "title": "Metadata Integrity",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-02"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "RFC 8785",
+      "sources": [
+        "H02"
+      ],
+      "requirements": [
+        "CMP-05"
+      ],
+      "modules": [
+        "M07",
+        "M12",
+        "M22"
+      ],
+      "data": "CEIB and RFC vectors",
+      "procedure": "Compare reordered whitespace Unicode and invalid inputs",
+      "pass": "No invalid accepted",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "Registry may differ; retain exact bytes and outputs",
+      "executionPhases": [
+        "P16",
+        "P19"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "Metadata integrity"
+    },
+    {
+      "id": "EXP-03",
+      "title": "Digital Signature Verification",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-03"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "Ed25519",
+      "sources": [
+        "H03",
+        "H05",
+        "H06"
+      ],
+      "requirements": [
+        "INN-04"
+      ],
+      "modules": [
+        "M01",
+        "M07",
+        "M22"
+      ],
+      "data": "CEIB and RFC vectors",
+      "procedure": "Check valid, wrong-domain, malformed, revoked and unknown cases",
+      "pass": "No invalid or untrusted signature accepted",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "policy time ambiguity; retain trust bundle and vectors",
+      "executionPhases": [
+        "P16"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "Digital signatures"
+    },
+    {
+      "id": "EXP-04",
+      "title": "Merkle Proof Verification",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-04"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "RFC 9162-shaped tree",
+      "sources": [
+        "H04"
+      ],
+      "requirements": [
+        "INN-05"
+      ],
+      "modules": [
+        "M07",
+        "M12",
+        "M22"
+      ],
+      "data": "CEIB known trees",
+      "procedure": "Check empty, odd and single trees, wrong index/size and mutated sibling",
+      "pass": "Exact oracle agreement",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "correlated builders; archive independent vectors",
+      "executionPhases": [
+        "P17"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "Merkle proofs"
+    },
+    {
+      "id": "EXP-05",
+      "title": "Missing Evidence Detection",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-05"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "Observable gap model",
+      "sources": [
+        "O04",
+        "O05"
+      ],
+      "requirements": [
+        "INN-03"
+      ],
+      "modules": [
+        "M05",
+        "M06",
+        "M14"
+      ],
+      "data": "CEIB",
+      "procedure": "Replay resets, late arrivals and gaps; score transitions against sealed oracle",
+      "pass": "Positive paired benefit inside predeclared latency budget",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "censoring; retain traces and labels",
+      "executionPhases": [
+        "P26"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "Missing evidence detection"
+    },
+    {
+      "id": "EXP-06",
+      "title": "Registry Reliability",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-06"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "Durable serial state machine",
+      "sources": [
+        "H02",
+        "H04"
+      ],
+      "requirements": [
+        "CMP-07",
+        "CMP-08"
+      ],
+      "modules": [
+        "M12",
+        "M24"
+      ],
+      "data": "CEIB intents plus genuine P04 fixtures",
+      "procedure": "Exercise authorized P04 cases and inspect receipts and historical binding",
+      "pass": "No blind replay and preserve uncertainty",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "external idempotency; retain receipts and state",
+      "executionPhases": [
+        "P04",
+        "P22",
+        "P23"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "Registry reliability"
+    },
+    {
+      "id": "EXP-07",
+      "title": "Evidence Provenance and Chain of Custody",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-07"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "Typed temporal graph",
+      "sources": [
+        "F01",
+        "F03"
+      ],
+      "requirements": [
+        "INN-02"
+      ],
+      "modules": [
+        "M10",
+        "M11",
+        "M22"
+      ],
+      "data": "CEIB",
+      "procedure": "Test branching custody, authorized cycles and forbidden derivation cycles",
+      "pass": "All invariants and declared comparative benefit",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "synthetic graph bias; retain oracle and edge evidence",
+      "executionPhases": [
+        "P20",
+        "P21"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "Provenance and custody"
+    },
+    {
+      "id": "EXP-08",
+      "title": "SOC/SIEM Detection",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-08"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "Detection and correlation metrics",
+      "sources": [
+        "O01",
+        "O02",
+        "O03",
+        "M05S"
+      ],
+      "requirements": [
+        "ARCH-02"
+      ],
+      "modules": [
+        "M13",
+        "M14",
+        "M15"
+      ],
+      "data": "CEIB and authorized LANL/CIC",
+      "procedure": "Replay same event classes and adjudicate by incident",
+      "pass": "Preregister benefit and latency; disclose failed categories",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "labels incomplete; retain rule pins and outcomes",
+      "executionPhases": [
+        "P25"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "SOC/SIEM detection"
+    },
+    {
+      "id": "EXP-09",
+      "title": "CTI Quality and Correlation",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-09"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "CTI quality vector",
+      "sources": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "requirements": [
+        "BCB-04",
+        "ARCH-07"
+      ],
+      "modules": [
+        "M16",
+        "M17",
+        "M21"
+      ],
+      "data": "CEIB and ATT&CK data",
+      "procedure": "Test independent, syndicated, expired and contradictory assertions",
+      "pass": "Policy invariants and preregistered ranking gain",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "synthetic claims; retain STIX and adjudication manifests",
+      "executionPhases": [
+        "P27",
+        "P28"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "CTI quality and correlation"
+    },
+    {
+      "id": "EXP-10",
+      "title": "Machine Learning Evaluation",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-10"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "Calibrated holdout models",
+      "sources": [
+        "M01S",
+        "M02S",
+        "M04S",
+        "M05S"
+      ],
+      "requirements": [
+        "ARCH-02"
+      ],
+      "modules": [
+        "M18",
+        "M21"
+      ],
+      "data": "Loghub/LANL/CEIB gated intake",
+      "procedure": "Freeze candidate before sealed holdout; report model/cohort results",
+      "pass": "Preregister effect and resource bounds",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "drift and leakage; retain versions hyperparameters and scores",
+      "executionPhases": [
+        "P29"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "Machine Learning evaluation"
+    },
+    {
+      "id": "EXP-11",
+      "title": "NLP and LLM Evaluation",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-11"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "Span and claim-level metrics",
+      "sources": [
+        "N01",
+        "N02",
+        "N03",
+        "L01",
+        "L02",
+        "L03"
+      ],
+      "requirements": [
+        "INN-06"
+      ],
+      "modules": [
+        "M19",
+        "M20",
+        "M23"
+      ],
+      "data": "CEIB annotated reports",
+      "procedure": "Score NLP independently; test supported answers and benign untrusted instructions",
+      "pass": "No observed access/action violations and preregistered benefit",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "annotation ambiguity; retain human labels and output hashes",
+      "executionPhases": [
+        "P30",
+        "P31"
+      ],
+      "finalValidationPhases": [
+        "P36"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "NLP and LLM evaluation"
+    },
+    {
+      "id": "EXP-12",
+      "title": "Performance and Resource Efficiency",
+      "protocol": {
+        "document": "SCIENTIFIC_EXPERIMENTS.md",
+        "sectionId": "EXP-12"
+      },
+      "comparatorAndHypothesis": "See preserved protocol section by experiment ID",
+      "mathematicalModel": "Deadline-constrained batching",
+      "sources": [
+        "H04",
+        "Q01S"
+      ],
+      "requirements": [
+        "INN-05",
+        "CMP-07"
+      ],
+      "modules": [
+        "M07",
+        "M12",
+        "M24"
+      ],
+      "data": "CEIB and approved service observations",
+      "procedure": "Replay paired traces, track saturation and recovery",
+      "pass": "Hard deadline safety and measured benefit",
+      "failure": "Does not meet expected or preregistered criterion",
+      "evidenceAndValidity": "host specific; retain seeds timings and telemetry",
+      "executionPhases": [
+        "P34",
+        "P37"
+      ],
+      "finalValidationPhases": [
+        "P36",
+        "P37"
+      ],
+      "independentEvaluationPhase": "P38",
+      "status": "NOT_EXECUTED",
+      "historicalProtocolTitle": "Performance and resource efficiency"
+    }
+  ]
+}

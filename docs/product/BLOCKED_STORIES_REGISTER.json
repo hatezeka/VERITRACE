@@ -1,0 +1,3572 @@
+{
+  "phase": "P08.00",
+  "specificationStatus": "SPECIFIED",
+  "gateContext": {
+    "P02": "NOT_PASSED",
+    "P03": "NOT_PASSED",
+    "P04": "NOT_READY",
+    "P06": "NOT_PASSED",
+    "AC_P06_09": "PARTIAL",
+    "P09InternalSpecification": "READY",
+    "P09ExternalIntegration": "NOT_READY",
+    "P09Phase": "NOT_READY",
+    "dockerMaintenance": "DEFERRED",
+    "dockerStorageRecovery": "BLOCKED",
+    "registryRuntime": "BLOCKED",
+    "inheritedPhaseDependency": "Canonical P09 depends on P04. Preserve the P07 exception as a specification-only historical decision; no P09 exception is approved here."
+  },
+  "readinessCounts": {
+    "PENDING_DESIGN_DECISION": 35,
+    "PENDING_PREREQUISITE": 54,
+    "PENDING_EXTERNAL_CONTRACT": 14,
+    "BLOCKED": 1
+  },
+  "issues": [
+    {
+      "id": "PD-01",
+      "kind": "P07_DESIGN_DECISION",
+      "title": "Identity and service enrollment policies",
+      "status": "UNRESOLVED",
+      "closure": "Choose identity provider and supported interaction profiles, record token ages and revocation propagation bounds, and test revocation with tenant and worker contexts.",
+      "owningPhases": [
+        "P12",
+        "P13"
+      ],
+      "directStoryIds": [
+        "US-M01-001",
+        "US-M01-002",
+        "US-M02-002"
+      ]
+    },
+    {
+      "id": "PD-02",
+      "kind": "P07_DESIGN_DECISION",
+      "title": "Retention and controlled disclosures",
+      "status": "UNRESOLVED",
+      "closure": "Approve retention/hold rules, custody disclosure and package access scope per class, including what can be recalled and how external copies are handled. Exercise hold, expiry and controlled restore.",
+      "owningPhases": [
+        "P18",
+        "P21",
+        "P35"
+      ],
+      "directStoryIds": [
+        "US-M02-002",
+        "US-M03-002",
+        "US-M08-001",
+        "US-M08-002",
+        "US-M08-003",
+        "US-M11-002",
+        "US-M17-004",
+        "US-M23-002",
+        "US-M23-003"
+      ]
+    },
+    {
+      "id": "PD-03",
+      "kind": "P07_DESIGN_DECISION",
+      "title": "Source protocol profiles",
+      "status": "UNRESOLVED",
+      "closure": "Specify supported collector transports and source capabilities, enroll stable source/stream keys, and prove sequence, epoch, heartbeat, buffering and scope assumptions in fixtures.",
+      "owningPhases": [
+        "P14",
+        "P15",
+        "P26"
+      ],
+      "directStoryIds": [
+        "US-M05-001",
+        "US-M05-002",
+        "US-M05-003",
+        "US-M14-002",
+        "US-M14-003"
+      ]
+    },
+    {
+      "id": "PD-04",
+      "kind": "P07_DESIGN_DECISION",
+      "title": "Local signature and verifier trust distribution",
+      "status": "UNRESOLVED",
+      "closure": "Freeze accepted manifest/package and key/checkpoint policy versions and separately trusted distribution, rotation and historical compatibility tests.",
+      "owningPhases": [
+        "P16",
+        "P24"
+      ],
+      "directStoryIds": [
+        "US-M07-001",
+        "US-M07-002",
+        "US-M07-003",
+        "US-M22-001",
+        "US-M22-002",
+        "US-M22-003",
+        "US-M22-004",
+        "US-M22-005",
+        "US-M23-002",
+        "US-M23-003"
+      ]
+    },
+    {
+      "id": "PD-05",
+      "kind": "P07_DESIGN_DECISION",
+      "title": "Workload, service and recovery targets",
+      "status": "UNRESOLVED",
+      "closure": "Preregister cooperating system envelope, isolation load, quotas, response budgets, RTO and RPO. Measure exact stack, combined outage and sustained operation.",
+      "owningPhases": [
+        "P35",
+        "P36",
+        "P37"
+      ],
+      "directStoryIds": [
+        "US-M24-005",
+        "US-M24-006"
+      ]
+    },
+    {
+      "id": "PD-06",
+      "kind": "P07_DESIGN_DECISION",
+      "title": "Separate model and model evaluation selection",
+      "status": "UNRESOLVED",
+      "closure": "Compare approved ML, NLP and LLM approaches on their distinct held-out tasks. Capture calibration, drift, abstention and unsupported input thresholds for each use case.",
+      "owningPhases": [
+        "P29",
+        "P30",
+        "P31",
+        "P36"
+      ],
+      "directStoryIds": [
+        "US-M18-001",
+        "US-M18-002",
+        "US-M18-003",
+        "US-M18-004",
+        "US-M19-001",
+        "US-M19-002",
+        "US-M20-001",
+        "US-M20-002",
+        "US-M20-003"
+      ]
+    },
+    {
+      "id": "PD-07",
+      "kind": "P07_DESIGN_DECISION",
+      "title": "Evidence retrieval and model processing permissions",
+      "status": "UNRESOLVED",
+      "closure": "Approve tenant-sensitive retrieval scopes and model hosting/data processing by classification. Prove ACL prefilter, source recheck, cache isolation and review controls.",
+      "owningPhases": [
+        "P31",
+        "P35"
+      ],
+      "directStoryIds": [
+        "US-M20-001",
+        "US-M20-002",
+        "US-M20-003"
+      ]
+    },
+    {
+      "id": "PD-08",
+      "kind": "P07_DESIGN_DECISION",
+      "title": "Gap and batch timing policies",
+      "status": "UNRESOLVED",
+      "closure": "Preregister fixed comparison windows, delay quantiles, deadline and resource bounds by source/readiness cohort. Measure genuine confirmation distributions before admitting service-level claims.",
+      "owningPhases": [
+        "P17",
+        "P23",
+        "P26",
+        "P36",
+        "P37"
+      ],
+      "directStoryIds": [
+        "US-M07-004",
+        "US-M07-005",
+        "US-M07-006",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M14-002",
+        "US-M14-003",
+        "US-M14-004"
+      ]
+    },
+    {
+      "id": "REG01.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "wire errors and limits",
+      "status": "OPEN",
+      "requiredEvidence": "R09 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M12-002"
+      ]
+    },
+    {
+      "id": "REG01.2",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "image provenance",
+      "status": "OPEN",
+      "requiredEvidence": "R01 · OCI digests and authenticated source-to-build evidence match the selected pin.",
+      "directStoryIds": [
+        "US-M12-002",
+        "US-M24-003",
+        "US-M24-004"
+      ]
+    },
+    {
+      "id": "REG01.3",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "effective checksum contract",
+      "status": "OPEN",
+      "requiredEvidence": "R07 · transmitted bytes, runtime payload, independent digest and chain read all explained.",
+      "directStoryIds": [
+        "US-M12-002",
+        "US-M12-007",
+        "US-M22-005"
+      ]
+    },
+    {
+      "id": "REG02.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "wire encoding of TAR ID",
+      "status": "OPEN",
+      "requiredEvidence": "R04 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M12-003",
+        "US-M12-004",
+        "US-M22-004"
+      ]
+    },
+    {
+      "id": "REG03.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "chain failure wire mapping",
+      "status": "OPEN",
+      "requiredEvidence": "R11 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M12-002",
+        "US-M12-005",
+        "US-M12-006"
+      ]
+    },
+    {
+      "id": "REG03.2",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "effective checksum contract",
+      "status": "OPEN",
+      "requiredEvidence": "R07 · transmitted bytes, runtime payload, independent digest and chain read all explained.",
+      "directStoryIds": [
+        "US-M12-002",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-005"
+      ]
+    },
+    {
+      "id": "REG04.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "deployed envelope-to-chain index binding",
+      "status": "OPEN",
+      "requiredEvidence": "V01 · multiple Registry versions independently matched to observed contract indices.",
+      "directStoryIds": [
+        "US-M12-004",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ]
+    },
+    {
+      "id": "REG05.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "deployed receipt lookup parity",
+      "status": "OPEN",
+      "requiredEvidence": "R04 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M12-003",
+        "US-M12-006",
+        "US-M22-004"
+      ]
+    },
+    {
+      "id": "REG06.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "result size and performance bounds",
+      "status": "OPEN",
+      "requiredEvidence": "R04 · bounded approved fixture sizing and response limits characterized without overload.",
+      "directStoryIds": [
+        "US-M12-003",
+        "US-M22-004"
+      ]
+    },
+    {
+      "id": "REG07.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "wire text media and exact bytes",
+      "status": "OPEN",
+      "requiredEvidence": "R07 · transmitted bytes, runtime payload, independent digest and chain read all explained.",
+      "directStoryIds": [
+        "US-M12-004",
+        "US-M17-003",
+        "US-M22-004"
+      ]
+    },
+    {
+      "id": "REG08.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "effective checksum contract",
+      "status": "OPEN",
+      "requiredEvidence": "R07 · transmitted bytes, runtime payload, independent digest and chain read all explained.",
+      "directStoryIds": [
+        "US-M12-004",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ]
+    },
+    {
+      "id": "REG10.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "wire text media and exact bytes",
+      "status": "OPEN",
+      "requiredEvidence": "R07 · transmitted bytes, runtime payload, independent digest and chain read all explained.",
+      "directStoryIds": [
+        "US-M12-003",
+        "US-M12-006",
+        "US-M22-004"
+      ]
+    },
+    {
+      "id": "REG11.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "effective checksum contract",
+      "status": "OPEN",
+      "requiredEvidence": "R07 · transmitted bytes, runtime payload, independent digest and chain read all explained.",
+      "directStoryIds": [
+        "US-M12-003",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-004",
+        "US-M22-005"
+      ]
+    },
+    {
+      "id": "CTI01.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "error envelope",
+      "status": "OPEN",
+      "requiredEvidence": "T02 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M17-001"
+      ]
+    },
+    {
+      "id": "CTI01.2",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "complete STIX validation semantics",
+      "status": "OPEN",
+      "requiredEvidence": "T02 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M17-001"
+      ]
+    },
+    {
+      "id": "CTI02.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "missing status wire behavior",
+      "status": "OPEN",
+      "requiredEvidence": "B03 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003"
+      ]
+    },
+    {
+      "id": "CTI03.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "page boundary and error wire formatting",
+      "status": "OPEN",
+      "requiredEvidence": "T01 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M17-002",
+        "US-M17-003"
+      ]
+    },
+    {
+      "id": "CTI04.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "page boundary and error wire formatting",
+      "status": "OPEN",
+      "requiredEvidence": "T01 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M17-003"
+      ]
+    },
+    {
+      "id": "CTI08.1",
+      "kind": "CANONICAL_CONTRACT_GAP",
+      "title": "unknown collection wire behavior",
+      "status": "OPEN",
+      "requiredEvidence": "B01 · redacted request/response and recorded assertions under the exact locked image.",
+      "directStoryIds": [
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004"
+      ]
+    },
+    {
+      "id": "Q03",
+      "kind": "P02_CONTRACT_QUESTION",
+      "title": "Pinned route/actions and CLR schema identified. Capture wire/OpenAPI, limits and errors against selected image.",
+      "status": "PARTIAL",
+      "owningPhaseNotes": "P03.00",
+      "directStoryIds": [
+        "US-M12-002"
+      ]
+    },
+    {
+      "id": "Q04",
+      "kind": "P02_CONTRACT_QUESTION",
+      "title": "ABI and separate BCBCTI hash boundaries found; resolve Registry JCS discrepancy, chain index mapping and profiles.",
+      "status": "PARTIAL",
+      "owningPhaseNotes": "P03.00/P04.00",
+      "directStoryIds": [
+        "US-M12-007",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ]
+    },
+    {
+      "id": "Q05",
+      "kind": "P02_CONTRACT_QUESTION",
+      "title": "Read/write sequence and hazards established; exact shared signer nonce, idempotency and finality remain open.",
+      "status": "PARTIAL",
+      "owningPhaseNotes": "P03.00/P04.00",
+      "directStoryIds": [
+        "US-M12-005",
+        "US-M12-006",
+        "US-M17-001"
+      ]
+    },
+    {
+      "id": "Q06",
+      "kind": "P02_CONTRACT_QUESTION",
+      "title": "Subset, status and manifest bindings established. Capture error bodies, pagination boundaries and validation behavior.",
+      "status": "PARTIAL",
+      "owningPhaseNotes": "P04.00",
+      "directStoryIds": [
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003"
+      ]
+    },
+    {
+      "id": "Q07",
+      "kind": "P02_CONTRACT_QUESTION",
+      "title": "Source and Compose define storage boundaries. Validate actual ingress, access and tenant partition.",
+      "status": "PARTIAL",
+      "owningPhaseNotes": "P04.00",
+      "directStoryIds": [
+        "US-M17-001",
+        "US-M17-004",
+        "US-M24-003",
+        "US-M24-004"
+      ]
+    },
+    {
+      "id": "Q11",
+      "kind": "P02_CONTRACT_QUESTION",
+      "title": "Local-first decision recorded. Testnet provenance, retention and confirmation policy remain optional follow-up.",
+      "status": "PARTIAL",
+      "owningPhaseNotes": "Later authorized live test",
+      "directStoryIds": [
+        "US-M12-007",
+        "US-M22-005"
+      ]
+    },
+    {
+      "id": "ASSET_EXPLORER_PROVENANCE",
+      "kind": "INTEGRATION_PREREQUISITE",
+      "status": "UNRESOLVED",
+      "title": "Authentic and patched Asset Explorer artifact and genuine private operator access",
+      "evidence": "Reviewed source-to-build provenance, applicable advisory disposition, verified private route/role and independently observed genuine receipt visualization. P07 IF-33 and P03 image provenance.",
+      "ownerPhases": [
+        "P04",
+        "P34"
+      ],
+      "directStoryIds": [
+        "US-M24-004"
+      ]
+    },
+    {
+      "id": "INFRA_MAINTENANCE_DEFERRED",
+      "kind": "INFRASTRUCTURE_PREREQUISITE",
+      "status": "DEFERRED",
+      "title": "Current shared-host Docker storage recovery and maintenance approval",
+      "evidence": "Independent encrypted destination sized from actual workloads, application-consistent backups, successful restore observations, affected owner approvals and approved CET maintenance window.",
+      "ownerPhases": [
+        "P03",
+        "P04",
+        "P37"
+      ],
+      "directStoryIds": [
+        "US-M24-005"
+      ]
+    },
+    {
+      "id": "AC_P06_09",
+      "kind": "COMMERCIAL_EVIDENCE_PREREQUISITE",
+      "status": "UNRESOLVED",
+      "title": "AC-P06-09 independent verification of portable forensic history",
+      "evidence": "Authoritative or independently witnessed permitted verification of exported forensic origin and custody history, reassessed under unchanged criterion by P39.",
+      "ownerPhases": [
+        "P39"
+      ],
+      "directStoryIds": [
+        "US-M23-022"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-M01-001",
+      "meaning": "Issue a session for the authorized context",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-01"
+      ],
+      "phasePrerequisites": [
+        "P11"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M01-002",
+      "meaning": "Enroll and revoke a scoped service identity",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-01"
+      ],
+      "phasePrerequisites": [
+        "P11"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M01-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M02-001",
+      "meaning": "Provision tenant ownership and guarded persistence",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P10"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M02-002",
+      "meaning": "Revoke membership and package-scoped access",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-01",
+        "PD-02"
+      ],
+      "phasePrerequisites": [
+        "P11",
+        "P12"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M01-001",
+        "US-M02-001",
+        "US-M03-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M03-001",
+      "meaning": "Authorize a specific resource operation at effect",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P11",
+        "P12"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M01-001",
+        "US-M02-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M03-002",
+      "meaning": "Bind a sensitive effect to independent approval",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-02"
+      ],
+      "phasePrerequisites": [
+        "P11",
+        "P12"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M04-001",
+      "meaning": "Register stable tenant assets and alias history",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P10"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M02-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M04-002",
+      "meaning": "Resolve a tenant alias as of observation time",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P10"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M04-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M05-001",
+      "meaning": "Enroll a collector with exact source and stream scope",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-03"
+      ],
+      "phasePrerequisites": [
+        "P13"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M01-002",
+        "US-M03-002",
+        "US-M04-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M05-002",
+      "meaning": "Deliver exact acquisition bytes with a durable spool",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-03"
+      ],
+      "phasePrerequisites": [
+        "P13"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M05-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M05-003",
+      "meaning": "Record authenticated restart and heartbeat observations",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-03"
+      ],
+      "phasePrerequisites": [
+        "P13"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M05-001",
+        "US-M05-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M06-001",
+      "meaning": "Persist an accepted original before issuing a receipt",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P14"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M05-002",
+        "US-M05-003"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M06-002",
+      "meaning": "Deduplicate deliveries and quarantine conflicting bytes",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P14"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M05-002",
+        "US-M05-003",
+        "US-M06-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M06-003",
+      "meaning": "Normalize evidence with distinct derivative provenance",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P14"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-001",
+        "US-M06-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M06-004",
+      "meaning": "Atomically commit work intent and fence execution",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P14"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-001",
+        "US-M06-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M06-005",
+      "meaning": "Reconcile interrupted database work and partial effects",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P14"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-001",
+        "US-M06-002",
+        "US-M06-004"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M07-001",
+      "meaning": "Compute a strictly canonical manifest and separate raw digest",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P15"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M01-002",
+        "US-M06-001",
+        "US-M06-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M07-002",
+      "meaning": "Seal the canonical manifest with scoped signature authority",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P15"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M01-002",
+        "US-M06-001",
+        "US-M06-002",
+        "US-M07-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M07-003",
+      "meaning": "Resolve current and historical signing-key trust",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P15"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M01-002",
+        "US-M03-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M07-004",
+      "meaning": "Append an attributable hash-chain checkpoint",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-08"
+      ],
+      "phasePrerequisites": [
+        "P16"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M07-001",
+        "US-M07-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M07-005",
+      "meaning": "Seal an ordered Merkle batch and emit inclusion material",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-08"
+      ],
+      "phasePrerequisites": [
+        "P16"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-004",
+        "US-M06-005",
+        "US-M07-001",
+        "US-M07-002",
+        "US-M07-006"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M07-006",
+      "meaning": "Admit batch work under bounded deadline policy",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-08"
+      ],
+      "phasePrerequisites": [
+        "P16"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-004",
+        "US-M06-005",
+        "US-M07-001",
+        "US-M07-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M08-001",
+      "meaning": "Publish verified encrypted originals and separate derivatives",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-02"
+      ],
+      "phasePrerequisites": [
+        "P13",
+        "P16"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-001",
+        "US-M06-002",
+        "US-M07-001",
+        "US-M07-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M08-002",
+      "meaning": "Retrieve an exact version under current evidence scope",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-02"
+      ],
+      "phasePrerequisites": [
+        "P13",
+        "P16"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M08-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M08-003",
+      "meaning": "Enforce holds and review version-specific disposal",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-02"
+      ],
+      "phasePrerequisites": [
+        "P13",
+        "P16"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M08-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M09-001",
+      "meaning": "Examine exact originals and retain attributable derivatives",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P18"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M07-001",
+        "US-M07-002",
+        "US-M08-001",
+        "US-M08-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M09-002",
+      "meaning": "Reconstruct time-bounded forensic observations",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P18"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-003",
+        "US-M09-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M10-001",
+      "meaning": "Append authorized typed graph edges with causal guards",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P19"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M09-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M10-002",
+      "meaning": "Traverse permitted provenance with conflict and truncation",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P19"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M10-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M11-001",
+      "meaning": "Append custody action against the approved predecessor",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P20"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M07-003",
+        "US-M08-002",
+        "US-M10-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M11-002",
+      "meaning": "Attest actual receipt separately from authorized transfer",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-02"
+      ],
+      "phasePrerequisites": [
+        "P20"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M08-002",
+        "US-M11-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M12-001",
+      "meaning": "Build a private-safe typed TAR intent",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P04",
+        "P17",
+        "P18"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-004",
+        "US-M06-005",
+        "US-M07-005",
+        "US-M07-006",
+        "US-M08-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M12-002",
+      "meaning": "Submit the exact approved intent to genuine Registry",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG01.1",
+        "REG01.2",
+        "REG01.3",
+        "REG03.1",
+        "REG03.2",
+        "Q03"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P04",
+        "P17",
+        "P18"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-004",
+        "US-M06-005",
+        "US-M07-005",
+        "US-M07-006",
+        "US-M08-001",
+        "US-M12-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M12-003",
+      "meaning": "Resolve scoped latest and receipt Registry observations",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG02.1",
+        "REG05.1",
+        "REG06.1",
+        "REG10.1",
+        "REG11.1"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P04",
+        "P17",
+        "P18"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M07-003",
+        "US-M12-001",
+        "US-M12-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M12-004",
+      "meaning": "Retrieve the exact historic Registry TAR envelope",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG02.1",
+        "REG04.1",
+        "REG07.1",
+        "REG08.1"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P04",
+        "P17",
+        "P18"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M07-003",
+        "US-M12-001",
+        "US-M12-002",
+        "US-M12-003"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M12-005",
+      "meaning": "Serialize write admission across shared producer scope",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG03.1",
+        "Q05"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-08"
+      ],
+      "phasePrerequisites": [
+        "P22"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-004",
+        "US-M06-005",
+        "US-M12-001",
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-007"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-007"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M12-006",
+      "meaning": "Reconcile an ambiguous commitment before any replay",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG03.1",
+        "REG03.2",
+        "REG04.1",
+        "REG05.1",
+        "REG08.1",
+        "REG10.1",
+        "REG11.1",
+        "Q05"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-08"
+      ],
+      "phasePrerequisites": [
+        "P22"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-004",
+        "US-M06-005",
+        "US-M12-001",
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-007"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-007"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M12-007",
+      "meaning": "Bind exact Registry history to trusted chain observations",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG01.3",
+        "REG03.2",
+        "REG04.1",
+        "REG08.1",
+        "REG11.1",
+        "Q04",
+        "Q11"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P04",
+        "P17",
+        "P18"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M07-003",
+        "US-M12-003",
+        "US-M12-004"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M13-001",
+      "meaning": "Query normalized SOC observations with coverage and clocks",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P15",
+        "P19"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M04-002",
+        "US-M06-003"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M13-002",
+      "meaning": "Evaluate versioned rules for security and integrity indicators",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P15",
+        "P19"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M10-001",
+        "US-M13-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M14-001",
+      "meaning": "Route and triage deduplicated alerts",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P15",
+        "P19"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M13-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M14-002",
+      "meaning": "Track known pending sequence holes and exact late arrival",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-03",
+        "PD-08"
+      ],
+      "phasePrerequisites": [
+        "P25"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M05-001",
+        "US-M06-001",
+        "US-M06-002",
+        "US-M14-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M14-003",
+      "meaning": "Confirm and reopen only observable gaps",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-03",
+        "PD-08"
+      ],
+      "phasePrerequisites": [
+        "P25"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M05-001",
+        "US-M06-001",
+        "US-M06-002",
+        "US-M14-001",
+        "US-M14-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M14-004",
+      "meaning": "Surface timing, unusual access, volume and cross-source signals",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-08"
+      ],
+      "phasePrerequisites": [
+        "P25"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M13-001",
+        "US-M14-002",
+        "US-M14-003"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M15-001",
+      "meaning": "Govern a case through triage, review and reopen",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P15",
+        "P19"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M09-002",
+        "US-M14-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M15-002",
+      "meaning": "Attach attributable findings and request a controlled handoff",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P15",
+        "P19"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M10-002",
+        "US-M11-001",
+        "US-M15-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M16-001",
+      "meaning": "Validate and preserve exact private CTI assertions",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P25"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M08-001",
+        "US-M10-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M16-002",
+      "meaning": "Evaluate CTI freshness, relevance and source reliability",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P25"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M10-002",
+        "US-M16-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M16-003",
+      "meaning": "Correlate an authorized indicator to an exact event scope",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P25"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M13-001",
+        "US-M16-001",
+        "US-M16-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M17-001",
+      "meaning": "Submit approved STIX versions through genuine private TAXII",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "CTI01.1",
+        "CTI01.2",
+        "CTI02.1",
+        "CTI08.1",
+        "Q05",
+        "Q06",
+        "Q07"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P04",
+        "P23",
+        "P27"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M16-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M17-002",
+      "meaning": "Track asynchronous BCBCTI per-item outcomes and recover cursors",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "CTI02.1",
+        "CTI03.1",
+        "CTI08.1",
+        "Q06"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P04",
+        "P23",
+        "P27"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-007",
+        "US-M17-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M17-003",
+      "meaning": "Associate exact manifest STIX and historical TAR digests",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "CTI02.1",
+        "CTI03.1",
+        "CTI04.1",
+        "CTI08.1",
+        "REG04.1",
+        "REG07.1",
+        "REG08.1",
+        "Q04",
+        "Q06"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P04",
+        "P23",
+        "P27"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M17-004",
+      "meaning": "Enforce private BCBCTI collection access and revocation",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "CTI08.1",
+        "Q07"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-02"
+      ],
+      "phasePrerequisites": [
+        "P04",
+        "P23",
+        "P27"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M02-002",
+        "US-M08-002",
+        "US-M17-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M18-001",
+      "meaning": "Version permitted ML features and seal independent data splits",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-06"
+      ],
+      "phasePrerequisites": [
+        "P25",
+        "P26"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M13-001",
+        "US-M14-002",
+        "US-M14-003"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M18-002",
+      "meaning": "Train and evaluate a versioned ML candidate",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-06"
+      ],
+      "phasePrerequisites": [
+        "P25",
+        "P26"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M13-001",
+        "US-M14-002",
+        "US-M14-003",
+        "US-M18-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M18-003",
+      "meaning": "Run scoped ML inference and qualify anomaly outputs",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-06"
+      ],
+      "phasePrerequisites": [
+        "P25",
+        "P26"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M13-001",
+        "US-M18-001",
+        "US-M18-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M18-004",
+      "meaning": "Review calibration, drift and controlled model promotion",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-06"
+      ],
+      "phasePrerequisites": [
+        "P25",
+        "P26"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M18-001",
+        "US-M18-002",
+        "US-M18-003"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M19-001",
+      "meaning": "Extract indicators and named entities with exact offsets",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-06"
+      ],
+      "phasePrerequisites": [
+        "P27"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M08-002",
+        "US-M16-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M19-002",
+      "meaning": "Normalize entities and record attributable inferred relations",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-06"
+      ],
+      "phasePrerequisites": [
+        "P27"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M10-001",
+        "US-M19-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M20-001",
+      "meaning": "Retrieve only authorized evidence before ranking and hydration",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-06",
+        "PD-07"
+      ],
+      "phasePrerequisites": [
+        "P13",
+        "P30"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M08-002",
+        "US-M19-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M20-002",
+      "meaning": "Draft an evidence-grounded explanation or abstain",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-06",
+        "PD-07"
+      ],
+      "phasePrerequisites": [
+        "P13",
+        "P30"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M19-002",
+        "US-M20-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M20-003",
+      "meaning": "Approve consequential explanations as a separate action",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-06",
+        "PD-07"
+      ],
+      "phasePrerequisites": [
+        "P13",
+        "P30"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M19-002",
+        "US-M20-001",
+        "US-M20-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M21-001",
+      "meaning": "Evaluate integrity and authenticity with noncompensation",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P26",
+        "P28",
+        "P29",
+        "P31"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M14-002",
+        "US-M14-003",
+        "US-M16-002",
+        "US-M18-003",
+        "US-M19-002",
+        "US-M20-002",
+        "US-M20-003",
+        "US-M22-006"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M21-002",
+      "meaning": "Assess completeness and uncertainty over observable scope",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P26",
+        "P28",
+        "P29",
+        "P31"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M14-002",
+        "US-M14-003",
+        "US-M16-002",
+        "US-M18-003",
+        "US-M19-002",
+        "US-M20-002",
+        "US-M20-003",
+        "US-M22-006"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M21-003",
+      "meaning": "Assess reliability and quality without unsupported aggregation",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P26",
+        "P28",
+        "P29",
+        "P31"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M14-002",
+        "US-M14-003",
+        "US-M16-002",
+        "US-M18-003",
+        "US-M19-002",
+        "US-M20-002",
+        "US-M20-003",
+        "US-M21-001",
+        "US-M21-002",
+        "US-M22-006"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M21-004",
+      "meaning": "Represent risk separately from evidence trust",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P26",
+        "P28",
+        "P29",
+        "P31"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M15-001",
+        "US-M16-003",
+        "US-M21-001",
+        "US-M21-002",
+        "US-M21-003"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M22-001",
+      "meaning": "Accept only the authorized verification package and exact bytes",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P21",
+        "P23"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M07-003",
+        "US-M07-004",
+        "US-M07-005",
+        "US-M07-006",
+        "US-M08-002",
+        "US-M11-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M22-002",
+      "meaning": "Verify canonical manifests and independent signing authority",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P21",
+        "P23"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M07-003",
+        "US-M07-004",
+        "US-M07-005",
+        "US-M07-006",
+        "US-M08-002",
+        "US-M11-001",
+        "US-M22-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M22-003",
+      "meaning": "Check Merkle, hash-chain and custody claims locally",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P21",
+        "P23"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M07-003",
+        "US-M07-004",
+        "US-M07-005",
+        "US-M07-006",
+        "US-M08-002",
+        "US-M11-001",
+        "US-M22-001",
+        "US-M22-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M22-004",
+      "meaning": "Read and verify exact historical TAR through independent access",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG02.1",
+        "REG04.1",
+        "REG05.1",
+        "REG06.1",
+        "REG07.1",
+        "REG08.1",
+        "REG10.1",
+        "REG11.1",
+        "Q04"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P21",
+        "P23"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-001",
+        "US-M22-002",
+        "US-M22-003"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M22-005",
+      "meaning": "Verify chain identity and checksum under separate trust",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG01.3",
+        "REG03.2",
+        "REG04.1",
+        "REG08.1",
+        "REG11.1",
+        "Q04",
+        "Q11"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P21",
+        "P23"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-001",
+        "US-M22-002",
+        "US-M22-003",
+        "US-M22-004"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-004"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M22-006",
+      "meaning": "Emit reproducible machine-readable independent verdicts",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P21",
+        "P23"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M22-001",
+        "US-M22-002",
+        "US-M22-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-001",
+      "meaning": "Project attributable audit and custody decisions",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P20"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M11-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-002",
+      "meaning": "Freeze a minimally disclosed independent verification package",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-02",
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P28",
+        "P32",
+        "P33"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M08-002",
+        "US-M11-002",
+        "US-M20-002",
+        "US-M20-003",
+        "US-M22-006"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-003",
+      "meaning": "Release only the approved version and track receipt and revocation",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-02",
+        "PD-04"
+      ],
+      "phasePrerequisites": [
+        "P28",
+        "P32",
+        "P33"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M08-002",
+        "US-M11-002",
+        "US-M20-002",
+        "US-M20-003",
+        "US-M22-006",
+        "US-M23-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-004",
+      "meaning": "Publish reviewed incident, trust and audit reports",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P28",
+        "P32",
+        "P33"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M20-002",
+        "US-M20-003",
+        "US-M21-001",
+        "US-M21-002",
+        "US-M21-003",
+        "US-M21-004",
+        "US-M23-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-005",
+      "meaning": "Apply scoped navigation and truthful shared display states",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M15-001",
+        "US-M16-002",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M21-001",
+        "US-M21-002",
+        "US-M21-003",
+        "US-M22-006",
+        "US-M23-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-006",
+      "meaning": "Provide the Command dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M21-001",
+        "US-M21-002",
+        "US-M21-003",
+        "US-M21-004",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-007",
+      "meaning": "Provide the Evidence Vault dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M08-001",
+        "US-M08-002",
+        "US-M08-003",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-008",
+      "meaning": "Provide the Evidence Provenance dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M10-001",
+        "US-M10-002",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-009",
+      "meaning": "Provide the Chain of Custody dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M11-001",
+        "US-M11-002",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-010",
+      "meaning": "Provide the Incident Management dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M15-001",
+        "US-M15-002",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-011",
+      "meaning": "Provide the SOC dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M13-001",
+        "US-M13-002",
+        "US-M14-001",
+        "US-M14-002",
+        "US-M14-003",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-012",
+      "meaning": "Provide the Threat Intelligence dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M16-001",
+        "US-M16-002",
+        "US-M16-003",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-013",
+      "meaning": "Provide the Artificial Intelligence dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M18-003",
+        "US-M18-004",
+        "US-M19-001",
+        "US-M19-002",
+        "US-M20-001",
+        "US-M20-002",
+        "US-M20-003",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-014",
+      "meaning": "Provide the Registry dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M12-001",
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-015",
+      "meaning": "Provide the Independent Verification dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M22-001",
+        "US-M22-002",
+        "US-M22-003",
+        "US-M22-004",
+        "US-M22-005",
+        "US-M22-006",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-016",
+      "meaning": "Provide the Reports dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-017",
+      "meaning": "Provide the Audit dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M11-001",
+        "US-M23-001",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-018",
+      "meaning": "Provide the Assets dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M04-001",
+        "US-M04-002",
+        "US-M05-001",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-019",
+      "meaning": "Provide the Organizations dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M02-001",
+        "US-M02-002",
+        "US-M03-002",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-020",
+      "meaning": "Provide the Users and Roles dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M01-001",
+        "US-M01-002",
+        "US-M02-002",
+        "US-M03-001",
+        "US-M03-002",
+        "US-M23-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-021",
+      "meaning": "Provide the System Health dashboard section",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P24",
+        "P25",
+        "P28",
+        "P32"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M23-005",
+        "US-M24-001",
+        "US-M24-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-022",
+      "meaning": "Assemble the approved competition and adoption evidence dossier",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [
+        "AC_P06_09"
+      ],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P06",
+        "P38"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M22-006",
+        "US-M23-002",
+        "US-M23-003",
+        "US-M23-004",
+        "US-M23-023"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M23-023",
+      "meaning": "Record independent scientific and black-box observations",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P34",
+        "P35"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M22-006",
+        "US-M23-004"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M22-004",
+        "US-M22-005"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M24-001",
+      "meaning": "Plan an isolated, pinned engineering environment",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P09"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M24-002",
+      "meaning": "Observe service states with resource backpressure and safe resumption",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P22"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M06-004",
+        "US-M06-005",
+        "US-M24-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M24-003",
+      "meaning": "Join genuine Registry and BCBCTI under private approved operation",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG01.2",
+        "Q07"
+      ],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P28",
+        "P32",
+        "P33"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M12-005",
+        "US-M12-006",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004",
+        "US-M24-001"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M24-004",
+      "meaning": "Admit only authentic approved Asset Explorer access",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_EXTERNAL_CONTRACT",
+      "directContractIds": [
+        "REG01.2",
+        "Q07"
+      ],
+      "otherPrerequisiteIds": [
+        "ASSET_EXPLORER_PROVENANCE"
+      ],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P28",
+        "P32",
+        "P33"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M12-005",
+        "US-M12-006",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004",
+        "US-M24-001",
+        "US-M24-003"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004",
+        "US-M24-003"
+      ],
+      "workEligible": "INTERNAL_PREPARATION_ONLY_AFTER_AUTHORIZED_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M24-005",
+      "meaning": "Create a protected application-consistent backup",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "BLOCKED",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [
+        "INFRA_MAINTENANCE_DEFERRED"
+      ],
+      "designDecisionIds": [
+        "PD-05"
+      ],
+      "phasePrerequisites": [
+        "P34",
+        "P35",
+        "P36"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M08-003",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M24-002"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003"
+      ],
+      "workEligible": "CURRENT_HOST_ACTIVITY_DEFERRED",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M24-006",
+      "meaning": "Verify isolated restore and reconcile durable work",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_DESIGN_DECISION",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [
+        "PD-05"
+      ],
+      "phasePrerequisites": [
+        "P34",
+        "P35",
+        "P36"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M08-003",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M24-002",
+        "US-M24-005"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M24-007",
+      "meaning": "Review pinned dependency and runtime hardening evidence",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P34"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M23-002",
+        "US-M23-003",
+        "US-M23-005",
+        "US-M23-006",
+        "US-M23-007",
+        "US-M23-008",
+        "US-M23-009",
+        "US-M23-010",
+        "US-M23-011",
+        "US-M23-012",
+        "US-M23-013",
+        "US-M23-014",
+        "US-M23-015",
+        "US-M23-016",
+        "US-M23-017",
+        "US-M23-018",
+        "US-M23-019",
+        "US-M23-020",
+        "US-M23-021",
+        "US-M24-003",
+        "US-M24-004"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004",
+        "US-M22-004",
+        "US-M22-005",
+        "US-M24-003",
+        "US-M24-004"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M24-008",
+      "meaning": "Require independently reviewable negative security regressions",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P34"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M23-002",
+        "US-M23-003",
+        "US-M23-005",
+        "US-M23-006",
+        "US-M23-007",
+        "US-M23-008",
+        "US-M23-009",
+        "US-M23-010",
+        "US-M23-011",
+        "US-M23-012",
+        "US-M23-013",
+        "US-M23-014",
+        "US-M23-015",
+        "US-M23-016",
+        "US-M23-017",
+        "US-M23-018",
+        "US-M23-019",
+        "US-M23-020",
+        "US-M23-021",
+        "US-M24-003",
+        "US-M24-004",
+        "US-M24-007"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004",
+        "US-M22-004",
+        "US-M22-005",
+        "US-M24-003",
+        "US-M24-004"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    },
+    {
+      "id": "US-M24-009",
+      "meaning": "Preflight release and authorized submission handoff",
+      "specificationStatus": "SPECIFIED",
+      "readinessStatus": "PENDING_PREREQUISITE",
+      "directContractIds": [],
+      "otherPrerequisiteIds": [],
+      "designDecisionIds": [],
+      "phasePrerequisites": [
+        "P38",
+        "P39"
+      ],
+      "sharedUnmetEntryGate": "P09",
+      "prerequisiteStoryIds": [
+        "US-M23-022",
+        "US-M23-023",
+        "US-M24-005",
+        "US-M24-006",
+        "US-M24-007",
+        "US-M24-008"
+      ],
+      "inheritedGenuineEvidenceDependencies": [
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004",
+        "US-M22-004",
+        "US-M22-005",
+        "US-M24-003",
+        "US-M24-004"
+      ],
+      "workEligible": "INTERNAL_SLICE_ONLY_AFTER_CANONICAL_AND_STORY_PREREQUISITES",
+      "readinessEvidence": "Review current phase and evidence, close applicable acceptance prerequisites and obtain explicit owning-phase authorization."
+    }
+  ]
+}

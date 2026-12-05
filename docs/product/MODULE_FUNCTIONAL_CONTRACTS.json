@@ -1,0 +1,2006 @@
+{
+  "phase": "P07.00",
+  "namespace": "Master Architecture V3.0 exact module identifiers and names",
+  "contracts": [
+    {
+      "id": "M01",
+      "name": "Identity",
+      "purpose": "Issue attributable human and service identities and scoped session references.",
+      "functionalCapabilities": [
+        "CAP-01-01",
+        "CAP-01-02"
+      ],
+      "responsibilityBoundaries": "M02 owns membership, M03 grants operations and M07 owns verification trust policy. Login supplies identity and context, never resource authority.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-AUDITOR",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-ORG-ADMIN",
+        "ACT-PLATFORM",
+        "ACT-SOC-MANAGER",
+        "ACT-STAKEHOLDER",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Approved principal enrollment, issuer, credential or recipient grant, tenant selector and current revocation context.",
+      "outputs": "Principal, scoped session or rejection, credential/public binding lifecycle and evidence of revocation.",
+      "domainEntities": [
+        "ENT-PRINCIPAL",
+        "ENT-SESSION",
+        "ENT-MEMBERSHIP",
+        "ENT-GRANT",
+        "ENT-KEYREF"
+      ],
+      "preconditions": "Approved issuer and credential/recipient challenge. A scoped service and active membership/recipient grant exist where needed.",
+      "postconditions": "Subsequent services can independently check expiry, scope, tenant/recipient and current principal status.",
+      "businessRules": "Service identities are distinct from interactive users; recipient sessions carry the exact package audience without ambient membership. Invalidate sessions after revocation/policy change.",
+      "internalDependencies": [
+        "M02",
+        "M03",
+        "M07",
+        "M24"
+      ],
+      "externalDependencies": "Identity provider and credential custody are implementation choices under PD-01.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Untrusted client credentials enter via authenticated issuer and transport. Tokens, recovery factors and secret material stay outside logs.",
+      "stateTransitions": "Principal enrolled/active/suspended/revoked; session issued/expired/revoked.",
+      "securityObligations": "Verify issuer and scope, bind audience, keep tokens ephemeral and audit denial/revocation; require separate privilege approver.",
+      "securityControlIds": [
+        "SC-02",
+        "SC-03",
+        "SC-07",
+        "SC-08",
+        "SC-11",
+        "SC-17",
+        "SC-19"
+      ],
+      "failureModes": "Expired token, revoked issuer, ambiguous identity or unavailable verifier yields deny.",
+      "recoveryBehavior": "Reauthenticate from approved issuer or revoke and re-enroll; preserve historical public trust refs.",
+      "auditAndObservability": "Issue/revoke event, scoped actor/audience, anonymized denial and propagation measurement.",
+      "requirements": [
+        "ARCH-03",
+        "INN-04",
+        "SEC-01",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P12"
+      ],
+      "validationPhases": [
+        "P12",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M02",
+      "name": "Tenancy",
+      "purpose": "Provide tenant lifecycle and scoped ownership contexts for all product operations.",
+      "functionalCapabilities": [
+        "CAP-02-01",
+        "CAP-02-02"
+      ],
+      "responsibilityBoundaries": "M01 authenticates actor and M03 authorizes actions. Tenant policies are separate from cloud/operator global metadata.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-ORG-ADMIN",
+        "ACT-PLATFORM",
+        "ACT-WORKER"
+      ],
+      "inputs": "Approved tenant intent, owned resources, authenticated principal or precisely granted recipient, governance policy revision.",
+      "outputs": "Tenant context and immutable ownership, membership versions and scoped provisioning disposition.",
+      "domainEntities": [
+        "ENT-ORG",
+        "ENT-MEMBERSHIP",
+        "ENT-GRANT",
+        "ENT-VAULT",
+        "ENT-WORK"
+      ],
+      "preconditions": "Defined tenant authority and scoped project persistence; membership mutation must match an active tenant.",
+      "postconditions": "All subsequent objects retain tenant ownership. Suspension and revocation are observable.",
+      "businessRules": "Use tenant-qualified keys and RLS consistently. Changing a principal's tenant does not migrate objects or share evidence. No operational worker bypasses current authorization.",
+      "internalDependencies": [
+        "M01",
+        "M03",
+        "M08",
+        "M24"
+      ],
+      "externalDependencies": "Private PostgreSQL primary persistence; actual physical namespace layout deferred to P11.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Platform allocation vs tenant data plane; external recipient context explicitly partitioned.",
+      "stateTransitions": "Tenant proposed/active/suspended/archived; membership proposed/active/revoked/expired.",
+      "securityObligations": "Tenant isolation, least privilege, data-classified membership access and scope verification on recovered sessions.",
+      "securityControlIds": [
+        "SC-02",
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-11",
+        "SC-19"
+      ],
+      "failureModes": "Inconsistent ownership, tenant unknown or incompatible membership yields denied or held provisioning.",
+      "recoveryBehavior": "Reconcile same tenant intent with audit, renew authorization and preserve prior resource refs.",
+      "auditAndObservability": "Owner and policy change, active tenant indicator, RLS failure denial and audit evidence.",
+      "requirements": [
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P11",
+        "P13"
+      ],
+      "validationPhases": [
+        "P11",
+        "P13",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M03",
+      "name": "Authorization",
+      "purpose": "Decide operation and resource access, enforce separation and bind approval.",
+      "functionalCapabilities": [
+        "CAP-03-01",
+        "CAP-03-02"
+      ],
+      "responsibilityBoundaries": "M01 authenticates, M02 supplies ownership, and domain modules manage transitions. Policy never changes proof validity.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-CUSTODIAN",
+        "ACT-ORG-ADMIN",
+        "ACT-PLATFORM",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Authenticated principal/job, tenant and resource/version, action, purpose/classification and approval context.",
+      "outputs": "Permit/deny and allowed projection; immutable scoped decision for sensitive intent.",
+      "domainEntities": [
+        "ENT-GRANT",
+        "ENT-APPROVAL",
+        "ENT-PRINCIPAL",
+        "ENT-PACKAGE",
+        "ENT-CTI_SHARE",
+        "ENT-CUSTODY"
+      ],
+      "preconditions": "Current actor and tenant scope plus checkable policy version; sensitive operation names requester and distinct approving actor.",
+      "postconditions": "Domain action has auditable grant fingerprint and policy context or sanitized denial.",
+      "businessRules": "Default deny. Bind operation to exact tenant and object. Check at ingress and effect with per-item boundary. Separation of requester, approver and executor for protected decisions.",
+      "internalDependencies": [
+        "M01",
+        "M02",
+        "M08",
+        "M11",
+        "M20",
+        "M23"
+      ],
+      "externalDependencies": "None at contract level; issuer and policy framework choice deferred.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Untrusted arguments from API/jobs, search indices and renderer cannot authorize the data plane.",
+      "stateTransitions": "Grant proposed/approved/effective/revoked or expired; approval decision append-only.",
+      "securityObligations": "Apply access filters before query/ranking, RLS, least privilege, restricted audit and grant revocation.",
+      "securityControlIds": [
+        "SC-02",
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-09",
+        "SC-11",
+        "SC-17",
+        "SC-19"
+      ],
+      "failureModes": "Policy, ownership, scope or independent approval missing denies effect. No fallback to global admin.",
+      "recoveryBehavior": "Prompt correct scope or seek approved positive grant; reread per operation. Previously approved effect cannot be repeated after revocation unless safe policy permits.",
+      "auditAndObservability": "Decision log includes purpose, actor, resource reference, policy version, outcome and safely redacted denial.",
+      "requirements": [
+        "ARCH-03",
+        "ARCH-05",
+        "BCB-06",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P13"
+      ],
+      "validationPhases": [
+        "P13",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M04",
+      "name": "Assets",
+      "purpose": "Register stable scoped assets and make aliases reproducibly resolvable as of a time.",
+      "functionalCapabilities": [
+        "CAP-04-01",
+        "CAP-04-02"
+      ],
+      "responsibilityBoundaries": "Sources and collection rights are M05, case identity is M15. Asset association is attributed context, separate from proof of origin.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-COLLECTOR",
+        "ACT-CTI",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-ORG-ADMIN",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Tenant registration with owner/type, aliases, effective intervals, scope and supporting registration evidence.",
+      "outputs": "Stable asset version, authorization-scoped projection and resolved/unknown/conflicting alias.",
+      "domainEntities": [
+        "ENT-ASSET",
+        "ENT-SOURCE",
+        "ENT-EVENT",
+        "ENT-INCIDENT"
+      ],
+      "preconditions": "Valid tenant owner and a distinguishable identity or explicit alias dispute.",
+      "postconditions": "Evidence can refer to exact asset version; unresolved aliases remain distinct and attributable.",
+      "businessRules": "Uniqueness scoped by tenant, type and effective interval. Preserve historical alias binding. Event consumers may request provenance and document assumptions.",
+      "internalDependencies": [
+        "M02",
+        "M05",
+        "M13",
+        "M15"
+      ],
+      "externalDependencies": "Existing endpoint/asset systems via authorized profiles; no general discovery required.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "External names or identifiers are untrusted hints and must pass scope/lifecycle checks.",
+      "stateTransitions": "Asset proposed/active/suspended/retired; alias versions append.",
+      "securityObligations": "Guard ownership and classified asset identity; deny cross-tenant and overbroad joins.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-09",
+        "SC-11"
+      ],
+      "failureModes": "Stale, conflicting and unresolved aliases yield scope-safe outcomes.",
+      "recoveryBehavior": "Authorize explicit correction and preserve old classifications for historic events.",
+      "auditAndObservability": "Asset registration/version, alias status/owner, authorization decisions and source-reference trail.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "OFF-03",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P11"
+      ],
+      "validationPhases": [
+        "P11",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M05",
+      "name": "Secure Collectors",
+      "purpose": "Enroll least-privilege collectors and produce attributable acquisition and liveness.",
+      "functionalCapabilities": [
+        "CAP-05-01",
+        "CAP-05-02"
+      ],
+      "responsibilityBoundaries": "M06 owns ingest receipt and normalization, M07 signs manifests, M14 estimates observable gaps. A heartbeat conveys liveness evidence under its profile.",
+      "authorizedActors": [
+        "ACT-COLLECTOR",
+        "ACT-CUSTODIAN",
+        "ACT-ORG-ADMIN",
+        "ACT-WORKER"
+      ],
+      "inputs": "Enrolled source/asset/stream, approved protocol, scoped credentials, exact bytes, sequence/epoch and observation clocks.",
+      "outputs": "Captured material and authenticated envelope or liveness record, stable retry identity, spool and matching receipt.",
+      "domainEntities": [
+        "ENT-COLLECTOR",
+        "ENT-SOURCE",
+        "ENT-STREAM",
+        "ENT-EPOCH",
+        "ENT-OBSERVATION",
+        "ENT-INTAKE"
+      ],
+      "preconditions": "Authorized collection scope, transport and expected source behavior. Clock and sequence assumptions are declared per profile.",
+      "postconditions": "Exact bytes delivered and kept until accepted receipt or bounded failure, with unavoidable loss reported.",
+      "businessRules": "Authenticated epoch changes require prior/new relation and restart evidence. Preserve exact capture, bounds, no invented timestamps or contiguous sequence for unsupported sources.",
+      "internalDependencies": [
+        "M01",
+        "M03",
+        "M04",
+        "M06",
+        "M07",
+        "M14"
+      ],
+      "externalDependencies": "Approved existing SIEM/log/forensic sources; connector profiles pending P14/P15.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Source, collector device, spool and intake are distinct trust boundaries.",
+      "stateTransitions": "Collector enrolled/active/disabled; spooled source attempt pending/sent/accepted; liveness observation attributable.",
+      "securityObligations": "Transport authentication, scoped credential, secure spool, allowed input/size and replay protection.",
+      "securityControlIds": [
+        "SC-01",
+        "SC-02",
+        "SC-03",
+        "SC-06",
+        "SC-07",
+        "SC-08",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-12",
+        "SC-17"
+      ],
+      "failureModes": "Expired identity, duplicate/reorder, network outage or spool exhaustion may affect covered observations.",
+      "recoveryBehavior": "Keep same retry identity, preserve spool within approved limits and notify outage/unknown source contract. Rotate/re-enroll under policy.",
+      "auditAndObservability": "Collect acquisition identity, scope/clock evidence, send/retry and receipt, admitted epoch and gap-monitoring inputs.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "INN-03",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P14"
+      ],
+      "validationPhases": [
+        "P14",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M06",
+      "name": "Evidence Ingestion",
+      "purpose": "Durably accept exact bytes and emit versioned derivative observations and work.",
+      "functionalCapabilities": [
+        "CAP-06-01",
+        "CAP-06-02",
+        "CAP-06-03"
+      ],
+      "responsibilityBoundaries": "M08 owns final vault storage/retention and M07 owns sealed manifest proof. M12 owns Registry-specific replay and M14 interprets missing observations.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-COLLECTOR",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-PLATFORM",
+        "ACT-WORKER"
+      ],
+      "inputs": "Authenticated capture envelope and bytes, stable replay key, staging coordinator, parser profile and operation intent.",
+      "outputs": "Durable receipt, preserved original handle and immutable normalized derivative, outbox/job checkpoint or conflict disposition.",
+      "domainEntities": [
+        "ENT-INTAKE",
+        "ENT-EVIDENCE",
+        "ENT-EVENT",
+        "ENT-WORK",
+        "ENT-CONFLICT"
+      ],
+      "preconditions": "Source grant, transport and format bounds apply. Staged bytes must be checked and recoverable before durable accept.",
+      "postconditions": "A committed row/outbox and durable bytes support receipt. Parsing failure leaves original intact, with exact upstream scope.",
+      "businessRules": "Atomic accepted metadata and job intent. Same key plus digest returns existing state; different digest holds a conflicting attempt. Derived shape scoped by version.",
+      "internalDependencies": [
+        "M03",
+        "M05",
+        "M07",
+        "M08",
+        "M13",
+        "M14",
+        "M24"
+      ],
+      "externalDependencies": "Source formats/profiles; no actor controls unknown upstream event semantics.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Ingress and storage cross explicit authenticated boundaries; original hash uses exact untrusted byte stream.",
+      "stateTransitions": "SM-01 and SM-14. Parser derivative partial/unsupported independent of accepted receipt.",
+      "securityObligations": "Bounds, secure staging, no input execution, tenant-qualified uniqueness and logged retry attempts.",
+      "securityControlIds": [
+        "SC-01",
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-12",
+        "SC-16"
+      ],
+      "failureModes": "Invalid/malformed input, cross-tenant source, corrupt staging, DB outage or resource saturation. Store protected diagnostics.",
+      "recoveryBehavior": "Use identical acquisition token to resume, verify durable staging and reconcile displayed receipt before accepting new target.",
+      "auditAndObservability": "Correlation, replay decision, ingest state/digests by reference, parser and queue versions, denied requests, latency and staleness.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "CMP-07",
+        "INN-02",
+        "INN-03",
+        "INN-05",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P15"
+      ],
+      "validationPhases": [
+        "P15",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M07",
+      "name": "Cryptography",
+      "purpose": "Define local deterministic hashes, signature, key trust, chain and Merkle functions.",
+      "functionalCapabilities": [
+        "CAP-07-01",
+        "CAP-07-02",
+        "CAP-07-03",
+        "CAP-07-04"
+      ],
+      "responsibilityBoundaries": "M12 validates external Registry and chain observations, M22 owns independent verdict, M08 preserves bytes. Local digest policy remains distinct from Registry serialization.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-PLATFORM",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Exact raw bytes, authorized canonical manifest fields, eligible key history, tenant/epoch, ordered digests and bound batch deadlines.",
+      "outputs": "Raw and manifest hashes, signature envelope, signed checkpoint, batch root and typed proof or deterministic failure.",
+      "domainEntities": [
+        "ENT-MANIFEST",
+        "ENT-KEYREF",
+        "ENT-CHAIN_ENTRY",
+        "ENT-BATCH"
+      ],
+      "preconditions": "Strict parser, approved schema, exact source, authorized signing purpose/keys, sequence context and leaf scope.",
+      "postconditions": "New immutable version scoped to signing policy and coherent chain/tree, or no proof emitted.",
+      "businessRules": "Use P05 byte contract, immutable batch leaf order, chain head transaction guard, signed scope and explicit algorithm ids. Generate proof outside the raw payload.",
+      "internalDependencies": [
+        "M01",
+        "M05",
+        "M06",
+        "M08",
+        "M12",
+        "M22",
+        "M24"
+      ],
+      "externalDependencies": "Approved key provider/trust distribution, external historical digest compatibility used only through M12.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Trusted key storage/issuer and independent verifier trust are separate. Neither caller nor model may assert proof success.",
+      "stateTransitions": "Credential history; SM-03 batch; chain positions immutable and checkpoints pending/sealed.",
+      "securityObligations": "Key lifecycle with rotation, revocation, distinct purpose, signed checkpoint scope, strict size/range and replay guards.",
+      "securityControlIds": [
+        "SC-06",
+        "SC-07",
+        "SC-08",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-12",
+        "SC-17",
+        "SC-19",
+        "SC-20"
+      ],
+      "failureModes": "Unavailable signer, unauthorized algorithm/key, malformed schema, conflict or already sealed leaf.",
+      "recoveryBehavior": "Keep original protected, retry safe canonical preparation or generate approved new proof version; restore latest valid head idempotently.",
+      "auditAndObservability": "Algorithm versions, cryptographic stage/result code, protected key identifiers, batch admission/size and proof provenance.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "CMP-05",
+        "CMP-07",
+        "INN-04",
+        "INN-05",
+        "SEC-01",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P16",
+        "P17"
+      ],
+      "validationPhases": [
+        "P16",
+        "P17",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M08",
+      "name": "Evidence Vault",
+      "purpose": "Own encrypted evidence vault and authorization of exact object/version retrieval and retention.",
+      "functionalCapabilities": [
+        "CAP-08-01",
+        "CAP-08-02",
+        "CAP-08-03"
+      ],
+      "responsibilityBoundaries": "M06 accepts into durable staging, M07 seals proof, M09 derives, M11 tracks custody, M03 makes grant decisions. Vault status is a storage observation.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-AUDITOR",
+        "ACT-COLLECTOR",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-ORG-ADMIN",
+        "ACT-PLATFORM",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Accepted evidence and derived objects, immutable digest, policy/class/hold, authorized resource, staging and key binding.",
+      "outputs": "Encrypted published object version, authorized bytes/ref, retention/tombstone and typed storage outcome.",
+      "domainEntities": [
+        "ENT-EVIDENCE",
+        "ENT-DERIVED",
+        "ENT-VAULT",
+        "ENT-RETENTION"
+      ],
+      "preconditions": "Stable tenant identity and verified expected bytes at publish; approved read grant and key/read context.",
+      "postconditions": "Original and derived versions kept separately, with durable availability and attributable retention changes.",
+      "businessRules": "Publish only after verified digest/readability and controlled key. Hold overrides disposal. Custody/proof records can survive content deletion when policy allows.",
+      "internalDependencies": [
+        "M02",
+        "M03",
+        "M06",
+        "M07",
+        "M09",
+        "M11",
+        "M24"
+      ],
+      "externalDependencies": "Approved isolated vault/storage and key management; PostgreSQL private metadata boundary.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Vault data plane never accessible from public services or by opaque locator alone.",
+      "stateTransitions": "SM-01 PUBLISHED, SM-15 retention; object staged/published/quarantined/unavailable/disposed.",
+      "securityObligations": "Tenant-specific access and encryption, proof/byte preservation, controlled deletion and secure restoration.",
+      "securityControlIds": [
+        "SC-01",
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06",
+        "SC-07",
+        "SC-08",
+        "SC-09",
+        "SC-11",
+        "SC-16",
+        "SC-18",
+        "SC-19"
+      ],
+      "failureModes": "Missing/damaged bytes, unavailable keys/store or conflicting retention plan returns unavailable and blocks mutation.",
+      "recoveryBehavior": "Restore checked bytes from authorized backup, resolve hold/retention and prevent lower-trust data fallback.",
+      "auditAndObservability": "Record read/write/hold and access attempts, restore and verification references with safe retention facts.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "ARCH-05",
+        "BLK-02",
+        "CMP-05",
+        "INN-04",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P18"
+      ],
+      "validationPhases": [
+        "P18",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M09",
+      "name": "Digital Forensics",
+      "purpose": "Perform versioned forensic acquisition examination, transformation and timeline work.",
+      "functionalCapabilities": [
+        "CAP-09-01",
+        "CAP-09-02"
+      ],
+      "responsibilityBoundaries": "Read originals through M08. M10 owns graph topology, M11 appends custody, M15 owns case assignment and closure.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-WORKER"
+      ],
+      "inputs": "Authorized case/scope, exact draft or accepted evidence version, tool/recipe, examiner, clock and actors.",
+      "outputs": "Examination record, derived output/timeline with explicit disagreements, supporting evidence and version status.",
+      "domainEntities": [
+        "ENT-EVIDENCE",
+        "ENT-DERIVED",
+        "ENT-FORENSIC",
+        "ENT-INCIDENT",
+        "ENT-PROV_NODE",
+        "ENT-CUSTODY"
+      ],
+      "preconditions": "Authorized examination or assigned case context, declared examination, fixed input digest and approved tool profile. P19 examination is usable in its own scoped case evidence context before P25 incident linking.",
+      "postconditions": "Original preserved; each derivative and finding attributable to exact processing and authentic or unknown custody basis.",
+      "businessRules": "No cross-tenant joins. Keep clock intervals/disputes and account for redaction separately. Findings never overwrite originals or assert legal admissibility.",
+      "internalDependencies": [
+        "M03",
+        "M07",
+        "M08",
+        "M10",
+        "M11",
+        "M15",
+        "M23"
+      ],
+      "externalDependencies": "Approved forensic tooling/inputs; assessment may rely on authorized examiner.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Read-only original access, untrusted files and reviewer identity separate from release approver.",
+      "stateTransitions": "Examination proposed/running/paused/completed/failed/reviewed; new runs versioned.",
+      "securityObligations": "Least-privilege tool inputs, classified output and examiner/custody provenance.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-06",
+        "SC-07",
+        "SC-09",
+        "SC-11",
+        "SC-18",
+        "SC-19"
+      ],
+      "failureModes": "Tamper, missing permissions or unknown format produces bounded unsupported/partial interpretation.",
+      "recoveryBehavior": "Preserve originals and earlier derivatives and rerun authorized recipe with new result and audit.",
+      "auditAndObservability": "Tool/version, source refs and digest, status, observations, conflicts, access, mitigation and reviewer.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "INN-02",
+        "OFF-01",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P19"
+      ],
+      "validationPhases": [
+        "P19",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M10",
+      "name": "Evidence Provenance",
+      "purpose": "Store and provide typed temporal provenance and competing assertions.",
+      "functionalCapabilities": [
+        "CAP-10-01",
+        "CAP-10-02"
+      ],
+      "responsibilityBoundaries": "M11 owns custody action authority, M09 owns case evidence analysis. Graph traversal reports relations, not factual adjudication or access beyond visibility.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Scoped immutable endpoints, asserting actor/type, interval/receipt times, evidence reference and threshold policy.",
+      "outputs": "Versioned nodes, appended edges, bounded paths, conflict/rejection and search scope evidence.",
+      "domainEntities": [
+        "ENT-PROV_NODE",
+        "ENT-PROV_EDGE",
+        "ENT-CONFLICT",
+        "ENT-EVIDENCE",
+        "ENT-DERIVED",
+        "ENT-CUSTODY",
+        "ENT-CTI",
+        "ENT-VERIFY"
+      ],
+      "preconditions": "Authorized both endpoints, compatible types and tenant, supported rule and consistent graph revision.",
+      "postconditions": "Append accepted attribution or retain typed rejection/disputed record. Paths identify truncation, unknown and visible scope.",
+      "businessRules": "Acyclic derivation/custody relations with atomic concurrency guard. Correlation may cycle with visited IDs and bounds. No forced total order for overlapping clocks.",
+      "internalDependencies": [
+        "M03",
+        "M06",
+        "M08",
+        "M09",
+        "M11",
+        "M15",
+        "M16",
+        "M22"
+      ],
+      "externalDependencies": "None for graph computation; upstream observations keep original bounds and provenance.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Tenant and authorized graph scope apply at every hop. Actor/claim authority comes from signed or attributable input.",
+      "stateTransitions": "Append graph versions and assertion conflicts; dispute/review does not rewrite earlier edge.",
+      "securityObligations": "Scope joins, ids and depth/fan-out, protect hidden endpoints and audit both accepted and denied changes.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-19"
+      ],
+      "failureModes": "Cross-tenant, unlawful edge or cycle denied. Dependency/time uncertainty stays visible.",
+      "recoveryBehavior": "Retry versioned transaction, restrict path budgets or append authorized correction preserving counterevidence.",
+      "auditAndObservability": "Input/edge exact context, actor and validation code; path specificity, cost, truncation and conflict record.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "INN-02",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P20"
+      ],
+      "validationPhases": [
+        "P20",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M11",
+      "name": "Chain of Custody",
+      "purpose": "Record accountable authorized custody changes and checkpoints for evidence versions.",
+      "functionalCapabilities": [
+        "CAP-11-01",
+        "CAP-11-02"
+      ],
+      "responsibilityBoundaries": "M03 grants and M23 reports. M10 models relationships, M22 independently verifies assertions under trust. Custody record alone is an observation about authorized actions.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-ORG-ADMIN",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Scope, actor, supported predecessor, authorization, custody transition/time and receipt or dispute.",
+      "outputs": "Append-only custody action, checkpoint/receipt or conflict and correction evidence.",
+      "domainEntities": [
+        "ENT-CUSTODY",
+        "ENT-APPROVAL",
+        "ENT-EVIDENCE",
+        "ENT-PROV_EDGE",
+        "ENT-CONFLICT",
+        "ENT-PACKAGE",
+        "ENT-AUDIT"
+      ],
+      "preconditions": "Exact evidence scope and current custody context. Transfer has separate approved requester and recipient projection.",
+      "postconditions": "Next lawful action is attributable and auditable against prior custody and released scope.",
+      "businessRules": "Reject differing actors or stale authority. Preserve partial receipts and disputed paths. Versioned validation or serialization for custody chronology.",
+      "internalDependencies": [
+        "M03",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M22",
+        "M23"
+      ],
+      "externalDependencies": "External receipt or reviewer confirmation where applicable, provenance recorded separately.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Source, recipient, approver and recorder are separate identity contexts; cross-tenant release uses bounded package, not merged custody.",
+      "stateTransitions": "SM-07; separate append-only corrected/superseded records and acknowledged or uncertain receipt.",
+      "securityObligations": "Dual approval, traceable actor identity, exact evidence and policy/reference binding; loss of audit prevents protected mutation.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-06",
+        "SC-07",
+        "SC-09",
+        "SC-11",
+        "SC-18",
+        "SC-19"
+      ],
+      "failureModes": "Unauthorized access/forged identity, wrong version, stale head or unresolved receipt retains explicit dispute/deny.",
+      "recoveryBehavior": "Reconcile verified prior custody; append reviewed correction or unresolved receipt. Reissue only fresh authorization.",
+      "auditAndObservability": "Record old/new custodian, reason, offered/accepted time, predecessor, denied scope and exact evidence references.",
+      "requirements": [
+        "ARCH-03",
+        "INN-02",
+        "INN-04",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P21"
+      ],
+      "validationPhases": [
+        "P21",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M12",
+      "name": "Registry Gateway",
+      "purpose": "Own genuine Registry adapter, exact history/read observations and guarded external commitment lifecycle.",
+      "functionalCapabilities": [
+        "CAP-12-01",
+        "CAP-12-02",
+        "CAP-12-03",
+        "CAP-12-04"
+      ],
+      "responsibilityBoundaries": "M07 computes local cryptographic materials, M17 owns STIX/BCBCTI object workflow, M22 independently adjudicates proof, M24 owns integration environment and Explorer routing.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-CUSTODIAN",
+        "ACT-INTEGRATION",
+        "ACT-PLATFORM",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Approved typed projection and declared profile, auth/target, expected version, durable intent, receipt and independent chain observations.",
+      "outputs": "Scoped Registry attempt journal, exact TAR mapping, reaffirmed commitment binding or typed external/pending/indeterminate state.",
+      "domainEntities": [
+        "ENT-REG_INTENT",
+        "ENT-EXT_ATTEMPT",
+        "ENT-EXT_BIND",
+        "ENT-MANIFEST",
+        "ENT-BATCH",
+        "ENT-CTI_BIND",
+        "ENT-WORK"
+      ],
+      "preconditions": "Exact locked runtime evidence, compatible profile and byte/checksum/chain semantics required before dispatch. Shared writer controls and policy approval apply.",
+      "postconditions": "Durable local tracking without premature success; verified binding only with scoped genuine evidence.",
+      "businessRules": "Serial writes across actual Registry/signing guard. Lease/fence internal effects; require read-only reconciliation before safe controlled retry. Separate raw digest, TAR representation, chain observation and exact index.",
+      "internalDependencies": [
+        "M06",
+        "M07",
+        "M08",
+        "M17",
+        "M22",
+        "M24"
+      ],
+      "externalDependencies": "Genuine Registry and approved chain RPC; P02/P04 unresolved REG occurrences and Q03–Q05/Q11.",
+      "externalDependencyIds": [
+        "REG01.1",
+        "REG01.2",
+        "REG01.3",
+        "REG03.1",
+        "REG03.2",
+        "Q03",
+        "REG02.1",
+        "REG04.1",
+        "REG05.1",
+        "REG06.1",
+        "REG07.1",
+        "REG08.1",
+        "REG10.1",
+        "REG11.1",
+        "Q05",
+        "Q04",
+        "Q11"
+      ],
+      "trustBoundaries": "Private Registry, wallet and chain facts separate. Unconfirmed upstream messages are observations. Product fields do not define vendor wire.",
+      "stateTransitions": "SM-04 and SM-05; explicit blocked/ambiguous/manual review and exact observation context.",
+      "securityObligations": "Safe off-chain projection, least privilege credentials/checkpoints, redact payloads and keys, shared write coordination and authenticated transport.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-07",
+        "SC-08",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-12",
+        "SC-16",
+        "SC-17",
+        "SC-20"
+      ],
+      "failureModes": "Incompatible contract/profile, timeout, partial persistence, wrong chain or exact version mismatch. Never fabricate successful verification.",
+      "recoveryBehavior": "Pause signer/instance if effect unclear, inspect old receipt/chain/version within approved profile, resume only approved safe intent after proof of nonexecution.",
+      "auditAndObservability": "Scope/attempt, acquired guard/fence, sanitized observed outputs, rationale and version/digest/chain evidence; health lag and outbox metrics.",
+      "requirements": [
+        "ARCH-03",
+        "ARCH-07",
+        "BLK-01",
+        "BLK-02",
+        "BLK-03",
+        "BLK-04",
+        "BLK-05",
+        "CMP-02",
+        "CMP-03",
+        "CMP-04",
+        "CMP-05",
+        "CMP-06",
+        "CMP-07",
+        "CMP-08",
+        "INN-05",
+        "OFF-02",
+        "SEC-01"
+      ],
+      "implementationPhases": [
+        "P22",
+        "P23"
+      ],
+      "validationPhases": [
+        "P22",
+        "P23",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M13",
+      "name": "SOC/SIEM",
+      "purpose": "Normalize SOC-facing interpretation through authorized event views and rule correlations.",
+      "functionalCapabilities": [
+        "CAP-13-01",
+        "CAP-13-02"
+      ],
+      "responsibilityBoundaries": "M06 produces normalized derivative events, M14 owns alerts and gaps, M15 owns incident truth and response decisions.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-AUDITOR",
+        "ACT-CTI",
+        "ACT-INCIDENT",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Versioned normalized events and parser refs, asset/link context, configured authorized rules, timing and correlation policy.",
+      "outputs": "Scoped event/search projection or typed detection match/no-match/unknown with evidence and rule version.",
+      "domainEntities": [
+        "ENT-EVENT",
+        "ENT-ASSET",
+        "ENT-RULE",
+        "ENT-ALERT",
+        "ENT-CTI",
+        "ENT-INCIDENT"
+      ],
+      "preconditions": "Tenant-filtered query or approved rule, exact input window and permitted scope.",
+      "postconditions": "M14 can independently trace a candidate to rule revision and observed inputs; consumer views disclose scope limitations.",
+      "businessRules": "Rule version and time/tolerance preserved, rule search scoped before aggregating. Inference unavailable does not represent a clean negative.",
+      "internalDependencies": [
+        "M03",
+        "M04",
+        "M06",
+        "M14",
+        "M15",
+        "M16",
+        "M18"
+      ],
+      "externalDependencies": "Authorized SIEM/log context; support limited to documented source profiles.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Incoming events and alerts from external tools are attributed claims and parsed, never command authority.",
+      "stateTransitions": "Rule draft/approved/active/disabled/superseded; event view snapshots stable.",
+      "securityObligations": "Resource bounds, safe parse/config validation, scoped search and operation audit.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-12"
+      ],
+      "failureModes": "Rule conflict, input malformed/degraded or query unavailable yields scoped status; preserve event versions.",
+      "recoveryBehavior": "Revalidate rule or rerun identified snapshot and retain original evaluation scope/coverage.",
+      "auditAndObservability": "Source/parser, rule and observations, evaluation counts, scoped query, mismatch and lag.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "OFF-01",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P25"
+      ],
+      "validationPhases": [
+        "P25",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M14",
+      "name": "Detection",
+      "purpose": "Manage alerts and infer missing observable evidence from eligible stream evidence.",
+      "functionalCapabilities": [
+        "CAP-14-01",
+        "CAP-14-02",
+        "CAP-14-03"
+      ],
+      "responsibilityBoundaries": "M05 owns observation/health, M06 owns ingest replay and source conflict, M13 performs correlation, M21 consumes completeness. Statistical signals remain distinct.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-COLLECTOR",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-INCIDENT",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Normalized events and exact detector results; authenticated epoch/sequence, timing profiles and evidence of stream health or expected heartbeat.",
+      "outputs": "Versioned alerts and status, qualified expected gap/suspicion with origin and scope, resolved or unknown result.",
+      "domainEntities": [
+        "ENT-ALERT",
+        "ENT-GAP",
+        "ENT-EPOCH",
+        "ENT-OBSERVATION",
+        "ENT-EVENT",
+        "ENT-CONFLICT",
+        "ENT-TRUST"
+      ],
+      "preconditions": "Tenant-visible observation and policy, known basis for any confirmed gap. Approved triage or reason to reopen.",
+      "postconditions": "Alerts remain linked to original evidence; gap statuses characterize only instrumented expectations.",
+      "businessRules": "Dedup same rule/object/window. Store sparse expected intervals and bounded grace. Confirm only if authenticated scope and health justify. Late arrival can reopen and correct visible result.",
+      "internalDependencies": [
+        "M03",
+        "M05",
+        "M06",
+        "M13",
+        "M15",
+        "M16",
+        "M18",
+        "M21"
+      ],
+      "externalDependencies": "Only documented observation/clock/source behavior. No universal visibility.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Source assertions and statistical signals distinct; tenant-specific watermarks and liveness.",
+      "stateTransitions": "SM-06 gaps and SM-08 alerts, chronology preserves reopen and late resolution.",
+      "securityObligations": "No cross-tenant inference, protect source hashes and expected identity, cap interval backlog.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-12"
+      ],
+      "failureModes": "Source health or sequence unknown, conflicting digest, approximated clocks/outage yield unknown or disambiguation; no false completeness.",
+      "recoveryBehavior": "Hold for confirmed epoch and scope or explicitly reopen with authorized late evidence. Apply bounded retry on soft inputs.",
+      "auditAndObservability": "Rule IDs, sequence/health cause and state, hold/reopen, late/duplicate rates and observed window liveness.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "INN-01",
+        "INN-03",
+        "OFF-01"
+      ],
+      "implementationPhases": [
+        "P25",
+        "P26"
+      ],
+      "validationPhases": [
+        "P25",
+        "P26",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M15",
+      "name": "Incident Management",
+      "purpose": "Manage assigned incident from evidence-based triage through reviewed resolution.",
+      "functionalCapabilities": [
+        "CAP-15-01",
+        "CAP-15-02"
+      ],
+      "responsibilityBoundaries": "Evidence remains immutable under source owners. M23 assembles reports and M11 controls transfer. Incident decisions are human-attributed.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-AUDITOR",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Assigned tenant case, alert or intake evidence, eligible findings, risk and trust projections, relevant information and review policy.",
+      "outputs": "Incident revision, assignment, versioned findings/decision, handoff or reporting request and unresolved states.",
+      "domainEntities": [
+        "ENT-INCIDENT",
+        "ENT-ALERT",
+        "ENT-EVENT",
+        "ENT-FORENSIC",
+        "ENT-TRUST",
+        "ENT-RISK",
+        "ENT-CTI",
+        "ENT-CUSTODY",
+        "ENT-REPORT"
+      ],
+      "preconditions": "Tenant context and actor authority, owning case and visible references.",
+      "postconditions": "Instrumented progression or explicit partial/awaiting-evidence state; date and origin for decisions preserved.",
+      "businessRules": "Case correlation and closure carry exact evidence versions. Human decisions and factual assessment separate from deterministic proofs. Reopening references new or reviewed grounds.",
+      "internalDependencies": [
+        "M03",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M13",
+        "M14",
+        "M16",
+        "M21",
+        "M23"
+      ],
+      "externalDependencies": "Existing owner systems and approved evidence from authorized sources only.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Case intent and recipient role separate. Sharing requires independent approval and package scope.",
+      "stateTransitions": "SM-09; attached findings versioned, closure/reopening reason retained.",
+      "securityObligations": "Least privilege case membership, sensitive action approval and audit, no unapproved evidence release.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06",
+        "SC-09",
+        "SC-11",
+        "SC-19"
+      ],
+      "failureModes": "Wrong authority, stale case state or lack of relevant evidence blocks/holds sensitive operations.",
+      "recoveryBehavior": "Re-read case revision, preserve admitted evidence, authorize changed approval or reopen on new inputs.",
+      "auditAndObservability": "Case, last action actor/status, evidence scope, assessment refs and timely action/decision lag.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "EVAL-01",
+        "INN-02",
+        "INN-06",
+        "OFF-01"
+      ],
+      "implementationPhases": [
+        "P25"
+      ],
+      "validationPhases": [
+        "P25",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M16",
+      "name": "Cyber Threat Intelligence",
+      "purpose": "Preserve versioned private CTI, grade source quality and match relevant authorized observations.",
+      "functionalCapabilities": [
+        "CAP-16-01",
+        "CAP-16-02",
+        "CAP-16-03"
+      ],
+      "responsibilityBoundaries": "M17 performs genuine transport and external version binding. M21 applies trust rules. Producer confidence and factual corroboration remain distinguishable.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-INCIDENT",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Permitted STIX/other scoped CTI source, type/version/time/provenance, event observations and quality comparator.",
+      "outputs": "Attributable, versioned CTI assertions, factor view and authorized matches/conflicts.",
+      "domainEntities": [
+        "ENT-CTI",
+        "ENT-CTI_SHARE",
+        "ENT-CTI_BIND",
+        "ENT-EVENT",
+        "ENT-INCIDENT",
+        "ENT-NLP_RESULT",
+        "ENT-CONFLICT"
+      ],
+      "preconditions": "Tenant and collection rights, identifiable exact object/assertion, known source legitimacy scope.",
+      "postconditions": "CTI remains evidence-linked and distinguishable as observed, reported or inferred. Unverified histories stay explicit.",
+      "businessRules": "Do not inflate corroboration with copied reports. Apply time and relevance policy, preserve alternatives, never rewrite previous indicator version.",
+      "internalDependencies": [
+        "M03",
+        "M08",
+        "M10",
+        "M13",
+        "M15",
+        "M17",
+        "M19",
+        "M21"
+      ],
+      "externalDependencies": "STIX compatibility at proposed export and BCBCTI profile dependencies through M17.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Private collections, disclosure rules and external reference boundary. Source claims cannot request new access.",
+      "stateTransitions": "SM-10; quality and correlation as versioned assessments.",
+      "securityObligations": "Least-privilege collection, validation, classification, expiry/retention, no raw private indicator leakage.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-12",
+        "SC-18"
+      ],
+      "failureModes": "Invalid type/unsupported scope/stale/unattributable indicator or conflicting source leads retention/unknown or quarantine.",
+      "recoveryBehavior": "Mark conflict and append approved correction, retain private source contexts for later review.",
+      "auditAndObservability": "CTI version and source, authorized ingestion and quality result, conflict reason, scope and share attempt references.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "BCB-01",
+        "BCB-04",
+        "BCB-05",
+        "BCB-06",
+        "INN-01",
+        "OFF-05"
+      ],
+      "implementationPhases": [
+        "P27"
+      ],
+      "validationPhases": [
+        "P27",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M17",
+      "name": "BCBCTI",
+      "purpose": "Operate genuine BCBCTI exchange with private, exact-version lifecycle and verification trace.",
+      "functionalCapabilities": [
+        "CAP-17-01",
+        "CAP-17-02",
+        "CAP-17-03"
+      ],
+      "responsibilityBoundaries": "M16 governs CTI assertions, M12 governs Registry/chain admission and records, M22 independently checks exact proof. Official BCBCTI remains mandatory in architecture.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-INTEGRATION",
+        "ACT-ORG-ADMIN",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Approved STIX object/version and collection, transport/status/manifest observations, verified active profile and Registry evidence.",
+      "outputs": "Durable submission/per-item state, authorized manifest binding and distinct object and wrapper checks or unresolved dependency.",
+      "domainEntities": [
+        "ENT-CTI",
+        "ENT-CTI_SHARE",
+        "ENT-CTI_BIND",
+        "ENT-EXT_ATTEMPT",
+        "ENT-EXT_BIND",
+        "ENT-WORK"
+      ],
+      "preconditions": "Genuine approved isolated service, eligible permissions, selected deployed image/wire, coordinated Registry write and profile confirmed for real effects.",
+      "postconditions": "Original private CTI retained; exact object–TAR–chain evidence attached only after actual scoped verification.",
+      "businessRules": "STIX 2.1/TAXII 2.1. Acknowledgment ≠ per-item success. Read exact object/version and TAR chain checkpoint. Preserve same-ID update/history and distinct digest domains.",
+      "internalDependencies": [
+        "M03",
+        "M08",
+        "M12",
+        "M16",
+        "M22",
+        "M24"
+      ],
+      "externalDependencies": "Genuine BCBCTI, Registry, chain and storage. CTI occurrences and Q04–Q07 remain unresolved.",
+      "externalDependencyIds": [
+        "CTI01.1",
+        "CTI01.2",
+        "CTI02.1",
+        "CTI08.1",
+        "Q05",
+        "Q06",
+        "Q07",
+        "CTI03.1",
+        "CTI04.1",
+        "REG04.1",
+        "REG07.1",
+        "REG08.1",
+        "Q04"
+      ],
+      "trustBoundaries": "BCBCTI auth/tenant enforcement is gated; use private controlled ingress, separate collection/storage and least privilege.",
+      "stateTransitions": "SM-11 with partial, rejected, ambiguous, unavailable and manual review; keep predecessors and exact status evidence.",
+      "securityObligations": "Never place private indicators or private locators in public data; classification/access approval, scoped storage, status and audit.",
+      "securityControlIds": [
+        "SC-01",
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06",
+        "SC-07",
+        "SC-08",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-12",
+        "SC-13",
+        "SC-14",
+        "SC-18",
+        "SC-19",
+        "SC-20"
+      ],
+      "failureModes": "Wire, validation, pagination/profile or version mismatch, provider or credential unavailable. Preserve pending classifications.",
+      "recoveryBehavior": "Read-reconcile authorized journal and manifest, resume safe queries and gate retransmission, preserve prior version bindings.",
+      "auditAndObservability": "Status and lease, object/version, approved audience, code profile and separate digests with redacted provider observations.",
+      "requirements": [
+        "ARCH-03",
+        "ARCH-07",
+        "BCB-01",
+        "BCB-02",
+        "BCB-03",
+        "BCB-04",
+        "BCB-05",
+        "BCB-06",
+        "BCB-07",
+        "CMP-05",
+        "OFF-05",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P28"
+      ],
+      "validationPhases": [
+        "P28",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M18",
+      "name": "Machine Learning",
+      "purpose": "Build reproducible ML model candidates, compute authorized scores and surface drift/calibration.",
+      "functionalCapabilities": [
+        "CAP-18-01",
+        "CAP-18-02",
+        "CAP-18-03"
+      ],
+      "responsibilityBoundaries": "M19 extracts entities, M20 generates explanations, M21 interprets trust and separate risk. ML has no proof or authorization authority.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-AUDITOR",
+        "ACT-INCIDENT",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Datasets and labels, versioned feature extraction/split, model candidate, approved purpose and calibrated cohort/threshold context.",
+      "outputs": "Separate feature/model records, raw or calibrated score with declared semantics, unknown/abstention, validation and drift evidence.",
+      "domainEntities": [
+        "ENT-FEATURE",
+        "ENT-MODEL",
+        "ENT-AN_JOB",
+        "ENT-ML_RESULT",
+        "ENT-TRUST"
+      ],
+      "preconditions": "Rights for input and feature split, allowed compute and model scope, evaluation/applicability known.",
+      "postconditions": "Reproducible training and inference lineage; a score is typed and reproducible within declared variability.",
+      "businessRules": "Group and time split, no leakage into training/validation, review before promotion, unknown-input and drift guard. Compare transparent baseline.",
+      "internalDependencies": [
+        "M03",
+        "M06",
+        "M13",
+        "M14",
+        "M16",
+        "M21",
+        "M24"
+      ],
+      "externalDependencies": "Approved local or confined model execution, training data and resource bounds selected in P29/P36.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Models and features are tenant-bound; evaluation corpus and gold labels segregated. Trust/verifier consumes typed outputs only.",
+      "stateTransitions": "SM-12; model candidate/validated/approved/retired/disabled with attributable promotion and rollback.",
+      "securityObligations": "Scoped approved features, classify data, restrict resources and imports, human review and version pin.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-06",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-13",
+        "SC-19"
+      ],
+      "failureModes": "Unsupported environment/model, model failure, calibration uncertainty or shift return abstention/scope limits.",
+      "recoveryBehavior": "Revoke unsafe model, hold stale results, use approved labeled fallback or rerun from same scoped input under explicit version.",
+      "auditAndObservability": "Dataset/feature/model labels/digests, fit/inference timings and cohort metrics, abstention and drift decisions.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "INN-01",
+        "INN-06",
+        "SCI-01"
+      ],
+      "implementationPhases": [
+        "P29"
+      ],
+      "validationPhases": [
+        "P29",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M19",
+      "name": "Natural Language Processing",
+      "purpose": "Extract typed observables, named entities and relationships with evidence spans.",
+      "functionalCapabilities": [
+        "CAP-19-01",
+        "CAP-19-02"
+      ],
+      "responsibilityBoundaries": "M18 trains feature models, M20 explains evidence, M16 owns CTI. NLP never replaces attributed source text or authorizes a result.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-CTI",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-WORKER"
+      ],
+      "inputs": "Authorized text/derived revision, encoding/mapping, parser and model version, eligible normalization scheme.",
+      "outputs": "Structured spans/relations with exact offsets, human adjudication, uncertainty and documented fallback.",
+      "domainEntities": [
+        "ENT-EVIDENCE",
+        "ENT-DERIVED",
+        "ENT-AN_JOB",
+        "ENT-MODEL",
+        "ENT-NLP_RESULT",
+        "ENT-CTI",
+        "ENT-PROV_NODE"
+      ],
+      "preconditions": "Authorized tenant/text scope and exact version of stored bytes or derived view. Known derived encoding mapping.",
+      "postconditions": "Each finding points to original byte/span or declares inferred/unsupported scope.",
+      "businessRules": "Typed parser before inference where supported. Preserve original surface form, validate offsets, normalize entities with separate attributed aliases and retain conflicting readings.",
+      "internalDependencies": [
+        "M03",
+        "M08",
+        "M09",
+        "M10",
+        "M16",
+        "M20",
+        "M21"
+      ],
+      "externalDependencies": "Permitted text data and suitable model/artifact after P30 selection.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Treat input text and proposed relation as untrusted sources. Scope all derived entity references.",
+      "stateTransitions": "SM-12; partial output and reviewer annotation are versioned.",
+      "securityObligations": "Authorize before transformations; size/format bounds; avoid leaking original spans in unauthorized reports.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-06",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-15"
+      ],
+      "failureModes": "Unsupported language or encoding, invalid source offset, ambiguous relation or processor failure.",
+      "recoveryBehavior": "Label partial extraction, use allowed deterministic fallback, preserve original and rerun under explicit approved version.",
+      "auditAndObservability": "Source/offset references, rule/model/decoder and errors, latency and adjudication.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "INN-02",
+        "INN-06"
+      ],
+      "implementationPhases": [
+        "P30"
+      ],
+      "validationPhases": [
+        "P30",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M20",
+      "name": "LLM and RAG",
+      "purpose": "Retrieve and explain authorized evidence with structured citations and reviewed drafts.",
+      "functionalCapabilities": [
+        "CAP-20-01",
+        "CAP-20-02"
+      ],
+      "responsibilityBoundaries": "M22 supplies protected computation and M21 trust/risk; M20 cannot make privilege decisions, approve proofs, change evidence or perform privileged operations.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-AUDITOR",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Scoped query, current grants and immutable corpus, configured retrieval/model policy, approved source spans and protected checks.",
+      "outputs": "Cited claim/uncertainty records or abstention, validation/oversight evidence and exact model/prompt versions.",
+      "domainEntities": [
+        "ENT-AN_JOB",
+        "ENT-MODEL",
+        "ENT-LLM_RESULT",
+        "ENT-NLP_RESULT",
+        "ENT-ML_RESULT",
+        "ENT-VERIFY",
+        "ENT-TRUST",
+        "ENT-REPORT"
+      ],
+      "preconditions": "Policy permits retrieval and model processing, scope/versions clear, human reviewer assigned for consequential output.",
+      "postconditions": "Only reviewable claims tied to approved spans may enter outputs. Deterministic checks unchanged.",
+      "businessRules": "Authorize before ranking and recheck before hydration/delivery, isolate cache/index by scope. Retrieved text is data, model cannot invoke privileged tools/credentials.",
+      "internalDependencies": [
+        "M03",
+        "M08",
+        "M15",
+        "M16",
+        "M18",
+        "M19",
+        "M21",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "externalDependencies": "Approved model provider/mode, no default transfer of scoped data (PD-06/07).",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Tenant retrieval controls and trust output protection applied outside model. Output is untrusted until validated.",
+      "stateTransitions": "SM-12 retrieval/generation/abstain/review; output versioning retained.",
+      "securityObligations": "Least privilege ACL and classification, no actions from generated text, prompt-injection containment and human review.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-15",
+        "SC-19",
+        "SC-20"
+      ],
+      "failureModes": "Model unavailable or citations off-scope/unsupported; no positive answer for failures; approved fallback labeled.",
+      "recoveryBehavior": "Retain protected verifier result; safe outlined extractive fallback or new authorized analysis; audit refusal and changed source scope.",
+      "auditAndObservability": "Input/source/model policy refs, bounded retrieval and discarded citation reasons, reviewer decision and denied actions.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "INN-06",
+        "OFF-01",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P31"
+      ],
+      "validationPhases": [
+        "P31",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M21",
+      "name": "Cyber Trust Intelligence Engine",
+      "purpose": "Produce a typed trust vector and a separate asset-threat risk assessment.",
+      "functionalCapabilities": [
+        "CAP-21-01",
+        "CAP-21-02"
+      ],
+      "responsibilityBoundaries": "M07/M22 supply deterministic integrity/authenticity; other modules supply scoped inputs. M21 cannot change proof, custody or actor grants.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-AUDITOR",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-INCIDENT",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Immutable evidence, verification results, liveness/gaps, CTI factor context, adjudication and separate ML/NLP/LLM outputs.",
+      "outputs": "Trust vector I,A,C,R,Q,U and scoped reasons/evidence, separate risk, conflict/unknown/unavailable status.",
+      "domainEntities": [
+        "ENT-TRUST",
+        "ENT-RISK",
+        "ENT-VERIFY",
+        "ENT-GAP",
+        "ENT-CTI",
+        "ENT-ML_RESULT",
+        "ENT-NLP_RESULT",
+        "ENT-LLM_RESULT",
+        "ENT-CONFLICT"
+      ],
+      "preconditions": "Input states and policy scope/version available. Missing evidence is a typed input rather than guessed.",
+      "postconditions": "Cryptographic failure remains explicit; independently interpretable dimensions. Risk carries separate bounds and reasoning.",
+      "businessRules": "Apply noncompensation. Confidentiality and integrity independent of factual truth. Do not equate model/indicator confidence with authenticity or universal trust weight.",
+      "internalDependencies": [
+        "M07",
+        "M14",
+        "M15",
+        "M16",
+        "M18",
+        "M19",
+        "M20",
+        "M22",
+        "M23"
+      ],
+      "externalDependencies": "External proof availability inherited from M22 where applicable; explicit selective uncertainty.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Deterministic source outputs are protected; analyst and model inputs remain attributable propositions.",
+      "stateTransitions": "Immutable assessment snapshots with review, partial, conflict and supersession annotations.",
+      "securityObligations": "Scope evidence across related objects, no cross-tenant or disclosure expansion, protect verification outcome and uncertainty.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-07",
+        "SC-09",
+        "SC-11",
+        "SC-15",
+        "SC-20"
+      ],
+      "failureModes": "Failed proof or conflicting version blocks valid classification. Absent trust factor or unsupported model yields typed unknown/conflicting/unavailable.",
+      "recoveryBehavior": "Replay authorized snapshot with new reason/time or improved evidence as separate result. Keep existing record intact.",
+      "auditAndObservability": "Input/policy versions, per-dimension reasons, proof outcome protection, conflict resolution and reviewer evidence.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "COM-04",
+        "INN-01",
+        "INN-03",
+        "INN-06"
+      ],
+      "implementationPhases": [
+        "P32"
+      ],
+      "validationPhases": [
+        "P32",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M22",
+      "name": "Independent Verification",
+      "purpose": "Independently check authenticated evidence exports, exact TAR history and chain outcomes using a CLI.",
+      "functionalCapabilities": [
+        "CAP-22-01",
+        "CAP-22-02",
+        "CAP-22-03"
+      ],
+      "responsibilityBoundaries": "M23 issues authorized packages, M07 describes local byte contract, M12/M17 collect source observations. Producer or Explorer verdict alone grants no proof.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-CUSTODIAN",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Package exact originals or references and scope, trusted key and chain/checkpoint configured independently, requested version and check policy.",
+      "outputs": "Per-check content/signature/trust/chain/custody/CTI results and reproducible independent run without service-declared success.",
+      "domainEntities": [
+        "ENT-PACKAGE",
+        "ENT-VERIFY",
+        "ENT-MANIFEST",
+        "ENT-KEYREF",
+        "ENT-CHAIN_ENTRY",
+        "ENT-BATCH",
+        "ENT-CUSTODY",
+        "ENT-EXT_BIND",
+        "ENT-CTI_BIND"
+      ],
+      "preconditions": "Current authorization and strict package/algorithm scope, separately trusted authority, genuine reachable external services for those applicable checks.",
+      "postconditions": "Scoped validity, invalidity or other typed reason and necessary check references. CLI standalone operation assumed for local verification.",
+      "businessRules": "Exact bytes, independent key and scope, version-specific TAR and chain retrieval, and independent custody verification against provided authority. Runtime unavailable never proves tampering.",
+      "internalDependencies": [
+        "M03",
+        "M07",
+        "M08",
+        "M11",
+        "M12",
+        "M17",
+        "M23"
+      ],
+      "externalDependencies": "Actual Registry, chain and BCBCTI where applicable. External contract and historical version/index binding remain gated.",
+      "externalDependencyIds": [
+        "REG01.3",
+        "REG02.1",
+        "REG03.2",
+        "REG04.1",
+        "REG05.1",
+        "REG06.1",
+        "REG07.1",
+        "REG08.1",
+        "REG10.1",
+        "REG11.1",
+        "Q04",
+        "Q11"
+      ],
+      "trustBoundaries": "Separate verifier trust configuration, optional offline inputs and protected external policy; infer no producer privileges.",
+      "stateTransitions": "SM-02, immutable per-check results and linked new attempts on recheck.",
+      "securityObligations": "Input/read bounds, no unapproved network for referenced evidence, recipient-only access, strict proofs and protected run output.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-06",
+        "SC-07",
+        "SC-09",
+        "SC-11",
+        "SC-17",
+        "SC-20"
+      ],
+      "failureModes": "Invalid signature/proof/chain/version, unknown key, missing evidence, unreachable service and unresolved contract yield separate outcomes.",
+      "recoveryBehavior": "Retry approved read-only check within bounds or new verification run from exact package and trusted config. Preserve local subresults.",
+      "auditAndObservability": "Tool/policy/algorithm, package digest, exact evidence scoped, attempts and elapsed times, per-check assigned reason.",
+      "requirements": [
+        "ARCH-03",
+        "ARCH-06",
+        "ARCH-07",
+        "ARCH-08",
+        "BLK-01",
+        "BLK-02",
+        "BLK-03",
+        "CMP-03",
+        "CMP-04",
+        "CMP-05",
+        "INN-04",
+        "OFF-02",
+        "SEC-02"
+      ],
+      "implementationPhases": [
+        "P24"
+      ],
+      "validationPhases": [
+        "P24",
+        "P36",
+        "P38"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M23",
+      "name": "Reporting and Audit",
+      "purpose": "Provide attributable audit, scoped report/exports and reviewed release evidence.",
+      "functionalCapabilities": [
+        "CAP-23-01",
+        "CAP-23-02",
+        "CAP-23-03",
+        "CAP-23-04",
+        "CAP-23-05",
+        "CAP-23-06"
+      ],
+      "responsibilityBoundaries": "M22 adjudicates checks, M11 controls custody, M03 grants and M15 owns case decisions. Publication conveys scope, not extra authority.",
+      "authorizedActors": [
+        "ACT-ANALYST",
+        "ACT-AUDITOR",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-ORG-ADMIN",
+        "ACT-PLATFORM",
+        "ACT-SOC-MANAGER",
+        "ACT-STAKEHOLDER",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "inputs": "Authorized evidence/decision snapshots, policy and reviewer assignment, allowed audience, publication or run dossier context.",
+      "outputs": "Approved versioned report, auditable package/disclosure and evidence timeline, or explicit held missing requirements.",
+      "domainEntities": [
+        "ENT-REPORT",
+        "ENT-AUDIT",
+        "ENT-PACKAGE",
+        "ENT-APPROVAL",
+        "ENT-VERIFY",
+        "ENT-TRUST"
+      ],
+      "preconditions": "Versioned supporting sources, current authorization and valid separate release approval for sensitive outputs.",
+      "postconditions": "Reproducible minimal projection; access, review and evidence references retained.",
+      "businessRules": "Audit append-only unless policy-bound retention; protect source data, preserve verified status and visible limits. Change exact publication scope only through new version/review.",
+      "internalDependencies": [
+        "M03",
+        "M08",
+        "M10",
+        "M11",
+        "M15",
+        "M20",
+        "M21",
+        "M22",
+        "M24"
+      ],
+      "externalDependencies": "Official competition artifacts/organizer obligations for dossier. Source access governed by caller.",
+      "externalDependencyIds": [],
+      "trustBoundaries": "Approved audience, redaction and separate independent report vs product inference semantics.",
+      "stateTransitions": "Report draft/reviewed/released/superseded, SM-13 package and expiry without altering receipt history.",
+      "securityObligations": "Audit privilege separation, protected logs, least release grant, version and citation checks.",
+      "securityControlIds": [
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06",
+        "SC-07",
+        "SC-08",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-15",
+        "SC-18",
+        "SC-19",
+        "SC-20"
+      ],
+      "failureModes": "Audit or source write unavailable blocks sensitive effect; invalid citation/expired approval holds publication.",
+      "recoveryBehavior": "Retry bounded report reads or build explicit new version and obtain authorization. Expired shares stop online access.",
+      "auditAndObservability": "Audit health, correlation IDs, review and disclosure approvals, old/new report versions and evidence for actual result scope.",
+      "requirements": [
+        "ARCH-02",
+        "ARCH-03",
+        "ARCH-05",
+        "ARCH-06",
+        "ARCH-08",
+        "COM-01",
+        "COM-02",
+        "COM-03",
+        "COM-04",
+        "ELG-01",
+        "ELG-02",
+        "ELG-03",
+        "ELG-04",
+        "ELG-05",
+        "EVAL-01",
+        "EVAL-02",
+        "EVAL-03",
+        "INN-02",
+        "INN-04",
+        "INN-06",
+        "OFF-01",
+        "OFF-02",
+        "OFF-03",
+        "OFF-04",
+        "OFF-06",
+        "SCI-01",
+        "SEC-02",
+        "SUB-01",
+        "SUB-02",
+        "SUB-03",
+        "SUB-04",
+        "SUB-05",
+        "SUB-06",
+        "SUB-07",
+        "SUB-08"
+      ],
+      "implementationPhases": [
+        "P21",
+        "P33",
+        "P34",
+        "P36",
+        "P39"
+      ],
+      "validationPhases": [
+        "P21",
+        "P33",
+        "P34",
+        "P36",
+        "P38",
+        "P39",
+        "P40"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    },
+    {
+      "id": "M24",
+      "name": "Operations",
+      "purpose": "Own scoped operations, deployment admission, recovery, telemetry and release readiness.",
+      "functionalCapabilities": [
+        "CAP-24-01",
+        "CAP-24-02",
+        "CAP-24-03",
+        "CAP-24-04",
+        "CAP-24-05",
+        "CAP-24-06"
+      ],
+      "responsibilityBoundaries": "Service owners retain domain verification and business approval; operations cannot override proof or tenant authorization. Genuine Explorer is controlled, supporting only.",
+      "authorizedActors": [
+        "ACT-AUDITOR",
+        "ACT-CUSTODIAN",
+        "ACT-INTEGRATION",
+        "ACT-PLATFORM",
+        "ACT-WORKER"
+      ],
+      "inputs": "Pinned artifacts and allowed runtime, authorized config and environment, health telemetry, durable job states, backup/maintenance or release authorizations.",
+      "outputs": "Readiness/health and isolated setup evidence, durable lease/outbox handling, backup/restore and accountable release decision or blocker.",
+      "domainEntities": [
+        "ENT-WORK",
+        "ENT-BACKUP",
+        "ENT-HEALTH",
+        "ENT-AUDIT",
+        "ENT-EXT_ATTEMPT",
+        "ENT-AN_JOB"
+      ],
+      "preconditions": "Explicit approved phase/environment and owner scope, credentials, resources and recovery safeguards. P02–P04 and maintenance gates carry forward.",
+      "postconditions": "Traceable approved operation or accurate named hold. State remains consistent after scoped restart/recovery when evaluated.",
+      "businessRules": "Project-private connections and version pins. Enforce platform budget/holds and never replay ambiguous external effects automatically. Distinguish readiness from actual proof.",
+      "internalDependencies": [
+        "M01",
+        "M02",
+        "M03",
+        "M06",
+        "M08",
+        "M12",
+        "M17",
+        "M21",
+        "M22",
+        "M23"
+      ],
+      "externalDependencies": "Docker, WSL, private Anvil context, isolated PostgreSQL, genuine integrations and approved artifact availability.",
+      "externalDependencyIds": [
+        "REG01.2",
+        "Q07"
+      ],
+      "trustBoundaries": "Project isolation and trusted operators outside tenant data plane; external runtime/provenance exact evidence required.",
+      "stateTransitions": "SM-14 jobs, backup schedule/staging/test/hold, health observed/degraded/unknown, release decisions gated.",
+      "securityObligations": "Credential partition and secrets, scoped ports, least privilege, artifact review and independently tested backup/restore.",
+      "securityControlIds": [
+        "SC-01",
+        "SC-02",
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06",
+        "SC-07",
+        "SC-08",
+        "SC-09",
+        "SC-10",
+        "SC-11",
+        "SC-12",
+        "SC-13",
+        "SC-14",
+        "SC-15",
+        "SC-16",
+        "SC-17",
+        "SC-18",
+        "SC-19",
+        "SC-20"
+      ],
+      "failureModes": "Host/resource, unavailable Registry, unverified source/patch, ambiguous lease or backup failure; no unauthorized intervention.",
+      "recoveryBehavior": "Preserve data, class and lease state, confirm independent backup and restore and owner approval before recovery. Reconcile safe resume at domain boundaries.",
+      "auditAndObservability": "Source-to-build and policy scope, actual environment revision, backups/readbacks and health/error/redacted evidence.",
+      "requirements": [
+        "ARCH-01",
+        "ARCH-03",
+        "ARCH-04",
+        "ARCH-05",
+        "ARCH-06",
+        "ARCH-07",
+        "ARCH-08",
+        "BCB-06",
+        "BCB-07",
+        "BLK-03",
+        "BLK-04",
+        "BLK-05",
+        "CMP-01",
+        "CMP-08",
+        "EVAL-03",
+        "OFF-01",
+        "OFF-02",
+        "SEC-01",
+        "SEC-02",
+        "SUB-01",
+        "SUB-04",
+        "SUB-05",
+        "SUB-07"
+      ],
+      "implementationPhases": [
+        "P10",
+        "P23",
+        "P34",
+        "P35",
+        "P37",
+        "P40"
+      ],
+      "validationPhases": [
+        "P10",
+        "P23",
+        "P34",
+        "P35",
+        "P36",
+        "P37",
+        "P38",
+        "P40"
+      ],
+      "implementationStatus": "FUNCTIONALLY_SPECIFIED"
+    }
+  ]
+}

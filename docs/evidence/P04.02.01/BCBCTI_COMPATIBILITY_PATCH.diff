@@ -1,0 +1,928 @@
+--- /dev/null
++++ b/Controllers/ArtifactController.cs
+@@ -0,0 +1,36 @@
++using System.Buffers.Text;
++using System.Net;
++using Compellio.Bcbcti.Models.Stix;
++using Compellio.Bcbcti.Services.Storage;
++using Microsoft.AspNetCore.Mvc;
++
++namespace Compellio.Bcbcti.Controllers;
++
++[ApiController]
++[Route("objects")]
++public sealed class ArtifactController(IStreamObjectStore store, IConfiguration configuration) : ControllerBase
++{
++    [HttpGet("{digest}.json")]
++    public async Task<IActionResult> Get(string digest, CancellationToken ct)
++    {
++        if (!configuration.GetValue<bool>("BCBCTI:Storage:FileSystem:ServeLoopbackArtifacts") ||
++            configuration["BCBCTI:Storage:Provider"] != "FileSystem" ||
++            HttpContext.Connection.RemoteIpAddress is not IPAddress remote || !IPAddress.IsLoopback(remote) ||
++            digest.Length != 43 || !digest.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'))
++            return NotFound();
++
++        var bytes = Base64Url.DecodeFromChars(digest);
++        if (bytes.Length != 32 || Base64Url.EncodeToString(bytes) != digest)
++            return NotFound();
++        var objectFile = await store.FindObjectAsync($"objects/{digest}.json", ct);
++        if (objectFile is null)
++            return NotFound();
++        if (objectFile.Metadata.ChecksumSha256 != Convert.ToBase64String(bytes))
++        {
++            await objectFile.Body.DisposeAsync();
++            throw new InvalidDataException("Artifact bytes do not match their content address.");
++        }
++        Response.Headers.CacheControl = "no-store";
++        return File(objectFile.Body, StixConstants.MediaType);
++    }
++}
+--- a/Controllers/ObjectController.cs
++++ b/Controllers/ObjectController.cs
+@@ -8,6 +8,9 @@
+ using Compellio.Bcbcti.Services.Serialization.Primitives;
+ using Compellio.Bcbcti.Services.Taxii;
+ using Compellio.Bcbcti.Services.Taxii.Exceptions;
++using Compellio.Bcbcti.Services.Taxii.Mappers;
++using Compellio.Bcbcti.Repositories;
++using Compellio.Bcbcti.Models.Documents;
+ using Microsoft.AspNetCore.Mvc;
+ 
+ namespace Compellio.Bcbcti.Controllers;
+@@ -19,15 +22,29 @@
+ public class ObjectController(CollectionsManager collections) : ControllerBase
+ {
+     [HttpGet(Name = "GetObject")]
+-    public StixObject Get(string collectionId, string objectId, [FromQuery] FilteringParameters filters)
++    public async Task<ActionResult<EnvelopeResource>> Get(string collectionId, string objectId,
++        [FromQuery] FilteringParameters filters, ObjectRegistrationRepository registrations,
++        ManifestRepository manifests, StixObjectRepository objects, CancellationToken ct)
+     {
+         var collection = collections.Find(collectionId);
+         CollectionNotFoundException.ThrowIfNull(collection, collectionId);
+ 
+         UnsupportedFilteringException.ThrowIfMatchPresent(filters);
+ 
+-        // TODO return STIX object resource + append extra registration metadata + X-TAXII headers
+-        throw new NotImplementedException();
++        var registration = (await registrations.FindObjectRegistration(objectId, ct))?.Body;
++        if (registration is null || registration.CollectionId != collection.Id ||
++            registration.State != RegistrationState.Registered || registration.CurrentVersion is not { } version)
++            return NotFound();
++
++        var manifest = await manifests.FindManifestEntry(version.ManifestKey, ct);
++        if (manifest?.Body.ReceiptId != version.ReceiptId)
++            return NotFound();
++        if (filters.AddedAfter is DateTime addedAfter && version.CompletedAt <= addedAfter)
++            return Ok(EnvelopeMapper.ToResource([]));
++
++        var stix = await objects.GetStixObject(version.ObjectKey, ct);
++        return Ok(EnvelopeMapper.ToResource([stix.Body], dateAddedFirst: version.CompletedAt,
++            dateAddedLast: version.CompletedAt));
+     }
+ 
+     [HttpDelete(Name = "DeleteObject")]
+--- a/Exceptions/TaxiiExceptionHandler.cs
++++ b/Exceptions/TaxiiExceptionHandler.cs
+@@ -1,6 +1,7 @@
+ // SPDX-FileCopyrightText: Copyright (c) 2026 Compellio S.A.
+ // SPDX-License-Identifier: Apache-2.0
+ 
++using System.Text.Json;
+ using Compellio.Bcbcti.Models.Taxii;
+ using Compellio.Bcbcti.Services.Taxii.Exceptions;
+ using Microsoft.AspNetCore.Diagnostics;
+@@ -19,20 +20,24 @@
+         var (status, title) = exception switch
+         {
+             CollectionNotFoundException => (StatusCodes.Status404NotFound, "Collection not found"),
+-            _ => (StatusCodes.Status500InternalServerError, "Internal Error")
++            _ => (StatusCodes.Status500InternalServerError, "Internal error")
+         };
+ 
+         var error = new ErrorResource
+         {
+             Title = title,
+-            Description = exception is TaxiiException ? exception.Message : null,
+             HttpStatus = status.ToString()
+         };
+ 
+         httpContext.Response.StatusCode = status;
+-        httpContext.Response.ContentType = "application/taxii+json;version=2.1";
+-        await httpContext.Response.WriteAsJsonAsync(error, cancellationToken);
++        await httpContext.Response.WriteAsJsonAsync(error, ErrorJson, "application/taxii+json;version=2.1", cancellationToken);
+ 
+         return true;
+     }
+-}
+\ No newline at end of file
++
++    private static readonly JsonSerializerOptions ErrorJson = new()
++    {
++        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
++        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
++    };
++}
+--- a/Models/Documents/JournalEntry.cs
++++ b/Models/Documents/JournalEntry.cs
+@@ -22,7 +22,6 @@
+ 
+         [JsonIgnore]
+         [MemberNotNullWhen(true, nameof(SubmitFailureReason))] 
+-        [MemberNotNullWhen(false, nameof(ReceiptId), nameof(ObjectId))]
+         public bool HasFailedEarly => SubmitFailureReason is not null;
+     }
+ 
+@@ -30,4 +29,4 @@
+     public required Guid CollectionId { get; set; }
+     public required DateTime RequestTimestamp { get; set; }
+     public required Object[] Objects { get; set; }
+-}
+\ No newline at end of file
++}
+--- a/Models/Documents/RegistrationReceipt.cs
++++ b/Models/Documents/RegistrationReceipt.cs
+@@ -12,7 +12,8 @@
+ {
+     Sent,
+     Succeeded,
+-    Failed
++    Failed,
++    ReconciliationRequired
+ }
+ 
+ public class RegistrationReceipt
+@@ -44,6 +45,7 @@
+     public required DateTime SubmittedAt { get; set; } // when BCBCTI server received the object
+     public required DateTime SentAt { get; set; } // when Registry API was called
+     public DateTime? CompletedAt { get; set; } // when Registry API came back (webhook)
++    public string? ConfirmedTarId { get; set; }
+ 
+     public string? FailureReason { get; set; }
+ 
+@@ -75,6 +77,7 @@
+             SubmittedAt = SubmittedAt,
+             SentAt = SentAt,
+             CompletedAt = completedAt,
++            ConfirmedTarId = tarId,
+ 
+             Metadata = new RegistrationMetadata()
+             {
+@@ -83,6 +86,13 @@
+                 Version = Metadata.Version,
+             },
+         };
++    }
++
++    public RegistrationReceipt AwaitingLocalPersistence(DateTime confirmedAt, string tarId)
++    {
++        var confirmed = AsCompleted(confirmedAt, tarId);
++        confirmed.State = RegistrationReceiptState.ReconciliationRequired;
++        return confirmed;
+     }
+ 
+     public RegistrationReceipt AsFailed(DateTime completedAt, string failureReason)
+@@ -103,10 +113,11 @@
+             SubmittedAt = SubmittedAt,
+             SentAt = SentAt,
+             CompletedAt = completedAt,
++            ConfirmedTarId = ConfirmedTarId,
+             
+             FailureReason = failureReason,
+ 
+             Metadata = Metadata,
+         };
+     }
+-}
+\ No newline at end of file
++}
+--- a/Models/Documents/RegistryOperation.cs
++++ b/Models/Documents/RegistryOperation.cs
+@@ -30,6 +30,7 @@
+     public string? ObjectKey { get; set; }
+ 
+     public Guid? ReceiptId { get; set; }
++    public bool RegistrySendAttempted { get; set; }
+ 
+     [JsonIgnore] 
+     [MemberNotNullWhen(true, nameof(ReceiptId))]
+@@ -51,6 +52,7 @@
+             
+             ObjectKey = ObjectKey,
+             ReceiptId = receiptId,
++            RegistrySendAttempted = RegistrySendAttempted,
+         };
+     }
+     
+@@ -70,6 +72,7 @@
+             
+             ObjectKey = objectKey,
+             ReceiptId = ReceiptId,
++            RegistrySendAttempted = RegistrySendAttempted,
+         };
+     }
+-}
+\ No newline at end of file
++}
+--- a/Program.cs
++++ b/Program.cs
+@@ -47,6 +47,7 @@
+ 
+ builder.Services.AddTaxiiServices(builder.Configuration.GetSection("BCBCTI:TAXII"));
+ builder.Services.AddExceptionHandler<TaxiiExceptionHandler>(); // TODO-REVIEW move to Services.Taxii
++builder.Services.AddProblemDetails();
+ 
+ builder.Services
+     .AddControllers(options =>
+@@ -65,13 +66,12 @@
+ 
+ var app = builder.Build();
+ 
+-// app.UseExceptionHandler();
++app.UseExceptionHandler();
+ 
+ // Configure the HTTP request pipeline.
+ if (app.Environment.IsDevelopment())
+ {
+     app.MapOpenApi();
+-    app.UseDeveloperExceptionPage(); // TODO ignore custom taxii exceptions in dev
+ }
+ 
+ app.UseAuthorization();
+--- a/Repositories/ManifestRepository.cs
++++ b/Repositories/ManifestRepository.cs
+@@ -2,12 +2,14 @@
+ // SPDX-License-Identifier: Apache-2.0
+ 
+ using Compellio.Bcbcti.Models.Documents;
++using Compellio.Bcbcti.Services.Storage;
+ using Compellio.Bcbcti.Services.Storage.Json;
+ using Compellio.Bcbcti.Services.Storage.Models;
++using Compellio.Bcbcti.Services.Storage.Providers.FileSystem;
+ 
+ namespace Compellio.Bcbcti.Repositories;
+ 
+-public class ManifestRepository(IJsonObjectStore store) : Repository(store)
++public class ManifestRepository(IJsonObjectStore store, IStreamObjectStore provider) : Repository(store)
+ {
+     private const string Prefix = "manifest/";
+ 
+@@ -17,7 +19,7 @@
+         return $"{utcDate:yyyy}/{utcDate:MM}/{utcDate:dd}/{utcDate:O}";
+     }
+ 
+-    private string BuildManifestEntryKey(DateTime completedAt, Guid receiptId)
++    internal string BuildManifestEntryKey(DateTime completedAt, Guid receiptId)
+     {
+         var partition = BuildManifestEntryPartition(completedAt);
+         return $"{Prefix}{partition}--{receiptId}.json";
+@@ -32,9 +34,34 @@
+         return Store.GetObjectAsync<ManifestEntry>(key, ct);
+     }
+ 
+-    public async Task<PutObjectResponse> PutManifestEntry(ManifestEntry entry, CancellationToken ct = default)
++    public Task<GetObjectResponse<ManifestEntry>?> FindManifestEntry(string key, CancellationToken ct = default) =>
++        Store.FindObjectAsync<ManifestEntry>(key, ct);
++
++    internal void PrepareStorage(DateTime submittedAt)
+     {
+-        return await Store.PutObjectAsync(BuildManifestEntryKey(entry.CompletedAt, entry.ReceiptId), entry, ct);
++        if (provider is FileSystemObjectStore files)
++            files.PrepareDirectory(BuildManifestEntryKey(submittedAt, Guid.Empty));
++    }
++
++    public async Task<string> PutManifestEntry(ManifestEntry entry, CancellationToken ct = default)
++    {
++        var key = BuildManifestEntryKey(entry.CompletedAt, entry.ReceiptId);
++        var existing = await Store.FindObjectAsync<ManifestEntry>(key, ct);
++        if (existing is null)
++        {
++            await Store.PutObjectAsync(key, entry, Condition.IfNoneExists, ct);
++        }
++        else if (existing.Body.ObjectId != entry.ObjectId || existing.Body.ObjectKey != entry.ObjectKey ||
++                 existing.Body.ObjectVersion != entry.ObjectVersion || existing.Body.ReceiptId != entry.ReceiptId ||
++                 existing.Body.CompletedAt != entry.CompletedAt ||
++                 existing.Body.RegistrationMetadata.TarId != entry.RegistrationMetadata.TarId ||
++                 existing.Body.RegistrationMetadata.Version != entry.RegistrationMetadata.Version ||
++                 !string.Equals(existing.Body.RegistrationMetadata.RegistryChecksum,
++                     entry.RegistrationMetadata.RegistryChecksum, StringComparison.OrdinalIgnoreCase))
++        {
++            throw new InvalidDataException("An existing manifest has a conflicting receipt binding.");
++        }
++        return key;
+     }
+ 
+     public ListObjectsResponse ListManifestEntries(DateTime? addedAfter = null)
+@@ -69,4 +96,4 @@
+             HasMore = more,
+         };
+     }
+-}
+\ No newline at end of file
++}
+--- a/Services/CollectionsManager.cs
++++ b/Services/CollectionsManager.cs
+@@ -18,9 +18,9 @@
+     {
+         if (Guid.TryParse(id, out var guid))
+         {
+-            return All.First(collection => collection.Id == guid);
++            return All.FirstOrDefault(collection => collection.Id == guid);
+         }
+         
+-        return All.First(collection => collection.Alias == id);
++        return All.FirstOrDefault(collection => collection.Alias == id);
+     }
+-}
+\ No newline at end of file
++}
+--- a/Services/Ingestion/StixIngestionResult.cs
++++ b/Services/Ingestion/StixIngestionResult.cs
+@@ -10,7 +10,8 @@
+ {
+     Success,
+     Failure,
+-    Abort
++    Abort,
++    ReconciliationRequired
+ }
+ 
+ // TODO refactor into "union" like StixReconciliationResult
+--- a/Services/Ingestion/StixIngestionService.cs
++++ b/Services/Ingestion/StixIngestionService.cs
+@@ -23,6 +23,7 @@
+     private readonly RegistrationReceiptsRepository _receiptsRepository;
+     private readonly ObjectRegistrationRepository _objectRegistrationRepository;
+     private readonly RegistryOperationRepository _registryOperationRepository;
++    private readonly ManifestRepository _manifestRepository;
+ 
+     private readonly IRegistryApiClient _registryClient;
+ 
+@@ -30,7 +31,7 @@
+     private readonly RegistrationPayloadFactory _registrationPayloadFactory;
+ 
+     public StixIngestionService(ILogger<StixIngestionService> logger, IOptions<IngestionOptions> options, StixObjectRepository stixRepository,
+-        RegistrationReceiptsRepository receiptsRepository,
++        RegistrationReceiptsRepository receiptsRepository, ManifestRepository manifestRepository,
+         ObjectRegistrationRepository objectRegistrationRepository,
+         RegistryOperationRepository registryOperationRepository, RegistryOperationsManager operationsManager, IRegistryApiClient registryClient
+     )
+@@ -42,6 +43,7 @@
+         _receiptsRepository = receiptsRepository;
+         _objectRegistrationRepository = objectRegistrationRepository;
+         _registryOperationRepository = registryOperationRepository;
++        _manifestRepository = manifestRepository;
+ 
+         _registryClient = registryClient;
+ 
+@@ -116,6 +118,8 @@
+                 _ => throw new UnreachableException()
+             });
+         var operationMetadata = await _registryOperationRepository.CreateRegistryOperation(operation, ct);
++        var sendStarted = false;
++        RegistrationReceipt? registrationReceipt = null;
+ 
+         try
+         {
+@@ -132,6 +136,10 @@
+             var registrationPayload = _registrationPayloadFactory.BuildRegistrationPayload(storedObject.Metadata);
+ 
+             // 5. Call the Registry API to register payload
++            _manifestRepository.PrepareStorage(submittedAt);
++            operation.RegistrySendAttempted = true;
++            operationMetadata = await _registryOperationRepository.UpdateRegistryOperation(operationMetadata.Metadata.ETag, operation, ct);
++            sendStarted = true;
+             var registryResponse = decision switch
+             {
+                 StixIngestionDecision.CreateDecision => await _registryClient.RegisterTarPayload(
+@@ -142,13 +150,11 @@
+             };
+ 
+             // 6. Store receipt metadata
+-            var registrationReceipt = _registrationPayloadFactory.BuildRegistrationReceipt(operation, registryResponse,
++            registrationReceipt = _registrationPayloadFactory.BuildRegistrationReceipt(operation, registryResponse,
+                 storedObject.Metadata, stixObject);
+-            await _receiptsRepository.StoreReceipt(registrationReceipt, ct);
+-
+-            // 8. Update operation -- TODO move to RegistryOperationsManager at some point
+             operation = operation.WithReceipt(registrationReceipt.ReceiptId);
+             await _registryOperationRepository.UpdateRegistryOperation(operationMetadata.Metadata.ETag, operation, ct);
++            await _receiptsRepository.StoreReceipt(registrationReceipt, ct);
+ 
+             return new StixIngestionResult
+             {
+@@ -157,7 +163,18 @@
+                 StixObject = stixObject
+             };
+         }
+-        catch (Exception e)
++        catch (Exception e) when (sendStarted)
++        {
++            _logger.LogWarning(e, "Reconciliation required for Registry operation on {ObjectId}, receipt {ReceiptId}",
++                operation.ObjectId, operation.ReceiptId);
++            return new StixIngestionResult
++            {
++                Resolution = IngestionResultResolution.ReconciliationRequired,
++                RegistrationReceipt = registrationReceipt,
++                StixObject = stixObject
++            };
++        }
++        catch
+         {
+             await _operationsManager.Abandon(operation, DateTime.UtcNow, "failed", ct);
+             throw;
+--- a/Services/Ingestion/StixReconciliationService.cs
++++ b/Services/Ingestion/StixReconciliationService.cs
+@@ -54,22 +54,33 @@
+     {
+         var operation = await _registryOperationRepository.GetRegistryOperationByKey(operationMetadata.ObjectKey, ct);
+ 
+-        if (DateTime.UtcNow - operation.Body.SubmittedAt > _options.Value.PendingOperationTimeout)
+-        {
+-            return await Finalize(operation.Body, StixReconciliationResult.TimedOut, ct);
+-        }
+-
+         if (!operation.Body.WasSent)
+         {
+-            // Operation wasn't sent to the Registry API (yet, or due to error)
++            if (!operation.Body.RegistrySendAttempted &&
++                DateTime.UtcNow - operation.Body.SubmittedAt > _options.Value.PendingOperationTimeout)
++                return await Finalize(operation.Body, StixReconciliationResult.TimedOut, ct);
+             return StixReconciliationResult.Skip;
+         }
+ 
+         var registryResponse = await _registryClient.GetTar(operation.Body.ReceiptId.Value, ct);
++        if (registryResponse.Receipt.ReceiptId != operation.Body.ReceiptId)
++            throw new InvalidDataException("Registry returned a different receipt.");
++        if (registryResponse.Receipt.Id is null)
++            return StixReconciliationResult.Skip;
++
++        if (operation.Body.HasObject &&
++            await _registrationReceiptsRepository.FindReceipt(operation.Body.ReceiptId.Value, ct) is null)
++        {
++            var stored = await _stixObjectRepository.GetStixObject(operation.Body.ObjectKey, ct);
++            var receipt = _registrationPayloadFactory.BuildRegistrationReceipt(operation.Body, registryResponse,
++                stored.Metadata, stored.Body);
++            await _registrationReceiptsRepository.StoreReceipt(receipt, ct);
++        }
++
+         var completedAt =
+             DateTime.UtcNow; // TODO move to RegistryResponse (= time response ware received, should be a field returned by the API)
+ 
+-        return await Finalize(operation.Body, await ReconcileRegistration(registryResponse.Receipt, completedAt, ct), ct);
++        return await Finalize(operation.Body, await ReconcileRegistration(operation.Body, registryResponse.Receipt, completedAt, ct), ct);
+     }
+ 
+     public async Task<StixReconciliationResult> ReconcileRegistryResponse(RegistryResponse registryResponse,
+@@ -93,15 +104,15 @@
+ 
+         var completedAt = registryResponse.CompletedAt ?? DateTime.UtcNow;
+         
+-        return await Finalize(operation.Body, await ReconcileRegistration(registryResponse.Receipt, completedAt, ct), ct);
+-    }
+-
+-    private async Task<StixReconciliationResult> ReconcileRegistration(TarReceipt tarReceipt, DateTime completedAt,
++        return await Finalize(operation.Body, await ReconcileRegistration(operation.Body, registryResponse.Receipt, completedAt, ct), ct);
++    }
++
++    private async Task<StixReconciliationResult> ReconcileRegistration(RegistryOperation operation, TarReceipt tarReceipt, DateTime completedAt,
+         CancellationToken ct = default)
+     {
+         try
+         {
+-            return await ApplyReconciliation(tarReceipt, completedAt, ct);
++            return await ApplyReconciliation(operation, tarReceipt, completedAt, ct);
+         }
+         catch (PutConditionException)
+         {
+@@ -109,7 +120,7 @@
+         }
+     }
+ 
+-    private async Task<StixReconciliationResult> ApplyReconciliation(TarReceipt tarReceipt, DateTime completedAt, CancellationToken ct = default)
++    private async Task<StixReconciliationResult> ApplyReconciliation(RegistryOperation operation, TarReceipt tarReceipt, DateTime completedAt, CancellationToken ct = default)
+     {
+         var decision = await ResolveDecision(tarReceipt, completedAt, ct);
+ 
+@@ -126,42 +137,75 @@
+         }
+ 
+         var receipt = reconciliation.Receipt;
+-
+-        // Claims the reconciliation
+-        await _registrationReceiptsRepository.UpdateReceipt(reconciliation.ETag, receipt, ct);
++        if (receipt.ReceiptId != operation.ReceiptId || receipt.ObjectKey != operation.ObjectKey ||
++            receipt.ObjectId != operation.ObjectId || receipt.CollectionId != operation.CollectionId ||
++            receipt.JournalId != operation.JournalId || receipt.OperationType != operation.OperationType ||
++            receipt.Metadata.Version != tarReceipt.Version ||
++            !string.Equals(receipt.Metadata.RegistryChecksum, tarReceipt.Checksum, StringComparison.OrdinalIgnoreCase) ||
++            (receipt.ConfirmedTarId is not null && receipt.ConfirmedTarId != reconciliation.TarId))
++            throw new InvalidDataException("Registry and pending operation receipt bindings disagree.");
++
++        var complete = receipt.State == RegistrationReceiptState.Succeeded && receipt.ConfirmedTarId is not null;
++        var receiptETag = reconciliation.ETag;
++        if (!complete && receipt.State != RegistrationReceiptState.ReconciliationRequired)
++        {
++            var pending = receipt.AwaitingLocalPersistence(reconciliation.CompletedAt, reconciliation.TarId);
++            receiptETag = (await _registrationReceiptsRepository.UpdateReceipt(receiptETag, pending, ct)).Metadata.ETag;
++        }
++
++        var stored = await _stixObjectRepository.GetStixObject(receipt.ObjectKey, ct);
++        var artifacts = tarReceipt.Data?.GetProperty("bundle").GetProperty("objects");
++        if (stored.Body.Id != receipt.ObjectId || stored.Body.TaxiiVersion(receipt.SubmittedAt) != receipt.ObjectVersion ||
++            artifacts is null || artifacts.Value.GetArrayLength() != 1)
++            throw new InvalidDataException("Stored STIX identity or Registry artifact is missing or inconsistent.");
++        var artifact = artifacts.Value[0];
++        if (artifact.GetProperty("type").GetString() != "artifact" ||
++            artifact.GetProperty("url").GetString() != stored.Metadata.PublicObjectUrl.AbsoluteUri ||
++            artifact.GetProperty("hashes").GetProperty("SHA-256").GetString() != stored.Metadata.ChecksumSha256)
++            throw new InvalidDataException("Registry artifact does not match the stored STIX bytes.");
+ 
+         var manifest = _registrationPayloadFactory.BuildManifestEntry(reconciliation.TarId, reconciliation.CompletedAt, receipt, tarReceipt);
+-        var manifestMetadata = await _manifestRepository.PutManifestEntry(manifest, ct);
+-
+         var version = _registrationPayloadFactory.BuildVersion(tarReceipt.Version, reconciliation.CompletedAt,
+-            manifestMetadata.Metadata.ObjectKey, receipt);
+-
+-        switch (receipt.OperationType)
+-        {
+-            case RegistryOperationType.Create:
+-                await _objectRegistrationRepository.PutObjectRegistration(
+-                    ObjectRegistration.Create(receipt.CollectionId, receipt.ObjectId, reconciliation.TarId, version), ct);
+-                break;
+-            case RegistryOperationType.Update:
+-                var existingRegistration = await _objectRegistrationRepository.FindObjectRegistration(receipt.ObjectId, ct);
+-
+-                if (existingRegistration is null)
+-                    return StixReconciliationResult.Failure($"Update reconciliation for {receipt.ObjectId} has no registration");
+-
+-                var updatedRegistration = existingRegistration.Body.CurrentVersion?.ReceiptId != receipt.ReceiptId
+-                    ? existingRegistration.Body.AsUpdated(version)
+-                    : existingRegistration.Body;
+-
+-                await _objectRegistrationRepository.PutObjectRegistration(updatedRegistration, ct);
+-
+-                break;
+-
+-            case RegistryOperationType.Delete:
+-                throw new NotImplementedException();
+-        }
+-
++            _manifestRepository.BuildManifestEntryKey(manifest.CompletedAt, manifest.ReceiptId), receipt);
++        await PersistAssociation(receipt, reconciliation.TarId, version, ct);
++        await _manifestRepository.PutManifestEntry(manifest, ct);
++
++        if (!complete)
++            await _registrationReceiptsRepository.UpdateReceipt(receiptETag,
++                receipt.AsCompleted(reconciliation.CompletedAt, reconciliation.TarId), ct);
+         return StixReconciliationResult.Success(receipt.ObjectId);
+     }
++
++    private async Task PersistAssociation(RegistrationReceipt receipt, string tarId, ObjectRegistration.Version version,
++        CancellationToken ct)
++    {
++        if (receipt.OperationType == RegistryOperationType.Delete)
++            throw new NotImplementedException();
++        var existing = await _objectRegistrationRepository.FindObjectRegistration(receipt.ObjectId, ct);
++        if (existing is null)
++        {
++            if (receipt.OperationType != RegistryOperationType.Create)
++                throw new InvalidDataException("No existing object registration for this update.");
++            await _objectRegistrationRepository.CreateObjectRegistration(
++                ObjectRegistration.Create(receipt.CollectionId, receipt.ObjectId, tarId, version), ct);
++            return;
++        }
++
++        if (existing.Body.ObjectId != receipt.ObjectId || existing.Body.CollectionId != receipt.CollectionId ||
++            existing.Body.TarId != tarId || existing.Body.State != RegistrationState.Registered)
++            throw new InvalidDataException("An existing object registration has a conflicting TAR binding.");
++        var occupied = existing.Body.History.Where(item => item.ReceiptId == version.ReceiptId ||
++                                                           item.TarVersion == version.TarVersion).ToArray();
++        if (occupied.Length == 1 && SameVersion(occupied[0], version))
++            return;
++        if (occupied.Length != 0 || receipt.OperationType == RegistryOperationType.Create)
++            throw new InvalidDataException("An existing object version has a conflicting receipt binding.");
++        await _objectRegistrationRepository.UpdateObjectRegistration(existing.Metadata.ETag, existing.Body.AsUpdated(version), ct);
++    }
++
++    private static bool SameVersion(ObjectRegistration.Version a, ObjectRegistration.Version b) =>
++        a.ReceiptId == b.ReceiptId && a.TarVersion == b.TarVersion && a.ObjectKey == b.ObjectKey &&
++        a.ObjectVersion == b.ObjectVersion && a.ManifestKey == b.ManifestKey && a.CompletedAt == b.CompletedAt;
+ 
+     private async Task<StixReconciliationDecision> ResolveDecision(TarReceipt tarReceipt, DateTime completedAtCandidate,
+         CancellationToken ct = default)
+@@ -172,9 +216,7 @@
+             return StixReconciliationDecision.Skip;
+ 
+         var completedAt = receipt.Body.IsCompleted ? receipt.Body.CompletedAt.Value : completedAtCandidate;
+-        var updatedReceipt = receipt.Body.AsCompleted(completedAt, tarReceipt.Id);
+-
+-        return StixReconciliationDecision.Reconcile(receipt.Metadata.ETag, updatedReceipt, completedAt, tarReceipt.Id);
++        return StixReconciliationDecision.Reconcile(receipt.Metadata.ETag, receipt.Body, completedAt, tarReceipt.Id);
+     }
+ 
+     private async Task<StixReconciliationResult> Finalize(RegistryOperation operation, StixReconciliationResult resolution,
+@@ -190,7 +232,11 @@
+                 break;
+             
+             case StixReconciliationResult.FailureResolution f:
+-                await _operationsManager.Abandon(operation, DateTime.UtcNow, f.Message ?? "failed", ct);
++                if (!operation.WasSent && !operation.RegistrySendAttempted)
++                    await _operationsManager.Abandon(operation, DateTime.UtcNow, f.Message ?? "failed", ct);
++                break;
++
++            case StixReconciliationResult.AbortResolution:
+                 break;
+             
+             default:
+--- a/Services/Storage/Providers/FileSystem/FileSystemObjectStore.cs
++++ b/Services/Storage/Providers/FileSystem/FileSystemObjectStore.cs
+@@ -12,10 +12,13 @@
+ public class FileSystemObjectStore : IStreamObjectStore
+ {
+     private readonly FileSystemObjectStoreOptions _options;
++    private readonly PortableObjectPath _paths;
++    private readonly SemaphoreSlim _mutations = new(1);
+ 
+     public FileSystemObjectStore(FileSystemObjectStoreOptions options)
+     {
+         _options = options;
++        _paths = new PortableObjectPath(options.BasePath);
+     }
+ 
+     private static string GetFileETag(string filePath)
+@@ -30,19 +33,12 @@
+         return Convert.ToHexString(hashBytes).ToLowerInvariant();
+     }
+ 
+-    private string ToFilePath(string objectKey)
+-    {
+-        var filePathOfObjectKey = objectKey.Replace('/', Path.DirectorySeparatorChar);
+-        var fullObjectPath = Path.Combine(_options.BasePath, filePathOfObjectKey);
+-
+-        // TODO prevent path traversal (objectKey = ../../some-dir -> {_options.BasePath}/../../some-dir, leak)
+-
+-        return fullObjectPath;
+-    }
+-
+-    private string ToObjectKey(string filePath)
+-    {
+-        return Path.GetRelativePath(_options.BasePath, filePath).Replace(Path.DirectorySeparatorChar, '/');
++    internal void PrepareDirectory(string key)
++    {
++        var directory = Directory.CreateDirectory(Path.GetDirectoryName(_paths.Resolve(key))!).FullName;
++        var probe = Path.Combine(directory, $".bcbcti-{Guid.NewGuid():N}.tmp");
++        using var stream = new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096,
++            FileOptions.DeleteOnClose);
+     }
+ 
+     public async Task<byte[]> ComputeSha256Hash(Stream input, CancellationToken ct = default)
+@@ -68,13 +64,13 @@
+     {
+         try
+         {
+-            var objectPath = ToFilePath(objectKey);
++            var objectPath = _paths.Resolve(objectKey);
+             if (File.Exists(objectPath) == false)
+             {
+                 throw new ObjectNotFoundException(objectPath);
+             }
+ 
+-            using FileStream response = new FileStream(objectPath, FileMode.Open, FileAccess.Read);
++            using FileStream response = new FileStream(objectPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+ 
+             var payload = new MemoryStream();
+             await response.CopyToAsync(payload, ct);
+@@ -124,17 +120,19 @@
+ 
+     public async Task<PutObjectResponse> PutObjectAsync(PutObjectRequest request, CancellationToken ct = default)
+     {
+-        try
+-        {
+-            var objectPath = ToFilePath(request.ObjectKey);
++        await _mutations.WaitAsync(ct);
++        string? temporary = null;
++        try
++        {
++            var objectPath = _paths.Resolve(request.ObjectKey);
+ 
+             switch (request.Condition.Type)
+             {
+                 case Condition.Kind.IfNotExists when File.Exists(objectPath):
+                     throw new PutConditionException("File already exists");
+ 
+-                case Condition.Kind.IfMatch when File.Exists(objectPath) 
+-                                                 && request.Condition.ETag != GetFileETag(objectPath):
++                case Condition.Kind.IfMatch when !File.Exists(objectPath) ||
++                                                 request.Condition.ETag != GetFileETag(objectPath):
+                     throw new PutConditionException("ETag mismatch");
+             }
+ 
+@@ -144,12 +142,25 @@
+                 Directory.CreateDirectory(directoryPath);
+             }
+ 
+-            using FileStream response = new FileStream(objectPath, FileMode.Create, FileAccess.ReadWrite);
+-
+-            await request.InputStream.CopyToAsync(response, ct);
+-            response.Position = 0;
+-
+-            var hashBuffer = await ComputeSha256Hash(response, ct);
++            temporary = Path.Combine(directoryPath!, $".bcbcti-{Guid.NewGuid():N}.tmp");
++            byte[] hashBuffer;
++            await using (var response = new FileStream(temporary, FileMode.CreateNew, FileAccess.ReadWrite))
++            {
++                await request.InputStream.CopyToAsync(response, ct);
++                response.Flush(flushToDisk: true);
++                response.Position = 0;
++                hashBuffer = await ComputeSha256Hash(response, ct);
++            }
++            ct.ThrowIfCancellationRequested();
++            var overwrite = request.Condition.Type != Condition.Kind.IfNotExists;
++            try
++            {
++                File.Move(temporary, objectPath, overwrite);
++            }
++            catch (IOException) when (!overwrite && File.Exists(objectPath))
++            {
++                throw new PutConditionException("File already exists");
++            }
+ 
+             return new PutObjectResponse
+             {
+@@ -176,23 +187,35 @@
+         {
+             throw new ProviderOperationException(e.Message, e);
+         }
++        finally
++        {
++            try { if (temporary is not null && File.Exists(temporary)) File.Delete(temporary); }
++            finally { _mutations.Release(); }
++        }
+     }
+ 
+     public ListObjectsResponse ListObjectsAsync(ListObjectsRequest request)
+     {
+         try
+         {
+-            var jsonFiles = Directory.GetFiles(_options.BasePath, "*", SearchOption.AllDirectories);
+-
+             return new ListObjectsResponse
+             {
+-                Objects = jsonFiles.Select(x => new ObjectSummary
+-                {
+-                    ETag = GetFileETag(x),
+-                    ObjectKey = ToObjectKey(x),
+-                    LastModified = File.GetLastWriteTime(x).ToUniversalTime(),
++                Objects = Directory.EnumerateFiles(_paths.Root, "*", new EnumerationOptions
++                {
++                    RecurseSubdirectories = true,
++                    AttributesToSkip = FileAttributes.ReparsePoint
+                 })
+-                .Where(x => x.ObjectKey != null && (request.StartAfter != null ? string.Compare(x.ObjectKey, request.StartAfter) > 0 : true) && (string.IsNullOrEmpty(request.Prefix) ? true : x.ObjectKey.StartsWith(request.Prefix)))
++                .Where(file => !Path.GetFileName(file).StartsWith(".bcbcti-", StringComparison.Ordinal))
++                .Select(file => (File: file, Key: _paths.Key(file)))
++                .Where(item => (request.StartAfter is null || string.CompareOrdinal(item.Key, request.StartAfter) > 0) &&
++                    (string.IsNullOrEmpty(request.Prefix) || item.Key.StartsWith(request.Prefix, StringComparison.Ordinal)))
++                .OrderBy(item => item.Key, StringComparer.Ordinal)
++                .Select(item => new ObjectSummary
++                {
++                    ETag = GetFileETag(item.File),
++                    ObjectKey = item.Key,
++                    LastModified = File.GetLastWriteTime(item.File).ToUniversalTime(),
++                })
+                 .ToAsyncEnumerable()
+             };
+         }
+@@ -206,9 +229,10 @@
+ 
+     public async Task<DeleteObjectResponse> DeleteObjectAsync(DeleteObjectRequest request, CancellationToken ct = default)
+     {
+-        try
+-        {
+-            var fullObjectPath = ToFilePath(request.ObjectKey);
++        await _mutations.WaitAsync(ct);
++        try
++        {
++            var fullObjectPath = _paths.Resolve(request.ObjectKey);
+ 
+             if (File.Exists(fullObjectPath) == false)
+             {
+@@ -240,5 +264,9 @@
+         {
+             throw new ProviderOperationException(e.Message, e);
+         }
+-    }
+-}
+\ No newline at end of file
++        finally
++        {
++            _mutations.Release();
++        }
++    }
++}
+--- /dev/null
++++ b/Services/Storage/Providers/FileSystem/PortableObjectPath.cs
+@@ -0,0 +1,73 @@
++using System.Text;
++using System.Text.RegularExpressions;
++
++namespace Compellio.Bcbcti.Services.Storage.Providers.FileSystem;
++
++internal sealed class PortableObjectPath(string root)
++{
++    private const string ManifestMarker = "~manifest-";
++    private static readonly char[] InvalidCharacters = ['<', '>', ':', '"', '\\', '|', '?', '*'];
++    private static readonly Regex ManifestName = new(
++        @"\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{7}Z--[0-9a-f-]{36}\.json\z",
++        RegexOptions.CultureInvariant);
++    private static readonly Regex DeviceName = new(
++        @"\A(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³])\z",
++        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
++
++    public string Root { get; } = Path.GetFullPath(root);
++
++    public string Resolve(string key)
++    {
++        string[] parts = key.Split('/');
++        if (IsManifest(parts) && ManifestName.IsMatch(parts[^1]))
++        {
++            parts[^1] = ManifestMarker + Convert.ToHexString(Encoding.UTF8.GetBytes(parts[^1])).ToLowerInvariant() + ".json";
++        }
++        else if (parts.Any(part => part.StartsWith(ManifestMarker, StringComparison.OrdinalIgnoreCase)))
++        {
++            throw new ArgumentException("Reserved filesystem key prefix.");
++        }
++
++        var path = Root;
++        RejectReparsePoint(path);
++        foreach (var part in parts)
++        {
++            if (part.Length == 0 || part[^1] is '.' or ' ' || part.IndexOfAny(InvalidCharacters) >= 0 ||
++                part.Any(char.IsControl) || DeviceName.IsMatch(part.Split('.')[0].TrimEnd(' ')))
++                throw new ArgumentException("Invalid filesystem key segment.");
++            path = Path.Combine(path, part);
++            RejectReparsePoint(path);
++        }
++        return path;
++    }
++
++    public string Key(string path)
++    {
++        var relative = Path.GetRelativePath(Root, path).Replace(Path.DirectorySeparatorChar, '/');
++        string[] parts = relative.Split('/');
++        var file = parts[^1];
++        if (IsManifest(parts) && file.StartsWith(ManifestMarker, StringComparison.Ordinal) &&
++            file.EndsWith(".json", StringComparison.Ordinal))
++        {
++            var encoded = file[ManifestMarker.Length..^5];
++            parts[^1] = Encoding.UTF8.GetString(Convert.FromHexString(encoded));
++            if (!ManifestName.IsMatch(parts[^1]))
++                throw new InvalidDataException("Invalid encoded manifest filename.");
++            relative = string.Join('/', parts);
++        }
++        return relative;
++    }
++
++    private static bool IsManifest(string[] parts) => parts.Length == 5 && parts[0] == "manifest";
++
++    private static void RejectReparsePoint(string path)
++    {
++        try
++        {
++            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
++                throw new IOException("Reparse points are outside the filesystem store boundary.");
++        }
++        catch (FileNotFoundException) { }
++        catch (DirectoryNotFoundException) { }
++    }
++}
+--- a/Services/Taxii/Mappers/StatusMapper.cs
++++ b/Services/Taxii/Mappers/StatusMapper.cs
+@@ -31,7 +31,9 @@
+             }
+             else
+             {
+-                receipts.TryGetValue(journalObject.ReceiptId.Value, out var receipt);
++                RegistrationReceipt? receipt = null;
++                if (journalObject.ReceiptId is Guid receiptId)
++                    receipts.TryGetValue(receiptId, out receipt);
+ 
+                 switch (receipt?.State)
+                 {
+@@ -46,6 +48,8 @@
+ 
+                     default:
+                         // considering null receipts as pending (not completed)
++                        if (receipt?.State == RegistrationReceiptState.ReconciliationRequired)
++                            details.Message = "Registry confirmed. Local persistence pending.";
+                         pendings.Add(details);
+                         break;
+                 }
+@@ -67,4 +71,4 @@
+         };
+     }
+     
+-}
+\ No newline at end of file
++}

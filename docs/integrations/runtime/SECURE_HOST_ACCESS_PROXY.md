@@ -1,0 +1,27 @@
+# Secure standalone host access
+
+The 28 October 2026 Moby maintainer response explains why port requests on exclusively internal networks can persist in HostConfig while the applied mappings are empty. Docker publishes through the default-gateway network. Separate backend isolation from the gateway using a dual-homed reverse proxy. This is a design grounded in upstream behavior and P03.04 observations. Runtime validation is pending. [Moby discussion and maintainer response](https://github.com/moby/moby/discussions/53256)
+
+| Path | Windows bind | Proxy listener proposed | Exact backend |
+|---|---|---|---|
+| Registry | 127.0.0.1:16060 | TCP 16060, HTTP | registry-api:8080 |
+| Anvil | 127.0.0.1:18545 | TCP 18545, HTTP POST | ethereum:8545 |
+
+Keep Registry and Anvil solely on the project-owned backend bridge with internal: true. When deploying the reviewed configuration, remove their direct publication requests and publish only from the proxy. The proxy attaches to the backend and a separate project-owned access bridge with the required default gateway. No shared Docker network membership, host namespace, or firewall changes. Registry and Anvil ports follow existing standalone Compose and P03.04's actual Anvil listener. Confirm the Registry listener after recovery.
+
+**Preferred candidate pending intake.** The local Caddy cache has an observed immutable repository digest. It is a locally available reverse-proxy candidate, subject to executable validation, verified platform, official publisher and release review before selection. Caddy can implement explicit HTTP listener sites and static reverse proxy targets. A pinned official nginx image is the alternative if Caddy is unsuitable, with separate download approval. No selected image or configuration was deployed. [Caddy reverse proxy options](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)
+
+Run unprivileged on high ports, no new privileges, drop capabilities, use a read-only root filesystem and only narrowly scoped temporary state if needed. Disable admin API, automatic HTTPS and external certificate acquisition for these loopback HTTP endpoints. Provide immutable project-owned configuration and no secrets or socket. Reject CONNECT, unsupported methods and unmatched requests, do not build an upstream from request headers or parameters, restrict Registry to approved read-only test paths during this phase, and permit only the Anvil HTTP POST path required by RPC. A generic HTTP reverse proxy does not enforce a JSON-RPC method allowlist. Use only read-only calls in this experiment. If future policy requires enforced RPC method restriction, implement a reviewed protocol-aware control with batch and malformed request tests before claiming that property.
+
+Use a dial timeout around 2 seconds, response-header timeout around 5 seconds and bounded request bodies and connections. Redact headers, bodies and query details in logs. Preliminary budget is 128 MiB RAM, 0.5 CPU and 64 PIDs, subject to container health measurement.
+
+The access bridge permits outbound routing for the proxy. Loopback publication constrains ingress only. Prevent request-directed egress with fixed upstreams, no dynamic resolvers/targets and no external callbacks; verify the backend network has no default outbound route. Treat proxy outbound capability as residual risk unless a separately authorized, project-specific egress control is applied and measured. Keep access test traffic local. [Compose networking](https://docs.docker.com/compose/how-tos/networking/) · [Port publishing](https://docs.docker.com/engine/network/port-publishing/) · [Bridge creation](https://docs.docker.com/reference/cli/docker/network/create/)
+
+## Isolated network validation protocol
+
+Run only after storage readiness and approved image selection. Use a disposable Compose name such as veritrace-access-probe with newly named networks and fixture services, no persistent volumes and no live Anvil attachment. Use the approved local images, no automatic pulls. Verify at least 5 GiB RAM and 30 GiB disk, choose free loopback test ports, and inspect effective bindings before and after each change.
+
+1. Start an inert internal fixture. Verify peer reachability, backend network membership and absence of an external gateway in the container routing table. Use an isolated simulated outside endpoint for a bounded negative egress test.
+2. On the internal-only control, record requested loopback port, effective mapping and expected failed host TCP. Keep the same fixture behind the dual-network proxy. Check both upstream paths using known synthetic local responses or a test-only read-only RPC call.
+3. Verify host TCP and HTTP on IPv4 loopback, no wildcard or IPv6 listener, and negative access on the host's other interface from an authorized environment. Verify unrelated networks have no attachments. Check fallback routing, rejected paths/methods, timeout boundaries and absence of request-directed outbound forwarding.
+4. Capture image digests, timestamps, namespace memberships, port maps, reachability, expected and observed outcomes. Stop and clean up only the uniquely labeled disposable resources. Confirm the existing Anvil, data volumes and project workloads are unaffected.

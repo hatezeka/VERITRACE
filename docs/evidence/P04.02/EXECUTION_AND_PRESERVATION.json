@@ -1,0 +1,160 @@
+{
+  "status": "PASS",
+  "run": "4a626fc7-a27d-4b63-a944-d67724caa964",
+  "nativeChainPreserved": {
+    "genesis": "0x6cac8f61e9b78bb752d58170ff4c3c264d32bfd0921790a2556069c4446302b3",
+    "initialHeight": 17,
+    "finalHeight": 18,
+    "priorBlockHash": "0xa005b237e31cb81ef88f046c6fe0a38318ea73fe4f692dcb8b65f2335f94ee23",
+    "newBlockParentHash": "0xa005b237e31cb81ef88f046c6fe0a38318ea73fe4f692dcb8b65f2335f94ee23",
+    "newTransactions": 1,
+    "registryRows": 18,
+    "oldRegistryIndexPreserved": true,
+    "sameProcesses": true
+  },
+  "resourceMinima": {
+    "t01": {
+      "availablePhysicalBytes": 5724930048,
+      "freeDiskBytes": 34234081280
+    },
+    "browser": {
+      "availablePhysicalBytes": 5426991104,
+      "freeDiskBytes": 34211594240
+    }
+  },
+  "docker": {
+    "countBefore": 15,
+    "countAfter": 15,
+    "allIdentityStateAndImageRowsMatch": true,
+    "sameP0401Digest": true,
+    "canonicalRowsSha256": "d863db9bad432dbaa2a0ec633cffb9bfde5776de47df76e2ffbcc1e50fe6c49c",
+    "dedicated": [
+      {
+        "id": "74820a38f8b4bc3ab91faffa4012f4980a1bad250d3740ea4e3b752b35425d23",
+        "startedAtUtc": "2026-12-02T23:45:28.905284435Z",
+        "status": "running",
+        "image": "sha256:aff5d1fa078d4b90f5b91f22f9476f3766da5e7a398abeefe35c0951b8bde067"
+      },
+      {
+        "id": "200c4a4f5ddc8da9bdf9ed5c731793aeed322f9fcebc86b838fc511a210c7195",
+        "startedAtUtc": "2026-12-02T23:46:13.735413497Z",
+        "status": "exited",
+        "image": "sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7"
+      }
+    ]
+  },
+  "scopeCounts": {
+    "requirements": 63,
+    "capabilities": 67,
+    "stories": 104,
+    "scenarios": 465
+  },
+  "p0401ResultsPreserved": {
+    "creationCount": 15,
+    "updates": 2,
+    "transactions": 17,
+    "storedRootMatches": 17,
+    "rfc8785Matches": 2,
+    "apiVersions": [
+      1,
+      2,
+      3
+    ],
+    "contractIndices": [
+      0,
+      1,
+      2
+    ]
+  },
+  "officialAndCanonicalHashesVerifiedAgainstP0401": true,
+  "branch": "feature/veritrace-v0-foundation",
+  "gitHead": "unborn",
+  "commands": [
+    {
+      "command": [
+        "docker.exe",
+        "--context",
+        "desktop-linux",
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--format",
+        "{{.ID}}|{{.Names}}|{{.State}}|{{.Image}}"
+      ],
+      "stage": "before",
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\REDACTED_PROFILE\\VERITRACE\\.venv\\Scripts\\python.exe",
+        "-B",
+        "infrastructure/compellio/native-lab/p0402.py",
+        "--authorized-t01"
+      ],
+      "exitCode": 1,
+      "result": "COMPLETED_STATUS_WITH_RECONCILIATION_ERROR"
+    },
+    {
+      "command": [
+        "C:\\REDACTED_PROFILE\\VERITRACE\\.cache\\veritrace-p0309\\node\\node-v24.23.0-win-x64\\node.exe",
+        "C:\\REDACTED_PROFILE\\VERITRACE\\infrastructure\\compellio\\native-lab\\p0401-jcs.mjs"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\REDACTED_PROFILE\\VERITRACE\\.cache\\veritrace-p0309\\node\\node-v24.23.0-win-x64\\node.exe",
+        "C:\\REDACTED_PROFILE\\VERITRACE\\infrastructure\\compellio\\native-lab\\p0401-jcs.mjs"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\REDACTED_PROFILE\\VERITRACE\\.venv\\Scripts\\python.exe",
+        "-B",
+        "infrastructure/compellio/native-lab/p0402_readonly.py",
+        "--reconcile-t01"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\REDACTED_PROFILE\\VERITRACE\\.cache\\veritrace-p0309\\node\\node-v24.23.0-win-x64\\node.exe",
+        "C:\\REDACTED_PROFILE\\VERITRACE\\infrastructure\\compellio\\native-lab\\browser-check.mjs",
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+        "C:\\REDACTED_PROFILE\\VERITRACE\\.cache\\veritrace-p0309\\p0402-browser-4a626fc7-a27d-4b63-a944-d67724caa964\\profile",
+        "http://127.0.0.1:15100/",
+        "C:\\REDACTED_PROFILE\\VERITRACE\\docs\\evidence\\P04.02\\EXPLORER_PLAN.json",
+        "C:\\REDACTED_PROFILE\\VERITRACE\\docs\\evidence\\P04.02"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "docker.exe",
+        "--context",
+        "desktop-linux",
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--format",
+        "{{.ID}}|{{.Names}}|{{.State}}|{{.Image}}"
+      ],
+      "stage": "after",
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "docker.exe",
+        "--context",
+        "desktop-linux",
+        "inspect",
+        "--format",
+        "{{.Id}}|{{.State.StartedAt}}|{{.State.Status}}|{{.Image}}",
+        "veritrace-registry-lab-ethereum-1",
+        "veritrace-registry-lab-registry-api-1"
+      ],
+      "exitCode": 0
+    }
+  ]
+}

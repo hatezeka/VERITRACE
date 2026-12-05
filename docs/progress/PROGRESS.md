@@ -1,0 +1,52 @@
+# Foundation progress
+
+| Phase | Recorded state |
+|---|---|
+| P00.00 | Audit complete, 14/15 acceptance criteria passed. Environment NOT_READY and gate NOT_PASSED. |
+| P00.01 | Partial remediation, 19 PASS and one BLOCKED. Git initialized, isolation documented, sources verified. Readiness NOT_READY. |
+| P00.02 | Partial remediation, Python 3.12.16 and pip 26.3 verified inside the project environment. Documentation READY, application development CONDITIONALLY_READY, Docker deployment NOT_READY. Engine blocked, Compose and WSL partial. Gate NOT_PASSED. |
+| P01.00 | Developer authorized source analysis and requirements engineering independently of deployment readiness. See the phase report for validation and gate status. |
+| P02.00 | Source research recorded. Contract and deployment gates remain open. See the [P02.00 report](../reports/P02.00_ENGINEERING_REPORT.md). |
+
+Previous acceptance results remain as reported. P03.00 was authorized as a controlled P02.00 dependency exception. Host capacity and Engine checks blocked startup. The P03.00 gate remains open. [P03.00 report](../reports/P03.00_ENGINEERING_REPORT.md) [Blockers](BLOCKERS.md) · [P01.00 report](../reports/P01.00_ENGINEERING_REPORT.md)
+
+P03.01 revalidated the running Docker and WSL 2 backend and reconciled BCBCTI candidate source. The standalone lab received conditional approval. The RAM condition remained unmet, and no lab started. [P03.01 report](../reports/P03.01_ENGINEERING_REPORT.md)
+
+P03.03 passed the startup capacity gates and started the standalone containers. Anvil runs internally; Registry exits with a dotnet entrypoint I/O error. [P03.03 report](../reports/P03.03_ENGINEERING_REPORT.md)
+
+P03.05 inventoried shared storage and defined independent backup, maintenance and dual-network proxy requirements. Shared maintenance remains approval- and backup-gated. Independent research is eligible for separate authorization. [P03.05 report](../reports/P03.05_ENGINEERING_REPORT.md)
+
+P03.05 read-only closeout recorded. Maintenance is DEFERRED and recovery is BLOCKED. The developer authorized controlled independent progression to P05.00 Scientific Literature Review. P02, P03 and P04 remain open. The complete Master Architecture V3.0 and genuine Compellio Registry, BCBCTI and Asset Explorer integrations remain required. [P03.05 final report](../reports/P03.05_ENGINEERING_REPORT.md)
+
+P05.00 completed independent scientific research deliverables. Phase gate remains NOT_PASSED pending approved detailed Q08 catalogs and later execution assignments. P02, P03 and P04 carry forward and Docker maintenance remains DEFERRED. P06 was not started. [P05 report](../reports/P05.00_ENGINEERING_REPORT.md)
+
+P05.01 formalized the approved catalogs and resolved the three historical P05 documentation partials. The P05 phase gate is PASSED for research design. P02, P03 and P04 retain their existing blockers. P06 awaits separate authorization. [P05.01 closure](../reports/P05.01_ENGINEERING_REPORT.md)
+
+P06.00 recorded competitor evidence and adoption hypotheses. Documentary and commercial evidence gaps remain; P06 phase gate is NOT_PASSED. P07 awaits authorization. [P06 report](../reports/P06.00_ENGINEERING_REPORT.md)
+P06.01 closed four of five historical documentary partials. AC-P06-09 remains PARTIAL because authorized recipient authentication of exported forensic history remains unverified. P06 is NOT_PASSED. P07 is CONDITIONALLY_READY for specification after separate authorization. Customer demand, quantitative market size and commercial viability are NOT_VERIFIED. [Reconciliation](../governance/P06.01_MARKET_EVIDENCE_RECONCILIATION.md) · [Engineering report](../reports/P06.01_ENGINEERING_REPORT.md)
+
+
+P07.00 specified 67 capabilities, 24 module contracts and 25 workflows under the authorized P06 dependency exception. All 34 P07 specification criteria passed. P08 is ready for separately authorized user-story work. P06 remains NOT_PASSED with AC-P06-09 assigned for reassessment by P39. P02/P03/P04 and all genuine integration evidence gates carry forward. [P07 report](../reports/P07.00_ENGINEERING_REPORT.md) · [Product specification](../product/PRODUCT_SPECIFICATION.md)
+
+
+P08.00 specified 24 epics, 104 stories and 465 planned behavioral scenarios, covering all 67 P07 capabilities and 63 existing requirements. All 36 P08 specification criteria passed. P09 internal specification inputs are READY, external integration readiness is NOT_READY and phase readiness is NOT_READY because its canonical P04 prerequisite remains open. No implementation readiness is asserted. [P08 report](../reports/P08.00_ENGINEERING_REPORT.md) · [Story register](../product/USER_STORY_REGISTER.json)
+
+
+P03.06B Track A completed the targeted read-only checks on 3 December 2026 CET. The 5 GiB RAM and 30 GiB C: floors failed at 4.8622 GiB and 29.4947 GiB. Recorded the exact non-Docker cache sizes, four stopped containers and their dependency order, and 23,325,573,120 bytes of VHDX source lengths. Anvil remains running privately. The Registry is blocked at exit 255 and P04 remains NOT_READY. [P03.06B report](../reports/P03.06B_ENGINEERING_REPORT.md)
+
+
+P03.07 selected an authorization-gated A2 Windows-native Registry and Anvil attempt. The single C: host checkpoint passed at 5.9331 GiB available RAM and 36.0260 GiB free SSD. Verified the pinned Compellio build files and official tool metadata and recorded native execution and integrated intake requirements. No runtime was started. P03 is NOT_PASSED and P04 is NOT_READY. [P03.07 report](../reports/P03.07_ENGINEERING_REPORT.md)
+
+
+P03.08 deployed the genuine pinned Registry and Foundry Anvil natively on Windows. Verified the two tool archives, 61 NuGet signatures, locked restore and 66 published artifacts. Exercised a controlled native shutdown and fresh startup. The live API at 127.0.0.1:26060 served OpenAPI, and native Anvil at 127.0.0.1:28545 reported chain ID 31337 at block 0. Read-only Registry-originated RPC remains unverified. P03 stays NOT_PASSED and P04 full integration stays NOT_READY. All 15 Docker container identities and observed states matched. [P03.08 report](../reports/P03.08_ENGINEERING_REPORT.md)
+
+
+P03.09 brought all four native laboratory services online with the original P03.08 Anvil genesis intact. Authentic BCBCTI served read-only TAXII, and the audited patched Explorer rendered in Edge and forwarded a traced read-only Registry request. P03 remains NOT_PASSED because integrated container and genuine write-path evidence are open. Full P04 remains NOT_READY. All 15 Docker identities and observed states matched. [P03.09 report](../reports/P03.09_ENGINEERING_REPORT.md)
+
+P04.01 executed 15 synthetic native TAR creations and two updates with 17 independently verified transactions. All three primary versions remain retrievable and the genuine Explorer displayed versions 3 and 1. Independent SHA-256 matched all 17 preserved Registry root payloads. RFC 8785 matched two, verifying the official-guide discrepancy. The native chain remains at block 17, all four native processes were preserved and all 15 Docker observations match. Nine external occurrences have native resolution. P02, P03 and full P04 stay open. T01 and later write experiments await separate authority. [P04.01 report](../reports/P04.01_ENGINEERING_REPORT.md)
+
+P04.02 verified one genuine STIX-originated Registry TAR and independently anchored it in native Anvil block 18. T01 failed because the Windows FileSystem provider rejected the manifest filename after terminal TAXII status reported one success. The recorded CTI artifact and on-chain wrapper verified independently. The Explorer rendered generic TAR metadata. The nine native contract resolutions and all P04.01 findings carry forward. BCBCTI-to-Registry connectivity passed AC-P03-27. P02, P03 and full P04 remain open. Further writes and P04.03 are gated. [P04.02 report](../reports/P04.02_ENGINEERING_REPORT.md)
+
+P04.02.01 passed the bounded native BCBCTI correction. The original block-18 receipt was recovered twice with a single local association and zero new chain writes. A distinct fresh T01 passed at block 19. Both TARs, manifests, objects and artifacts were verified after a BCBCTI-only restart. The original official source, historical T01 FAIL, nine JCS failures, existing TARs and Docker workloads were preserved. CTI08.1 has scoped resolution on the patched build. The remaining P04.02 cases await separate authorization. [P04.02.01 report](../reports/P04.02.01_ENGINEERING_REPORT.md)
+
+P04.02.02 verified native STIX/TAR versions 1–3, duplicate suppression, all ten new commitments through block 29 and all twelve CTI artifacts. T02 is PARTIAL. Same-version conflicting content, an older version selected as current, four accepted negative fixtures and TAXII paging, status and filtering defects keep P04.02 functional completion PARTIAL. Ten native contract occurrences remain resolved and nine are open. P02, P03 and P04 stay NOT_PASSED. P04.03 is BLOCKED and W01 remains unexecuted. [P04.02.02 report](../reports/P04.02.02_ENGINEERING_REPORT.md)

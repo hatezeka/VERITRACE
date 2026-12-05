@@ -1,0 +1,128 @@
+{
+  "standard": "RFC 8785",
+  "vectors": [
+    {
+      "id": "J01",
+      "inputs_utf8": [
+        "{\"b\":2,\"a\":1}",
+        "{ \"a\" : 1, \"b\" : 2 }"
+      ],
+      "expected_jcs_utf8": "{\"a\":1,\"b\":2}",
+      "expected_sha256": "43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777",
+      "basis": "§3.2.1 and §3.2.3, whitespace and ordering",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J02",
+      "inputs_utf8": [
+        "{\"x\":{\"b\":2,\"a\":1},\"a\":0}"
+      ],
+      "expected_jcs_utf8": "{\"a\":0,\"x\":{\"a\":1,\"b\":2}}",
+      "expected_sha256": "f00e95ffd32dbeef3f5a05d418aa49ca1688b8663fc9e5517d0a1148b01adf45",
+      "basis": "§3.2.3 recursive sorting",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J03",
+      "inputs_utf8": [
+        "{\"a\":[2,1,{\"z\":1,\"b\":2}]}"
+      ],
+      "expected_jcs_utf8": "{\"a\":[2,1,{\"b\":2,\"z\":1}]}",
+      "expected_sha256": "e9907ddb2c1ca8c52597137adb4f1ed0f2d1c473ed60ba2e942a749863631e55",
+      "basis": "§3.2.3 array order remains fixed",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J04",
+      "inputs_utf8": [
+        "{\"a\":[1,2,{\"b\":2,\"z\":1}]}"
+      ],
+      "expected_jcs_utf8": "{\"a\":[1,2,{\"b\":2,\"z\":1}]}",
+      "expected_sha256": "8149c4650b812a519e52b87833c8cd9a3798f8b051f91cf0e52fbdf36407733e",
+      "basis": "§3.2.3 order change changes commitment against J03",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J05",
+      "inputs_utf8": [
+        "{\"\\ue000\":1,\"\\ud83d\\ude00\":2,\"a\":\"\\u00e9\"}"
+      ],
+      "expected_jcs_utf8": "{\"a\":\"é\",\"😀\":2,\"\":1}",
+      "expected_sha256": "855ea7fe05931c614fbc927eda14c74e510153a7606d2d6caa9a823d477eba6f",
+      "basis": "§3.2.3 UTF-16 key order",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J06",
+      "inputs_utf8": [
+        "{\"x\":\"\\u00e9\"}",
+        "{\"x\":\"é\"}"
+      ],
+      "expected_jcs_utf8": "{\"x\":\"é\"}",
+      "expected_sha256": "97f06f396a709c3a29824e1cc794eeb98e2d1a262d7d455439d286d42803f0fe",
+      "basis": "§3.2.2.2 code point preservation",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J07",
+      "inputs_utf8": [
+        "{\"x\":\"e\\u0301\"}"
+      ],
+      "expected_jcs_utf8": "{\"x\":\"é\"}",
+      "expected_sha256": "35f78b22a07442667ba77286cd2cccc03ee4dba5431d5bf183a3d3984a99e5b2",
+      "basis": "§3.2.2.2 distinct from J06",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J08",
+      "inputs_utf8": [
+        "{\"x\":\"\\u000a\\u0022\\u005c\"}"
+      ],
+      "expected_jcs_utf8": "{\"x\":\"\\n\\\"\\\\\"}",
+      "expected_sha256": "a9fbcce6f4319f482a76c17d59d5f1101ee4219e386e0f6bd8f32e2cf7a77bd3",
+      "basis": "§3.2.2.2 escaping",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J09",
+      "inputs_utf8": [
+        "{\"x\":[-0,1e+0,1e30,0.0000001]}"
+      ],
+      "expected_jcs_utf8": "{\"x\":[0,1,1e+30,1e-7]}",
+      "expected_sha256": "c198986ad3a69e73519d0044748efdb843568b1bb144e16a8917deb3d010aae1",
+      "basis": "Appendix B and §3.2.2.3",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J10",
+      "inputs_utf8": [
+        "{\"x\":1,\"x\":2}"
+      ],
+      "expected_jcs_utf8": null,
+      "expected_sha256": null,
+      "basis": "§3.1 duplicate names rejected",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J11",
+      "inputs_utf8": [
+        "{\"x\":1e400}",
+        "{\"x\":NaN}"
+      ],
+      "expected_jcs_utf8": null,
+      "expected_sha256": null,
+      "basis": "§3.1 finite numbers and §3.2.2.3 JSON number validity",
+      "runtime": "not executed"
+    },
+    {
+      "id": "J12",
+      "inputs_utf8": [
+        "{\"a\":[2,1,{\"z\":1,\"b\":3}]}"
+      ],
+      "expected_jcs_utf8": "{\"a\":[2,1,{\"b\":3,\"z\":1}]}",
+      "expected_sha256": "89414c5854166068c7623c0d38b47b33828817fa3e60aba4b970f52ba049b323",
+      "basis": "Modified content differs from J03",
+      "runtime": "not executed"
+    }
+  ]
+}

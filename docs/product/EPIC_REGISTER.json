@@ -1,0 +1,2624 @@
+{
+  "phase": "P08.00",
+  "namespace": "EP-01 through EP-24 correspond directly to canonical modules.",
+  "epics": [
+    {
+      "id": "EP-01",
+      "name": "Identity",
+      "responsibleModule": "M01",
+      "productObjective": "Issue attributable human and service identities and scoped session references.",
+      "intendedActorIds": [
+        "ACT-ANALYST",
+        "ACT-ORG-ADMIN"
+      ],
+      "storyIds": [
+        "US-M01-001",
+        "US-M01-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-01-01",
+        "CAP-01-02"
+      ],
+      "workflowIds": [
+        "WF-01",
+        "WF-02",
+        "WF-03",
+        "WF-25"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-02",
+          "representativeScenarioId": "BS-M01-001-SC-02"
+        },
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-08",
+          "representativeScenarioId": "BS-M24-001-SC-08"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-17",
+          "representativeScenarioId": "BS-M07-003-SC-17"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        }
+      ],
+      "prerequisiteStoryIds": [],
+      "implementationPhases": [
+        "P12"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P12",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-03"
+        ],
+        "blackBoxIds": [
+          "BB-04",
+          "BB-12"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_DESIGN_DECISION": 2
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-02",
+      "name": "Tenancy",
+      "responsibleModule": "M02",
+      "productObjective": "Provide tenant lifecycle and scoped ownership contexts for all product operations.",
+      "intendedActorIds": [
+        "ACT-ORG-ADMIN",
+        "ACT-PLATFORM"
+      ],
+      "storyIds": [
+        "US-M02-001",
+        "US-M02-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-02-01",
+        "CAP-02-02"
+      ],
+      "workflowIds": [
+        "WF-01",
+        "WF-22",
+        "WF-25"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-02",
+          "representativeScenarioId": "BS-M01-001-SC-02"
+        },
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M01-001",
+        "US-M03-001"
+      ],
+      "implementationPhases": [
+        "P11",
+        "P13"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P11",
+          "P13",
+          "P38"
+        ],
+        "experimentIds": [],
+        "blackBoxIds": [
+          "BB-12",
+          "BB-16"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 1,
+        "PENDING_DESIGN_DECISION": 1
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-03",
+      "name": "Authorization",
+      "responsibleModule": "M03",
+      "productObjective": "Decide operation and resource access, enforce separation and bind approval.",
+      "intendedActorIds": [
+        "ACT-CUSTODIAN",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M03-001",
+        "US-M03-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-03-01",
+        "CAP-03-02"
+      ],
+      "workflowIds": [
+        "WF-01",
+        "WF-02",
+        "WF-04",
+        "WF-07",
+        "WF-10",
+        "WF-11",
+        "WF-16",
+        "WF-19",
+        "WF-21",
+        "WF-22",
+        "WF-23",
+        "WF-25"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-02",
+          "representativeScenarioId": "BS-M01-001-SC-02"
+        },
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-17",
+          "representativeScenarioId": "BS-M07-003-SC-17"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M01-001",
+        "US-M02-001"
+      ],
+      "implementationPhases": [
+        "P13"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P13",
+          "P38"
+        ],
+        "experimentIds": [],
+        "blackBoxIds": [
+          "BB-12",
+          "BB-15"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 1,
+        "PENDING_DESIGN_DECISION": 1
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-04",
+      "name": "Assets",
+      "responsibleModule": "M04",
+      "productObjective": "Register stable scoped assets and make aliases reproducibly resolvable as of a time.",
+      "intendedActorIds": [
+        "ACT-ANALYST",
+        "ACT-ORG-ADMIN"
+      ],
+      "storyIds": [
+        "US-M04-001",
+        "US-M04-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-04-01",
+        "CAP-04-02"
+      ],
+      "workflowIds": [
+        "WF-02",
+        "WF-12",
+        "WF-14",
+        "WF-15"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M02-001"
+      ],
+      "implementationPhases": [
+        "P11"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P11",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-08"
+        ],
+        "blackBoxIds": [
+          "BB-09"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 2
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-05",
+      "name": "Secure Collectors",
+      "responsibleModule": "M05",
+      "productObjective": "Enroll least-privilege collectors and produce attributable acquisition and liveness.",
+      "intendedActorIds": [
+        "ACT-COLLECTOR",
+        "ACT-ORG-ADMIN"
+      ],
+      "storyIds": [
+        "US-M05-001",
+        "US-M05-002",
+        "US-M05-003"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-05-01",
+        "CAP-05-02"
+      ],
+      "workflowIds": [
+        "WF-02",
+        "WF-03",
+        "WF-04",
+        "WF-13"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-01",
+          "representativeScenarioId": "BS-M05-001-SC-01"
+        },
+        {
+          "controlId": "SC-02",
+          "representativeScenarioId": "BS-M01-001-SC-02"
+        },
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-08",
+          "representativeScenarioId": "BS-M24-001-SC-08"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-12",
+          "representativeScenarioId": "BS-M06-002-SC-12"
+        },
+        {
+          "controlId": "SC-17",
+          "representativeScenarioId": "BS-M07-003-SC-17"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M01-002",
+        "US-M03-002",
+        "US-M04-001"
+      ],
+      "implementationPhases": [
+        "P14"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P14",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-01",
+          "EXP-05"
+        ],
+        "blackBoxIds": [
+          "BB-01",
+          "BB-06",
+          "BB-07",
+          "BB-08",
+          "BB-09"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_DESIGN_DECISION": 3
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-06",
+      "name": "Evidence Ingestion",
+      "responsibleModule": "M06",
+      "productObjective": "Durably accept exact bytes and emit versioned derivative observations and work.",
+      "intendedActorIds": [
+        "ACT-ANALYST",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M06-001",
+        "US-M06-002",
+        "US-M06-003",
+        "US-M06-004",
+        "US-M06-005"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-06-01",
+        "CAP-06-02",
+        "CAP-06-03"
+      ],
+      "workflowIds": [
+        "WF-03",
+        "WF-04",
+        "WF-06",
+        "WF-07",
+        "WF-08",
+        "WF-09",
+        "WF-12",
+        "WF-13",
+        "WF-24",
+        "WF-25"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-01",
+          "representativeScenarioId": "BS-M05-001-SC-01"
+        },
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-12",
+          "representativeScenarioId": "BS-M06-002-SC-12"
+        },
+        {
+          "controlId": "SC-16",
+          "representativeScenarioId": "BS-M24-006-SC-16"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M05-002",
+        "US-M05-003"
+      ],
+      "implementationPhases": [
+        "P15"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P15",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-01",
+          "EXP-02",
+          "EXP-05",
+          "EXP-06",
+          "EXP-08",
+          "EXP-12"
+        ],
+        "blackBoxIds": [
+          "BB-01",
+          "BB-03",
+          "BB-05",
+          "BB-08",
+          "BB-10",
+          "BB-11",
+          "BB-18"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 5
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-07",
+      "name": "Cryptography",
+      "responsibleModule": "M07",
+      "productObjective": "Define local deterministic hashes, signature, key trust, chain and Merkle functions.",
+      "intendedActorIds": [
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M07-001",
+        "US-M07-002",
+        "US-M07-003",
+        "US-M07-004",
+        "US-M07-005",
+        "US-M07-006"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-07-01",
+        "CAP-07-02",
+        "CAP-07-03",
+        "CAP-07-04"
+      ],
+      "workflowIds": [
+        "WF-01",
+        "WF-05",
+        "WF-06",
+        "WF-07",
+        "WF-08",
+        "WF-10",
+        "WF-21",
+        "WF-24"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-08",
+          "representativeScenarioId": "BS-M24-001-SC-08"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-12",
+          "representativeScenarioId": "BS-M06-002-SC-12"
+        },
+        {
+          "controlId": "SC-17",
+          "representativeScenarioId": "BS-M07-003-SC-17"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        },
+        {
+          "controlId": "SC-20",
+          "representativeScenarioId": "BS-M24-008-SC-20"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M01-002",
+        "US-M03-002",
+        "US-M06-001",
+        "US-M06-002",
+        "US-M06-004",
+        "US-M06-005"
+      ],
+      "implementationPhases": [
+        "P16",
+        "P17"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P16",
+          "P17",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-01",
+          "EXP-02",
+          "EXP-03",
+          "EXP-04",
+          "EXP-06",
+          "EXP-12"
+        ],
+        "blackBoxIds": [
+          "BB-01",
+          "BB-02",
+          "BB-03",
+          "BB-04",
+          "BB-05",
+          "BB-07",
+          "BB-10",
+          "BB-11",
+          "BB-17",
+          "BB-18"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_DESIGN_DECISION": 6
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-08",
+      "name": "Evidence Vault",
+      "responsibleModule": "M08",
+      "productObjective": "Own encrypted evidence vault and authorization of exact object/version retrieval and retention.",
+      "intendedActorIds": [
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M08-001",
+        "US-M08-002",
+        "US-M08-003"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-08-01",
+        "CAP-08-02",
+        "CAP-08-03"
+      ],
+      "workflowIds": [
+        "WF-04",
+        "WF-05",
+        "WF-07",
+        "WF-09",
+        "WF-11",
+        "WF-19",
+        "WF-21",
+        "WF-22",
+        "WF-23",
+        "WF-25"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-01",
+          "representativeScenarioId": "BS-M05-001-SC-01"
+        },
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-08",
+          "representativeScenarioId": "BS-M24-001-SC-08"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-16",
+          "representativeScenarioId": "BS-M24-006-SC-16"
+        },
+        {
+          "controlId": "SC-18",
+          "representativeScenarioId": "BS-M08-003-SC-18"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M03-002",
+        "US-M06-001",
+        "US-M06-002",
+        "US-M07-001",
+        "US-M07-002"
+      ],
+      "implementationPhases": [
+        "P18"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P18",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-01",
+          "EXP-02"
+        ],
+        "blackBoxIds": [
+          "BB-02",
+          "BB-03",
+          "BB-11",
+          "BB-12"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_DESIGN_DECISION": 3
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-09",
+      "name": "Digital Forensics",
+      "responsibleModule": "M09",
+      "productObjective": "Perform versioned forensic acquisition examination, transformation and timeline work.",
+      "intendedActorIds": [
+        "ACT-FORENSIC"
+      ],
+      "storyIds": [
+        "US-M09-001",
+        "US-M09-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-09-01",
+        "CAP-09-02"
+      ],
+      "workflowIds": [
+        "WF-03",
+        "WF-09",
+        "WF-10",
+        "WF-11",
+        "WF-14",
+        "WF-23"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-18",
+          "representativeScenarioId": "BS-M08-003-SC-18"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M06-003",
+        "US-M07-001",
+        "US-M07-002",
+        "US-M08-001",
+        "US-M08-002"
+      ],
+      "implementationPhases": [
+        "P19"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P19",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-01",
+          "EXP-02",
+          "EXP-07"
+        ],
+        "blackBoxIds": [
+          "BB-02",
+          "BB-09"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 2
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-10",
+      "name": "Evidence Provenance",
+      "responsibleModule": "M10",
+      "productObjective": "Store and provide typed temporal provenance and competing assertions.",
+      "intendedActorIds": [
+        "ACT-AUDITOR",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M10-001",
+        "US-M10-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-10-01",
+        "CAP-10-02"
+      ],
+      "workflowIds": [
+        "WF-09",
+        "WF-10",
+        "WF-11",
+        "WF-14",
+        "WF-15",
+        "WF-21",
+        "WF-23"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M09-001"
+      ],
+      "implementationPhases": [
+        "P20"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P20",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-07"
+        ],
+        "blackBoxIds": [
+          "BB-09",
+          "BB-12"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 2
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-11",
+      "name": "Chain of Custody",
+      "responsibleModule": "M11",
+      "productObjective": "Record accountable authorized custody changes and checkpoints for evidence versions.",
+      "intendedActorIds": [
+        "ACT-CUSTODIAN"
+      ],
+      "storyIds": [
+        "US-M11-001",
+        "US-M11-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-11-01",
+        "CAP-11-02"
+      ],
+      "workflowIds": [
+        "WF-09",
+        "WF-10",
+        "WF-11",
+        "WF-21",
+        "WF-22",
+        "WF-23"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-18",
+          "representativeScenarioId": "BS-M08-003-SC-18"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M07-003",
+        "US-M08-002",
+        "US-M10-001"
+      ],
+      "implementationPhases": [
+        "P21"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P21",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-07"
+        ],
+        "blackBoxIds": [
+          "BB-04",
+          "BB-09",
+          "BB-11",
+          "BB-12"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 1,
+        "PENDING_DESIGN_DECISION": 1
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-12",
+      "name": "Registry Gateway",
+      "responsibleModule": "M12",
+      "productObjective": "Own genuine Registry adapter, exact history/read observations and guarded external commitment lifecycle.",
+      "intendedActorIds": [
+        "ACT-CUSTODIAN",
+        "ACT-INTEGRATION",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M12-001",
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-12-01",
+        "CAP-12-02",
+        "CAP-12-03",
+        "CAP-12-04"
+      ],
+      "workflowIds": [
+        "WF-06",
+        "WF-08",
+        "WF-16",
+        "WF-21",
+        "WF-24",
+        "WF-25"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-08",
+          "representativeScenarioId": "BS-M24-001-SC-08"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-12",
+          "representativeScenarioId": "BS-M06-002-SC-12"
+        },
+        {
+          "controlId": "SC-16",
+          "representativeScenarioId": "BS-M24-006-SC-16"
+        },
+        {
+          "controlId": "SC-17",
+          "representativeScenarioId": "BS-M07-003-SC-17"
+        },
+        {
+          "controlId": "SC-20",
+          "representativeScenarioId": "BS-M24-008-SC-20"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M06-004",
+        "US-M06-005",
+        "US-M07-003",
+        "US-M07-005",
+        "US-M07-006",
+        "US-M08-001"
+      ],
+      "implementationPhases": [
+        "P22",
+        "P23"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P22",
+          "P23",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-02",
+          "EXP-04",
+          "EXP-06",
+          "EXP-12"
+        ],
+        "blackBoxIds": [
+          "BB-01",
+          "BB-03",
+          "BB-05",
+          "BB-08",
+          "BB-10",
+          "BB-11",
+          "BB-17",
+          "BB-18"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 1,
+        "PENDING_EXTERNAL_CONTRACT": 6
+      },
+      "externalBlockerIds": [
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q11",
+        "REG01.1",
+        "REG01.2",
+        "REG01.3",
+        "REG02.1",
+        "REG03.1",
+        "REG03.2",
+        "REG04.1",
+        "REG05.1",
+        "REG06.1",
+        "REG07.1",
+        "REG08.1",
+        "REG10.1",
+        "REG11.1"
+      ]
+    },
+    {
+      "id": "EP-13",
+      "name": "SOC/SIEM",
+      "responsibleModule": "M13",
+      "productObjective": "Normalize SOC-facing interpretation through authorized event views and rule correlations.",
+      "intendedActorIds": [
+        "ACT-ANALYST"
+      ],
+      "storyIds": [
+        "US-M13-001",
+        "US-M13-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-13-01",
+        "CAP-13-02"
+      ],
+      "workflowIds": [
+        "WF-04",
+        "WF-12",
+        "WF-14",
+        "WF-15"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-12",
+          "representativeScenarioId": "BS-M06-002-SC-12"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M04-002",
+        "US-M06-003",
+        "US-M10-001"
+      ],
+      "implementationPhases": [
+        "P25"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P25",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-08"
+        ],
+        "blackBoxIds": [
+          "BB-05"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 2
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-14",
+      "name": "Detection",
+      "responsibleModule": "M14",
+      "productObjective": "Manage alerts and infer missing observable evidence from eligible stream evidence.",
+      "intendedActorIds": [
+        "ACT-ANALYST",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M14-001",
+        "US-M14-002",
+        "US-M14-003",
+        "US-M14-004"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-14-01",
+        "CAP-14-02",
+        "CAP-14-03"
+      ],
+      "workflowIds": [
+        "WF-03",
+        "WF-04",
+        "WF-12",
+        "WF-13",
+        "WF-14",
+        "WF-20",
+        "WF-21",
+        "WF-23"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-12",
+          "representativeScenarioId": "BS-M06-002-SC-12"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M05-001",
+        "US-M06-001",
+        "US-M06-002",
+        "US-M13-001",
+        "US-M13-002"
+      ],
+      "implementationPhases": [
+        "P25",
+        "P26"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P25",
+          "P26",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-05",
+          "EXP-08"
+        ],
+        "blackBoxIds": [
+          "BB-06",
+          "BB-07",
+          "BB-08",
+          "BB-14"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 1,
+        "PENDING_DESIGN_DECISION": 3
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-15",
+      "name": "Incident Management",
+      "responsibleModule": "M15",
+      "productObjective": "Manage assigned incident from evidence-based triage through reviewed resolution.",
+      "intendedActorIds": [
+        "ACT-INCIDENT"
+      ],
+      "storyIds": [
+        "US-M15-001",
+        "US-M15-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-15-01",
+        "CAP-15-02"
+      ],
+      "workflowIds": [
+        "WF-09",
+        "WF-10",
+        "WF-12",
+        "WF-14",
+        "WF-19",
+        "WF-20",
+        "WF-22",
+        "WF-23"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M09-002",
+        "US-M10-002",
+        "US-M11-001",
+        "US-M14-001"
+      ],
+      "implementationPhases": [
+        "P25"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P25",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-07",
+          "EXP-08",
+          "EXP-11"
+        ],
+        "blackBoxIds": [
+          "BB-09"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 2
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-16",
+      "name": "Cyber Threat Intelligence",
+      "responsibleModule": "M16",
+      "productObjective": "Preserve versioned private CTI, grade source quality and match relevant authorized observations.",
+      "intendedActorIds": [
+        "ACT-CTI"
+      ],
+      "storyIds": [
+        "US-M16-001",
+        "US-M16-002",
+        "US-M16-003"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-16-01",
+        "CAP-16-02",
+        "CAP-16-03"
+      ],
+      "workflowIds": [
+        "WF-12",
+        "WF-14",
+        "WF-15",
+        "WF-16",
+        "WF-17",
+        "WF-20"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-12",
+          "representativeScenarioId": "BS-M06-002-SC-12"
+        },
+        {
+          "controlId": "SC-18",
+          "representativeScenarioId": "BS-M08-003-SC-18"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M08-001",
+        "US-M10-001",
+        "US-M10-002",
+        "US-M13-001"
+      ],
+      "implementationPhases": [
+        "P27"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P27",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-09"
+        ],
+        "blackBoxIds": [
+          "BB-05",
+          "BB-14"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 3
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-17",
+      "name": "BCBCTI",
+      "responsibleModule": "M17",
+      "productObjective": "Operate genuine BCBCTI exchange with private, exact-version lifecycle and verification trace.",
+      "intendedActorIds": [
+        "ACT-INTEGRATION",
+        "ACT-ORG-ADMIN",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M17-001",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-17-01",
+        "CAP-17-02",
+        "CAP-17-03"
+      ],
+      "workflowIds": [
+        "WF-08",
+        "WF-15",
+        "WF-16",
+        "WF-21",
+        "WF-22",
+        "WF-24"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-01",
+          "representativeScenarioId": "BS-M05-001-SC-01"
+        },
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-08",
+          "representativeScenarioId": "BS-M24-001-SC-08"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-12",
+          "representativeScenarioId": "BS-M06-002-SC-12"
+        },
+        {
+          "controlId": "SC-13",
+          "representativeScenarioId": "BS-M24-007-SC-13"
+        },
+        {
+          "controlId": "SC-14",
+          "representativeScenarioId": "BS-M24-001-SC-14"
+        },
+        {
+          "controlId": "SC-18",
+          "representativeScenarioId": "BS-M08-003-SC-18"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        },
+        {
+          "controlId": "SC-20",
+          "representativeScenarioId": "BS-M24-008-SC-20"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M02-002",
+        "US-M03-002",
+        "US-M08-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M16-001"
+      ],
+      "implementationPhases": [
+        "P28"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P28",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-09"
+        ],
+        "blackBoxIds": [
+          "BB-12",
+          "BB-14",
+          "BB-17"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_EXTERNAL_CONTRACT": 4
+      },
+      "externalBlockerIds": [
+        "CTI01.1",
+        "CTI01.2",
+        "CTI02.1",
+        "CTI03.1",
+        "CTI04.1",
+        "CTI08.1",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "REG04.1",
+        "REG07.1",
+        "REG08.1"
+      ]
+    },
+    {
+      "id": "EP-18",
+      "name": "Machine Learning",
+      "responsibleModule": "M18",
+      "productObjective": "Build reproducible ML model candidates, compute authorized scores and surface drift/calibration.",
+      "intendedActorIds": [
+        "ACT-ANALYST",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M18-001",
+        "US-M18-002",
+        "US-M18-003",
+        "US-M18-004"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-18-01",
+        "CAP-18-02",
+        "CAP-18-03"
+      ],
+      "workflowIds": [
+        "WF-12",
+        "WF-17",
+        "WF-20",
+        "WF-23",
+        "WF-25"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-13",
+          "representativeScenarioId": "BS-M24-007-SC-13"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M13-001",
+        "US-M14-002",
+        "US-M14-003"
+      ],
+      "implementationPhases": [
+        "P29"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P29",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-10"
+        ],
+        "blackBoxIds": [
+          "BB-13"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_DESIGN_DECISION": 4
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-19",
+      "name": "Natural Language Processing",
+      "responsibleModule": "M19",
+      "productObjective": "Extract typed observables, named entities and relationships with evidence spans.",
+      "intendedActorIds": [
+        "ACT-CTI"
+      ],
+      "storyIds": [
+        "US-M19-001",
+        "US-M19-002"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-19-01",
+        "CAP-19-02"
+      ],
+      "workflowIds": [
+        "WF-15",
+        "WF-18",
+        "WF-19",
+        "WF-20"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-15",
+          "representativeScenarioId": "BS-M20-002-SC-15"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M08-002",
+        "US-M10-001",
+        "US-M16-001"
+      ],
+      "implementationPhases": [
+        "P30"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P30",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-11"
+        ],
+        "blackBoxIds": [
+          "BB-09",
+          "BB-13",
+          "BB-15"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_DESIGN_DECISION": 2
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-20",
+      "name": "LLM and RAG",
+      "responsibleModule": "M20",
+      "productObjective": "Retrieve and explain authorized evidence with structured citations and reviewed drafts.",
+      "intendedActorIds": [
+        "ACT-INCIDENT",
+        "ACT-SOC-MANAGER",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M20-001",
+        "US-M20-002",
+        "US-M20-003"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-20-01",
+        "CAP-20-02"
+      ],
+      "workflowIds": [
+        "WF-18",
+        "WF-19",
+        "WF-20",
+        "WF-22",
+        "WF-23"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-15",
+          "representativeScenarioId": "BS-M20-002-SC-15"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        },
+        {
+          "controlId": "SC-20",
+          "representativeScenarioId": "BS-M24-008-SC-20"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-001",
+        "US-M03-002",
+        "US-M08-002",
+        "US-M19-001",
+        "US-M19-002"
+      ],
+      "implementationPhases": [
+        "P31"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P31",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-11"
+        ],
+        "blackBoxIds": [
+          "BB-12",
+          "BB-15"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_DESIGN_DECISION": 3
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-21",
+      "name": "Cyber Trust Intelligence Engine",
+      "responsibleModule": "M21",
+      "productObjective": "Produce a typed trust vector and a separate asset-threat risk assessment.",
+      "intendedActorIds": [
+        "ACT-ANALYST",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-SOC-MANAGER"
+      ],
+      "storyIds": [
+        "US-M21-001",
+        "US-M21-002",
+        "US-M21-003",
+        "US-M21-004"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-21-01",
+        "CAP-21-02"
+      ],
+      "workflowIds": [
+        "WF-12",
+        "WF-13",
+        "WF-14",
+        "WF-15",
+        "WF-17",
+        "WF-18",
+        "WF-19",
+        "WF-20",
+        "WF-21",
+        "WF-23"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-15",
+          "representativeScenarioId": "BS-M20-002-SC-15"
+        },
+        {
+          "controlId": "SC-20",
+          "representativeScenarioId": "BS-M24-008-SC-20"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M14-002",
+        "US-M14-003",
+        "US-M15-001",
+        "US-M16-002",
+        "US-M16-003",
+        "US-M18-003",
+        "US-M19-002",
+        "US-M20-002",
+        "US-M20-003",
+        "US-M22-006"
+      ],
+      "implementationPhases": [
+        "P32"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P32",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-03",
+          "EXP-05",
+          "EXP-09",
+          "EXP-10",
+          "EXP-11"
+        ],
+        "blackBoxIds": [
+          "BB-04",
+          "BB-06",
+          "BB-13",
+          "BB-14",
+          "BB-15"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 4
+      },
+      "externalBlockerIds": []
+    },
+    {
+      "id": "EP-22",
+      "name": "Independent Verification",
+      "responsibleModule": "M22",
+      "productObjective": "Independently check authenticated evidence exports, exact TAR history and chain outcomes using a CLI.",
+      "intendedActorIds": [
+        "ACT-VERIFIER"
+      ],
+      "storyIds": [
+        "US-M22-001",
+        "US-M22-002",
+        "US-M22-003",
+        "US-M22-004",
+        "US-M22-005",
+        "US-M22-006"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-22-01",
+        "CAP-22-02",
+        "CAP-22-03"
+      ],
+      "workflowIds": [
+        "WF-05",
+        "WF-06",
+        "WF-07",
+        "WF-08",
+        "WF-10",
+        "WF-11",
+        "WF-16",
+        "WF-20",
+        "WF-21",
+        "WF-22",
+        "WF-23",
+        "WF-24"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-17",
+          "representativeScenarioId": "BS-M07-003-SC-17"
+        },
+        {
+          "controlId": "SC-20",
+          "representativeScenarioId": "BS-M24-008-SC-20"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M07-003",
+        "US-M07-004",
+        "US-M07-005",
+        "US-M07-006",
+        "US-M08-002",
+        "US-M11-001",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007"
+      ],
+      "implementationPhases": [
+        "P24"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P24",
+          "P36",
+          "P38"
+        ],
+        "experimentIds": [
+          "EXP-01",
+          "EXP-02",
+          "EXP-03",
+          "EXP-04",
+          "EXP-06",
+          "EXP-07",
+          "EXP-09"
+        ],
+        "blackBoxIds": [
+          "BB-01",
+          "BB-02",
+          "BB-03",
+          "BB-04",
+          "BB-05",
+          "BB-12",
+          "BB-17"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_DESIGN_DECISION": 3,
+        "PENDING_EXTERNAL_CONTRACT": 2,
+        "PENDING_PREREQUISITE": 1
+      },
+      "externalBlockerIds": [
+        "Q04",
+        "Q11",
+        "REG01.3",
+        "REG02.1",
+        "REG03.2",
+        "REG04.1",
+        "REG05.1",
+        "REG06.1",
+        "REG07.1",
+        "REG08.1",
+        "REG10.1",
+        "REG11.1"
+      ]
+    },
+    {
+      "id": "EP-23",
+      "name": "Reporting and Audit",
+      "responsibleModule": "M23",
+      "productObjective": "Provide attributable audit, scoped report/exports and reviewed release evidence.",
+      "intendedActorIds": [
+        "ACT-ANALYST",
+        "ACT-AUDITOR",
+        "ACT-CTI",
+        "ACT-CUSTODIAN",
+        "ACT-FORENSIC",
+        "ACT-INCIDENT",
+        "ACT-ORG-ADMIN",
+        "ACT-PLATFORM",
+        "ACT-SOC-MANAGER",
+        "ACT-STAKEHOLDER",
+        "ACT-VERIFIER",
+        "ACT-WORKER"
+      ],
+      "storyIds": [
+        "US-M23-001",
+        "US-M23-002",
+        "US-M23-003",
+        "US-M23-004",
+        "US-M23-005",
+        "US-M23-006",
+        "US-M23-007",
+        "US-M23-008",
+        "US-M23-009",
+        "US-M23-010",
+        "US-M23-011",
+        "US-M23-012",
+        "US-M23-013",
+        "US-M23-014",
+        "US-M23-015",
+        "US-M23-016",
+        "US-M23-017",
+        "US-M23-018",
+        "US-M23-019",
+        "US-M23-020",
+        "US-M23-021",
+        "US-M23-022",
+        "US-M23-023"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-23-01",
+        "CAP-23-02",
+        "CAP-23-03",
+        "CAP-23-04",
+        "CAP-23-05",
+        "CAP-23-06"
+      ],
+      "workflowIds": [
+        "WF-01",
+        "WF-07",
+        "WF-08",
+        "WF-10",
+        "WF-11",
+        "WF-12",
+        "WF-13",
+        "WF-14",
+        "WF-15",
+        "WF-16",
+        "WF-17",
+        "WF-18",
+        "WF-19",
+        "WF-20",
+        "WF-21",
+        "WF-22",
+        "WF-23",
+        "WF-25"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-08",
+          "representativeScenarioId": "BS-M24-001-SC-08"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-15",
+          "representativeScenarioId": "BS-M20-002-SC-15"
+        },
+        {
+          "controlId": "SC-18",
+          "representativeScenarioId": "BS-M08-003-SC-18"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        },
+        {
+          "controlId": "SC-20",
+          "representativeScenarioId": "BS-M24-008-SC-20"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M01-001",
+        "US-M01-002",
+        "US-M02-001",
+        "US-M02-002",
+        "US-M03-001",
+        "US-M03-002",
+        "US-M04-001",
+        "US-M04-002",
+        "US-M05-001",
+        "US-M08-001",
+        "US-M08-002",
+        "US-M08-003",
+        "US-M10-001",
+        "US-M10-002",
+        "US-M11-001",
+        "US-M11-002",
+        "US-M12-001",
+        "US-M12-002",
+        "US-M12-003",
+        "US-M12-004",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M12-007",
+        "US-M13-001",
+        "US-M13-002",
+        "US-M14-001",
+        "US-M14-002",
+        "US-M14-003",
+        "US-M15-001",
+        "US-M15-002",
+        "US-M16-001",
+        "US-M16-002",
+        "US-M16-003",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M18-003",
+        "US-M18-004",
+        "US-M19-001",
+        "US-M19-002",
+        "US-M20-001",
+        "US-M20-002",
+        "US-M20-003",
+        "US-M21-001",
+        "US-M21-002",
+        "US-M21-003",
+        "US-M21-004",
+        "US-M22-001",
+        "US-M22-002",
+        "US-M22-003",
+        "US-M22-004",
+        "US-M22-005",
+        "US-M22-006",
+        "US-M24-001",
+        "US-M24-002"
+      ],
+      "implementationPhases": [
+        "P21",
+        "P33",
+        "P34",
+        "P36",
+        "P39"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P21",
+          "P33",
+          "P34",
+          "P36",
+          "P38",
+          "P39",
+          "P40"
+        ],
+        "experimentIds": [
+          "EXP-07",
+          "EXP-11"
+        ],
+        "blackBoxIds": [
+          "BB-09",
+          "BB-10",
+          "BB-11",
+          "BB-12",
+          "BB-15",
+          "BB-17"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 21,
+        "PENDING_DESIGN_DECISION": 2
+      },
+      "externalBlockerIds": [
+        "AC_P06_09"
+      ]
+    },
+    {
+      "id": "EP-24",
+      "name": "Operations",
+      "responsibleModule": "M24",
+      "productObjective": "Own scoped operations, deployment admission, recovery, telemetry and release readiness.",
+      "intendedActorIds": [
+        "ACT-AUDITOR",
+        "ACT-INTEGRATION",
+        "ACT-PLATFORM"
+      ],
+      "storyIds": [
+        "US-M24-001",
+        "US-M24-002",
+        "US-M24-003",
+        "US-M24-004",
+        "US-M24-005",
+        "US-M24-006",
+        "US-M24-007",
+        "US-M24-008",
+        "US-M24-009"
+      ],
+      "coveredCapabilityIds": [
+        "CAP-24-01",
+        "CAP-24-02",
+        "CAP-24-03",
+        "CAP-24-04",
+        "CAP-24-05",
+        "CAP-24-06"
+      ],
+      "workflowIds": [
+        "WF-01",
+        "WF-02",
+        "WF-03",
+        "WF-07",
+        "WF-08",
+        "WF-13",
+        "WF-16",
+        "WF-19",
+        "WF-21",
+        "WF-22",
+        "WF-23",
+        "WF-24",
+        "WF-25"
+      ],
+      "securityObligations": [
+        {
+          "controlId": "SC-01",
+          "representativeScenarioId": "BS-M05-001-SC-01"
+        },
+        {
+          "controlId": "SC-02",
+          "representativeScenarioId": "BS-M01-001-SC-02"
+        },
+        {
+          "controlId": "SC-03",
+          "representativeScenarioId": "BS-M03-001-SC-03"
+        },
+        {
+          "controlId": "SC-04",
+          "representativeScenarioId": "BS-M20-001-SC-04"
+        },
+        {
+          "controlId": "SC-05",
+          "representativeScenarioId": "BS-M02-001-SC-05"
+        },
+        {
+          "controlId": "SC-06",
+          "representativeScenarioId": "BS-M08-001-SC-06"
+        },
+        {
+          "controlId": "SC-07",
+          "representativeScenarioId": "BS-M22-002-SC-07"
+        },
+        {
+          "controlId": "SC-08",
+          "representativeScenarioId": "BS-M24-001-SC-08"
+        },
+        {
+          "controlId": "SC-09",
+          "representativeScenarioId": "BS-M06-001-SC-09"
+        },
+        {
+          "controlId": "SC-10",
+          "representativeScenarioId": "BS-M06-001-SC-10"
+        },
+        {
+          "controlId": "SC-11",
+          "representativeScenarioId": "BS-M23-001-SC-11"
+        },
+        {
+          "controlId": "SC-12",
+          "representativeScenarioId": "BS-M06-002-SC-12"
+        },
+        {
+          "controlId": "SC-13",
+          "representativeScenarioId": "BS-M24-007-SC-13"
+        },
+        {
+          "controlId": "SC-14",
+          "representativeScenarioId": "BS-M24-001-SC-14"
+        },
+        {
+          "controlId": "SC-15",
+          "representativeScenarioId": "BS-M20-002-SC-15"
+        },
+        {
+          "controlId": "SC-16",
+          "representativeScenarioId": "BS-M24-006-SC-16"
+        },
+        {
+          "controlId": "SC-17",
+          "representativeScenarioId": "BS-M07-003-SC-17"
+        },
+        {
+          "controlId": "SC-18",
+          "representativeScenarioId": "BS-M08-003-SC-18"
+        },
+        {
+          "controlId": "SC-19",
+          "representativeScenarioId": "BS-M03-002-SC-19"
+        },
+        {
+          "controlId": "SC-20",
+          "representativeScenarioId": "BS-M24-008-SC-20"
+        }
+      ],
+      "prerequisiteStoryIds": [
+        "US-M03-002",
+        "US-M06-004",
+        "US-M06-005",
+        "US-M08-003",
+        "US-M12-005",
+        "US-M12-006",
+        "US-M17-002",
+        "US-M17-003",
+        "US-M17-004",
+        "US-M23-002",
+        "US-M23-003",
+        "US-M23-005",
+        "US-M23-006",
+        "US-M23-007",
+        "US-M23-008",
+        "US-M23-009",
+        "US-M23-010",
+        "US-M23-011",
+        "US-M23-012",
+        "US-M23-013",
+        "US-M23-014",
+        "US-M23-015",
+        "US-M23-016",
+        "US-M23-017",
+        "US-M23-018",
+        "US-M23-019",
+        "US-M23-020",
+        "US-M23-021",
+        "US-M23-022",
+        "US-M23-023"
+      ],
+      "implementationPhases": [
+        "P10",
+        "P23",
+        "P34",
+        "P35",
+        "P37",
+        "P40"
+      ],
+      "validationObligations": {
+        "phases": [
+          "P10",
+          "P23",
+          "P34",
+          "P35",
+          "P36",
+          "P37",
+          "P38",
+          "P40"
+        ],
+        "experimentIds": [
+          "EXP-06",
+          "EXP-12"
+        ],
+        "blackBoxIds": [
+          "BB-10",
+          "BB-11",
+          "BB-16",
+          "BB-17",
+          "BB-18"
+        ],
+        "executionStatus": "PLANNED_NOT_EXECUTED"
+      },
+      "specificationStatus": "SPECIFIED",
+      "implementationReadinessByStory": {
+        "PENDING_PREREQUISITE": 5,
+        "PENDING_EXTERNAL_CONTRACT": 2,
+        "BLOCKED": 1,
+        "PENDING_DESIGN_DECISION": 1
+      },
+      "externalBlockerIds": [
+        "ASSET_EXPLORER_PROVENANCE",
+        "INFRA_MAINTENANCE_DEFERRED",
+        "Q07",
+        "REG01.2"
+      ]
+    }
+  ]
+}

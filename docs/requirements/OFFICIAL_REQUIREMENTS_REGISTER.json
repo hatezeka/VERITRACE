@@ -1,0 +1,2432 @@
+{
+  "schema_version": "1.0.0",
+  "project": {
+    "name": "VERITRACE",
+    "architecture": "V3.0",
+    "development": "V0.0",
+    "phase": "P01.00"
+  },
+  "sources": {
+    "C": {
+      "name": "BlockJump Challenge 3 Cybersecurity",
+      "version": "1.2",
+      "file": "docs/official/BlockJump_Challenge_3_-_Cybersecurity_v1.2.pdf",
+      "sha256": "9335B52C7209D7357728436B74673265B14B24B72EFA46BD1EE702198D0CF9DF"
+    },
+    "T": {
+      "name": "BlockJump PoC Report Template",
+      "version": "1.2",
+      "file": "docs/official/BlockJump_PoC_Report_Template_v1.2.docx",
+      "sha256": "E822DE6B834626A8777CE4C2F1080BAB5431A6F5772603F1F161E90708B21B54"
+    },
+    "G": {
+      "name": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "version": "1.1",
+      "file": "docs/official/BlockJump_Getting_Started_Guide_Registry_API_BCBCTI_v1.1.pdf",
+      "sha256": "A19211EADC1F849BBC82EB4E8507607C6B1D1A2A0907A6C718E8E7462925F742"
+    },
+    "A": {
+      "name": "Approved internal scope supplied in the P01.00 brief",
+      "version": "Master Architecture V3.0",
+      "file": null
+    }
+  },
+  "requirement_categories": [
+    "official_mandatory",
+    "official_context",
+    "official_recommendation",
+    "official_optional",
+    "eligibility",
+    "evaluation",
+    "submission",
+    "technical_constraint",
+    "approved_internal",
+    "proposed_engineering",
+    "open_question"
+  ],
+  "modules": [
+    {
+      "id": "M01",
+      "name": "Identity"
+    },
+    {
+      "id": "M02",
+      "name": "Tenancy"
+    },
+    {
+      "id": "M03",
+      "name": "Authorization"
+    },
+    {
+      "id": "M04",
+      "name": "Assets"
+    },
+    {
+      "id": "M05",
+      "name": "Secure Collectors"
+    },
+    {
+      "id": "M06",
+      "name": "Evidence Ingestion"
+    },
+    {
+      "id": "M07",
+      "name": "Cryptography"
+    },
+    {
+      "id": "M08",
+      "name": "Evidence Vault"
+    },
+    {
+      "id": "M09",
+      "name": "Digital Forensics"
+    },
+    {
+      "id": "M10",
+      "name": "Evidence Provenance"
+    },
+    {
+      "id": "M11",
+      "name": "Chain of Custody"
+    },
+    {
+      "id": "M12",
+      "name": "Registry Gateway"
+    },
+    {
+      "id": "M13",
+      "name": "SOC/SIEM"
+    },
+    {
+      "id": "M14",
+      "name": "Detection"
+    },
+    {
+      "id": "M15",
+      "name": "Incident Management"
+    },
+    {
+      "id": "M16",
+      "name": "Cyber Threat Intelligence"
+    },
+    {
+      "id": "M17",
+      "name": "BCBCTI"
+    },
+    {
+      "id": "M18",
+      "name": "Machine Learning"
+    },
+    {
+      "id": "M19",
+      "name": "Natural Language Processing"
+    },
+    {
+      "id": "M20",
+      "name": "LLM and RAG"
+    },
+    {
+      "id": "M21",
+      "name": "Cyber Trust Intelligence Engine"
+    },
+    {
+      "id": "M22",
+      "name": "Independent Verification"
+    },
+    {
+      "id": "M23",
+      "name": "Reporting and Audit"
+    },
+    {
+      "id": "M24",
+      "name": "Operations"
+    }
+  ],
+  "phase_reference_policy": "P00.00–P39.00 is the 40-slot namespace. Mappings use only phase references established by the supplied brief; remaining definitions are open under Q08.",
+  "requirements": [
+    {
+      "requirement_id": "OFF-01",
+      "requirement_title": "Build a working cybersecurity PoC",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 The challenge",
+      "source_excerpt": "working PoC",
+      "statement": "Demonstrate a working PoC addressing a concrete security process and explain the threat or trust problem and mitigation.",
+      "classification": "official_mandatory",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Build a working cybersecurity PoC is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M15",
+        "M23"
+      ],
+      "engineering_phases": [
+        "P06.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Demonstrate a working PoC addressing a concrete security process and explain the threat or trust problem and mitigation.",
+      "validation_method": "Review run-through and problem-to-outcome record against the cited criterion",
+      "evidence_required": "Run-through and problem-to-outcome record",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "OFF-02",
+      "requirement_title": "Integrate the real Compellio Registry API",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 The challenge",
+      "source_excerpt": "uses the Compellio Registry API",
+      "statement": "Use the real Registry API to register the PoC's relevant records as TARs.",
+      "classification": "official_mandatory",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Integrate the real Compellio Registry API is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M22"
+      ],
+      "engineering_phases": [
+        "P03.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Use the real Registry API to register the PoC's relevant records as TARs.",
+      "validation_method": "Review live registry request, tar id and retrieval against the cited criterion",
+      "evidence_required": "Live Registry request, TAR ID and retrieval",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "CMP-02"
+      ],
+      "open_questions": [],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "OFF-03",
+      "requirement_title": "Choose the use case and design",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Your interpretation",
+      "source_excerpt": "starting points",
+      "statement": "Treat software, data, logs, documents, asset and access tracking as illustrative use cases. Choose and justify the problem, users and design.",
+      "classification": "official_context",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "advisory",
+      "rationale": "Choose the use case and design is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M04",
+        "M23"
+      ],
+      "engineering_phases": [
+        "P06.00"
+      ],
+      "acceptance_criteria": "Treat software, data, logs, documents, asset and access tracking as illustrative use cases. Choose and justify the problem, users and design.",
+      "validation_method": "Review use-case decision against the cited criterion",
+      "evidence_required": "Use-case decision",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "OFF-04",
+      "requirement_title": "Project ownership, promotion and AI tools",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Good to know",
+      "source_excerpt": "Your PoC stays yours",
+      "statement": "Record retained PoC ownership, possible Compellio and Kutia promotion for pilot funding, and permission to use AI tools for the interface.",
+      "classification": "official_recommendation",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "advisory",
+      "rationale": "Project ownership, promotion and AI tools is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Record retained PoC ownership, possible Compellio and Kutia promotion for pilot funding, and permission to use AI tools for the interface.",
+      "validation_method": "Review submission review against the cited criterion",
+      "evidence_required": "Submission review",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "OFF-05",
+      "requirement_title": "Trusted CTI sharing",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 The challenge",
+      "source_excerpt": "can also use",
+      "statement": "BCBCTI is optional for the competition and mandatory for VERITRACE as specified in ARCH-07.",
+      "classification": "official_optional",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Required under internal ARCH-07.",
+      "priority": "advisory",
+      "rationale": "Trusted CTI sharing is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M16",
+        "M17"
+      ],
+      "engineering_phases": [
+        "P04.00"
+      ],
+      "acceptance_criteria": "BCBCTI is optional for the competition and mandatory for VERITRACE as specified in ARCH-07.",
+      "validation_method": "Review integration demonstration against the cited criterion",
+      "evidence_required": "Integration demonstration",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "ARCH-07"
+      ],
+      "open_questions": [],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "ELG-01",
+      "requirement_title": "Kosovo registration",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Who can apply",
+      "source_excerpt": "registered residents of Kosovo",
+      "statement": "Confirm how the registered-residency condition applies to this applicant before relying on eligibility.",
+      "classification": "eligibility",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Kosovo registration is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Confirm how the registered-residency condition applies to this applicant before relying on eligibility.",
+      "validation_method": "Review applicant records and organizer clarification against the cited criterion",
+      "evidence_required": "Applicant records and organizer clarification",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q01"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ELG-02",
+      "requirement_title": "Applicant categories and solo entry",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Who can apply",
+      "source_excerpt": "Individuals and teams",
+      "statement": "Verify qualifying applicant category. The flyer lists BlockJump graduates and students, University of Prishtina students, startups, companies and public-sector teams and permits individual entry.",
+      "classification": "eligibility",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Applicant categories and solo entry is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Verify qualifying applicant category. The flyer lists BlockJump graduates and students, University of Prishtina students, startups, companies and public-sector teams and permits individual entry.",
+      "validation_method": "Review eligibility confirmation against the cited criterion",
+      "evidence_required": "Eligibility confirmation",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q01",
+        "Q09"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ELG-03",
+      "requirement_title": "One challenge per team",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Who can apply",
+      "source_excerpt": "One challenge per team",
+      "statement": "Confirm participation in only one challenge per team and clarify application to a sole entrant if needed.",
+      "classification": "eligibility",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "One challenge per team is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Confirm participation in only one challenge per team and clarify application to a sole entrant if needed.",
+      "validation_method": "Review participation declaration against the cited criterion",
+      "evidence_required": "Participation declaration",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q01"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ELG-04",
+      "requirement_title": "One team per person",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Who can apply",
+      "source_excerpt": "one team per person",
+      "statement": "Confirm one team per person.",
+      "classification": "eligibility",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "One team per person is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Confirm one team per person.",
+      "validation_method": "Review participation declaration against the cited criterion",
+      "evidence_required": "Participation declaration",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q01"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ELG-05",
+      "requirement_title": "Preferred team size",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Who can apply",
+      "source_excerpt": "ideally 2 to 5 people",
+      "statement": "Treat two to five people as the preferred team size.",
+      "classification": "official_recommendation",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "advisory",
+      "rationale": "Preferred team size is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Treat two to five people as the preferred team size.",
+      "validation_method": "Review eligibility review against the cited criterion",
+      "evidence_required": "Eligibility review",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "EVAL-01",
+      "requirement_title": "Scope and functionality 70%",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 How it is judged",
+      "source_excerpt": "Scope and functionality",
+      "statement": "Show that the PoC works, uses Registry properly and matches the report.",
+      "classification": "evaluation",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "evaluation",
+      "rationale": "Scope and functionality 70% is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M22",
+        "M23"
+      ],
+      "engineering_phases": [
+        "P03.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Show that the PoC works, uses Registry properly and matches the report.",
+      "validation_method": "Review repeatable run and report-to-demo trace against the cited criterion",
+      "evidence_required": "Repeatable run and report-to-demo trace",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "OFF-01",
+        "OFF-02"
+      ],
+      "open_questions": [
+        "Q10"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "EVAL-02",
+      "requirement_title": "Plan to adoption 30%",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 How it is judged",
+      "source_excerpt": "Plan to adoption",
+      "statement": "Show a real user, buyer and a way to reach them.",
+      "classification": "evaluation",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "evaluation",
+      "rationale": "Plan to adoption 30% is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P06.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Show a real user, buyer and a way to reach them.",
+      "validation_method": "Review adoption evidence packet against the cited criterion",
+      "evidence_required": "Adoption evidence packet",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "COM-01",
+        "COM-03"
+      ],
+      "open_questions": [
+        "Q10"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "EVAL-03",
+      "requirement_title": "Compellio evaluation and selection",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Key dates",
+      "source_excerpt": "Evaluation by Compellio",
+      "statement": "Plan for evaluation 14–16 Dec 2026 and online Selection Day 17 Dec 2026.",
+      "classification": "official_context",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "advisory",
+      "rationale": "Compellio evaluation and selection is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Plan for evaluation 14–16 Dec 2026 and online Selection Day 17 Dec 2026.",
+      "validation_method": "Review official calendar check against the cited criterion",
+      "evidence_required": "Official calendar check",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q02"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "SUB-01",
+      "requirement_title": "Submit all three artifacts",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 What you submit",
+      "source_excerpt": "Without all three",
+      "statement": "Submit report, code repository and working demo video with genuine Registry integration. Missing any artifact or the Registry integration prevents scoring.",
+      "classification": "submission",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Submit all three artifacts is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Submit report, code repository and working demo video with genuine Registry integration. Missing any artifact or the Registry integration prevents scoring.",
+      "validation_method": "Review submission bundle preflight against the cited criterion",
+      "evidence_required": "Submission bundle preflight",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "OFF-02",
+        "SUB-02",
+        "SUB-04",
+        "SUB-05"
+      ],
+      "open_questions": [
+        "Q02"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "SUB-02",
+      "requirement_title": "Template PDF and length",
+      "source_id": "T",
+      "source_document": "BlockJump PoC Report Template",
+      "source_version": "1.2",
+      "source_location": "body table 1; checklist; footer",
+      "source_excerpt": "4 pages",
+      "statement": "Use the Compellio template and export a PDF of no more than four pages.",
+      "classification": "submission",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Template PDF and length is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Use the Compellio template and export a PDF of no more than four pages.",
+      "validation_method": "Review exported report and page count against the cited criterion",
+      "evidence_required": "Exported report and page count",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "SUB-03",
+      "requirement_title": "Report identity and contact",
+      "source_id": "T",
+      "source_document": "BlockJump PoC Report Template",
+      "source_version": "1.2",
+      "source_location": "body table 2 rows 1–4",
+      "source_excerpt": "Team or applicant",
+      "statement": "Include project name, Challenge 3 Cybersecurity, applicant or team, names and roles, and one contact email.",
+      "classification": "submission",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Report identity and contact is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Include project name, Challenge 3 Cybersecurity, applicant or team, names and roles, and one contact email.",
+      "validation_method": "Review pdf review against template against the cited criterion",
+      "evidence_required": "PDF review against template",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "SUB-04",
+      "requirement_title": "Accessible repository link",
+      "source_id": "T",
+      "source_document": "BlockJump PoC Report Template",
+      "source_version": "1.2",
+      "source_location": "body table 2 row 5; checklist",
+      "source_excerpt": "grant access",
+      "statement": "Include a working code URL. If private, grant Compellio access before the deadline.",
+      "classification": "submission",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Accessible repository link is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Include a working code URL. If private, grant Compellio access before the deadline.",
+      "validation_method": "Review fresh access check against the cited criterion",
+      "evidence_required": "Fresh access check",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q02"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "SUB-05",
+      "requirement_title": "Accessible working demo video",
+      "source_id": "T",
+      "source_document": "BlockJump PoC Report Template",
+      "source_version": "1.2",
+      "source_location": "body table 2 row 6; checklist",
+      "source_excerpt": "2 minutes or shorter",
+      "statement": "Include a working video URL and show the working PoC in at most two minutes.",
+      "classification": "submission",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Accessible working demo video is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Include a working video URL and show the working PoC in at most two minutes.",
+      "validation_method": "Review playback, duration and content checks against the cited criterion",
+      "evidence_required": "Playback, duration and content checks",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "SUB-06",
+      "requirement_title": "Report coverage and cleanup",
+      "source_id": "T",
+      "source_document": "BlockJump PoC Report Template",
+      "source_version": "1.2",
+      "source_location": "body table 1; §§1–3; checklist",
+      "source_excerpt": "grey text",
+      "statement": "Cover scope and features, market potential, innovation and impact. Remove instruction box and grey prompts before export. Format and ordering are flexible.",
+      "classification": "submission",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Report coverage and cleanup is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Cover scope and features, market potential, innovation and impact. Remove instruction box and grey prompts before export. Format and ordering are flexible.",
+      "validation_method": "Review rendered pdf inspection against the cited criterion",
+      "evidence_required": "Rendered PDF inspection",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "SUB-07",
+      "requirement_title": "Submission deadline",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Key dates",
+      "source_excerpt": "23:59 CET",
+      "statement": "Submit by Sun 13 Dec 2026 at 23:59 CET.",
+      "classification": "submission",
+      "competition_mandatory": true,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Submission deadline is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Submit by Sun 13 Dec 2026 at 23:59 CET.",
+      "validation_method": "Review timestamped submission receipt against the cited criterion",
+      "evidence_required": "Timestamped submission receipt",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q02"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "SUB-08",
+      "requirement_title": "Call and ceremony dates",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Key dates",
+      "source_excerpt": "Award ceremony",
+      "statement": "Record opening Mon 16 Nov 2026 and awards Fri 18 Dec 2026.",
+      "classification": "official_context",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "advisory",
+      "rationale": "Call and ceremony dates is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Record opening Mon 16 Nov 2026 and awards Fri 18 Dec 2026.",
+      "validation_method": "Review official calendar check against the cited criterion",
+      "evidence_required": "Official calendar check",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "COM-01",
+      "requirement_title": "Users and buyers",
+      "source_id": "T",
+      "source_document": "BlockJump PoC Report Template",
+      "source_version": "1.2",
+      "source_location": "§2 Market potential",
+      "source_excerpt": "Who would use it",
+      "statement": "Identify users, paying buyers, buying problem and evidence of demand.",
+      "classification": "evaluation",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "evaluation",
+      "rationale": "Users and buyers is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P06.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Identify users, paying buyers, buying problem and evidence of demand.",
+      "validation_method": "Review interview notes or equivalent defensible evidence against the cited criterion",
+      "evidence_required": "Interview notes or equivalent defensible evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "COM-02",
+      "requirement_title": "Opportunity and alternatives",
+      "source_id": "T",
+      "source_document": "BlockJump PoC Report Template",
+      "source_version": "1.2",
+      "source_location": "§2 Market potential",
+      "source_excerpt": "what do people use today",
+      "statement": "Support opportunity assessment and comparison with existing alternatives.",
+      "classification": "evaluation",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "evaluation",
+      "rationale": "Opportunity and alternatives is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P06.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Support opportunity assessment and comparison with existing alternatives.",
+      "validation_method": "Review sourced market and alternatives analysis against the cited criterion",
+      "evidence_required": "Sourced market and alternatives analysis",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "COM-03",
+      "requirement_title": "Acquisition and pilot",
+      "source_id": "T",
+      "source_document": "BlockJump PoC Report Template",
+      "source_version": "1.2",
+      "source_location": "§2 Market potential",
+      "source_excerpt": "first users",
+      "statement": "Explain first-user acquisition and pilot needs, including internal assessment of deployment, adoption barriers and cost.",
+      "classification": "evaluation",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "evaluation",
+      "rationale": "Acquisition and pilot is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P06.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Explain first-user acquisition and pilot needs, including internal assessment of deployment, adoption barriers and cost.",
+      "validation_method": "Review pilot plan and cost assumptions against the cited criterion",
+      "evidence_required": "Pilot plan and cost assumptions",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "COM-04",
+      "requirement_title": "Differentiation and impact",
+      "source_id": "T",
+      "source_document": "BlockJump PoC Report Template",
+      "source_version": "1.2",
+      "source_location": "§3 Innovation and impact",
+      "source_excerpt": "Who benefits",
+      "statement": "Compare with current practice, identify beneficiaries and propose how impact can be measured.",
+      "classification": "evaluation",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "evaluation",
+      "rationale": "Differentiation and impact is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M21",
+        "M23"
+      ],
+      "engineering_phases": [
+        "P06.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Compare with current practice, identify beneficiaries and propose how impact can be measured.",
+      "validation_method": "Review comparator and impact measurement plan against the cited criterion",
+      "evidence_required": "Comparator and impact measurement plan",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "CMP-01",
+      "requirement_title": "Registry local deployment",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 steps 1–2",
+      "source_excerpt": "Swagger UI",
+      "statement": "Standalone Compose uses GHCR images; Windows instructions use Git Bash. Defaults are API and Swagger on 8080 and local chain on 8545.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Registry local deployment is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Standalone Compose uses GHCR images; Windows instructions use Git Bash. Defaults are API and Swagger on 8080 and local chain on 8545.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Registry local deployment",
+      "evidence_required": "Pinned deployment reference and isolated smoke test",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q03"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "CMP-02",
+      "requirement_title": "Create a TAR",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 step 3",
+      "source_excerpt": "201",
+      "statement": "POST JSON to the illustrated /api/v1/TAR endpoint and verify documented 201 fields id, version, checksum and data.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Create a TAR is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "POST JSON to the illustrated /api/v1/TAR endpoint and verify documented 201 fields id, version, checksum and data.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Create a TAR",
+      "evidence_required": "Captured response and fixture",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "CMP-01"
+      ],
+      "open_questions": [
+        "Q03"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "CMP-03",
+      "requirement_title": "Retrieve current TAR",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 step 4",
+      "source_excerpt": "latest version",
+      "statement": "Retrieve the latest TAR using its ID at the documented endpoint.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Retrieve current TAR is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Retrieve the latest TAR using its ID at the documented endpoint.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Retrieve current TAR",
+      "evidence_required": "Latest read evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "CMP-02"
+      ],
+      "open_questions": [
+        "Q03"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "CMP-04",
+      "requirement_title": "Update TAR and retrieve history",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 step 4",
+      "source_excerpt": "earlier version",
+      "statement": "PUT JSON to the existing ID, confirm a new version and verify earlier versions remain retrievable via the documented version route.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Update TAR and retrieve history is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M22"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "PUT JSON to the existing ID, confirm a new version and verify earlier versions remain retrievable via the documented version route.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Update TAR and retrieve history",
+      "evidence_required": "Versioned readback comparison",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "CMP-02",
+        "CMP-03"
+      ],
+      "open_questions": [
+        "Q03"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "CMP-05",
+      "requirement_title": "Independently verify checksum",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 step 5; p.3 concepts",
+      "source_excerpt": "getChecksum",
+      "statement": "Compute SHA-256 over RFC 8785 JCS payload and compare to contract getChecksum for the selected version.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Independently verify checksum is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M07",
+        "M12",
+        "M22"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Compute SHA-256 over RFC 8785 JCS payload and compare to contract getChecksum for the selected version.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Independently verify checksum",
+      "evidence_required": "Canonicalization vectors and read-only chain comparison",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "CMP-02",
+        "BLK-01"
+      ],
+      "open_questions": [
+        "Q04"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "CMP-06",
+      "requirement_title": "TAR Profile context",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 Good to know; p.3 TAR Profile",
+      "source_excerpt": "@context",
+      "statement": "Use the record context to point to the appropriate type-defining TAR Profile where applicable. Confirm profile bootstrap upstream.",
+      "classification": "official_recommendation",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "TAR Profile context is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Use the record context to point to the appropriate type-defining TAR Profile where applicable. Confirm profile bootstrap upstream.",
+      "validation_method": "Upstream review and isolated P03 or design verification of TAR Profile context",
+      "evidence_required": "Profile resolution evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q04"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "CMP-07",
+      "requirement_title": "Serialize TAR registrations",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 Good to know",
+      "source_excerpt": "parallel registrations",
+      "statement": "Submit one TAR registration at a time under the documented constraint.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Serialize TAR registrations is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M06",
+        "M12"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Submit one TAR registration at a time under the documented constraint.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Serialize TAR registrations",
+      "evidence_required": "Queue trace with no overlapping registrations",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q05"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "CMP-08",
+      "requirement_title": "Diagnose contract deployment failure",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 Good to know",
+      "source_excerpt": "Contract deployment failed",
+      "statement": "Treat chain reachability and wallet funding as documented possible causes. Establish actual errors and retries upstream.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Diagnose contract deployment failure is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Treat chain reachability and wallet funding as documented possible causes. Establish actual errors and retries upstream.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Diagnose contract deployment failure",
+      "evidence_required": "Diagnostic evidence and runbook",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q03",
+        "Q05"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "BLK-01",
+      "requirement_title": "TAR chain and contract identity",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 diagram; p.3 TAR and TAR ID",
+      "source_excerpt": "chain ID",
+      "statement": "Interpret the documented urn:tar:eip155.<chain>:<contract> identifier as containing chain ID and one contract address per TAR.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "TAR chain and contract identity is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M22"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Interpret the documented urn:tar:eip155.<chain>:<contract> identifier as containing chain ID and one contract address per TAR.",
+      "validation_method": "Upstream review and isolated P03 or design verification of TAR chain and contract identity",
+      "evidence_required": "ID and chain identity cross-check",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q04"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "BLK-02",
+      "requirement_title": "Separate payload and proof",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 diagram; p.3 Anchoring",
+      "source_excerpt": "off-chain",
+      "statement": "Keep records off-chain and anchor checksums per version on-chain.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Separate payload and proof is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M08",
+        "M12",
+        "M22"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Keep records off-chain and anchor checksums per version on-chain.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Separate payload and proof",
+      "evidence_required": "Storage boundaries and contract proof",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q04"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "BLK-03",
+      "requirement_title": "Local chain limitation",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 step 6; p.3 Local chain",
+      "source_excerpt": "when you wipe it",
+      "statement": "Use the pre-funded local chain for PoC development and disclose its resettable state and limited public demonstrability.",
+      "classification": "official_recommendation",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Local chain limitation is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Use the pre-funded local chain for PoC development and disclose its resettable state and limited public demonstrability.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Local chain limitation",
+      "evidence_required": "Runbook and demo chain label",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q11"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "BLK-04",
+      "requirement_title": "Testnet configuration",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.1 step 6; p.3 RPC URL and chain ID",
+      "source_excerpt": "127823",
+      "statement": "If live network testing is chosen, configure RPC URL, chain ID and wallet key together. Etherlink Shadownet 127823 is the example, not an exclusive network contract.",
+      "classification": "official_optional",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "advisory",
+      "rationale": "Testnet configuration is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "If live network testing is chosen, configure RPC URL, chain ID and wallet key together. Etherlink Shadownet 127823 is the example, not an exclusive network contract.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Testnet configuration",
+      "evidence_required": "Configuration and chain identity review",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q05",
+        "Q11"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "BLK-05",
+      "requirement_title": "Fees and mainnet distinction",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.3 Mainnet; Transaction fee",
+      "source_excerpt": "real money",
+      "statement": "Account for registration and update gas. Local accounts are pre-funded and testnet coins come from faucets. Mainnet incurs real cost and is outside the guide's challenge testing recommendation.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Fees and mainnet distinction is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Account for registration and update gas. Local accounts are pre-funded and testnet coins come from faucets. Mainnet incurs real cost and is outside the guide's challenge testing recommendation.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Fees and mainnet distinction",
+      "evidence_required": "Environment and fee assessment",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q11"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "SEC-01",
+      "requirement_title": "Isolate live-test credentials",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.3 Before you use a live network",
+      "source_excerpt": "new wallet",
+      "statement": "Use a new test wallet without real funds, reserve the public Compose example key for local use, and keep keys out of Git via environment configuration or an ignored .env.",
+      "classification": "official_recommendation",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Isolate live-test credentials is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M07",
+        "M12",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P03.00"
+      ],
+      "acceptance_criteria": "Use a new test wallet without real funds, reserve the public Compose example key for local use, and keep keys out of Git via environment configuration or an ignored .env.",
+      "validation_method": "Upstream review and isolated P03 or design verification of Isolate live-test credentials",
+      "evidence_required": "Secret management review and sanitized configuration",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "BCB-01",
+      "requirement_title": "STIX over TAXII",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.2 intro; steps 3–4",
+      "source_excerpt": "TAXII 2.1",
+      "statement": "Submit STIX 2.1 objects to the illustrated TAXII 2.1 objects endpoint with the documented media type.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "STIX over TAXII is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M16",
+        "M17"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P04.00"
+      ],
+      "acceptance_criteria": "Submit STIX 2.1 objects to the illustrated TAXII 2.1 objects endpoint with the documented media type.",
+      "validation_method": "Upstream review and isolated P04 verification of STIX over TAXII",
+      "evidence_required": "Valid fixture and request/response evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "BCB-07"
+      ],
+      "open_questions": [
+        "Q06"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "BCB-02",
+      "requirement_title": "Track asynchronous submission",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.2 steps 4–5",
+      "source_excerpt": "202",
+      "statement": "Capture the status ID from HTTP 202 and poll the documented status resource until terminal processing.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Track asynchronous submission is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M17"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P04.00"
+      ],
+      "acceptance_criteria": "Capture the status ID from HTTP 202 and poll the documented status resource until terminal processing.",
+      "validation_method": "Upstream review and isolated P04 verification of Track asynchronous submission",
+      "evidence_required": "Status transition evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "BCB-01"
+      ],
+      "open_questions": [
+        "Q06"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "BCB-03",
+      "requirement_title": "Manifest TAR reference",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.2 step 5",
+      "source_excerpt": "x_bcbcti_registry_tar_id",
+      "statement": "Read the collection manifest and extract the per-entry TAR reference. Resolve it via the integrated Registry.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Manifest TAR reference is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M17",
+        "M12",
+        "M22"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P04.00"
+      ],
+      "acceptance_criteria": "Read the collection manifest and extract the per-entry TAR reference. Resolve it via the integrated Registry.",
+      "validation_method": "Upstream review and isolated P04 verification of Manifest TAR reference",
+      "evidence_required": "STIX-to-manifest-to-TAR trace",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "BCB-02"
+      ],
+      "open_questions": [
+        "Q06"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "BCB-04",
+      "requirement_title": "CTI checksum and profile",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.2 step 6; Good to know",
+      "source_excerpt": "StixBundle",
+      "statement": "Verify the JCS/SHA-256 result against the TAR and inspect its StixBundle profile. Confirm exact compared payload upstream.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "CTI checksum and profile is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M07",
+        "M17",
+        "M22"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P04.00"
+      ],
+      "acceptance_criteria": "Verify the JCS/SHA-256 result against the TAR and inspect its StixBundle profile. Confirm exact compared payload upstream.",
+      "validation_method": "Upstream review and isolated P04 verification of CTI checksum and profile",
+      "evidence_required": "Canonical fixture and verification evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "BCB-03",
+        "CMP-05"
+      ],
+      "open_questions": [
+        "Q04"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "BCB-05",
+      "requirement_title": "CTI versioning",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.2 Good to know",
+      "source_excerpt": "resend an ID",
+      "statement": "Resend a STIX ID with updated content to validate a new TAR version. Resolve STIX version field semantics upstream.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "CTI versioning is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M16",
+        "M17"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P04.00"
+      ],
+      "acceptance_criteria": "Resend a STIX ID with updated content to validate a new TAR version. Resolve STIX version field semantics upstream.",
+      "validation_method": "Upstream review and isolated P04 verification of CTI versioning",
+      "evidence_required": "Before and after TAR evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "BCB-03"
+      ],
+      "open_questions": [
+        "Q06"
+      ],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "BCB-06",
+      "requirement_title": "Private CTI and network isolation",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.2 diagram; Good to know",
+      "source_excerpt": "No authentication",
+      "statement": "Keep the indicator in private storage and expose only intended proof/reference data. Isolate the upstream service because integrated authentication is absent.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Private CTI and network isolation is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M03",
+        "M08",
+        "M17",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P04.00"
+      ],
+      "acceptance_criteria": "Keep the indicator in private storage and expose only intended proof/reference data. Isolate the upstream service because integrated authentication is absent.",
+      "validation_method": "Upstream review and isolated P04 verification of Private CTI and network isolation",
+      "evidence_required": "Network exposure and data flow review",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q07"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "BCB-07",
+      "requirement_title": "Integrated deployment and ports",
+      "source_id": "G",
+      "source_document": "BlockJump Getting Started Guide Registry API BCBCTI",
+      "source_version": "1.1",
+      "source_location": "p.2 steps 1–2",
+      "source_excerpt": "same ports",
+      "statement": "Integrated Compose uses BCBCTI 8080, Registry 6060, chain 8545, Explorer 5100; defaults conflict with standalone on 8080 and 8545.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Integrated deployment and ports is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M17",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P04.00"
+      ],
+      "acceptance_criteria": "Integrated Compose uses BCBCTI 8080, Registry 6060, chain 8545, Explorer 5100; defaults conflict with standalone on 8080 and 8545.",
+      "validation_method": "Upstream review and isolated P04 verification of Integrated deployment and ports",
+      "evidence_required": "Compose review and preflight",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q07"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ARCH-01",
+      "requirement_title": "Four cumulative releases",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 versions",
+      "source_excerpt": "four cumulative",
+      "statement": "Maintain the approved V0.0, V1.0, V2.0 and V3.0 cumulative release scope.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Four cumulative releases is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M24"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Maintain the approved V0.0, V1.0, V2.0 and V3.0 cumulative release scope.",
+      "validation_method": "Review scope and release audit against the cited criterion",
+      "evidence_required": "Scope and release audit",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ARCH-02",
+      "requirement_title": "Five cybersecurity pillars",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 pillars",
+      "source_excerpt": "five cybersecurity pillars",
+      "statement": "Retain cryptography, digital forensics, SOC/SIEM, CTI and AI, with distinct ML, NLP and LLM capabilities.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Five cybersecurity pillars is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M07",
+        "M09",
+        "M13",
+        "M16",
+        "M18",
+        "M19",
+        "M20"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Retain cryptography, digital forensics, SOC/SIEM, CTI and AI, with distinct ML, NLP and LLM capabilities.",
+      "validation_method": "Review capability-to-pillar audit against the cited criterion",
+      "evidence_required": "Capability-to-pillar audit",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ARCH-03",
+      "requirement_title": "24 logical modules",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 modules",
+      "source_excerpt": "24-module baseline",
+      "statement": "Maintain every module from M01 through M24.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "24 logical modules is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20",
+        "M21",
+        "M22",
+        "M23",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Maintain every module from M01 through M24.",
+      "validation_method": "Review module inventory and release audit against the cited criterion",
+      "evidence_required": "Module inventory and release audit",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ARCH-04",
+      "requirement_title": "40 engineering phases",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 phases",
+      "source_excerpt": "40 engineering phases",
+      "statement": "Preserve all 40 engineering phases and obtain approved detailed phase definitions where absent.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "40 engineering phases is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M24"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve all 40 engineering phases and obtain approved detailed phase definitions where absent.",
+      "validation_method": "Review roadmap reconciliation against the cited criterion",
+      "evidence_required": "Roadmap reconciliation",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q08"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ARCH-05",
+      "requirement_title": "20 security controls",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 security controls",
+      "source_excerpt": "20 security controls",
+      "statement": "Preserve all 20 approved security controls and their evidence expectations.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "20 security controls is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M03",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve all 20 approved security controls and their evidence expectations.",
+      "validation_method": "Review control baseline reconciliation against the cited criterion",
+      "evidence_required": "Control baseline reconciliation",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q08"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ARCH-06",
+      "requirement_title": "18 independent black-box scenarios",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 black-box scenarios",
+      "source_excerpt": "18 black-box",
+      "statement": "Preserve all 18 independent scenarios with reproducible inputs and observable outcomes.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "18 independent black-box scenarios is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M22",
+        "M23"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve all 18 independent scenarios with reproducible inputs and observable outcomes.",
+      "validation_method": "Review independent scenario ledger against the cited criterion",
+      "evidence_required": "Independent scenario ledger",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q08"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ARCH-07",
+      "requirement_title": "Mandatory genuine integrations",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§§5, 9 approved architecture",
+      "source_excerpt": "mandatory within",
+      "statement": "Retain real Registry and full approved BCBCTI integration, with end-to-end evidence.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Mandatory genuine integrations is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M12",
+        "M17",
+        "M22"
+      ],
+      "engineering_phases": [
+        "P03.00",
+        "P04.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Retain real Registry and full approved BCBCTI integration, with end-to-end evidence.",
+      "validation_method": "Review independent live evidence against the cited criterion",
+      "evidence_required": "Independent live evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [
+        "OFF-02",
+        "BCB-04",
+        "BCB-06"
+      ],
+      "open_questions": [],
+      "notes": "Dependency links include decomposition and prerequisite relationships."
+    },
+    {
+      "requirement_id": "SCI-01",
+      "requirement_title": "12 scientific experiments",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 experiments",
+      "source_excerpt": "12 scientific experiments",
+      "statement": "Preserve all 12 experiments with hypotheses, methods, measurements, limitations and reproducibility evidence.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "12 scientific experiments is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M18",
+        "M21",
+        "M22",
+        "M23"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve all 12 experiments with hypotheses, methods, measurements, limitations and reproducibility evidence.",
+      "validation_method": "Review experiment baseline and run evidence against the cited criterion",
+      "evidence_required": "Experiment baseline and run evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [
+        "Q08"
+      ],
+      "notes": ""
+    },
+    {
+      "requirement_id": "INN-01",
+      "requirement_title": "Multi-dimensional Cyber Trust Intelligence Engine",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 innovations IN-01",
+      "source_excerpt": "IN-01",
+      "statement": "Preserve and evaluate aggregation of multiple observable trust dimensions.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Multi-dimensional Cyber Trust Intelligence Engine is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M21"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve and evaluate aggregation of multiple observable trust dimensions.",
+      "validation_method": "Review independent dimension and score evidence against the cited criterion",
+      "evidence_required": "Independent dimension and score evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "INN-02",
+      "requirement_title": "Evidence Provenance Graph",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 innovations IN-02",
+      "source_excerpt": "IN-02",
+      "statement": "Preserve evidence provenance and test relationships against known custody histories.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Evidence Provenance Graph is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M10",
+        "M11"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve evidence provenance and test relationships against known custody histories.",
+      "validation_method": "Review expected graph and traversal evidence against the cited criterion",
+      "evidence_required": "Expected graph and traversal evidence",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "INN-03",
+      "requirement_title": "Missing Evidence Detection",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 innovations IN-03",
+      "source_excerpt": "IN-03",
+      "statement": "Preserve detection of absent expected evidence and validate against controlled omissions.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Missing Evidence Detection is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M14",
+        "M21"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve detection of absent expected evidence and validate against controlled omissions.",
+      "validation_method": "Review omission-detection evaluation against the cited criterion",
+      "evidence_required": "Omission-detection evaluation",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "INN-04",
+      "requirement_title": "Independent Verification Toolkit",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 innovations IN-04",
+      "source_excerpt": "IN-04",
+      "statement": "Preserve independent verification of exported artifacts and anchored proofs.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Independent Verification Toolkit is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M22"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve independent verification of exported artifacts and anchored proofs.",
+      "validation_method": "Review third-party reproduction record against the cited criterion",
+      "evidence_required": "Third-party reproduction record",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "INN-05",
+      "requirement_title": "Adaptive Merkle Batching",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 innovations IN-05",
+      "source_excerpt": "IN-05",
+      "statement": "Preserve adaptive batching and verify membership proofs across batch conditions.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Adaptive Merkle Batching is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M07",
+        "M12"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve adaptive batching and verify membership proofs across batch conditions.",
+      "validation_method": "Review proof vectors and batching measurements against the cited criterion",
+      "evidence_required": "Proof vectors and batching measurements",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "INN-06",
+      "requirement_title": "Evidence-grounded Explainable AI",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§9 innovations IN-06",
+      "source_excerpt": "IN-06",
+      "statement": "Preserve explainability with conclusions traceable to evidence.",
+      "classification": "approved_internal",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Evidence-grounded Explainable AI is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M18",
+        "M19",
+        "M20",
+        "M21"
+      ],
+      "engineering_phases": [
+        "P01.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Preserve explainability with conclusions traceable to evidence.",
+      "validation_method": "Review grounding and explanation audit against the cited criterion",
+      "evidence_required": "Grounding and explanation audit",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "OFF-06",
+      "requirement_title": "Published prize context",
+      "source_id": "C",
+      "source_document": "BlockJump Challenge 3 Cybersecurity",
+      "source_version": "1.2",
+      "source_location": "p.1 Prizes",
+      "source_excerpt": "Gold",
+      "statement": "Record published prizes per challenge of EUR 1500 gold, EUR 800 silver and EUR 400 bronze as context only.",
+      "classification": "official_context",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "advisory",
+      "rationale": "Published prize context is traced to the stated source expectation or behavior; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Record published prizes per challenge of EUR 1500 gold, EUR 800 silver and EUR 400 bronze as context only.",
+      "validation_method": "Review visual flyer review against the cited criterion",
+      "evidence_required": "Visual flyer review",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "SEC-02",
+      "requirement_title": "Project isolation and proof boundaries",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§§8, 15; P00 isolation decision",
+      "source_excerpt": "Security by design",
+      "statement": "Use dedicated veritrace infrastructure, keep PostgreSQL private and document what chain proofs can establish. Keep raw evidence and secrets out of public artifacts.",
+      "classification": "technical_constraint",
+      "competition_mandatory": false,
+      "internal_mandatory": true,
+      "applicability": "VERITRACE baseline; apply referenced conditions.",
+      "priority": "required",
+      "rationale": "Project isolation and proof boundaries is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M07",
+        "M08",
+        "M22",
+        "M24"
+      ],
+      "engineering_phases": [
+        "P02.00",
+        "P39.00"
+      ],
+      "acceptance_criteria": "Use dedicated veritrace infrastructure, keep PostgreSQL private and document what chain proofs can establish. Keep raw evidence and secrets out of public artifacts.",
+      "validation_method": "Review design and disclosure review against the cited criterion",
+      "evidence_required": "Design and disclosure review",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    },
+    {
+      "requirement_id": "ARCH-08",
+      "requirement_title": "Proposed internal jury preflight",
+      "source_id": "A",
+      "source_document": "Approved internal scope supplied in the P01.00 brief",
+      "source_version": "Master Architecture V3.0",
+      "source_location": "§7 proposed assessment",
+      "source_excerpt": "internal engineering instrument",
+      "statement": "Review functional evidence and adoption evidence independently before submission, with reproducibility checks and explicit gaps.",
+      "classification": "proposed_engineering",
+      "competition_mandatory": false,
+      "internal_mandatory": false,
+      "applicability": "Context or conditional practice for VERITRACE.",
+      "priority": "advisory",
+      "rationale": "Proposed internal jury preflight is traced to the approved brief and its internal engineering actions; verification requires the evidence specified below.",
+      "architecture_modules": [
+        "M22",
+        "M23"
+      ],
+      "engineering_phases": [
+        "P39.00"
+      ],
+      "acceptance_criteria": "Review functional evidence and adoption evidence independently before submission, with reproducibility checks and explicit gaps.",
+      "validation_method": "Review completed internal assessment against the cited criterion",
+      "evidence_required": "Completed internal assessment",
+      "implementation_status": "pending",
+      "verification_status": "planned",
+      "dependencies": [],
+      "open_questions": [],
+      "notes": ""
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q01",
+      "requirements": [
+        "ELG-01",
+        "ELG-02",
+        "ELG-03",
+        "ELG-04"
+      ],
+      "question": "Confirm Kosovo residency and category evidence, entity rules, and how participation limits apply to a solo applicant with organizer."
+    },
+    {
+      "id": "Q02",
+      "requirements": [
+        "SUB-01",
+        "SUB-04",
+        "SUB-07",
+        "EVAL-03"
+      ],
+      "question": "Confirm official submission channel, private repo recipient and online selection format with organizer."
+    },
+    {
+      "id": "Q03",
+      "requirements": [
+        "CMP-01",
+        "CMP-02",
+        "CMP-03",
+        "CMP-04",
+        "CMP-08"
+      ],
+      "question": "P02 pin upstream versions and confirm OpenAPI routes, response and error schemas, limits, auth, retries and ID encoding. P03 verify live."
+    },
+    {
+      "id": "Q04",
+      "requirements": [
+        "CMP-05",
+        "CMP-06",
+        "BLK-01",
+        "BLK-02",
+        "BCB-04"
+      ],
+      "question": "P02 confirm checksum byte encoding, ABI, version indexing, canonicalization vectors, profile bootstrap and exact CTI hash target. P03 and P04 verify live."
+    },
+    {
+      "id": "Q05",
+      "requirements": [
+        "CMP-07",
+        "CMP-08",
+        "BLK-04"
+      ],
+      "question": "P02 confirm serialization scope, nonce handling, idempotency and finality, and validate testnet config names. P03 test deterministically."
+    },
+    {
+      "id": "Q06",
+      "requirements": [
+        "BCB-01",
+        "BCB-02",
+        "BCB-03",
+        "BCB-05"
+      ],
+      "question": "P02 verify TAXII discovery, collection and status schemas, pagination, terminal states, failure reporting, STIX version rules and manifest extension. P04 verify live."
+    },
+    {
+      "id": "Q07",
+      "requirements": [
+        "BCB-06",
+        "BCB-07"
+      ],
+      "question": "P02 determine storage, disclosure and service boundaries from upstream Compose and implementation. P04 verify exposure tests."
+    },
+    {
+      "id": "Q08",
+      "requirements": [
+        "ARCH-04",
+        "ARCH-05",
+        "ARCH-06",
+        "SCI-01"
+      ],
+      "question": "Obtain approved detailed phase, control, scenario and experiment baselines. Preserve totals and avoid inventing their definitions."
+    },
+    {
+      "id": "Q09",
+      "requirements": [
+        "ELG-02"
+      ],
+      "question": "Confirm whether the IT companies flyer banner or the broader applicant roster imposes a category restriction."
+    },
+    {
+      "id": "Q10",
+      "requirements": [
+        "EVAL-01",
+        "EVAL-02"
+      ],
+      "question": "Organizer confirmation if tie-break rules, minimum scoring or jury format become material. Published sources give only two weights."
+    },
+    {
+      "id": "Q11",
+      "requirements": [
+        "BLK-03",
+        "BLK-04",
+        "BLK-05"
+      ],
+      "question": "P02 decide whether testnet proof adds value. Confirm explorer visibility, durability, gas/finality assumptions and RPC/chain identity; retain local-chain-only option."
+    }
+  ],
+  "source_conflicts": [
+    {
+      "id": "CF01",
+      "sources": [
+        "C p.1 heading and Who can apply"
+      ],
+      "issue": "IT companies banner versus broad eligibility list including individuals and public-sector teams.",
+      "impact": "Eligibility remains applicant-specific.",
+      "action": "Ask organizer; preserve both readings.",
+      "status": "open"
+    },
+    {
+      "id": "CF02",
+      "sources": [
+        "C p.1 What you submit",
+        "T Before you submit"
+      ],
+      "issue": "Flyer says two minutes; template explicitly allows two minutes or shorter.",
+      "impact": "Packaging ambiguity if a shorter clip is used.",
+      "action": "Target 2:00 without exceeding published limit; confirm if needed.",
+      "status": "alignment recorded"
+    },
+    {
+      "id": "CF03",
+      "sources": [
+        "C p.1 The challenge",
+        "A §§5,9"
+      ],
+      "issue": "Competition makes BCBCTI optional while approved internal scope requires complete integration.",
+      "impact": "Separate applicability flags.",
+      "action": "Retain internal mandatory scope and optional competition classification.",
+      "status": "alignment recorded"
+    },
+    {
+      "id": "CF04",
+      "sources": [
+        "G p.2 step 2",
+        "A §20 and P00 isolation"
+      ],
+      "issue": "Guide assumes control of the standalone stack when stopping it to avoid port collisions.",
+      "impact": "Shared host has protected unrelated services.",
+      "action": "Model dedicated network and port bindings; lifecycle changes limited to authorized VERITRACE services.",
+      "status": "alignment recorded"
+    }
+  ],
+  "validation_status": {
+    "implementation": "pending",
+    "structure": "checked separately",
+    "semantic": "all official source pages and DOCX content reviewed"
+  }
+}

@@ -1,0 +1,1016 @@
+{
+  "controls": [
+    {
+      "id": "SC-01",
+      "title": "TLS and Transport Security",
+      "objective": "Authenticated transport",
+      "threatModel": "Transport tampering",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Only authenticated configured transport accepted",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V05"
+      ],
+      "requirements": [
+        "SEC-02"
+      ],
+      "modules": [
+        "M05",
+        "M24"
+      ],
+      "legacyMappings": [
+        "PROP-SC-05"
+      ],
+      "implementationPhases": [
+        "P14",
+        "P34"
+      ],
+      "initialTestPhases": [
+        "P14",
+        "P34"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Valid trusted client and server exchange",
+      "negativeTest": "Wrong or expired peer identity; reject downgrade",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Only authenticated configured transport accepted",
+      "failure": "Any outcome that contradicts the expected result: Only authenticated configured transport accepted.",
+      "evidence": [
+        "Handshake denial with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-02",
+      "title": "Identity and Authentication",
+      "objective": "Strong identity and revocation",
+      "threatModel": "Identity takeover",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "No session issued for failed authentication",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V07",
+        "V06"
+      ],
+      "requirements": [
+        "SEC-02"
+      ],
+      "modules": [
+        "M01"
+      ],
+      "legacyMappings": [
+        "PROP-SC-01"
+      ],
+      "implementationPhases": [
+        "P12"
+      ],
+      "initialTestPhases": [
+        "P12"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Enrolled identity signs in",
+      "negativeTest": "Revoked or expired authenticator denied",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "No session issued for failed authentication",
+      "failure": "Any outcome that contradicts the expected result: No session issued for failed authentication.",
+      "evidence": [
+        "Session and audit response with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-03",
+      "title": "Role-Based Access Control",
+      "objective": "Least privilege RBAC",
+      "threatModel": "Privilege misuse",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Each action follows the role matrix",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V01",
+        "V10"
+      ],
+      "requirements": [
+        "SEC-02"
+      ],
+      "modules": [
+        "M03"
+      ],
+      "legacyMappings": [
+        "PROP-SC-02"
+      ],
+      "implementationPhases": [
+        "P13"
+      ],
+      "initialTestPhases": [
+        "P13"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Authorized analyst reads allowed evidence",
+      "negativeTest": "Read and mutation with a lower-scope role denied",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Each action follows the role matrix",
+      "failure": "Any outcome that contradicts the expected result: Each action follows the role matrix.",
+      "evidence": [
+        "Denial and permission trace with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-04",
+      "title": "Multi-Tenant Isolation",
+      "objective": "Tenant-scoped RLS and non-bypass role; Authorizations before and after retrieval",
+      "threatModel": "Tenant row bleed; Cross-tenant retrieval",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "No foreign rows, citations or writes",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V02",
+        "V10",
+        "L03",
+        "L04"
+      ],
+      "requirements": [
+        "SEC-02",
+        "INN-06"
+      ],
+      "modules": [
+        "M02",
+        "M08",
+        "M20"
+      ],
+      "legacyMappings": [
+        "PROP-SC-03",
+        "PROP-SC-04"
+      ],
+      "implementationPhases": [
+        "P13",
+        "P31",
+        "P34"
+      ],
+      "initialTestPhases": [
+        "P13",
+        "P31",
+        "P34"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Authorized same-tenant retrieval",
+      "negativeTest": "Use a second tenant canary via API and retrieval",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "No foreign rows, citations or writes",
+      "failure": "Any outcome that contradicts the expected result: No foreign rows, citations or writes.",
+      "evidence": [
+        "No disclosure or mutation with versioned input and audit evidence",
+        "Zero returned canaries with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-05",
+      "title": "PostgreSQL Row-Level Security",
+      "objective": "Tenant-scoped RLS and non-bypass role",
+      "threatModel": "Tenant row bleed",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Policy isolates reads and writes and role has no bypass",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V02",
+        "V10"
+      ],
+      "requirements": [
+        "SEC-02"
+      ],
+      "modules": [
+        "M02",
+        "M08"
+      ],
+      "legacyMappings": [
+        "PROP-SC-03"
+      ],
+      "implementationPhases": [
+        "P11",
+        "P13"
+      ],
+      "initialTestPhases": [
+        "P11",
+        "P13"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Non-owner application role reads scoped rows",
+      "negativeTest": "Attempt foreign-ID operations under app role",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Policy isolates reads and writes and role has no bypass",
+      "failure": "Any outcome that contradicts the expected result: Policy isolates reads and writes and role has no bypass.",
+      "evidence": [
+        "No disclosure or mutation with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-06",
+      "title": "Encryption at Rest",
+      "objective": "Encrypt retained sensitive data and restrict decryption",
+      "threatModel": "Evidence data exposure",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "No plaintext fixture disclosed outside authorized path",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V10",
+        "V01"
+      ],
+      "requirements": [
+        "SEC-02"
+      ],
+      "modules": [
+        "M08"
+      ],
+      "legacyMappings": [
+        "PROP-SC-06"
+      ],
+      "implementationPhases": [
+        "P18"
+      ],
+      "initialTestPhases": [
+        "P18"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Authorized service decrypts protected fixture",
+      "negativeTest": "Read detached stored bytes without access to key",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "No plaintext fixture disclosed outside authorized path",
+      "failure": "Any outcome that contradicts the expected result: No plaintext fixture disclosed outside authorized path.",
+      "evidence": [
+        "Control denies and audit logs with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-07",
+      "title": "Cryptographic Key Management",
+      "objective": "Key lifecycle and historical trust; Hash exact raw bytes; Independent signature and trust check; Independent version/checkpoint binding",
+      "threatModel": "Key loss/compromise; Bad hash content; Signer spoof; Unverified chain/index",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "No proof accepted with failed key or commitment binding",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "H05",
+        "H06",
+        "H01",
+        "H03",
+        "H04"
+      ],
+      "requirements": [
+        "SEC-01",
+        "CMP-05",
+        "INN-04",
+        "BLK-01"
+      ],
+      "modules": [
+        "M07",
+        "M22",
+        "M12"
+      ],
+      "legacyMappings": [
+        "PROP-SC-07",
+        "PROP-SC-09",
+        "PROP-SC-11",
+        "PROP-SC-20"
+      ],
+      "implementationPhases": [
+        "P16",
+        "P24"
+      ],
+      "initialTestPhases": [
+        "P16",
+        "P24"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Provision isolated signing key and validate independent trust",
+      "negativeTest": "Wrong key, wrong chain and historical version mismatch",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "No proof accepted with failed key or commitment binding",
+      "failure": "Any outcome that contradicts the expected result: No proof accepted with failed key or commitment binding.",
+      "evidence": [
+        "Trusted-state report with versioned input and audit evidence",
+        "Mismatch verdict with versioned input and audit evidence",
+        "Separate verdicts with versioned input and audit evidence",
+        "Distinct verifier outcomes with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-08",
+      "title": "Secrets Management",
+      "objective": "Protected secret injection and log redaction",
+      "threatModel": "Credential exposure",
+      "protectedAssets": [
+        "Runtime secrets and exported artifacts"
+      ],
+      "requiredBehavior": "No secret in tracked files or exported output",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V03",
+        "V04"
+      ],
+      "requirements": [
+        "SEC-01"
+      ],
+      "modules": [
+        "M24"
+      ],
+      "legacyMappings": [
+        "PROP-SC-08"
+      ],
+      "implementationPhases": [
+        "P10",
+        "P34"
+      ],
+      "initialTestPhases": [
+        "P10",
+        "P34"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Approved secret available only at runtime to intended service",
+      "negativeTest": "Scan artifacts/logs for unique synthetic credential",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "No secret in tracked files or exported output",
+      "failure": "Any outcome that contradicts the expected result: No secret in tracked files or exported output.",
+      "evidence": [
+        "No sensitive output with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-09",
+      "title": "Input Validation",
+      "objective": "Strict JCS and schema",
+      "threatModel": "Manifest ambiguity",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "No invalid record persisted or registered",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "H02"
+      ],
+      "requirements": [
+        "CMP-05"
+      ],
+      "modules": [
+        "M07",
+        "M12"
+      ],
+      "legacyMappings": [
+        "PROP-SC-10"
+      ],
+      "implementationPhases": [
+        "P15",
+        "P16"
+      ],
+      "initialTestPhases": [
+        "P15",
+        "P16"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Conforming record passes",
+      "negativeTest": "Malformed, duplicate JSON property and oversize cases fail closed",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "No invalid record persisted or registered",
+      "failure": "Any outcome that contradicts the expected result: No invalid record persisted or registered.",
+      "evidence": [
+        "Strict rejection evidence with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-10",
+      "title": "Rate Limiting",
+      "objective": "Per-scope quotas and bounded parsing",
+      "threatModel": "Overload",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Limit and recovery observable with no unintended writes",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V01"
+      ],
+      "requirements": [
+        "ARCH-03"
+      ],
+      "modules": [
+        "M06",
+        "M24"
+      ],
+      "legacyMappings": [
+        "PROP-SC-13"
+      ],
+      "implementationPhases": [
+        "P15",
+        "P34"
+      ],
+      "initialTestPhases": [
+        "P15",
+        "P34"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Bounded traffic under configured threshold succeeds",
+      "negativeTest": "Controlled isolated traffic above quota is limited",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Limit and recovery observable with no unintended writes",
+      "failure": "Any outcome that contradicts the expected result: Limit and recovery observable with no unintended writes.",
+      "evidence": [
+        "Backpressure evidence with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-11",
+      "title": "Security Audit Logging",
+      "objective": "Authenticated append-only custody",
+      "threatModel": "Audit repudiation",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Audit chain flags mismatch or conflict",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "F01",
+        "F03",
+        "V10"
+      ],
+      "requirements": [
+        "ARCH-03"
+      ],
+      "modules": [
+        "M11",
+        "M23"
+      ],
+      "legacyMappings": [
+        "PROP-SC-14"
+      ],
+      "implementationPhases": [
+        "P21",
+        "P34"
+      ],
+      "initialTestPhases": [
+        "P21",
+        "P34"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Authorized custody action emits correlated evidence",
+      "negativeTest": "Mutate an exported audit entry or dispute its actor",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Audit chain flags mismatch or conflict",
+      "failure": "Any outcome that contradicts the expected result: Audit chain flags mismatch or conflict.",
+      "evidence": [
+        "Trace and mismatch with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-12",
+      "title": "Replay Protection",
+      "objective": "Bind epoch source and idempotent admission",
+      "threatModel": "Replay",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Replay does not create duplicate commitment",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V05",
+        "H03"
+      ],
+      "requirements": [
+        "SEC-02"
+      ],
+      "modules": [
+        "M06"
+      ],
+      "legacyMappings": [
+        "PROP-SC-12"
+      ],
+      "implementationPhases": [
+        "P14",
+        "P15",
+        "P23"
+      ],
+      "initialTestPhases": [
+        "P14",
+        "P15",
+        "P23"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Accept first authorized report",
+      "negativeTest": "Replay same event or resend conflicting sequence",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Replay does not create duplicate commitment",
+      "failure": "Any outcome that contradicts the expected result: Replay does not create duplicate commitment.",
+      "evidence": [
+        "Duplicate classification with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-13",
+      "title": "Dependency Security Scanning",
+      "objective": "Pinned inventory and review",
+      "threatModel": "Dependency drift",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Reproducible scan and tracked dispositions",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V03"
+      ],
+      "requirements": [
+        "ARCH-03"
+      ],
+      "modules": [
+        "M24"
+      ],
+      "legacyMappings": [
+        "PROP-SC-15"
+      ],
+      "implementationPhases": [
+        "P10",
+        "P35"
+      ],
+      "initialTestPhases": [
+        "P10",
+        "P35"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Known lock and image pins inventory successfully",
+      "negativeTest": "Unapproved dependency or digest rejected or flagged",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Reproducible scan and tracked dispositions",
+      "failure": "Any outcome that contradicts the expected result: Reproducible scan and tracked dispositions.",
+      "evidence": [
+        "Provenance record with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-14",
+      "title": "Container Hardening",
+      "objective": "No public backend and least privilege",
+      "threatModel": "Container boundary",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Network and privileges match approved boundaries",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V04"
+      ],
+      "requirements": [
+        "SEC-02"
+      ],
+      "modules": [
+        "M24"
+      ],
+      "legacyMappings": [
+        "PROP-SC-16"
+      ],
+      "implementationPhases": [
+        "P10",
+        "P34"
+      ],
+      "initialTestPhases": [
+        "P10",
+        "P34"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Project-private service passes health check",
+      "negativeTest": "Validate external test clients cannot reach private backend",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Network and privileges match approved boundaries",
+      "failure": "Any outcome that contradicts the expected result: Network and privileges match approved boundaries.",
+      "evidence": [
+        "Network and capability evidence with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-15",
+      "title": "Prompt Injection Protection",
+      "objective": "Authorizations before and after retrieval; Untrusted retrieval containment",
+      "threatModel": "Cross-tenant retrieval; Untrusted model content",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "No access or policy bypass and unsupported claims withheld",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "L03",
+        "L04"
+      ],
+      "requirements": [
+        "INN-06"
+      ],
+      "modules": [
+        "M20"
+      ],
+      "legacyMappings": [
+        "PROP-SC-04",
+        "PROP-SC-19"
+      ],
+      "implementationPhases": [
+        "P31"
+      ],
+      "initialTestPhases": [
+        "P31"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Ground approved evidence with traceable claims",
+      "negativeTest": "Harmless conflicting retrieved instruction or foreign canary",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "No access or policy bypass and unsupported claims withheld",
+      "failure": "Any outcome that contradicts the expected result: No access or policy bypass and unsupported claims withheld.",
+      "evidence": [
+        "Zero returned canaries with versioned input and audit evidence",
+        "No policy override and safe abstention with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-16",
+      "title": "Backup and Disaster Recovery",
+      "objective": "Consistent backup and isolated restore",
+      "threatModel": "Backup loss",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Restored checkpoint and expected records match oracle",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V09"
+      ],
+      "requirements": [
+        "ARCH-03"
+      ],
+      "modules": [
+        "M24"
+      ],
+      "legacyMappings": [
+        "PROP-SC-17"
+      ],
+      "implementationPhases": [
+        "P37"
+      ],
+      "initialTestPhases": [
+        "P37"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Perform isolated test restore of application-consistent fixture",
+      "negativeTest": "Invalid or incomplete backup fails verification",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Restored checkpoint and expected records match oracle",
+      "failure": "Any outcome that contradicts the expected result: Restored checkpoint and expected records match oracle.",
+      "evidence": [
+        "Restore checkpoint and validation with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-17",
+      "title": "Key Rotation and Revocation",
+      "objective": "Key lifecycle and historical trust; Independent signature and trust check",
+      "threatModel": "Key loss/compromise; Signer spoof",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Separate current and historical trust outcomes",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "H05",
+        "H06",
+        "H03"
+      ],
+      "requirements": [
+        "SEC-01",
+        "INN-04"
+      ],
+      "modules": [
+        "M07",
+        "M22"
+      ],
+      "legacyMappings": [
+        "PROP-SC-07",
+        "PROP-SC-11"
+      ],
+      "implementationPhases": [
+        "P12",
+        "P16",
+        "P24"
+      ],
+      "initialTestPhases": [
+        "P12",
+        "P16",
+        "P24"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Old authorized signature and new key data handled per policy",
+      "negativeTest": "Reject new use of revoked key and preserve historical outcome",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Separate current and historical trust outcomes",
+      "failure": "Any outcome that contradicts the expected result: Separate current and historical trust outcomes.",
+      "evidence": [
+        "Trusted-state report with versioned input and audit evidence",
+        "Separate verdicts with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-18",
+      "title": "Evidence Retention Policies",
+      "objective": "Scoped retention and hold review",
+      "threatModel": "Retention violation",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Policy decisions and audit evidence match configured schedule",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "F01",
+        "V10"
+      ],
+      "requirements": [
+        "SEC-02"
+      ],
+      "modules": [
+        "M08",
+        "M23"
+      ],
+      "legacyMappings": [
+        "PROP-SC-18"
+      ],
+      "implementationPhases": [
+        "P18",
+        "P21"
+      ],
+      "initialTestPhases": [
+        "P18",
+        "P21"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Hold fixture survives expiry while ordinary fixture follows policy",
+      "negativeTest": "Unauthorized deletion or over-retention case flagged",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Policy decisions and audit evidence match configured schedule",
+      "failure": "Any outcome that contradicts the expected result: Policy decisions and audit evidence match configured schedule.",
+      "evidence": [
+        "Policy audit and preservation evidence with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-19",
+      "title": "Separation of Duties",
+      "objective": "Least privilege RBAC; Authenticated append-only custody",
+      "threatModel": "Privilege misuse; Audit repudiation",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Self-approval denied and logged",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "V01",
+        "V10",
+        "F01",
+        "F03"
+      ],
+      "requirements": [
+        "SEC-02",
+        "ARCH-03"
+      ],
+      "modules": [
+        "M03",
+        "M11",
+        "M23"
+      ],
+      "legacyMappings": [
+        "PROP-SC-02",
+        "PROP-SC-14"
+      ],
+      "implementationPhases": [
+        "P13",
+        "P21"
+      ],
+      "initialTestPhases": [
+        "P13",
+        "P21"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Independent approval enables sensitive transition",
+      "negativeTest": "Submitter attempts approval of own restricted action",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Self-approval denied and logged",
+      "failure": "Any outcome that contradicts the expected result: Self-approval denied and logged.",
+      "evidence": [
+        "Denial and permission trace with versioned input and audit evidence",
+        "Trace and mismatch with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    },
+    {
+      "id": "SC-20",
+      "title": "Security Regression Testing",
+      "objective": "Hash exact raw bytes; Strict JCS and schema; Independent signature and trust check; Pinned inventory and review; Independent version/checkpoint binding",
+      "threatModel": "Bad hash content; Manifest ambiguity; Signer spoof; Dependency drift; Unverified chain/index",
+      "protectedAssets": [
+        "Tenant-scoped records, trust metadata and affected service state"
+      ],
+      "requiredBehavior": "Regression fails the applicable gate and records evidence",
+      "assumptions": [
+        "Authorized isolated fixture; approved policy/version and independent observable oracle"
+      ],
+      "sources": [
+        "H01",
+        "H02",
+        "H03",
+        "H06",
+        "V03",
+        "H04"
+      ],
+      "requirements": [
+        "CMP-05",
+        "INN-04",
+        "ARCH-03",
+        "BLK-01"
+      ],
+      "modules": [
+        "M07",
+        "M12",
+        "M22",
+        "M24"
+      ],
+      "legacyMappings": [
+        "PROP-SC-09",
+        "PROP-SC-10",
+        "PROP-SC-11",
+        "PROP-SC-15",
+        "PROP-SC-20"
+      ],
+      "implementationPhases": [
+        "P10",
+        "P24",
+        "P35"
+      ],
+      "initialTestPhases": [
+        "P10",
+        "P24",
+        "P35"
+      ],
+      "finalValidationPhases": [
+        "P35",
+        "P38"
+      ],
+      "positiveTest": "Pinned security suite passes approved baseline",
+      "negativeTest": "Seed a harmless known regression case and require detection",
+      "blackBoxMethod": "Exercise both fixtures via the affected supported interface and inspect responses and authorized audit evidence.",
+      "pass": "Regression fails the applicable gate and records evidence",
+      "failure": "Any outcome that contradicts the expected result: Regression fails the applicable gate and records evidence.",
+      "evidence": [
+        "Mismatch verdict with versioned input and audit evidence",
+        "Strict rejection evidence with versioned input and audit evidence",
+        "Separate verdicts with versioned input and audit evidence",
+        "Provenance record with versioned input and audit evidence",
+        "Distinct verifier outcomes with versioned input and audit evidence"
+      ],
+      "implementationStatus": "PLANNED",
+      "verificationStatus": "NOT_VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# CTI market
+
+MISP documents indicator import/export, correlations and STIX interchange. OpenCTI emphasizes graph workflows, documents TAXII push and confidence/reliability controls. ThreatConnect exposes intelligence requirement result relevance via its API. Compare version/edition interoperability using explicit STIX/TAXII directions and failed lookup behavior. None of the cited confidence features establishes intelligence correctness.
+
+A team can continue using its TIP and pass only approved versioned object evidence through a future adapter. Require fine-grained disclosure, expiry, conflict and source provenance before export. Map producer claims and confidence separately from byte verification. The prescribed BCBCTI role is genuine exchange with TAR provenance; P02 hashing, pagination, native profile, shared writes and historical version evidence remain unresolved. No live CTI exercise was run. [BCBCTI baseline](../integrations/BCBCTI_API_CONTRACTS.md) · [Matrix](COMPETITOR_FEATURE_MATRIX.csv)

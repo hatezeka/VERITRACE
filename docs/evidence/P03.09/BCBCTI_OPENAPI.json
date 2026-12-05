@@ -1,0 +1,1080 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "BCBCTI | v1",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18080/"
+    }
+  ],
+  "paths": {
+    "/api/collections/{collectionId}": {
+      "get": {
+        "tags": [
+          "Collection"
+        ],
+        "operationId": "GetCollection",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/collections/{collectionId}/manifest": {
+      "get": {
+        "tags": [
+          "Collection"
+        ],
+        "operationId": "ListManifests",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "added_after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Next",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "match",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/collections/{collectionId}/objects": {
+      "get": {
+        "tags": [
+          "Collection"
+        ],
+        "operationId": "ListObjects",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "added_after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Next",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "match",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeResource"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Collection"
+        ],
+        "operationId": "CreateObjects",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/taxii+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddObjectsRequest"
+              }
+            },
+            "application/taxii+json;version=2.1": {
+              "schema": {
+                "$ref": "#/components/schemas/AddObjectsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/collections": {
+      "get": {
+        "tags": [
+          "Collections"
+        ],
+        "operationId": "ListCollections",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionsResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/collections/{collectionId}/objects/{objectId}": {
+      "get": {
+        "tags": [
+          "Object"
+        ],
+        "operationId": "GetObject",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "added_after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Next",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "match",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/StixObject"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Object"
+        ],
+        "operationId": "DeleteObject",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/StixObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/collections/{collectionId}/objects/{objectId}/versions": {
+      "get": {
+        "tags": [
+          "Object"
+        ],
+        "operationId": "ListObjectVersions",
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "added_after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Next",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "match",
+            "in": "query",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnvelopeOfStixTimestamp"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/taxii2": {
+      "get": {
+        "tags": [
+          "TaxiiServer"
+        ],
+        "operationId": "TaxiiServerDiscovery",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api": {
+      "get": {
+        "tags": [
+          "TaxiiServer"
+        ],
+        "operationId": "TaxiiApiRootInformation",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiRootResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/status/{id}": {
+      "get": {
+        "tags": [
+          "TaxiiServer"
+        ],
+        "operationId": "TaxiiApiRootStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/taxii+json;version=2.1": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hooks/registry-api/callback": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "operationId": "RegistryApiCallback",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": { }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AddObjectsRequest": {
+        "required": [
+          "objects"
+        ],
+        "type": "object",
+        "properties": {
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StixObjectResource"
+            }
+          }
+        }
+      },
+      "ApiRootResource": {
+        "required": [
+          "title",
+          "versions",
+          "maxContentLength"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxContentLength": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CollectionResource": {
+        "required": [
+          "id",
+          "title",
+          "canRead",
+          "canWrite"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "alias": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "canRead": {
+            "type": "boolean"
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "mediaTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CollectionsResource": {
+        "required": [
+          "collections"
+        ],
+        "type": "object",
+        "properties": {
+          "collections": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CollectionResource"
+            }
+          }
+        }
+      },
+      "DiscoveryResource": {
+        "required": [
+          "title",
+          "apiRoots"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contact": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "default": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "apiRoots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "EnvelopeOfStixTimestamp": {
+        "required": [
+          "objects"
+        ],
+        "type": "object",
+        "properties": {
+          "objects": {
+            "type": "array"
+          }
+        }
+      },
+      "EnvelopeResource": {
+        "required": [
+          "objects"
+        ],
+        "type": "object",
+        "properties": {
+          "more": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StixObject"
+            }
+          }
+        }
+      },
+      "ManifestResource": {
+        "required": [
+          "objects"
+        ],
+        "type": "object",
+        "properties": {
+          "more": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            }
+          }
+        }
+      },
+      "Record": {
+        "required": [
+          "id",
+          "dateAdded",
+          "version",
+          "x_bcbcti_registry_tar_id",
+          "x_bcbcti_registry_receipt_id",
+          "x_bcbcti_registry_version_id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dateAdded": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "$ref": "#/components/schemas/StixTimestamp"
+          },
+          "x_bcbcti_registry_tar_id": {
+            "type": "string"
+          },
+          "x_bcbcti_registry_receipt_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "x_bcbcti_registry_version_id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "StatusDetailsResource": {
+        "required": [
+          "id",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "$ref": "#/components/schemas/StixTimestamp"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "x_bcbcti_registry_receipt_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "StatusResource": {
+        "required": [
+          "id",
+          "status",
+          "totalCount",
+          "successCount",
+          "failureCount",
+          "pendingCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusValue"
+          },
+          "requestTimestamp": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "successCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "successes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/StatusDetailsResource"
+            }
+          },
+          "failureCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "failures": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/StatusDetailsResource"
+            }
+          },
+          "pendingCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pendings": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/StatusDetailsResource"
+            }
+          }
+        }
+      },
+      "StatusValue": {
+        "type": "integer"
+      },
+      "StixObject": {
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/StixObjectStixBundle"
+          },
+          {
+            "$ref": "#/components/schemas/StixObjectStixUrlArtifact"
+          },
+          {
+            "$ref": "#/components/schemas/StixObjectStixObjectResource"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "$type"
+        }
+      },
+      "StixObjectResource": {
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "modified": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StixTimestamp"
+              }
+            ]
+          },
+          "created": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StixTimestamp"
+              }
+            ]
+          }
+        }
+      },
+      "StixObjectStixBundle": {
+        "required": [
+          "objects"
+        ],
+        "properties": {
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StixObject"
+            }
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "modified": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StixTimestamp"
+              }
+            ]
+          },
+          "created": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StixTimestamp"
+              }
+            ]
+          }
+        }
+      },
+      "StixObjectStixObjectResource": {
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "modified": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StixTimestamp"
+              }
+            ]
+          },
+          "created": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StixTimestamp"
+              }
+            ]
+          }
+        }
+      },
+      "StixObjectStixUrlArtifact": {
+        "required": [
+          "url",
+          "hashes"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "hashes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "mimeType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "modified": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StixTimestamp"
+              }
+            ]
+          },
+          "created": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StixTimestamp"
+              }
+            ]
+          }
+        }
+      },
+      "StixTimestamp": { }
+    }
+  },
+  "tags": [
+    {
+      "name": "Collection"
+    },
+    {
+      "name": "Collections"
+    },
+    {
+      "name": "Object"
+    },
+    {
+      "name": "TaxiiServer"
+    },
+    {
+      "name": "Webhook"
+    }
+  ]
+}

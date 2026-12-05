@@ -1,0 +1,14 @@
+# Research methodology
+
+**Design.** Targeted structured review on 3 December 2026 CET. Questions were which trust claims each mechanism can establish, which controls and comparators are justified, and what evidence would falsify the proposed design. IEEE/ACM publisher catalogs, ACL Anthology, PMLR, NeurIPS, RFC Editor, NIST CSRC/NVL, W3C, OASIS, ISO, MITRE and official repositories were reached through public web indexing and direct retrieval. No subscription indexes, exhaustive citation chase or second independent reviewer were used.
+
+| Search family | Representative queries or direct identifiers |
+|---|---|
+| Cryptography and evidence | RFC 8785 8032 9162, FIPS 180-4 successor, NIST IR 8387, SP 800-86, ISO 27037, PROV-DM |
+| SOC and CTI | event normalization Syslog, Sigma rules, ATT&CK, incident response 800-61r3, STIX and TAXII 2.1, HDFS BGL Linux labels |
+| AI | Isolation Forest Liu Ting Zhou DOI, Random Forest Breiman, XGBoost, PR metrics imbalanced, calibration Guo, CoNLL NER, BERT, RAG Lewis, ALCE, indirect prompt injection |
+| Controls and data | OWASP ASVS, PostgreSQL row security, SSDF, LANL cyber1, CIC IDS2017, ATT&CK STIX data, EVTX provenance, Little queue law |
+
+Window 2000–2026, with earlier seminal sources admissible and older normative standards retained where relevant. Include primary standards, official technical/dataset artifacts and original studies with an explicit decision or test implication. Exclude irrelevant search hits, duplicates, unsupported vendor benchmarking and unverifiable attribution. Deduplicate by publication DOI or durable identifier, treating mirrors and preprint/published versions as one only if their correspondence is confirmed. Treat mutable documentation as a snapshot requiring a release pin before experiment execution.
+
+Score evidence by authority, access depth and transfer limits. Normative specification defines interoperability, original studies establish methods on their tested population, official docs describe supported behavior, preprints are provisional. For each admitted source extract section, observation, decision, and limitation in the [source register](SCIENTIFIC_SOURCE_REGISTER.json). A full-text access label means relevant sections reviewed from an available primary text. Abstract or metadata-only citations support only their stated scope. Failed retrievals can be tracked separately and cannot support claims. The count is an audited targeted register and does not count all search engine retrieval candidates. This is neither a systematic review nor a PRISMA flow. Single-reviewer selection, index coverage, evolving versions and inaccessible clauses limit generalizability.

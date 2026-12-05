@@ -1,0 +1,12 @@
+# Docker deployment specification
+
+| Service | Image in pinned examples | Standalone host → container | Integrated host → container | State / dependency |
+|---|---|---|---|---|
+| registry-api | ghcr.io/compellio/dcap-web:latest | 6060 → 8080 | 6060 → 8080 | registry-data:/data, depends on ethereum |
+| ethereum | ghcr.io/foundry-rs/foundry:stable | 8545 → 8545 | 8545 → 8545 | anvil-state:/state, 30s stop grace, root user |
+| explorer | otterscan/otterscan:latest | 5100 → 80 | 5100 → 80 | depends on ethereum |
+| bcbcti | ghcr.io/compellio/bcbcti:latest | — | 8080 → 8080 | bcbcti-data:/data, depends on registry-api |
+
+The guide lists standalone Registry 8080 with chain 8545 and attributes port 5100 to the integrated Explorer. Pinned Compose files add actual differences. Both pinned examples conflict on host ports 6060, 8545 and 5100. Otterscan is distinct from the Compellio asset explorer repository. The standalone Registry explicitly sets Development, unlike the integrated sample. Neither file supplies health checks, restart policies, or immutable image digests. Resolve intended image manifests, architecture and provenance before deployment. Current source commits and mutable image tags alone do not establish equivalence. [Standalone Compose](https://github.com/compellio/DCAP.Web/blob/341ddd7a9b171c89b0411ce63199cb0b41623379/docker-compose.yml#L1-L45) · [Integrated Compose](https://github.com/compellio/bcbcti/blob/0670c345a2ebb01cdeb5ce041bb587f8a0d63871/docs/examples/docker-compose.dcap.yaml#L1-L60)
+
+Both Registry configurations set chain ID 31337, internal RPC service URL and URI prefix. The local wallet is publicly known and reserved for local use. BCBCTI uses the Registry service URL, storage base URL and a single ingestion setting. Proposed deployment uses dedicated project name veritrace, private networks, dedicated persistent volumes, explicit readiness gates and no default host publications for Registry, TAXII, RPC or PostgreSQL. PostgreSQL remains internal on 5432. Validate loopback-only exceptions against live occupied ports when authorized. Start the chain before checking RPC and initializing registered profiles, then verify Registry health and start BCBCTI. Confirm usable headroom and pin image digests before any pull.

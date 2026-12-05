@@ -1,0 +1,778 @@
+{
+  "schema_version": "1.0.0",
+  "title": "VERITRACE source-derived contract representation",
+  "authoritative_openapi": false,
+  "native_runtime_reconciliation": {
+    "phase": "P04.01",
+    "registry_commit": "341ddd7a9b171c89b0411ce63199cb0b41623379",
+    "platform": "Windows native",
+    "chain_id": 31337,
+    "genesis": "0x6cac8f61e9b78bb752d58170ff4c3c264d32bfd0921790a2556069c4446302b3",
+    "last_verified_block": 17,
+    "classification": "VERIFIED_AT_RUNTIME",
+    "wire": {
+      "REG01": "15 creates returned HTTP 201. Malformed JSON returned HTTP 400 ProblemDetails and no transaction.",
+      "REG02": "Literal and percent-encoded issued TAR URNs returned HTTP 200. Invalid and nonexistent TAR IDs returned HTTP 404 ProblemDetails.",
+      "REG03": "Two updates returned HTTP 201, retained the TAR ID and produced separate receipts in blocks 2 and 3.",
+      "REG04": "The last colon delimits the Int32 version. API versions 1, 2, 3 map to contract indices 0, 1, 2 in the observed contract.",
+      "REG05": "Gateway receipt lookup returned HTTP 200 for known receipts, HTTP 404 ProblemDetails for valid absent receipts and an empty HTTP 404 for a short route value.",
+      "REG07": "Historical raw lookup returned the preserved object root bytes as text/plain UTF-8.",
+      "REG08": "Historical canonicalized lookup returned the same bytes as REG07 for the observed negotiation.",
+      "REG09": "Receipt lookup matched REG05 for the known, valid absent and short receipt inputs.",
+      "REG10": "Receipt raw lookup returned the preserved object root bytes as text/plain UTF-8.",
+      "REG11": "Receipt canonicalized lookup returned the same bytes as REG10 for the observed negotiation."
+    },
+    "commitment": {
+      "algorithm": "SHA-256",
+      "input": "UTF-8 JSON object root lexical representation",
+      "independent_matches": 17,
+      "rfc_8785_matches": 2,
+      "official_documentation": "CONFLICTING_EVIDENCE"
+    },
+    "resolved_native_occurrences": [
+      "REG01.3", "REG02.1", "REG03.2", "REG04.1", "REG05.1", "REG07.1", "REG08.1", "REG10.1", "REG11.1"
+    ],
+    "open_functional_occurrences": [
+      "REG01.1", "REG01.2", "REG03.1", "REG06.1", "CTI01.1", "CTI01.2", "CTI02.1", "CTI03.1", "CTI04.1", "CTI08.1"
+    ],
+    "exact_image_gate": "OPEN",
+    "evidence": ["../evidence/P04.01/RESULTS.json", "../evidence/P04.01/HTTP_EVIDENCE.jsonl",
+                 "../evidence/P04.01/RPC_EVIDENCE.jsonl", "runtime/OPEN_CONTRACT_EVIDENCE.md"]
+  },
+  "p0402_bcbcti_native_observations": {
+    "phase": "P04.02",
+    "bcbcti_commit": "0670c345a2ebb01cdeb5ce041bb587f8a0d63871",
+    "platform": "Windows native, Development, FileSystem storage",
+    "classification": "VERIFIED_AT_RUNTIME",
+    "experiment": "T01",
+    "experiment_status": "FAIL",
+    "wire": {
+      "CTI01": "One valid STIX indicator returned HTTP 202 and a pending status bound to a genuine Registry receipt.",
+      "CTI02": "Nine reads returned eight pending and one complete status. The final status contained one success while manifest persistence failed.",
+      "CTI03": "HTTP 200 empty manifest after the completion status. The native FileSystem rejected the manifest filename.",
+      "CTI04": "HTTP 200 empty collection objects after the completion status.",
+      "CTI08": "A nonexistent collection returned HTTP 500 text/plain with Development diagnostics. The TAXII error contract remains open."
+    },
+    "profile": {
+      "context": "urn:tar:...",
+      "type": "stixBundle",
+      "artifact_digest_encoding": "base64",
+      "artifact_http_status": 404
+    },
+    "new_native_gap_closures": 0,
+    "exact_image_gate": "OPEN",
+    "evidence": ["../evidence/P04.02/RESULTS.json", "../evidence/P04.02/COLLECTION_NEGATIVE.json",
+                 "../evidence/P04.02/RPC_EVIDENCE.jsonl", "runtime/OPEN_CONTRACT_EVIDENCE.md"]
+  },
+  "p040201_bcbcti_compatibility_observations": {
+    "phase": "P04.02.01",
+    "upstream_commit": "0670c345a2ebb01cdeb5ce041bb587f8a0d63871",
+    "assembly_sha256": "964a78c1baa5cf1f9fcc7953034f9017ebcc988c5f44ead1e922606426bcedad",
+    "scope": "Windows native compatibility-patched BCBCTI with dedicated FileSystem storage",
+    "original_t01": "FAIL",
+    "original_reconciliation": "PASS",
+    "reconciliation_chain_writes": 0,
+    "fresh_t01_regression": "PASS",
+    "fresh_transactions": 1,
+    "native_final_height": 19,
+    "post_restart_objects": 2,
+    "resolved_patched_native_occurrences": ["CTI08.1"],
+    "native_resolved_count": 10,
+    "native_open_count": 9,
+    "exact_image_gate": "OPEN",
+    "evidence": ["../evidence/P04.02.01/BUILD.json", "../evidence/P04.02.01/RECOVERY.json",
+                 "../evidence/P04.02.01/FRESH_T01.json", "../evidence/P04.02.01/RESTART.json"]
+  },
+  "evidence_states": [
+    "OFFICIALLY_DOCUMENTED",
+    "VERIFIED_IN_SOURCE",
+    "VERIFIED_IN_INTERFACE",
+    "VERIFIED_AT_RUNTIME",
+    "ENGINEERING_INFERENCE",
+    "UNRESOLVED",
+    "CONFLICTING_EVIDENCE"
+  ],
+  "contracts": [
+    {
+      "id": "REG01",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "POST",
+      "route": "/api/v1/TAR",
+      "path_parameters": [],
+      "query": "None shown",
+      "request": "JSON document",
+      "response": "TAR model",
+      "status": "201 action; 400 model validation",
+      "requirements": [
+        "CMP-02"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:30-73"
+      ],
+      "critical_unresolved": [
+        "wire errors and limits",
+        "image provenance",
+        "effective checksum contract"
+      ],
+      "effects": "Receipt JSON, contract deployment, index append; reconcile ambiguous result",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Content-Type application/json for JSON body",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG02",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/v1/TAR/{tarID}",
+      "path_parameters": [
+        "tarID"
+      ],
+      "query": "None shown",
+      "request": "None",
+      "response": "Latest TAR model",
+      "status": "200 or 404 action",
+      "requirements": [
+        "CMP-03"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:139-158"
+      ],
+      "critical_unresolved": [
+        "wire encoding of TAR ID"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "No request body; no additional required header verified",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG03",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "PUT",
+      "route": "/api/v1/TAR/{id}",
+      "path_parameters": [
+        "id"
+      ],
+      "query": "None shown",
+      "request": "JSON document",
+      "response": "TAR model",
+      "status": "201 action; 400 model validation; 404 lookup",
+      "requirements": [
+        "CMP-04"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:293-339"
+      ],
+      "critical_unresolved": [
+        "chain failure wire mapping",
+        "effective checksum contract"
+      ],
+      "effects": "Receipt JSON, potential chain push, index append; reconcile before retry",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Content-Type application/json for JSON body",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG04",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/v1/TAR/version/{tarVersionID}",
+      "path_parameters": [
+        "tarVersionID"
+      ],
+      "query": "None shown",
+      "request": "None; path ends in colon and numeric version",
+      "response": "Selected TAR model",
+      "status": "200; 404; 400 version parser",
+      "requirements": [
+        "CMP-04"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:181-216"
+      ],
+      "critical_unresolved": [
+        "deployed envelope-to-chain index binding"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "No request body; no additional required header verified",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG05",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/v1/TAR/tarId/{receiptID}",
+      "path_parameters": [
+        "receiptID"
+      ],
+      "query": "None shown",
+      "request": "None; constraint length 36",
+      "response": "TAR model",
+      "status": "200 or 404",
+      "requirements": [
+        "BCB-03",
+        "CMP-08"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:112-137"
+      ],
+      "critical_unresolved": [
+        "deployed receipt lookup parity"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "No request body; no additional required header verified",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG06",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "POST",
+      "route": "/api/v1/TAR/find",
+      "path_parameters": [],
+      "query": "None shown",
+      "request": "String-to-string object",
+      "response": "Array of TAR models; substring match on values",
+      "status": "200; 400; 404",
+      "requirements": [
+        "CMP-03"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:74-110"
+      ],
+      "critical_unresolved": [
+        "result size and performance bounds"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Content-Type application/json for JSON body",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG07",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/v1/TAR/version/raw/{tarVersionID}",
+      "path_parameters": [
+        "tarVersionID"
+      ],
+      "query": "None shown",
+      "request": "None",
+      "response": "String from RootElement.ToString",
+      "status": "200; 400; 404",
+      "requirements": [
+        "CMP-04",
+        "CMP-05"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:218-253"
+      ],
+      "critical_unresolved": [
+        "wire text media and exact bytes"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "No request body; no additional required header verified",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG08",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/v1/TAR/version/canonicalized/{tarVersionID}",
+      "path_parameters": [
+        "tarVersionID"
+      ],
+      "query": "None shown",
+      "request": "None",
+      "response": "Same string expression as raw route",
+      "status": "200; 400; 404",
+      "requirements": [
+        "CMP-05"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:255-290"
+      ],
+      "critical_unresolved": [
+        "effective checksum contract"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "No request body; no additional required header verified",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG09",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/v1/TAR/receipt/{receiptID}",
+      "path_parameters": [
+        "receiptID"
+      ],
+      "query": "None shown",
+      "request": "None; constraint length 36",
+      "response": "TAR model",
+      "status": "200 or 404",
+      "requirements": [
+        "CMP-03"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARReceiptController.cs:14-47"
+      ],
+      "critical_unresolved": [],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "No request body; no additional required header verified",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG10",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/v1/TAR/receipt/raw/{receiptID}",
+      "path_parameters": [
+        "receiptID"
+      ],
+      "query": "None shown",
+      "request": "None; constraint length 36",
+      "response": "String from RootElement.ToString",
+      "status": "200 or 404",
+      "requirements": [
+        "CMP-05"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARReceiptController.cs:70-89"
+      ],
+      "critical_unresolved": [
+        "wire text media and exact bytes"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "No request body; no additional required header verified",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG11",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/v1/TAR/receipt/canonicalized/{receiptID}",
+      "path_parameters": [
+        "receiptID"
+      ],
+      "query": "None shown",
+      "request": "None; constraint length 36",
+      "response": "Same string expression as raw route",
+      "status": "200 or 404",
+      "requirements": [
+        "CMP-05"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARReceiptController.cs:91-110"
+      ],
+      "critical_unresolved": [
+        "effective checksum contract"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "No request body; no additional required header verified",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG12",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "POST",
+      "route": "/api/v1/TAR/sd/{tarID}",
+      "path_parameters": [
+        "tarID"
+      ],
+      "query": "None shown",
+      "request": "String-to-string object",
+      "response": "TAR model; dictionary is not consumed by action",
+      "status": "200 or 404 action",
+      "requirements": [
+        "SEC-02"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:160-179"
+      ],
+      "critical_unresolved": [],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Content-Type application/json for JSON body",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG13",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "POST",
+      "route": "/api/v1/TAR/receipt/sd/{receiptID}",
+      "path_parameters": [
+        "receiptID"
+      ],
+      "query": "None shown",
+      "request": "String-to-string object; constraint length 36",
+      "response": "TAR model; dictionary is not consumed by action",
+      "status": "200 or 404 action",
+      "requirements": [
+        "SEC-02"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARReceiptController.cs:49-68"
+      ],
+      "critical_unresolved": [],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Content-Type application/json for JSON body",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "REG14",
+      "service": "Registry",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "DELETE",
+      "route": "/api/v1/TAR/{id}",
+      "path_parameters": [
+        "id"
+      ],
+      "query": "None shown",
+      "request": "None",
+      "response": "No content; archive body empty in this source",
+      "status": "204 or 404 action",
+      "requirements": [
+        "SEC-02"
+      ],
+      "sources": [
+        "R0:RestApi/Controllers/V1/TARController.cs:341-372"
+      ],
+      "critical_unresolved": [],
+      "effects": "Archive endpoint excluded from VERITRACE adapter",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "No request body; no additional required header verified",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "CTI01",
+      "service": "BCBCTI",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "POST",
+      "route": "/api/collections/{collectionId}/objects",
+      "path_parameters": [
+        "collectionId"
+      ],
+      "query": "None shown",
+      "request": "STIX object envelope; nonempty and bounded by configured upload maximum",
+      "response": "StatusResource",
+      "status": "202 action; other wire errors unresolved",
+      "requirements": [
+        "BCB-01",
+        "BCB-02"
+      ],
+      "sources": [
+        "R1:Controllers/CollectionController.cs:55-69",
+        "R1:Models/Taxii/Requests/AddObjectsRequest.cs:10-25"
+      ],
+      "critical_unresolved": [
+        "error envelope",
+        "complete STIX validation semantics"
+      ],
+      "effects": "Object persistence, journal and registry operations",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Accept application/taxii+json;version=2.1; submission Content-Type same",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "CTI02",
+      "service": "BCBCTI",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/status/{id}",
+      "path_parameters": [
+        "id"
+      ],
+      "query": "None shown",
+      "request": "None; GUID route constraint",
+      "response": "StatusResource; pending or complete with per-object results",
+      "status": "Resource on valid lookup; missing entry wire behavior unresolved",
+      "requirements": [
+        "BCB-02"
+      ],
+      "sources": [
+        "R1:Controllers/TaxiiServerController.cs:30-35",
+        "R1:Services/Taxii/Mappers/StatusMapper.cs:12-69"
+      ],
+      "critical_unresolved": [
+        "missing status wire behavior"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Accept application/taxii+json;version=2.1; submission Content-Type same",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "CTI03",
+      "service": "BCBCTI",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/collections/{collectionId}/manifest",
+      "path_parameters": [
+        "collectionId"
+      ],
+      "query": "added_after and limit supported; match filters rejected",
+      "request": "None",
+      "response": "ManifestResource; includes TAR ID, receipt ID and TAR version extensions",
+      "status": "Resource on success; exception wire mapping unresolved",
+      "requirements": [
+        "BCB-03",
+        "BCB-05"
+      ],
+      "sources": [
+        "R1:Controllers/CollectionController.cs:29-39",
+        "R1:Models/Taxii/ManifestResource.cs:10-25"
+      ],
+      "critical_unresolved": [
+        "page boundary and error wire formatting"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Accept application/taxii+json;version=2.1; submission Content-Type same",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "CTI04",
+      "service": "BCBCTI",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/collections/{collectionId}/objects",
+      "path_parameters": [
+        "collectionId"
+      ],
+      "query": "added_after and limit supported; match filters rejected",
+      "request": "None",
+      "response": "EnvelopeResource",
+      "status": "Resource on success; exception wire mapping unresolved",
+      "requirements": [
+        "BCB-01"
+      ],
+      "sources": [
+        "R1:Controllers/CollectionController.cs:41-50"
+      ],
+      "critical_unresolved": [
+        "page boundary and error wire formatting"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Accept application/taxii+json;version=2.1; submission Content-Type same",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "CTI05",
+      "service": "BCBCTI",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/taxii2",
+      "path_parameters": [],
+      "query": "None shown",
+      "request": "None",
+      "response": "DiscoveryResource",
+      "status": "Resource on success",
+      "requirements": [
+        "BCB-01"
+      ],
+      "sources": [
+        "R1:Controllers/TaxiiServerController.cs:13-22"
+      ],
+      "critical_unresolved": [],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Accept application/taxii+json;version=2.1; submission Content-Type same",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "CTI06",
+      "service": "BCBCTI",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api",
+      "path_parameters": [],
+      "query": "None shown",
+      "request": "None",
+      "response": "ApiRootResource",
+      "status": "Resource on success",
+      "requirements": [
+        "BCB-01"
+      ],
+      "sources": [
+        "R1:Controllers/TaxiiServerController.cs:24-28"
+      ],
+      "critical_unresolved": [],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Accept application/taxii+json;version=2.1; submission Content-Type same",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "CTI07",
+      "service": "BCBCTI",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/collections",
+      "path_parameters": [],
+      "query": "None shown",
+      "request": "None",
+      "response": "CollectionsResource",
+      "status": "Resource on success",
+      "requirements": [
+        "BCB-01"
+      ],
+      "sources": [
+        "R1:Controllers/CollectionsController.cs:12-22"
+      ],
+      "critical_unresolved": [],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Accept application/taxii+json;version=2.1; submission Content-Type same",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "id": "CTI08",
+      "service": "BCBCTI",
+      "classification": "VERIFIED_IN_SOURCE",
+      "method": "GET",
+      "route": "/api/collections/{collectionId}",
+      "path_parameters": [
+        "collectionId"
+      ],
+      "query": "None shown",
+      "request": "None",
+      "response": "CollectionResource",
+      "status": "Resource on success; exception wire mapping unresolved",
+      "requirements": [
+        "BCB-01"
+      ],
+      "sources": [
+        "R1:Controllers/CollectionController.cs:15-27"
+      ],
+      "critical_unresolved": [
+        "unknown collection wire behavior"
+      ],
+      "effects": "read only",
+      "auth": "No active service authentication established in inspected pinned path; private gateway access required",
+      "headers": "Accept application/taxii+json;version=2.1; submission Content-Type same",
+      "runtime": "UNVERIFIED"
+    }
+  ],
+  "question_reconciliation": [
+    {
+      "id": "Q01",
+      "status": "open",
+      "remaining_action": "Applicant eligibility remains a direct organizer question.",
+      "phase": "P39.00"
+    },
+    {
+      "id": "Q02",
+      "status": "open",
+      "remaining_action": "Submission channel and access recipient remain organizer questions.",
+      "phase": "P39.00"
+    },
+    {
+      "id": "Q03",
+      "status": "partial",
+      "remaining_action": "Pinned route/actions and CLR schema identified. Capture wire/OpenAPI, limits and errors against selected image.",
+      "phase": "P03.00"
+    },
+    {
+      "id": "Q04",
+      "status": "partial",
+      "remaining_action": "ABI and separate BCBCTI hash boundaries found; resolve Registry JCS discrepancy, chain index mapping and profiles.",
+      "phase": "P03.00/P04.00"
+    },
+    {
+      "id": "Q05",
+      "status": "partial",
+      "remaining_action": "Read/write sequence and hazards established; exact shared signer nonce, idempotency and finality remain open.",
+      "phase": "P03.00/P04.00"
+    },
+    {
+      "id": "Q06",
+      "status": "partial",
+      "remaining_action": "Subset, status and manifest bindings established. Capture error bodies, pagination boundaries and validation behavior.",
+      "phase": "P04.00"
+    },
+    {
+      "id": "Q07",
+      "status": "partial",
+      "remaining_action": "Source and Compose define storage boundaries. Validate actual ingress, access and tenant partition.",
+      "phase": "P04.00"
+    },
+    {
+      "id": "Q08",
+      "status": "open",
+      "remaining_action": "Approved detailed baseline identities still require developer input.",
+      "phase": "P02.00 onward"
+    },
+    {
+      "id": "Q09",
+      "status": "open",
+      "remaining_action": "Preserve title and eligibility roster discrepancy for organizer.",
+      "phase": "P39.00"
+    },
+    {
+      "id": "Q10",
+      "status": "open",
+      "remaining_action": "No additional jury detail established.",
+      "phase": "P39.00"
+    },
+    {
+      "id": "Q11",
+      "status": "partial",
+      "remaining_action": "Local-first decision recorded. Testnet provenance, retention and confirmation policy remain optional follow-up.",
+      "phase": "Later authorized live test"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CF05",
+      "sources": "Guide G p.1 and R0 TAR model",
+      "issue": "Guide specifies JCS. Pinned implementation hashes RootElement.ToString().",
+      "action": "Require exact image provenance and synthetic vectors; block production cryptographic binding."
+    },
+    {
+      "id": "CF06",
+      "sources": "Guide G pp.1–2 and pinned Compose examples",
+      "issue": "Standalone Registry host port differs; pinned samples also share Explorer port.",
+      "action": "Verify candidate Compose and host ports before plan approval."
+    },
+    {
+      "id": "CF07",
+      "sources": "R1 architecture and R0 embedded TAR contract",
+      "issue": "Contract starts at zero and totalVersions is a count, while Registry envelope starts at one and BCBCTI guide suggests totalVersions directly identifies the latest.",
+      "action": "Bind exact versions with proof fixtures before enabling verifier."
+    },
+    {
+      "id": "CF08",
+      "sources": "R1 profile constant and architecture example",
+      "issue": "Pinned context is a placeholder and type casing differs from example.",
+      "action": "Require official profile bootstrap and exact image/config behavior."
+    },
+    {
+      "id": "CF09",
+      "sources": "R0 controller annotations and active code",
+      "issue": "Authorization and conflict annotations differ from active action behavior.",
+      "action": "Require private gateway, confirm effective wire behavior in isolated validation."
+    }
+  ]
+}

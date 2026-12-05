@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "sourceRegister": "SCIENTIFIC_SOURCE_REGISTER.json",
+  "datasets": [
+    {
+      "id": "DS01",
+      "name": "HDFS_v1",
+      "source": "D01",
+      "version": "HDFS_v1; archive revision pending",
+      "license": "research/academic per catalog; check artifact rights",
+      "size": "1.47 GiB catalog",
+      "format": "plain logs, timestamps/component/message, sessions via block IDs",
+      "labels": "label flag available; validate joining file and uniqueness",
+      "coverage": "38.7 hours catalog",
+      "bias": "cluster-specific; block leakage",
+      "privacy": "de-identification and publication review",
+      "experiments": [
+        "EXP-08",
+        "EXP-10"
+      ],
+      "preprocess": "Group blocks; chronological split; streaming parse and disk budget based on selected archive",
+      "access": "official/maintainer catalog visible; download not tested",
+      "resources": "At least selected catalog size before extracted/derived data, verify actual file size and add preprocessing workspace.",
+      "state": "METADATA_VERIFIED",
+      "verificationPlan": {
+        "checks": {
+          "version": "pin exact release or generator and hash selected artifact",
+          "license": "verify usage, redistribution or approved internal policy",
+          "labels": "verify semantics and coverage or confirm unlabeled",
+          "groundTruth": "independently validate oracle or record limits",
+          "format": "check actual schema and safe parsing",
+          "privacy": "approve use, stripping and sharing restrictions",
+          "trainHoldout": "check group and temporal separation plus deduplication"
+        },
+        "initialPhases": [
+          "P25",
+          "P29"
+        ],
+        "finalVerificationPhase": "P36",
+        "status": "PENDING"
+      }
+    },
+    {
+      "id": "DS02",
+      "name": "BGL",
+      "source": "D01",
+      "version": "BGL; archive revision pending",
+      "license": "research/academic per catalog; check artifact rights",
+      "size": "708.76 MiB catalog",
+      "format": "text system events with label and node/time; validate actual fields",
+      "labels": "label flag available; legacy operational labels",
+      "coverage": "214.7 days catalog",
+      "bias": "supercomputer and correlated events",
+      "privacy": "review message and hostname sensitivity",
+      "experiments": [
+        "EXP-08",
+        "EXP-10"
+      ],
+      "preprocess": "group by node/event family; no mixed window leakage; streaming parse",
+      "access": "official/maintainer catalog visible; download not tested",
+      "resources": "At least selected catalog size before extracted/derived data, verify actual file size and add preprocessing workspace.",
+      "state": "METADATA_VERIFIED",
+      "verificationPlan": {
+        "checks": {
+          "version": "pin exact release or generator and hash selected artifact",
+          "license": "verify usage, redistribution or approved internal policy",
+          "labels": "verify semantics and coverage or confirm unlabeled",
+          "groundTruth": "independently validate oracle or record limits",
+          "format": "check actual schema and safe parsing",
+          "privacy": "approve use, stripping and sharing restrictions",
+          "trainHoldout": "check group and temporal separation plus deduplication"
+        },
+        "initialPhases": [
+          "P25",
+          "P29"
+        ],
+        "finalVerificationPhase": "P36",
+        "status": "PENDING"
+      }
+    },
+    {
+      "id": "DS03",
+      "name": "Linux logs",
+      "source": "D01",
+      "version": "Linux snapshot pending",
+      "license": "research/academic per catalog; check artifact rights",
+      "size": "2.25 MiB catalog",
+      "format": "text system log; parse times and messages",
+      "labels": "no published label flag",
+      "coverage": "263.9 days catalog",
+      "bias": "small domain and no benchmark labels",
+      "privacy": "review identifying text",
+      "experiments": [
+        "EXP-08",
+        "EXP-10"
+      ],
+      "preprocess": "parser/normal baseline only; annotate independently before supervised scoring",
+      "access": "official/maintainer catalog visible; download not tested",
+      "resources": "At least selected catalog size before extracted/derived data, verify actual file size and add preprocessing workspace.",
+      "state": "METADATA_VERIFIED",
+      "verificationPlan": {
+        "checks": {
+          "version": "pin exact release or generator and hash selected artifact",
+          "license": "verify usage, redistribution or approved internal policy",
+          "labels": "verify semantics and coverage or confirm unlabeled",
+          "groundTruth": "independently validate oracle or record limits",
+          "format": "check actual schema and safe parsing",
+          "privacy": "approve use, stripping and sharing restrictions",
+          "trainHoldout": "check group and temporal separation plus deduplication"
+        },
+        "initialPhases": [
+          "P25",
+          "P29"
+        ],
+        "finalVerificationPhase": "P36",
+        "status": "PENDING"
+      }
+    },
+    {
+      "id": "DS04",
+      "name": "LANL cyber1",
+      "source": "D02",
+      "version": "cyber1; artifact digest pending",
+      "license": "official terms and redistribution review pending",
+      "size": null,
+      "format": "auth/process/DNS/flows and red-team events; de-identified",
+      "labels": "partial red-team annotation, no exhaustive negative ground truth",
+      "coverage": "58 days",
+      "bias": "single organization and contemporaneous behavior",
+      "privacy": "pseudonyms and time correlations can remain sensitive",
+      "experiments": [
+        "EXP-05",
+        "EXP-08",
+        "EXP-10"
+      ],
+      "preprocess": "select authorized slices; time/group split; measure artifacts and stream rather than load full data",
+      "access": "official/maintainer catalog visible; download not tested",
+      "resources": "Unknown; measure selected asset sizes and peak streaming memory before intake.",
+      "state": "METADATA_VERIFIED",
+      "verificationPlan": {
+        "checks": {
+          "version": "pin exact release or generator and hash selected artifact",
+          "license": "verify usage, redistribution or approved internal policy",
+          "labels": "verify semantics and coverage or confirm unlabeled",
+          "groundTruth": "independently validate oracle or record limits",
+          "format": "check actual schema and safe parsing",
+          "privacy": "approve use, stripping and sharing restrictions",
+          "trainHoldout": "check group and temporal separation plus deduplication"
+        },
+        "initialPhases": [
+          "P25",
+          "P26",
+          "P29"
+        ],
+        "finalVerificationPhase": "P36",
+        "status": "PENDING"
+      }
+    },
+    {
+      "id": "DS05",
+      "name": "CIC IDS2017",
+      "source": "D03",
+      "version": "IDS2017; archive digest pending",
+      "license": "publisher terms and attribution review pending",
+      "size": null,
+      "format": "PCAP and labeled flow CSV; use fields verified at intake",
+      "labels": "scenario labels, not field certainty",
+      "coverage": "2017-07-03 to 2017-07-07",
+      "bias": "lab topology, synthetic scenarios and possible duplicates",
+      "privacy": "review payload exposure; avoid raw traffic redistribution",
+      "experiments": [
+        "EXP-08",
+        "EXP-10"
+      ],
+      "preprocess": "approved flow subset and scenario-disjoint holdout; no network replay",
+      "access": "official/maintainer catalog visible; download not tested",
+      "resources": "Unknown; measure selected asset sizes and peak streaming memory before intake.",
+      "state": "METADATA_VERIFIED",
+      "verificationPlan": {
+        "checks": {
+          "version": "pin exact release or generator and hash selected artifact",
+          "license": "verify usage, redistribution or approved internal policy",
+          "labels": "verify semantics and coverage or confirm unlabeled",
+          "groundTruth": "independently validate oracle or record limits",
+          "format": "check actual schema and safe parsing",
+          "privacy": "approve use, stripping and sharing restrictions",
+          "trainHoldout": "check group and temporal separation plus deduplication"
+        },
+        "initialPhases": [
+          "P25",
+          "P29"
+        ],
+        "finalVerificationPhase": "P36",
+        "status": "PENDING"
+      }
+    },
+    {
+      "id": "DS06",
+      "name": "ATT&CK STIX data",
+      "source": "D04",
+      "version": "STIX 2.1; release pin pending",
+      "license": "review official license and terms",
+      "size": null,
+      "format": "STIX JSON, objects/relationships and release metadata",
+      "labels": "taxonomy annotations, no detection truth",
+      "coverage": null,
+      "bias": "curation coverage and version drift",
+      "privacy": "do not infer organization attribution",
+      "experiments": [
+        "EXP-09",
+        "EXP-11"
+      ],
+      "preprocess": "pin release, schema validation, no target interaction; split by technique/document family",
+      "access": "official/maintainer catalog visible; download not tested",
+      "resources": "Unknown; measure selected asset sizes and peak streaming memory before intake.",
+      "state": "METADATA_VERIFIED",
+      "verificationPlan": {
+        "checks": {
+          "version": "pin exact release or generator and hash selected artifact",
+          "license": "verify usage, redistribution or approved internal policy",
+          "labels": "verify semantics and coverage or confirm unlabeled",
+          "groundTruth": "independently validate oracle or record limits",
+          "format": "check actual schema and safe parsing",
+          "privacy": "approve use, stripping and sharing restrictions",
+          "trainHoldout": "check group and temporal separation plus deduplication"
+        },
+        "initialPhases": [
+          "P27",
+          "P28",
+          "P30",
+          "P31"
+        ],
+        "finalVerificationPhase": "P36",
+        "status": "PENDING"
+      }
+    },
+    {
+      "id": "DS07",
+      "name": "Sigma rule corpus",
+      "source": "D05",
+      "version": "commit pin pending",
+      "license": "repository/rule-specific terms to verify",
+      "size": null,
+      "format": "YAML logsource, detection and condition",
+      "labels": "rules are comparators, not event labels",
+      "coverage": null,
+      "bias": "coverage and backend field mapping differ",
+      "privacy": "check rule redistribution rights",
+      "experiments": [
+        "EXP-08"
+      ],
+      "preprocess": "pin rule IDs; test rules on separate fixtures",
+      "access": "official/maintainer catalog visible; download not tested",
+      "resources": "Unknown; measure selected asset sizes and peak streaming memory before intake.",
+      "state": "METADATA_VERIFIED",
+      "verificationPlan": {
+        "checks": {
+          "version": "pin exact release or generator and hash selected artifact",
+          "license": "verify usage, redistribution or approved internal policy",
+          "labels": "verify semantics and coverage or confirm unlabeled",
+          "groundTruth": "independently validate oracle or record limits",
+          "format": "check actual schema and safe parsing",
+          "privacy": "approve use, stripping and sharing restrictions",
+          "trainHoldout": "check group and temporal separation plus deduplication"
+        },
+        "initialPhases": [
+          "P25"
+        ],
+        "finalVerificationPhase": "P36",
+        "status": "PENDING"
+      }
+    },
+    {
+      "id": "DS08",
+      "name": "EVTX sample corpus",
+      "source": "D06",
+      "version": "commit and file pins pending",
+      "license": "redistribution/provenance gate unresolved",
+      "size": null,
+      "format": "EVTX XML fields after safe parser; schema varies",
+      "labels": "sample names only until independently annotated",
+      "coverage": null,
+      "bias": "selected cases and collection bias",
+      "privacy": "remap or exclude host/user values",
+      "experiments": [
+        "EXP-08",
+        "EXP-11"
+      ],
+      "preprocess": "parser-only candidate; review licenses and segregate by scenario",
+      "access": "official/maintainer catalog visible; download not tested",
+      "resources": "Unknown; measure selected asset sizes and peak streaming memory before intake.",
+      "state": "METADATA_VERIFIED",
+      "verificationPlan": {
+        "checks": {
+          "version": "pin exact release or generator and hash selected artifact",
+          "license": "verify usage, redistribution or approved internal policy",
+          "labels": "verify semantics and coverage or confirm unlabeled",
+          "groundTruth": "independently validate oracle or record limits",
+          "format": "check actual schema and safe parsing",
+          "privacy": "approve use, stripping and sharing restrictions",
+          "trainHoldout": "check group and temporal separation plus deduplication"
+        },
+        "initialPhases": [
+          "P25",
+          "P30",
+          "P31"
+        ],
+        "finalVerificationPhase": "P36",
+        "status": "PENDING"
+      }
+    },
+    {
+      "id": "DS09",
+      "name": "CEIB",
+      "source": "internal",
+      "version": "proposed generator and oracle",
+      "license": "internal policy pending",
+      "size": null,
+      "format": "synthetic evidence streams and annotated reports",
+      "labels": "controlled generator oracle",
+      "coverage": "synthetic",
+      "bias": "does not model field distribution",
+      "privacy": "ephemeral credentials and authorized fixtures only",
+      "experiments": [
+        "EXP-01",
+        "EXP-02",
+        "EXP-03",
+        "EXP-04",
+        "EXP-05",
+        "EXP-06",
+        "EXP-07",
+        "EXP-08",
+        "EXP-09",
+        "EXP-10",
+        "EXP-11",
+        "EXP-12"
+      ],
+      "preprocess": "seal holdout, preserve generation hashes and calculate measured budget after pilot",
+      "access": "design only",
+      "resources": "Unknown; measure selected asset sizes and peak streaming memory before intake.",
+      "state": "PROPOSED",
+      "verificationPlan": {
+        "checks": {
+          "version": "pin exact release or generator and hash selected artifact",
+          "license": "verify usage, redistribution or approved internal policy",
+          "labels": "verify semantics and coverage or confirm unlabeled",
+          "groundTruth": "independently validate oracle or record limits",
+          "format": "check actual schema and safe parsing",
+          "privacy": "approve use, stripping and sharing restrictions",
+          "trainHoldout": "check group and temporal separation plus deduplication"
+        },
+        "initialPhases": [
+          "P04",
+          "P15",
+          "P16",
+          "P17",
+          "P19",
+          "P20",
+          "P21",
+          "P22",
+          "P23",
+          "P25",
+          "P26",
+          "P27",
+          "P28",
+          "P29",
+          "P30",
+          "P31",
+          "P34",
+          "P37"
+        ],
+        "finalVerificationPhase": "P36",
+        "status": "PENDING"
+      }
+    }
+  ]
+}

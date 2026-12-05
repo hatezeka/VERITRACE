@@ -1,0 +1,7 @@
+# NLP for security evidence extraction
+
+Use deterministic typed parsers for structured observables and normalization, preserving their exact source spans and original values. CoNLL [N02] motivates entity-level scoring, BERT [N01] provides a contextual comparator, and spaCy documentation [N03] supports explicit token and entity boundaries. None estimates performance on VERITRACE reports.
+
+Compare validated regex/pattern rules, conventional token/lexicon pipeline, spaCy NER, and contextual models only if they beat cheaper methods on held-out security text. Strip or retain punctuation consistently and distinguish domains, URLs, names, timestamps and CTI labels. Use canonical normalized identity with original surface form. Keep byte offsets, decoded Unicode offsets and mapping for OCR/normalization. Annotate factual quoted spans and inferred relations as separate record types. Relation truth needs supporting passages and human adjudication. Treat summaries/classifications as derived artifacts with original source reference and model version.
+
+Verify exact span/entity type micro- and macro-F1, relation precision/recall per type, reference coverage and malformed structured inputs. Split by document family/vendor/time, deduplicate templates and hold out unknown reports. Record annotator agreement and disagreements. Measure extraction cost and latency, preserve a deterministic fallback for authorized structured fields, and keep inference separate from direct observations.

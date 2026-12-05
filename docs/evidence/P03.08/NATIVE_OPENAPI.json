@@ -1,0 +1,950 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "IETF SATP Registry API",
+    "description": "This is a sample Registry API as defined in the Asset Profile Architecture RFC - IETF SATP. The API is based on the OpenAPI 3.0 specification",
+    "termsOfService": "https://gateway.compell.io/registry/terms",
+    "contact": {
+      "name": "Contact the developer",
+      "email": "REDACTED_CONTACT"
+    },
+    "license": {
+      "name": "GPLv3",
+      "url": "https://github.com/compellio/DCAP.Web/blob/master/LICENSE.txt"
+    },
+    "version": "1.0"
+  },
+  "paths": {
+    "/api/v1/TAR": {
+      "post": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Adds a new TAR to the Gateway.",
+        "requestBody": {
+          "description": "Specifies the off-chain information to be stored in JSON format.",
+          "content": {
+            "application/json": {
+              "schema": { }
+            },
+            "text/json": {
+              "schema": { }
+            },
+            "application/*+json": {
+              "schema": { }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Returns the newly created TAR.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The call was made with no authorization information."
+          },
+          "400": {
+            "description": "The off-chain information is badly formatted (not in JSON format).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The Gateway user is not authorized to perform this action."
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/find": {
+      "post": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Retrieves a list of TARs that meet the criteria specified in the filter.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the newly created TAR.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found that meet the specified criteria in the filter."
+          },
+          "400": {
+            "description": "The filter information is badly formatted (not in JSON format).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/tarId/{receiptID}": {
+      "get": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Retrieves the TAR that has a specific Gateway address.",
+        "parameters": [
+          {
+            "name": "receiptID",
+            "in": "path",
+            "description": "Specifies the Gateway-specific address of the TAR to be fetched.",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified Gateway address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified Gateway address."
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/{tarID}": {
+      "get": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Retrieves the TAR that has a specific on-chain address.",
+        "operationId": "Get",
+        "parameters": [
+          {
+            "name": "tarID",
+            "in": "path",
+            "description": "Specifies the on-chain address of the TAR to be fetched.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified on-chain address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified on-chain address."
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/sd/{tarID}": {
+      "post": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Retrieves the TAR that has a specific on-chain address and specific SDs.",
+        "parameters": [
+          {
+            "name": "tarID",
+            "in": "path",
+            "description": "Specifies the on-chain address of the TAR to be fetched.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified on-chain address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified on-chain address."
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/version/{tarVersionID}": {
+      "get": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Retrieves the TAR that has a specific on-chain address and version number.",
+        "parameters": [
+          {
+            "name": "tarVersionID",
+            "in": "path",
+            "description": "Specifies the on-chain address of the TAR to be fetched, a semicolon and the version number.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified on-chain address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified on-chain address."
+          },
+          "400": {
+            "description": "The on-chain address and the version, is not separated by a semicolon or the version specified is not a number.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TARVersionError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TARVersionError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TARVersionError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/version/raw/{tarVersionID}": {
+      "get": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Retrieves the raw TAR payload that has a specific on-chain address and version number.",
+        "parameters": [
+          {
+            "name": "tarVersionID",
+            "in": "path",
+            "description": "Specifies the on-chain address of the TAR to be fetched, a semicolon and the version number.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified on-chain address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified on-chain address."
+          },
+          "400": {
+            "description": "The on-chain address and the version, is not separated by a semicolon or the version specified is not a number.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TARVersionError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TARVersionError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TARVersionError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/version/canonicalized/{tarVersionID}": {
+      "get": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Retrieves the raw TAR payload that has a specific on-chain address and version number.",
+        "parameters": [
+          {
+            "name": "tarVersionID",
+            "in": "path",
+            "description": "Specifies the on-chain address of the TAR to be fetched, a semicolon and the version number.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified on-chain address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified on-chain address."
+          },
+          "400": {
+            "description": "The on-chain address and the version, is not separated by a semicolon or the version specified is not a number.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TARVersionError"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TARVersionError"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TARVersionError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/{id}": {
+      "put": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Updates the off-chain information of a TAR with a specific on-chain address, with the information provided.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Specifies the on-chain address of the TAR to be archived.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Specifies the updated off-chain information to be stored in JSON format.",
+          "content": {
+            "application/json": {
+              "schema": { }
+            },
+            "text/json": {
+              "schema": { }
+            },
+            "application/*+json": {
+              "schema": { }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Returns the updated TAR.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The call was made with no authorization information."
+          },
+          "400": {
+            "description": "The off-chain information is badly formatted (not in JSON format).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The TAR could not be fetched after its update."
+          },
+          "403": {
+            "description": "The Gateway user is not authorized to perform this action."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "TAR"
+        ],
+        "summary": "Archives the TAR that has a specific on-chain address.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Specifies the on-chain address of the TAR to be archived.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The archiving process was successful."
+          },
+          "401": {
+            "description": "The call was made with no authorization information."
+          },
+          "404": {
+            "description": "No TARs were found with the specified on-chain address, for archiving."
+          },
+          "403": {
+            "description": "The Gateway user is not authorized to perform this action."
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/receipt/{receiptID}": {
+      "get": {
+        "tags": [
+          "TARReceipt"
+        ],
+        "summary": "Retrieves the TAR that has a specific Gateway address (receipt).",
+        "parameters": [
+          {
+            "name": "receiptID",
+            "in": "path",
+            "description": "Specifies the Gateway-specific address of the TAR to be fetched.",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified Gateway address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified Gateway address."
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/receipt/sd/{receiptID}": {
+      "post": {
+        "tags": [
+          "TARReceipt"
+        ],
+        "summary": "Retrieves the TAR that has a specific Gateway address (receipt) and specific SDs.",
+        "parameters": [
+          {
+            "name": "receiptID",
+            "in": "path",
+            "description": "Specifies the Gateway address (receipt) of the TAR to be fetched.",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified Gateway address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TAR"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified Gateway address."
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/receipt/raw/{receiptID}": {
+      "get": {
+        "tags": [
+          "TARReceipt"
+        ],
+        "summary": "Retrieves the raw TAR payload that has a specific Gateway address (receipt).",
+        "parameters": [
+          {
+            "name": "receiptID",
+            "in": "path",
+            "description": "Specifies the Gateway address (receipt) of the TAR to be fetched.",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified Gateway address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified Gateway address."
+          }
+        }
+      }
+    },
+    "/api/v1/TAR/receipt/canonicalized/{receiptID}": {
+      "get": {
+        "tags": [
+          "TARReceipt"
+        ],
+        "summary": "Retrieves the raw TAR payload that has a specific Gateway address (receipt).",
+        "parameters": [
+          {
+            "name": "receiptID",
+            "in": "path",
+            "description": "Specifies the Gateway address (receipt) of the TAR to be fetched.",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the TAR with the specified Gateway address.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No TARs were found with the specified Gateway address."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
+      },
+      "SelectiveDisclosureHash": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "nullable": true
+          },
+          "salt": {
+            "type": "string",
+            "nullable": true
+          },
+          "hash": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TAR": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "receipt": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": { },
+          "checksum": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "_sdHashes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SelectiveDisclosureHash"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TARVersionError": {
+        "enum": [
+          "NoSemicolonInId",
+          "VersionIsNotANumber"
+        ],
+        "type": "string"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "TAR"
+    },
+    {
+      "name": "TARReceipt"
+    }
+  ]
+}

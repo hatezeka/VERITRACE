@@ -1,0 +1,45 @@
+{
+  "bcbctiCommit": "0670c345a2ebb01cdeb5ce041bb587f8a0d63871",
+  "assemblySha256": "0e4738751ca9fd89beccecb6a473279572f1c5af394c95c7e3a91806b50a144d",
+  "profileSourceSha256": "8c671412a126b348700f66d9616e10c7672d4416433fd196f280e877d5639786",
+  "profileSource": {
+    "ProfileId": "urn:tar:...",
+    "Type": "stixBundle"
+  },
+  "designExampleType": "StixBundle",
+  "discovery": {
+    "title": "BCBCTI TAXII Server",
+    "default": "/api/",
+    "api_roots": [
+      "/api/"
+    ]
+  },
+  "root": {
+    "title": "Registry API STIX Registration Proxy",
+    "description": "Passthrough TAXII service to forward STIX objects to the Compellio Gateway Registry API",
+    "versions": [
+      "application/taxii+json;version=2.1"
+    ],
+    "max_content_length": 10485760
+  },
+  "collection": {
+    "id": "1e9a75e0-0a6b-412f-a445-fb050f3523b7",
+    "title": "Default",
+    "alias": "default",
+    "can_read": true,
+    "can_write": true,
+    "media_types": [
+      "application/stix+json;version=2.1"
+    ]
+  },
+  "configuration": {
+    "registry": "http://127.0.0.1:26060/",
+    "mock": false,
+    "provider": "FileSystem",
+    "publicArtifactOrigin": "http://127.0.0.1:18080/",
+    "maxConcurrentIngestions": 1,
+    "reconciliationFrequency": "00:00:30",
+    "pendingOperationTimeout": "01:00:00"
+  },
+  "wireSource": "docs/evidence/P03.09/BCBCTI_OPENAPI.json"
+}

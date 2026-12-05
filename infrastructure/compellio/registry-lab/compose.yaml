@@ -1,0 +1,78 @@
+{
+  "name": "veritrace-registry-lab",
+  "services": {
+    "ethereum": {
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lab"
+      ],
+      "image": "${VT_ANVIL_IMAGE:?set VT_ANVIL_IMAGE}",
+      "entrypoint": [
+        "anvil"
+      ],
+      "command": [
+        "--host",
+        "0.0.0.0",
+        "--chain-id",
+        "31337",
+        "--state",
+        "/state/anvil.json",
+        "--preserve-historical-states"
+      ],
+      "ports": [
+        {
+          "host_ip": "127.0.0.1",
+          "published": "18545",
+          "target": 8545,
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        "chain-data:/state"
+      ],
+      "stop_grace_period": "30s"
+    },
+    "registry-api": {
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lab"
+      ],
+      "image": "${VT_REGISTRY_IMAGE:?set VT_REGISTRY_IMAGE}",
+      "depends_on": [
+        "ethereum"
+      ],
+      "ports": [
+        {
+          "host_ip": "127.0.0.1",
+          "published": "16060",
+          "target": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        "registry-data:/data"
+      ],
+      "environment": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DCAP__PrivateKey": "${VT_LOCAL_DEV_PRIVATE_KEY:?set VT_LOCAL_DEV_PRIVATE_KEY}",
+        "DCAP__BlockchainUrl": "http://ethereum:8545/",
+        "DCAP__BlockchainId": "31337",
+        "DCAP__StoragePath": "/data/",
+        "DCAP__UriPrefix": "http://127.0.0.1:16060/"
+      }
+    }
+  },
+  "networks": {
+    "lab": {
+      "internal": true
+    }
+  },
+  "volumes": {
+    "chain-data": {},
+    "registry-data": {}
+  }
+}

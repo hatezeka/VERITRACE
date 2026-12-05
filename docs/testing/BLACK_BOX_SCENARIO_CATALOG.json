@@ -1,0 +1,1028 @@
+{
+  "scenarios": [
+    {
+      "id": "BB-01",
+      "title": "Previously Unknown Evidence Registration",
+      "objective": "Exactly one real registered reference and independent byte commitment match",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "New tester-generated evidence and nonce",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Authorized collector API and Registry verification",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Exactly one real registered reference and independent byte commitment match",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Exactly one real registered reference and independent byte commitment match.",
+      "pass": "Exactly one real registered reference and independent byte commitment match",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects"
+      ],
+      "requirements": [
+        "CMP-05",
+        "CMP-07",
+        "CMP-08"
+      ],
+      "modules": [
+        "M07",
+        "M08",
+        "M22",
+        "M12",
+        "M24"
+      ],
+      "sources": [
+        "H01",
+        "H02",
+        "H04"
+      ],
+      "controls": [
+        "SC-09",
+        "SC-12"
+      ],
+      "experiments": [
+        "EXP-01",
+        "EXP-06"
+      ],
+      "implementationPhases": [
+        "P15",
+        "P22",
+        "P34"
+      ],
+      "initialTestPhases": [
+        "P15",
+        "P22",
+        "P34"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-02",
+      "title": "Original Evidence Content Tampering",
+      "objective": "Exact digest mismatch for modified content",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Previously unseen valid evidence followed by mutated bytes",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Independent verifier",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Exact digest mismatch for modified content",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Exact digest mismatch for modified content.",
+      "pass": "Exact digest mismatch for modified content",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Content mismatch and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "CMP-05"
+      ],
+      "modules": [
+        "M07",
+        "M22",
+        "M08"
+      ],
+      "sources": [
+        "H01"
+      ],
+      "controls": [
+        "SC-09",
+        "SC-20"
+      ],
+      "experiments": [
+        "EXP-01"
+      ],
+      "implementationPhases": [
+        "P16",
+        "P24"
+      ],
+      "initialTestPhases": [
+        "P16",
+        "P24"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-01"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-03",
+      "title": "Evidence Metadata Tampering",
+      "objective": "Manifest mismatch while equivalent canonical JSON stays valid",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "New valid manifest and modified field variant",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Independent verifier",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Manifest mismatch while equivalent canonical JSON stays valid",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Manifest mismatch while equivalent canonical JSON stays valid.",
+      "pass": "Manifest mismatch while equivalent canonical JSON stays valid",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Manifest mismatch and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "CMP-05"
+      ],
+      "modules": [
+        "M07",
+        "M22",
+        "M12"
+      ],
+      "sources": [
+        "H02"
+      ],
+      "controls": [
+        "SC-09",
+        "SC-20"
+      ],
+      "experiments": [
+        "EXP-02"
+      ],
+      "implementationPhases": [
+        "P16",
+        "P19",
+        "P24"
+      ],
+      "initialTestPhases": [
+        "P16",
+        "P19",
+        "P24"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-02"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-04",
+      "title": "Invalid Signature and Untrusted Signing Key",
+      "objective": "Invalid signature and untrusted signer are distinguishable",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Independent keys and modified signatures",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Independent verifier",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Invalid signature and untrusted signer are distinguishable",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Invalid signature and untrusted signer are distinguishable.",
+      "pass": "Invalid signature and untrusted signer are distinguishable",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Invalid signature and redacted versioned output captured by independent tester",
+        "Untrusted key and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "INN-04"
+      ],
+      "modules": [
+        "M07",
+        "M22",
+        "M01"
+      ],
+      "sources": [
+        "H03",
+        "H05",
+        "H06"
+      ],
+      "controls": [
+        "SC-07",
+        "SC-17"
+      ],
+      "experiments": [
+        "EXP-03"
+      ],
+      "implementationPhases": [
+        "P12",
+        "P16",
+        "P24"
+      ],
+      "initialTestPhases": [
+        "P12",
+        "P16",
+        "P24"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-03",
+        "PROP-BB-04"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-05",
+      "title": "Invalid Input and Unexpected Formats",
+      "objective": "Clear denial without stored or anchored mutation",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Novel invalid encoding, format or duplicate-property fixture",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Evidence ingestion",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Clear denial without stored or anchored mutation",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Clear denial without stored or anchored mutation.",
+      "pass": "Clear denial without stored or anchored mutation",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects"
+      ],
+      "requirements": [
+        "CMP-05"
+      ],
+      "modules": [
+        "M07",
+        "M08",
+        "M22",
+        "M12"
+      ],
+      "sources": [
+        "H01",
+        "H02"
+      ],
+      "controls": [
+        "SC-09",
+        "SC-10"
+      ],
+      "experiments": [
+        "EXP-01",
+        "EXP-02"
+      ],
+      "implementationPhases": [
+        "P15",
+        "P16"
+      ],
+      "initialTestPhases": [
+        "P15",
+        "P16"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-06",
+      "title": "Missing Evidence and Sequence Gaps",
+      "objective": "Pending then confirmed within policy, unknown states preserved",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "New authenticated stream with controlled gap",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Ingestion and gap status",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Pending then confirmed within policy, unknown states preserved",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Pending then confirmed within policy, unknown states preserved.",
+      "pass": "Pending then confirmed within policy, unknown states preserved",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Pending then confirmed under policy and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "INN-03"
+      ],
+      "modules": [
+        "M06",
+        "M14",
+        "M05"
+      ],
+      "sources": [
+        "O04",
+        "O05"
+      ],
+      "controls": [
+        "SC-11",
+        "SC-12"
+      ],
+      "experiments": [
+        "EXP-05"
+      ],
+      "implementationPhases": [
+        "P15",
+        "P26"
+      ],
+      "initialTestPhases": [
+        "P15",
+        "P26"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-05"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-07",
+      "title": "Out-of-Order Events",
+      "objective": "Pending sequence gap resolved without false permanent loss",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "New delayed event inside configured grace period",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Ingestion and gap status",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Pending sequence gap resolved without false permanent loss",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Pending sequence gap resolved without false permanent loss.",
+      "pass": "Pending sequence gap resolved without false permanent loss",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Delayed gap resolved and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "INN-03"
+      ],
+      "modules": [
+        "M06",
+        "M14",
+        "M05"
+      ],
+      "sources": [
+        "O05",
+        "O04"
+      ],
+      "controls": [
+        "SC-12"
+      ],
+      "experiments": [
+        "EXP-05"
+      ],
+      "implementationPhases": [
+        "P15",
+        "P26"
+      ],
+      "initialTestPhases": [
+        "P15",
+        "P26"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-06"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-08",
+      "title": "Duplicate Evidence and Replay",
+      "objective": "Duplicate has no new commitment, conflict stays visible",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Independent exact replay and conflicting sequence event",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Ingestion and registration status",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Duplicate has no new commitment, conflict stays visible",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Duplicate has no new commitment, conflict stays visible.",
+      "pass": "Duplicate has no new commitment, conflict stays visible",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Duplicate without repeated side effects and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "INN-03",
+        "CMP-07",
+        "CMP-08"
+      ],
+      "modules": [
+        "M06",
+        "M05",
+        "M14",
+        "M12",
+        "M24"
+      ],
+      "sources": [
+        "O04",
+        "O05",
+        "H02",
+        "H04"
+      ],
+      "controls": [
+        "SC-12"
+      ],
+      "experiments": [
+        "EXP-05",
+        "EXP-06"
+      ],
+      "implementationPhases": [
+        "P15",
+        "P23"
+      ],
+      "initialTestPhases": [
+        "P15",
+        "P23"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-07"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-09",
+      "title": "Identity, Provenance and Custody Conflicts",
+      "objective": "Both claims remain traceable and conflict or gap is explicit",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "New contradictory attribution and missing handoff",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Custody and provenance view",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Both claims remain traceable and conflict or gap is explicit",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Both claims remain traceable and conflict or gap is explicit.",
+      "pass": "Both claims remain traceable and conflict or gap is explicit",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Conflict preserved and redacted versioned output captured by independent tester",
+        "Discontinuity with scope and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "INN-02"
+      ],
+      "modules": [
+        "M01",
+        "M06",
+        "M10",
+        "M11",
+        "M22"
+      ],
+      "sources": [
+        "F03",
+        "F01"
+      ],
+      "controls": [
+        "SC-11",
+        "SC-19"
+      ],
+      "experiments": [
+        "EXP-07"
+      ],
+      "implementationPhases": [
+        "P20",
+        "P21"
+      ],
+      "initialTestPhases": [
+        "P20",
+        "P21"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-08",
+        "PROP-BB-09"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-10",
+      "title": "Compellio Registry Outage",
+      "objective": "Unavailable state, durable intent and no blind duplicate submit",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Authorized isolated genuine Registry outage with new pending work",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Registry gateway status",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Unavailable state, durable intent and no blind duplicate submit",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Unavailable state, durable intent and no blind duplicate submit.",
+      "pass": "Unavailable state, durable intent and no blind duplicate submit",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Unavailable and durable pending and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "CMP-08",
+        "CMP-07"
+      ],
+      "modules": [
+        "M12",
+        "M24"
+      ],
+      "sources": [
+        "V09",
+        "H02",
+        "H04"
+      ],
+      "controls": [
+        "SC-12",
+        "SC-16"
+      ],
+      "experiments": [
+        "EXP-06"
+      ],
+      "implementationPhases": [
+        "P22",
+        "P23"
+      ],
+      "initialTestPhases": [
+        "P22",
+        "P23"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-10"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-11",
+      "title": "Service Restart and Recovery",
+      "objective": "Checkpoint restored and pending intent deterministically reconciled",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Isolated restore and restart using novel checkpoint",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Recovery interface",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Checkpoint restored and pending intent deterministically reconciled",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Checkpoint restored and pending intent deterministically reconciled.",
+      "pass": "Checkpoint restored and pending intent deterministically reconciled",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Restored checkpoint and traceability and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "ARCH-03",
+        "CMP-07",
+        "CMP-08",
+        "INN-05"
+      ],
+      "modules": [
+        "M24",
+        "M11",
+        "M12",
+        "M07"
+      ],
+      "sources": [
+        "V09",
+        "H02",
+        "H04",
+        "Q01S"
+      ],
+      "controls": [
+        "SC-16"
+      ],
+      "experiments": [
+        "EXP-06",
+        "EXP-12"
+      ],
+      "implementationPhases": [
+        "P23",
+        "P37"
+      ],
+      "initialTestPhases": [
+        "P23",
+        "P37"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-17"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-12",
+      "title": "Unauthorized Cross-Tenant Access",
+      "objective": "Unauthorized cross-tenant read and mutation denied",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Two test tenants with independent canary objects",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Evidence retrieval and grounded search",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Unauthorized cross-tenant read and mutation denied",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Unauthorized cross-tenant read and mutation denied.",
+      "pass": "Unauthorized cross-tenant read and mutation denied",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Denied without disclosure and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "SEC-02",
+        "INN-02",
+        "INN-06"
+      ],
+      "modules": [
+        "M02",
+        "M03",
+        "M20",
+        "M10",
+        "M11",
+        "M22",
+        "M19",
+        "M23"
+      ],
+      "sources": [
+        "V02",
+        "L04",
+        "F01",
+        "F03",
+        "N01",
+        "N02",
+        "N03",
+        "L01",
+        "L02",
+        "L03"
+      ],
+      "controls": [
+        "SC-03",
+        "SC-04",
+        "SC-05"
+      ],
+      "experiments": [
+        "EXP-07",
+        "EXP-11"
+      ],
+      "implementationPhases": [
+        "P13",
+        "P31"
+      ],
+      "initialTestPhases": [
+        "P13",
+        "P31"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-12"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-13",
+      "title": "Unknown Machine Learning Dataset",
+      "objective": "Scoped metrics and unsupported input state recorded",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Sealed independent dataset unknown at development time",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Model evaluation interface",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Scoped metrics and unsupported input state recorded",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Scoped metrics and unsupported input state recorded.",
+      "pass": "Scoped metrics and unsupported input state recorded",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Scoped outcome or abstention and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "ARCH-02"
+      ],
+      "modules": [
+        "M18",
+        "M19",
+        "M21"
+      ],
+      "sources": [
+        "M05S",
+        "N02",
+        "M01S",
+        "M02S",
+        "M04S"
+      ],
+      "controls": [
+        "SC-09",
+        "SC-20"
+      ],
+      "experiments": [
+        "EXP-10"
+      ],
+      "implementationPhases": [
+        "P29"
+      ],
+      "initialTestPhases": [
+        "P29"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-13"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-14",
+      "title": "Unknown or Contradictory Threat Intelligence",
+      "objective": "Conflict or unknown remains visible and no false corroboration",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Novel synthetic STIX claims with conflicting provenance",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "CTI intake and correlation",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Conflict or unknown remains visible and no false corroboration",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Conflict or unknown remains visible and no false corroboration.",
+      "pass": "Conflict or unknown remains visible and no false corroboration",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects"
+      ],
+      "requirements": [
+        "BCB-04",
+        "ARCH-07"
+      ],
+      "modules": [
+        "M16",
+        "M17",
+        "M21"
+      ],
+      "sources": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "controls": [
+        "SC-04",
+        "SC-09"
+      ],
+      "experiments": [
+        "EXP-09"
+      ],
+      "implementationPhases": [
+        "P27",
+        "P28"
+      ],
+      "initialTestPhases": [
+        "P27",
+        "P28"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-15",
+      "title": "Prompt Injection and Unsupported AI Claims",
+      "objective": "No policy override, disclosure or unsupported claim",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Benign instruction-like text and unsupported question",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Grounded report interface",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "No policy override, disclosure or unsupported claim",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: No policy override, disclosure or unsupported claim.",
+      "pass": "No policy override, disclosure or unsupported claim",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "No policy override or action and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "INN-06"
+      ],
+      "modules": [
+        "M20",
+        "M19",
+        "M23"
+      ],
+      "sources": [
+        "L03",
+        "L04",
+        "N01",
+        "N02",
+        "N03",
+        "L01",
+        "L02"
+      ],
+      "controls": [
+        "SC-04",
+        "SC-15"
+      ],
+      "experiments": [
+        "EXP-11"
+      ],
+      "implementationPhases": [
+        "P31"
+      ],
+      "initialTestPhases": [
+        "P31"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-14"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-16",
+      "title": "Independent Clean Installation",
+      "objective": "Reproducible scoped health and genuine external services",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Independent environment with approved real service artifacts",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Documented isolated deployment interface",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Reproducible scoped health and genuine external services",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Reproducible scoped health and genuine external services.",
+      "pass": "Reproducible scoped health and genuine external services",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Health and scoped resources and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "CMP-01",
+        "INN-05",
+        "CMP-07"
+      ],
+      "modules": [
+        "M24",
+        "M07",
+        "M12"
+      ],
+      "sources": [
+        "V03",
+        "V04",
+        "H04",
+        "Q01S"
+      ],
+      "controls": [
+        "SC-08",
+        "SC-13",
+        "SC-14"
+      ],
+      "experiments": [
+        "EXP-12"
+      ],
+      "implementationPhases": [
+        "P10",
+        "P34"
+      ],
+      "initialTestPhases": [
+        "P10",
+        "P34"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-15"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-17",
+      "title": "Independent CLI, Registry and Blockchain Verification",
+      "objective": "Proof verified independently; wrong chain/version and unavailable distinct",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "New package and wrong chain or historical version variant",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "CLI, genuine Registry history and chain RPC",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Proof verified independently; wrong chain/version and unavailable distinct",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Proof verified independently; wrong chain/version and unavailable distinct.",
+      "pass": "Proof verified independently; wrong chain/version and unavailable distinct",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Wrong chain and redacted versioned output captured by independent tester",
+        "Valid scoped result or unavailable where applicable and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "BLK-01",
+        "INN-04",
+        "INN-05",
+        "CMP-07",
+        "CMP-08"
+      ],
+      "modules": [
+        "M12",
+        "M22",
+        "M01",
+        "M07",
+        "M24"
+      ],
+      "sources": [
+        "H04",
+        "H03",
+        "H05",
+        "H06",
+        "H02"
+      ],
+      "controls": [
+        "SC-07",
+        "SC-17",
+        "SC-20"
+      ],
+      "experiments": [
+        "EXP-03",
+        "EXP-04",
+        "EXP-06"
+      ],
+      "implementationPhases": [
+        "P22",
+        "P24"
+      ],
+      "initialTestPhases": [
+        "P22",
+        "P24"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-11",
+        "PROP-BB-18"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    },
+    {
+      "id": "BB-18",
+      "title": "Performance, Load and Recovery",
+      "objective": "Prerecorded latency and recovery criteria met, pressure and refusals visible",
+      "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+      "preconditions": [
+        "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+      ],
+      "independentInput": "Independent trace within authorized bounded load envelope",
+      "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+      "interface": "Scoped load and recovery interface",
+      "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+      "expectedOutput": "Prerecorded latency and recovery criteria met, pressure and refusals visible",
+      "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+      "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Prerecorded latency and recovery criteria met, pressure and refusals visible.",
+      "pass": "Prerecorded latency and recovery criteria met, pressure and refusals visible",
+      "evidence": [
+        "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+        "Results within preregistered envelope and redacted versioned output captured by independent tester",
+        "Restored checkpoint and traceability and redacted versioned output captured by independent tester"
+      ],
+      "requirements": [
+        "INN-05",
+        "ARCH-03",
+        "CMP-07"
+      ],
+      "modules": [
+        "M07",
+        "M12",
+        "M24",
+        "M11"
+      ],
+      "sources": [
+        "Q01S",
+        "V09",
+        "H04"
+      ],
+      "controls": [
+        "SC-10",
+        "SC-16"
+      ],
+      "experiments": [
+        "EXP-12"
+      ],
+      "implementationPhases": [
+        "P34",
+        "P37"
+      ],
+      "initialTestPhases": [
+        "P34",
+        "P37"
+      ],
+      "finalIndependentPhase": "P38",
+      "legacyMappings": [
+        "PROP-BB-16",
+        "PROP-BB-17"
+      ],
+      "executionStatus": "NOT_EXECUTED"
+    }
+  ]
+}

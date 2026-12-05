@@ -1,0 +1,145 @@
+{
+  "status": "PASS",
+  "scopeCounts": {
+    "requirements": 63,
+    "capabilities": 67,
+    "stories": 104,
+    "scenarios": 465,
+    "phases": 40
+  },
+  "genesis": "0x6cac8f61e9b78bb752d58170ff4c3c264d32bfd0921790a2556069c4446302b3",
+  "chainId": 31337,
+  "initialHeight": 18,
+  "finalHeight": 19,
+  "previousRegistryRowsAndPayloadsPreserved": 18,
+  "registryRowsAfter": 19,
+  "priorHeadHash": "0xb86b1b9b77ed2caf154f8aec76c9bcf0297057e7537b419735896106a577ecce",
+  "newBlockParentHash": "0xb86b1b9b77ed2caf154f8aec76c9bcf0297057e7537b419735896106a577ecce",
+  "freshWriteIntents": 1,
+  "originalSnapshotFilesVerified": 4,
+  "originalUpstreamFilesVerified": 145,
+  "actualCorrectedBcbctiPid": 21220,
+  "runtimeAssemblySha256": "964a78c1baa5cf1f9fcc7953034f9017ebcc988c5f44ead1e922606426bcedad",
+  "correctedPatchSha256": "4c8c81d407061573956fe6ba9ab9f97df7d610bc5efc11e067888ce3143c3434",
+  "publishedDiffMetadataRefresh": {
+    "from": "3c42ca58e88e806efee302b0770aa52527365d28cbaee2e027b035dac245c8ff",
+    "to": "4c8c81d407061573956fe6ba9ab9f97df7d610bc5efc11e067888ce3143c3434",
+    "sameCompiledFiles": true
+  },
+  "otherNativeProcessesPreserved": [
+    "registry",
+    "anvil",
+    "explorer"
+  ],
+  "p0401Preserved": {
+    "root": 17,
+    "jcs": 2,
+    "canonicalJcsFailures": 9
+  },
+  "historicalT01": "FAIL",
+  "minimumResources": {
+    "availablePhysicalBytes": 5482967040,
+    "freeDiskBytes": 34159968256
+  },
+  "docker": {
+    "before": 15,
+    "after": 15,
+    "allRowsMatched": true,
+    "sameP0402Digest": true,
+    "rowDigest": "d863db9bad432dbaa2a0ec633cffb9bfde5776de47df76e2ffbcc1e50fe6c49c",
+    "dedicated": [
+      {
+        "id": "74820a38f8b4bc3ab91faffa4012f4980a1bad250d3740ea4e3b752b35425d23",
+        "startedAtUtc": "2026-12-02T23:45:28.905284435Z",
+        "status": "running",
+        "image": "sha256:aff5d1fa078d4b90f5b91f22f9476f3766da5e7a398abeefe35c0951b8bde067"
+      },
+      {
+        "id": "200c4a4f5ddc8da9bdf9ed5c731793aeed322f9fcebc86b838fc511a210c7195",
+        "startedAtUtc": "2026-12-02T23:46:13.735413497Z",
+        "status": "exited",
+        "image": "sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7"
+      }
+    ]
+  },
+  "branch": "feature/veritrace-v0-foundation",
+  "gitHead": "unborn",
+  "commands": [
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "infrastructure/compellio/native-lab/p040201_live.py",
+        "recover-deploy"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "infrastructure/compellio/native-lab/p040201_live.py",
+        "fresh-restart"
+      ],
+      "exitCode": 1,
+      "finding": "Fresh T01 passed. The initial Ctrl+C private-console stop timed out."
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "infrastructure/compellio/native-lab/p040201_live.py",
+        "restart-verify"
+      ],
+      "exitCode": 0,
+      "finding": "Restart-only private-console Ctrl+Break succeeded. Both records reverified at height 19."
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "infrastructure/compellio/native-lab/p040201_build.py",
+        "replay-patch"
+      ],
+      "attemptExitCodes": [
+        1,
+        1,
+        0
+      ],
+      "diagnostics": [
+        "Missing end-of-file marker",
+        "Git CRLF conversion",
+        "Exact byte replay succeeded"
+      ]
+    },
+    {
+      "command": [
+        "docker.exe",
+        "--context",
+        "desktop-linux",
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--format",
+        "{{.ID}}|{{.Names}}|{{.State}}|{{.Image}}"
+      ],
+      "exitCodes": [
+        0,
+        0
+      ]
+    },
+    {
+      "command": [
+        "docker.exe",
+        "--context",
+        "desktop-linux",
+        "inspect",
+        "--format",
+        "{{.Id}}|{{.State.StartedAt}}|{{.State.Status}}|{{.Image}}",
+        "veritrace-registry-lab-ethereum-1",
+        "veritrace-registry-lab-registry-api-1"
+      ],
+      "exitCode": 0
+    }
+  ]
+}

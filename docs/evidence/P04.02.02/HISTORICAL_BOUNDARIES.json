@@ -1,0 +1,116 @@
+{
+  "statuses": {
+    "E-newer-v3": {
+      "terminal": {
+        "id": "d4506366-908e-4251-ac4e-270cfce06151",
+        "status": "complete",
+        "request_timestamp": "2026-12-03T19:54:00.948898Z",
+        "total_count": 1,
+        "success_count": 1,
+        "successes": [
+          {
+            "id": "indicator--e684614a-d6a7-4869-a56b-55ab31aecd98",
+            "version": "2026-12-02T12:00:02.000Z",
+            "x_bcbcti_registry_receipt_id": "849651d6-bd3a-4ab2-a13d-5f1e6af8748a"
+          }
+        ],
+        "failure_count": 0,
+        "pending_count": 0
+      },
+      "matchesEarlierTerminal": true
+    },
+    "F-distinct-mixed": {
+      "terminal": {
+        "id": "3490da21-09d0-4276-a86c-551ff65d2e28",
+        "status": "complete",
+        "request_timestamp": "2026-12-03T19:54:06.496110Z",
+        "total_count": 2,
+        "success_count": 1,
+        "successes": [
+          {
+            "id": "indicator--7d4170e1-1dfe-5ef4-979d-3f484658517b",
+            "version": "2026-12-02T12:00:00.000Z",
+            "x_bcbcti_registry_receipt_id": "69a79bb2-cf9f-4937-b2fd-d66fede65d7a"
+          }
+        ],
+        "failure_count": 1,
+        "failures": [
+          {
+            "id": "indicator--e684614a-d6a7-4869-a56b-55ab31aecd98",
+            "version": "2026-12-02T12:00:02.000Z",
+            "message": "duplicate object"
+          }
+        ],
+        "pending_count": 0
+      },
+      "matchesEarlierTerminal": true
+    },
+    "G-completed-repeat": {
+      "terminal": {
+        "id": "97117e93-8c7d-4e73-b216-cc2c9c0757dd",
+        "status": "complete",
+        "request_timestamp": "2026-12-03T19:54:06.298052Z",
+        "total_count": 1,
+        "success_count": 0,
+        "failure_count": 1,
+        "failures": [
+          {
+            "id": "indicator--e684614a-d6a7-4869-a56b-55ab31aecd98",
+            "version": "2026-12-02T12:00:02.000Z",
+            "message": "duplicate object"
+          }
+        ],
+        "pending_count": 0
+      },
+      "matchesEarlierTerminal": true
+    }
+  },
+  "registry": {
+    "wellFormedAbsentTarVersion": {
+      "label": "absent-tar-version",
+      "startedAt": "2026-12-03T20:09:45.136250+00:00",
+      "method": "GET",
+      "url": "http://127.0.0.1:26060/api/v1/TAR/version/urn:tar:eip155.31337:0x2ad04a6ed58b19b8322198518f20b45b924d4e02:4",
+      "headers": {
+        "Accept": "application/json",
+        "traceparent": "00-812384325008451ea2efa3d45cc83aba-1181c358460047a9-01"
+      },
+      "bodyUtf8": null,
+      "bodySha256": null,
+      "status": 404,
+      "responseHeaders": {
+        "content-type": "application/problem+json; charset=utf-8",
+        "date": "Thu, 03 Dec 2026 20:09:44 GMT",
+        "server": "Kestrel",
+        "api-supported-versions": "1.0"
+      },
+      "responseSha256": "32f107d8ce4066c0d7d035e9d52263c13dc749dd9be914531650a3bf865005c7",
+      "responseUtf8": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-812384325008451ea2efa3d45cc83aba-34901892d3d1dc43-01\"}",
+      "finishedAt": "2026-12-03T20:09:45.137101+00:00"
+    },
+    "nonNumericTarVersion": {
+      "label": "invalid-tar-version",
+      "startedAt": "2026-12-03T20:09:45.137101+00:00",
+      "method": "GET",
+      "url": "http://127.0.0.1:26060/api/v1/TAR/version/urn:tar:eip155.31337:0x2ad04a6ed58b19b8322198518f20b45b924d4e02:not-an-integer",
+      "headers": {
+        "Accept": "application/json",
+        "traceparent": "00-547785eae3c94a8f8de8ac0ed1c8dbfc-a5f216d9e6184ec5-01"
+      },
+      "bodyUtf8": null,
+      "bodySha256": null,
+      "status": 400,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8",
+        "date": "Thu, 03 Dec 2026 20:09:44 GMT",
+        "server": "Kestrel",
+        "api-supported-versions": "1.0"
+      },
+      "responseSha256": "f93ef76888c815e34356b99904d2f83cba04c48174a773eb0590b94cc7271d98",
+      "responseUtf8": "\"VersionIsNotANumber\"",
+      "finishedAt": "2026-12-03T20:09:45.137101+00:00"
+    }
+  },
+  "stateUnchanged": true,
+  "height": 29
+}

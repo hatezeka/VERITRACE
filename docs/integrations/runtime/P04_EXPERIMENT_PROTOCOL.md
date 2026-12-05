@@ -1,0 +1,23 @@
+# P04 experiment protocol
+
+Start with the separately authorized private environment and an independent trusted RPC endpoint. Record each run's UTC bounds, image or approved native platform and source identities, Compose scope where applicable, chain checkpoint and fixture checksum. Use only synthetic fixtures and a local development wallet. Derive expected results independently of the integration under test. [Existing P02 test plan](../INTEGRATION_TEST_SPECIFICATION.md)
+
+| Case | Procedure and expected evidence |
+|---|---|
+| J01–J12 | Use the [JCS vectors](P04_JCS_VECTORS.json) as input bytes. Record transmitted bytes, independently canonicalized bytes, any runtime representation, Registry-reported checksum and chain checksum separately. Equivalent inputs must have equal JCS reference digests. Distinct data must differ. Reject invalid vectors at the JCS boundary. Any disagreement becomes a recorded failure or an explicitly indeterminate case. |
+| V01 | Create a synthetic TAR then record two successive updates. Require TAR ID, chain identity and address, payload and expected digest per version, transaction/block evidence, and independently read contract indices and digests. Candidate index is Registry version minus one. Test it against all observed versions and preserve an adverse wrong-index control. |
+| T01 | Submit a harmless synthetic STIX 2.1 indicator for example.invalid. Require 202, persist status ID and poll with bounded deadlines. Check terminal per-item success; traverse manifest pages and bind STIX ID/version to receipt, TAR ID/version. Validate the native context, type casing and profile without overriding upstream. Verify independently against source STIX digest, TAR commitment and on-chain checksum. |
+| T02 | Repeat with a known newer STIX version after completion, then check historical bindings. Exercise documented invalid input and a developer-controlled dependency interruption using the synthetic fixture. Collect outcome, retry eligibility and reconciliation without blind resubmission. |
+| W01 | Inventory actual write producers from verified configuration and source. Identify the direct Registry worker, BCBCTI producer/background activity, persistence instance, worker count and signer reference without printing credentials. Demonstrate coordinated admission or isolation by tracing two serialized synthetic intents. Preserve receipts and reconciled outcome for an ambiguous response. No uncontrolled parallel writes. |
+
+For T01 use a STIX indicator with a generated fixture UUID, valid version/modified timestamps, name "Synthetic reserved domain" and the pattern `[domain-name:value = 'example.invalid']`. The identifier is data and is never resolved. For T02 retain original created time, use an increased modified time, and change a benign fixture field under the verified contract. Use scope-approved test-only dependencies. Preserve pending, failed, confirmed and uncertain outcomes distinctly.
+
+Known upstream behavior remains conditional on the verified deployment. The tests carry P02 mappings R07/R08, R05/R06, B02–B09 and X01. [RFC 8785 sections 3.1–3.2 and Appendix B](https://www.rfc-editor.org/rfc/rfc8785.html)
+
+P04.01 executed J01–J12 and V01 on the explicitly authorized native lab. T01, T02 and W01 await separate authorization. The original image-specific acceptance gate remains open. [P04.01 outcomes](../../evidence/P04.01/EXPERIMENT_OUTCOMES.md)
+
+P04.02 executed the separately authorized T01. It verified the Registry and Anvil commitment and failed the mandatory manifest association. The native FileSystem provider rejected the manifest filename after marking the receipt successful. T02 and W01 retain their original prerequisites. [P04.02 outcomes](../../evidence/P04.02/EXPERIMENT_OUTCOMES.md)
+
+P04.02.01 reconciled the original block-18 receipt and separately passed fresh regression P04.02.01-T01-e684614a-d6a7-4869-a56b-55ab31aecd98 on the Windows compatibility-patched build. This preserves the historical T01 FAIL and all nine original JCS failures. The remaining P04.02 cases await separate authorization. [Correction and regression](../../reports/P04.02.01_ENGINEERING_REPORT.md)
+
+P04.02.02 executed the authorized sequential T02 portion on the same build. Two newer versions and historical bindings verified. Same-timestamp conflicting content, an older current version, four accepted negative fixtures, and TAXII wire defects leave T02 PARTIAL. T02 interruption and W01 remain gated to separately authorized P04.03. The cumulative canonical record is 4 PASS, 10 FAIL, 1 PARTIAL and 1 wholly unexecuted. [Experiment inventory](../../evidence/P04.02.02/EXPERIMENT_INVENTORY.md)
