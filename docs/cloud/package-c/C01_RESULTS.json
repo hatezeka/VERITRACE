@@ -1,0 +1,54 @@
+{
+ "task": "CLAUDE.C01",
+ "date": "2026-12-05",
+ "classification": "PRELIMINARY_ENGINEERING_EVIDENCE_PROTOTYPE",
+ "phaseGateEffect": "NONE",
+ "branch": {"name": "research/veritrace-mathematics", "local": true, "pushed": false,
+            "base": "28968c9e35f5a7b7231825e94e3bf8bea0950558", "commits": 0},
+ "tests": {
+  "python3.12.3": {"collected": 589, "passed": 589, "failed": 0, "errors": 0, "skipped": 0},
+  "python3.13.18": {"collected": 589, "passed": 589, "failed": 0, "errors": 0, "skipped": 0},
+  "freshEnvironmentReplay": {"python": "3.12.3", "passed": 589, "failed": 0},
+  "byModule": {"test_merkle": 234, "test_signature": 196, "test_jcs": 80, "test_raw": 29,
+               "test_hashchain": 19, "test_registry": 19, "test_cross_engine": 12},
+  "propertyBased": {"functions": 7, "passingExamplesEach": 300, "failing": 0, "profile": "derandomize=True, database=None"},
+  "coverage": {"statements": 720, "missedStatements": 12, "branches": 208, "partialBranches": 5,
+               "combinedPercent": 98, "tool": "coverage 7.18.0 branch=true", "identicalOn": ["3.12.3", "3.13.18"]}
+ },
+ "knownAnswer": {
+  "sha256FIPS180_2": {"vectors": 4, "passed": 4, "crossCheckedWith": "GNU coreutils sha256sum"},
+  "repositoryP04JcsVectors": {"vectors": 12, "passed": 12, "fileSha256": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4", "equalsP0401VectorsSha256": true},
+  "cyberphoneJcs": {"files": 6, "passed": 6},
+  "rfc8785AppendixB": {"values": 9, "passed": 9},
+  "ecmascriptNumberDifferential": {"values": 100240, "mismatches": 0, "oracle": "Node.js v22.23.5 Number#toString"},
+  "ecmascriptDocumentDifferential": {"documents": 3000, "mismatches": 0},
+  "transparencyDevMerkle": {"roots": 9, "inclusionFiles": 98, "consistencyFiles": 98, "agree": 195,
+                            "documentedStricterDivergence": 1},
+  "rfc9162RecursiveOracle": {"rootsSizes": "0..300", "inclusionPathsAllIndices": "n<=64 plus 100,127,128,129,255,257", "consistencyAllPairs": "n<=40", "largeTree": 16387},
+  "wycheproofEd25519": {"total": 210, "valid->VALID": 117, "invalid->INVALID": 52, "invalid->INDETERMINATE(malformed)": 12,
+                        "acceptable->VALID": 29, "rfc8032Section7_1": ["Test 1", "Test 2", "Test 3", "Test 1024"]}
+ },
+ "historicalReproduction": {
+  "source": "docs/evidence/P04.01",
+  "consumedEvidenceSha256": {
+   "SYNTHETIC_FIXTURES.json": "bf9a5336a78c5b6905101a635a088b1a7ab147a08170c169cd335f70fe9b2d6b",
+   "CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "RPC_EVIDENCE.jsonl": "769e806f78e858cbd16c371a71d48fff96e321cbcb7781e1eafaacb52d39ac85",
+   "EXPERIMENT_OUTCOMES.md": "e178af7978175574104e132112be1d110f638a6433f66206dee5dcd60d455d31"
+  },
+  "onchainWordsFromRawEthCall": 17,
+  "registryStoredTextMatches": "17/17",
+  "rfc8785Matches": "2/17 (J04-1, J06-2)",
+  "originalRequestBytesMatches": "16/17 (configuration-change differs)",
+  "jcsProtocolVerdicts": {"FAIL": 9, "PASS": ["J04", "J10", "J11"], "equalsPreservedTable": true},
+  "V01": "NOT_REPRODUCED (contract-index evidence outside Package C scope)",
+  "upstreamContract": "UNRESOLVED; Compellio clarification still required"
+ },
+ "acceptance": {
+  "C01-01": "PASS", "C01-02": "PASS", "C01-03": "PASS", "C01-04": "PASS", "C01-05": "PASS",
+  "C01-06": "PASS", "C01-07": "PARTIAL", "C01-08": "PASS", "C01-09": "PASS", "C01-10": "PASS",
+  "C01-11": "PASS", "C01-12": "PASS", "C01-13": "PASS", "C01-14": "PASS", "C01-15": "PASS",
+  "C01-16": "PASS", "C01-17": "PARTIAL", "C01-18": "PASS", "C01-19": "PASS", "C01-20": "PASS"
+ },
+ "benchmarks": "C01_BENCHMARK_RESULTS.json"
+}

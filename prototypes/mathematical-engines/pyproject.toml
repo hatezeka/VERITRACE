@@ -1,0 +1,20 @@
+[project]
+name = "veritrace-math"
+version = "0.1.0.dev0"
+description = "VERITRACE CLAUDE.C01 standalone mathematical and cryptographic reference prototype (not production)"
+requires-python = ">=3.12"
+license = "LicenseRef-VERITRACE-Private"
+dependencies = ["rfc8785==0.1.4", "cryptography==51.0.1"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["historical: reproduces preserved P04.01 evidence", "oracle: uses an independent external oracle"]
+
+[tool.coverage.run]
+branch = true
+source = ["veritrace_math"]
+
+[tool.coverage.report]
+show_missing = true
