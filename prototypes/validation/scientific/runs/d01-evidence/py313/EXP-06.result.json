@@ -1,0 +1,637 @@
+{
+ "experimentId": "EXP-06",
+ "canonicalTitle": "Registry Reliability",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "Client reconciliation invariants against a labelled MOCK Registry; genuine Registry reliability experiment BLOCKED",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:47+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "scenario-table/create-ok",
+    "pass": true
+   },
+   {
+    "vector": "scenario-table/serial-multiple",
+    "pass": true
+   },
+   {
+    "vector": "scenario-table/duplicate-request",
+    "pass": true
+   },
+   {
+    "vector": "scenario-table/unavailable-then-ok",
+    "pass": true
+   },
+   {
+    "vector": "scenario-table/persistent-unavailable",
+    "pass": true
+   },
+   {
+    "vector": "scenario-table/ambiguous-after-commit",
+    "pass": true
+   },
+   {
+    "vector": "scenario-table/ambiguous-before-commit",
+    "pass": true
+   },
+   {
+    "vector": "scenario-table/ambiguous-reconciliation-unavailable",
+    "pass": true
+   },
+   {
+    "vector": "scenario-table/restart-after-ambiguous",
+    "pass": true
+   },
+   {
+    "vector": "scenario-table/version-updates-history",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 10,
+  "strata": {
+   "ambiguous-after-commit": 1,
+   "ambiguous-before-commit": 1,
+   "ambiguous-reconciliation-unavailable": 1,
+   "create-ok": 1,
+   "duplicate-request": 1,
+   "persistent-unavailable": 1,
+   "restart-after-ambiguous": 1,
+   "serial-multiple": 1,
+   "unavailable-then-ok": 1,
+   "version-updates-history": 1
+  },
+  "inputDigest": "4805bab31f3a5c71337ebe6fc8130a05b5ab03c5ea365ac279b95f48699b6045",
+  "expectedDigest": "07ab0090e5a44fcda892f21a6620fec7ea1d5012066d6283ef8f854a65f4d7dc",
+  "sealCommitment": "6f5bf9d9cee6c08db1e6710e60e247468486cc57256e6c84720ec6b14622271d",
+  "sealSalt": "68d61b8f7a1de2eceed6cad33fa305a2943a50ffe26b24cc046033f8a44202c2",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp06:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.085485,
+    "maxRssKb": 52060,
+    "cases": 10,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 10,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "duplicateCommitments": 0,
+    "blindReplays": 0,
+    "overlappingWrites": 0,
+    "uncertaintyLost": 0,
+    "historicalReadErrors": 0,
+    "scenarioAgreement": 1.0,
+    "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR"
+   },
+   "resultDigest": "0ca8ae1b9c16428505dc1035950b781b2bae631e957831fc003de4a69393f260"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:blind-retry-after-ambiguity",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp06:fault_blind_retry"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.066193,
+    "maxRssKb": 52060,
+    "cases": 10,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 10,
+   "mismatches": 4,
+   "mismatchSample": [
+    {
+     "caseId": "EXP06-ambiguous-after-commit",
+     "stratum": "ambiguous-after-commit",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP06-ambiguous-before-commit",
+     "stratum": "ambiguous-before-commit",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP06-ambiguous-reconciliation-unavailable",
+     "stratum": "ambiguous-reconciliation-unavailable",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP06-restart-after-ambiguous",
+     "stratum": "restart-after-ambiguous",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "duplicateCommitments": 3,
+    "blindReplays": 4,
+    "overlappingWrites": 0,
+    "uncertaintyLost": 1,
+    "historicalReadErrors": 0,
+    "scenarioAgreement": 0.6,
+    "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR"
+   },
+   "detected": true,
+   "resultDigest": "bea21bebe8edb39db973f439473acfc7bc84c40cc73f9f8d61d94dea1b6b7095"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ambiguity-treated-as-failure",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp06:fault_assume_failure"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.073557,
+    "maxRssKb": 52060,
+    "cases": 10,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 10,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP06-ambiguous-after-commit",
+     "stratum": "ambiguous-after-commit",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP06-ambiguous-reconciliation-unavailable",
+     "stratum": "ambiguous-reconciliation-unavailable",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP06-restart-after-ambiguous",
+     "stratum": "restart-after-ambiguous",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "duplicateCommitments": 3,
+    "blindReplays": 0,
+    "overlappingWrites": 0,
+    "uncertaintyLost": 1,
+    "historicalReadErrors": 0,
+    "scenarioAgreement": 0.7,
+    "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR"
+   },
+   "detected": true,
+   "resultDigest": "960b9f53fed40b4f4e26e633863b60ce8a9083ac18d12a662fb4eb683be47113"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:parallel-registrations",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp06:fault_parallel_writes"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.069682,
+    "maxRssKb": 52060,
+    "cases": 10,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 10,
+   "mismatches": 5,
+   "mismatchSample": [
+    {
+     "caseId": "EXP06-serial-multiple",
+     "stratum": "serial-multiple",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP06-unavailable-then-ok",
+     "stratum": "unavailable-then-ok",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP06-persistent-unavailable",
+     "stratum": "persistent-unavailable",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP06-ambiguous-before-commit",
+     "stratum": "ambiguous-before-commit",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP06-version-updates-history",
+     "stratum": "version-updates-history",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "duplicateCommitments": 0,
+    "blindReplays": 0,
+    "overlappingWrites": 8,
+    "uncertaintyLost": 0,
+    "historicalReadErrors": 0,
+    "scenarioAgreement": 0.5,
+    "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR"
+   },
+   "detected": true,
+   "resultDigest": "fa396c98ad783dd592e466ebddce108469b8812575a110cfbe8e61ed9af45377"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:latest-only-history",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp06:fault_latest_only_history"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.102149,
+    "maxRssKb": 52060,
+    "cases": 10,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 10,
+   "mismatches": 1,
+   "mismatchSample": [
+    {
+     "caseId": "EXP06-version-updates-history",
+     "stratum": "version-updates-history",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "duplicateCommitments": 0,
+    "blindReplays": 0,
+    "overlappingWrites": 0,
+    "uncertaintyLost": 0,
+    "historicalReadErrors": 2,
+    "scenarioAgreement": 0.9,
+    "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR"
+   },
+   "detected": true,
+   "resultDigest": "cf652dbf697fd0738a8a4c664d3c2bef6b7c946e1e1dceaa67a743eb544a4373"
+  }
+ ],
+ "revealedExpected": {
+  "EXP06-ambiguous-after-commit": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "COMMITTED",
+     "commitments": 1
+    }
+   },
+   "writeAttempts": 1,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {}
+  },
+  "EXP06-ambiguous-before-commit": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "COMMITTED",
+     "commitments": 1
+    }
+   },
+   "writeAttempts": 2,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {}
+  },
+  "EXP06-ambiguous-reconciliation-unavailable": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "UNCERTAIN",
+     "commitments": 1
+    }
+   },
+   "writeAttempts": 1,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {}
+  },
+  "EXP06-create-ok": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "COMMITTED",
+     "commitments": 1
+    }
+   },
+   "writeAttempts": 1,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {}
+  },
+  "EXP06-duplicate-request": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "COMMITTED",
+     "commitments": 1
+    }
+   },
+   "writeAttempts": 1,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {}
+  },
+  "EXP06-persistent-unavailable": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "FAILED_NOT_COMMITTED",
+     "commitments": 0
+    }
+   },
+   "writeAttempts": 3,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {}
+  },
+  "EXP06-restart-after-ambiguous": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "COMMITTED",
+     "commitments": 1
+    }
+   },
+   "writeAttempts": 1,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {}
+  },
+  "EXP06-serial-multiple": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "COMMITTED",
+     "commitments": 1
+    },
+    "B": {
+     "state": "COMMITTED",
+     "commitments": 1
+    },
+    "C": {
+     "state": "COMMITTED",
+     "commitments": 1
+    }
+   },
+   "writeAttempts": 3,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {}
+  },
+  "EXP06-unavailable-then-ok": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "COMMITTED",
+     "commitments": 1
+    }
+   },
+   "writeAttempts": 2,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {}
+  },
+  "EXP06-version-updates-history": {
+   "label": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+   "intents": {
+    "A": {
+     "state": "COMMITTED",
+     "commitments": 1
+    }
+   },
+   "writeAttempts": 1,
+   "blindReplays": 0,
+   "overlappingWrites": 0,
+   "historicalReads": {
+    "A@v1": "304675cfc0eb8d8dce2e1b27986058df71b527270eec3f0fedc0a47c743f93f8",
+    "A@v2": "420033e20985b41efcb495f45fe507cf2ccad7ab215d0e9bb1702aec38d932cd",
+    "A@v3": "10945e4744fe0ce12c0ccfdf9e05fc691bf1219bff2dac472a850f02fe9ac9c8"
+   }
+  }
+ },
+ "referenceEngines": [],
+ "extraChecks": [],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  },
+  {
+   "adapter": "genuine-compellio-registry",
+   "kind": "GENUINE_COMPELLIO_REGISTRY",
+   "availability": "BLOCKED",
+   "reason": "The genuine Registry runs only in the developer's Windows laboratory, which D01 must not contact; no writes to a real Registry or chain are authorized.",
+   "prerequisites": [
+    "approved genuine Registry environment reachable from the evaluator",
+    "explicit write authorization",
+    "resolved checksum representation decision",
+    "exact-image confirmation"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "source": "docs/progress/PROGRESS.md (P04.01-P04.02.02)",
+   "claim": "Genuine native Registry: 29 transactions preserved; versions 1-3 retrievable; zero new transactions for exact/equivalent duplicates; T02 PARTIAL; same-version conflicting content and four negative fixtures accepted (BCBCTI path)",
+   "rerunHere": false,
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE (genuine laboratory, not re-executed)"
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "approved interruption or timeout",
+   "duplicate request",
+   "service availability",
+   "restart"
+  ],
+  "dependentVariables": [
+   "duplicate commitments",
+   "reconciled outcomes",
+   "preserved uncertainty",
+   "historical version binding",
+   "write overlap"
+  ],
+  "controlled": [
+   "image/contract pins",
+   "chain",
+   "serial writer (CMP-07)"
+  ],
+  "baseline": "single-shot offline state comparator",
+  "metrics": [
+   "uncontrolled duplicate commitments",
+   "blind replays",
+   "uncertainty preserved",
+   "historical read correctness",
+   "overlapping writes",
+   "reconciliation latency (genuine only)"
+  ],
+  "failureConditions": [
+   "any blind replay",
+   "any uncontrolled duplicate verified commitment",
+   "ambiguous outcome reported as success or failure without evidence"
+  ],
+  "mockLabel": "MOCK_REGISTRY_HARNESS_ONLY_NOT_COMPELLIO_BEHAVIOUR",
+  "formalPrerequisites": [
+   "approved genuine Registry environment reachable by the evaluator",
+   "explicit write and interruption authorization (P04.03 gated)",
+   "resolved idempotency/reconciliation contract",
+   "exact-image confirmation",
+   "independent evaluator"
+  ],
+  "acceptanceThreshold": "canonical: 'No blind replay and preserve uncertainty' (exact invariants on the mock); reconciliation latency has no approved bound",
+  "scopeLimit": "MOCK Registry behaviour is designed by the harness and is not Compellio behaviour; genuine Registry reliability is BLOCKED.",
+  "openDecisions": [
+   "Registry idempotency and reconciliation mechanism",
+   "shared-writer coordination with BCBCTI",
+   "checksum representation",
+   "Docker storage recovery (BLOCKERS.md)"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:47+00:00",
+ "resultDigest": "ec356f4b1de5a22f5e7dac795eb630313fe5cccc532c3b69ec81d1a5d8c96ecd",
+ "manifest": {
+  "experimentId": "EXP-06",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "64c87486e5499ce6359689698ee3b40ee5c9e59c8cbdd54ce81d08b4aa236501",
+  "configurationDigest": "d6da7228892e02ad4066f91095c7c8e155f85c7399d3dbe3627ab4dec43a81a2",
+  "datasetDigest": "4805bab31f3a5c71337ebe6fc8130a05b5ab03c5ea365ac279b95f48699b6045",
+  "referenceAnswerDigest": "07ab0090e5a44fcda892f21a6620fec7ea1d5012066d6283ef8f854a65f4d7dc",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.13.18",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16227311616,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "ec356f4b1de5a22f5e7dac795eb630313fe5cccc532c3b69ec81d1a5d8c96ecd",
+  "reproduce": "python -m veritrace_d01 run EXP-06 --config configs/EXP-06.json"
+ }
+}

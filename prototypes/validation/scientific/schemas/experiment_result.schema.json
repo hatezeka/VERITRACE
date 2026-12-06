@@ -1,0 +1,32 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "veritrace.d01.experiment-result.v1",
+ "title": "D01 experiment result record",
+ "description": "Shape of runs/*/EXP-NN.result.json. veritrace_d01.reporting.validate_result re-checks the semantic rules (a harness PASS must be supported by the recorded runs; formal status can never be PASS here; the manifest digest must re-derive).",
+ "type": "object",
+ "required": ["experimentId", "canonicalTitle", "harnessStatus", "formalStatus", "evidenceLevel", "resultDigest", "manifest"],
+ "properties": {
+  "experimentId": {"pattern": "^EXP-(0[1-9]|1[0-2])$"},
+  "canonicalTitle": {"type": "string"},
+  "harnessStatus": {"enum": ["PASS", "FAIL", "BLOCKED"]},
+  "formalStatus": {"enum": ["BLOCKED", "NOT_EXECUTED"]},
+  "evidenceLevel": {"enum": ["SYNTHETIC_HARNESS_VALIDATION", "NEWLY_EXECUTED_REFERENCE_ENGINE_CHECK", "BLOCKED_EXPERIMENT", "UNEXECUTED_EXPERIMENT"]},
+  "oracleSelfCheck": {"type": "object", "required": ["pass", "checks"]},
+  "fixtures": {"type": "object", "required": ["count", "inputDigest", "expectedDigest", "sealCommitment"]},
+  "runs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["role", "summary", "evidenceLevel", "cases", "mismatches", "resultDigest"],
+    "properties": {"role": {"enum": ["reference", "fault", "engine"]}}
+   }
+  },
+  "extraChecks": {"type": "array", "items": {"type": "object", "required": ["id", "status"]}},
+  "productTargets": {"type": "array", "items": {"type": "object", "required": ["adapter", "availability", "reason"]}},
+  "resultDigest": {"pattern": "^[0-9a-f]{64}$"},
+  "manifest": {
+   "type": "object",
+   "required": ["sourceCommit", "baselineCommit", "workingTreeDirty", "implementationDigest", "configurationDigest", "datasetDigest", "referenceAnswerDigest", "canonicalSourceDigests", "dependencies", "runtime", "seed", "executionStatus", "resultDigest", "reproduce"]
+  }
+ }
+}

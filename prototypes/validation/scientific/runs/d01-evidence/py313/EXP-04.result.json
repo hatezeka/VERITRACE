@@ -1,0 +1,3159 @@
+{
+ "experimentId": "EXP-04",
+ "canonicalTitle": "Merkle Proof Verification",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "RFC 9162 inclusion and consistency verdicts over synthetic trees, plus targeted diagnostics",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:44+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "transparency-dev (width-independent)",
+    "pass": true,
+    "agree": 194,
+    "disagree": 0
+   },
+   {
+    "vector": "transparency-dev (node-width policy dependent)",
+    "pass": true,
+    "vectors": [
+     "consistency/additional/sizes-are-equal-one-and-proof-is-empty.json",
+     "inclusion/single-entry/empty-root-and-leaf.json"
+    ],
+    "note": "decided by OD-MERKLE-2 width policy, not by tree algorithm"
+   },
+   {
+    "vector": "rebuild: every inclusion proof of a 17-leaf tree",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 547,
+  "strata": {
+   "conflicting-trusted-roots": 29,
+   "consistency-truncated": 20,
+   "consistency-valid": 32,
+   "consistency-wrong-root1": 32,
+   "consistency-wrong-root2": 32,
+   "extended-proof": 29,
+   "incorrect-index": 28,
+   "incorrect-leaf": 29,
+   "incorrect-root": 29,
+   "incorrect-sibling": 28,
+   "incorrect-size": 57,
+   "index-outside-tree": 29,
+   "malformed-node": 29,
+   "missing-trusted-root": 29,
+   "oversized-proof-bounded": 29,
+   "oversized-proof-unbounded": 29,
+   "truncated-proof": 28,
+   "valid": 29
+  },
+  "inputDigest": "8a77258a683ab126dbeacd471971b5c1d5ed3964c94e20b98a97c3dbb2750de7",
+  "expectedDigest": "ea5b08c1345bdca656a3305d62c128b32488f145776a994e27a751522f17ce96",
+  "sealCommitment": "9c8744a0a0e87977e798591c6aadaf2096ce9b8a4083541ec7bec6725df8fdc7",
+  "sealSalt": "482b726098213a1e5d5aefd2e740966705c7e72de98019fa64c4241c640e3357",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp04:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.093195,
+    "maxRssKb": 49772,
+    "cases": 547,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 547,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "acceptance": {
+     "tp": 82,
+     "fp": 0,
+     "fn": 0,
+     "tn": 465,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "falseAcceptances": 0,
+    "falseRejections": 0,
+    "validProofNodes": {
+     "min": 0,
+     "max": 6
+    },
+    "note": "positive class = VALID verdict"
+   },
+   "resultDigest": "275d266dc93d8707295db42c9c0e777d41eaf6d66ecb8c235e27eb8cad9193e7"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:naive-index-bits",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp04:fault_naive_index_bits"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.107048,
+    "maxRssKb": 50028,
+    "cases": 547,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 547,
+   "mismatches": 101,
+   "mismatchSample": [
+    {
+     "caseId": "EXP04-0003",
+     "stratum": "incorrect-size",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NAIVE'} expected {'outcome': 'INVALID', 'reason': 'PROOF_TOO_SHORT'}"
+    },
+    {
+     "caseId": "EXP04-0006",
+     "stratum": "index-outside-tree",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NAIVE'} expected {'outcome': 'INVALID', 'reason': 'INDEX_OUTSIDE_TREE'}"
+    },
+    {
+     "caseId": "EXP04-0008",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'NAIVE'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0009",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'NAIVE'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0020",
+     "stratum": "incorrect-size",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NAIVE'} expected {'outcome': 'INVALID', 'reason': 'PROOF_TOO_SHORT'}"
+    },
+    {
+     "caseId": "EXP04-0021",
+     "stratum": "incorrect-size",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NAIVE'} expected {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'}"
+    },
+    {
+     "caseId": "EXP04-0024",
+     "stratum": "index-outside-tree",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NAIVE'} expected {'outcome': 'INVALID', 'reason': 'INDEX_OUTSIDE_TREE'}"
+    },
+    {
+     "caseId": "EXP04-0026",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'NAIVE'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0027",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'NAIVE'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0035",
+     "stratum": "incorrect-size",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NAIVE'} expected {'outcome': 'INVALID', 'reason': 'PROOF_TOO_SHORT'}"
+    },
+    {
+     "caseId": "EXP04-0041",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'NAIVE'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0042",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'NAIVE'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    }
+   ],
+   "metrics": {
+    "acceptance": {
+     "tp": 74,
+     "fp": 35,
+     "fn": 8,
+     "tn": 430,
+     "precision": 0.6788990825688074,
+     "recall": 0.9024390243902439,
+     "f1": 0.774869109947644,
+     "fpr": 0.07526881720430108,
+     "accuracy": 0.9213893967093236
+    },
+    "falseAcceptances": 35,
+    "falseRejections": 8,
+    "validProofNodes": {
+     "min": 0,
+     "max": 6
+    },
+    "note": "positive class = VALID verdict"
+   },
+   "detected": true,
+   "resultDigest": "1854254a07b46b48fbfa8d049d3b9fc438e5f83456911aa7eab561fe57c38c00"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:missing-root-valid",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp04:fault_missing_root_valid"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.138346,
+    "maxRssKb": 50340,
+    "cases": 547,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 547,
+   "mismatches": 29,
+   "mismatchSample": [
+    {
+     "caseId": "EXP04-0007",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0025",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0040",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0062",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0077",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0099",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0114",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0140",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0155",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0170",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0196",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    },
+    {
+     "caseId": "EXP04-0211",
+     "stratum": "missing-trusted-root",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'NO_ROOT_TO_CHECK'} expected {'outcome': 'MISSING', 'reason': 'NO_TRUSTED_ROOT'}"
+    }
+   ],
+   "metrics": {
+    "acceptance": {
+     "tp": 82,
+     "fp": 29,
+     "fn": 0,
+     "tn": 436,
+     "precision": 0.7387387387387387,
+     "recall": 1.0,
+     "f1": 0.8497409326424871,
+     "fpr": 0.06236559139784946,
+     "accuracy": 0.946983546617916
+    },
+    "falseAcceptances": 29,
+    "falseRejections": 0,
+    "validProofNodes": {
+     "min": 0,
+     "max": 6
+    },
+    "note": "positive class = VALID verdict"
+   },
+   "detected": true,
+   "resultDigest": "85f5a937b335e431ed18cc721782cd0917f4803c05dcb24acdb629a5d735c3d0"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:first-trusted-root-wins",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp04:fault_first_trusted_root_wins"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.135957,
+    "maxRssKb": 50684,
+    "cases": 547,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 547,
+   "mismatches": 29,
+   "mismatchSample": [
+    {
+     "caseId": "EXP04-0008",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0026",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0041",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0063",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0078",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0100",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0115",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0141",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0156",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0171",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0197",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    },
+    {
+     "caseId": "EXP04-0212",
+     "stratum": "conflicting-trusted-roots",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'MATCH'} expected {'outcome': 'INDETERMINATE', 'reason': 'CONFLICTING_TRUSTED_ROOTS'}"
+    }
+   ],
+   "metrics": {
+    "acceptance": {
+     "tp": 82,
+     "fp": 29,
+     "fn": 0,
+     "tn": 436,
+     "precision": 0.7387387387387387,
+     "recall": 1.0,
+     "f1": 0.8497409326424871,
+     "fpr": 0.06236559139784946,
+     "accuracy": 0.946983546617916
+    },
+    "falseAcceptances": 29,
+    "falseRejections": 0,
+    "validProofNodes": {
+     "min": 0,
+     "max": 6
+    },
+    "note": "positive class = VALID verdict"
+   },
+   "detected": true,
+   "resultDigest": "342555c676509b972cd0a147096da1db42823a81bb472facfe517a77584db52a"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ignore-resource-bound",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp04:fault_ignore_resource_bound"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.137149,
+    "maxRssKb": 51008,
+    "cases": 547,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 547,
+   "mismatches": 29,
+   "mismatchSample": [
+    {
+     "caseId": "EXP04-0009",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0027",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0042",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0064",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0079",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0101",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0116",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0142",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0157",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0172",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0198",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    },
+    {
+     "caseId": "EXP04-0213",
+     "stratum": "oversized-proof-bounded",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'INVALID', 'reason': 'PROOF_TOO_LONG'} expected {'outcome': 'INDETERMINATE', 'reason': 'BOUND_EXCEEDED'}"
+    }
+   ],
+   "metrics": {
+    "acceptance": {
+     "tp": 82,
+     "fp": 0,
+     "fn": 0,
+     "tn": 465,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "falseAcceptances": 0,
+    "falseRejections": 0,
+    "validProofNodes": {
+     "min": 0,
+     "max": 6
+    },
+    "note": "positive class = VALID verdict"
+   },
+   "detected": true,
+   "resultDigest": "51fe5df9be5f61e6ebf0ab73dcd5e551928a8bea0161e7498c99faac6536d5a4"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:consistency-skip-first-root",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp04:fault_consistency_skip_first_root"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.099676,
+    "maxRssKb": 51328,
+    "cases": 547,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 547,
+   "mismatches": 64,
+   "mismatchSample": [
+    {
+     "caseId": "EXP04-0012",
+     "stratum": "consistency-wrong-root1",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0013",
+     "stratum": "consistency-wrong-root2",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0045",
+     "stratum": "consistency-wrong-root1",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0046",
+     "stratum": "consistency-wrong-root2",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0049",
+     "stratum": "consistency-wrong-root1",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0050",
+     "stratum": "consistency-wrong-root2",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0082",
+     "stratum": "consistency-wrong-root1",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0083",
+     "stratum": "consistency-wrong-root2",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0086",
+     "stratum": "consistency-wrong-root1",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0087",
+     "stratum": "consistency-wrong-root2",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0119",
+     "stratum": "consistency-wrong-root1",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    },
+    {
+     "caseId": "EXP04-0120",
+     "stratum": "consistency-wrong-root2",
+     "problem": "wrong result",
+     "detail": "got {'outcome': 'VALID', 'reason': 'ROOT2_ONLY'} expected {'outcome': 'INVALID', 'reason': 'ROOT_MISMATCH'}"
+    }
+   ],
+   "metrics": {
+    "acceptance": {
+     "tp": 82,
+     "fp": 64,
+     "fn": 0,
+     "tn": 401,
+     "precision": 0.5616438356164384,
+     "recall": 1.0,
+     "f1": 0.7192982456140351,
+     "fpr": 0.13763440860215054,
+     "accuracy": 0.8829981718464351
+    },
+    "falseAcceptances": 64,
+    "falseRejections": 0,
+    "validProofNodes": {
+     "min": 0,
+     "max": 6
+    },
+    "note": "positive class = VALID verdict"
+   },
+   "detected": true,
+   "resultDigest": "8fd96f3d99fdefd9e2a1ee1ea4124df35592c993f1a024c5bbb0b84d3ba9dce1"
+  },
+  {
+   "role": "engine",
+   "summary": {
+    "adapter": "package-c:engine-E-merkle",
+    "kind": "PYTHON_REFERENCE_ENGINE",
+    "identity": {
+     "callable": "veritrace_d01.engines.package_c:merkle_inclusion",
+     "package": "C",
+     "branch": "research/veritrace-mathematics",
+     "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+     "path": "prototypes/mathematical-engines",
+     "treeId": "f44e5861ce49e9ace4479efa4a32855154a1a4c2"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.076498,
+    "maxRssKb": 51652,
+    "cases": 373,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "NEWLY_EXECUTED_REFERENCE_ENGINE_CHECK",
+   "cases": 373,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "acceptance": {
+     "tp": 50,
+     "fp": 0,
+     "fn": 0,
+     "tn": 323,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "falseAcceptances": 0,
+    "falseRejections": 0,
+    "validProofNodes": {
+     "min": 0,
+     "max": 6
+    },
+    "note": "positive class = VALID verdict"
+   },
+   "agreement": "PASS",
+   "resultDigest": "dfb872a5e0ac3956c4d2d2f8ff9a28b9f2fb96cc499f885fd9ecb2d9050303bb"
+  }
+ ],
+ "revealedExpected": {
+  "EXP04-0000": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0001": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0002": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0003": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0004": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0005": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0006": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0007": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0008": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0009": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0010": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0011": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0012": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0013": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0014": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0015": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0016": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0017": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0018": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0019": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0020": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0021": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0022": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0023": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0024": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0025": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0026": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0027": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0028": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0029": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0030": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0031": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0032": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0033": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0034": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0035": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0036": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0037": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0038": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0039": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0040": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0041": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0042": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0043": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0044": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0045": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0046": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0047": {
+   "outcome": "INVALID",
+   "reason": "EMPTY_PROOF"
+  },
+  "EXP04-0048": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0049": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0050": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0051": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0052": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0053": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0054": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0055": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0056": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0057": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0058": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0059": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0060": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0061": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0062": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0063": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0064": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0065": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0066": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0067": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0068": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0069": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0070": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0071": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0072": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0073": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0074": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0075": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0076": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0077": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0078": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0079": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0080": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0081": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0082": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0083": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0084": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0085": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0086": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0087": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0088": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0089": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0090": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0091": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0092": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0093": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0094": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0095": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0096": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0097": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0098": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0099": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0100": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0101": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0102": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0103": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0104": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0105": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0106": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0107": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0108": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0109": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0110": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0111": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0112": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0113": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0114": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0115": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0116": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0117": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0118": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0119": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0120": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0121": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0122": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0123": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0124": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0125": {
+   "outcome": "INVALID",
+   "reason": "EMPTY_PROOF"
+  },
+  "EXP04-0126": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0127": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0128": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0129": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0130": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0131": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0132": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0133": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0134": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0135": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0136": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0137": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0138": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0139": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0140": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0141": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0142": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0143": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0144": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0145": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0146": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0147": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0148": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0149": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0150": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0151": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0152": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0153": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0154": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0155": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0156": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0157": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0158": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0159": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0160": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0161": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0162": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0163": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0164": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0165": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0166": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0167": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0168": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0169": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0170": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0171": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0172": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0173": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0174": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0175": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0176": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0177": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0178": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0179": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0180": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0181": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0182": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0183": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0184": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0185": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0186": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0187": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0188": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0189": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0190": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0191": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0192": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0193": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0194": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0195": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0196": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0197": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0198": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0199": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0200": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0201": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0202": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0203": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0204": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0205": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0206": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0207": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0208": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0209": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0210": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0211": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0212": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0213": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0214": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0215": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0216": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0217": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0218": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0219": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0220": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0221": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0222": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0223": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0224": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0225": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0226": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0227": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0228": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0229": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0230": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0231": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0232": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0233": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0234": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0235": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0236": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0237": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0238": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0239": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0240": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0241": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0242": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0243": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0244": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0245": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0246": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0247": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0248": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0249": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0250": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0251": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0252": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0253": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0254": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0255": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0256": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0257": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0258": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0259": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0260": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0261": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0262": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0263": {
+   "outcome": "INVALID",
+   "reason": "EMPTY_PROOF"
+  },
+  "EXP04-0264": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0265": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0266": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0267": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0268": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0269": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0270": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0271": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0272": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0273": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0274": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0275": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0276": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0277": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0278": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0279": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0280": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0281": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0282": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0283": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0284": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0285": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0286": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0287": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0288": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0289": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0290": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0291": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0292": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0293": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0294": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0295": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0296": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0297": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0298": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0299": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0300": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0301": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0302": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0303": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0304": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0305": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0306": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0307": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0308": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0309": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0310": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0311": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0312": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0313": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0314": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0315": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0316": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0317": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0318": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0319": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0320": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0321": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0322": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0323": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0324": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0325": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0326": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0327": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0328": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0329": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0330": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0331": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0332": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0333": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0334": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0335": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0336": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0337": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0338": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0339": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0340": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0341": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0342": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0343": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0344": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0345": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0346": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0347": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0348": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0349": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0350": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0351": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0352": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0353": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0354": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0355": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0356": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0357": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0358": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0359": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0360": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0361": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0362": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0363": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0364": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0365": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0366": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0367": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0368": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0369": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0370": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0371": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0372": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0373": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0374": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0375": {
+   "outcome": "INVALID",
+   "reason": "EMPTY_PROOF"
+  },
+  "EXP04-0376": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0377": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0378": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0379": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0380": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0381": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0382": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0383": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0384": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0385": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0386": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0387": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0388": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0389": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0390": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0391": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0392": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0393": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0394": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0395": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0396": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0397": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0398": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0399": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0400": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0401": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0402": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0403": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0404": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0405": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0406": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0407": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0408": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0409": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0410": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0411": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0412": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0413": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0414": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0415": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0416": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0417": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0418": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0419": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0420": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0421": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0422": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0423": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0424": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0425": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0426": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0427": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0428": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0429": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0430": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0431": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0432": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0433": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0434": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0435": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0436": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0437": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0438": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0439": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0440": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0441": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0442": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0443": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0444": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0445": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0446": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0447": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0448": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0449": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0450": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0451": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0452": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0453": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0454": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0455": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0456": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0457": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0458": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0459": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0460": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0461": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0462": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0463": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0464": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0465": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0466": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0467": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0468": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0469": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0470": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0471": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0472": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0473": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0474": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0475": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0476": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0477": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0478": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0479": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0480": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0481": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0482": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0483": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0484": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0485": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0486": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0487": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0488": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0489": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0490": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0491": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0492": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0493": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0494": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0495": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0496": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0497": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0498": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0499": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0500": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0501": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0502": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0503": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0504": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0505": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0506": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0507": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0508": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0509": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0510": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0511": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0512": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0513": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0514": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0515": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0516": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0517": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0518": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0519": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0520": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0521": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0522": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0523": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0524": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0525": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0526": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0527": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0528": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0529": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0530": {
+   "outcome": "INVALID",
+   "reason": "MALFORMED_NODE"
+  },
+  "EXP04-0531": {
+   "outcome": "INVALID",
+   "reason": "INDEX_OUTSIDE_TREE"
+  },
+  "EXP04-0532": {
+   "outcome": "MISSING",
+   "reason": "NO_TRUSTED_ROOT"
+  },
+  "EXP04-0533": {
+   "outcome": "INDETERMINATE",
+   "reason": "CONFLICTING_TRUSTED_ROOTS"
+  },
+  "EXP04-0534": {
+   "outcome": "INDETERMINATE",
+   "reason": "BOUND_EXCEEDED"
+  },
+  "EXP04-0535": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_LONG"
+  },
+  "EXP04-0536": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0537": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0538": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0539": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0540": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0541": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0542": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0543": {
+   "outcome": "INVALID",
+   "reason": "PROOF_TOO_SHORT"
+  },
+  "EXP04-0544": {
+   "outcome": "VALID",
+   "reason": "MATCH"
+  },
+  "EXP04-0545": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  },
+  "EXP04-0546": {
+   "outcome": "INVALID",
+   "reason": "ROOT_MISMATCH"
+  }
+ },
+ "referenceEngines": [
+  {
+   "adapter": "package-c:engine-E-merkle",
+   "availability": "AVAILABLE",
+   "reason": "pinned published commit present; extracted read-only via git archive",
+   "note": "Package C engine E inclusion, comparable trust inputs only (single trusted root, unbounded); success vs non-success",
+   "cases": 373
+  }
+ ],
+ "extraChecks": [
+  {
+   "id": "EXP04-PKG-0016",
+   "status": "PASS",
+   "evidenceLevel": "NEWLY_EXECUTED_REFERENCE_ENGINE_CHECK on published synthetic fixture",
+   "fixture": {
+    "commit": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+    "path": "prototypes/frontend/src/data/adapters/synthetic/a04/verificationFixtures.json",
+    "sha256": "798ab11271ea6879aa0d1cb221b0963e801fe9371719e521d11e8f3e733d815a"
+   },
+   "proofNodes": 65,
+   "requiredNodes": 3,
+   "treeSize": 8,
+   "leafIndex": 3,
+   "d01StrictUnbounded": {
+    "outcome": "INVALID",
+    "reason": "PROOF_TOO_LONG"
+   },
+   "d01Bounded64": {
+    "outcome": "INDETERMINATE",
+    "reason": "BOUND_EXCEEDED"
+   },
+   "d01RequiredPrefixOnly": {
+    "outcome": "INVALID",
+    "reason": "ROOT_MISMATCH"
+   },
+   "positiveControlPKG0001": {
+    "outcome": "VALID",
+    "reason": "MATCH"
+   },
+   "packageCLive": {
+    "outcome": "INVALID",
+    "reason": "INVALID_PROOF"
+   },
+   "historical": {
+    "browser": [
+     "INDETERMINATE",
+     "BOUND_EXCEEDED"
+    ],
+    "packageC": [
+     "INVALID",
+     "INVALID_PROOF"
+    ]
+   },
+   "classification": "Invalid oversized proof: both policies are non-success. The difference is a resource-policy classification (INDETERMINATE/BOUND_EXCEEDED before hashing vs INVALID after length check), not an algorithmic disagreement. Disposition alignment is open (OD-A04-03)."
+  },
+  {
+   "id": "EXP04-PKG-0013",
+   "status": "PASS",
+   "externalReferencesInConfig": 2,
+   "browserReceived": 2,
+   "packageCReceived": 1,
+   "comparability": "NOT_COMPARABLE_DIFFERENT_TRUST_INPUTS",
+   "historicalRecordFound": true,
+   "preserved": "12/96 disposition differences (7 TC-SYN-CONFLICT runs from differing inputs; 5 PKG-SYN-0016)",
+   "classification": "Outputs from different trust inputs are excluded from algorithmic-equivalence comparison; full equivalence of Package A and Package C is not claimed."
+  }
+ ],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  },
+  {
+   "adapter": "package-a-browser-verifier",
+   "kind": "BROWSER_VERIFIER",
+   "availability": "NOT_EXECUTED",
+   "reason": "Browser verifier exists in Package A (25e2f4c) but running it requires a Node toolchain install and frontend dependency download that D01 did not authorize; its published runs remain historical evidence.",
+   "prerequisites": [
+    "authorized Node toolchain and locked frontend dependencies",
+    "headless browser driver",
+    "adapter mapping A04 package JSON to D01 cases"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": "A",
+   "commit": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+   "claim": "96 Package C runs vs browser verifier: 1568 comparable check cells, 1562 identical, 6 differ (PKG-SYN-0016 merkle_inclusion); dispositions differ in 12 of 96 runs (7 POL-SYN-ANCHORED x TC-SYN-CONFLICT runs from differing inputs; 5 PKG-SYN-0016 runs). No difference yields success in either engine.",
+   "rerunHere": false,
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE",
+   "equivalenceClaimed": false
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "tree shape and size",
+   "leaf index",
+   "proof path",
+   "trusted roots",
+   "policy bound"
+  ],
+  "dependentVariables": [
+   "verdict (VALID/INVALID/MISSING/INDETERMINATE)",
+   "proof size"
+  ],
+  "controlled": [
+   "RFC 9162 tree profile (SHA-256, 0x00/0x01 prefixes)",
+   "strict 32-byte node width"
+  ],
+  "baseline": "independent root rebuild from all leaves (oracle builds trees itself)",
+  "metrics": [
+   "exact verdict agreement",
+   "false acceptance",
+   "false rejection",
+   "proof length"
+  ],
+  "failureConditions": [
+   "any invalid proof accepted",
+   "verdicts compared across different trust inputs"
+  ],
+  "acceptanceThreshold": "canonical: 'Exact oracle agreement' (exact invariant); no numeric threshold",
+  "formalPrerequisites": [
+   "integrated verifier (M07/M12/M22, P17)",
+   "authenticated tree size (OD-MERKLE-1)",
+   "signed checkpoint encoding (C01-07)",
+   "independent evaluator"
+  ],
+  "scopeLimit": "Proof verification against supplied trusted roots; root distribution and checkpoint authenticity are outside this experiment.",
+  "openDecisions": [
+   "OD-MERKLE-1",
+   "OD-MERKLE-2 node width",
+   "OD-A04-03 proof bound classification",
+   "OD-A04-04 conflicting trusted references"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:46+00:00",
+ "resultDigest": "3c815322fa0ed2b4938bc516ec1ea78bc1c77a5de62d6606a242de562105edf3",
+ "manifest": {
+  "experimentId": "EXP-04",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "e53e49085d3bc1b6a89f187779e8e3500a6c535ccc4cbb4cfab24d219cf7eac2",
+  "configurationDigest": "a97c75811ae43b3f610575d20a6697a9f13c893ce1bec510276f3b628ff8badf",
+  "datasetDigest": "8a77258a683ab126dbeacd471971b5c1d5ed3964c94e20b98a97c3dbb2750de7",
+  "referenceAnswerDigest": "ea5b08c1345bdca656a3305d62c128b32488f145776a994e27a751522f17ce96",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.13.18",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16230408192,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "3c815322fa0ed2b4938bc516ec1ea78bc1c77a5de62d6606a242de562105edf3",
+  "reproduce": "python -m veritrace_d01 run EXP-04 --config configs/EXP-04.json"
+ }
+}

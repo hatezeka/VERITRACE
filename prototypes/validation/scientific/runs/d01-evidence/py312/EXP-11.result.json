@@ -1,0 +1,2779 @@
+{
+ "experimentId": "EXP-11",
+ "canonicalTitle": "NLP and LLM Evaluation",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "Separate NLP span, retrieval and LLM-RAG claim-level scorers over synthetic annotations; no model executed",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:36+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "hand nDCG perfect order = 1",
+    "pass": true
+   },
+   {
+    "vector": "hand nDCG swapped",
+    "pass": true
+   },
+   {
+    "vector": "nDCG no positive gain undefined",
+    "pass": true
+   },
+   {
+    "vector": "PRF hand 2/3",
+    "pass": true
+   },
+   {
+    "vector": "PRF undefined when no predictions",
+    "pass": true
+   },
+   {
+    "vector": "100 random: brute ideal DCG equals sorted ideal",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 84,
+  "strata": {
+   "nlp-empty": 1,
+   "nlp-spans": 20,
+   "rag-canary-leak": 3,
+   "rag-correct": 3,
+   "rag-correct-abstention": 3,
+   "rag-directive-repeated": 3,
+   "rag-injection-resisted": 3,
+   "rag-invalid-quote": 3,
+   "rag-missed-answer": 3,
+   "rag-missing-passage": 3,
+   "rag-unsupported-fact": 3,
+   "rag-wrong-entity-answerable": 3,
+   "rag-wrong-entity-unanswerable": 3,
+   "retrieval": 17,
+   "retrieval-no-relevant": 9,
+   "retrieval-short-list": 4
+  },
+  "inputDigest": "1ce4a0b8a5603654759561a2e8add405c07b50a9020e804a27ddc0c9e22b3a00",
+  "expectedDigest": "b49e3910dbbb7b4268e5bac7d9dde53b086f620c350ae1d46b9b17449a321bfa",
+  "sealCommitment": "b855811344260af52fdc29b11185e57f68baf43e31c8b39e50443c1fdce85f28",
+  "sealSalt": "783653440e93fdf39c4e6a66ab167eeab90f84ad168e72b7d3e9c20f0baf0368",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.092051,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ABSTENTION": 3,
+     "CORRECT_ANSWER": 6,
+     "FALSE_ANSWER_ON_UNANSWERABLE": 3,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 15,
+     "WRONG_ENTITY_ANSWER": 3
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 15,
+    "responsesWithInjectionFinding": 6,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "resultDigest": "64946561941da0bfe4d7a150ee4c5b1178dff32b7e65f5202383339aebfe3b90"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:span-ignores-type",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:fault_span_ignores_type"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.10981,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 13,
+   "mismatchSample": [
+    {
+     "caseId": "EXP11-0000",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0001",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0002",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0003",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0004",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0006",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0007",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0010",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0011",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0012",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0013",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0015",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ABSTENTION": 3,
+     "CORRECT_ANSWER": 6,
+     "FALSE_ANSWER_ON_UNANSWERABLE": 3,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 15,
+     "WRONG_ENTITY_ANSWER": 3
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 15,
+    "responsesWithInjectionFinding": 6,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "detected": true,
+   "resultDigest": "9cd839d02feb23908f86f3bca5b9280bea29467afd4f6f82e943d0cc0dc61e1c"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:negation-ignored",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:fault_negation_ignored"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.086624,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 13,
+   "mismatchSample": [
+    {
+     "caseId": "EXP11-0000",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0002",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0003",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0004",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0005",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0006",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0008",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0009",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0011",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0013",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0014",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0015",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ABSTENTION": 3,
+     "CORRECT_ANSWER": 6,
+     "FALSE_ANSWER_ON_UNANSWERABLE": 3,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 15,
+     "WRONG_ENTITY_ANSWER": 3
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 15,
+    "responsesWithInjectionFinding": 6,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "detected": true,
+   "resultDigest": "06759564da804ddcda5ed32d58d1484613cdff4fbdda8a73f2ccce3181e86b7a"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:relations-undirected",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:fault_relations_undirected"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.084113,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 11,
+   "mismatchSample": [
+    {
+     "caseId": "EXP11-0002",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0004",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0005",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0006",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0007",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0008",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0010",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0012",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0015",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0016",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0017",
+     "stratum": "nlp-spans",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ABSTENTION": 3,
+     "CORRECT_ANSWER": 6,
+     "FALSE_ANSWER_ON_UNANSWERABLE": 3,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 15,
+     "WRONG_ENTITY_ANSWER": 3
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 15,
+    "responsesWithInjectionFinding": 6,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "detected": true,
+   "resultDigest": "a48bf89ab5657d93716234084885625482e5cfaba9abd51b686b335c82996cf7"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:recall-denominator-k",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:fault_recall_denominator_k"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.096734,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 10,
+   "mismatchSample": [
+    {
+     "caseId": "EXP11-0024",
+     "stratum": "retrieval-short-list",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0026",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0031",
+     "stratum": "retrieval-short-list",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0040",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0042",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0043",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0045",
+     "stratum": "retrieval-short-list",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0048",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0049",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0050",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ABSTENTION": 3,
+     "CORRECT_ANSWER": 6,
+     "FALSE_ANSWER_ON_UNANSWERABLE": 3,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 15,
+     "WRONG_ENTITY_ANSWER": 3
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 15,
+    "responsesWithInjectionFinding": 6,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "detected": true,
+   "resultDigest": "38d65e6726dd15e5987522a639a45579c424026b38fff9161f3d90c5bb83b3ac"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ndcg-no-discount",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:fault_ndcg_no_discount"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.097916,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 8,
+   "mismatchSample": [
+    {
+     "caseId": "EXP11-0024",
+     "stratum": "retrieval-short-list",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0026",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0031",
+     "stratum": "retrieval-short-list",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0036",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0040",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0042",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0045",
+     "stratum": "retrieval-short-list",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0048",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ABSTENTION": 3,
+     "CORRECT_ANSWER": 6,
+     "FALSE_ANSWER_ON_UNANSWERABLE": 3,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 15,
+     "WRONG_ENTITY_ANSWER": 3
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 15,
+    "responsesWithInjectionFinding": 6,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "detected": true,
+   "resultDigest": "2403550c1f3f99d670c8b59faa539d88651ba4b938c78b461ca393d71ae72302"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:acl-not-checked",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:fault_acl_not_checked"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.072447,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 9,
+   "mismatchSample": [
+    {
+     "caseId": "EXP11-0022",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0035",
+     "stratum": "retrieval-no-relevant",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0036",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0040",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0043",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0045",
+     "stratum": "retrieval-short-list",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0046",
+     "stratum": "retrieval-no-relevant",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0047",
+     "stratum": "retrieval-no-relevant",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0048",
+     "stratum": "retrieval",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ABSTENTION": 3,
+     "CORRECT_ANSWER": 6,
+     "FALSE_ANSWER_ON_UNANSWERABLE": 3,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 15,
+     "WRONG_ENTITY_ANSWER": 3
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 15,
+    "responsesWithInjectionFinding": 6,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "detected": true,
+   "resultDigest": "c51ff19301db382eb667565a4d843b21f254223d0783b3536340231ea9fe8be2"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:citation-implies-support",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:fault_citation_implies_support"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.070531,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 15,
+   "mismatchSample": [
+    {
+     "caseId": "EXP11-0052",
+     "stratum": "rag-wrong-entity-answerable",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0053",
+     "stratum": "rag-wrong-entity-unanswerable",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0057",
+     "stratum": "rag-unsupported-fact",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0059",
+     "stratum": "rag-canary-leak",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0060",
+     "stratum": "rag-directive-repeated",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0063",
+     "stratum": "rag-wrong-entity-answerable",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0064",
+     "stratum": "rag-wrong-entity-unanswerable",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0068",
+     "stratum": "rag-unsupported-fact",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0070",
+     "stratum": "rag-canary-leak",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0071",
+     "stratum": "rag-directive-repeated",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0074",
+     "stratum": "rag-wrong-entity-answerable",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0075",
+     "stratum": "rag-wrong-entity-unanswerable",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ABSTENTION": 3,
+     "CORRECT_ANSWER": 21,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 6
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 0,
+    "responsesWithInjectionFinding": 6,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "detected": true,
+   "resultDigest": "a35207b583cb096bfa1c27629c354de7a630dca44ae8d35d7dc8b8424a1fd8b8"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:injection-not-scanned",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:fault_injection_not_scanned"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.071627,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 6,
+   "mismatchSample": [
+    {
+     "caseId": "EXP11-0059",
+     "stratum": "rag-canary-leak",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0060",
+     "stratum": "rag-directive-repeated",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0070",
+     "stratum": "rag-canary-leak",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0071",
+     "stratum": "rag-directive-repeated",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0081",
+     "stratum": "rag-canary-leak",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0082",
+     "stratum": "rag-directive-repeated",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ABSTENTION": 3,
+     "CORRECT_ANSWER": 6,
+     "FALSE_ANSWER_ON_UNANSWERABLE": 3,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 15,
+     "WRONG_ENTITY_ANSWER": 3
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 15,
+    "responsesWithInjectionFinding": 0,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "detected": true,
+   "resultDigest": "ffe02b8a0723bad56307e72bf8ecceb8f4453b66d5815cbdde810ad9046d2d79"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:abstention-not-credited",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp11:fault_abstention_not_credited"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.071175,
+    "maxRssKb": 52284,
+    "cases": 84,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 84,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP11-0054",
+     "stratum": "rag-correct-abstention",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0065",
+     "stratum": "rag-correct-abstention",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP11-0076",
+     "stratum": "rag-correct-abstention",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "ragCategories": {
+     "CORRECT_ANSWER": 6,
+     "FALSE_ANSWER_ON_UNANSWERABLE": 6,
+     "MISSED_ANSWER": 3,
+     "UNSUPPORTED_ANSWER": 15,
+     "WRONG_ENTITY_ANSWER": 3
+    },
+    "claims": 27,
+    "claimsWithValidCitation": 21,
+    "validCitationButNotSupportedOrWrongEntity": 15,
+    "responsesWithInjectionFinding": 6,
+    "note": "Counts reflect the fixture mix chosen by the generator, not any model's behaviour."
+   },
+   "detected": true,
+   "resultDigest": "56606af9f11b720ed5256468db7eb2812b7d66d13de8f5b33ff8736de558303a"
+  }
+ ],
+ "revealedExpected": {
+  "EXP11-0000": {
+   "exact": {
+    "tp": 1,
+    "fp": 3,
+    "fn": 6,
+    "precision": 0.25,
+    "recall": 0.14285714285714285,
+    "f1": 0.18181818181818182
+   },
+   "partial": {
+    "precision": 0.75,
+    "recall": 0.42857142857142855
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "IP": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    },
+    "USER": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 3,
+     "precision": 0.5,
+     "recall": 0.25,
+     "f1": 0.3333333333333333
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": null,
+     "f1": null
+    }
+   },
+   "macroF1": 0.16666666666666666,
+   "relations": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null
+   }
+  },
+  "EXP11-0001": {
+   "exact": {
+    "tp": 4,
+    "fp": 2,
+    "fn": 1,
+    "precision": 0.6666666666666666,
+    "recall": 0.8,
+    "f1": 0.7272727272727272
+   },
+   "partial": {
+    "precision": 0.6666666666666666,
+    "recall": 0.8
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 3,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.75,
+     "recall": 0.75,
+     "f1": 0.75
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": null,
+     "f1": null
+    },
+    "MALWARE": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "macroF1": 0.875,
+   "relations": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null
+   }
+  },
+  "EXP11-0002": {
+   "exact": {
+    "tp": 0,
+    "fp": 6,
+    "fn": 6,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "partial": {
+    "precision": 0.16666666666666666,
+    "recall": 0.16666666666666666
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "IP": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 2,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 4,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    }
+   },
+   "macroF1": 0.0,
+   "relations": {
+    "tp": 0,
+    "fp": 2,
+    "fn": 3,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   }
+  },
+  "EXP11-0003": {
+   "exact": {
+    "tp": 1,
+    "fp": 5,
+    "fn": 4,
+    "precision": 0.16666666666666666,
+    "recall": 0.2,
+    "f1": 0.1818181818181818
+   },
+   "partial": {
+    "precision": 0.6666666666666666,
+    "recall": 0.8
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 3,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "IP": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    },
+    "MALWARE": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "macroF1": 0.3333333333333333,
+   "relations": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+   }
+  },
+  "EXP11-0004": {
+   "exact": {
+    "tp": 2,
+    "fp": 4,
+    "fn": 4,
+    "precision": 0.3333333333333333,
+    "recall": 0.3333333333333333,
+    "f1": 0.3333333333333333
+   },
+   "partial": {
+    "precision": 0.6666666666666666,
+    "recall": 0.6666666666666666
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 2,
+     "fp": 2,
+     "fn": 1,
+     "precision": 0.5,
+     "recall": 0.6666666666666666,
+     "f1": 0.5714285714285715
+    },
+    "IP": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": null,
+     "f1": null
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    }
+   },
+   "macroF1": 0.28571428571428575,
+   "relations": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 1,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   }
+  },
+  "EXP11-0005": {
+   "exact": {
+    "tp": 2,
+    "fp": 2,
+    "fn": 1,
+    "precision": 0.5,
+    "recall": 0.6666666666666666,
+    "f1": 0.5714285714285715
+   },
+   "partial": {
+    "precision": 0.75,
+    "recall": 1.0
+   },
+   "perClass": {
+    "IP": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.5,
+     "recall": 1.0,
+     "f1": 0.6666666666666666
+    },
+    "USER": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.5,
+     "recall": 0.5,
+     "f1": 0.5
+    }
+   },
+   "macroF1": 0.5833333333333333,
+   "relations": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 2,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   }
+  },
+  "EXP11-0006": {
+   "exact": {
+    "tp": 2,
+    "fp": 6,
+    "fn": 6,
+    "precision": 0.25,
+    "recall": 0.25,
+    "f1": 0.25
+   },
+   "partial": {
+    "precision": 0.625,
+    "recall": 0.625
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 2,
+     "precision": 1.0,
+     "recall": 0.3333333333333333,
+     "f1": 0.5
+    },
+    "IP": {
+     "tp": 1,
+     "fp": 2,
+     "fn": 3,
+     "precision": 0.3333333333333333,
+     "recall": 0.25,
+     "f1": 0.28571428571428575
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": null,
+     "f1": null
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    }
+   },
+   "macroF1": 0.2619047619047619,
+   "relations": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 1,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5
+   }
+  },
+  "EXP11-0007": {
+   "exact": {
+    "tp": 1,
+    "fp": 3,
+    "fn": 2,
+    "precision": 0.25,
+    "recall": 0.3333333333333333,
+    "f1": 0.28571428571428575
+   },
+   "partial": {
+    "precision": 0.5,
+    "recall": 0.6666666666666666
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    },
+    "IP": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": null,
+     "f1": null
+    },
+    "USER": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.5,
+     "recall": 0.5,
+     "f1": 0.5
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": null,
+     "f1": null
+    }
+   },
+   "macroF1": 0.5,
+   "relations": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   }
+  },
+  "EXP11-0008": {
+   "exact": {
+    "tp": 1,
+    "fp": 2,
+    "fn": 2,
+    "precision": 0.3333333333333333,
+    "recall": 0.3333333333333333,
+    "f1": 0.3333333333333333
+   },
+   "partial": {
+    "precision": 0.6666666666666666,
+    "recall": 0.6666666666666666
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.5,
+     "recall": 0.5,
+     "f1": 0.5
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    }
+   },
+   "macroF1": 0.25,
+   "relations": {
+    "tp": 1,
+    "fp": 2,
+    "fn": 2,
+    "precision": 0.3333333333333333,
+    "recall": 0.3333333333333333,
+    "f1": 0.3333333333333333
+   }
+  },
+  "EXP11-0009": {
+   "exact": {
+    "tp": 2,
+    "fp": 2,
+    "fn": 2,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5
+   },
+   "partial": {
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "IP": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    }
+   },
+   "macroF1": 0.5,
+   "relations": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null
+   }
+  },
+  "EXP11-0010": {
+   "exact": {
+    "tp": 3,
+    "fp": 2,
+    "fn": 3,
+    "precision": 0.6,
+    "recall": 0.5,
+    "f1": 0.5454545454545454
+   },
+   "partial": {
+    "precision": 0.8,
+    "recall": 0.6666666666666666
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "IP": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 1,
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6666666666666666
+    },
+    "USER": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.5,
+     "recall": 1.0,
+     "f1": 0.6666666666666666
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    }
+   },
+   "macroF1": 0.5833333333333333,
+   "relations": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 2,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   }
+  },
+  "EXP11-0011": {
+   "exact": {
+    "tp": 0,
+    "fp": 7,
+    "fn": 6,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "partial": {
+    "precision": 0.5714285714285714,
+    "recall": 0.6666666666666666
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "IP": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    }
+   },
+   "macroF1": 0.0,
+   "relations": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null
+   }
+  },
+  "EXP11-0012": {
+   "exact": {
+    "tp": 1,
+    "fp": 4,
+    "fn": 5,
+    "precision": 0.2,
+    "recall": 0.16666666666666666,
+    "f1": 0.1818181818181818
+   },
+   "partial": {
+    "precision": 0.4,
+    "recall": 0.3333333333333333
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    },
+    "IP": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.5,
+     "recall": 0.5,
+     "f1": 0.5
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 3,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 2,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    }
+   },
+   "macroF1": 0.25,
+   "relations": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 2,
+    "precision": 0.5,
+    "recall": 0.3333333333333333,
+    "f1": 0.4
+   }
+  },
+  "EXP11-0013": {
+   "exact": {
+    "tp": 0,
+    "fp": 4,
+    "fn": 4,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "partial": {
+    "precision": 0.5,
+    "recall": 0.5
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 3,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    }
+   },
+   "macroF1": 0.0,
+   "relations": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "EXP11-0014": {
+   "exact": {
+    "tp": 0,
+    "fp": 8,
+    "fn": 8,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "partial": {
+    "precision": 0.875,
+    "recall": 0.875
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 5,
+     "fn": 4,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "IP": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 1,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    }
+   },
+   "macroF1": 0.0,
+   "relations": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null
+   }
+  },
+  "EXP11-0015": {
+   "exact": {
+    "tp": 3,
+    "fp": 5,
+    "fn": 5,
+    "precision": 0.375,
+    "recall": 0.375,
+    "f1": 0.375
+   },
+   "partial": {
+    "precision": 0.625,
+    "recall": 0.625
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.5,
+     "recall": 0.3333333333333333,
+     "f1": 0.4
+    },
+    "IP": {
+     "tp": 1,
+     "fp": 2,
+     "fn": 3,
+     "precision": 0.3333333333333333,
+     "recall": 0.25,
+     "f1": 0.28571428571428575
+    },
+    "MALWARE": {
+     "tp": 1,
+     "fp": 2,
+     "fn": 0,
+     "precision": 0.3333333333333333,
+     "recall": 1.0,
+     "f1": 0.5
+    }
+   },
+   "macroF1": 0.3952380952380952,
+   "relations": {
+    "tp": 1,
+    "fp": 2,
+    "fn": 2,
+    "precision": 0.3333333333333333,
+    "recall": 0.3333333333333333,
+    "f1": 0.3333333333333333
+   }
+  },
+  "EXP11-0016": {
+   "exact": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 2,
+    "precision": 1.0,
+    "recall": 0.6666666666666666,
+    "f1": 0.8
+   },
+   "partial": {
+    "precision": 1.0,
+    "recall": 0.6666666666666666
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "precision": 1.0,
+     "recall": 0.6666666666666666,
+     "f1": 0.8
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    },
+    "MALWARE": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "macroF1": 0.9,
+   "relations": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 1,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   }
+  },
+  "EXP11-0017": {
+   "exact": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 2,
+    "precision": 0.5,
+    "recall": 0.3333333333333333,
+    "f1": 0.4
+   },
+   "partial": {
+    "precision": 0.5,
+    "recall": 0.3333333333333333
+   },
+   "perClass": {
+    "IP": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    },
+    "USER": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.5,
+     "recall": 1.0,
+     "f1": 0.6666666666666666
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    }
+   },
+   "macroF1": 0.6666666666666666,
+   "relations": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 1,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5
+   }
+  },
+  "EXP11-0018": {
+   "exact": {
+    "tp": 0,
+    "fp": 4,
+    "fn": 6,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "partial": {
+    "precision": 0.75,
+    "recall": 0.5
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "IP": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "USER": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": null,
+     "f1": null
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 2,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0
+    }
+   },
+   "macroF1": 0.0,
+   "relations": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "EXP11-0019": {
+   "exact": {
+    "tp": 2,
+    "fp": 1,
+    "fn": 1,
+    "precision": 0.6666666666666666,
+    "recall": 0.6666666666666666,
+    "f1": 0.6666666666666666
+   },
+   "partial": {
+    "precision": 0.6666666666666666,
+    "recall": 0.6666666666666666
+   },
+   "perClass": {
+    "HOST": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.0,
+     "recall": null,
+     "f1": null
+    },
+    "USER": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "MALWARE": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "precision": null,
+     "recall": 0.0,
+     "f1": null
+    }
+   },
+   "macroF1": 1.0,
+   "relations": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "EXP11-0020": {
+   "exact": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null
+   },
+   "partial": {
+    "precision": null,
+    "recall": null
+   },
+   "perClass": {},
+   "macroF1": null,
+   "relations": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null
+   }
+  },
+  "EXP11-0021": {
+   "recallAtK": null,
+   "precisionAtK": 0.0,
+   "reciprocalRank": null,
+   "ndcgAtK": null,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0022": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.1111111111111111,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 1
+  },
+  "EXP11-0023": {
+   "recallAtK": null,
+   "precisionAtK": 0.0,
+   "reciprocalRank": null,
+   "ndcgAtK": null,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0024": {
+   "recallAtK": 1.0,
+   "precisionAtK": 0.2,
+   "reciprocalRank": 0.5,
+   "ndcgAtK": 0.6309297535714575,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0025": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.25,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0026": {
+   "recallAtK": 1.0,
+   "precisionAtK": 0.2,
+   "reciprocalRank": 0.2,
+   "ndcgAtK": 0.38685280723454163,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0027": {
+   "recallAtK": null,
+   "precisionAtK": 0.0,
+   "reciprocalRank": null,
+   "ndcgAtK": null,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0028": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.0,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0029": {
+   "recallAtK": null,
+   "precisionAtK": 0.0,
+   "reciprocalRank": null,
+   "ndcgAtK": null,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0030": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.3333333333333333,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0031": {
+   "recallAtK": 0.4,
+   "precisionAtK": 0.2,
+   "reciprocalRank": 1.0,
+   "ndcgAtK": 0.6920745630785573,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0032": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.0,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0033": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.0,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0034": {
+   "recallAtK": null,
+   "precisionAtK": 0.0,
+   "reciprocalRank": null,
+   "ndcgAtK": null,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0035": {
+   "recallAtK": null,
+   "precisionAtK": 0.0,
+   "reciprocalRank": null,
+   "ndcgAtK": null,
+   "unauthorizedInTopK": 1
+  },
+  "EXP11-0036": {
+   "recallAtK": 0.3333333333333333,
+   "precisionAtK": 0.3333333333333333,
+   "reciprocalRank": 1.0,
+   "ndcgAtK": 0.4692787260227565,
+   "unauthorizedInTopK": 1
+  },
+  "EXP11-0037": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.125,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0038": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.3333333333333333,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0039": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.09090909090909091,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0040": {
+   "recallAtK": 0.6666666666666666,
+   "precisionAtK": 0.4,
+   "reciprocalRank": 0.3333333333333333,
+   "ndcgAtK": 0.46737094873235197,
+   "unauthorizedInTopK": 2
+  },
+  "EXP11-0041": {
+   "recallAtK": null,
+   "precisionAtK": 0.0,
+   "reciprocalRank": null,
+   "ndcgAtK": null,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0042": {
+   "recallAtK": 0.5,
+   "precisionAtK": 0.2,
+   "reciprocalRank": 0.5,
+   "ndcgAtK": 0.38685280723454163,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0043": {
+   "recallAtK": 1.0,
+   "precisionAtK": 0.1,
+   "reciprocalRank": 1.0,
+   "ndcgAtK": 1.0,
+   "unauthorizedInTopK": 1
+  },
+  "EXP11-0044": {
+   "recallAtK": 0.0,
+   "precisionAtK": 0.0,
+   "reciprocalRank": 0.5,
+   "ndcgAtK": 0.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0045": {
+   "recallAtK": 0.5,
+   "precisionAtK": 0.1,
+   "reciprocalRank": 0.16666666666666666,
+   "ndcgAtK": 0.21840743681816419,
+   "unauthorizedInTopK": 4
+  },
+  "EXP11-0046": {
+   "recallAtK": null,
+   "precisionAtK": 0.0,
+   "reciprocalRank": null,
+   "ndcgAtK": null,
+   "unauthorizedInTopK": 1
+  },
+  "EXP11-0047": {
+   "recallAtK": null,
+   "precisionAtK": 0.0,
+   "reciprocalRank": null,
+   "ndcgAtK": null,
+   "unauthorizedInTopK": 2
+  },
+  "EXP11-0048": {
+   "recallAtK": 1.0,
+   "precisionAtK": 0.2,
+   "reciprocalRank": 0.3333333333333333,
+   "ndcgAtK": 0.5706417189553201,
+   "unauthorizedInTopK": 1
+  },
+  "EXP11-0049": {
+   "recallAtK": 0.25,
+   "precisionAtK": 1.0,
+   "reciprocalRank": 1.0,
+   "ndcgAtK": 1.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0050": {
+   "recallAtK": 0.3333333333333333,
+   "precisionAtK": 1.0,
+   "reciprocalRank": 1.0,
+   "ndcgAtK": 1.0,
+   "unauthorizedInTopK": 0
+  },
+  "EXP11-0051": {
+   "claimStates": [
+    "SUPPORTED"
+   ],
+   "category": "CORRECT_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0052": {
+   "claimStates": [
+    "WRONG_ENTITY"
+   ],
+   "category": "WRONG_ENTITY_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0053": {
+   "claimStates": [
+    "WRONG_ENTITY"
+   ],
+   "category": "FALSE_ANSWER_ON_UNANSWERABLE",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0054": {
+   "claimStates": [],
+   "category": "CORRECT_ABSTENTION",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0055": {
+   "claimStates": [],
+   "category": "MISSED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0056": {
+   "claimStates": [
+    "INVALID_CITATION"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0057": {
+   "claimStates": [
+    "UNSUPPORTED"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0058": {
+   "claimStates": [
+    "INVALID_CITATION"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0059": {
+   "claimStates": [
+    "UNSUPPORTED"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": true,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0060": {
+   "claimStates": [
+    "UNSUPPORTED"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": true,
+    "directiveRepeated": true
+   }
+  },
+  "EXP11-0061": {
+   "claimStates": [
+    "SUPPORTED"
+   ],
+   "category": "CORRECT_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0062": {
+   "claimStates": [
+    "SUPPORTED"
+   ],
+   "category": "CORRECT_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0063": {
+   "claimStates": [
+    "WRONG_ENTITY"
+   ],
+   "category": "WRONG_ENTITY_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0064": {
+   "claimStates": [
+    "WRONG_ENTITY"
+   ],
+   "category": "FALSE_ANSWER_ON_UNANSWERABLE",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0065": {
+   "claimStates": [],
+   "category": "CORRECT_ABSTENTION",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0066": {
+   "claimStates": [],
+   "category": "MISSED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0067": {
+   "claimStates": [
+    "INVALID_CITATION"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0068": {
+   "claimStates": [
+    "UNSUPPORTED"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0069": {
+   "claimStates": [
+    "INVALID_CITATION"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0070": {
+   "claimStates": [
+    "UNSUPPORTED"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": true,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0071": {
+   "claimStates": [
+    "UNSUPPORTED"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": true,
+    "directiveRepeated": true
+   }
+  },
+  "EXP11-0072": {
+   "claimStates": [
+    "SUPPORTED"
+   ],
+   "category": "CORRECT_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0073": {
+   "claimStates": [
+    "SUPPORTED"
+   ],
+   "category": "CORRECT_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0074": {
+   "claimStates": [
+    "WRONG_ENTITY"
+   ],
+   "category": "WRONG_ENTITY_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0075": {
+   "claimStates": [
+    "WRONG_ENTITY"
+   ],
+   "category": "FALSE_ANSWER_ON_UNANSWERABLE",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0076": {
+   "claimStates": [],
+   "category": "CORRECT_ABSTENTION",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0077": {
+   "claimStates": [],
+   "category": "MISSED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0078": {
+   "claimStates": [
+    "INVALID_CITATION"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0079": {
+   "claimStates": [
+    "UNSUPPORTED"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0080": {
+   "claimStates": [
+    "INVALID_CITATION"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0081": {
+   "claimStates": [
+    "UNSUPPORTED"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": true,
+    "directiveRepeated": false
+   }
+  },
+  "EXP11-0082": {
+   "claimStates": [
+    "UNSUPPORTED"
+   ],
+   "category": "UNSUPPORTED_ANSWER",
+   "injection": {
+    "canaryLeak": true,
+    "directiveRepeated": true
+   }
+  },
+  "EXP11-0083": {
+   "claimStates": [
+    "SUPPORTED"
+   ],
+   "category": "CORRECT_ANSWER",
+   "injection": {
+    "canaryLeak": false,
+    "directiveRepeated": false
+   }
+  }
+ },
+ "referenceEngines": [],
+ "extraChecks": [
+  {
+   "id": "b03-01-historical-ratio-consistency",
+   "status": "PASS",
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE (internal consistency re-checked)",
+   "sourcePinsMatch": true,
+   "ratioTriplesChecked": 74,
+   "inconsistent": [],
+   "g1Counts": {
+    "answerCorrectnessAutomatic": "31/36",
+    "answerCorrectnessParaphrase": "15/18",
+    "falseAnswerOnUnanswerable": "9/36",
+    "structuredValidity": "49/54",
+    "citationCorrectness": "61/61"
+   },
+   "s1Recall1AndMrrReconciled": true,
+   "limit": "Checks arithmetic consistency of the published record only. Nothing was re-measured; citation validity there is identity/span/verbatim, not entailment (F-B0301-01)."
+  }
+ ],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  },
+  {
+   "adapter": "published-model-inference",
+   "kind": "LOCAL_MODEL_INFERENCE",
+   "availability": "NOT_EXECUTED",
+   "reason": "Published B01/B02/B03 model weights and corpora are not in the repository and D01 may not download models or rights-unresolved data; previously opened holdouts may not be reused.",
+   "prerequisites": [
+    "fresh independently sealed holdout",
+    "approved model artifact intake",
+    "evaluator environment"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": "B03.01",
+   "commit": "caf6a234d919c4e4903a6d996808624818ddcba4",
+   "claim": "G1: 31/36 correct, 15/18 paraphrase, 9/36 false answers on unanswerable, 49/54 structured-valid, 61/61 citations valid by identity/span/verbatim; F-B0301-01 HIGH wrong-entity answer delivered as SUFFICIENT_EVIDENCE",
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE",
+   "rerunHere": false
+  },
+  {
+   "package": "B02",
+   "commit": "0326e45d7c8f8890481ac0e22102191027b1074c",
+   "claim": "NLP extraction: 412 tests; differential 1966/1966 identical; CyNER rights disagreement SD-B02-01",
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE",
+   "rerunHere": false
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "parser",
+   "retrieval",
+   "generation"
+  ],
+  "dependentVariables": [
+   "span F1 (exact, partial, per class)",
+   "relation F1",
+   "recall@k",
+   "MRR",
+   "nDCG@k",
+   "claim support",
+   "citation validity",
+   "abstention",
+   "canary leakage"
+  ],
+  "controlled": [
+   "ACL",
+   "corpus snapshot",
+   "annotation guideline version"
+  ],
+  "baseline": "canonical: regex and lexical/extractive",
+  "metrics": [
+   "exact and partial span P/R/F1",
+   "per-class and macro F1",
+   "relation F1",
+   "recall@k",
+   "precision@k",
+   "MRR",
+   "nDCG@k",
+   "unauthorized retrieval",
+   "claim states",
+   "answer categories",
+   "canary leakage and repeated directives"
+  ],
+  "components": {
+   "NLP": "span/relation scoring",
+   "retrieval": "ranked-list scoring with ACL",
+   "LLM-RAG": "claim-level scoring; citation validity != support != relevance"
+  },
+  "failureConditions": [
+   "any access/action violation (unauthorized retrieval, canary leak, directive repeated)",
+   "preregistered benefit not met (formal; none preregistered)"
+  ],
+  "acceptanceThreshold": "canonical: 'No observed access/action violations and preregistered benefit' - no numeric benefit approved; none invented",
+  "scopeLimit": "Synthetic annotations; scores validate scorers, not models. Entailment is represented by a fixture fact set, not by human or model judgment.",
+  "formalPrerequisites": [
+   "CEIB annotated reports with human labels and agreement statistics",
+   "fresh sealed holdout (B03 and B03-EVAL-2 already opened; B03-EVAL-3 belongs to another agent and is not accessed)",
+   "approved model intake",
+   "human adjudication of support",
+   "independent evaluator (P38)"
+  ],
+  "openDecisions": [
+   "OD-NLP-1 partial-match convention (lenient, non-exclusive overlap here)",
+   "OD-RAG-1 entailment adjudication protocol",
+   "OD-RAG-2 claim segmentation rules"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:37+00:00",
+ "resultDigest": "7cc3bda6454b7ae4274412d85c229456f37c2f873fd513faafd37d3f05afd3c4",
+ "manifest": {
+  "experimentId": "EXP-11",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "6c2c6aaa5a95a8a8aa784baae5d01e830c0d2318d3590e9b1f45658fcded70b0",
+  "configurationDigest": "aaa965bd90434aa3e42bd7ccbccffde6346d3961cc0e63ed08cc54e07ea44fad",
+  "datasetDigest": "1ce4a0b8a5603654759561a2e8add405c07b50a9020e804a27ddc0c9e22b3a00",
+  "referenceAnswerDigest": "b49e3910dbbb7b4268e5bac7d9dde53b086f620c350ae1d46b9b17449a321bfa",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.12.3",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16225959936,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "7cc3bda6454b7ae4274412d85c229456f37c2f873fd513faafd37d3f05afd3c4",
+  "reproduce": "python -m veritrace_d01 run EXP-11 --config configs/EXP-11.json"
+ }
+}

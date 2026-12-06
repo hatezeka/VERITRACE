@@ -1,0 +1,2907 @@
+{
+ "experimentId": "EXP-05",
+ "canonicalTitle": "Missing Evidence Detection",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "SM-06 gap states over synthetic sequence/heartbeat traces against a batch observation oracle",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:31+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "hand: drop seq 2 -> confirmed at 8",
+    "pass": true
+   },
+   {
+    "vector": "hand: arrival exactly at deadline resolves",
+    "pass": true
+   },
+   {
+    "vector": "hand: late arrival reopens",
+    "pass": true
+   },
+   {
+    "vector": "hand: trailing loss unobservable",
+    "pass": true
+   },
+   {
+    "vector": "hand: no heartbeat at deadline -> UNKNOWN",
+    "pass": true
+   },
+   {
+    "vector": "hand: duplicate and conflict",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 120,
+  "strata": {
+   "closed-scope": 8,
+   "conflict": 8,
+   "delayed-at-deadline": 8,
+   "delayed-beyond-grace": 8,
+   "delayed-within-grace": 8,
+   "duplicate": 8,
+   "heartbeat-gap-only": 8,
+   "heartbeat-gap-with-loss": 8,
+   "missing": 8,
+   "mixed": 8,
+   "ordered": 8,
+   "out-of-order": 8,
+   "sparse-profile": 8,
+   "trailing-loss": 8,
+   "unknown-epoch": 8
+  },
+  "inputDigest": "5664436a8596b358e032c7e66309c754b725007a7d9a3a53c2b2361ab9890040",
+  "expectedDigest": "25f1fbf4bc9b34bea2101e5132c17ffe4ea8352ca3ed5268d557ee43d0edc876",
+  "sealCommitment": "fbfc06b97355385db5e7b06b2dbb27ee71c172f65d58f4f749c26bc09af1a54e",
+  "sealSalt": "7425bc6038c6b4d398dad7f66a81ed8a3e8c9120205e06b2f5f5bdd386cb33db",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp05:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.135983,
+    "maxRssKb": 51852,
+    "cases": 120,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 120,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "graceA": {
+     "confirmedGapPrecision": 0.6666666666666666,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 8,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 1.0,
+     "timeToConfirmation": {
+      "n": 24,
+      "min": 4.999999999999999,
+      "max": 5.0000000000000036,
+      "mean": 5.0,
+      "median": 5.0,
+      "p90": 5.0,
+      "p95": 5.000000000000003,
+      "p99": 5.0000000000000036,
+      "mad": 0.0,
+      "stdev": 1.0956461600101641e-15,
+      "cv": 2.1912923200203282e-16,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "graceB": {
+     "confirmedGapPrecision": 0.6666666666666666,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 8,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 1.0,
+     "timeToConfirmation": {
+      "n": 24,
+      "min": 12.0,
+      "max": 12.000000000000004,
+      "mean": 12.0,
+      "median": 12.0,
+      "p90": 12.000000000000002,
+      "p95": 12.000000000000004,
+      "p99": 12.000000000000004,
+      "mad": 0.0,
+      "stdev": 1.2830894009756391e-15,
+      "cv": 1.0692411674796993e-16,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "note": "Paired arms share trace seeds. Differences between arms describe these synthetic traces only; no benefit or latency budget is claimed (PD-08 open)."
+   },
+   "resultDigest": "353db7a88366efd05a543d413f2a806b42e0880c58fd03edf8bb55ee0612d459"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:missing-heartbeat-ignored",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp05:fault_ignore_health"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.106756,
+    "maxRssKb": 51856,
+    "cases": 120,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 120,
+   "mismatches": 8,
+   "mismatchSample": [
+    {
+     "caseId": "EXP05-heartbeat-gap-with-loss-0-A",
+     "stratum": "heartbeat-gap-with-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-heartbeat-gap-with-loss-0-B",
+     "stratum": "heartbeat-gap-with-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-heartbeat-gap-with-loss-1-A",
+     "stratum": "heartbeat-gap-with-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-heartbeat-gap-with-loss-1-B",
+     "stratum": "heartbeat-gap-with-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-heartbeat-gap-with-loss-2-A",
+     "stratum": "heartbeat-gap-with-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-heartbeat-gap-with-loss-2-B",
+     "stratum": "heartbeat-gap-with-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-heartbeat-gap-with-loss-3-A",
+     "stratum": "heartbeat-gap-with-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-heartbeat-gap-with-loss-3-B",
+     "stratum": "heartbeat-gap-with-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    }
+   ],
+   "metrics": {
+    "graceA": {
+     "confirmedGapPrecision": 0.7142857142857143,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 8,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 0.9285714285714286,
+     "timeToConfirmation": {
+      "n": 28,
+      "min": 4.999999999999999,
+      "max": 5.0000000000000036,
+      "mean": 5.0,
+      "median": 5.0,
+      "p90": 5.0,
+      "p95": 5.000000000000003,
+      "p99": 5.0000000000000036,
+      "mad": 0.0,
+      "stdev": 1.0255800994045674e-15,
+      "cv": 2.0511601988091348e-16,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "graceB": {
+     "confirmedGapPrecision": 0.7142857142857143,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 8,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 0.9285714285714286,
+     "timeToConfirmation": {
+      "n": 28,
+      "min": 12.0,
+      "max": 12.000000000000004,
+      "mean": 12.0,
+      "median": 12.0,
+      "p90": 12.000000000000002,
+      "p95": 12.000000000000004,
+      "p99": 12.000000000000004,
+      "mad": 0.0,
+      "stdev": 1.1842378929335002e-15,
+      "cv": 9.868649107779169e-17,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "note": "Paired arms share trace seeds. Differences between arms describe these synthetic traces only; no benefit or latency budget is claimed (PD-08 open)."
+   },
+   "detected": true,
+   "resultDigest": "06a7f5606957372dd5e0b3f0d0165119681501a8285f830e40f37ef26958b3e4"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:no-reopen-on-late-arrival",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp05:fault_no_reopen"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.104071,
+    "maxRssKb": 51856,
+    "cases": 120,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 120,
+   "mismatches": 16,
+   "mismatchSample": [
+    {
+     "caseId": "EXP05-delayed-beyond-grace-0-A",
+     "stratum": "delayed-beyond-grace",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-beyond-grace-0-B",
+     "stratum": "delayed-beyond-grace",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-beyond-grace-1-A",
+     "stratum": "delayed-beyond-grace",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-beyond-grace-1-B",
+     "stratum": "delayed-beyond-grace",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-beyond-grace-2-A",
+     "stratum": "delayed-beyond-grace",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-beyond-grace-2-B",
+     "stratum": "delayed-beyond-grace",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-beyond-grace-3-A",
+     "stratum": "delayed-beyond-grace",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-beyond-grace-3-B",
+     "stratum": "delayed-beyond-grace",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-mixed-0-A",
+     "stratum": "mixed",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-mixed-0-B",
+     "stratum": "mixed",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-mixed-1-A",
+     "stratum": "mixed",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-mixed-1-B",
+     "stratum": "mixed",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    }
+   ],
+   "metrics": {
+    "graceA": {
+     "confirmedGapPrecision": 0.6666666666666666,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 0,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 0.8571428571428571,
+     "timeToConfirmation": {
+      "n": 24,
+      "min": 4.999999999999999,
+      "max": 5.0000000000000036,
+      "mean": 5.0,
+      "median": 5.0,
+      "p90": 5.0,
+      "p95": 5.000000000000003,
+      "p99": 5.0000000000000036,
+      "mad": 0.0,
+      "stdev": 1.0956461600101641e-15,
+      "cv": 2.1912923200203282e-16,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "graceB": {
+     "confirmedGapPrecision": 0.6666666666666666,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 0,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 0.8571428571428571,
+     "timeToConfirmation": {
+      "n": 24,
+      "min": 12.0,
+      "max": 12.000000000000004,
+      "mean": 12.0,
+      "median": 12.0,
+      "p90": 12.000000000000002,
+      "p95": 12.000000000000004,
+      "p99": 12.000000000000004,
+      "mad": 0.0,
+      "stdev": 1.2830894009756391e-15,
+      "cv": 1.0692411674796993e-16,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "note": "Paired arms share trace seeds. Differences between arms describe these synthetic traces only; no benefit or latency budget is claimed (PD-08 open)."
+   },
+   "detected": true,
+   "resultDigest": "ab594260c05e5093318906677ea9cb16533437a717f90b2417234940c3a6b243"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:claims-unobservable",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp05:fault_claim_unobservable"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.105381,
+    "maxRssKb": 51856,
+    "cases": 120,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 120,
+   "mismatches": 16,
+   "mismatchSample": [
+    {
+     "caseId": "EXP05-trailing-loss-0-A",
+     "stratum": "trailing-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-trailing-loss-0-B",
+     "stratum": "trailing-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-trailing-loss-1-A",
+     "stratum": "trailing-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-trailing-loss-1-B",
+     "stratum": "trailing-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-trailing-loss-2-A",
+     "stratum": "trailing-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-trailing-loss-2-B",
+     "stratum": "trailing-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-trailing-loss-3-A",
+     "stratum": "trailing-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-trailing-loss-3-B",
+     "stratum": "trailing-loss",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-mixed-0-A",
+     "stratum": "mixed",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-mixed-0-B",
+     "stratum": "mixed",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-mixed-1-A",
+     "stratum": "mixed",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-mixed-1-B",
+     "stratum": "mixed",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    }
+   ],
+   "metrics": {
+    "graceA": {
+     "confirmedGapPrecision": 0.8181818181818182,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 8,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 20,
+     "statePathAgreement": 1.0,
+     "timeToConfirmation": {
+      "n": 44,
+      "min": 0.0,
+      "max": 5.0000000000000036,
+      "mean": 2.727272727272727,
+      "median": 4.999999999999999,
+      "p90": 5.0,
+      "p95": 5.0,
+      "p99": 5.0000000000000036,
+      "mad": 2.6645352591003757e-15,
+      "stdev": 2.5184310025465733,
+      "cv": 0.9234247009337436,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "graceB": {
+     "confirmedGapPrecision": 0.8181818181818182,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 8,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 20,
+     "statePathAgreement": 1.0,
+     "timeToConfirmation": {
+      "n": 44,
+      "min": 0.0,
+      "max": 12.000000000000004,
+      "mean": 6.545454545454546,
+      "median": 12.0,
+      "p90": 12.0,
+      "p95": 12.000000000000004,
+      "p99": 12.000000000000004,
+      "mad": 3.552713678800501e-15,
+      "stdev": 6.044234406111776,
+      "cv": 0.9234247009337434,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "note": "Paired arms share trace seeds. Differences between arms describe these synthetic traces only; no benefit or latency budget is claimed (PD-08 open)."
+   },
+   "detected": true,
+   "resultDigest": "4cf38e27c78b63edf5635570187edb850486de4bdb18aed859504e4a006d461d"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:deadline-off-by-one",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp05:fault_deadline_off_by_one"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.108903,
+    "maxRssKb": 51860,
+    "cases": 120,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 120,
+   "mismatches": 4,
+   "mismatchSample": [
+    {
+     "caseId": "EXP05-delayed-at-deadline-0-A",
+     "stratum": "delayed-at-deadline",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-at-deadline-1-A",
+     "stratum": "delayed-at-deadline",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-at-deadline-2-A",
+     "stratum": "delayed-at-deadline",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-delayed-at-deadline-3-A",
+     "stratum": "delayed-at-deadline",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    }
+   ],
+   "metrics": {
+    "graceA": {
+     "confirmedGapPrecision": 0.5714285714285714,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 12,
+     "prematureConfirmationsReopened": 12,
+     "delayedResolutions": 16,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 0.9285714285714286,
+     "timeToConfirmation": {
+      "n": 28,
+      "min": 4.999999999999999,
+      "max": 5.0000000000000036,
+      "mean": 5.0,
+      "median": 5.0,
+      "p90": 5.000000000000003,
+      "p95": 5.0000000000000036,
+      "p99": 5.0000000000000036,
+      "mad": 0.0,
+      "stdev": 1.2676509302665956e-15,
+      "cv": 2.535301860533191e-16,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "graceB": {
+     "confirmedGapPrecision": 0.6666666666666666,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 8,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 1.0,
+     "timeToConfirmation": {
+      "n": 24,
+      "min": 12.0,
+      "max": 12.000000000000004,
+      "mean": 12.0,
+      "median": 12.0,
+      "p90": 12.000000000000002,
+      "p95": 12.000000000000004,
+      "p99": 12.000000000000004,
+      "mad": 0.0,
+      "stdev": 1.2830894009756391e-15,
+      "cv": 1.0692411674796993e-16,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "note": "Paired arms share trace seeds. Differences between arms describe these synthetic traces only; no benefit or latency budget is claimed (PD-08 open)."
+   },
+   "detected": true,
+   "resultDigest": "409c419e19e81f17c52e469e92cb2d97ce143e67b2d620b8a5b3ff0d44396625"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ignores-epoch-authentication",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp05:fault_ignore_epoch_authentication"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.103023,
+    "maxRssKb": 51900,
+    "cases": 120,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 120,
+   "mismatches": 8,
+   "mismatchSample": [
+    {
+     "caseId": "EXP05-unknown-epoch-0-A",
+     "stratum": "unknown-epoch",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-unknown-epoch-0-B",
+     "stratum": "unknown-epoch",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-unknown-epoch-1-A",
+     "stratum": "unknown-epoch",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-unknown-epoch-1-B",
+     "stratum": "unknown-epoch",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-unknown-epoch-2-A",
+     "stratum": "unknown-epoch",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-unknown-epoch-2-B",
+     "stratum": "unknown-epoch",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-unknown-epoch-3-A",
+     "stratum": "unknown-epoch",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    },
+    {
+     "caseId": "EXP05-unknown-epoch-3-B",
+     "stratum": "unknown-epoch",
+     "problem": "wrong result",
+     "detail": "gaps differs"
+    }
+   ],
+   "metrics": {
+    "graceA": {
+     "confirmedGapPrecision": 0.7142857142857143,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 8,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 0.9285714285714286,
+     "timeToConfirmation": {
+      "n": 28,
+      "min": 4.999999999999999,
+      "max": 5.0000000000000036,
+      "mean": 5.0,
+      "median": 5.0,
+      "p90": 5.0,
+      "p95": 5.000000000000003,
+      "p99": 5.0000000000000036,
+      "mad": 0.0,
+      "stdev": 1.0255800994045674e-15,
+      "cv": 2.0511601988091348e-16,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "graceB": {
+     "confirmedGapPrecision": 0.7142857142857143,
+     "eligibleLostRecall": 1.0,
+     "falseConfirmations": 8,
+     "prematureConfirmationsReopened": 8,
+     "delayedResolutions": 20,
+     "claimsOnUnobservableRecords": 0,
+     "statePathAgreement": 0.9285714285714286,
+     "timeToConfirmation": {
+      "n": 28,
+      "min": 12.0,
+      "max": 12.000000000000004,
+      "mean": 12.0,
+      "median": 12.0,
+      "p90": 12.000000000000004,
+      "p95": 12.000000000000004,
+      "p99": 12.000000000000004,
+      "mad": 0.0,
+      "stdev": 1.3674401325394233e-15,
+      "cv": 1.1395334437828528e-16,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     }
+    },
+    "note": "Paired arms share trace seeds. Differences between arms describe these synthetic traces only; no benefit or latency budget is claimed (PD-08 open)."
+   },
+   "detected": true,
+   "resultDigest": "0f4dbe894f35064b28de2d906b97528920b0017985242c8817b347766f585110"
+  }
+ ],
+ "revealedExpected": {
+  "EXP05-closed-scope-0-A": {
+   "gaps": {
+    "31": {
+     "path": [
+      "PENDING",
+      "CLOSED_SCOPE"
+     ],
+     "openedAt": 32.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [
+    31,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "heartbeatGaps": 0
+  },
+  "EXP05-closed-scope-0-B": {
+   "gaps": {
+    "31": {
+     "path": [
+      "PENDING",
+      "CLOSED_SCOPE"
+     ],
+     "openedAt": 32.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [
+    31,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "heartbeatGaps": 0
+  },
+  "EXP05-closed-scope-1-A": {
+   "gaps": {
+    "8": {
+     "path": [
+      "PENDING",
+      "CLOSED_SCOPE"
+     ],
+     "openedAt": 9.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [
+    8,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "heartbeatGaps": 0
+  },
+  "EXP05-closed-scope-1-B": {
+   "gaps": {
+    "8": {
+     "path": [
+      "PENDING",
+      "CLOSED_SCOPE"
+     ],
+     "openedAt": 9.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [
+    8,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "heartbeatGaps": 0
+  },
+  "EXP05-closed-scope-2-A": {
+   "gaps": {
+    "32": {
+     "path": [
+      "PENDING",
+      "CLOSED_SCOPE"
+     ],
+     "openedAt": 33.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [
+    32,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "heartbeatGaps": 0
+  },
+  "EXP05-closed-scope-2-B": {
+   "gaps": {
+    "32": {
+     "path": [
+      "PENDING",
+      "CLOSED_SCOPE"
+     ],
+     "openedAt": 33.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [
+    32,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "heartbeatGaps": 0
+  },
+  "EXP05-closed-scope-3-A": {
+   "gaps": {
+    "21": {
+     "path": [
+      "PENDING",
+      "CLOSED_SCOPE"
+     ],
+     "openedAt": 22.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [
+    21,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "heartbeatGaps": 0
+  },
+  "EXP05-closed-scope-3-B": {
+   "gaps": {
+    "21": {
+     "path": [
+      "PENDING",
+      "CLOSED_SCOPE"
+     ],
+     "openedAt": 22.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [
+    21,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "heartbeatGaps": 0
+  },
+  "EXP05-conflict-0-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [
+    36
+   ],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-conflict-0-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [
+    36
+   ],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-conflict-1-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [
+    18
+   ],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-conflict-1-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [
+    18
+   ],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-conflict-2-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [
+    17
+   ],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-conflict-2-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [
+    17
+   ],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-conflict-3-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [
+    35
+   ],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-conflict-3-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [
+    35
+   ],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-at-deadline-0-A": {
+   "gaps": {
+    "22": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 23.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-at-deadline-0-B": {
+   "gaps": {
+    "22": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 23.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-at-deadline-1-A": {
+   "gaps": {
+    "26": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 27.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-at-deadline-1-B": {
+   "gaps": {
+    "26": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 27.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-at-deadline-2-A": {
+   "gaps": {
+    "27": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 28.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-at-deadline-2-B": {
+   "gaps": {
+    "27": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 28.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-at-deadline-3-A": {
+   "gaps": {
+    "11": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 12.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-at-deadline-3-B": {
+   "gaps": {
+    "11": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 12.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-beyond-grace-0-A": {
+   "gaps": {
+    "8": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 9.2,
+     "confirmedAt": 14.2
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-beyond-grace-0-B": {
+   "gaps": {
+    "8": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 9.2,
+     "confirmedAt": 21.2
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-beyond-grace-1-A": {
+   "gaps": {
+    "22": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 23.1,
+     "confirmedAt": 28.1
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-beyond-grace-1-B": {
+   "gaps": {
+    "22": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 23.1,
+     "confirmedAt": 35.1
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-beyond-grace-2-A": {
+   "gaps": {
+    "32": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 33.0,
+     "confirmedAt": 38.0
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-beyond-grace-2-B": {
+   "gaps": {
+    "32": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 33.0,
+     "confirmedAt": 45.0
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-beyond-grace-3-A": {
+   "gaps": {
+    "21": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 22.1,
+     "confirmedAt": 27.1
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-beyond-grace-3-B": {
+   "gaps": {
+    "21": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 22.1,
+     "confirmedAt": 34.1
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-within-grace-0-A": {
+   "gaps": {
+    "35": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 36.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-within-grace-0-B": {
+   "gaps": {
+    "35": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 36.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-within-grace-1-A": {
+   "gaps": {
+    "13": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 14.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-within-grace-1-B": {
+   "gaps": {
+    "13": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 14.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-within-grace-2-A": {
+   "gaps": {
+    "11": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 12.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-within-grace-2-B": {
+   "gaps": {
+    "11": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 12.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-within-grace-3-A": {
+   "gaps": {
+    "28": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 29.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-delayed-within-grace-3-B": {
+   "gaps": {
+    "28": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 29.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-duplicate-0-A": {
+   "gaps": {},
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-duplicate-0-B": {
+   "gaps": {},
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-duplicate-1-A": {
+   "gaps": {},
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-duplicate-1-B": {
+   "gaps": {},
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-duplicate-2-A": {
+   "gaps": {},
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-duplicate-2-B": {
+   "gaps": {},
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-duplicate-3-A": {
+   "gaps": {},
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-duplicate-3-B": {
+   "gaps": {},
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-heartbeat-gap-only-0-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-only-0-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-only-1-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-only-1-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-only-2-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-only-2-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-only-3-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-only-3-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-with-loss-0-A": {
+   "gaps": {
+    "29": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 30.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-with-loss-0-B": {
+   "gaps": {
+    "29": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 30.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-with-loss-1-A": {
+   "gaps": {
+    "20": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 21.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-with-loss-1-B": {
+   "gaps": {
+    "20": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 21.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-with-loss-2-A": {
+   "gaps": {
+    "23": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 24.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-with-loss-2-B": {
+   "gaps": {
+    "23": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 24.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-with-loss-3-A": {
+   "gaps": {
+    "2": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 3.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-heartbeat-gap-with-loss-3-B": {
+   "gaps": {
+    "2": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 3.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 1
+  },
+  "EXP05-missing-0-A": {
+   "gaps": {
+    "16": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 17.1,
+     "confirmedAt": 22.1
+    },
+    "20": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 21.2,
+     "confirmedAt": 26.2
+    },
+    "31": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 32.0,
+     "confirmedAt": 37.0
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-missing-0-B": {
+   "gaps": {
+    "16": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 17.1,
+     "confirmedAt": 29.1
+    },
+    "20": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 21.2,
+     "confirmedAt": 33.2
+    },
+    "31": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 32.0,
+     "confirmedAt": 44.0
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-missing-1-A": {
+   "gaps": {
+    "12": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 13.2,
+     "confirmedAt": 18.2
+    },
+    "30": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 31.0,
+     "confirmedAt": 36.0
+    },
+    "36": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 37.0,
+     "confirmedAt": 42.0
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-missing-1-B": {
+   "gaps": {
+    "12": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 13.2,
+     "confirmedAt": 25.2
+    },
+    "30": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 31.0,
+     "confirmedAt": 43.0
+    },
+    "36": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 37.0,
+     "confirmedAt": 49.0
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-missing-2-A": {
+   "gaps": {
+    "3": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 4.2,
+     "confirmedAt": 9.2
+    },
+    "17": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 18.0,
+     "confirmedAt": 23.0
+    },
+    "29": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 30.1,
+     "confirmedAt": 35.1
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-missing-2-B": {
+   "gaps": {
+    "3": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 4.2,
+     "confirmedAt": 16.2
+    },
+    "17": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 18.0,
+     "confirmedAt": 30.0
+    },
+    "29": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 30.1,
+     "confirmedAt": 42.1
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-missing-3-A": {
+   "gaps": {
+    "8": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 9.0,
+     "confirmedAt": 14.0
+    },
+    "15": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 16.1,
+     "confirmedAt": 21.1
+    },
+    "27": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 28.2,
+     "confirmedAt": 33.2
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-missing-3-B": {
+   "gaps": {
+    "8": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 9.0,
+     "confirmedAt": 21.0
+    },
+    "15": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 16.1,
+     "confirmedAt": 28.1
+    },
+    "27": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 28.2,
+     "confirmedAt": 40.2
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-mixed-0-A": {
+   "gaps": {
+    "24": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 26.0,
+     "confirmedAt": 31.0
+    },
+    "25": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 26.0,
+     "confirmedAt": 31.0
+    }
+   },
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-mixed-0-B": {
+   "gaps": {
+    "24": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 26.0,
+     "confirmedAt": 38.0
+    },
+    "25": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 26.0,
+     "confirmedAt": 38.0
+    }
+   },
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-mixed-1-A": {
+   "gaps": {
+    "5": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 6.2,
+     "confirmedAt": 11.2
+    },
+    "32": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 33.1,
+     "confirmedAt": 38.1
+    }
+   },
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-mixed-1-B": {
+   "gaps": {
+    "5": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 6.2,
+     "confirmedAt": 18.2
+    },
+    "32": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 33.1,
+     "confirmedAt": 45.1
+    }
+   },
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-mixed-2-A": {
+   "gaps": {
+    "17": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 18.1,
+     "confirmedAt": 23.1
+    },
+    "24": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 25.0,
+     "confirmedAt": 30.0
+    }
+   },
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-mixed-2-B": {
+   "gaps": {
+    "17": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 18.1,
+     "confirmedAt": 30.1
+    },
+    "24": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 25.0,
+     "confirmedAt": 37.0
+    }
+   },
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-mixed-3-A": {
+   "gaps": {
+    "4": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 5.2,
+     "confirmedAt": 10.2
+    },
+    "27": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 28.2,
+     "confirmedAt": 33.2
+    }
+   },
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-mixed-3-B": {
+   "gaps": {
+    "4": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE"
+     ],
+     "openedAt": 5.2,
+     "confirmedAt": 17.2
+    },
+    "27": {
+     "path": [
+      "PENDING",
+      "CONFIRMED_OBSERVABLE",
+      "REOPENED"
+     ],
+     "openedAt": 28.2,
+     "confirmedAt": 40.2
+    }
+   },
+   "duplicates": 1,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-ordered-0-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-ordered-0-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-ordered-1-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-ordered-1-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-ordered-2-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-ordered-2-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-ordered-3-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-ordered-3-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-out-of-order-0-A": {
+   "gaps": {
+    "15": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 15.0,
+     "confirmedAt": null
+    },
+    "18": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 18.2,
+     "confirmedAt": null
+    },
+    "19": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 18.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-out-of-order-0-B": {
+   "gaps": {
+    "15": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 15.0,
+     "confirmedAt": null
+    },
+    "18": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 18.2,
+     "confirmedAt": null
+    },
+    "19": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 18.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-out-of-order-1-A": {
+   "gaps": {
+    "3": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 3.0,
+     "confirmedAt": null
+    },
+    "20": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 20.1,
+     "confirmedAt": null
+    },
+    "31": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 31.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-out-of-order-1-B": {
+   "gaps": {
+    "3": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 3.0,
+     "confirmedAt": null
+    },
+    "20": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 20.1,
+     "confirmedAt": null
+    },
+    "31": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 31.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-out-of-order-2-A": {
+   "gaps": {
+    "4": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 4.2,
+     "confirmedAt": null
+    },
+    "6": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 6.2,
+     "confirmedAt": null
+    },
+    "27": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 27.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-out-of-order-2-B": {
+   "gaps": {
+    "4": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 4.2,
+     "confirmedAt": null
+    },
+    "6": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 6.2,
+     "confirmedAt": null
+    },
+    "27": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 27.1,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-out-of-order-3-A": {
+   "gaps": {
+    "12": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 12.2,
+     "confirmedAt": null
+    },
+    "21": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 21.1,
+     "confirmedAt": null
+    },
+    "30": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 30.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-out-of-order-3-B": {
+   "gaps": {
+    "12": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 12.2,
+     "confirmedAt": null
+    },
+    "21": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 21.1,
+     "confirmedAt": null
+    },
+    "30": {
+     "path": [
+      "PENDING",
+      "DELAYED_RESOLVED"
+     ],
+     "openedAt": 30.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-sparse-profile-0-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-sparse-profile-0-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-sparse-profile-1-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-sparse-profile-1-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-sparse-profile-2-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-sparse-profile-2-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-sparse-profile-3-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-sparse-profile-3-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-trailing-loss-0-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-trailing-loss-0-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-trailing-loss-1-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-trailing-loss-1-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-trailing-loss-2-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-trailing-loss-2-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-trailing-loss-3-A": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-trailing-loss-3-B": {
+   "gaps": {},
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-unknown-epoch-0-A": {
+   "gaps": {
+    "22": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 23.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-unknown-epoch-0-B": {
+   "gaps": {
+    "22": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 23.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-unknown-epoch-1-A": {
+   "gaps": {
+    "5": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 6.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-unknown-epoch-1-B": {
+   "gaps": {
+    "5": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 6.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-unknown-epoch-2-A": {
+   "gaps": {
+    "14": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 15.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-unknown-epoch-2-B": {
+   "gaps": {
+    "14": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 15.2,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-unknown-epoch-3-A": {
+   "gaps": {
+    "20": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 21.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  },
+  "EXP05-unknown-epoch-3-B": {
+   "gaps": {
+    "20": {
+     "path": [
+      "PENDING",
+      "UNKNOWN"
+     ],
+     "openedAt": 21.0,
+     "confirmedAt": null
+    }
+   },
+   "duplicates": 0,
+   "conflicts": [],
+   "lateAfterClose": [],
+   "heartbeatGaps": 0
+  }
+ },
+ "referenceEngines": [],
+ "extraChecks": [],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": "C",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "claim": "Engine H missing-evidence detector, 245 C02 tests; grace policies experimental (PD-08)",
+   "rerunHere": false,
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE",
+   "d01EngineCheck": "NOT_EXECUTED: Package C engine H requires profile/epoch/checkpoint registration whose mapping to D01 traces is an open interface decision (OD-H-*)"
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "grace W (paired arms A/B, same trace seeds)",
+   "drops",
+   "delays",
+   "duplicates",
+   "conflicts",
+   "heartbeat gaps",
+   "epoch authentication",
+   "scope closure"
+  ],
+  "dependentVariables": [
+   "SM-06 state path per gap",
+   "confirmation time",
+   "duplicates",
+   "conflicts"
+  ],
+  "controlled": [
+   "seeds",
+   "observation scope (tenant/source/stream/epoch)",
+   "simulated clock"
+  ],
+  "baseline": "fixed grace (canonical comparator: adaptive vs fixed grace) \u2014 harness exercises the grace variable only; no adaptive policy is approved (PD-08)",
+  "metrics": [
+   "confirmed-gap precision",
+   "confirmed-gap recall over eligible lost records",
+   "false (premature) confirmation rate",
+   "delayed resolutions",
+   "state-path exact agreement",
+   "time to confirmation"
+  ],
+  "eligiblePopulationForRecall": "records truly lost, observable (a higher sequence arrived), deadline inside the observation window, scope not closed before deadline, authenticated epoch and substantiated health",
+  "failureConditions": [
+   "a gap claimed for an unobservable record",
+   "missing heartbeat treated as loss",
+   "state path differs from oracle"
+  ],
+  "formalPrerequisites": [
+   "M05/M06/M14 implementation (P26)",
+   "PD-08 grace and latency budget preregistered",
+   "sealed CEIB traces and independent holdout streams",
+   "independent evaluator"
+  ],
+  "acceptanceThreshold": "canonical: 'Positive paired benefit inside predeclared latency budget' - no budget or benefit is predeclared (PD-08); none invented",
+  "scopeLimit": "A gap is a statement about observed sequence evidence, not proof that an event occurred or was suppressed.",
+  "openDecisions": [
+   "PD-08 gap timing",
+   "OD-H-1..9 (Package C)",
+   "clock-uncertainty margin"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:32+00:00",
+ "resultDigest": "db28a02ef210b95ad595590c5cc5b1a2c6ae7bee07266d017a1ac3f98c7348f9",
+ "manifest": {
+  "experimentId": "EXP-05",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "7fa49d0ae7444e5d64b176cdffcd25fe3af86150b84ed6cf72d286997463db3c",
+  "configurationDigest": "ba9ca55391d77746f6c47c315631b139a7be6984f0463c93647652f8656f36ba",
+  "datasetDigest": "5664436a8596b358e032c7e66309c754b725007a7d9a3a53c2b2361ab9890040",
+  "referenceAnswerDigest": "25f1fbf4bc9b34bea2101e5132c17ffe4ea8352ca3ed5268d557ee43d0edc876",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.12.3",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16212946944,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "db28a02ef210b95ad595590c5cc5b1a2c6ae7bee07266d017a1ac3f98c7348f9",
+  "reproduce": "python -m veritrace_d01 run EXP-05 --config configs/EXP-05.json"
+ }
+}

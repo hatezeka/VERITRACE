@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "veritrace.d01.experiment-config.v1",
+ "title": "D01 experiment configuration",
+ "description": "Shape of configs/EXP-NN.json. The authoritative validator is veritrace_d01.config.validate, which also checks parameters against each experiment definition, the dataset register and canonical source pins. Thresholds require an approved source; D01 does not invent them.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schemaVersion", "experimentId", "seed", "dataset", "limits"],
+ "properties": {
+  "schemaVersion": {"const": 1},
+  "experimentId": {"enum": ["EXP-01", "EXP-02", "EXP-03", "EXP-04", "EXP-05", "EXP-06", "EXP-07", "EXP-08", "EXP-09", "EXP-10", "EXP-11", "EXP-12"]},
+  "purpose": {"enum": ["HARNESS_VALIDATION", "FORMAL_EXPERIMENT"], "default": "HARNESS_VALIDATION"},
+  "seed": {"type": "integer", "minimum": 0, "maximum": 9223372036854775807},
+  "dataset": {
+   "type": "object",
+   "required": ["id"],
+   "properties": {
+    "id": {"type": "string", "description": "Identifier in docs/research/DATASET_REGISTER.json registered for this experiment"},
+    "kind": {"type": "string", "description": "HARNESS_VALIDATION requires SYNTHETIC_PROJECT_GENERATED"},
+    "note": {"type": "string"}
+   }
+  },
+  "parameters": {"type": "object", "description": "Experiment-specific; names, types and bounds come from the experiment definition"},
+  "limits": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["timeoutS", "memoryMb", "cpuS"],
+   "properties": {
+    "timeoutS": {"type": "number", "minimum": 0.1, "maximum": 3600},
+    "memoryMb": {"type": "number", "minimum": 64, "maximum": 8192},
+    "cpuS": {"type": "number", "minimum": 1, "maximum": 7200}
+   }
+  },
+  "targets": {
+   "type": "array", "minItems": 1, "uniqueItems": true,
+   "items": {"enum": ["harness-reference", "faults", "reference-engines", "product"]}
+  },
+  "acceptanceThresholds": {
+   "type": ["object", "null"],
+   "required": ["approvedSource"],
+   "properties": {"approvedSource": {"type": "string", "minLength": 1}}
+  },
+  "notes": {"type": "string"}
+ }
+}

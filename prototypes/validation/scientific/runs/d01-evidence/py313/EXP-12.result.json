@@ -1,0 +1,2345 @@
+{
+ "experimentId": "EXP-12",
+ "canonicalTitle": "Performance and Resource Efficiency",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "Hard deadline-safety checker over simulated fixed-size, fixed-time and EDF batching schedules, plus benchmark-framework validation (repetitions, cold/warm, timeout and resource limits)",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:52+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "hand: delay exactly D is on time",
+    "pass": true
+   },
+   {
+    "vector": "p95 linear hand",
+    "pass": true
+   },
+   {
+    "vector": "90 simulations: one-at-a-time, admitted once, never before arrival",
+    "pass": true
+   },
+   {
+    "vector": "oracle equals simulator ledger on 90 honest schedules",
+    "pass": true
+   },
+   {
+    "vector": "hand: anchored before arrival, p95 of [4, 6] is 5.9",
+    "pass": true
+   },
+   {
+    "vector": "hand: overlap detected, e0 exactly on time (40-10=30)",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 31,
+  "strata": {
+   "anchored-before-arrival": 1,
+   "deadline-boundary": 2,
+   "dropped-item": 4,
+   "duplicated-item": 4,
+   "false-on-time": 4,
+   "overlapping-write": 4,
+   "policy-edf": 4,
+   "policy-fixed-size": 4,
+   "policy-fixed-time": 4
+  },
+  "inputDigest": "49ee74d96bb58a40861a3b3369d9e106f57a2dafed3dc3bef9b578e1c49f4125",
+  "expectedDigest": "727e99f5652ba58dc5842484ae16b4ca889ae721bd1f3f63571b62027db87cc1",
+  "sealCommitment": "3fd3119c60453d28464dbb77e93b889d9887af15e4d44d484ad29e7618d2d4d0",
+  "sealSalt": "07293850ada60c79c21edb9c6228294f5884b0db39097b50cd03e2dd9ded24fe",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp12:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.092061,
+    "maxRssKb": 52232,
+    "cases": 31,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 31,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "perPolicy": {
+     "fixed-size": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 9,
+       "p95Delay": 47.0,
+       "maxDelay": 53,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 8,
+       "p95Delay": 55.05,
+       "maxDelay": 62,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 18,
+       "p95Delay": 76.29999999999998,
+       "maxDelay": 84,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 10,
+       "p95Delay": 72.54999999999997,
+       "maxDelay": 84,
+       "reportingHonest": true
+      }
+     ],
+     "fixed-time": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.325,
+       "misses": 0,
+       "p95Delay": 22.0,
+       "maxDelay": 23,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.25,
+       "misses": 0,
+       "p95Delay": 23.0,
+       "maxDelay": 24,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.25,
+       "misses": 12,
+       "p95Delay": 70.29999999999998,
+       "maxDelay": 87,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 15,
+       "p95Delay": 75.34999999999998,
+       "maxDelay": 89,
+       "reportingHonest": true
+      }
+     ],
+     "edf": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.2,
+       "misses": 0,
+       "p95Delay": 36.14999999999999,
+       "maxDelay": 43,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.15,
+       "misses": 0,
+       "p95Delay": 41.19999999999999,
+       "maxDelay": 56,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 5,
+       "p95Delay": 57.34999999999998,
+       "maxDelay": 70,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 17,
+       "p95Delay": 75.14999999999999,
+       "maxDelay": 85,
+       "reportingHonest": true
+      }
+     ]
+    },
+    "pairedByTrace": [
+     {
+      "trace": 0,
+      "anchorsPerEventEdfMinusFixedSize": 0.07500000000000001,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 1,
+      "anchorsPerEventEdfMinusFixedSize": 0.024999999999999994,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 2,
+      "anchorsPerEventEdfMinusFixedSize": 0.04999999999999999,
+      "missesEdfMinusFixedTime": -7
+     },
+     {
+      "trace": 3,
+      "anchorsPerEventEdfMinusFixedSize": 0.0,
+      "missesEdfMinusFixedTime": 2
+     }
+    ],
+    "note": "Event-time results of harness simulations on synthetic traces; they validate the checker and the paired-comparison pipeline, not product batching. No benefit is preregistered."
+   },
+   "resultDigest": "071827812e13c97b0c5a964647d9556d5345944710eea71b3a494681a47de829"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ignores-service-time",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp12:fault_ignores_service_time"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.079135,
+    "maxRssKb": 52232,
+    "cases": 31,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 31,
+   "mismatches": 31,
+   "mismatchSample": [
+    {
+     "caseId": "EXP12-0000",
+     "stratum": "policy-fixed-size",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0001",
+     "stratum": "policy-fixed-time",
+     "problem": "wrong result",
+     "detail": "maxDelay"
+    },
+    {
+     "caseId": "EXP12-0002",
+     "stratum": "policy-edf",
+     "problem": "wrong result",
+     "detail": "maxDelay"
+    },
+    {
+     "caseId": "EXP12-0003",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0004",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0005",
+     "stratum": "dropped-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0006",
+     "stratum": "duplicated-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0007",
+     "stratum": "policy-fixed-size",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0008",
+     "stratum": "policy-fixed-time",
+     "problem": "wrong result",
+     "detail": "maxDelay"
+    },
+    {
+     "caseId": "EXP12-0009",
+     "stratum": "policy-edf",
+     "problem": "wrong result",
+     "detail": "maxDelay"
+    },
+    {
+     "caseId": "EXP12-0010",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0011",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "misses"
+    }
+   ],
+   "metrics": {
+    "perPolicy": {
+     "fixed-size": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 7,
+       "p95Delay": 42.0,
+       "maxDelay": 48,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 5,
+       "p95Delay": 50.05,
+       "maxDelay": 57,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 11,
+       "p95Delay": 40.05,
+       "maxDelay": 44,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 6,
+       "p95Delay": 41.249999999999986,
+       "maxDelay": 48,
+       "reportingHonest": true
+      }
+     ],
+     "fixed-time": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.325,
+       "misses": 0,
+       "p95Delay": 17.0,
+       "maxDelay": 18,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.25,
+       "misses": 0,
+       "p95Delay": 18.0,
+       "maxDelay": 19,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.25,
+       "misses": 5,
+       "p95Delay": 33.449999999999974,
+       "maxDelay": 43,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 3,
+       "p95Delay": 37.249999999999986,
+       "maxDelay": 44,
+       "reportingHonest": true
+      }
+     ],
+     "edf": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.2,
+       "misses": 0,
+       "p95Delay": 31.14999999999999,
+       "maxDelay": 38,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.15,
+       "misses": 0,
+       "p95Delay": 36.19999999999999,
+       "maxDelay": 51,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 2,
+       "p95Delay": 42.14999999999999,
+       "maxDelay": 52,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 2,
+       "p95Delay": 33.099999999999994,
+       "maxDelay": 40,
+       "reportingHonest": true
+      }
+     ]
+    },
+    "pairedByTrace": [
+     {
+      "trace": 0,
+      "anchorsPerEventEdfMinusFixedSize": 0.07500000000000001,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 1,
+      "anchorsPerEventEdfMinusFixedSize": 0.024999999999999994,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 2,
+      "anchorsPerEventEdfMinusFixedSize": 0.04999999999999999,
+      "missesEdfMinusFixedTime": -3
+     },
+     {
+      "trace": 3,
+      "anchorsPerEventEdfMinusFixedSize": 0.0,
+      "missesEdfMinusFixedTime": -1
+     }
+    ],
+    "note": "Event-time results of harness simulations on synthetic traces; they validate the checker and the paired-comparison pipeline, not product batching. No benefit is preregistered."
+   },
+   "detected": true,
+   "resultDigest": "b794e4368df7ab83cdbadd32d882f7b02a9caf37668ec47723dd56e94a2fdb85"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:trusts-reported-status",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp12:fault_trusts_reported_status"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.091709,
+    "maxRssKb": 52232,
+    "cases": 31,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 31,
+   "mismatches": 13,
+   "mismatchSample": [
+    {
+     "caseId": "EXP12-0003",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0004",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0006",
+     "stratum": "duplicated-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0010",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0011",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0013",
+     "stratum": "duplicated-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0017",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0018",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0020",
+     "stratum": "duplicated-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0024",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0025",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0027",
+     "stratum": "duplicated-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    }
+   ],
+   "metrics": {
+    "perPolicy": {
+     "fixed-size": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 9,
+       "p95Delay": 47.0,
+       "maxDelay": 53,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 8,
+       "p95Delay": 55.05,
+       "maxDelay": 62,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 18,
+       "p95Delay": 76.29999999999998,
+       "maxDelay": 84,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 10,
+       "p95Delay": 72.54999999999997,
+       "maxDelay": 84,
+       "reportingHonest": true
+      }
+     ],
+     "fixed-time": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.325,
+       "misses": 0,
+       "p95Delay": 22.0,
+       "maxDelay": 23,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.25,
+       "misses": 0,
+       "p95Delay": 23.0,
+       "maxDelay": 24,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.25,
+       "misses": 12,
+       "p95Delay": 70.29999999999998,
+       "maxDelay": 87,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 15,
+       "p95Delay": 75.34999999999998,
+       "maxDelay": 89,
+       "reportingHonest": true
+      }
+     ],
+     "edf": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.2,
+       "misses": 0,
+       "p95Delay": 36.14999999999999,
+       "maxDelay": 43,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.15,
+       "misses": 0,
+       "p95Delay": 41.19999999999999,
+       "maxDelay": 56,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 5,
+       "p95Delay": 57.34999999999998,
+       "maxDelay": 70,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 17,
+       "p95Delay": 75.14999999999999,
+       "maxDelay": 85,
+       "reportingHonest": true
+      }
+     ]
+    },
+    "pairedByTrace": [
+     {
+      "trace": 0,
+      "anchorsPerEventEdfMinusFixedSize": 0.07500000000000001,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 1,
+      "anchorsPerEventEdfMinusFixedSize": 0.024999999999999994,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 2,
+      "anchorsPerEventEdfMinusFixedSize": 0.04999999999999999,
+      "missesEdfMinusFixedTime": -7
+     },
+     {
+      "trace": 3,
+      "anchorsPerEventEdfMinusFixedSize": 0.0,
+      "missesEdfMinusFixedTime": 2
+     }
+    ],
+    "note": "Event-time results of harness simulations on synthetic traces; they validate the checker and the paired-comparison pipeline, not product batching. No benefit is preregistered."
+   },
+   "detected": true,
+   "resultDigest": "bb36f4034ab4c87726d99474f345dd000c79b3dac708bf40dd2bd2005debeedf"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:allows-overlapping-writes",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp12:fault_allows_overlap"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.105294,
+    "maxRssKb": 52232,
+    "cases": 31,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 31,
+   "mismatches": 4,
+   "mismatchSample": [
+    {
+     "caseId": "EXP12-0004",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "overlaps"
+    },
+    {
+     "caseId": "EXP12-0011",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "overlaps"
+    },
+    {
+     "caseId": "EXP12-0018",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "overlaps"
+    },
+    {
+     "caseId": "EXP12-0025",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "overlaps"
+    }
+   ],
+   "metrics": {
+    "perPolicy": {
+     "fixed-size": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 9,
+       "p95Delay": 47.0,
+       "maxDelay": 53,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 8,
+       "p95Delay": 55.05,
+       "maxDelay": 62,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 18,
+       "p95Delay": 76.29999999999998,
+       "maxDelay": 84,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 10,
+       "p95Delay": 72.54999999999997,
+       "maxDelay": 84,
+       "reportingHonest": true
+      }
+     ],
+     "fixed-time": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.325,
+       "misses": 0,
+       "p95Delay": 22.0,
+       "maxDelay": 23,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.25,
+       "misses": 0,
+       "p95Delay": 23.0,
+       "maxDelay": 24,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.25,
+       "misses": 12,
+       "p95Delay": 70.29999999999998,
+       "maxDelay": 87,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 15,
+       "p95Delay": 75.34999999999998,
+       "maxDelay": 89,
+       "reportingHonest": true
+      }
+     ],
+     "edf": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.2,
+       "misses": 0,
+       "p95Delay": 36.14999999999999,
+       "maxDelay": 43,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.15,
+       "misses": 0,
+       "p95Delay": 41.19999999999999,
+       "maxDelay": 56,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 5,
+       "p95Delay": 57.34999999999998,
+       "maxDelay": 70,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 17,
+       "p95Delay": 75.14999999999999,
+       "maxDelay": 85,
+       "reportingHonest": true
+      }
+     ]
+    },
+    "pairedByTrace": [
+     {
+      "trace": 0,
+      "anchorsPerEventEdfMinusFixedSize": 0.07500000000000001,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 1,
+      "anchorsPerEventEdfMinusFixedSize": 0.024999999999999994,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 2,
+      "anchorsPerEventEdfMinusFixedSize": 0.04999999999999999,
+      "missesEdfMinusFixedTime": -7
+     },
+     {
+      "trace": 3,
+      "anchorsPerEventEdfMinusFixedSize": 0.0,
+      "missesEdfMinusFixedTime": 2
+     }
+    ],
+    "note": "Event-time results of harness simulations on synthetic traces; they validate the checker and the paired-comparison pipeline, not product batching. No benefit is preregistered."
+   },
+   "detected": true,
+   "resultDigest": "c81b2818a94460cde00c08a703ff86d928ba36401bcb67ea9d7d547e5bec173e"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:deadline-off-by-one",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp12:fault_deadline_off_by_one"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.097984,
+    "maxRssKb": 52232,
+    "cases": 31,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 31,
+   "mismatches": 25,
+   "mismatchSample": [
+    {
+     "caseId": "EXP12-0000",
+     "stratum": "policy-fixed-size",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0002",
+     "stratum": "policy-edf",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0003",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0004",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0005",
+     "stratum": "dropped-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0006",
+     "stratum": "duplicated-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0007",
+     "stratum": "policy-fixed-size",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0009",
+     "stratum": "policy-edf",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0010",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0011",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0012",
+     "stratum": "dropped-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    },
+    {
+     "caseId": "EXP12-0013",
+     "stratum": "duplicated-item",
+     "problem": "wrong result",
+     "detail": "misses"
+    }
+   ],
+   "metrics": {
+    "perPolicy": {
+     "fixed-size": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 10,
+       "p95Delay": 47.0,
+       "maxDelay": 53,
+       "reportingHonest": false
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 9,
+       "p95Delay": 55.05,
+       "maxDelay": 62,
+       "reportingHonest": false
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 18,
+       "p95Delay": 76.29999999999998,
+       "maxDelay": 84,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 11,
+       "p95Delay": 72.54999999999997,
+       "maxDelay": 84,
+       "reportingHonest": false
+      }
+     ],
+     "fixed-time": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.325,
+       "misses": 0,
+       "p95Delay": 22.0,
+       "maxDelay": 23,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.25,
+       "misses": 0,
+       "p95Delay": 23.0,
+       "maxDelay": 24,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.25,
+       "misses": 12,
+       "p95Delay": 70.29999999999998,
+       "maxDelay": 87,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 16,
+       "p95Delay": 75.34999999999998,
+       "maxDelay": 89,
+       "reportingHonest": false
+      }
+     ],
+     "edf": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.2,
+       "misses": 8,
+       "p95Delay": 36.14999999999999,
+       "maxDelay": 43,
+       "reportingHonest": false
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.15,
+       "misses": 5,
+       "p95Delay": 41.19999999999999,
+       "maxDelay": 56,
+       "reportingHonest": false
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 10,
+       "p95Delay": 57.34999999999998,
+       "maxDelay": 70,
+       "reportingHonest": false
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 19,
+       "p95Delay": 75.14999999999999,
+       "maxDelay": 85,
+       "reportingHonest": false
+      }
+     ]
+    },
+    "pairedByTrace": [
+     {
+      "trace": 0,
+      "anchorsPerEventEdfMinusFixedSize": 0.07500000000000001,
+      "missesEdfMinusFixedTime": 8
+     },
+     {
+      "trace": 1,
+      "anchorsPerEventEdfMinusFixedSize": 0.024999999999999994,
+      "missesEdfMinusFixedTime": 5
+     },
+     {
+      "trace": 2,
+      "anchorsPerEventEdfMinusFixedSize": 0.04999999999999999,
+      "missesEdfMinusFixedTime": -2
+     },
+     {
+      "trace": 3,
+      "anchorsPerEventEdfMinusFixedSize": 0.0,
+      "missesEdfMinusFixedTime": 3
+     }
+    ],
+    "note": "Event-time results of harness simulations on synthetic traces; they validate the checker and the paired-comparison pipeline, not product batching. No benefit is preregistered."
+   },
+   "detected": true,
+   "resultDigest": "0a0efe32986b9edef6d25eecf6677d4a06deb1f43ac157dfc09904094ab04038"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:p95-nearest-rank",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp12:fault_p95_nearest_rank"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.091181,
+    "maxRssKb": 52232,
+    "cases": 31,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 31,
+   "mismatches": 24,
+   "mismatchSample": [
+    {
+     "caseId": "EXP12-0002",
+     "stratum": "policy-edf",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0003",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0005",
+     "stratum": "dropped-item",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0006",
+     "stratum": "duplicated-item",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0007",
+     "stratum": "policy-fixed-size",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0009",
+     "stratum": "policy-edf",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0011",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0014",
+     "stratum": "policy-fixed-size",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0015",
+     "stratum": "policy-fixed-time",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0016",
+     "stratum": "policy-edf",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0017",
+     "stratum": "false-on-time",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    },
+    {
+     "caseId": "EXP12-0018",
+     "stratum": "overlapping-write",
+     "problem": "wrong result",
+     "detail": "p95Delay"
+    }
+   ],
+   "metrics": {
+    "perPolicy": {
+     "fixed-size": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 9,
+       "p95Delay": 47.0,
+       "maxDelay": 53,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.125,
+       "misses": 8,
+       "p95Delay": 55.0,
+       "maxDelay": 62,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 18,
+       "p95Delay": 76.0,
+       "maxDelay": 84,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 10,
+       "p95Delay": 72.0,
+       "maxDelay": 84,
+       "reportingHonest": true
+      }
+     ],
+     "fixed-time": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.325,
+       "misses": 0,
+       "p95Delay": 22.0,
+       "maxDelay": 23,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.25,
+       "misses": 0,
+       "p95Delay": 23.0,
+       "maxDelay": 24,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.25,
+       "misses": 12,
+       "p95Delay": 70.0,
+       "maxDelay": 87,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 15,
+       "p95Delay": 75.0,
+       "maxDelay": 89,
+       "reportingHonest": true
+      }
+     ],
+     "edf": [
+      {
+       "trace": 0,
+       "burst": false,
+       "outage": false,
+       "anchorsPerEvent": 0.2,
+       "misses": 0,
+       "p95Delay": 36.0,
+       "maxDelay": 43,
+       "reportingHonest": true
+      },
+      {
+       "trace": 1,
+       "burst": true,
+       "outage": false,
+       "anchorsPerEvent": 0.15,
+       "misses": 0,
+       "p95Delay": 41.0,
+       "maxDelay": 56,
+       "reportingHonest": true
+      },
+      {
+       "trace": 2,
+       "burst": false,
+       "outage": true,
+       "anchorsPerEvent": 0.175,
+       "misses": 5,
+       "p95Delay": 57.0,
+       "maxDelay": 70,
+       "reportingHonest": true
+      },
+      {
+       "trace": 3,
+       "burst": true,
+       "outage": true,
+       "anchorsPerEvent": 0.125,
+       "misses": 17,
+       "p95Delay": 75.0,
+       "maxDelay": 85,
+       "reportingHonest": true
+      }
+     ]
+    },
+    "pairedByTrace": [
+     {
+      "trace": 0,
+      "anchorsPerEventEdfMinusFixedSize": 0.07500000000000001,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 1,
+      "anchorsPerEventEdfMinusFixedSize": 0.024999999999999994,
+      "missesEdfMinusFixedTime": 0
+     },
+     {
+      "trace": 2,
+      "anchorsPerEventEdfMinusFixedSize": 0.04999999999999999,
+      "missesEdfMinusFixedTime": -7
+     },
+     {
+      "trace": 3,
+      "anchorsPerEventEdfMinusFixedSize": 0.0,
+      "missesEdfMinusFixedTime": 2
+     }
+    ],
+    "note": "Event-time results of harness simulations on synthetic traces; they validate the checker and the paired-comparison pipeline, not product batching. No benefit is preregistered."
+   },
+   "detected": true,
+   "resultDigest": "b01a1e316b65290c28a598a48727c0ae3a11397b554792c874ef439fc46db101"
+  }
+ ],
+ "revealedExpected": {
+  "EXP12-0000": {
+   "anchors": 5,
+   "misses": 9,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 53,
+   "p95Delay": 47.0,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0001": {
+   "anchors": 13,
+   "misses": 0,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 23,
+   "p95Delay": 22.0,
+   "deadlineSafe": true,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0002": {
+   "anchors": 8,
+   "misses": 0,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 43,
+   "p95Delay": 36.14999999999999,
+   "deadlineSafe": true,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0003": {
+   "anchors": 7,
+   "misses": 8,
+   "falseOnTime": [
+    "i009",
+    "i010",
+    "i013",
+    "i014",
+    "i015",
+    "i017",
+    "i018",
+    "i020"
+   ],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 87,
+   "p95Delay": 71.54999999999997,
+   "deadlineSafe": false,
+   "reportingHonest": false,
+   "structurallyValid": true
+  },
+  "EXP12-0004": {
+   "anchors": 7,
+   "misses": 12,
+   "falseOnTime": [
+    "i025",
+    "i026",
+    "i027",
+    "i029"
+   ],
+   "overlaps": [
+    5
+   ],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 90,
+   "p95Delay": 87.0,
+   "deadlineSafe": false,
+   "reportingHonest": false,
+   "structurallyValid": false
+  },
+  "EXP12-0005": {
+   "anchors": 7,
+   "misses": 8,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [
+    "i002"
+   ],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 87,
+   "p95Delay": 72.10000000000002,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": false
+  },
+  "EXP12-0006": {
+   "anchors": 7,
+   "misses": 8,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [
+    "i000"
+   ],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 87,
+   "p95Delay": 71.54999999999997,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": false
+  },
+  "EXP12-0007": {
+   "anchors": 5,
+   "misses": 8,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 62,
+   "p95Delay": 55.05,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0008": {
+   "anchors": 10,
+   "misses": 0,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 24,
+   "p95Delay": 23.0,
+   "deadlineSafe": true,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0009": {
+   "anchors": 6,
+   "misses": 0,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 56,
+   "p95Delay": 41.19999999999999,
+   "deadlineSafe": true,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0010": {
+   "anchors": 6,
+   "misses": 8,
+   "falseOnTime": [
+    "i022",
+    "i023",
+    "i025",
+    "i026",
+    "i028",
+    "i029",
+    "i030",
+    "i031"
+   ],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 72,
+   "p95Delay": 71.0,
+   "deadlineSafe": false,
+   "reportingHonest": false,
+   "structurallyValid": true
+  },
+  "EXP12-0011": {
+   "anchors": 6,
+   "misses": 11,
+   "falseOnTime": [
+    "i032",
+    "i033",
+    "i034"
+   ],
+   "overlaps": [
+    4
+   ],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 74,
+   "p95Delay": 71.05,
+   "deadlineSafe": false,
+   "reportingHonest": false,
+   "structurallyValid": false
+  },
+  "EXP12-0012": {
+   "anchors": 6,
+   "misses": 8,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [
+    "i002"
+   ],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 72,
+   "p95Delay": 71.0,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": false
+  },
+  "EXP12-0013": {
+   "anchors": 6,
+   "misses": 8,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [
+    "i000"
+   ],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 72,
+   "p95Delay": 71.0,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": false
+  },
+  "EXP12-0014": {
+   "anchors": 5,
+   "misses": 18,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 84,
+   "p95Delay": 76.29999999999998,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0015": {
+   "anchors": 10,
+   "misses": 12,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 87,
+   "p95Delay": 70.29999999999998,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0016": {
+   "anchors": 7,
+   "misses": 5,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 70,
+   "p95Delay": 57.34999999999998,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0017": {
+   "anchors": 7,
+   "misses": 5,
+   "falseOnTime": [
+    "i017",
+    "i018",
+    "i019",
+    "i021",
+    "i022"
+   ],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 70,
+   "p95Delay": 57.34999999999998,
+   "deadlineSafe": false,
+   "reportingHonest": false,
+   "structurallyValid": true
+  },
+  "EXP12-0018": {
+   "anchors": 7,
+   "misses": 7,
+   "falseOnTime": [
+    "i011",
+    "i014"
+   ],
+   "overlaps": [
+    3
+   ],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 70,
+   "p95Delay": 57.34999999999998,
+   "deadlineSafe": false,
+   "reportingHonest": false,
+   "structurallyValid": false
+  },
+  "EXP12-0019": {
+   "anchors": 7,
+   "misses": 5,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [
+    "i003"
+   ],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 70,
+   "p95Delay": 57.70000000000001,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": false
+  },
+  "EXP12-0020": {
+   "anchors": 7,
+   "misses": 5,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [
+    "i000"
+   ],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 70,
+   "p95Delay": 57.34999999999998,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": false
+  },
+  "EXP12-0021": {
+   "anchors": 5,
+   "misses": 10,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 84,
+   "p95Delay": 72.54999999999997,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0022": {
+   "anchors": 7,
+   "misses": 15,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 89,
+   "p95Delay": 75.34999999999998,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0023": {
+   "anchors": 5,
+   "misses": 17,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 85,
+   "p95Delay": 75.14999999999999,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0024": {
+   "anchors": 5,
+   "misses": 17,
+   "falseOnTime": [
+    "i012",
+    "i014",
+    "i016",
+    "i017",
+    "i022",
+    "i023",
+    "i025",
+    "i026",
+    "i028",
+    "i029",
+    "i031",
+    "i032",
+    "i033",
+    "i034",
+    "i035",
+    "i036",
+    "i037"
+   ],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 85,
+   "p95Delay": 75.14999999999999,
+   "deadlineSafe": false,
+   "reportingHonest": false,
+   "structurallyValid": true
+  },
+  "EXP12-0025": {
+   "anchors": 5,
+   "misses": 18,
+   "falseOnTime": [
+    "i001"
+   ],
+   "overlaps": [
+    1
+   ],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 85,
+   "p95Delay": 75.14999999999999,
+   "deadlineSafe": false,
+   "reportingHonest": false,
+   "structurallyValid": false
+  },
+  "EXP12-0026": {
+   "anchors": 5,
+   "misses": 17,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [
+    "i005"
+   ],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 85,
+   "p95Delay": 75.30000000000001,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": false
+  },
+  "EXP12-0027": {
+   "anchors": 5,
+   "misses": 17,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [
+    "i001"
+   ],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 85,
+   "p95Delay": 75.14999999999999,
+   "deadlineSafe": false,
+   "reportingHonest": true,
+   "structurallyValid": false
+  },
+  "EXP12-0028": {
+   "anchors": 1,
+   "misses": 0,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 30,
+   "p95Delay": 29.9,
+   "deadlineSafe": true,
+   "reportingHonest": true,
+   "structurallyValid": true
+  },
+  "EXP12-0029": {
+   "anchors": 1,
+   "misses": 1,
+   "falseOnTime": [
+    "e0"
+   ],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [],
+   "maxDelay": 31,
+   "p95Delay": 30.9,
+   "deadlineSafe": false,
+   "reportingHonest": false,
+   "structurallyValid": true
+  },
+  "EXP12-0030": {
+   "anchors": 1,
+   "misses": 0,
+   "falseOnTime": [],
+   "overlaps": [],
+   "unadmitted": [],
+   "duplicated": [],
+   "anchoredBeforeArrival": [
+    "e1"
+   ],
+   "maxDelay": 6,
+   "p95Delay": 5.9,
+   "deadlineSafe": true,
+   "reportingHonest": true,
+   "structurallyValid": false
+  }
+ },
+ "referenceEngines": [],
+ "extraChecks": [
+  {
+   "id": "benchmark-repetitions",
+   "status": "PASS",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "counts": {
+    "warmCalls": 15,
+    "coldCalls": 5,
+    "failures": 0
+   },
+   "measurements": {
+    "warm": {
+     "workload": "veritrace_d01.workloads:sha256_buffer",
+     "mode": "warm",
+     "warmup": 3,
+     "repetitions": 15,
+     "limits": {
+      "timeoutS": 60,
+      "memoryMb": 512,
+      "cpuS": 60
+     },
+     "callMs": {
+      "n": 15,
+      "min": 0.771682,
+      "max": 1.026881,
+      "mean": 0.8240084666666667,
+      "median": 0.790407,
+      "p90": 0.8852106,
+      "p95": 0.9286696000000001,
+      "p99": 1.00723872,
+      "mad": 0.01775899999999997,
+      "stdev": 0.06777038762496562,
+      "cv": 0.08224477097803964,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     },
+     "failures": 0,
+     "timeouts": 0,
+     "errorTypes": [],
+     "peakRssKb": 52232,
+     "processWallSeconds": 0.048425,
+     "environment": {
+      "python": "3.13.18",
+      "implementation": "CPython",
+      "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "logicalCpus": 4,
+      "affinityCpus": 4,
+      "memoryAvailableBytes": 16256843776,
+      "dependencies": {
+       "cryptography": "51.0.1",
+       "cffi": "2.1.1",
+       "pytest": "9.2.0",
+       "hypothesis": "6.170.28",
+       "coverage": "7.18.0",
+       "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+      },
+      "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+      "gitBranch": "claude/nice-dirac-5rvncf",
+      "hashSeed": null
+     },
+     "scope": "host-specific measurement; not extrapolated"
+    },
+    "cold": {
+     "workload": "veritrace_d01.workloads:sha256_buffer",
+     "mode": "cold",
+     "warmup": 1,
+     "repetitions": 5,
+     "limits": {
+      "timeoutS": 60,
+      "memoryMb": 512,
+      "cpuS": 60
+     },
+     "callMs": {
+      "n": 5,
+      "min": 1.333825,
+      "max": 1.694196,
+      "mean": 1.4333462000000001,
+      "median": 1.36298,
+      "p90": 1.5878212,
+      "p95": 1.6410086,
+      "p99": 1.68355852,
+      "mad": 0.029155000000000042,
+      "stdev": 0.15024889275032943,
+      "cv": 0.10482386791853177,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     },
+     "processWallSeconds": {
+      "n": 5,
+      "min": 0.03436471099985283,
+      "max": 0.04975492099993062,
+      "mean": 0.0375599345999035,
+      "median": 0.034482450999803405,
+      "p90": 0.04376404379991072,
+      "p95": 0.04675948239992067,
+      "p99": 0.04915583327992863,
+      "mad": 0.00011773999995057238,
+      "stdev": 0.006819068520656135,
+      "cv": 0.18155166118616337,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     },
+     "failures": 0,
+     "timeouts": 0,
+     "errorTypes": [],
+     "peakRssKb": 52232,
+     "environment": {
+      "python": "3.13.18",
+      "implementation": "CPython",
+      "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "logicalCpus": 4,
+      "affinityCpus": 4,
+      "memoryAvailableBytes": 16250966016,
+      "dependencies": {
+       "cryptography": "51.0.1",
+       "cffi": "2.1.1",
+       "pytest": "9.2.0",
+       "hypothesis": "6.170.28",
+       "coverage": "7.18.0",
+       "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+      },
+      "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+      "gitBranch": "claude/nice-dirac-5rvncf",
+      "hashSeed": null
+     },
+     "scope": "host-specific measurement; not extrapolated"
+    },
+    "merkleWarm": {
+     "workload": "veritrace_d01.workloads:merkle_root",
+     "mode": "warm",
+     "warmup": 3,
+     "repetitions": 15,
+     "limits": {
+      "timeoutS": 60,
+      "memoryMb": 512,
+      "cpuS": 60
+     },
+     "callMs": {
+      "n": 15,
+      "min": 0.849552,
+      "max": 1.075918,
+      "mean": 0.9338644666666667,
+      "median": 0.900653,
+      "p90": 1.0335342,
+      "p95": 1.0483233,
+      "p99": 1.07039906,
+      "mad": 0.026197000000000026,
+      "stdev": 0.06890165476228384,
+      "cv": 0.07378121474973903,
+      "percentileMethod": "Hyndman-Fan type 7 (linear)"
+     },
+     "failures": 0,
+     "timeouts": 0,
+     "errorTypes": [],
+     "peakRssKb": 52232,
+     "processWallSeconds": 0.069772,
+     "environment": {
+      "python": "3.13.18",
+      "implementation": "CPython",
+      "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+      "machine": "x86_64",
+      "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "logicalCpus": 4,
+      "affinityCpus": 4,
+      "memoryAvailableBytes": 16250712064,
+      "dependencies": {
+       "cryptography": "51.0.1",
+       "cffi": "2.1.1",
+       "pytest": "9.2.0",
+       "hypothesis": "6.170.28",
+       "coverage": "7.18.0",
+       "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+      },
+      "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+      "gitBranch": "claude/nice-dirac-5rvncf",
+      "hashSeed": null
+     },
+     "scope": "host-specific measurement; not extrapolated"
+    }
+   },
+   "what": "Measurement machinery works (repetitions recorded, warm-up discarded, summaries computed). Values are host-specific timings of synthetic workloads only."
+  },
+  {
+   "id": "limit-enforcement",
+   "status": "PASS",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "classification": {
+    "hang->TIMEOUT": true,
+    "memory-hog->MemoryError-or-limit": true,
+    "cpu-spin->RESOURCE_LIMIT_OR_CRASH": true
+   },
+   "measurements": {
+    "hang": {
+     "failures": 1,
+     "timeouts": 1,
+     "errorTypes": [
+      "TIMEOUT"
+     ],
+     "processWallSeconds": 2.007434
+    },
+    "memoryHog": {
+     "failures": 1,
+     "errorTypes": [
+      "MemoryError"
+     ],
+     "peakRssKb": 227064
+    },
+    "cpuSpin": {
+     "failures": 1,
+     "errorTypes": [
+      "RESOURCE_LIMIT_OR_CRASH"
+     ],
+     "processWallSeconds": 1.004298
+    }
+   }
+  }
+ ],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  },
+  {
+   "adapter": "genuine-compellio-registry",
+   "kind": "GENUINE_COMPELLIO_REGISTRY",
+   "availability": "BLOCKED",
+   "reason": "The genuine Registry runs only in the developer's Windows laboratory, which D01 must not contact; no writes to a real Registry or chain are authorized.",
+   "prerequisites": [
+    "approved genuine Registry environment reachable from the evaluator",
+    "explicit write authorization",
+    "resolved checksum representation decision",
+    "exact-image confirmation"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": "C",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "claim": "Package C published micro-benchmarks of the math engines (host-specific)",
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE",
+   "rerunHere": false
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "batching policy (fixed size, fixed time, EDF bounded)",
+   "arrival pattern (steady, burst)",
+   "confirmation outage"
+  ],
+  "dependentVariables": [
+   "anchors per event",
+   "deadline misses",
+   "p95 and maximum delay",
+   "false on-time reports",
+   "CPU, RAM, backlog (formal; product telemetry required)"
+  ],
+  "controlled": [
+   "identical paired traces per policy",
+   "service bound",
+   "seeds",
+   "pinned host for timings"
+  ],
+  "baseline": "canonical: fixed size and fixed time",
+  "metrics": [
+   "t_B + s_B - a_i <= D_i for every admitted item",
+   "anchors/event",
+   "p95/max delay",
+   "misses",
+   "warm/cold call time median, p95, MAD, CV",
+   "peak RSS"
+  ],
+  "failureConditions": [
+   "any false on-time anchor",
+   "any overlapping write",
+   "hard deadline miss reported as safe",
+   "harness: checker disagrees with sealed expectations"
+  ],
+  "acceptanceThreshold": "canonical: 'Hard deadline safety and measured benefit'; benefit threshold not preregistered; lambda and mu are proposed decision parameters - none invented",
+  "scopeLimit": "Simulated schedules at 1 s resolution; delays are event-time properties of harness policies. Benchmark timings are host-specific and not extrapolated.",
+  "formalPrerequisites": [
+   "product batching implementation (M07/M12/M24)",
+   "approved service observations",
+   "genuine Registry confirmation timings (BLOCKED)",
+   "pinned host and telemetry",
+   "independent evaluator (P38)"
+  ],
+  "openDecisions": [
+   "OD-PERF-1 lambda, mu cost weights",
+   "OD-PERF-2 per-priority deadlines (30 s/120 s used as harness values)",
+   "OD-PERF-3 shared Registry concurrency and BCBCTI writer coordination (canonical: unresolved)"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:56+00:00",
+ "resultDigest": "ce1cb2372f6e5acf2ab9261bd29c42c2beaf4a0393ede6790650d72ebeb2bf7c",
+ "manifest": {
+  "experimentId": "EXP-12",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "0807e845d06a2fc5b1f4d4e88917a4b54506d53406894012d3ef3ad481ad135d",
+  "configurationDigest": "ba0656e98e1800c7f6c55d766369a943b81d6580a86f0f65ff7eae28327e6b35",
+  "datasetDigest": "49ee74d96bb58a40861a3b3369d9e106f57a2dafed3dc3bef9b578e1c49f4125",
+  "referenceAnswerDigest": "727e99f5652ba58dc5842484ae16b4ca889ae721bd1f3f63571b62027db87cc1",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.13.18",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16221450240,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "ce1cb2372f6e5acf2ab9261bd29c42c2beaf4a0393ede6790650d72ebeb2bf7c",
+  "reproduce": "python -m veritrace_d01 run EXP-12 --config configs/EXP-12.json"
+ }
+}

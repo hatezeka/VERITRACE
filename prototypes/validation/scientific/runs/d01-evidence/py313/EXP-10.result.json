@@ -1,0 +1,2558 @@
+{
+ "experimentId": "EXP-10",
+ "canonicalTitle": "Machine Learning Evaluation",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "ML evaluation machinery: discrimination/calibration metrics, B01 abstention-policy reachability, cohort reporting and holdout guards; no model executed",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:50+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "hand AUC 3/4",
+    "pass": true
+   },
+   {
+    "vector": "hand AP (1 + 2/3)/2",
+    "pass": true
+   },
+   {
+    "vector": "hand Brier",
+    "pass": true
+   },
+   {
+    "vector": "hand confusion at 0.75",
+    "pass": true
+   },
+   {
+    "vector": "tie AUC 1/2, AP 1/2",
+    "pass": true
+   },
+   {
+    "vector": "single class: AUC undefined",
+    "pass": true
+   },
+   {
+    "vector": "hand ECE",
+    "pass": true
+   },
+   {
+    "vector": "v1 reachability HDFS_v1_LOGISTIC_REGRESSION equals published D-B01-01 record",
+    "pass": true
+   },
+   {
+    "vector": "v1 reachability HDFS_v1_RANDOM_FOREST equals published D-B01-01 record",
+    "pass": true
+   },
+   {
+    "vector": "v1 reachability BGL_LOGISTIC_REGRESSION equals published D-B01-01 record",
+    "pass": true
+   },
+   {
+    "vector": "logit clip constant 13.8155",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 58,
+  "strata": {
+   "abstention-published-v1-absolute": 3,
+   "abstention-published-v2-logit": 3,
+   "abstention-random-v1-absolute": 10,
+   "abstention-random-v2-logit": 14,
+   "cohort": 4,
+   "scores-calibrated-ish": 3,
+   "scores-constant": 3,
+   "scores-inverted": 3,
+   "scores-perfect": 3,
+   "scores-random": 3,
+   "scores-single-class": 3,
+   "scores-ties-heavy": 3,
+   "scores-tiny": 3
+  },
+  "inputDigest": "53f41443da0e5e325a2fa0b1cf0670a932efe5cd4d96fc7bce804f1f0c81b0d4",
+  "expectedDigest": "7a3357a59d89ca3adb62ad2c8619ce5e4b6620ab740210f60eb6b481ed738454",
+  "sealCommitment": "4de9b8f89fcf1bd2c674eb7182a3c643d2978b851facb93834c617496ef8e5b7",
+  "sealSalt": "08b8c5a6a6278385f293435b8a26e117c95fea9d06f84206af52dc94d56bec88",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp10:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.082251,
+    "maxRssKb": 52084,
+    "cases": 58,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 58,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "publishedPolicyReachability": [
+     {
+      "threshold": 0.9661,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.9661,
+      "policy": "v2-logit",
+      "delta": 3.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 1
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v2-logit",
+      "delta": 4.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v2-logit",
+      "delta": 1.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     }
+    ],
+    "note": "Analytic reachability on published thresholds; no B01 model, score or holdout was used."
+   },
+   "resultDigest": "b33b3fe84f14f4a96037f9a7ad0ba9cf36c8cae3c1d6e84c6d9f76398369a9e5"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:auc-ties-as-loss",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp10:fault_auc_ties_as_loss"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.088773,
+    "maxRssKb": 52088,
+    "cases": 58,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 58,
+   "mismatches": 6,
+   "mismatchSample": [
+    {
+     "caseId": "EXP10-0001",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0004",
+     "stratum": "scores-constant",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0009",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0012",
+     "stratum": "scores-constant",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0017",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0020",
+     "stratum": "scores-constant",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "publishedPolicyReachability": [
+     {
+      "threshold": 0.9661,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.9661,
+      "policy": "v2-logit",
+      "delta": 3.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 1
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v2-logit",
+      "delta": 4.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v2-logit",
+      "delta": 1.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     }
+    ],
+    "note": "Analytic reachability on published thresholds; no B01 model, score or holdout was used."
+   },
+   "detected": true,
+   "resultDigest": "7c79c029c2c41aec70efd5454668f4d1a08fe2ccaa57f1ae349b29860554dced"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ap-interpolated",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp10:fault_ap_interpolated"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.087624,
+    "maxRssKb": 52088,
+    "cases": 58,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 58,
+   "mismatches": 15,
+   "mismatchSample": [
+    {
+     "caseId": "EXP10-0000",
+     "stratum": "scores-random",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0001",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0003",
+     "stratum": "scores-inverted",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0004",
+     "stratum": "scores-constant",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0007",
+     "stratum": "scores-calibrated-ish",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0008",
+     "stratum": "scores-random",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0009",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0011",
+     "stratum": "scores-inverted",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0012",
+     "stratum": "scores-constant",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0015",
+     "stratum": "scores-calibrated-ish",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0016",
+     "stratum": "scores-random",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0017",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "publishedPolicyReachability": [
+     {
+      "threshold": 0.9661,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.9661,
+      "policy": "v2-logit",
+      "delta": 3.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 1
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v2-logit",
+      "delta": 4.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v2-logit",
+      "delta": 1.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     }
+    ],
+    "note": "Analytic reachability on published thresholds; no B01 model, score or holdout was used."
+   },
+   "detected": true,
+   "resultDigest": "50d73a9a4f0a266531db56456ec8c6ad27ed6c2854f691b0d527d4e0573b1445"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ece-unweighted",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp10:fault_ece_unweighted"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.083486,
+    "maxRssKb": 52088,
+    "cases": 58,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 58,
+   "mismatches": 19,
+   "mismatchSample": [
+    {
+     "caseId": "EXP10-0000",
+     "stratum": "scores-random",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0001",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0002",
+     "stratum": "scores-perfect",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0003",
+     "stratum": "scores-inverted",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0005",
+     "stratum": "scores-single-class",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0007",
+     "stratum": "scores-calibrated-ish",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0008",
+     "stratum": "scores-random",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0009",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0010",
+     "stratum": "scores-perfect",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0011",
+     "stratum": "scores-inverted",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0013",
+     "stratum": "scores-single-class",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0015",
+     "stratum": "scores-calibrated-ish",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "publishedPolicyReachability": [
+     {
+      "threshold": 0.9661,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.9661,
+      "policy": "v2-logit",
+      "delta": 3.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 1
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v2-logit",
+      "delta": 4.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v2-logit",
+      "delta": 1.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     }
+    ],
+    "note": "Analytic reachability on published thresholds; no B01 model, score or holdout was used."
+   },
+   "detected": true,
+   "resultDigest": "c441674116d5ddcf7f11520409865d588a28e1f03c21bb78c10e50f199e32798"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:undefined-as-zero",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp10:fault_undefined_as_zero"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.079899,
+    "maxRssKb": 52088,
+    "cases": 58,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 58,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP10-0005",
+     "stratum": "scores-single-class",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0013",
+     "stratum": "scores-single-class",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0021",
+     "stratum": "scores-single-class",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "publishedPolicyReachability": [
+     {
+      "threshold": 0.9661,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.9661,
+      "policy": "v2-logit",
+      "delta": 3.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 1
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v2-logit",
+      "delta": 4.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v2-logit",
+      "delta": 1.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     }
+    ],
+    "note": "Analytic reachability on published thresholds; no B01 model, score or holdout was used."
+   },
+   "detected": true,
+   "resultDigest": "ff637903d084c13a46fc61bff28a644cf2cfe676285b5e4ce8fe8c251ffee6b1"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:threshold-strict",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp10:fault_threshold_strict"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.077831,
+    "maxRssKb": 52088,
+    "cases": 58,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 58,
+   "mismatches": 6,
+   "mismatchSample": [
+    {
+     "caseId": "EXP10-0001",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0002",
+     "stratum": "scores-perfect",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0003",
+     "stratum": "scores-inverted",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0004",
+     "stratum": "scores-constant",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0009",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0017",
+     "stratum": "scores-ties-heavy",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "publishedPolicyReachability": [
+     {
+      "threshold": 0.9661,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.9661,
+      "policy": "v2-logit",
+      "delta": 3.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 1
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v2-logit",
+      "delta": 4.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v2-logit",
+      "delta": 1.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     }
+    ],
+    "note": "Analytic reachability on published thresholds; no B01 model, score or holdout was used."
+   },
+   "detected": true,
+   "resultDigest": "d50ad8aa84523c584a43455da19fbe8c4db109f04cb7a1da72a0f1e7a8ef62e3"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:reachability-ignores-bounds",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp10:fault_reachability_ignores_bounds"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.07798,
+    "maxRssKb": 52088,
+    "cases": 58,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 58,
+   "mismatches": 7,
+   "mismatchSample": [
+    {
+     "caseId": "EXP10-0024",
+     "stratum": "abstention-published-v1-absolute",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0026",
+     "stratum": "abstention-published-v1-absolute",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0028",
+     "stratum": "abstention-published-v1-absolute",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0033",
+     "stratum": "abstention-random-v1-absolute",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0038",
+     "stratum": "abstention-random-v1-absolute",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0041",
+     "stratum": "abstention-random-v1-absolute",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0050",
+     "stratum": "abstention-random-v1-absolute",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "publishedPolicyReachability": [
+     {
+      "threshold": 0.9661,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.9661,
+      "policy": "v2-logit",
+      "delta": 3.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 1
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v2-logit",
+      "delta": 4.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v2-logit",
+      "delta": 1.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     }
+    ],
+    "note": "Analytic reachability on published thresholds; no B01 model, score or holdout was used."
+   },
+   "detected": true,
+   "resultDigest": "7e8d49177a13802974a7ea941c1ba6ec33b4d7925103b2fe0c08dc9b1c8ce711"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:v1-band-for-v2",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp10:fault_v1_band_for_v2"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.082687,
+    "maxRssKb": 52088,
+    "cases": 58,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 58,
+   "mismatches": 17,
+   "mismatchSample": [
+    {
+     "caseId": "EXP10-0025",
+     "stratum": "abstention-published-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0027",
+     "stratum": "abstention-published-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0029",
+     "stratum": "abstention-published-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0030",
+     "stratum": "abstention-random-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0031",
+     "stratum": "abstention-random-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0032",
+     "stratum": "abstention-random-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0034",
+     "stratum": "abstention-random-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0036",
+     "stratum": "abstention-random-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0037",
+     "stratum": "abstention-random-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0042",
+     "stratum": "abstention-random-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0043",
+     "stratum": "abstention-random-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0044",
+     "stratum": "abstention-random-v2-logit",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "publishedPolicyReachability": [
+     {
+      "threshold": 0.9661,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.9661,
+      "policy": "v2-logit",
+      "delta": 3.0,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 6
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v2-logit",
+      "delta": 4.0,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 6
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v2-logit",
+      "delta": 1.0,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 6
+     }
+    ],
+    "note": "Analytic reachability on published thresholds; no B01 model, score or holdout was used."
+   },
+   "detected": true,
+   "resultDigest": "f7592cfff8ece698dcef2fd763bfc81e500c51ecf28bf0608fef4edf3ff7961f"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:cohort-pooled",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp10:fault_cohort_pooled"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.101499,
+    "maxRssKb": 52088,
+    "cases": 58,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 58,
+   "mismatches": 4,
+   "mismatchSample": [
+    {
+     "caseId": "EXP10-0054",
+     "stratum": "cohort",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0055",
+     "stratum": "cohort",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0056",
+     "stratum": "cohort",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    },
+    {
+     "caseId": "EXP10-0057",
+     "stratum": "cohort",
+     "problem": "wrong result",
+     "detail": "tolerance 1e-09"
+    }
+   ],
+   "metrics": {
+    "publishedPolicyReachability": [
+     {
+      "threshold": 0.9661,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.9661,
+      "policy": "v2-logit",
+      "delta": 3.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 1
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.9646,
+      "policy": "v2-logit",
+      "delta": 4.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 4
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v1-absolute",
+      "delta": 0.1,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": false
+      },
+      "decisionsUncertain": 2
+     },
+     {
+      "threshold": 0.0725,
+      "policy": "v2-logit",
+      "delta": 1.0,
+      "regionsReachable": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      },
+      "decisionsUncertain": 2
+     }
+    ],
+    "note": "Analytic reachability on published thresholds; no B01 model, score or holdout was used."
+   },
+   "detected": true,
+   "resultDigest": "de98859dbeab5980a9e9ca8893bdc4ce5fda0be6dacfa3ce1de4756cb526a3c5"
+  }
+ ],
+ "revealedExpected": {
+  "EXP10-0000": {
+   "rocAuc": 0.4495726495726496,
+   "averagePrecision": 0.21922589992868186,
+   "brier": 0.3276511729028276,
+   "ece": 0.302703724137931,
+   "confusion": {
+    "tp": 10,
+    "fp": 32,
+    "fn": 3,
+    "tn": 13
+   }
+  },
+  "EXP10-0001": {
+   "rocAuc": 0.5725490196078431,
+   "averagePrecision": 0.40283431212092036,
+   "brier": 0.3082446808510638,
+   "ece": 0.21808510638297873,
+   "confusion": {
+    "tp": 11,
+    "fp": 14,
+    "fn": 6,
+    "tn": 16
+   }
+  },
+  "EXP10-0002": {
+   "rocAuc": 1.0,
+   "averagePrecision": 1.0,
+   "brier": 0.07251264466832352,
+   "ece": 0.22918241176470588,
+   "confusion": {
+    "tp": 13,
+    "fp": 0,
+    "fn": 6,
+    "tn": 49
+   }
+  },
+  "EXP10-0003": {
+   "rocAuc": 0.0,
+   "averagePrecision": 0.1776108005751786,
+   "brier": 0.6496076115498065,
+   "ece": 0.7956461935483871,
+   "confusion": {
+    "tp": 0,
+    "fp": 20,
+    "fn": 9,
+    "tn": 2
+   }
+  },
+  "EXP10-0004": {
+   "rocAuc": 0.5,
+   "averagePrecision": 0.2777777777777778,
+   "brier": 0.25,
+   "ece": 0.2222222222222222,
+   "confusion": {
+    "tp": 10,
+    "fp": 26,
+    "fn": 0,
+    "tn": 0
+   }
+  },
+  "EXP10-0005": {
+   "rocAuc": null,
+   "averagePrecision": 1.0,
+   "brier": 0.3152937988903968,
+   "ece": 0.4659695396825397,
+   "confusion": {
+    "tp": 41,
+    "fp": 0,
+    "fn": 22,
+    "tn": 0
+   }
+  },
+  "EXP10-0006": {
+   "rocAuc": 0.0,
+   "averagePrecision": 0.3333333333333333,
+   "brier": 0.30303966435566665,
+   "ece": 0.505249,
+   "confusion": {
+    "tp": 0,
+    "fp": 2,
+    "fn": 1,
+    "tn": 0
+   }
+  },
+  "EXP10-0007": {
+   "rocAuc": 0.8074534161490683,
+   "averagePrecision": 0.8365064931579939,
+   "brier": 0.19056104468104546,
+   "ece": 0.16606672727272725,
+   "confusion": {
+    "tp": 21,
+    "fp": 11,
+    "fn": 2,
+    "tn": 10
+   }
+  },
+  "EXP10-0008": {
+   "rocAuc": 0.5232323232323233,
+   "averagePrecision": 0.3420801151904581,
+   "brier": 0.32308164322745836,
+   "ece": 0.2858169583333333,
+   "confusion": {
+    "tp": 4,
+    "fp": 7,
+    "fn": 11,
+    "tn": 26
+   }
+  },
+  "EXP10-0009": {
+   "rocAuc": 0.4926367461430575,
+   "averagePrecision": 0.4096329442504493,
+   "brier": 0.3450974025974026,
+   "ece": 0.30064935064935067,
+   "confusion": {
+    "tp": 18,
+    "fp": 29,
+    "fn": 13,
+    "tn": 17
+   }
+  },
+  "EXP10-0010": {
+   "rocAuc": 1.0,
+   "averagePrecision": 1.0,
+   "brier": 0.08062067890880263,
+   "ece": 0.2540480394736842,
+   "confusion": {
+    "tp": 21,
+    "fp": 0,
+    "fn": 0,
+    "tn": 55
+   }
+  },
+  "EXP10-0011": {
+   "rocAuc": 0.0,
+   "averagePrecision": 0.18431592171637942,
+   "brier": 0.62409576322675,
+   "ece": 0.7821295921052631,
+   "confusion": {
+    "tp": 0,
+    "fp": 30,
+    "fn": 24,
+    "tn": 22
+   }
+  },
+  "EXP10-0012": {
+   "rocAuc": 0.5,
+   "averagePrecision": 0.3384615384615385,
+   "brier": 0.25,
+   "ece": 0.16153846153846155,
+   "confusion": {
+    "tp": 22,
+    "fp": 43,
+    "fn": 0,
+    "tn": 0
+   }
+  },
+  "EXP10-0013": {
+   "rocAuc": null,
+   "averagePrecision": 1.0,
+   "brier": 0.2834354850742174,
+   "ece": 0.46261108695652176,
+   "confusion": {
+    "tp": 18,
+    "fp": 0,
+    "fn": 5,
+    "tn": 0
+   }
+  },
+  "EXP10-0014": {
+   "rocAuc": 0.5,
+   "averagePrecision": 0.5,
+   "brier": 0.3381745491906667,
+   "ece": 0.501094,
+   "confusion": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "tn": 1
+   }
+  },
+  "EXP10-0015": {
+   "rocAuc": 0.9079365079365079,
+   "averagePrecision": 0.930442102988657,
+   "brier": 0.12390313774911267,
+   "ece": 0.14154494366197184,
+   "confusion": {
+    "tp": 30,
+    "fp": 6,
+    "fn": 6,
+    "tn": 29
+   }
+  },
+  "EXP10-0016": {
+   "rocAuc": 0.7115384615384616,
+   "averagePrecision": 0.5727640415140415,
+   "brier": 0.2389788104620476,
+   "ece": 0.17234328571428573,
+   "confusion": {
+    "tp": 3,
+    "fp": 2,
+    "fn": 5,
+    "tn": 11
+   }
+  },
+  "EXP10-0017": {
+   "rocAuc": 0.32727272727272727,
+   "averagePrecision": 0.288657310431504,
+   "brier": 0.4231451612903226,
+   "ece": 0.40161290322580645,
+   "confusion": {
+    "tp": 7,
+    "fp": 17,
+    "fn": 4,
+    "tn": 3
+   }
+  },
+  "EXP10-0018": {
+   "rocAuc": 1.0,
+   "averagePrecision": 1.0,
+   "brier": 0.07791290498044,
+   "ece": 0.24756319999999998,
+   "confusion": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 10,
+    "tn": 32
+   }
+  },
+  "EXP10-0019": {
+   "rocAuc": 0.0,
+   "averagePrecision": 0.17543292208111147,
+   "brier": 0.6936038452156986,
+   "ece": 0.8251467123287671,
+   "confusion": {
+    "tp": 0,
+    "fp": 32,
+    "fn": 22,
+    "tn": 19
+   }
+  },
+  "EXP10-0020": {
+   "rocAuc": 0.5,
+   "averagePrecision": 0.25,
+   "brier": 0.25,
+   "ece": 0.25,
+   "confusion": {
+    "tp": 7,
+    "fp": 21,
+    "fn": 0,
+    "tn": 0
+   }
+  },
+  "EXP10-0021": {
+   "rocAuc": null,
+   "averagePrecision": 1.0,
+   "brier": 0.22765934124108164,
+   "ece": 0.39297120408163266,
+   "confusion": {
+    "tp": 32,
+    "fp": 0,
+    "fn": 17,
+    "tn": 0
+   }
+  },
+  "EXP10-0022": {
+   "rocAuc": 0.0,
+   "averagePrecision": 0.3333333333333333,
+   "brier": 0.37819310562066666,
+   "ece": 0.6149566666666667,
+   "confusion": {
+    "tp": 1,
+    "fp": 2,
+    "fn": 0,
+    "tn": 0
+   }
+  },
+  "EXP10-0023": {
+   "rocAuc": 0.9285714285714286,
+   "averagePrecision": 0.9610701754385965,
+   "brier": 0.11820888035847059,
+   "ece": 0.1284900588235294,
+   "confusion": {
+    "tp": 11,
+    "fp": 0,
+    "fn": 9,
+    "tn": 14
+   }
+  },
+  "EXP10-0024": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": false
+   },
+   "decisions": [
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL"
+   ]
+  },
+  "EXP10-0025": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL"
+   ]
+  },
+  "EXP10-0026": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": false
+   },
+   "decisions": [
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL"
+   ]
+  },
+  "EXP10-0027": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0028": {
+   "regionsReachable": {
+    "NORMAL": false,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS"
+   ]
+  },
+  "EXP10-0029": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "ANOMALOUS"
+   ]
+  },
+  "EXP10-0030": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0031": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0032": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0033": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": false
+   },
+   "decisions": [
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0034": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0035": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0036": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0037": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0038": {
+   "regionsReachable": {
+    "NORMAL": false,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0039": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0040": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "NORMAL",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0041": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": false
+   },
+   "decisions": [
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0042": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0043": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0044": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0045": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0046": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0047": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0048": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0049": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "ANOMALOUS",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "NORMAL",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0050": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": false
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0051": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "ANOMALOUS",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "NORMAL",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "NORMAL",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0052": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0053": {
+   "regionsReachable": {
+    "NORMAL": true,
+    "ANOMALOUS": true
+   },
+   "decisions": [
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "UNCERTAIN",
+    "UNCERTAIN",
+    "ANOMALOUS",
+    "NORMAL",
+    "ANOMALOUS",
+    "UNCERTAIN"
+   ]
+  },
+  "EXP10-0054": {
+   "cohorts": {
+    "source-a": {
+     "n": 60,
+     "prevalence": 0.13333333333333333,
+     "recall": 0.375,
+     "fpr": 0.4807692307692308
+    },
+    "source-b": {
+     "n": 40,
+     "prevalence": 0.275,
+     "recall": 0.36363636363636365,
+     "fpr": 0.5172413793103449
+    },
+    "source-c": {
+     "n": 15,
+     "prevalence": 0.0,
+     "recall": null,
+     "fpr": 0.4
+    }
+   }
+  },
+  "EXP10-0055": {
+   "cohorts": {
+    "source-a": {
+     "n": 60,
+     "prevalence": 0.05,
+     "recall": 0.6666666666666666,
+     "fpr": 0.45614035087719296
+    },
+    "source-b": {
+     "n": 40,
+     "prevalence": 0.475,
+     "recall": 0.5263157894736842,
+     "fpr": 0.6190476190476191
+    },
+    "source-c": {
+     "n": 15,
+     "prevalence": 0.0,
+     "recall": null,
+     "fpr": 0.6666666666666666
+    },
+    "source-d": {
+     "n": 10,
+     "prevalence": 1.0,
+     "recall": 0.5,
+     "fpr": null
+    }
+   }
+  },
+  "EXP10-0056": {
+   "cohorts": {
+    "source-a": {
+     "n": 60,
+     "prevalence": 0.03333333333333333,
+     "recall": 0.0,
+     "fpr": 0.5172413793103449
+    },
+    "source-b": {
+     "n": 40,
+     "prevalence": 0.325,
+     "recall": 0.6153846153846154,
+     "fpr": 0.48148148148148145
+    },
+    "source-c": {
+     "n": 15,
+     "prevalence": 0.0,
+     "recall": null,
+     "fpr": 0.8
+    }
+   }
+  },
+  "EXP10-0057": {
+   "cohorts": {
+    "source-a": {
+     "n": 60,
+     "prevalence": 0.06666666666666667,
+     "recall": 0.25,
+     "fpr": 0.48214285714285715
+    },
+    "source-b": {
+     "n": 40,
+     "prevalence": 0.45,
+     "recall": 0.5555555555555556,
+     "fpr": 0.5454545454545454
+    },
+    "source-c": {
+     "n": 15,
+     "prevalence": 0.0,
+     "recall": null,
+     "fpr": 0.3333333333333333
+    },
+    "source-d": {
+     "n": 10,
+     "prevalence": 1.0,
+     "recall": 0.5,
+     "fpr": null
+    }
+   }
+  }
+ },
+ "referenceEngines": [],
+ "extraChecks": [
+  {
+   "id": "d-b01-01-analytic-reproduction",
+   "status": "PASS",
+   "evidenceLevel": "NEWLY_EXECUTED_REFERENCE_ENGINE_CHECK",
+   "what": "Analytic region reachability of the published v1 and v2 policies for the three affected bundles; no data and no model involved. v2 reachability is analytic only; the v2 correction's independent evaluation remains PENDING.",
+   "rows": [
+    {
+     "bundle": "HDFS_v1_LOGISTIC_REGRESSION",
+     "v1": {
+      "NORMAL": true,
+      "ANOMALOUS": false
+     },
+     "historicalV1": {
+      "NORMAL": true,
+      "ANOMALOUS": false
+     },
+     "v2": {
+      "NORMAL": true,
+      "ANOMALOUS": true
+     },
+     "agreesWithHistorical": true,
+     "v2BothReachable": true
+    },
+    {
+     "bundle": "HDFS_v1_RANDOM_FOREST",
+     "v1": {
+      "NORMAL": true,
+      "ANOMALOUS": false
+     },
+     "historicalV1": {
+      "NORMAL": true,
+      "ANOMALOUS": false
+     },
+     "v2": {
+      "NORMAL": true,
+      "ANOMALOUS": true
+     },
+     "agreesWithHistorical": true,
+     "v2BothReachable": true
+    },
+    {
+     "bundle": "BGL_LOGISTIC_REGRESSION",
+     "v1": {
+      "NORMAL": false,
+      "ANOMALOUS": true
+     },
+     "historicalV1": {
+      "NORMAL": false,
+      "ANOMALOUS": true
+     },
+     "v2": {
+      "NORMAL": true,
+      "ANOMALOUS": true
+     },
+     "agreesWithHistorical": true,
+     "v2BothReachable": true
+    }
+   ]
+  },
+  {
+   "id": "opened-holdout-rejection",
+   "status": "PASS",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "rows": [
+    {
+     "digest": "02ffc51303d02c3f",
+     "package": "B01",
+     "rejected": true
+    },
+    {
+     "digest": "a8541819892d86f2",
+     "package": "B01",
+     "rejected": true
+    },
+    {
+     "digest": "547b6c97c77bfe0e",
+     "package": "B02",
+     "rejected": true
+    },
+    {
+     "digest": "f39d5c5f8ab2ef7f",
+     "package": "B02",
+     "rejected": true
+    },
+    {
+     "digest": "c09d327a34030141",
+     "package": "B03",
+     "rejected": true
+    },
+    {
+     "digest": "7499783e46b33c69",
+     "package": "B03.01",
+     "rejected": true
+    }
+   ],
+   "unopenedDigestAccepted": true,
+   "limit": "The register only knows published openings; it cannot detect unpublished reuse."
+  }
+ ],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  },
+  {
+   "adapter": "published-model-inference",
+   "kind": "LOCAL_MODEL_INFERENCE",
+   "availability": "NOT_EXECUTED",
+   "reason": "Published B01/B02/B03 model weights and corpora are not in the repository and D01 may not download models or rights-unresolved data; previously opened holdouts may not be reused.",
+   "prerequisites": [
+    "fresh independently sealed holdout",
+    "approved model artifact intake",
+    "evaluator environment"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": "B01",
+   "commit": "800250447c86967e711d4b4567a7fdda19d49846",
+   "claim": "112 tests (93 + 19 abstention-v2), 28 PASS / 2 PARTIAL (B01-16, B01-26); D-B01-01 v1 unreachable regions; v2 correction independentEvaluation PENDING; PD-06/PD-07 unresolved",
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE",
+   "rerunHere": false,
+   "note": "Held-out B01 metrics are the frozen v1 record and are not re-measured here."
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "model",
+   "drift",
+   "prevalence (cohort)"
+  ],
+  "dependentVariables": [
+   "PR-AUC (average precision)",
+   "ROC-AUC",
+   "Brier",
+   "ECE",
+   "latency",
+   "resources",
+   "abstention coverage and per-class abstention"
+  ],
+  "controlled": [
+   "chronological split",
+   "seeds",
+   "feature access",
+   "frozen candidate before sealed holdout"
+  ],
+  "baseline": "canonical: robust counts and logistic regression",
+  "metrics": [
+   "PR-AUC",
+   "Brier",
+   "ECE (preregistered bin count)",
+   "per-cohort recall/FPR",
+   "region reachability of abstention policies"
+  ],
+  "failureConditions": [
+   "harness: metric disagrees with exact oracle",
+   "formal: preregistered effect or resource bound not met (none preregistered)"
+  ],
+  "acceptanceThreshold": "canonical: 'Preregister effect and resource bounds' - none approved; none invented",
+  "scopeLimit": "Machine learning only; NLP and LLM evaluation belong to EXP-11. Synthetic scores validate metric code only.",
+  "formalPrerequisites": [
+   "fresh independently sealed holdout (B01 holdouts already opened)",
+   "approved Loghub/LANL/CEIB intake",
+   "frozen candidate and preregistration",
+   "independent evaluation of the B01 v2 correction (PENDING)",
+   "P38 evaluator"
+  ],
+  "openDecisions": [
+   "PD-06 and PD-07 (B01) unresolved",
+   "OD-ML-1 ECE bin count to preregister",
+   "OD-ML-2 AP convention (step-wise used here; interpolated differs)"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:51+00:00",
+ "resultDigest": "37d558b20507e9e6429912e27d631c9af7aaeeb1483c5e3719d52bc6fd80cd99",
+ "manifest": {
+  "experimentId": "EXP-10",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "daff65e52a5d777c60cc22b465d5aed93eb1ce7712fde6801d9f7c3561f8840b",
+  "configurationDigest": "fa97c47c2efd22627ff25363b8df79b3cb7a4db814a92f98eeb1102dc9e145ee",
+  "datasetDigest": "53f41443da0e5e325a2fa0b1cf0670a932efe5cd4d96fc7bce804f1f0c81b0d4",
+  "referenceAnswerDigest": "7a3357a59d89ca3adb62ad2c8619ce5e4b6620ab740210f60eb6b481ed738454",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.13.18",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16246267904,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "37d558b20507e9e6429912e27d631c9af7aaeeb1483c5e3719d52bc6fd80cd99",
+  "reproduce": "python -m veritrace_d01 run EXP-10 --config configs/EXP-10.json"
+ }
+}

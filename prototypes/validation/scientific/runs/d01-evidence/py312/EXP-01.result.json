@@ -1,0 +1,825 @@
+{
+ "experimentId": "EXP-01",
+ "canonicalTitle": "Original Evidence Content Integrity",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "Byte-level SHA-256 integrity verdicts over project-generated synthetic evidence",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:26+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "FIPS180-2/empty",
+    "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "actual": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pass": true
+   },
+   {
+    "vector": "FIPS180-2/abc",
+    "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "actual": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "pass": true
+   },
+   {
+    "vector": "FIPS180-2/448-bit",
+    "expected": "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+    "actual": "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+    "pass": true
+   },
+   {
+    "vector": "FIPS180-2/million-a",
+    "expected": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0",
+    "actual": "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 37,
+  "strata": {
+   "appended": 7,
+   "binary": 2,
+   "empty": 2,
+   "large-bounded": 2,
+   "multi-byte": 6,
+   "single-byte": 6,
+   "truncated": 6,
+   "unmodified": 6
+  },
+  "inputDigest": "4df0fc1167c94a3cd01fbd4e9b4d4999625db8abb18c6060ceb65421a8c81f15",
+  "expectedDigest": "3e17d177e9c05818a0d23efb9e52cf926072c0b1207b0ad3f196c7582bc25083",
+  "sealCommitment": "ef2d90ae4ae26fa5936df858490dd642454caa95d7d33f9488dd01694077d615",
+  "sealSalt": "704e76a52069013f5532a49c69ad85e406a4099775e9163a09fa31706ff9e8a1",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp01:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.197063,
+    "maxRssKb": 41160,
+    "cases": 37,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 37,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "confusion": {
+     "tp": 28,
+     "fp": 0,
+     "fn": 0,
+     "tn": 9,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "changedDetectionRate": 1.0,
+    "unchangedAcceptanceRate": 1.0,
+    "falseAcceptances": 0,
+    "falseRejections": 0,
+    "errorsOrTimeouts": 0,
+    "secondsPerMiB": {
+     "n": 17,
+     "min": 0.003944314,
+     "max": 0.011662108704805491,
+     "mean": 0.006078527803046863,
+     "median": 0.005386483431524548,
+     "p90": 0.00781312,
+     "p95": 0.008848338540961096,
+     "p99": 0.011099354672036613,
+     "mad": 0.001104985784393526,
+     "stdev": 0.001996735686501798,
+     "cv": 0.3284900145559808,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "bytesProcessed": 8421894,
+    "note": "Latency is measured inside the worker around one SUT call (includes base64 decode); harness SUT only, not product throughput."
+   },
+   "resultDigest": "98d0fe5e9dec47a30c6d91fb60e33721ab88c22ba104806607581fb7d501b2ec"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:length-only",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp01:fault_length_only"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.164477,
+    "maxRssKb": 45092,
+    "cases": 37,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 37,
+   "mismatches": 14,
+   "mismatchSample": [
+    {
+     "caseId": "EXP01-0001",
+     "stratum": "single-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0002",
+     "stratum": "multi-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0006",
+     "stratum": "single-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0007",
+     "stratum": "multi-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0011",
+     "stratum": "single-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0012",
+     "stratum": "multi-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0016",
+     "stratum": "single-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0017",
+     "stratum": "multi-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0021",
+     "stratum": "single-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0022",
+     "stratum": "multi-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0026",
+     "stratum": "single-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0027",
+     "stratum": "multi-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "confusion": {
+     "tp": 14,
+     "fp": 0,
+     "fn": 14,
+     "tn": 9,
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6666666666666666,
+     "fpr": 0.0,
+     "accuracy": 0.6216216216216216
+    },
+    "changedDetectionRate": 0.5,
+    "unchangedAcceptanceRate": 1.0,
+    "falseAcceptances": 14,
+    "falseRejections": 0,
+    "errorsOrTimeouts": 0,
+    "secondsPerMiB": {
+     "n": 17,
+     "min": 0.0032739805,
+     "max": 0.005166242889079966,
+     "mean": 0.004256830861512101,
+     "median": 0.004370066453089245,
+     "p90": 0.005035764645163278,
+     "p95": 0.005105444502708327,
+     "p99": 0.0051540832118056375,
+     "mad": 0.0006014280129468686,
+     "stdev": 0.0006118090548877226,
+     "cv": 0.14372406957000808,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "bytesProcessed": 8421894,
+    "note": "Latency is measured inside the worker around one SUT call (includes base64 decode); harness SUT only, not product throughput."
+   },
+   "detected": true,
+   "resultDigest": "b486866795341ef369ba9bb095dc22dab528acc4db498df001bd32fff36e4ea1"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:prefix-only",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp01:fault_prefix_only"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.170739,
+    "maxRssKb": 45100,
+    "cases": 37,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 37,
+   "mismatches": 7,
+   "mismatchSample": [
+    {
+     "caseId": "EXP01-0004",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0009",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0014",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0019",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0024",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0029",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0030",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "confusion": {
+     "tp": 21,
+     "fp": 0,
+     "fn": 7,
+     "tn": 9,
+     "precision": 1.0,
+     "recall": 0.75,
+     "f1": 0.8571428571428571,
+     "fpr": 0.0,
+     "accuracy": 0.8108108108108109
+    },
+    "changedDetectionRate": 0.75,
+    "unchangedAcceptanceRate": 1.0,
+    "falseAcceptances": 7,
+    "falseRejections": 0,
+    "errorsOrTimeouts": 0,
+    "secondsPerMiB": {
+     "n": 17,
+     "min": 0.00399871275,
+     "max": 0.00841216,
+     "mean": 0.0064116847628915745,
+     "median": 0.006671118374961644,
+     "p90": 0.00767707192745592,
+     "p95": 0.008039424,
+     "p99": 0.0083376128,
+     "mad": 0.0008140733292515967,
+     "stdev": 0.001354543776927095,
+     "cv": 0.21126175522020144,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "bytesProcessed": 8421894,
+    "note": "Latency is measured inside the worker around one SUT call (includes base64 decode); harness SUT only, not product throughput."
+   },
+   "detected": true,
+   "resultDigest": "aaf45862230bac70fb5c2fe771b6e8607348896644e077924d9b3d6d43399a4f"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:newline-normalising",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp01:fault_newline_normalising"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.189055,
+    "maxRssKb": 45108,
+    "cases": 37,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 37,
+   "mismatches": 2,
+   "mismatchSample": [
+    {
+     "caseId": "EXP01-0004",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0030",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "confusion": {
+     "tp": 26,
+     "fp": 0,
+     "fn": 2,
+     "tn": 9,
+     "precision": 1.0,
+     "recall": 0.9285714285714286,
+     "f1": 0.9629629629629629,
+     "fpr": 0.0,
+     "accuracy": 0.9459459459459459
+    },
+    "changedDetectionRate": 0.9285714285714286,
+    "unchangedAcceptanceRate": 1.0,
+    "falseAcceptances": 2,
+    "falseRejections": 0,
+    "errorsOrTimeouts": 0,
+    "secondsPerMiB": {
+     "n": 17,
+     "min": 0.004012063,
+     "max": 0.017987584,
+     "mean": 0.008890522610299264,
+     "median": 0.008328020942791763,
+     "p90": 0.010956804226311264,
+     "p95": 0.012480930052622524,
+     "p99": 0.016886253210524504,
+     "mad": 0.0014674925551091608,
+     "stdev": 0.0030146167918113963,
+     "cv": 0.33908206794492607,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "bytesProcessed": 8421894,
+    "note": "Latency is measured inside the worker around one SUT call (includes base64 decode); harness SUT only, not product throughput."
+   },
+   "detected": true,
+   "resultDigest": "07fc420e0f2750913a396de7e22135dee78ad9b0e39e1cfb274a147a03c30b39"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:accept-all",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp01:fault_accept_all"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.14691,
+    "maxRssKb": 50584,
+    "cases": 37,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 37,
+   "mismatches": 28,
+   "mismatchSample": [
+    {
+     "caseId": "EXP01-0001",
+     "stratum": "single-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0002",
+     "stratum": "multi-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0003",
+     "stratum": "truncated",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0004",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0006",
+     "stratum": "single-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0007",
+     "stratum": "multi-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0008",
+     "stratum": "truncated",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0009",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0011",
+     "stratum": "single-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0012",
+     "stratum": "multi-byte",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0013",
+     "stratum": "truncated",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP01-0014",
+     "stratum": "appended",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "confusion": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 28,
+     "tn": 9,
+     "precision": {
+      "undefined": true,
+      "reason": "precision: zero denominator"
+     },
+     "recall": 0.0,
+     "f1": 0.0,
+     "fpr": 0.0,
+     "accuracy": 0.24324324324324326
+    },
+    "changedDetectionRate": 0.0,
+    "unchangedAcceptanceRate": 1.0,
+    "falseAcceptances": 28,
+    "falseRejections": 0,
+    "errorsOrTimeouts": 0,
+    "secondsPerMiB": {
+     "n": 17,
+     "min": 2.0425e-07,
+     "max": 0.0009142356526225279,
+     "mean": 0.0004925601910295769,
+     "median": 0.0006023354181818181,
+     "p90": 0.0008513294748065349,
+     "p95": 0.0008652407305245056,
+     "p99": 0.0009044366682029234,
+     "mad": 0.0002506565818181819,
+     "stdev": 0.00034467310474136173,
+     "cv": 0.6997583463269874,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "bytesProcessed": 8421894,
+    "note": "Latency is measured inside the worker around one SUT call (includes base64 decode); harness SUT only, not product throughput."
+   },
+   "detected": true,
+   "resultDigest": "239aada73b0b95e9a79a59c01823a448a747bf56ff83da79ab1d1a672f5f3318"
+  },
+  {
+   "role": "engine",
+   "summary": {
+    "adapter": "package-c:engine-A-raw",
+    "kind": "PYTHON_REFERENCE_ENGINE",
+    "identity": {
+     "callable": "veritrace_d01.engines.package_c:raw_verify",
+     "package": "C",
+     "branch": "research/veritrace-mathematics",
+     "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+     "path": "prototypes/mathematical-engines",
+     "treeId": "f44e5861ce49e9ace4479efa4a32855154a1a4c2"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.168495,
+    "maxRssKb": 50592,
+    "cases": 37,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "NEWLY_EXECUTED_REFERENCE_ENGINE_CHECK",
+   "cases": 37,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "confusion": {
+     "tp": 28,
+     "fp": 9,
+     "fn": 0,
+     "tn": 0,
+     "precision": 0.7567567567567568,
+     "recall": 1.0,
+     "f1": 0.8615384615384616,
+     "fpr": 1.0,
+     "accuracy": 0.7567567567567568
+    },
+    "changedDetectionRate": 1.0,
+    "unchangedAcceptanceRate": 0.0,
+    "falseAcceptances": 0,
+    "falseRejections": 9,
+    "errorsOrTimeouts": 0,
+    "secondsPerMiB": {
+     "n": 17,
+     "min": 0.00553151575,
+     "max": 0.022833152,
+     "mean": 0.013113955780608796,
+     "median": 0.011574527414187644,
+     "p90": 0.020910769201007557,
+     "p95": 0.0216502272,
+     "p99": 0.022596567039999998,
+     "mad": 0.0034651260414065785,
+     "stdev": 0.00552925685476615,
+     "cv": 0.4216315006141848,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "bytesProcessed": 8421894,
+    "note": "Latency is measured inside the worker around one SUT call (includes base64 decode); harness SUT only, not product throughput."
+   },
+   "agreement": "PASS",
+   "resultDigest": "800467209cb6a773c6364fcb0acd2297cec89fa2b95ff4348e1c561429c7e522"
+  }
+ ],
+ "revealedExpected": {
+  "EXP01-0000": "VALID",
+  "EXP01-0001": "INVALID",
+  "EXP01-0002": "INVALID",
+  "EXP01-0003": "INVALID",
+  "EXP01-0004": "INVALID",
+  "EXP01-0005": "VALID",
+  "EXP01-0006": "INVALID",
+  "EXP01-0007": "INVALID",
+  "EXP01-0008": "INVALID",
+  "EXP01-0009": "INVALID",
+  "EXP01-0010": "VALID",
+  "EXP01-0011": "INVALID",
+  "EXP01-0012": "INVALID",
+  "EXP01-0013": "INVALID",
+  "EXP01-0014": "INVALID",
+  "EXP01-0015": "VALID",
+  "EXP01-0016": "INVALID",
+  "EXP01-0017": "INVALID",
+  "EXP01-0018": "INVALID",
+  "EXP01-0019": "INVALID",
+  "EXP01-0020": "VALID",
+  "EXP01-0021": "INVALID",
+  "EXP01-0022": "INVALID",
+  "EXP01-0023": "INVALID",
+  "EXP01-0024": "INVALID",
+  "EXP01-0025": "VALID",
+  "EXP01-0026": "INVALID",
+  "EXP01-0027": "INVALID",
+  "EXP01-0028": "INVALID",
+  "EXP01-0029": "INVALID",
+  "EXP01-0030": "INVALID",
+  "EXP01-0031": "VALID",
+  "EXP01-0032": "INVALID",
+  "EXP01-0033": "VALID",
+  "EXP01-0034": "INVALID",
+  "EXP01-0035": "VALID",
+  "EXP01-0036": "INVALID"
+ },
+ "referenceEngines": [
+  {
+   "adapter": "package-c:engine-A-raw",
+   "availability": "AVAILABLE",
+   "reason": "pinned published commit present; extracted read-only via git archive",
+   "note": "Package C engine A (raw SHA-256) on every EXP-01 case",
+   "cases": 37
+  }
+ ],
+ "extraChecks": [],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  },
+  {
+   "adapter": "package-a-browser-verifier",
+   "kind": "BROWSER_VERIFIER",
+   "availability": "NOT_EXECUTED",
+   "reason": "Browser verifier exists in Package A (25e2f4c) but running it requires a Node toolchain install and frontend dependency download that D01 did not authorize; its published runs remain historical evidence.",
+   "prerequisites": [
+    "authorized Node toolchain and locked frontend dependencies",
+    "headless browser driver",
+    "adapter mapping A04 package JSON to D01 cases"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": "C",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "claim": "Engine A raw SHA-256 with FIPS KATs within 589 C01 tests",
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE",
+   "rerunHere": false
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "presented byte content (mutation class)",
+   "object size"
+  ],
+  "dependentVariables": [
+   "integrity verdict",
+   "verification latency",
+   "throughput"
+  ],
+  "controlled": [
+   "SHA-256 (FIPS 180-4)",
+   "fixture encoding (base64 transport, exact bytes)"
+  ],
+  "baseline": "independent digest comparison computed at fixture generation (sealed)",
+  "metrics": [
+   "changed-content detection rate",
+   "unchanged acceptance rate",
+   "false acceptances",
+   "false rejections",
+   "per-case latency",
+   "throughput bytes/s",
+   "worker peak RSS"
+  ],
+  "positiveClass": "changed content (any presented byte sequence != original)",
+  "failureConditions": [
+   "any changed object accepted",
+   "any unchanged object rejected",
+   "oracle fails FIPS known answers"
+  ],
+  "acceptanceThreshold": "canonical: 'All expected results' (exact invariant); no numeric threshold",
+  "scopeLimit": "Integrity is not factual truth or source authenticity.",
+  "formalPrerequisites": [
+   "integrated evidence intake/verification implementation (M07/M08/M22, P15/P16)",
+   "CEIB generator approved and pinned",
+   "second implementation per protocol ('All cases on two implementations')",
+   "independent evaluator (P38)"
+  ],
+  "openDecisions": [
+   "CEIB internal policy pending (DS09 PROPOSED)"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:27+00:00",
+ "resultDigest": "6874f0a2debfef8dd6da5f87e76dc7ab47bb3dc386c338028f6e059ebc3a1f2f",
+ "manifest": {
+  "experimentId": "EXP-01",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "a5ef0e5eb9463bf226840a0f94c8fa26679461658d08e6d420777d41c883a7bd",
+  "configurationDigest": "f82ba38b4d62c4df8137ee4bebcaeec2101e0ec8a3c5088135ed9b292725ece8",
+  "datasetDigest": "4df0fc1167c94a3cd01fbd4e9b4d4999625db8abb18c6060ceb65421a8c81f15",
+  "referenceAnswerDigest": "3e17d177e9c05818a0d23efb9e52cf926072c0b1207b0ad3f196c7582bc25083",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.12.3",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16171155456,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "6874f0a2debfef8dd6da5f87e76dc7ab47bb3dc386c338028f6e059ebc3a1f2f",
+  "reproduce": "python -m veritrace_d01 run EXP-01 --config configs/EXP-01.json"
+ }
+}

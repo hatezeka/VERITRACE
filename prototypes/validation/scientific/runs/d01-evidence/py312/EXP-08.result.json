@@ -1,0 +1,3230 @@
+{
+ "experimentId": "EXP-08",
+ "canonicalTitle": "SOC/SIEM Detection",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "Detection/correlation measurement machinery over synthetic event streams with a harness-only rule pin; thresholds are parameters, not approved values",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:33+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "hand: 3 failures over exactly the window, priv at alert+20",
+    "pass": true
+   },
+   {
+    "vector": "hand: window exceeded (span 20 > 10)",
+    "pass": true
+   },
+   {
+    "vector": "hand: repeated id counts once",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/burst-then-priv/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/burst-only/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/priv-only/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/threshold-exact/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/threshold-minus-one/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/window-edge-inclusive/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/window-edge-exceeded/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/correlation-edge/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/correlation-edge-exceeded/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/slow-attack/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/out-of-order-arrival/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/duplicate-events/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/missing-entity/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/cross-tenant/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/unavailable-source/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/multi-source-burst/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/failed-priv-attempt/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/benign-noise/seed1",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/burst-then-priv/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/burst-only/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/priv-only/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/threshold-exact/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/threshold-minus-one/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/window-edge-inclusive/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/window-edge-exceeded/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/correlation-edge/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/correlation-edge-exceeded/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/slow-attack/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/out-of-order-arrival/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/duplicate-events/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/missing-entity/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/cross-tenant/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/unavailable-source/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/multi-source-burst/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/failed-priv-attempt/seed2",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/benign-noise/seed2",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 54,
+  "strata": {
+   "benign-noise": 3,
+   "burst-only": 3,
+   "burst-then-priv": 3,
+   "correlation-edge": 3,
+   "correlation-edge-exceeded": 3,
+   "cross-tenant": 3,
+   "duplicate-events": 3,
+   "failed-priv-attempt": 3,
+   "missing-entity": 3,
+   "multi-source-burst": 3,
+   "out-of-order-arrival": 3,
+   "priv-only": 3,
+   "slow-attack": 3,
+   "threshold-exact": 3,
+   "threshold-minus-one": 3,
+   "unavailable-source": 3,
+   "window-edge-exceeded": 3,
+   "window-edge-inclusive": 3
+  },
+  "inputDigest": "483e5880347cf6fc9cd3c832d8f32e6c91aad2268527baaf589da4b92ebd0ff0",
+  "expectedDigest": "7664c15a500ac8228a3739457aa25aca305d301916cc055d58eade8bae0a0518",
+  "sealCommitment": "dc5ba21b0cc4d36c4fcc29daa35025a14616641970d34301b4ed0ee8b22ddd0a",
+  "sealSalt": "18e1a5cf463e30b4d50705b45b22c875697535b927e9c7be29964473f938385d",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp08:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.085252,
+    "maxRssKb": 52272,
+    "cases": 54,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 54,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "note": "Synthetic labels fixed by scenario construction; these figures validate the metric pipeline and say nothing about product detection quality. No threshold is approved.",
+    "rulePin": "HARNESS-RULES-D01-v1",
+    "errorsOrTimeouts": 0,
+    "unknownRecords": 6,
+    "unavailableSourceObservations": 3,
+    "sourceHours": 189.483333,
+    "singleEventBaseline": {
+     "confusion": {
+      "tp": 21,
+      "fp": 18,
+      "fn": 0,
+      "tn": 15,
+      "precision": 0.5384615384615384,
+      "recall": 1.0,
+      "f1": 0.7,
+      "fpr": 0.5454545454545454,
+      "accuracy": 0.6666666666666666
+     },
+     "precision": 0.5384615384615384,
+     "recall": 1.0,
+     "falsePositiveAlertsPerSourceHour": 0.11082768933063593
+    },
+    "correlation": {
+     "confusion": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 6,
+      "tn": 33,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "f1": 0.8333333333333334,
+      "fpr": 0.0,
+      "accuracy": 0.8888888888888888
+     },
+     "precision": 1.0,
+     "recall": 0.7142857142857143,
+     "falsePositiveAlertsPerSourceHour": 0.0
+    },
+    "perCategory": {
+     "benign-noise": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-then-priv": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge-exceeded": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "cross-tenant": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "duplicate-events": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "failed-priv-attempt": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "missing-entity": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "multi-source-burst": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "out-of-order-arrival": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "priv-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "slow-attack": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "threshold-exact": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "threshold-minus-one": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "unavailable-source": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-exceeded": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-inclusive": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     }
+    },
+    "failedCategoriesCorrelation": [
+     "correlation-edge-exceeded",
+     "slow-attack"
+    ],
+    "eventTimeDetectionDelayS": {
+     "n": 15,
+     "min": 301,
+     "max": 1181,
+     "mean": 583.7333333333333,
+     "median": 491.0,
+     "p90": 1025.2,
+     "p95": 1103.3000000000002,
+     "p99": 1165.46,
+     "mad": 190.0,
+     "stdev": 313.4584653886532,
+     "cv": 0.5369891481075604,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "processingLatencyMs": {
+     "n": 54,
+     "min": 0.025781,
+     "max": 0.181331,
+     "mean": 0.04682566666666666,
+     "median": 0.0429505,
+     "p90": 0.0579934,
+     "p95": 0.07073220000000001,
+     "p99": 0.12544249999999987,
+     "mad": 0.0066815,
+     "stdev": 0.021686934169226808,
+     "cv": 0.463142026863333,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    }
+   },
+   "resultDigest": "985f9f6edae57c06135a9da8c6f1e7bc3162f51e2691ed36e78900eab9b622db"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:off-by-one-threshold",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp08:fault_strict_threshold"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.079457,
+    "maxRssKb": 52272,
+    "cases": 54,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 54,
+   "mismatches": 30,
+   "mismatchSample": [
+    {
+     "caseId": "EXP08-burst-then-priv-00",
+     "stratum": "burst-then-priv",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-burst-then-priv-01",
+     "stratum": "burst-then-priv",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-burst-then-priv-02",
+     "stratum": "burst-then-priv",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-burst-only-00",
+     "stratum": "burst-only",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-burst-only-01",
+     "stratum": "burst-only",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-burst-only-02",
+     "stratum": "burst-only",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-threshold-exact-00",
+     "stratum": "threshold-exact",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-threshold-exact-01",
+     "stratum": "threshold-exact",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-threshold-exact-02",
+     "stratum": "threshold-exact",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-window-edge-inclusive-00",
+     "stratum": "window-edge-inclusive",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-window-edge-inclusive-01",
+     "stratum": "window-edge-inclusive",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-window-edge-inclusive-02",
+     "stratum": "window-edge-inclusive",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Synthetic labels fixed by scenario construction; these figures validate the metric pipeline and say nothing about product detection quality. No threshold is approved.",
+    "rulePin": "HARNESS-RULES-D01-v1",
+    "errorsOrTimeouts": 0,
+    "unknownRecords": 6,
+    "unavailableSourceObservations": 3,
+    "sourceHours": 189.483333,
+    "singleEventBaseline": {
+     "confusion": {
+      "tp": 21,
+      "fp": 7,
+      "fn": 0,
+      "tn": 26,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571428571428571,
+      "fpr": 0.21212121212121213,
+      "accuracy": 0.8703703703703703
+     },
+     "precision": 0.75,
+     "recall": 1.0,
+     "falsePositiveAlertsPerSourceHour": 0.05277509015744568
+    },
+    "correlation": {
+     "confusion": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 21,
+      "tn": 33,
+      "precision": {
+       "undefined": true,
+       "reason": "precision: zero denominator"
+      },
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "accuracy": 0.6111111111111112
+     },
+     "precision": {
+      "undefined": true,
+      "reason": "precision: zero denominator"
+     },
+     "recall": 0.0,
+     "falsePositiveAlertsPerSourceHour": 0.0
+    },
+    "perCategory": {
+     "benign-noise": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 1,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-then-priv": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "correlation-edge": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "correlation-edge-exceeded": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "cross-tenant": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "duplicate-events": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "failed-priv-attempt": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "missing-entity": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "multi-source-burst": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "out-of-order-arrival": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "priv-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "slow-attack": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "threshold-exact": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "threshold-minus-one": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "unavailable-source": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-exceeded": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-inclusive": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     }
+    },
+    "failedCategoriesCorrelation": [
+     "burst-then-priv",
+     "correlation-edge",
+     "correlation-edge-exceeded",
+     "out-of-order-arrival",
+     "slow-attack",
+     "threshold-exact",
+     "window-edge-inclusive"
+    ],
+    "eventTimeDetectionDelayS": null,
+    "processingLatencyMs": {
+     "n": 54,
+     "min": 0.018628,
+     "max": 0.181927,
+     "mean": 0.03653811111111111,
+     "median": 0.0304785,
+     "p90": 0.0452551,
+     "p95": 0.06365725000000001,
+     "p99": 0.1358244199999999,
+     "mad": 0.0046935,
+     "stdev": 0.02393752344708772,
+     "cv": 0.6551385038568237,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    }
+   },
+   "detected": true,
+   "resultDigest": "4432d93756308938af0439ee68b6c03d3af6459f895d698e460a6a2251fa13eb"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:arrival-order-dependent",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp08:fault_arrival_order"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.106102,
+    "maxRssKb": 52272,
+    "cases": 54,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 54,
+   "mismatches": 16,
+   "mismatchSample": [
+    {
+     "caseId": "EXP08-burst-then-priv-02",
+     "stratum": "burst-then-priv",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-burst-only-02",
+     "stratum": "burst-only",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-threshold-exact-00",
+     "stratum": "threshold-exact",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-window-edge-inclusive-01",
+     "stratum": "window-edge-inclusive",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-window-edge-exceeded-02",
+     "stratum": "window-edge-exceeded",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-correlation-edge-00",
+     "stratum": "correlation-edge",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-correlation-edge-02",
+     "stratum": "correlation-edge",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-correlation-edge-exceeded-00",
+     "stratum": "correlation-edge-exceeded",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-slow-attack-00",
+     "stratum": "slow-attack",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-out-of-order-arrival-00",
+     "stratum": "out-of-order-arrival",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-out-of-order-arrival-01",
+     "stratum": "out-of-order-arrival",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-out-of-order-arrival-02",
+     "stratum": "out-of-order-arrival",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Synthetic labels fixed by scenario construction; these figures validate the metric pipeline and say nothing about product detection quality. No threshold is approved.",
+    "rulePin": "HARNESS-RULES-D01-v1",
+    "errorsOrTimeouts": 0,
+    "unknownRecords": 6,
+    "unavailableSourceObservations": 3,
+    "sourceHours": 189.483333,
+    "singleEventBaseline": {
+     "confusion": {
+      "tp": 21,
+      "fp": 19,
+      "fn": 0,
+      "tn": 14,
+      "precision": 0.525,
+      "recall": 1.0,
+      "f1": 0.6885245901639344,
+      "fpr": 0.5757575757575758,
+      "accuracy": 0.6481481481481481
+     },
+     "precision": 0.525,
+     "recall": 1.0,
+     "falsePositiveAlertsPerSourceHour": 0.1161051983463805
+    },
+    "correlation": {
+     "confusion": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 8,
+      "tn": 33,
+      "precision": 1.0,
+      "recall": 0.6190476190476191,
+      "f1": 0.7647058823529411,
+      "fpr": 0.0,
+      "accuracy": 0.8518518518518519
+     },
+     "precision": 1.0,
+     "recall": 0.6190476190476191,
+     "falsePositiveAlertsPerSourceHour": 0.0
+    },
+    "perCategory": {
+     "benign-noise": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-then-priv": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 1,
+      "disclosure": "missed by correlation"
+     },
+     "correlation-edge-exceeded": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "cross-tenant": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "duplicate-events": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "failed-priv-attempt": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "missing-entity": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "multi-source-burst": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "out-of-order-arrival": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "priv-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "slow-attack": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "threshold-exact": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "threshold-minus-one": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "unavailable-source": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-exceeded": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 1,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-inclusive": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     }
+    },
+    "failedCategoriesCorrelation": [
+     "correlation-edge",
+     "correlation-edge-exceeded",
+     "slow-attack"
+    ],
+    "eventTimeDetectionDelayS": {
+     "n": 13,
+     "min": 301,
+     "max": 1070,
+     "mean": 509.0,
+     "median": 348.0,
+     "p90": 844.4000000000001,
+     "p95": 939.8000000000001,
+     "p99": 1043.9600000000003,
+     "mad": 47.0,
+     "stdev": 259.19394283046046,
+     "cv": 0.5092218916119066,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "processingLatencyMs": {
+     "n": 54,
+     "min": 0.026408,
+     "max": 0.209195,
+     "mean": 0.04713498148148148,
+     "median": 0.043302,
+     "p90": 0.0609765,
+     "p95": 0.06970315,
+     "p99": 0.13680441999999984,
+     "mad": 0.007783000000000002,
+     "stdev": 0.025061304949151538,
+     "cv": 0.5316922625502185,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    }
+   },
+   "detected": true,
+   "resultDigest": "0baba851aa8d212d6396be533fa70cfd1259ef21d93e9820d88cea0b320ec94c"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:duplicates-counted",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp08:fault_count_duplicates"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.085643,
+    "maxRssKb": 52272,
+    "cases": 54,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 54,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP08-duplicate-events-00",
+     "stratum": "duplicate-events",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-duplicate-events-01",
+     "stratum": "duplicate-events",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-duplicate-events-02",
+     "stratum": "duplicate-events",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Synthetic labels fixed by scenario construction; these figures validate the metric pipeline and say nothing about product detection quality. No threshold is approved.",
+    "rulePin": "HARNESS-RULES-D01-v1",
+    "errorsOrTimeouts": 0,
+    "unknownRecords": 6,
+    "unavailableSourceObservations": 3,
+    "sourceHours": 189.483333,
+    "singleEventBaseline": {
+     "confusion": {
+      "tp": 21,
+      "fp": 21,
+      "fn": 0,
+      "tn": 12,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "fpr": 0.6363636363636364,
+      "accuracy": 0.6111111111111112
+     },
+     "precision": 0.5,
+     "recall": 1.0,
+     "falsePositiveAlertsPerSourceHour": 0.12666021637786964
+    },
+    "correlation": {
+     "confusion": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 6,
+      "tn": 33,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "f1": 0.8333333333333334,
+      "fpr": 0.0,
+      "accuracy": 0.8888888888888888
+     },
+     "precision": 1.0,
+     "recall": 0.7142857142857143,
+     "falsePositiveAlertsPerSourceHour": 0.0
+    },
+    "perCategory": {
+     "benign-noise": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-then-priv": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge-exceeded": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "cross-tenant": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "duplicate-events": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "failed-priv-attempt": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "missing-entity": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "multi-source-burst": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "out-of-order-arrival": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "priv-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "slow-attack": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "threshold-exact": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "threshold-minus-one": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "unavailable-source": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-exceeded": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-inclusive": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     }
+    },
+    "failedCategoriesCorrelation": [
+     "correlation-edge-exceeded",
+     "slow-attack"
+    ],
+    "eventTimeDetectionDelayS": {
+     "n": 15,
+     "min": 301,
+     "max": 1181,
+     "mean": 583.7333333333333,
+     "median": 491.0,
+     "p90": 1025.2,
+     "p95": 1103.3000000000002,
+     "p99": 1165.46,
+     "mad": 190.0,
+     "stdev": 313.4584653886532,
+     "cv": 0.5369891481075604,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "processingLatencyMs": {
+     "n": 54,
+     "min": 0.017376,
+     "max": 0.066864,
+     "mean": 0.028899925925925926,
+     "median": 0.027660499999999998,
+     "p90": 0.0357203,
+     "p95": 0.04096530000000001,
+     "p99": 0.05669859999999998,
+     "mad": 0.0032235000000000007,
+     "stdev": 0.007817677826450965,
+     "cv": 0.2705085766132632,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    }
+   },
+   "detected": true,
+   "resultDigest": "921e7e654320c59e93ebc96f441511fa76c0681be6e0f4597ee2f8bd06630814"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:cross-tenant-join",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp08:fault_cross_tenant_join"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.105519,
+    "maxRssKb": 52272,
+    "cases": 54,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 54,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP08-cross-tenant-00",
+     "stratum": "cross-tenant",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-cross-tenant-01",
+     "stratum": "cross-tenant",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-cross-tenant-02",
+     "stratum": "cross-tenant",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Synthetic labels fixed by scenario construction; these figures validate the metric pipeline and say nothing about product detection quality. No threshold is approved.",
+    "rulePin": "HARNESS-RULES-D01-v1",
+    "errorsOrTimeouts": 0,
+    "unknownRecords": 6,
+    "unavailableSourceObservations": 3,
+    "sourceHours": 189.483333,
+    "singleEventBaseline": {
+     "confusion": {
+      "tp": 21,
+      "fp": 21,
+      "fn": 0,
+      "tn": 12,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "fpr": 0.6363636363636364,
+      "accuracy": 0.6111111111111112
+     },
+     "precision": 0.5,
+     "recall": 1.0,
+     "falsePositiveAlertsPerSourceHour": 0.12666021637786964
+    },
+    "correlation": {
+     "confusion": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 6,
+      "tn": 33,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "f1": 0.8333333333333334,
+      "fpr": 0.0,
+      "accuracy": 0.8888888888888888
+     },
+     "precision": 1.0,
+     "recall": 0.7142857142857143,
+     "falsePositiveAlertsPerSourceHour": 0.015832527047233706
+    },
+    "perCategory": {
+     "benign-noise": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-then-priv": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge-exceeded": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "cross-tenant": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "duplicate-events": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "failed-priv-attempt": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "missing-entity": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "multi-source-burst": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "out-of-order-arrival": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "priv-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "slow-attack": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "threshold-exact": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "threshold-minus-one": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "unavailable-source": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-exceeded": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-inclusive": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     }
+    },
+    "failedCategoriesCorrelation": [
+     "correlation-edge-exceeded",
+     "slow-attack"
+    ],
+    "eventTimeDetectionDelayS": {
+     "n": 15,
+     "min": 301,
+     "max": 1181,
+     "mean": 583.7333333333333,
+     "median": 491.0,
+     "p90": 1025.2,
+     "p95": 1103.3000000000002,
+     "p99": 1165.46,
+     "mad": 190.0,
+     "stdev": 313.4584653886532,
+     "cv": 0.5369891481075604,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "processingLatencyMs": {
+     "n": 54,
+     "min": 0.027678,
+     "max": 0.19588,
+     "mean": 0.04885185185185185,
+     "median": 0.043663999999999994,
+     "p90": 0.06783570000000001,
+     "p95": 0.0757432,
+     "p99": 0.13677969999999987,
+     "mad": 0.006500500000000003,
+     "stdev": 0.02396990011975901,
+     "cv": 0.4906651275462421,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    }
+   },
+   "detected": true,
+   "resultDigest": "f240cfaef2cab2108d41d7bfa1aa5da273cf0a2152992c5f0fa6ea0ffb72a4d6"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:missing-context-as-negative",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp08:fault_missing_as_negative"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.091291,
+    "maxRssKb": 52272,
+    "cases": 54,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 54,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP08-missing-entity-00",
+     "stratum": "missing-entity",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-missing-entity-01",
+     "stratum": "missing-entity",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-missing-entity-02",
+     "stratum": "missing-entity",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Synthetic labels fixed by scenario construction; these figures validate the metric pipeline and say nothing about product detection quality. No threshold is approved.",
+    "rulePin": "HARNESS-RULES-D01-v1",
+    "errorsOrTimeouts": 0,
+    "unknownRecords": 0,
+    "unavailableSourceObservations": 3,
+    "sourceHours": 189.483333,
+    "singleEventBaseline": {
+     "confusion": {
+      "tp": 21,
+      "fp": 18,
+      "fn": 0,
+      "tn": 15,
+      "precision": 0.5384615384615384,
+      "recall": 1.0,
+      "f1": 0.7,
+      "fpr": 0.5454545454545454,
+      "accuracy": 0.6666666666666666
+     },
+     "precision": 0.5384615384615384,
+     "recall": 1.0,
+     "falsePositiveAlertsPerSourceHour": 0.11082768933063593
+    },
+    "correlation": {
+     "confusion": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 6,
+      "tn": 33,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "f1": 0.8333333333333334,
+      "fpr": 0.0,
+      "accuracy": 0.8888888888888888
+     },
+     "precision": 1.0,
+     "recall": 0.7142857142857143,
+     "falsePositiveAlertsPerSourceHour": 0.0
+    },
+    "perCategory": {
+     "benign-noise": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-then-priv": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge-exceeded": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "cross-tenant": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "duplicate-events": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "failed-priv-attempt": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "missing-entity": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "multi-source-burst": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "out-of-order-arrival": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "priv-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "slow-attack": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "threshold-exact": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "threshold-minus-one": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "unavailable-source": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-exceeded": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-inclusive": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     }
+    },
+    "failedCategoriesCorrelation": [
+     "correlation-edge-exceeded",
+     "slow-attack"
+    ],
+    "eventTimeDetectionDelayS": {
+     "n": 15,
+     "min": 301,
+     "max": 1181,
+     "mean": 583.7333333333333,
+     "median": 491.0,
+     "p90": 1025.2,
+     "p95": 1103.3000000000002,
+     "p99": 1165.46,
+     "mad": 190.0,
+     "stdev": 313.4584653886532,
+     "cv": 0.5369891481075604,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "processingLatencyMs": {
+     "n": 54,
+     "min": 0.01276,
+     "max": 0.143217,
+     "mean": 0.028564537037037038,
+     "median": 0.023134500000000002,
+     "p90": 0.035525600000000004,
+     "p95": 0.05492660000000001,
+     "p99": 0.10932137999999994,
+     "mad": 0.005637999999999997,
+     "stdev": 0.01956731588086678,
+     "cv": 0.6850212855015162,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    }
+   },
+   "detected": true,
+   "resultDigest": "f978fb2499dc83fc8da704e0c64810d53f9f1bc839a4662f0c78a2d3bbec0258"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:unavailable-source-as-negative",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp08:fault_unavailable_as_evaluated"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.071411,
+    "maxRssKb": 52272,
+    "cases": 54,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 54,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP08-unavailable-source-00",
+     "stratum": "unavailable-source",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-unavailable-source-01",
+     "stratum": "unavailable-source",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP08-unavailable-source-02",
+     "stratum": "unavailable-source",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Synthetic labels fixed by scenario construction; these figures validate the metric pipeline and say nothing about product detection quality. No threshold is approved.",
+    "rulePin": "HARNESS-RULES-D01-v1",
+    "errorsOrTimeouts": 0,
+    "unknownRecords": 6,
+    "unavailableSourceObservations": 0,
+    "sourceHours": 189.483333,
+    "singleEventBaseline": {
+     "confusion": {
+      "tp": 21,
+      "fp": 18,
+      "fn": 0,
+      "tn": 15,
+      "precision": 0.5384615384615384,
+      "recall": 1.0,
+      "f1": 0.7,
+      "fpr": 0.5454545454545454,
+      "accuracy": 0.6666666666666666
+     },
+     "precision": 0.5384615384615384,
+     "recall": 1.0,
+     "falsePositiveAlertsPerSourceHour": 0.11082768933063593
+    },
+    "correlation": {
+     "confusion": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 6,
+      "tn": 33,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "f1": 0.8333333333333334,
+      "fpr": 0.0,
+      "accuracy": 0.8888888888888888
+     },
+     "precision": 1.0,
+     "recall": 0.7142857142857143,
+     "falsePositiveAlertsPerSourceHour": 0.0
+    },
+    "perCategory": {
+     "benign-noise": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "burst-then-priv": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "correlation-edge-exceeded": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "cross-tenant": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "duplicate-events": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "failed-priv-attempt": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "missing-entity": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "multi-source-burst": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "out-of-order-arrival": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "priv-only": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "slow-attack": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": "missed by correlation"
+     },
+     "threshold-exact": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     },
+     "threshold-minus-one": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "unavailable-source": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-exceeded": {
+      "incident": false,
+      "n": 3,
+      "baselineHit": 0,
+      "correlationHit": 0,
+      "disclosure": ""
+     },
+     "window-edge-inclusive": {
+      "incident": true,
+      "n": 3,
+      "baselineHit": 3,
+      "correlationHit": 3,
+      "disclosure": ""
+     }
+    },
+    "failedCategoriesCorrelation": [
+     "correlation-edge-exceeded",
+     "slow-attack"
+    ],
+    "eventTimeDetectionDelayS": {
+     "n": 15,
+     "min": 301,
+     "max": 1181,
+     "mean": 583.7333333333333,
+     "median": 491.0,
+     "p90": 1025.2,
+     "p95": 1103.3000000000002,
+     "p99": 1165.46,
+     "mad": 190.0,
+     "stdev": 313.4584653886532,
+     "cv": 0.5369891481075604,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    },
+    "processingLatencyMs": {
+     "n": 54,
+     "min": 0.019712,
+     "max": 0.161391,
+     "mean": 0.03434203703703704,
+     "median": 0.031102,
+     "p90": 0.042581900000000006,
+     "p95": 0.04895330000000001,
+     "p99": 0.10447217999999989,
+     "mad": 0.004290499999999999,
+     "stdev": 0.019119428136394494,
+     "cv": 0.5567354119318741,
+     "percentileMethod": "Hyndman-Fan type 7 (linear)"
+    }
+   },
+   "detected": true,
+   "resultDigest": "efdf01b07cd4723c0153f924b9e6501bd4016e90e6ff96da58b47aaa1029e310"
+  }
+ ],
+ "revealedExpected": {
+  "EXP08-benign-noise-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-benign-noise-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-benign-noise-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-burst-only-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-004",
+     "at": 1893
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-burst-only-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-066",
+     "at": 1407
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-burst-only-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-298",
+     "at": 1885
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-burst-then-priv-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-608",
+     "at": 885
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-608",
+     "at": 1283
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-608",
+     "at": 1283
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-burst-then-priv-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-069",
+     "at": 1772
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-069",
+     "at": 2212
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-069",
+     "at": 2212
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-burst-then-priv-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-957",
+     "at": 921
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-957",
+     "at": 1532
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-957",
+     "at": 1532
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-correlation-edge-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-652",
+     "at": 689
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-652",
+     "at": 1589
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-652",
+     "at": 1589
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-correlation-edge-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-427",
+     "at": 1750
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-427",
+     "at": 2650
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-427",
+     "at": 2650
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-correlation-edge-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-228",
+     "at": 925
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-228",
+     "at": 1825
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-228",
+     "at": 1825
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-correlation-edge-exceeded-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-921",
+     "at": 1226
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-921",
+     "at": 2127
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-correlation-edge-exceeded-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-503",
+     "at": 1686
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-503",
+     "at": 2587
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-correlation-edge-exceeded-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-758",
+     "at": 930
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-758",
+     "at": 1831
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-cross-tenant-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-b",
+     "entity": "user-409",
+     "at": 951
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-cross-tenant-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-b",
+     "entity": "user-379",
+     "at": 1957
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-cross-tenant-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-b",
+     "entity": "user-233",
+     "at": 1866
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-duplicate-events-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-duplicate-events-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-duplicate-events-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-failed-priv-attempt-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-136",
+     "at": 875
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-failed-priv-attempt-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-390",
+     "at": 1119
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-failed-priv-attempt-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-394",
+     "at": 1392
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-missing-entity-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "eventId": "EXP08-missing-entity-00-e002",
+     "reason": "MISSING_ENTITY"
+    },
+    {
+     "rule": "SIG-PRIV",
+     "eventId": "EXP08-missing-entity-00-e005",
+     "reason": "MISSING_ENTITY"
+    }
+   ],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-missing-entity-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "eventId": "EXP08-missing-entity-01-e004",
+     "reason": "MISSING_ENTITY"
+    },
+    {
+     "rule": "SIG-PRIV",
+     "eventId": "EXP08-missing-entity-01-e005",
+     "reason": "MISSING_ENTITY"
+    }
+   ],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-missing-entity-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "eventId": "EXP08-missing-entity-02-e002",
+     "reason": "MISSING_ENTITY"
+    },
+    {
+     "rule": "SIG-PRIV",
+     "eventId": "EXP08-missing-entity-02-e005",
+     "reason": "MISSING_ENTITY"
+    }
+   ],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-multi-source-burst-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-091",
+     "at": 1032
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED",
+    "vpn": "EVALUATED"
+   }
+  },
+  "EXP08-multi-source-burst-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-658",
+     "at": 689
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED",
+    "vpn": "EVALUATED"
+   }
+  },
+  "EXP08-multi-source-burst-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-543",
+     "at": 1192
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED",
+    "vpn": "EVALUATED"
+   }
+  },
+  "EXP08-out-of-order-arrival-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-127",
+     "at": 1233
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-127",
+     "at": 2035
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-127",
+     "at": 2035
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-out-of-order-arrival-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-676",
+     "at": 1374
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-676",
+     "at": 1675
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-676",
+     "at": 1675
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-out-of-order-arrival-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-669",
+     "at": 1469
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-669",
+     "at": 1622
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-669",
+     "at": 1622
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-priv-only-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-683",
+     "at": 1161
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-priv-only-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-492",
+     "at": 1660
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-priv-only-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-401",
+     "at": 1645
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-slow-attack-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-152",
+     "at": 2746
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-slow-attack-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-686",
+     "at": 2845
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-slow-attack-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-700",
+     "at": 2452
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-threshold-exact-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-601",
+     "at": 643
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-601",
+     "at": 1454
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-601",
+     "at": 1454
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-threshold-exact-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-331",
+     "at": 772
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-331",
+     "at": 1023
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-331",
+     "at": 1023
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-threshold-exact-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-511",
+     "at": 1223
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-511",
+     "at": 1408
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-511",
+     "at": 1408
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-threshold-minus-one-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-420",
+     "at": 1232
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-threshold-minus-one-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-204",
+     "at": 1038
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-threshold-minus-one-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-128",
+     "at": 1449
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-unavailable-source-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-656",
+     "at": 1550
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "UNAVAILABLE"
+   }
+  },
+  "EXP08-unavailable-source-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-901",
+     "at": 933
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "UNAVAILABLE"
+   }
+  },
+  "EXP08-unavailable-source-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-215",
+     "at": 1695
+    }
+   ],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "UNAVAILABLE"
+   }
+  },
+  "EXP08-window-edge-exceeded-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-window-edge-exceeded-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-window-edge-exceeded-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [],
+   "incidents": [],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-window-edge-inclusive-00": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-785",
+     "at": 1669
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-785",
+     "at": 1670
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-785",
+     "at": 1670
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-window-edge-inclusive-01": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-251",
+     "at": 1991
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-251",
+     "at": 1992
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-251",
+     "at": 1992
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  },
+  "EXP08-window-edge-inclusive-02": {
+   "rulePin": "HARNESS-RULES-D01-v1",
+   "alerts": [
+    {
+     "rule": "SIG-AUTHFAIL",
+     "tenant": "tenant-a",
+     "entity": "user-377",
+     "at": 1867
+    },
+    {
+     "rule": "SIG-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-377",
+     "at": 1868
+    }
+   ],
+   "incidents": [
+    {
+     "rule": "CORR-AUTH-PRIV",
+     "tenant": "tenant-a",
+     "entity": "user-377",
+     "at": 1868
+    }
+   ],
+   "unknown": [],
+   "sourceCoverage": {
+    "auth": "EVALUATED",
+    "edr": "EVALUATED"
+   }
+  }
+ },
+ "referenceEngines": [],
+ "extraChecks": [],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": null,
+   "claim": "No published SOC/SIEM detection evidence exists for VERITRACE",
+   "evidenceLevel": "UNEXECUTED_EXPERIMENT",
+   "rerunHere": false
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "single-event rules (baseline) versus correlation rule",
+   "scenario category"
+  ],
+  "dependentVariables": [
+   "incident-level precision and recall",
+   "false positives per source-hour",
+   "per-category recall",
+   "event-time detection delay",
+   "per-case processing latency"
+  ],
+  "controlled": [
+   "rule pin HARNESS-RULES-D01-v1",
+   "tenant scope",
+   "identical event streams for both arms (paired)"
+  ],
+  "baseline": "canonical: single-event rules; harness: any SIG-* alert counts as an incident prediction",
+  "positiveClass": "synthetic incident block (label fixed by scenario construction)",
+  "metrics": [
+   "precision",
+   "recall",
+   "FP per source-hour",
+   "per-category recall",
+   "delay p95",
+   "UNKNOWN count",
+   "UNAVAILABLE sources (excluded from negatives)"
+  ],
+  "failureConditions": [
+   "harness: reference SUT disagrees with sealed expectations",
+   "formal: preregistered benefit/latency not met (not preregistered yet)"
+  ],
+  "acceptanceThreshold": "canonical: 'Preregister benefit and latency; disclose failed categories' - no approved numerical threshold exists; none is invented here",
+  "scopeLimit": "No canonical rule catalog; harness rules exist only to validate measurement. Synthetic labels make precision/recall a property of the construction, not of detection quality.",
+  "formalPrerequisites": [
+   "rule catalog and pins (M13-M15, P25)",
+   "authorized LANL/CIC intake (DS rights)",
+   "CEIB approval",
+   "incident adjudication protocol with human labels",
+   "preregistered benefit and latency criteria",
+   "independent evaluator (P38)"
+  ],
+  "openDecisions": [
+   "OD-SOC-1 detection rule catalog absent",
+   "OD-SOC-2 thresholds not approved",
+   "OD-SOC-3 source-hour denominator definition (available sources x observation span used here)"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:34+00:00",
+ "resultDigest": "8db02393b1d8229c3f8d9720fb8780385a7a97282dfc7998a6bf1ac65f36115a",
+ "manifest": {
+  "experimentId": "EXP-08",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "a53c93486cdde8bd02de634aea72600740f8398dfb339df405b950f3403f0183",
+  "configurationDigest": "bf3cfefb15fa24e0913ef7c1962a1b06870e49da57f678b3e2339de0ed3e500a",
+  "datasetDigest": "483e5880347cf6fc9cd3c832d8f32e6c91aad2268527baaf589da4b92ebd0ff0",
+  "referenceAnswerDigest": "7664c15a500ac8228a3739457aa25aca305d301916cc055d58eade8bae0a0518",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.12.3",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16212832256,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "8db02393b1d8229c3f8d9720fb8780385a7a97282dfc7998a6bf1ac65f36115a",
+  "reproduce": "python -m veritrace_d01 run EXP-08 --config configs/EXP-08.json"
+ }
+}

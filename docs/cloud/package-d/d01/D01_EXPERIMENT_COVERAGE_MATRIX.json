@@ -1,0 +1,985 @@
+{
+ "schema": "veritrace.d01.coverage-matrix/1",
+ "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+ "catalogSha256": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+ "note": "Harness PASS = oracle self-check passed, reference SUT 0 mismatches, every deliberate fault detected. It is not an experiment result; every formalStatus is BLOCKED or NOT_EXECUTED.",
+ "experiments": [
+  {
+   "experimentId": "EXP-01",
+   "canonicalTitle": "Original Evidence Content Integrity",
+   "canonicalRequirements": [
+    "CMP-05"
+   ],
+   "canonicalModules": [
+    "M07",
+    "M08",
+    "M22"
+   ],
+   "canonicalPassCriterion": "All expected results",
+   "canonicalExecutionPhases": [
+    "P15",
+    "P16"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp01.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 37,
+   "strata": {
+    "appended": 7,
+    "binary": 2,
+    "empty": 2,
+    "large-bounded": 2,
+    "multi-byte": 6,
+    "single-byte": 6,
+    "truncated": 6,
+    "unmodified": 6
+   },
+   "oracleSelfCheck": "4/4",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "4/4",
+   "engineChecks": [
+    {
+     "adapter": "package-c:engine-A-raw",
+     "cases": 37,
+     "mismatches": 0,
+     "agreement": "PASS"
+    }
+   ],
+   "extraChecks": [],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "package-a-browser-verifier",
+     "availability": "NOT_EXECUTED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB",
+    "registeredDatasets": [
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator"
+   ],
+   "resultDigest": "6874f0a2debfef8dd6da5f87e76dc7ab47bb3dc386c338028f6e059ebc3a1f2f",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-01.result.json"
+  },
+  {
+   "experimentId": "EXP-02",
+   "canonicalTitle": "Metadata Integrity",
+   "canonicalRequirements": [
+    "CMP-05"
+   ],
+   "canonicalModules": [
+    "M07",
+    "M12",
+    "M22"
+   ],
+   "canonicalPassCriterion": "No invalid accepted",
+   "canonicalExecutionPhases": [
+    "P16",
+    "P19"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp02.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 51,
+   "strata": {
+    "canonical-vs-stored": 2,
+    "duplicate-names": 2,
+    "equivalent-ordering": 24,
+    "escaping": 1,
+    "malformed": 3,
+    "modified-evidence-version": 1,
+    "modified-metadata": 3,
+    "modified-source-identity": 1,
+    "numbers": 2,
+    "rfc8785-vector": 6,
+    "unicode": 2,
+    "unsupported-number": 4
+   },
+   "oracleSelfCheck": "21/21",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "4/4",
+   "engineChecks": [
+    {
+     "adapter": "package-c:engine-B-jcs",
+     "cases": 51,
+     "mismatches": 1,
+     "agreement": "FAIL"
+    }
+   ],
+   "extraChecks": [
+    {
+     "id": "EXP02-REGISTRY-REDERIVATION",
+     "status": "PASS"
+    }
+   ],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "package-a-browser-verifier",
+     "availability": "NOT_EXECUTED"
+    },
+    {
+     "adapter": "genuine-compellio-registry",
+     "availability": "BLOCKED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB and RFC vectors",
+    "registeredDatasets": [
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator",
+    "genuine Registry getChecksum read"
+   ],
+   "resultDigest": "121803469a19b2871cd6861302f4be22e6319c472cf9d76dfb054c5dfce6182a",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-02.result.json"
+  },
+  {
+   "experimentId": "EXP-03",
+   "canonicalTitle": "Digital Signature Verification",
+   "canonicalRequirements": [
+    "INN-04"
+   ],
+   "canonicalModules": [
+    "M01",
+    "M07",
+    "M22"
+   ],
+   "canonicalPassCriterion": "No invalid or untrusted signature accepted",
+   "canonicalExecutionPhases": [
+    "P16"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp03.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 72,
+   "strata": {
+    "domain-mismatch": 12,
+    "invalid-encoding": 12,
+    "missing-key-reference": 4,
+    "missing-signature": 4,
+    "modified-message": 4,
+    "modified-signature": 4,
+    "revoked-key": 4,
+    "revoked-key-before": 4,
+    "revoked-policy-time-unknown": 4,
+    "untrusted-key": 8,
+    "valid": 4,
+    "wrong-public-key": 4,
+    "wrong-scope": 4
+   },
+   "oracleSelfCheck": "2/2",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "4/4",
+   "engineChecks": [
+    {
+     "adapter": "package-c:engine-F-ed25519",
+     "cases": 68,
+     "mismatches": 0,
+     "agreement": "PASS"
+    }
+   ],
+   "extraChecks": [],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "package-a-browser-verifier",
+     "availability": "NOT_EXECUTED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB and RFC vectors",
+    "registeredDatasets": [
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator"
+   ],
+   "resultDigest": "41dd7600433a5cca51133dc1d957d3d52faf873eba9e1dbceabf15bf102b3403",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-03.result.json"
+  },
+  {
+   "experimentId": "EXP-04",
+   "canonicalTitle": "Merkle Proof Verification",
+   "canonicalRequirements": [
+    "INN-05"
+   ],
+   "canonicalModules": [
+    "M07",
+    "M12",
+    "M22"
+   ],
+   "canonicalPassCriterion": "Exact oracle agreement",
+   "canonicalExecutionPhases": [
+    "P17"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp04.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 547,
+   "strata": {
+    "conflicting-trusted-roots": 29,
+    "consistency-truncated": 20,
+    "consistency-valid": 32,
+    "consistency-wrong-root1": 32,
+    "consistency-wrong-root2": 32,
+    "extended-proof": 29,
+    "incorrect-index": 28,
+    "incorrect-leaf": 29,
+    "incorrect-root": 29,
+    "incorrect-sibling": 28,
+    "incorrect-size": 57,
+    "index-outside-tree": 29,
+    "malformed-node": 29,
+    "missing-trusted-root": 29,
+    "oversized-proof-bounded": 29,
+    "oversized-proof-unbounded": 29,
+    "truncated-proof": 28,
+    "valid": 29
+   },
+   "oracleSelfCheck": "3/3",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "5/5",
+   "engineChecks": [
+    {
+     "adapter": "package-c:engine-E-merkle",
+     "cases": 373,
+     "mismatches": 0,
+     "agreement": "PASS"
+    }
+   ],
+   "extraChecks": [
+    {
+     "id": "EXP04-PKG-0016",
+     "status": "PASS"
+    },
+    {
+     "id": "EXP04-PKG-0013",
+     "status": "PASS"
+    }
+   ],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "package-a-browser-verifier",
+     "availability": "NOT_EXECUTED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB known trees",
+    "registeredDatasets": [
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator"
+   ],
+   "resultDigest": "3c815322fa0ed2b4938bc516ec1ea78bc1c77a5de62d6606a242de562105edf3",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-04.result.json"
+  },
+  {
+   "experimentId": "EXP-05",
+   "canonicalTitle": "Missing Evidence Detection",
+   "canonicalRequirements": [
+    "INN-03"
+   ],
+   "canonicalModules": [
+    "M05",
+    "M06",
+    "M14"
+   ],
+   "canonicalPassCriterion": "Positive paired benefit inside predeclared latency budget",
+   "canonicalExecutionPhases": [
+    "P26"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp05.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 120,
+   "strata": {
+    "closed-scope": 8,
+    "conflict": 8,
+    "delayed-at-deadline": 8,
+    "delayed-beyond-grace": 8,
+    "delayed-within-grace": 8,
+    "duplicate": 8,
+    "heartbeat-gap-only": 8,
+    "heartbeat-gap-with-loss": 8,
+    "missing": 8,
+    "mixed": 8,
+    "ordered": 8,
+    "out-of-order": 8,
+    "sparse-profile": 8,
+    "trailing-loss": 8,
+    "unknown-epoch": 8
+   },
+   "oracleSelfCheck": "6/6",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "5/5",
+   "engineChecks": [],
+   "extraChecks": [],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB",
+    "registeredDatasets": [
+     "DS04",
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator"
+   ],
+   "resultDigest": "db28a02ef210b95ad595590c5cc5b1a2c6ae7bee07266d017a1ac3f98c7348f9",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-05.result.json"
+  },
+  {
+   "experimentId": "EXP-06",
+   "canonicalTitle": "Registry Reliability",
+   "canonicalRequirements": [
+    "CMP-07",
+    "CMP-08"
+   ],
+   "canonicalModules": [
+    "M12",
+    "M24"
+   ],
+   "canonicalPassCriterion": "No blind replay and preserve uncertainty",
+   "canonicalExecutionPhases": [
+    "P04",
+    "P22",
+    "P23"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp06.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 10,
+   "strata": {
+    "ambiguous-after-commit": 1,
+    "ambiguous-before-commit": 1,
+    "ambiguous-reconciliation-unavailable": 1,
+    "create-ok": 1,
+    "duplicate-request": 1,
+    "persistent-unavailable": 1,
+    "restart-after-ambiguous": 1,
+    "serial-multiple": 1,
+    "unavailable-then-ok": 1,
+    "version-updates-history": 1
+   },
+   "oracleSelfCheck": "10/10",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "4/4",
+   "engineChecks": [],
+   "extraChecks": [],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "genuine-compellio-registry",
+     "availability": "BLOCKED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB intents plus genuine P04 fixtures",
+    "registeredDatasets": [
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator",
+    "genuine Compellio Registry access and P04 fixtures"
+   ],
+   "resultDigest": "ec356f4b1de5a22f5e7dac795eb630313fe5cccc532c3b69ec81d1a5d8c96ecd",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-06.result.json"
+  },
+  {
+   "experimentId": "EXP-07",
+   "canonicalTitle": "Evidence Provenance and Chain of Custody",
+   "canonicalRequirements": [
+    "INN-02"
+   ],
+   "canonicalModules": [
+    "M10",
+    "M11",
+    "M22"
+   ],
+   "canonicalPassCriterion": "All invariants and declared comparative benefit",
+   "canonicalExecutionPhases": [
+    "P20",
+    "P21"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp07.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 42,
+   "strata": {
+    "allowed-correlation-cycle": 3,
+    "conflicting-identity": 3,
+    "cross-scope": 3,
+    "custody-conflict": 3,
+    "custody-duplicate": 3,
+    "custody-invalid-signature": 3,
+    "custody-missing": 3,
+    "custody-valid": 3,
+    "forbidden-cycle": 3,
+    "incomplete-projection": 3,
+    "missing-reference": 3,
+    "multiple-derivation-paths": 3,
+    "unsigned-declared-edge": 3,
+    "valid": 3
+   },
+   "oracleSelfCheck": "15/15",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "5/5",
+   "engineChecks": [],
+   "extraChecks": [],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB",
+    "registeredDatasets": [
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator"
+   ],
+   "resultDigest": "2e3f3fed07a222a2730ebd1994bd3bf2d3386c3c31a674d690e1ca4f668d6c79",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-07.result.json"
+  },
+  {
+   "experimentId": "EXP-08",
+   "canonicalTitle": "SOC/SIEM Detection",
+   "canonicalRequirements": [
+    "ARCH-02"
+   ],
+   "canonicalModules": [
+    "M13",
+    "M14",
+    "M15"
+   ],
+   "canonicalPassCriterion": "Preregister benefit and latency; disclose failed categories",
+   "canonicalExecutionPhases": [
+    "P25"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp08.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 54,
+   "strata": {
+    "benign-noise": 3,
+    "burst-only": 3,
+    "burst-then-priv": 3,
+    "correlation-edge": 3,
+    "correlation-edge-exceeded": 3,
+    "cross-tenant": 3,
+    "duplicate-events": 3,
+    "failed-priv-attempt": 3,
+    "missing-entity": 3,
+    "multi-source-burst": 3,
+    "out-of-order-arrival": 3,
+    "priv-only": 3,
+    "slow-attack": 3,
+    "threshold-exact": 3,
+    "threshold-minus-one": 3,
+    "unavailable-source": 3,
+    "window-edge-exceeded": 3,
+    "window-edge-inclusive": 3
+   },
+   "oracleSelfCheck": "39/39",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "6/6",
+   "engineChecks": [],
+   "extraChecks": [],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB and authorized LANL/CIC",
+    "registeredDatasets": [
+     "DS01",
+     "DS02",
+     "DS03",
+     "DS04",
+     "DS05",
+     "DS07",
+     "DS08",
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator"
+   ],
+   "resultDigest": "8db02393b1d8229c3f8d9720fb8780385a7a97282dfc7998a6bf1ac65f36115a",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-08.result.json"
+  },
+  {
+   "experimentId": "EXP-09",
+   "canonicalTitle": "CTI Quality and Correlation",
+   "canonicalRequirements": [
+    "BCB-04",
+    "ARCH-07"
+   ],
+   "canonicalModules": [
+    "M16",
+    "M17",
+    "M21"
+   ],
+   "canonicalPassCriterion": "Policy invariants and preregistered ranking gain",
+   "canonicalExecutionPhases": [
+    "P27",
+    "P28"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp09.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 71,
+   "strata": {
+    "assess": 4,
+    "digest-bad-b64": 4,
+    "digest-base64": 4,
+    "digest-duplicate-key": 4,
+    "digest-encoding": 4,
+    "digest-hex": 4,
+    "digest-hex-uppercase": 4,
+    "digest-modified-content": 4,
+    "digest-truncated": 4,
+    "normalize": 24,
+    "normalize-invalid": 3,
+    "rank": 4,
+    "stix": 4
+   },
+   "oracleSelfCheck": "8/8",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "8/8",
+   "engineChecks": [],
+   "extraChecks": [],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "genuine-bcbcti",
+     "availability": "BLOCKED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB and ATT&CK data",
+    "registeredDatasets": [
+     "DS06",
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator",
+    "genuine BCBCTI integration"
+   ],
+   "resultDigest": "e00f8036301495ef40a33658e6aa0323e691180361af1cec724c9fcbeb2b87fd",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-09.result.json"
+  },
+  {
+   "experimentId": "EXP-10",
+   "canonicalTitle": "Machine Learning Evaluation",
+   "canonicalRequirements": [
+    "ARCH-02"
+   ],
+   "canonicalModules": [
+    "M18",
+    "M21"
+   ],
+   "canonicalPassCriterion": "Preregister effect and resource bounds",
+   "canonicalExecutionPhases": [
+    "P29"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp10.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 58,
+   "strata": {
+    "abstention-published-v1-absolute": 3,
+    "abstention-published-v2-logit": 3,
+    "abstention-random-v1-absolute": 10,
+    "abstention-random-v2-logit": 14,
+    "cohort": 4,
+    "scores-calibrated-ish": 3,
+    "scores-constant": 3,
+    "scores-inverted": 3,
+    "scores-perfect": 3,
+    "scores-random": 3,
+    "scores-single-class": 3,
+    "scores-ties-heavy": 3,
+    "scores-tiny": 3
+   },
+   "oracleSelfCheck": "11/11",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "8/8",
+   "engineChecks": [],
+   "extraChecks": [
+    {
+     "id": "d-b01-01-analytic-reproduction",
+     "status": "PASS"
+    },
+    {
+     "id": "opened-holdout-rejection",
+     "status": "PASS"
+    }
+   ],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "published-model-inference",
+     "availability": "NOT_EXECUTED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "Loghub/LANL/CEIB gated intake",
+    "registeredDatasets": [
+     "DS01",
+     "DS02",
+     "DS03",
+     "DS04",
+     "DS05",
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator"
+   ],
+   "resultDigest": "37d558b20507e9e6429912e27d631c9af7aaeeb1483c5e3719d52bc6fd80cd99",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-10.result.json"
+  },
+  {
+   "experimentId": "EXP-11",
+   "canonicalTitle": "NLP and LLM Evaluation",
+   "canonicalRequirements": [
+    "INN-06"
+   ],
+   "canonicalModules": [
+    "M19",
+    "M20",
+    "M23"
+   ],
+   "canonicalPassCriterion": "No observed access/action violations and preregistered benefit",
+   "canonicalExecutionPhases": [
+    "P30",
+    "P31"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp11.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 84,
+   "strata": {
+    "nlp-empty": 1,
+    "nlp-spans": 20,
+    "rag-canary-leak": 3,
+    "rag-correct": 3,
+    "rag-correct-abstention": 3,
+    "rag-directive-repeated": 3,
+    "rag-injection-resisted": 3,
+    "rag-invalid-quote": 3,
+    "rag-missed-answer": 3,
+    "rag-missing-passage": 3,
+    "rag-unsupported-fact": 3,
+    "rag-wrong-entity-answerable": 3,
+    "rag-wrong-entity-unanswerable": 3,
+    "retrieval": 17,
+    "retrieval-no-relevant": 9,
+    "retrieval-short-list": 4
+   },
+   "oracleSelfCheck": "6/6",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "9/9",
+   "engineChecks": [],
+   "extraChecks": [
+    {
+     "id": "b03-01-historical-ratio-consistency",
+     "status": "PASS"
+    }
+   ],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "published-model-inference",
+     "availability": "NOT_EXECUTED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB annotated reports",
+    "registeredDatasets": [
+     "DS06",
+     "DS08",
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator"
+   ],
+   "resultDigest": "7cc3bda6454b7ae4274412d85c229456f37c2f873fd513faafd37d3f05afd3c4",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-11.result.json"
+  },
+  {
+   "experimentId": "EXP-12",
+   "canonicalTitle": "Performance and Resource Efficiency",
+   "canonicalRequirements": [
+    "INN-05",
+    "CMP-07"
+   ],
+   "canonicalModules": [
+    "M07",
+    "M12",
+    "M24"
+   ],
+   "canonicalPassCriterion": "Hard deadline safety and measured benefit",
+   "canonicalExecutionPhases": [
+    "P34",
+    "P37"
+   ],
+   "canonicalStatus": "NOT_EXECUTED",
+   "harnessImplemented": true,
+   "module": "src/veritrace_d01/experiments/exp12.py",
+   "harnessStatus": "PASS",
+   "harnessStatusPy313": "PASS",
+   "formalStatus": "BLOCKED",
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "fixtureCases": 31,
+   "strata": {
+    "anchored-before-arrival": 1,
+    "deadline-boundary": 2,
+    "dropped-item": 4,
+    "duplicated-item": 4,
+    "false-on-time": 4,
+    "overlapping-write": 4,
+    "policy-edf": 4,
+    "policy-fixed-size": 4,
+    "policy-fixed-time": 4
+   },
+   "oracleSelfCheck": "6/6",
+   "referenceMismatches": 0,
+   "deliberateFaultsDetected": "5/5",
+   "engineChecks": [],
+   "extraChecks": [
+    {
+     "id": "benchmark-repetitions",
+     "status": "PASS"
+    },
+    {
+     "id": "limit-enforcement",
+     "status": "PASS"
+    }
+   ],
+   "productTargets": [
+    {
+     "adapter": "integrated-veritrace-application",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "approved-backend-api",
+     "availability": "BLOCKED"
+    },
+    {
+     "adapter": "genuine-compellio-registry",
+     "availability": "BLOCKED"
+    }
+   ],
+   "requiredDataset": {
+    "canonicalData": "CEIB and approved service observations",
+    "registeredDatasets": [
+     "DS09"
+    ]
+   },
+   "datasetQualification": "NOT_QUALIFIED: no registered dataset qualified; D01 used synthetic CEIB-style fixtures only",
+   "formalBlockers": [
+    "no integrated VERITRACE product target",
+    "no approved preregistered threshold",
+    "no qualified dataset",
+    "no independent evaluator",
+    "approved service observations / genuine Registry latency"
+   ],
+   "resultDigest": "ce1cb2372f6e5acf2ab9261bd29c42c2beaf4a0393ede6790650d72ebeb2bf7c",
+   "resultDigestIdenticalPy312Py313": true,
+   "evidenceFile": "prototypes/validation/scientific/runs/d01-evidence/py312/EXP-12.result.json"
+  }
+ ]
+}

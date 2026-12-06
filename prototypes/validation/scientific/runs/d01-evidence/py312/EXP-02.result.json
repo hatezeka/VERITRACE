@@ -1,0 +1,1211 @@
+{
+ "experimentId": "EXP-02",
+ "canonicalTitle": "Metadata Integrity",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "RFC 8785 canonical commitments over synthetic manifests, reference vectors and Registry diagnostics",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:27+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "cyberphone/arrays",
+    "pass": true,
+    "expectedSha256": "099601b171cafed97c333f8878d68e7f8c8f795412adb34b2fdcf0e7c7beac42"
+   },
+   {
+    "vector": "cyberphone/french",
+    "pass": true,
+    "expectedSha256": "d99d0ebdcb0033cb858cfa830ae46bc0fb3309413b271f1da828c89901a27ed5"
+   },
+   {
+    "vector": "cyberphone/structures",
+    "pass": true,
+    "expectedSha256": "605f65004ec2db7692522a0852c22f1c989e036d547e88963d1a3143cf3195d5"
+   },
+   {
+    "vector": "cyberphone/unicode",
+    "pass": true,
+    "expectedSha256": "0d99aad92a125196ff887876643fd3206786a84ddce2cee52ba4ad256d2381d3"
+   },
+   {
+    "vector": "cyberphone/values",
+    "pass": true,
+    "expectedSha256": "2d5e01a318d0f0879ab568c4be289c8b1f64ef8921a53c6277d5e069978baacb"
+   },
+   {
+    "vector": "cyberphone/weird",
+    "pass": true,
+    "expectedSha256": "6af595a9aa80110b964b4de3f82a05fa6ae7423005019bacfa2620dddc4e94d1"
+   },
+   {
+    "vector": "P04/J01#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J01#1",
+    "pass": true
+   },
+   {
+    "vector": "P04/J02#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J03#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J04#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J05#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J06#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J06#1",
+    "pass": true
+   },
+   {
+    "vector": "P04/J07#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J08#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J09#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J10#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J11#0",
+    "pass": true
+   },
+   {
+    "vector": "P04/J11#1",
+    "pass": true
+   },
+   {
+    "vector": "P04/J12#0",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 51,
+  "strata": {
+   "canonical-vs-stored": 2,
+   "duplicate-names": 2,
+   "equivalent-ordering": 24,
+   "escaping": 1,
+   "malformed": 3,
+   "modified-evidence-version": 1,
+   "modified-metadata": 3,
+   "modified-source-identity": 1,
+   "numbers": 2,
+   "rfc8785-vector": 6,
+   "unicode": 2,
+   "unsupported-number": 4
+  },
+  "inputDigest": "cea65426dd8b4dc7a7bf66ee38c8bf6ded337800d9f7b021029fd37b3265980c",
+  "expectedDigest": "501fee850ba152fdf0d50a516862903ec463bb2a1af40c5e5ff02e679c5908c5",
+  "sealCommitment": "b9863b48126331577799e7083a6b582c81ec76656a691eb4951bdecbe558b4c9",
+  "sealSalt": "7cc0fb67e0ec3fe1c578aaebd80c484d10eb7826ecf8784c3be2abcc7808f91e",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp02:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.113802,
+    "maxRssKb": 47184,
+    "cases": 51,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 51,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "invalidInputs": 9,
+    "invalidAccepted": 0,
+    "mutationDetection": {
+     "tp": 6,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "equivalentRenderings": 24,
+    "equivalentRenderingsMatched": 24,
+    "equivalentAgreement": 1.0,
+    "rfc8785Vectors": 6,
+    "rfc8785VectorsAgree": 6
+   },
+   "resultDigest": "bdd017fbebd15ffa01cfaf6d1d79286e638ef2f93954441476221461a32c461b"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:python-sorted-json",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp02:fault_python_sorted_json"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.127859,
+    "maxRssKb": 47216,
+    "cases": 51,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 51,
+   "mismatches": 11,
+   "mismatchSample": [
+    {
+     "caseId": "EXP02-0024",
+     "stratum": "unicode",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0027",
+     "stratum": "numbers",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0028",
+     "stratum": "numbers",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0029",
+     "stratum": "duplicate-names",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0030",
+     "stratum": "duplicate-names",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0031",
+     "stratum": "unsupported-number",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0032",
+     "stratum": "unsupported-number",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0033",
+     "stratum": "unsupported-number",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0034",
+     "stratum": "unsupported-number",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0047",
+     "stratum": "rfc8785-vector",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0050",
+     "stratum": "rfc8785-vector",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "invalidInputs": 9,
+    "invalidAccepted": 6,
+    "mutationDetection": {
+     "tp": 6,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "equivalentRenderings": 24,
+    "equivalentRenderingsMatched": 24,
+    "equivalentAgreement": 1.0,
+    "rfc8785Vectors": 6,
+    "rfc8785VectorsAgree": 4
+   },
+   "detected": true,
+   "resultDigest": "a67f4ba0cb1cfa8ee5fcd01762ba003b3246b8636fe8ec5dd7bc4edb12f7b5aa"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:stored-text-hash",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp02:fault_stored_text"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.08022,
+    "maxRssKb": 47252,
+    "cases": 51,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 51,
+   "mismatches": 49,
+   "mismatchSample": [
+    {
+     "caseId": "EXP02-0000",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0001",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0002",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0003",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0004",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0005",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0006",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0007",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0008",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0009",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0010",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0011",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "invalidInputs": 9,
+    "invalidAccepted": 9,
+    "mutationDetection": {
+     "tp": 5,
+     "fp": 1,
+     "fn": 1,
+     "tn": 0,
+     "precision": 0.8333333333333334,
+     "recall": 0.8333333333333334,
+     "f1": 0.8333333333333334,
+     "fpr": 1.0,
+     "accuracy": 0.7142857142857143
+    },
+    "equivalentRenderings": 24,
+    "equivalentRenderingsMatched": 0,
+    "equivalentAgreement": 0.0,
+    "rfc8785Vectors": 6,
+    "rfc8785VectorsAgree": 0
+   },
+   "detected": true,
+   "resultDigest": "c2cb8f5434d065a4d49bff50d181682d5418c392c37970167f11e9caafbce7fe"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:duplicate-last-wins",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp02:fault_duplicate_last_wins"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.08184,
+    "maxRssKb": 47284,
+    "cases": 51,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 51,
+   "mismatches": 2,
+   "mismatchSample": [
+    {
+     "caseId": "EXP02-0029",
+     "stratum": "duplicate-names",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0030",
+     "stratum": "duplicate-names",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "invalidInputs": 9,
+    "invalidAccepted": 2,
+    "mutationDetection": {
+     "tp": 6,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "equivalentRenderings": 24,
+    "equivalentRenderingsMatched": 24,
+    "equivalentAgreement": 1.0,
+    "rfc8785Vectors": 6,
+    "rfc8785VectorsAgree": 6
+   },
+   "detected": true,
+   "resultDigest": "011b08198d1c54af87c3e063f919cb69a9d8f7adadf7d54998ef41138c48e31b"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:case-insensitive-values",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp02:fault_ignore_metadata_value_case"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.126832,
+    "maxRssKb": 47312,
+    "cases": 51,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 51,
+   "mismatches": 35,
+   "mismatchSample": [
+    {
+     "caseId": "EXP02-0000",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0001",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0002",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0003",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0004",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0005",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0006",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0007",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0008",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0009",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0010",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP02-0011",
+     "stratum": "equivalent-ordering",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "invalidInputs": 9,
+    "invalidAccepted": 0,
+    "mutationDetection": {
+     "tp": 6,
+     "fp": 1,
+     "fn": 0,
+     "tn": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.9230769230769231,
+     "fpr": 1.0,
+     "accuracy": 0.8571428571428571
+    },
+    "equivalentRenderings": 24,
+    "equivalentRenderingsMatched": 0,
+    "equivalentAgreement": 0.0,
+    "rfc8785Vectors": 6,
+    "rfc8785VectorsAgree": 2
+   },
+   "detected": true,
+   "resultDigest": "a82ae149cfee02f541e9e389a3e43f989de2b308c1a266f12f135f4b36097ad0"
+  },
+  {
+   "role": "engine",
+   "summary": {
+    "adapter": "package-c:engine-B-jcs",
+    "kind": "PYTHON_REFERENCE_ENGINE",
+    "identity": {
+     "callable": "veritrace_d01.engines.package_c:jcs_digest",
+     "package": "C",
+     "branch": "research/veritrace-mathematics",
+     "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+     "path": "prototypes/mathematical-engines",
+     "treeId": "f44e5861ce49e9ace4479efa4a32855154a1a4c2"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.100095,
+    "maxRssKb": 47348,
+    "cases": 51,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "NEWLY_EXECUTED_REFERENCE_ENGINE_CHECK",
+   "cases": 51,
+   "mismatches": 1,
+   "mismatchSample": [
+    {
+     "caseId": "EXP02-0027",
+     "stratum": "numbers",
+     "problem": "wrong result",
+     "detail": "engine {'accepted': False, 'reason': 'UnsupportedValue'}"
+    }
+   ],
+   "metrics": {
+    "invalidInputs": 9,
+    "invalidAccepted": 0,
+    "mutationDetection": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 6,
+     "tn": 1,
+     "precision": {
+      "undefined": true,
+      "reason": "precision: zero denominator"
+     },
+     "recall": 0.0,
+     "f1": 0.0,
+     "fpr": 0.0,
+     "accuracy": 0.14285714285714285
+    },
+    "equivalentRenderings": 24,
+    "equivalentRenderingsMatched": 0,
+    "equivalentAgreement": 0.0,
+    "rfc8785Vectors": 6,
+    "rfc8785VectorsAgree": 0
+   },
+   "agreement": "FAIL",
+   "resultDigest": "6f6cdb66d68fea5442174bdf0e886c4638969cbe59171a1296c262df9383da46"
+  }
+ ],
+ "revealedExpected": {
+  "EXP02-0000": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0001": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0002": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0003": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0004": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0005": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0006": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0007": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0008": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0009": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0010": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0011": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0012": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0013": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0014": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0015": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0016": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0017": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0018": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0019": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0020": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0021": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0022": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0023": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0024": {
+   "accepted": true,
+   "digest": "2e11841b9fa9efba83a29b4349263b06cefb3e926487948d7284c7b2951dff87",
+   "matchesRecorded": null
+  },
+  "EXP02-0025": {
+   "accepted": true,
+   "digest": "bab977010642be5be9687dcf8208d9b7f45fa601bb6d002ce53db2f28101b947",
+   "matchesRecorded": true
+  },
+  "EXP02-0026": {
+   "accepted": true,
+   "digest": "eec34d98dd50d203b5046864f905c1cf57c0fabc73d961a2f1f2853e9f36cf17",
+   "matchesRecorded": null
+  },
+  "EXP02-0027": {
+   "accepted": true,
+   "digest": "9a4314f3e02be8490901c49d42cb393823c7036a9a9d28a6ebc0fdd2e4744c49",
+   "matchesRecorded": null
+  },
+  "EXP02-0028": {
+   "accepted": true,
+   "digest": "2bfd14f43d17fc7cea24e0917a8879b4b2f880b8baeec1b9d90fbaad655e71bd",
+   "matchesRecorded": true
+  },
+  "EXP02-0029": {
+   "accepted": false,
+   "digest": null,
+   "matchesRecorded": null
+  },
+  "EXP02-0030": {
+   "accepted": false,
+   "digest": null,
+   "matchesRecorded": null
+  },
+  "EXP02-0031": {
+   "accepted": false,
+   "digest": null,
+   "matchesRecorded": null
+  },
+  "EXP02-0032": {
+   "accepted": false,
+   "digest": null,
+   "matchesRecorded": null
+  },
+  "EXP02-0033": {
+   "accepted": false,
+   "digest": null,
+   "matchesRecorded": null
+  },
+  "EXP02-0034": {
+   "accepted": false,
+   "digest": null,
+   "matchesRecorded": null
+  },
+  "EXP02-0035": {
+   "accepted": false,
+   "digest": null,
+   "matchesRecorded": null
+  },
+  "EXP02-0036": {
+   "accepted": false,
+   "digest": null,
+   "matchesRecorded": null
+  },
+  "EXP02-0037": {
+   "accepted": false,
+   "digest": null,
+   "matchesRecorded": null
+  },
+  "EXP02-0038": {
+   "accepted": true,
+   "digest": "03d424090b00b8c1ef15689ed9421a621787892b7c3022fb18b6c6093a2477cc",
+   "matchesRecorded": false
+  },
+  "EXP02-0039": {
+   "accepted": true,
+   "digest": "dad3883c79a57aa07256bf00f642435a9c12f97ffa137cf78ccbd46123198e48",
+   "matchesRecorded": false
+  },
+  "EXP02-0040": {
+   "accepted": true,
+   "digest": "331e0c148b8249dba3671dacb529064fb6d197f1aafa9ee40748f0a5b27caa16",
+   "matchesRecorded": false
+  },
+  "EXP02-0041": {
+   "accepted": true,
+   "digest": "78c32191b1f6177b622671a446b8a1dd9c5084bc61b8e18905407d00460ece01",
+   "matchesRecorded": false
+  },
+  "EXP02-0042": {
+   "accepted": true,
+   "digest": "6428af82e4ab09a17d3a840e40fd1fb3cf34a903a015baba65d4483617a2e5a2",
+   "matchesRecorded": false
+  },
+  "EXP02-0043": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": false
+  },
+  "EXP02-0044": {
+   "accepted": true,
+   "digest": "d6833778cb15350536290eceecbb02972bc75bbf6364bbcc2d17ee8f53f2337e",
+   "matchesRecorded": true
+  },
+  "EXP02-0045": {
+   "accepted": true,
+   "digest": "099601b171cafed97c333f8878d68e7f8c8f795412adb34b2fdcf0e7c7beac42",
+   "matchesRecorded": null
+  },
+  "EXP02-0046": {
+   "accepted": true,
+   "digest": "d99d0ebdcb0033cb858cfa830ae46bc0fb3309413b271f1da828c89901a27ed5",
+   "matchesRecorded": null
+  },
+  "EXP02-0047": {
+   "accepted": true,
+   "digest": "605f65004ec2db7692522a0852c22f1c989e036d547e88963d1a3143cf3195d5",
+   "matchesRecorded": null
+  },
+  "EXP02-0048": {
+   "accepted": true,
+   "digest": "0d99aad92a125196ff887876643fd3206786a84ddce2cee52ba4ad256d2381d3",
+   "matchesRecorded": null
+  },
+  "EXP02-0049": {
+   "accepted": true,
+   "digest": "2d5e01a318d0f0879ab568c4be289c8b1f64ef8921a53c6277d5e069978baacb",
+   "matchesRecorded": null
+  },
+  "EXP02-0050": {
+   "accepted": true,
+   "digest": "6af595a9aa80110b964b4de3f82a05fa6ae7423005019bacfa2620dddc4e94d1",
+   "matchesRecorded": null
+  }
+ },
+ "referenceEngines": [
+  {
+   "adapter": "package-c:engine-B-jcs",
+   "availability": "AVAILABLE",
+   "reason": "pinned published commit present; extracted read-only via git archive",
+   "note": "Package C engine B (RFC 8785 via rfc8785 package) on all cases",
+   "cases": 51
+  }
+ ],
+ "extraChecks": [
+  {
+   "id": "EXP02-REGISTRY-REDERIVATION",
+   "status": "PASS",
+   "evidenceLevel": "NEWLY_EXECUTED_OFFLINE_REDERIVATION_OF_HISTORICAL_GENUINE_EVIDENCE",
+   "fixtures": 17,
+   "counts": {
+    "originalBytes": 16,
+    "rfc8785": 2,
+    "rfc8785Rejected": 0
+   },
+   "agreementWithRecordedRfc8785Column": "17/17",
+   "interpretation": "Reproduces the recorded RFC 8785 result per fixture from preserved request bytes. Does not establish which representation the Registry contract intends; no live Registry was contacted.",
+   "rows": [
+    {
+     "fixture": "authentication-v1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "authentication-v2",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "authentication-v3",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "configuration-change",
+     "originalBytesMatch": false,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "incident-manifest",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J01-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J01-2",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J02-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J03-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J04-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": true,
+     "recordedRfc8785Matches": true,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J05-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J06-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J06-2",
+     "originalBytesMatch": true,
+     "rfc8785Match": true,
+     "recordedRfc8785Matches": true,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J07-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J08-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J09-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    },
+    {
+     "fixture": "J12-1",
+     "originalBytesMatch": true,
+     "rfc8785Match": false,
+     "recordedRfc8785Matches": false,
+     "agreesWithRecord": true
+    }
+   ]
+  }
+ ],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  },
+  {
+   "adapter": "package-a-browser-verifier",
+   "kind": "BROWSER_VERIFIER",
+   "availability": "NOT_EXECUTED",
+   "reason": "Browser verifier exists in Package A (25e2f4c) but running it requires a Node toolchain install and frontend dependency download that D01 did not authorize; its published runs remain historical evidence.",
+   "prerequisites": [
+    "authorized Node toolchain and locked frontend dependencies",
+    "headless browser driver",
+    "adapter mapping A04 package JSON to D01 cases"
+   ]
+  },
+  {
+   "adapter": "genuine-compellio-registry",
+   "kind": "GENUINE_COMPELLIO_REGISTRY",
+   "availability": "BLOCKED",
+   "reason": "The genuine Registry runs only in the developer's Windows laboratory, which D01 must not contact; no writes to a real Registry or chain are authorized.",
+   "prerequisites": [
+    "approved genuine Registry environment reachable from the evaluator",
+    "explicit write authorization",
+    "resolved checksum representation decision",
+    "exact-image confirmation"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "source": "docs/evidence/P04.01/CHECKSUM_COMPARISON.json",
+   "claim": "17 native Registry commitments: stored-text/four routes 17/17, independent pinned input 17/17, RFC 8785 2/17",
+   "rerunHere": false,
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE (genuine native laboratory run P04.01)"
+  },
+  {
+   "package": "C",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "claim": "registry_contract INDETERMINATE for all 17; stored text 17/17, original bytes 16/17, RFC 8785 2/17",
+   "rerunHere": false,
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE"
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "serialization (order, whitespace, escaping, number form)",
+   "mutation"
+  ],
+  "dependentVariables": [
+   "canonical bytes digest",
+   "acceptance/rejection",
+   "match to recorded digest"
+  ],
+  "controlled": [
+   "I-JSON strict profile",
+   "SHA-256"
+  ],
+  "baseline": "alternate serializer diagnostic (python sorted json, stored text) as negative controls",
+  "metrics": [
+   "equivalent-rendering agreement",
+   "invalid-input rejection",
+   "mutation detection",
+   "vector agreement"
+  ],
+  "failureConditions": [
+   "any invalid input accepted (canonical: 'No invalid accepted')",
+   "equivalent renderings produce different commitments",
+   "modified metadata/source/version matches the recorded digest"
+  ],
+  "registryDiscrepancy": "Guide v1.1 states RFC 8785; Registry commit 341ddd7 hashes its stored JSON root text. D01 keeps both representations separate and decides neither.",
+  "formalPrerequisites": [
+   "approved manifest schema and I-JSON profile (P16)",
+   "authoritative Registry checksum representation (upstream reconciliation)",
+   "genuine Registry evidence under authorization",
+   "second implementation"
+  ],
+  "acceptanceThreshold": "canonical: 'No invalid accepted' (exact invariant); no numeric threshold",
+  "scopeLimit": "Canonical-form integrity of metadata only; says nothing about truth of the metadata. Registry rows are re-derived from published P04.01 evidence, never written.",
+  "openDecisions": [
+   "OD-JCS-1 number admission",
+   "Registry checksum representation (CMP-05, BCB-04)"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:28+00:00",
+ "resultDigest": "121803469a19b2871cd6861302f4be22e6319c472cf9d76dfb054c5dfce6182a",
+ "manifest": {
+  "experimentId": "EXP-02",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "86ae711b6d557dd5c6930af32a0474e7ddcbd143fa713d802466d631418d377d",
+  "configurationDigest": "a0a1e82c10fc4e4173889edad84f2d0312305cdce9dd679bc84ef4455cab2ca9",
+  "datasetDigest": "cea65426dd8b4dc7a7bf66ee38c8bf6ded337800d9f7b021029fd37b3265980c",
+  "referenceAnswerDigest": "501fee850ba152fdf0d50a516862903ec463bb2a1af40c5e5ff02e679c5908c5",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.12.3",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16183164928,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "121803469a19b2871cd6861302f4be22e6319c472cf9d76dfb054c5dfce6182a",
+  "reproduce": "python -m veritrace_d01 run EXP-02 --config configs/EXP-02.json"
+ }
+}

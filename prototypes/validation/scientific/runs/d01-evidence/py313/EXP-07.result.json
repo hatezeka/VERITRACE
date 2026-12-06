@@ -1,0 +1,2213 @@
+{
+ "experimentId": "EXP-07",
+ "canonicalTitle": "Evidence Provenance and Chain of Custody",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "Typed provenance-graph invariants and custody-sequence checks over synthetic graph families",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:47+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "hand: 3-cycle plus tail",
+    "pass": true
+   },
+   {
+    "vector": "hand: self loop",
+    "pass": true
+   },
+   {
+    "vector": "hand: DAG has no cycle",
+    "pass": true
+   },
+   {
+    "vector": "hand: diamond has 2 paths",
+    "pass": true
+   },
+   {
+    "vector": "hand: ancestors",
+    "pass": true
+   },
+   {
+    "vector": "hand: custody gap and duplicate",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/valid",
+    "pass": true,
+    "expected": [],
+    "oracle": []
+   },
+   {
+    "vector": "generator-truth/missing-reference",
+    "pass": true,
+    "expected": [
+     "missing-reference"
+    ],
+    "oracle": [
+     "missing-reference"
+    ]
+   },
+   {
+    "vector": "generator-truth/conflicting-identity",
+    "pass": true,
+    "expected": [
+     "conflicting-identity"
+    ],
+    "oracle": [
+     "conflicting-identity"
+    ]
+   },
+   {
+    "vector": "generator-truth/forbidden-cycle",
+    "pass": true,
+    "expected": [
+     "forbidden-cycle:derived_from"
+    ],
+    "oracle": [
+     "forbidden-cycle:derived_from"
+    ]
+   },
+   {
+    "vector": "generator-truth/cross-scope",
+    "pass": true,
+    "expected": [
+     "cross-scope"
+    ],
+    "oracle": [
+     "cross-scope"
+    ]
+   },
+   {
+    "vector": "generator-truth/allowed-correlation-cycle",
+    "pass": true,
+    "expected": [],
+    "oracle": []
+   },
+   {
+    "vector": "generator-truth/multiple-derivation-paths",
+    "pass": true,
+    "expected": [],
+    "oracle": []
+   },
+   {
+    "vector": "generator-truth/two derivation paths",
+    "pass": true
+   },
+   {
+    "vector": "generator-truth/unsigned edge is DECLARED",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 42,
+  "strata": {
+   "allowed-correlation-cycle": 3,
+   "conflicting-identity": 3,
+   "cross-scope": 3,
+   "custody-conflict": 3,
+   "custody-duplicate": 3,
+   "custody-invalid-signature": 3,
+   "custody-missing": 3,
+   "custody-valid": 3,
+   "forbidden-cycle": 3,
+   "incomplete-projection": 3,
+   "missing-reference": 3,
+   "multiple-derivation-paths": 3,
+   "unsigned-declared-edge": 3,
+   "valid": 3
+  },
+  "inputDigest": "700067858fc27f68c0a846f1256659105ee26d405b13fa3255967047c4973b52",
+  "expectedDigest": "f721975239332eefdf00b46c0039c81a7cc57fc6c89a351fdfeec845e3ceab40",
+  "sealCommitment": "deef4ec39e36766f0244d59d212f44b1c3e8716b4cd8b6be1fdd028aa1844059",
+  "sealSalt": "f07d521ee3880eee5b5800c015739a01955e7e51c93db634c064e108fa931e10",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp07:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.149588,
+    "maxRssKb": 52068,
+    "cases": 42,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 42,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "violationDetection": {
+     "tp": 20,
+     "fp": 0,
+     "fn": 0,
+     "tn": 30,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "lineageExactAgreement": "42/42",
+    "edgeSupportAgreement": "231/231",
+    "note": "violation population = union of expected and reported violations per graph, plus one negative slot per clean graph"
+   },
+   "resultDigest": "102e2f0b9bf5c772e1aa8a32c5be4e6c7673f83e8b2a83f2ff5974e4f477c214"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:correlation-cycles-forbidden",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp07:fault_correlation_cycles_forbidden"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.197751,
+    "maxRssKb": 52068,
+    "cases": 42,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 42,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP07-allowed-correlation-cycle-0",
+     "stratum": "allowed-correlation-cycle",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-allowed-correlation-cycle-1",
+     "stratum": "allowed-correlation-cycle",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-allowed-correlation-cycle-2",
+     "stratum": "allowed-correlation-cycle",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "violationDetection": {
+     "tp": 20,
+     "fp": 9,
+     "fn": 0,
+     "tn": 27,
+     "precision": 0.6896551724137931,
+     "recall": 1.0,
+     "f1": 0.8163265306122449,
+     "fpr": 0.25,
+     "accuracy": 0.8392857142857143
+    },
+    "lineageExactAgreement": "42/42",
+    "edgeSupportAgreement": "219/231",
+    "note": "violation population = union of expected and reported violations per graph, plus one negative slot per clean graph"
+   },
+   "detected": true,
+   "resultDigest": "56e95b8d7b1a01464b6aba91c65ecc54d82a564831c253499ba624d8b5d26028"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ignores-tenant-scope",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp07:fault_ignore_tenant_scope"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.15351,
+    "maxRssKb": 52068,
+    "cases": 42,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 42,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP07-cross-scope-0",
+     "stratum": "cross-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-cross-scope-1",
+     "stratum": "cross-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-cross-scope-2",
+     "stratum": "cross-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "violationDetection": {
+     "tp": 17,
+     "fp": 0,
+     "fn": 3,
+     "tn": 30,
+     "precision": 1.0,
+     "recall": 0.85,
+     "f1": 0.918918918918919,
+     "fpr": 0.0,
+     "accuracy": 0.94
+    },
+    "lineageExactAgreement": "39/42",
+    "edgeSupportAgreement": "228/231",
+    "note": "violation population = union of expected and reported violations per graph, plus one negative slot per clean graph"
+   },
+   "detected": true,
+   "resultDigest": "b7bbf167510271b88a798e5806c7e4eb7b169afb795142da91d482c9c9d8c564"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:declared-equals-verified",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp07:fault_declared_equals_verified"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.172205,
+    "maxRssKb": 52068,
+    "cases": 42,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 42,
+   "mismatches": 15,
+   "mismatchSample": [
+    {
+     "caseId": "EXP07-missing-reference-0",
+     "stratum": "missing-reference",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-missing-reference-1",
+     "stratum": "missing-reference",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-missing-reference-2",
+     "stratum": "missing-reference",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-conflicting-identity-0",
+     "stratum": "conflicting-identity",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-conflicting-identity-1",
+     "stratum": "conflicting-identity",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-conflicting-identity-2",
+     "stratum": "conflicting-identity",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-forbidden-cycle-0",
+     "stratum": "forbidden-cycle",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-forbidden-cycle-1",
+     "stratum": "forbidden-cycle",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-forbidden-cycle-2",
+     "stratum": "forbidden-cycle",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-cross-scope-0",
+     "stratum": "cross-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-cross-scope-1",
+     "stratum": "cross-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-cross-scope-2",
+     "stratum": "cross-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "violationDetection": {
+     "tp": 20,
+     "fp": 0,
+     "fn": 0,
+     "tn": 30,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "lineageExactAgreement": "42/42",
+    "edgeSupportAgreement": "205/231",
+    "note": "violation population = union of expected and reported violations per graph, plus one negative slot per clean graph"
+   },
+   "detected": true,
+   "resultDigest": "91e5470dcf2e877034ad65124ceffb8961b13629326bfa93df5f70616920fec6"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ignores-missing-custody",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp07:fault_ignore_missing_custody"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.234072,
+    "maxRssKb": 52068,
+    "cases": 42,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 42,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP07-custody-missing-0",
+     "stratum": "custody-missing",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-custody-missing-1",
+     "stratum": "custody-missing",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-custody-missing-2",
+     "stratum": "custody-missing",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "violationDetection": {
+     "tp": 20,
+     "fp": 0,
+     "fn": 0,
+     "tn": 30,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "lineageExactAgreement": "42/42",
+    "edgeSupportAgreement": "231/231",
+    "note": "violation population = union of expected and reported violations per graph, plus one negative slot per clean graph"
+   },
+   "detected": true,
+   "resultDigest": "1866a9382c26f981b3a87554248640959a69f0b56898dcf73624c7df777c4d31"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:truncation-reported-complete",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp07:fault_truncation_reported_complete"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.180139,
+    "maxRssKb": 52068,
+    "cases": 42,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 42,
+   "mismatches": 3,
+   "mismatchSample": [
+    {
+     "caseId": "EXP07-incomplete-projection-0",
+     "stratum": "incomplete-projection",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-incomplete-projection-1",
+     "stratum": "incomplete-projection",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP07-incomplete-projection-2",
+     "stratum": "incomplete-projection",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "violationDetection": {
+     "tp": 20,
+     "fp": 0,
+     "fn": 0,
+     "tn": 30,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "lineageExactAgreement": "42/42",
+    "edgeSupportAgreement": "231/231",
+    "note": "violation population = union of expected and reported violations per graph, plus one negative slot per clean graph"
+   },
+   "detected": true,
+   "resultDigest": "9b1886039912c0bcb5241ef79b652a8aedb9aeccb4317938692c929497788842"
+  }
+ ],
+ "revealedExpected": {
+  "EXP07-allowed-correlation-cycle-0": {
+   "violations": [],
+   "allowedCycleNodes": [
+    "ev-1",
+    "ev-2"
+   ],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "VERIFIED",
+    "e6": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-allowed-correlation-cycle-1": {
+   "violations": [],
+   "allowedCycleNodes": [
+    "ev-1",
+    "ev-2"
+   ],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "VERIFIED",
+    "e6": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-allowed-correlation-cycle-2": {
+   "violations": [],
+   "allowedCycleNodes": [
+    "ev-1",
+    "ev-2"
+   ],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "VERIFIED",
+    "e6": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-conflicting-identity-0": {
+   "violations": [
+    [
+     "conflicting-identity",
+     "ev-2"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "DECLARED",
+    "e2": "DECLARED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-conflicting-identity-1": {
+   "violations": [
+    [
+     "conflicting-identity",
+     "ev-2"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "DECLARED",
+    "e2": "DECLARED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-conflicting-identity-2": {
+   "violations": [
+    [
+     "conflicting-identity",
+     "ev-2"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "DECLARED",
+    "e2": "DECLARED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-cross-scope-0": {
+   "violations": [
+    [
+     "cross-scope",
+     "e5"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "DECLARED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-cross-scope-1": {
+   "violations": [
+    [
+     "cross-scope",
+     "e5"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "DECLARED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-cross-scope-2": {
+   "violations": [
+    [
+     "cross-scope",
+     "e5"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "DECLARED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-conflict-0": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [
+      3
+     ],
+     "invalidSignatureSeq": [],
+     "continuity": "BROKEN"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-conflict-1": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [
+      3
+     ],
+     "invalidSignatureSeq": [],
+     "continuity": "BROKEN"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-conflict-2": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [
+      3
+     ],
+     "invalidSignatureSeq": [],
+     "continuity": "BROKEN"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-duplicate-0": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [
+      2
+     ],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-duplicate-1": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [
+      2
+     ],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-duplicate-2": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [
+      2
+     ],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-invalid-signature-0": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [
+      2
+     ],
+     "continuity": "BROKEN"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-invalid-signature-1": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [
+      2
+     ],
+     "continuity": "BROKEN"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-invalid-signature-2": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [
+      2
+     ],
+     "continuity": "BROKEN"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-missing-0": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [
+      3
+     ],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "BROKEN"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-missing-1": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [
+      3
+     ],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "BROKEN"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-missing-2": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [
+      3
+     ],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "BROKEN"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-valid-0": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-valid-1": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-custody-valid-2": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-forbidden-cycle-0": {
+   "violations": [
+    [
+     "forbidden-cycle:derived_from",
+     "ev-3"
+    ],
+    [
+     "forbidden-cycle:derived_from",
+     "ev-4"
+    ],
+    [
+     "forbidden-cycle:derived_from",
+     "ev-5"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "DECLARED",
+    "e4": "DECLARED",
+    "e5": "DECLARED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": null,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-forbidden-cycle-1": {
+   "violations": [
+    [
+     "forbidden-cycle:derived_from",
+     "ev-2"
+    ],
+    [
+     "forbidden-cycle:derived_from",
+     "ev-3"
+    ],
+    [
+     "forbidden-cycle:derived_from",
+     "ev-4"
+    ],
+    [
+     "forbidden-cycle:derived_from",
+     "ev-5"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "DECLARED",
+    "e3": "DECLARED",
+    "e4": "DECLARED",
+    "e5": "DECLARED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": null,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-forbidden-cycle-2": {
+   "violations": [
+    [
+     "forbidden-cycle:derived_from",
+     "ev-2"
+    ],
+    [
+     "forbidden-cycle:derived_from",
+     "ev-3"
+    ],
+    [
+     "forbidden-cycle:derived_from",
+     "ev-4"
+    ],
+    [
+     "forbidden-cycle:derived_from",
+     "ev-5"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "DECLARED",
+    "e3": "DECLARED",
+    "e4": "DECLARED",
+    "e5": "DECLARED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": null,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-incomplete-projection-0": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "PARTIAL",
+    "returned": 3
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-incomplete-projection-1": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "PARTIAL",
+    "returned": 3
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-incomplete-projection-2": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "PARTIAL",
+    "returned": 3
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-missing-reference-0": {
+   "violations": [
+    [
+     "missing-reference",
+     "e5:ev-missing"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "DECLARED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-missing-reference-1": {
+   "violations": [
+    [
+     "missing-reference",
+     "e5:ev-missing"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "DECLARED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-missing-reference-2": {
+   "violations": [
+    [
+     "missing-reference",
+     "e5:ev-missing"
+    ]
+   ],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "DECLARED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-multiple-derivation-paths-0": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "VERIFIED",
+    "e6": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5",
+    "ev-alt"
+   ],
+   "derivationPaths": 2,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 6
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-multiple-derivation-paths-1": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "VERIFIED",
+    "e6": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5",
+    "ev-alt"
+   ],
+   "derivationPaths": 2,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 6
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-multiple-derivation-paths-2": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED",
+    "e5": "VERIFIED",
+    "e6": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5",
+    "ev-alt"
+   ],
+   "derivationPaths": 2,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 6
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-unsigned-declared-edge-0": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "DECLARED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-unsigned-declared-edge-1": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "DECLARED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-unsigned-declared-edge-2": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "DECLARED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-valid-0": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-valid-1": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  },
+  "EXP07-valid-2": {
+   "violations": [],
+   "allowedCycleNodes": [],
+   "edgeSupport": {
+    "e0": "VERIFIED",
+    "e1": "VERIFIED",
+    "e2": "VERIFIED",
+    "e3": "VERIFIED",
+    "e4": "VERIFIED"
+   },
+   "custody": {
+    "ev-0": {
+     "missingSeq": [],
+     "duplicateSeq": [],
+     "conflictingSeq": [],
+     "invalidSignatureSeq": [],
+     "continuity": "CONTINUOUS"
+    }
+   },
+   "lineage": [
+    "ev-1",
+    "ev-2",
+    "ev-3",
+    "ev-4",
+    "ev-5"
+   ],
+   "derivationPaths": 1,
+   "projection": {
+    "status": "COMPLETE",
+    "returned": 5
+   },
+   "scope": "relationship and custody consistency only; not legal or forensic admissibility"
+  }
+ },
+ "referenceEngines": [],
+ "extraChecks": [],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": "C",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "claim": "Engine G provenance graph (C02, 245 tests, 24/24 mutants); traversals COMPLETE/PARTIAL/NOT_VISIBLE",
+   "rerunHere": false,
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE",
+   "d01EngineCheck": "NOT_EXECUTED: engine G append-only API (expected_revision, availability records) needs an interface mapping that is an open decision (OD-G-*)"
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "edges",
+   "chronology/sequence",
+   "actor and signature",
+   "omissions",
+   "tenant"
+  ],
+  "dependentVariables": [
+   "invariant violations",
+   "lineage (path recall)",
+   "derivation path count",
+   "edge support DECLARED/VERIFIED",
+   "custody continuity",
+   "projection completeness"
+  ],
+  "controlled": [
+   "tenant and input snapshot",
+   "test keys (ephemeral)"
+  ],
+  "baseline": "flat ledger comparator (canonical) \u2014 not implemented by the harness; comparative benefit is a formal-experiment question",
+  "metrics": [
+   "violation detection precision/recall",
+   "lineage exact agreement",
+   "support classification agreement",
+   "custody finding agreement"
+  ],
+  "failureConditions": [
+   "forbidden cycle accepted",
+   "declared relationship reported as verified",
+   "truncated projection reported complete"
+  ],
+  "formalPrerequisites": [
+   "M10/M11/M22 implementation with persistence (P20/P21)",
+   "approved custody attestation encoding",
+   "hand-labelled path recovery set",
+   "flat-ledger comparator",
+   "independent evaluator"
+  ],
+  "acceptanceThreshold": "canonical: 'All invariants and declared comparative benefit' - no comparative benefit is declared; none invented",
+  "scopeLimit": "Relationship and custody consistency only; not legal or forensic admissibility.",
+  "openDecisions": [
+   "OD-G-1..6 (endpoint types etc.)",
+   "custody attestation encoding",
+   "AC-P06-09 recipient verification of exported custody history"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:48+00:00",
+ "resultDigest": "2e3f3fed07a222a2730ebd1994bd3bf2d3386c3c31a674d690e1ca4f668d6c79",
+ "manifest": {
+  "experimentId": "EXP-07",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "1a8d85899ea57724a1ef7cfd2e8c9dd97e07d97072bbb35f526384b6aaaa0816",
+  "configurationDigest": "48f5fd26544bbccb807f9c146e9cfba602bc4bdfd6a1591ce00310ea194dd7c7",
+  "datasetDigest": "700067858fc27f68c0a846f1256659105ee26d405b13fa3255967047c4973b52",
+  "referenceAnswerDigest": "f721975239332eefdf00b46c0039c81a7cc57fc6c89a351fdfeec845e3ceab40",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.13.18",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16237776896,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "2e3f3fed07a222a2730ebd1994bd3bf2d3386c3c31a674d690e1ca4f668d6c79",
+  "reproduce": "python -m veritrace_d01 run EXP-07 --config configs/EXP-07.json"
+ }
+}

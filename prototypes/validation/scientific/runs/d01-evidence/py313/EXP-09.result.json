@@ -1,0 +1,1924 @@
+{
+ "experimentId": "EXP-09",
+ "canonicalTitle": "CTI Quality and Correlation",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "CTI normalisation, corroboration, expiry, conflict, STIX-shaped versioning, artifact digest consistency and context ranking over reserved-space synthetic indicators",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:49+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "normalize hxxp://h1[.]example[.]com/a",
+    "pass": true
+   },
+   {
+    "vector": "normalize 192[.]0[.]2[.]7",
+    "pass": true
+   },
+   {
+    "vector": "normalize 2001:0DB8:0000:0000:0000:0000:0000:0001",
+    "pass": true
+   },
+   {
+    "vector": "normalize WWW.EXAMPLE.ORG.",
+    "pass": true
+   },
+   {
+    "vector": "200 random indicators: reserved space and defang round trip",
+    "pass": true
+   },
+   {
+    "vector": "non-reserved address detected",
+    "pass": true
+   },
+   {
+    "vector": "generator digest form equals JCS oracle for restricted content",
+    "pass": true
+   },
+   {
+    "vector": "STIX id pattern",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 71,
+  "strata": {
+   "assess": 4,
+   "digest-bad-b64": 4,
+   "digest-base64": 4,
+   "digest-duplicate-key": 4,
+   "digest-encoding": 4,
+   "digest-hex": 4,
+   "digest-hex-uppercase": 4,
+   "digest-modified-content": 4,
+   "digest-truncated": 4,
+   "normalize": 24,
+   "normalize-invalid": 3,
+   "rank": 4,
+   "stix": 4
+  },
+  "inputDigest": "85bc4d9824aa3ade0f1670c237877f7f46309b7741ba250a2542c233d76e6f62",
+  "expectedDigest": "145d68647bd1fa74da22186dfa506801c8502d02310424a79324361026d351d2",
+  "sealCommitment": "78df66da8decf0e854f7ff0eb9bc22c60f55346e3702a9aadbf35d016fe2b699",
+  "sealSalt": "14ab2946c6040370ff10b7729fa29c48f040906b9200e3a811865eb9d088ad53",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp09:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.085018,
+    "maxRssKb": 52080,
+    "cases": 71,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 71,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "note": "Relevance is constructed; the paired difference shows the metric pipeline works, not that context ranking helps on real CTI. No ranking gain is preregistered.",
+    "precisionAtK": {
+     "context": {
+      "mean": 0.85,
+      "eligible": 4,
+      "ineligible": 0
+     },
+     "exactMatchBaseline": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     }
+    },
+    "pairedByGroup": [
+     {
+      "group": "EXP09-0067",
+      "context": 1.0,
+      "baseline": 0.6,
+      "difference": 0.4
+     },
+     {
+      "group": "EXP09-0068",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0069",
+      "context": 0.6,
+      "baseline": 0.2,
+      "difference": 0.39999999999999997
+     },
+     {
+      "group": "EXP09-0070",
+      "context": 1.0,
+      "baseline": 0.4,
+      "difference": 0.6
+     }
+    ],
+    "mrr": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "ndcgAtK": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "staleRejection": {
+     "rejected": 4,
+     "total": 4
+    },
+    "singleOriginCountedOnce": {
+     "correct": 16,
+     "total": 16
+    },
+    "k": 5,
+    "paired": 4
+   },
+   "resultDigest": "9b99593ac856d0dd58cc55280b78fb4f7dcb069b2e612860632c63f0c148e3d8"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:no-refang",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp09:fault_no_refang"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.108565,
+    "maxRssKb": 52080,
+    "cases": 71,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 71,
+   "mismatches": 16,
+   "mismatchSample": [
+    {
+     "caseId": "EXP09-0000",
+     "stratum": "normalize",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0002",
+     "stratum": "normalize",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0003",
+     "stratum": "normalize",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0014",
+     "stratum": "normalize",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0019",
+     "stratum": "normalize",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0020",
+     "stratum": "normalize",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0021",
+     "stratum": "normalize",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0023",
+     "stratum": "normalize",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0027",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0028",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0029",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0030",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Relevance is constructed; the paired difference shows the metric pipeline works, not that context ranking helps on real CTI. No ranking gain is preregistered.",
+    "precisionAtK": {
+     "context": {
+      "mean": 0.8,
+      "eligible": 4,
+      "ineligible": 0
+     },
+     "exactMatchBaseline": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     }
+    },
+    "pairedByGroup": [
+     {
+      "group": "EXP09-0067",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0068",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0069",
+      "context": 0.6,
+      "baseline": 0.2,
+      "difference": 0.39999999999999997
+     },
+     {
+      "group": "EXP09-0070",
+      "context": 1.0,
+      "baseline": 0.4,
+      "difference": 0.6
+     }
+    ],
+    "mrr": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "ndcgAtK": {
+     "mean": 0.9671987306219145,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "staleRejection": {
+     "rejected": 3,
+     "total": 4
+    },
+    "singleOriginCountedOnce": {
+     "correct": 13,
+     "total": 16
+    },
+    "k": 5,
+    "paired": 4
+   },
+   "detected": true,
+   "resultDigest": "76ff4a4110506058dadbaa7522dff1324855c08a9699192f3d92910a7b27c4a8"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:syndicated-double-count",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp09:fault_syndicated_double_count"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.111451,
+    "maxRssKb": 52080,
+    "cases": 71,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 71,
+   "mismatches": 8,
+   "mismatchSample": [
+    {
+     "caseId": "EXP09-0027",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0028",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0029",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0030",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0067",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0068",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0069",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0070",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Relevance is constructed; the paired difference shows the metric pipeline works, not that context ranking helps on real CTI. No ranking gain is preregistered.",
+    "precisionAtK": {
+     "context": {
+      "mean": 0.85,
+      "eligible": 4,
+      "ineligible": 0
+     },
+     "exactMatchBaseline": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     }
+    },
+    "pairedByGroup": [
+     {
+      "group": "EXP09-0067",
+      "context": 1.0,
+      "baseline": 0.6,
+      "difference": 0.4
+     },
+     {
+      "group": "EXP09-0068",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0069",
+      "context": 0.6,
+      "baseline": 0.2,
+      "difference": 0.39999999999999997
+     },
+     {
+      "group": "EXP09-0070",
+      "context": 1.0,
+      "baseline": 0.4,
+      "difference": 0.6
+     }
+    ],
+    "mrr": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "ndcgAtK": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "staleRejection": {
+     "rejected": 4,
+     "total": 4
+    },
+    "singleOriginCountedOnce": {
+     "correct": 12,
+     "total": 16
+    },
+    "k": 5,
+    "paired": 4
+   },
+   "detected": true,
+   "resultDigest": "9859a494cc556f14efcfb9d49cc2bf6b66fac0c9ef5d1ba5ecd72d283324cdb9"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:expired-accepted",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp09:fault_expired_accepted"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.083886,
+    "maxRssKb": 52080,
+    "cases": 71,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 71,
+   "mismatches": 8,
+   "mismatchSample": [
+    {
+     "caseId": "EXP09-0027",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0028",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0029",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0030",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0067",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0068",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0069",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0070",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Relevance is constructed; the paired difference shows the metric pipeline works, not that context ranking helps on real CTI. No ranking gain is preregistered.",
+    "precisionAtK": {
+     "context": {
+      "mean": 0.75,
+      "eligible": 4,
+      "ineligible": 0
+     },
+     "exactMatchBaseline": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     }
+    },
+    "pairedByGroup": [
+     {
+      "group": "EXP09-0067",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0068",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0069",
+      "context": 0.6,
+      "baseline": 0.2,
+      "difference": 0.39999999999999997
+     },
+     {
+      "group": "EXP09-0070",
+      "context": 0.8,
+      "baseline": 0.4,
+      "difference": 0.4
+     }
+    ],
+    "mrr": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "ndcgAtK": {
+     "mean": 0.9041084081571661,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "staleRejection": {
+     "rejected": 0,
+     "total": 4
+    },
+    "singleOriginCountedOnce": {
+     "correct": 8,
+     "total": 16
+    },
+    "k": 5,
+    "paired": 4
+   },
+   "detected": true,
+   "resultDigest": "3fdaceebc4d2ae570b7d951a5e4b0deba3079a9c677c8c48040d930b227bf8d4"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:conflict-majority-vote",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp09:fault_conflict_majority"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.080214,
+    "maxRssKb": 52080,
+    "cases": 71,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 71,
+   "mismatches": 4,
+   "mismatchSample": [
+    {
+     "caseId": "EXP09-0027",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0028",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0029",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0030",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Relevance is constructed; the paired difference shows the metric pipeline works, not that context ranking helps on real CTI. No ranking gain is preregistered.",
+    "precisionAtK": {
+     "context": {
+      "mean": 0.85,
+      "eligible": 4,
+      "ineligible": 0
+     },
+     "exactMatchBaseline": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     }
+    },
+    "pairedByGroup": [
+     {
+      "group": "EXP09-0067",
+      "context": 1.0,
+      "baseline": 0.6,
+      "difference": 0.4
+     },
+     {
+      "group": "EXP09-0068",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0069",
+      "context": 0.6,
+      "baseline": 0.2,
+      "difference": 0.39999999999999997
+     },
+     {
+      "group": "EXP09-0070",
+      "context": 1.0,
+      "baseline": 0.4,
+      "difference": 0.6
+     }
+    ],
+    "mrr": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "ndcgAtK": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "staleRejection": {
+     "rejected": 4,
+     "total": 4
+    },
+    "singleOriginCountedOnce": {
+     "correct": 16,
+     "total": 16
+    },
+    "k": 5,
+    "paired": 4
+   },
+   "detected": true,
+   "resultDigest": "f2e55fab0548db82a8dd91be85a8ee8f2572b7fe15f42019b6dfd851bf149682"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:stix-first-version-wins",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp09:fault_stix_first_version"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.083691,
+    "maxRssKb": 52080,
+    "cases": 71,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 71,
+   "mismatches": 4,
+   "mismatchSample": [
+    {
+     "caseId": "EXP09-0031",
+     "stratum": "stix",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0032",
+     "stratum": "stix",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0033",
+     "stratum": "stix",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0034",
+     "stratum": "stix",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Relevance is constructed; the paired difference shows the metric pipeline works, not that context ranking helps on real CTI. No ranking gain is preregistered.",
+    "precisionAtK": {
+     "context": {
+      "mean": 0.85,
+      "eligible": 4,
+      "ineligible": 0
+     },
+     "exactMatchBaseline": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     }
+    },
+    "pairedByGroup": [
+     {
+      "group": "EXP09-0067",
+      "context": 1.0,
+      "baseline": 0.6,
+      "difference": 0.4
+     },
+     {
+      "group": "EXP09-0068",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0069",
+      "context": 0.6,
+      "baseline": 0.2,
+      "difference": 0.39999999999999997
+     },
+     {
+      "group": "EXP09-0070",
+      "context": 1.0,
+      "baseline": 0.4,
+      "difference": 0.6
+     }
+    ],
+    "mrr": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "ndcgAtK": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "staleRejection": {
+     "rejected": 4,
+     "total": 4
+    },
+    "singleOriginCountedOnce": {
+     "correct": 16,
+     "total": 16
+    },
+    "k": 5,
+    "paired": 4
+   },
+   "detected": true,
+   "resultDigest": "12c579a001168f915f2e42be7af678bcb22dedf13fe686181a87457fdd4ab16e"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:digest-hex-only",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp09:fault_digest_hex_only"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.118512,
+    "maxRssKb": 52080,
+    "cases": 71,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 71,
+   "mismatches": 12,
+   "mismatchSample": [
+    {
+     "caseId": "EXP09-0036",
+     "stratum": "digest-base64",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0038",
+     "stratum": "digest-modified-content",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0040",
+     "stratum": "digest-bad-b64",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0044",
+     "stratum": "digest-base64",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0046",
+     "stratum": "digest-modified-content",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0048",
+     "stratum": "digest-bad-b64",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0052",
+     "stratum": "digest-base64",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0054",
+     "stratum": "digest-modified-content",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0056",
+     "stratum": "digest-bad-b64",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0060",
+     "stratum": "digest-base64",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0062",
+     "stratum": "digest-modified-content",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0064",
+     "stratum": "digest-bad-b64",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Relevance is constructed; the paired difference shows the metric pipeline works, not that context ranking helps on real CTI. No ranking gain is preregistered.",
+    "precisionAtK": {
+     "context": {
+      "mean": 0.85,
+      "eligible": 4,
+      "ineligible": 0
+     },
+     "exactMatchBaseline": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     }
+    },
+    "pairedByGroup": [
+     {
+      "group": "EXP09-0067",
+      "context": 1.0,
+      "baseline": 0.6,
+      "difference": 0.4
+     },
+     {
+      "group": "EXP09-0068",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0069",
+      "context": 0.6,
+      "baseline": 0.2,
+      "difference": 0.39999999999999997
+     },
+     {
+      "group": "EXP09-0070",
+      "context": 1.0,
+      "baseline": 0.4,
+      "difference": 0.6
+     }
+    ],
+    "mrr": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "ndcgAtK": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "staleRejection": {
+     "rejected": 4,
+     "total": 4
+    },
+    "singleOriginCountedOnce": {
+     "correct": 16,
+     "total": 16
+    },
+    "k": 5,
+    "paired": 4
+   },
+   "detected": true,
+   "resultDigest": "59782203101daf049bd8035e15b4f1ff2c3d051f6eb221045b391c63975ce7e1"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:enrichment-unavailable-as-clean",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp09:fault_unavailable_clean"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.088652,
+    "maxRssKb": 52080,
+    "cases": 71,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 71,
+   "mismatches": 4,
+   "mismatchSample": [
+    {
+     "caseId": "EXP09-0027",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0028",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0029",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0030",
+     "stratum": "assess",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Relevance is constructed; the paired difference shows the metric pipeline works, not that context ranking helps on real CTI. No ranking gain is preregistered.",
+    "precisionAtK": {
+     "context": {
+      "mean": 0.85,
+      "eligible": 4,
+      "ineligible": 0
+     },
+     "exactMatchBaseline": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     }
+    },
+    "pairedByGroup": [
+     {
+      "group": "EXP09-0067",
+      "context": 1.0,
+      "baseline": 0.6,
+      "difference": 0.4
+     },
+     {
+      "group": "EXP09-0068",
+      "context": 0.8,
+      "baseline": 0.6,
+      "difference": 0.20000000000000007
+     },
+     {
+      "group": "EXP09-0069",
+      "context": 0.6,
+      "baseline": 0.2,
+      "difference": 0.39999999999999997
+     },
+     {
+      "group": "EXP09-0070",
+      "context": 1.0,
+      "baseline": 0.4,
+      "difference": 0.6
+     }
+    ],
+    "mrr": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "ndcgAtK": {
+     "mean": 1.0,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "staleRejection": {
+     "rejected": 4,
+     "total": 4
+    },
+    "singleOriginCountedOnce": {
+     "correct": 16,
+     "total": 16
+    },
+    "k": 5,
+    "paired": 4
+   },
+   "detected": true,
+   "resultDigest": "8138b96d0e618178e7fc730cf4b80d036b51fc9f1b5f18f82af1a78fc65b765b"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:exact-match-ranking",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp09:fault_exact_match_ranking"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.092156,
+    "maxRssKb": 52080,
+    "cases": 71,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 71,
+   "mismatches": 4,
+   "mismatchSample": [
+    {
+     "caseId": "EXP09-0067",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0068",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0069",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP09-0070",
+     "stratum": "rank",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "note": "Relevance is constructed; the paired difference shows the metric pipeline works, not that context ranking helps on real CTI. No ranking gain is preregistered.",
+    "precisionAtK": {
+     "context": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     },
+     "exactMatchBaseline": {
+      "mean": 0.45,
+      "eligible": 4,
+      "ineligible": 0
+     }
+    },
+    "pairedByGroup": [
+     {
+      "group": "EXP09-0067",
+      "context": 0.6,
+      "baseline": 0.6,
+      "difference": 0.0
+     },
+     {
+      "group": "EXP09-0068",
+      "context": 0.6,
+      "baseline": 0.6,
+      "difference": 0.0
+     },
+     {
+      "group": "EXP09-0069",
+      "context": 0.2,
+      "baseline": 0.2,
+      "difference": 0.0
+     },
+     {
+      "group": "EXP09-0070",
+      "context": 0.4,
+      "baseline": 0.4,
+      "difference": 0.0
+     }
+    ],
+    "mrr": {
+     "mean": 0.875,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "ndcgAtK": {
+     "mean": 0.592267276160865,
+     "eligible": 4,
+     "ineligible": 0
+    },
+    "staleRejection": {
+     "rejected": 4,
+     "total": 4
+    },
+    "singleOriginCountedOnce": {
+     "correct": 16,
+     "total": 16
+    },
+    "k": 5,
+    "paired": 4
+   },
+   "detected": true,
+   "resultDigest": "cab2d8e2fff05441fdacc5286626a80284ca9ca82ae6fbf2820bf20a14585d76"
+  }
+ ],
+ "revealedExpected": {
+  "EXP09-0000": {
+   "type": "ipv4",
+   "value": "198.51.100.168"
+  },
+  "EXP09-0001": {
+   "type": "domain",
+   "value": "h406929.example.org"
+  },
+  "EXP09-0002": {
+   "type": "ipv4",
+   "value": "198.51.100.163"
+  },
+  "EXP09-0003": {
+   "type": "ipv4",
+   "value": "198.51.100.128"
+  },
+  "EXP09-0004": {
+   "type": "ipv6",
+   "value": "2001:db8::ba05"
+  },
+  "EXP09-0005": {
+   "type": "domain",
+   "value": "h417458.example.com"
+  },
+  "EXP09-0006": {
+   "type": "ipv6",
+   "value": "2001:db8::1375"
+  },
+  "EXP09-0007": {
+   "type": "ipv6",
+   "value": "2001:db8::637c"
+  },
+  "EXP09-0008": {
+   "type": "ipv4",
+   "value": "198.51.100.253"
+  },
+  "EXP09-0009": {
+   "type": "ipv6",
+   "value": "2001:db8::f806"
+  },
+  "EXP09-0010": {
+   "type": "domain",
+   "value": "h969500.example.org"
+  },
+  "EXP09-0011": {
+   "type": "ipv6",
+   "value": "2001:db8::da36"
+  },
+  "EXP09-0012": {
+   "type": "ipv4",
+   "value": "192.0.2.123"
+  },
+  "EXP09-0013": {
+   "type": "ipv4",
+   "value": "203.0.113.177"
+  },
+  "EXP09-0014": {
+   "type": "url",
+   "value": "http://h109179.example.net/p60"
+  },
+  "EXP09-0015": {
+   "type": "url",
+   "value": "http://h397857.example.org/p22"
+  },
+  "EXP09-0016": {
+   "type": "ipv4",
+   "value": "192.0.2.146"
+  },
+  "EXP09-0017": {
+   "type": "ipv4",
+   "value": "198.51.100.52"
+  },
+  "EXP09-0018": {
+   "type": "url",
+   "value": "http://h341787.example.net/p12"
+  },
+  "EXP09-0019": {
+   "type": "ipv4",
+   "value": "203.0.113.15"
+  },
+  "EXP09-0020": {
+   "type": "ipv4",
+   "value": "192.0.2.153"
+  },
+  "EXP09-0021": {
+   "type": "ipv4",
+   "value": "198.51.100.114"
+  },
+  "EXP09-0022": {
+   "type": "ipv6",
+   "value": "2001:db8::69d6"
+  },
+  "EXP09-0023": {
+   "type": "url",
+   "value": "http://h788866.example.org/p43"
+  },
+  "EXP09-0024": {
+   "type": "INVALID",
+   "value": "not an indicator"
+  },
+  "EXP09-0025": {
+   "type": "INVALID",
+   "value": "999.0.2.1"
+  },
+  "EXP09-0026": {
+   "type": "INVALID",
+   "value": "hxxp://"
+  },
+  "EXP09-0027": {
+   "indicators": {
+    "domain:h586088.example.org": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "UNAVAILABLE"
+    },
+    "ipv4:192.0.2.127": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 3,
+     "enrichment": "MATCH"
+    },
+    "ipv4:192.0.2.146": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "MATCH"
+    },
+    "ipv4:203.0.113.175": {
+     "state": "CONFLICT",
+     "independentOrigins": 3,
+     "enrichment": "NO_MATCH"
+    },
+    "ipv6:2001:db8::7555": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "MATCH"
+    },
+    "ipv6:2001:db8::9e05": {
+     "state": "EXPIRED",
+     "independentOrigins": 0,
+     "enrichment": "NO_MATCH"
+    },
+    "url:http://h397715.example.net/p0": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "NO_MATCH"
+    }
+   }
+  },
+  "EXP09-0028": {
+   "indicators": {
+    "domain:h256475.example.com": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "MATCH"
+    },
+    "domain:h296830.example.org": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "UNAVAILABLE"
+    },
+    "ipv4:203.0.113.210": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "MATCH"
+    },
+    "ipv4:203.0.113.23": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 3,
+     "enrichment": "MATCH"
+    },
+    "ipv6:2001:db8::7fa7": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "NO_MATCH"
+    },
+    "ipv6:2001:db8::e481": {
+     "state": "EXPIRED",
+     "independentOrigins": 0,
+     "enrichment": "MATCH"
+    },
+    "url:http://h598956.example.com/p37": {
+     "state": "CONFLICT",
+     "independentOrigins": 3,
+     "enrichment": "NO_MATCH"
+    }
+   }
+  },
+  "EXP09-0029": {
+   "indicators": {
+    "domain:h237628.example.org": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 3,
+     "enrichment": "NO_MATCH"
+    },
+    "domain:h403031.example.com": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "MATCH"
+    },
+    "ipv4:192.0.2.132": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "UNAVAILABLE"
+    },
+    "ipv4:192.0.2.171": {
+     "state": "EXPIRED",
+     "independentOrigins": 0,
+     "enrichment": "MATCH"
+    },
+    "ipv4:192.0.2.82": {
+     "state": "CONFLICT",
+     "independentOrigins": 3,
+     "enrichment": "MATCH"
+    },
+    "ipv6:2001:db8::48a7": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "MATCH"
+    },
+    "ipv6:2001:db8::e225": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "NO_MATCH"
+    }
+   }
+  },
+  "EXP09-0030": {
+   "indicators": {
+    "ipv4:198.51.100.121": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "NO_MATCH"
+    },
+    "ipv6:2001:db8::7bed": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "NO_MATCH"
+    },
+    "ipv6:2001:db8::9ab5": {
+     "state": "EXPIRED",
+     "independentOrigins": 0,
+     "enrichment": "MATCH"
+    },
+    "ipv6:2001:db8::dcf7": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "NO_MATCH"
+    },
+    "url:http://h255816.example.net/p92": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 3,
+     "enrichment": "NO_MATCH"
+    },
+    "url:http://h318725.example.net/p91": {
+     "state": "CONFLICT",
+     "independentOrigins": 3,
+     "enrichment": "NO_MATCH"
+    },
+    "url:http://h851016.example.com/p28": {
+     "state": "ACTIVE:malicious",
+     "independentOrigins": 1,
+     "enrichment": "UNAVAILABLE"
+    }
+   }
+  },
+  "EXP09-0031": {
+   "current": {
+    "identity--76265378-b183-4a8a-84f2-0b2b3a6665b9": "2026-01-02T00:00:00.000Z",
+    "indicator--6183ccc3-178f-4de2-8e32-6bdb9ff5db33": "2026-01-06T00:00:00.000Z",
+    "relationship--1dae485d-e19a-4957-9c3a-ec931e6df50d": "2026-01-03T00:00:00.000Z"
+   },
+   "rejected": [
+    [
+     "identity--56463de0-01c4-46fb-9cc2-c0259fe98503",
+     "INVALID_ID"
+    ],
+    [
+     "indicator--54de3028-ea74-4f31-8ebf-6566188ffd3a",
+     "VERSION_CONFLICT"
+    ],
+    [
+     "indicator--ed258439-e5aa-4128-a891-83581dbe8b22",
+     "INVALID_TIMESTAMPS"
+    ],
+    [
+     "indicator--not-a-uuid",
+     "INVALID_ID"
+    ],
+    [
+     "malware--13782c55-5828-476f-a602-acc2eec2e652",
+     "UNSUPPORTED_TYPE"
+    ],
+    [
+     "relationship--0dde3177-da09-426f-9e7d-5cc81f3f1b1e",
+     "UNSUPPORTED_RELATIONSHIP"
+    ],
+    [
+     "relationship--ef6d0a57-5f59-4d5a-b448-50c0efa69cc8",
+     "MISSING_REFERENCE"
+    ]
+   ]
+  },
+  "EXP09-0032": {
+   "current": {
+    "identity--ce5f767c-9ad3-4ca5-b3c1-f04252efe798": "2026-01-02T00:00:00.000Z",
+    "indicator--b2f25ed8-a33c-421d-8969-5350f0362448": "2026-01-06T00:00:00.000Z",
+    "relationship--a175b765-20c0-4a22-ae2d-8adbf5eae9fc": "2026-01-03T00:00:00.000Z"
+   },
+   "rejected": [
+    [
+     "identity--9568b230-10ee-40f7-9eaf-816fea609eee",
+     "INVALID_ID"
+    ],
+    [
+     "indicator--193e2a9c-a4c2-467e-8f4e-f2afa82459c4",
+     "VERSION_CONFLICT"
+    ],
+    [
+     "indicator--de3dc044-fce0-48eb-85a6-f88622e8ce6d",
+     "INVALID_TIMESTAMPS"
+    ],
+    [
+     "indicator--not-a-uuid",
+     "INVALID_ID"
+    ],
+    [
+     "malware--ad7d9cac-fcff-4efe-8d85-99b9ddee7bae",
+     "UNSUPPORTED_TYPE"
+    ],
+    [
+     "relationship--5c26cb11-3e9b-4572-885e-2ee5d06c9928",
+     "UNSUPPORTED_RELATIONSHIP"
+    ],
+    [
+     "relationship--d1630727-a132-402c-b132-2e52256a7baa",
+     "MISSING_REFERENCE"
+    ]
+   ]
+  },
+  "EXP09-0033": {
+   "current": {
+    "identity--74665314-fa4c-470f-b77a-0b12700cd762": "2026-01-02T00:00:00.000Z",
+    "indicator--ed1aae6e-a957-4104-b1f9-c1cfe255cf23": "2026-01-06T00:00:00.000Z",
+    "relationship--7fd9c2aa-312a-4548-a31f-f762388f07ba": "2026-01-03T00:00:00.000Z"
+   },
+   "rejected": [
+    [
+     "identity--68073baa-4a0b-47dc-8092-2b30a257834f",
+     "INVALID_ID"
+    ],
+    [
+     "indicator--7a39f752-e2e4-4bf3-863a-d4b085b5a40e",
+     "VERSION_CONFLICT"
+    ],
+    [
+     "indicator--f25c21f7-a36d-48fe-80c0-316b44182740",
+     "INVALID_TIMESTAMPS"
+    ],
+    [
+     "indicator--not-a-uuid",
+     "INVALID_ID"
+    ],
+    [
+     "malware--e7313c91-6dc0-410f-b9ba-686dbc314c58",
+     "UNSUPPORTED_TYPE"
+    ],
+    [
+     "relationship--6da8a284-0770-4952-bb67-287a3e93d2a7",
+     "UNSUPPORTED_RELATIONSHIP"
+    ],
+    [
+     "relationship--bdccc1c8-8f46-4330-ae13-e58aea7ea610",
+     "MISSING_REFERENCE"
+    ]
+   ]
+  },
+  "EXP09-0034": {
+   "current": {
+    "identity--e689c8a2-acab-41ca-9728-bd9ecec19095": "2026-01-02T00:00:00.000Z",
+    "indicator--74448d19-cc7a-48ed-824f-db8ba43f9721": "2026-01-06T00:00:00.000Z",
+    "relationship--c261d871-62a6-4d2c-8257-6a3fdd653fbb": "2026-01-03T00:00:00.000Z"
+   },
+   "rejected": [
+    [
+     "identity--692b32fa-61fc-47ad-a59b-04ee501b58fd",
+     "INVALID_ID"
+    ],
+    [
+     "indicator--7f3c72e0-c75f-478e-b2eb-3a2fa3823f1f",
+     "INVALID_TIMESTAMPS"
+    ],
+    [
+     "indicator--ac84a817-4876-4476-9e34-b632aa02430d",
+     "VERSION_CONFLICT"
+    ],
+    [
+     "indicator--not-a-uuid",
+     "INVALID_ID"
+    ],
+    [
+     "malware--6bff9e34-9c93-4ab5-978d-348729965ad0",
+     "UNSUPPORTED_TYPE"
+    ],
+    [
+     "relationship--3182c4ae-6992-4b1b-bccc-dc65d3a7fc34",
+     "UNSUPPORTED_RELATIONSHIP"
+    ],
+    [
+     "relationship--49833798-b5c9-4a0d-b38f-809e29b5fb49",
+     "MISSING_REFERENCE"
+    ]
+   ]
+  },
+  "EXP09-0035": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0036": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0037": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0038": {
+   "outcome": "INCONSISTENT"
+  },
+  "EXP09-0039": {
+   "outcome": "MALFORMED_DIGEST"
+  },
+  "EXP09-0040": {
+   "outcome": "MALFORMED_DIGEST"
+  },
+  "EXP09-0041": {
+   "outcome": "UNCANONICALIZABLE"
+  },
+  "EXP09-0042": {
+   "outcome": "UNSUPPORTED_ENCODING"
+  },
+  "EXP09-0043": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0044": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0045": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0046": {
+   "outcome": "INCONSISTENT"
+  },
+  "EXP09-0047": {
+   "outcome": "MALFORMED_DIGEST"
+  },
+  "EXP09-0048": {
+   "outcome": "MALFORMED_DIGEST"
+  },
+  "EXP09-0049": {
+   "outcome": "UNCANONICALIZABLE"
+  },
+  "EXP09-0050": {
+   "outcome": "UNSUPPORTED_ENCODING"
+  },
+  "EXP09-0051": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0052": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0053": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0054": {
+   "outcome": "INCONSISTENT"
+  },
+  "EXP09-0055": {
+   "outcome": "MALFORMED_DIGEST"
+  },
+  "EXP09-0056": {
+   "outcome": "MALFORMED_DIGEST"
+  },
+  "EXP09-0057": {
+   "outcome": "UNCANONICALIZABLE"
+  },
+  "EXP09-0058": {
+   "outcome": "UNSUPPORTED_ENCODING"
+  },
+  "EXP09-0059": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0060": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0061": {
+   "outcome": "CONSISTENT"
+  },
+  "EXP09-0062": {
+   "outcome": "INCONSISTENT"
+  },
+  "EXP09-0063": {
+   "outcome": "MALFORMED_DIGEST"
+  },
+  "EXP09-0064": {
+   "outcome": "MALFORMED_DIGEST"
+  },
+  "EXP09-0065": {
+   "outcome": "UNCANONICALIZABLE"
+  },
+  "EXP09-0066": {
+   "outcome": "UNSUPPORTED_ENCODING"
+  },
+  "EXP09-0067": {
+   "ranked": [
+    "domain:h335197.example.net",
+    "domain:h393741.example.net",
+    "ipv4:198.51.100.80",
+    "ipv6:2001:db8::6841",
+    "url:http://h968347.example.com/p72",
+    "ipv4:203.0.113.122",
+    "url:http://h452702.example.org/p7",
+    "ipv4:192.0.2.55",
+    "ipv4:198.51.100.166",
+    "ipv6:2001:db8::3306",
+    "url:http://h37505.example.net/p50",
+    "url:http://h486905.example.org/p66",
+    "url:http://h819958.example.net/p7"
+   ]
+  },
+  "EXP09-0068": {
+   "ranked": [
+    "domain:h216738.example.com",
+    "domain:h773344.example.org",
+    "ipv4:198.51.100.220",
+    "ipv6:2001:db8::e145",
+    "domain:h892270.example.org",
+    "ipv4:198.51.100.209",
+    "ipv4:203.0.113.141",
+    "ipv6:2001:db8::49",
+    "ipv6:2001:db8::2293",
+    "url:http://h490206.example.com/p69",
+    "url:http://h668140.example.com/p13",
+    "ipv4:203.0.113.65"
+   ]
+  },
+  "EXP09-0069": {
+   "ranked": [
+    "ipv4:203.0.113.95",
+    "ipv6:2001:db8::68b0",
+    "url:http://h313845.example.net/p46",
+    "domain:h421635.example.org",
+    "domain:h545470.example.org",
+    "ipv4:192.0.2.55",
+    "domain:h245304.example.org",
+    "ipv4:198.51.100.126",
+    "url:http://h934222.example.net/p46",
+    "ipv4:198.51.100.58",
+    "url:http://h554194.example.net/p96",
+    "url:http://h917020.example.com/p14"
+   ]
+  },
+  "EXP09-0070": {
+   "ranked": [
+    "domain:h221331.example.org",
+    "ipv4:198.51.100.126",
+    "ipv6:2001:db8::a23c",
+    "url:http://h60356.example.com/p62",
+    "ipv4:198.51.100.109",
+    "ipv4:203.0.113.185",
+    "ipv6:2001:db8::7670",
+    "url:http://h417254.example.org/p24",
+    "url:http://h464581.example.com/p22",
+    "ipv4:198.51.100.235",
+    "ipv4:198.51.100.44",
+    "ipv6:2001:db8::6ccf",
+    "ipv6:2001:db8::eb17",
+    "domain:h265695.example.com"
+   ]
+  }
+ },
+ "referenceEngines": [],
+ "extraChecks": [],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  },
+  {
+   "adapter": "genuine-bcbcti",
+   "kind": "GENUINE_BCBCTI",
+   "availability": "BLOCKED",
+   "reason": "Genuine BCBCTI runs only in the developer laboratory; P04.02.02 defects remain open.",
+   "prerequisites": [
+    "approved BCBCTI environment",
+    "disposition of P04.02.02 defects",
+    "explicit authorization"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": "B02",
+   "commit": "0326e45",
+   "claim": "NLP/CTI entity extraction (CyNER rights disagreement SD-B02-01); not a CTI-quality experiment",
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE",
+   "rerunHere": false,
+   "note": "CyNER data not reused (unresolved rights)."
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "expiry",
+   "corroboration (independent origins)",
+   "asset fit (observed)"
+  ],
+  "dependentVariables": [
+   "precision@k",
+   "MRR",
+   "nDCG@k",
+   "conflict categories",
+   "stale rejection"
+  ],
+  "controlled": [
+   "as-of epoch",
+   "source policy (syndication = same origin)",
+   "reserved indicator space"
+  ],
+  "baseline": "canonical: exact match (raw string match of indicators against telemetry)",
+  "metrics": [
+   "precision@k context vs baseline (paired per group)",
+   "stale rejection rate",
+   "syndicated duplicates counted once",
+   "conflict detection",
+   "artifact digest agreement"
+  ],
+  "failureConditions": [
+   "any policy invariant violated",
+   "preregistered ranking gain not met (formal; not preregistered)"
+  ],
+  "acceptanceThreshold": "canonical: 'Policy invariants and preregistered ranking gain' - no approved gain exists; none is invented",
+  "scopeLimit": "Synthetic claims in reserved space; not BCBCTI, not ATT&CK-derived; relevance labels are constructed.",
+  "formalPrerequisites": [
+   "genuine BCBCTI integration (BLOCKED)",
+   "ATT&CK data intake with rights",
+   "CEIB approval",
+   "sealed holdout of adjudicated claims",
+   "STIX adjudication manifest",
+   "independent evaluator (P38)"
+  ],
+  "openDecisions": [
+   "OD-CTI-1 relevance/adjudication protocol",
+   "OD-CTI-2 ranking score weights",
+   "OD-CTI-3 validUntil boundary (inclusive here)"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:50+00:00",
+ "resultDigest": "e00f8036301495ef40a33658e6aa0323e691180361af1cec724c9fcbeb2b87fd",
+ "manifest": {
+  "experimentId": "EXP-09",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "72182d92f92cc681726e5ea167fa9b3c3c348e7c4e9b387979ece4269564da75",
+  "configurationDigest": "06fb5384bc64bea1fd1bb335210a6fdb1eba98f670eaef8cf042c05fafaca5e5",
+  "datasetDigest": "85bc4d9824aa3ade0f1670c237877f7f46309b7741ba250a2542c233d76e6f62",
+  "referenceAnswerDigest": "145d68647bd1fa74da22186dfa506801c8502d02310424a79324361026d351d2",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.13.18",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16239738880,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "e00f8036301495ef40a33658e6aa0323e691180361af1cec724c9fcbeb2b87fd",
+  "reproduce": "python -m veritrace_d01 run EXP-09 --config configs/EXP-09.json"
+ }
+}

@@ -1,0 +1,1217 @@
+{
+ "experimentId": "EXP-03",
+ "canonicalTitle": "Digital Signature Verification",
+ "canonicalStatus": "NOT_EXECUTED",
+ "harnessScope": "Ed25519 manifest-signature verdicts and separate key-trust verdicts over synthetic envelopes",
+ "purpose": "HARNESS_VALIDATION",
+ "startedAt": "2026-12-06T18:54:28+00:00",
+ "harnessId": "veritrace-d01-harness/0.1.0",
+ "evaluationBoundary": "Harness runs in this repository are executed by the developer-side agent that also wrote the oracles. They are NOT independent evaluation. Independent evaluation requires an evaluator-controlled environment, evaluator-generated hidden inputs and answers, a commitment published before the system is frozen, and single opening (see D01_INDEPENDENT_EVALUATOR_GUIDE.md).",
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "formalStatus": "BLOCKED",
+ "formalStatusReason": "No integrated product target and no independent evaluator are available; harness results are synthetic validation of the harness only.",
+ "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+ "oracleSelfCheck": {
+  "pass": true,
+  "checks": [
+   {
+    "vector": "wycheproof-ed25519 (non-policy vectors)",
+    "pass": true,
+    "counts": {
+     "agree": 181,
+     "disagree": 0,
+     "policyDependent": 29,
+     "policyDependentAccepted": 29
+    }
+   },
+   {
+    "vector": "RFC8032/TEST1",
+    "pass": true
+   }
+  ]
+ },
+ "fixtures": {
+  "count": 72,
+  "strata": {
+   "domain-mismatch": 12,
+   "invalid-encoding": 12,
+   "missing-key-reference": 4,
+   "missing-signature": 4,
+   "modified-message": 4,
+   "modified-signature": 4,
+   "revoked-key": 4,
+   "revoked-key-before": 4,
+   "revoked-policy-time-unknown": 4,
+   "untrusted-key": 8,
+   "valid": 4,
+   "wrong-public-key": 4,
+   "wrong-scope": 4
+  },
+  "inputDigest": "5a27bdc363ccefdbb854376bdf828bfab7e74517d464564524e4344a8c38f34d",
+  "expectedDigest": "5eb4b69ffd7996ba40f2e090764720dcc9bd4094d1188a8b1cf5ab5391ae33a7",
+  "sealCommitment": "5b103095ca379aff538d54334c1e28e5b96af6b367f411013d411b09d8a48c71",
+  "sealSalt": "780a9ef05aafa2c4aed46f2131a950992f6ca9750c196950422a31b140657455",
+  "datasetId": "DS09",
+  "datasetKind": "SYNTHETIC_PROJECT_GENERATED"
+ },
+ "runs": [
+  {
+   "role": "reference",
+   "summary": {
+    "adapter": "harness-reference",
+    "kind": "HARNESS_REFERENCE_SUT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp03:reference_sut"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.135966,
+    "maxRssKb": 48044,
+    "cases": 72,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 72,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "acceptance": {
+     "tp": 8,
+     "fp": 0,
+     "fn": 0,
+     "tn": 64,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fpr": 0.0,
+     "accuracy": 1.0
+    },
+    "falseAcceptances": 0,
+    "falseRejections": 0,
+    "signatureOutcomeAgreement": "72/72",
+    "trustOutcomeAgreement": "72/72",
+    "note": "positive class = accepted (valid signature AND trusted key in scope at policy time)"
+   },
+   "resultDigest": "379d33c6b43116d53579c808a1a8a20cb7e0ef0a18d77119d2c6126ec42c290f"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:signature-implies-trust",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp03:fault_signature_implies_trust"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.167925,
+    "maxRssKb": 48044,
+    "cases": 72,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 72,
+   "mismatches": 20,
+   "mismatchSample": [
+    {
+     "caseId": "EXP03-0004",
+     "stratum": "untrusted-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0005",
+     "stratum": "untrusted-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0006",
+     "stratum": "wrong-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0007",
+     "stratum": "revoked-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0009",
+     "stratum": "revoked-policy-time-unknown",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0022",
+     "stratum": "untrusted-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0023",
+     "stratum": "untrusted-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0024",
+     "stratum": "wrong-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0025",
+     "stratum": "revoked-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0027",
+     "stratum": "revoked-policy-time-unknown",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0040",
+     "stratum": "untrusted-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0041",
+     "stratum": "untrusted-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "acceptance": {
+     "tp": 8,
+     "fp": 20,
+     "fn": 0,
+     "tn": 44,
+     "precision": 0.2857142857142857,
+     "recall": 1.0,
+     "f1": 0.4444444444444444,
+     "fpr": 0.3125,
+     "accuracy": 0.7222222222222222
+    },
+    "falseAcceptances": 20,
+    "falseRejections": 0,
+    "signatureOutcomeAgreement": "72/72",
+    "trustOutcomeAgreement": "52/72",
+    "note": "positive class = accepted (valid signature AND trusted key in scope at policy time)"
+   },
+   "detected": true,
+   "resultDigest": "44806e8c69e29c703f0f4b8ae6a333620845608a6c9e146154ec7df25fcb5d40"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:envelope-declared-domain",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp03:fault_envelope_declared_domain"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.164633,
+    "maxRssKb": 48048,
+    "cases": 72,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 72,
+   "mismatches": 4,
+   "mismatchSample": [
+    {
+     "caseId": "EXP03-0016",
+     "stratum": "domain-mismatch",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0034",
+     "stratum": "domain-mismatch",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0052",
+     "stratum": "domain-mismatch",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0070",
+     "stratum": "domain-mismatch",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "acceptance": {
+     "tp": 8,
+     "fp": 4,
+     "fn": 0,
+     "tn": 60,
+     "precision": 0.6666666666666666,
+     "recall": 1.0,
+     "f1": 0.8,
+     "fpr": 0.0625,
+     "accuracy": 0.9444444444444444
+    },
+    "falseAcceptances": 4,
+    "falseRejections": 0,
+    "signatureOutcomeAgreement": "68/72",
+    "trustOutcomeAgreement": "72/72",
+    "note": "positive class = accepted (valid signature AND trusted key in scope at policy time)"
+   },
+   "detected": true,
+   "resultDigest": "47dec856a5db9d4139f4baa921d5d6adca390bc474c7f48144ccdad2d0bdb764"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:ignore-revocation",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp03:fault_ignore_revocation"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.171366,
+    "maxRssKb": 48056,
+    "cases": 72,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 72,
+   "mismatches": 8,
+   "mismatchSample": [
+    {
+     "caseId": "EXP03-0007",
+     "stratum": "revoked-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0009",
+     "stratum": "revoked-policy-time-unknown",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0025",
+     "stratum": "revoked-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0027",
+     "stratum": "revoked-policy-time-unknown",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0043",
+     "stratum": "revoked-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0045",
+     "stratum": "revoked-policy-time-unknown",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0061",
+     "stratum": "revoked-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0063",
+     "stratum": "revoked-policy-time-unknown",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "acceptance": {
+     "tp": 8,
+     "fp": 8,
+     "fn": 0,
+     "tn": 56,
+     "precision": 0.5,
+     "recall": 1.0,
+     "f1": 0.6666666666666666,
+     "fpr": 0.125,
+     "accuracy": 0.8888888888888888
+    },
+    "falseAcceptances": 8,
+    "falseRejections": 0,
+    "signatureOutcomeAgreement": "72/72",
+    "trustOutcomeAgreement": "64/72",
+    "note": "positive class = accepted (valid signature AND trusted key in scope at policy time)"
+   },
+   "detected": true,
+   "resultDigest": "e2fb1a93311f7f43590b88fb9558ea7431f2c68c1fab4be9a706b7b7ec567abf"
+  },
+  {
+   "role": "fault",
+   "summary": {
+    "adapter": "fault:any-trusted-key",
+    "kind": "HARNESS_DELIBERATE_FAULT",
+    "identity": {
+     "callable": "veritrace_d01.experiments.exp03:fault_any_trusted_key"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.196598,
+    "maxRssKb": 48072,
+    "cases": 72,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "SYNTHETIC_HARNESS_VALIDATION",
+   "cases": 72,
+   "mismatches": 28,
+   "mismatchSample": [
+    {
+     "caseId": "EXP03-0003",
+     "stratum": "wrong-public-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0006",
+     "stratum": "wrong-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0007",
+     "stratum": "revoked-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0009",
+     "stratum": "revoked-policy-time-unknown",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0012",
+     "stratum": "invalid-encoding",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0013",
+     "stratum": "missing-key-reference",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0016",
+     "stratum": "domain-mismatch",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0021",
+     "stratum": "wrong-public-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0024",
+     "stratum": "wrong-scope",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0025",
+     "stratum": "revoked-key",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0027",
+     "stratum": "revoked-policy-time-unknown",
+     "problem": "wrong result",
+     "detail": "exact"
+    },
+    {
+     "caseId": "EXP03-0030",
+     "stratum": "invalid-encoding",
+     "problem": "wrong result",
+     "detail": "exact"
+    }
+   ],
+   "metrics": {
+    "acceptance": {
+     "tp": 8,
+     "fp": 28,
+     "fn": 0,
+     "tn": 36,
+     "precision": 0.2222222222222222,
+     "recall": 1.0,
+     "f1": 0.36363636363636365,
+     "fpr": 0.4375,
+     "accuracy": 0.6111111111111112
+    },
+    "falseAcceptances": 28,
+    "falseRejections": 0,
+    "signatureOutcomeAgreement": "56/72",
+    "trustOutcomeAgreement": "56/72",
+    "note": "positive class = accepted (valid signature AND trusted key in scope at policy time)"
+   },
+   "detected": true,
+   "resultDigest": "4eb3baaa8156d30b7f1d13942740c475eec7da016adfdf3ab6255f0ce711f87a"
+  },
+  {
+   "role": "engine",
+   "summary": {
+    "adapter": "package-c:engine-F-ed25519",
+    "kind": "PYTHON_REFERENCE_ENGINE",
+    "identity": {
+     "callable": "veritrace_d01.engines.package_c:ed25519_manifest",
+     "package": "C",
+     "branch": "research/veritrace-mathematics",
+     "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+     "path": "prototypes/mathematical-engines",
+     "treeId": "f44e5861ce49e9ace4479efa4a32855154a1a4c2"
+    },
+    "exitCode": 0,
+    "timedOut": false,
+    "wallSeconds": 0.110944,
+    "maxRssKb": 48092,
+    "cases": 68,
+    "caseErrors": 0,
+    "caseTimeouts": 0,
+    "fatal": null
+   },
+   "evidenceLevel": "NEWLY_EXECUTED_REFERENCE_ENGINE_CHECK",
+   "cases": 68,
+   "mismatches": 0,
+   "mismatchSample": [],
+   "metrics": {
+    "acceptance": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 8,
+     "tn": 60,
+     "precision": {
+      "undefined": true,
+      "reason": "precision: zero denominator"
+     },
+     "recall": 0.0,
+     "f1": 0.0,
+     "fpr": 0.0,
+     "accuracy": 0.8823529411764706
+    },
+    "falseAcceptances": 0,
+    "falseRejections": 8,
+    "signatureOutcomeAgreement": "0/68",
+    "trustOutcomeAgreement": "0/68",
+    "note": "positive class = accepted (valid signature AND trusted key in scope at policy time)"
+   },
+   "agreement": "PASS",
+   "resultDigest": "5f030e8a7f62e1380fa1fbb08b31c05ddb3a4d03f6e0f83a03ece04f26eb8418"
+  }
+ ],
+ "revealedExpected": {
+  "EXP03-0000": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": true
+  },
+  "EXP03-0001": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0002": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0003": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0004": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "UNKNOWN_KEY",
+   "accepted": false
+  },
+  "EXP03-0005": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "PRESENTED_KEY_NOT_TRUSTED_KEY",
+   "accepted": false
+  },
+  "EXP03-0006": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "OUT_OF_SCOPE",
+   "accepted": false
+  },
+  "EXP03-0007": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "REVOKED",
+   "accepted": false
+  },
+  "EXP03-0008": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": true
+  },
+  "EXP03-0009": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "INDETERMINATE",
+   "trustReason": "REVOKED_POLICY_TIME_UNKNOWN",
+   "accepted": false
+  },
+  "EXP03-0010": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0011": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0012": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_PUBLIC_KEY",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0013": {
+   "signature": "MISSING",
+   "signatureReason": "NO_PUBLIC_KEY",
+   "trust": "MISSING",
+   "trustReason": "NO_KEY_REFERENCE",
+   "accepted": false
+  },
+  "EXP03-0014": {
+   "signature": "MISSING",
+   "signatureReason": "NO_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0015": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0016": {
+   "signature": "INVALID",
+   "signatureReason": "DOMAIN_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0017": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0018": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": true
+  },
+  "EXP03-0019": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0020": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0021": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0022": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "UNKNOWN_KEY",
+   "accepted": false
+  },
+  "EXP03-0023": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "PRESENTED_KEY_NOT_TRUSTED_KEY",
+   "accepted": false
+  },
+  "EXP03-0024": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "OUT_OF_SCOPE",
+   "accepted": false
+  },
+  "EXP03-0025": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "REVOKED",
+   "accepted": false
+  },
+  "EXP03-0026": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": true
+  },
+  "EXP03-0027": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "INDETERMINATE",
+   "trustReason": "REVOKED_POLICY_TIME_UNKNOWN",
+   "accepted": false
+  },
+  "EXP03-0028": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0029": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0030": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_PUBLIC_KEY",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0031": {
+   "signature": "MISSING",
+   "signatureReason": "NO_PUBLIC_KEY",
+   "trust": "MISSING",
+   "trustReason": "NO_KEY_REFERENCE",
+   "accepted": false
+  },
+  "EXP03-0032": {
+   "signature": "MISSING",
+   "signatureReason": "NO_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0033": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0034": {
+   "signature": "INVALID",
+   "signatureReason": "DOMAIN_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0035": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0036": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": true
+  },
+  "EXP03-0037": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0038": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0039": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0040": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "UNKNOWN_KEY",
+   "accepted": false
+  },
+  "EXP03-0041": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "PRESENTED_KEY_NOT_TRUSTED_KEY",
+   "accepted": false
+  },
+  "EXP03-0042": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "OUT_OF_SCOPE",
+   "accepted": false
+  },
+  "EXP03-0043": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "REVOKED",
+   "accepted": false
+  },
+  "EXP03-0044": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": true
+  },
+  "EXP03-0045": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "INDETERMINATE",
+   "trustReason": "REVOKED_POLICY_TIME_UNKNOWN",
+   "accepted": false
+  },
+  "EXP03-0046": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0047": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0048": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_PUBLIC_KEY",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0049": {
+   "signature": "MISSING",
+   "signatureReason": "NO_PUBLIC_KEY",
+   "trust": "MISSING",
+   "trustReason": "NO_KEY_REFERENCE",
+   "accepted": false
+  },
+  "EXP03-0050": {
+   "signature": "MISSING",
+   "signatureReason": "NO_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0051": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0052": {
+   "signature": "INVALID",
+   "signatureReason": "DOMAIN_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0053": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0054": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": true
+  },
+  "EXP03-0055": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0056": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0057": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0058": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "UNKNOWN_KEY",
+   "accepted": false
+  },
+  "EXP03-0059": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "PRESENTED_KEY_NOT_TRUSTED_KEY",
+   "accepted": false
+  },
+  "EXP03-0060": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "OUT_OF_SCOPE",
+   "accepted": false
+  },
+  "EXP03-0061": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "UNTRUSTED",
+   "trustReason": "REVOKED",
+   "accepted": false
+  },
+  "EXP03-0062": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": true
+  },
+  "EXP03-0063": {
+   "signature": "VALID",
+   "signatureReason": "MATCH",
+   "trust": "INDETERMINATE",
+   "trustReason": "REVOKED_POLICY_TIME_UNKNOWN",
+   "accepted": false
+  },
+  "EXP03-0064": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0065": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0066": {
+   "signature": "INVALID",
+   "signatureReason": "MALFORMED_PUBLIC_KEY",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0067": {
+   "signature": "MISSING",
+   "signatureReason": "NO_PUBLIC_KEY",
+   "trust": "MISSING",
+   "trustReason": "NO_KEY_REFERENCE",
+   "accepted": false
+  },
+  "EXP03-0068": {
+   "signature": "MISSING",
+   "signatureReason": "NO_SIGNATURE",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0069": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0070": {
+   "signature": "INVALID",
+   "signatureReason": "DOMAIN_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  },
+  "EXP03-0071": {
+   "signature": "INVALID",
+   "signatureReason": "SIGNATURE_MISMATCH",
+   "trust": "VALID",
+   "trustReason": "TRUSTED",
+   "accepted": false
+  }
+ },
+ "referenceEngines": [
+  {
+   "adapter": "package-c:engine-F-ed25519",
+   "availability": "AVAILABLE",
+   "reason": "pinned published commit present; extracted read-only via git archive",
+   "note": "Package C engine F, signature dimension only (success vs non-success)",
+   "cases": 68
+  }
+ ],
+ "extraChecks": [],
+ "productTargets": [
+  {
+   "adapter": "integrated-veritrace-application",
+   "kind": "INTEGRATED_APPLICATION",
+   "availability": "BLOCKED",
+   "reason": "No integrated VERITRACE application exists on an approved branch; Package A has no backend.",
+   "prerequisites": [
+    "P09+ product implementation of the relevant modules",
+    "approved deployment",
+    "explicit P36 authorization"
+   ]
+  },
+  {
+   "adapter": "approved-backend-api",
+   "kind": "APPROVED_BACKEND_API",
+   "availability": "BLOCKED",
+   "reason": "No approved backend API contract or deployment is available.",
+   "prerequisites": [
+    "approved internal interface version",
+    "reachable authorized test deployment"
+   ]
+  },
+  {
+   "adapter": "package-a-browser-verifier",
+   "kind": "BROWSER_VERIFIER",
+   "availability": "NOT_EXECUTED",
+   "reason": "Browser verifier exists in Package A (25e2f4c) but running it requires a Node toolchain install and frontend dependency download that D01 did not authorize; its published runs remain historical evidence.",
+   "prerequisites": [
+    "authorized Node toolchain and locked frontend dependencies",
+    "headless browser driver",
+    "adapter mapping A04 package JSON to D01 cases"
+   ]
+  }
+ ],
+ "historicalEvidence": [
+  {
+   "package": "C",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "claim": "Engine F Ed25519 with Wycheproof and RFC 8032 vectors; signer_trust always non-VALID",
+   "rerunHere": false,
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE"
+  },
+  {
+   "package": "A",
+   "commit": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+   "claim": "Actual browser Ed25519 verification on synthetic packages (not re-executed)",
+   "rerunHere": false,
+   "evidenceLevel": "HISTORICAL_PUBLISHED_PROTOTYPE_EVIDENCE"
+  }
+ ],
+ "definition": {
+  "independentVariables": [
+   "key",
+   "domain",
+   "signature bytes",
+   "trust state",
+   "policy time"
+  ],
+  "dependentVariables": [
+   "signature outcome",
+   "trust outcome",
+   "acceptance",
+   "latency"
+  ],
+  "controlled": [
+   "trust fixture (synthetic, independent of envelopes)",
+   "policy clock"
+  ],
+  "baseline": "hash-only comparator (integrity without origin) \u2014 reported as not establishing origin",
+  "metrics": [
+   "false acceptance (invalid or untrusted accepted)",
+   "false rejection (valid trusted rejected)",
+   "signature-outcome agreement",
+   "trust-outcome agreement"
+  ],
+  "failureConditions": [
+   "any invalid or untrusted signature accepted (canonical)"
+  ],
+  "formalPrerequisites": [
+   "PD-04 key distribution, rotation and revocation decision",
+   "approved signature envelope (P16)",
+   "trusted time source",
+   "integrated verifier (M01/M07/M22)",
+   "independent evaluator"
+  ],
+  "acceptanceThreshold": "canonical: 'No invalid or untrusted signature accepted' (exact invariant); latency has no approved bound",
+  "scopeLimit": "Signature validity and key trust are reported separately; ephemeral synthetic keys only, never production keys.",
+  "openDecisions": [
+   "PD-04",
+   "OD-ED-1 small-order/mixed-order public keys",
+   "revocation policy time: historical vs current validity"
+  ]
+ },
+ "finishedAt": "2026-12-06T18:54:29+00:00",
+ "resultDigest": "41dd7600433a5cca51133dc1d957d3d52faf873eba9e1dbceabf15bf102b3403",
+ "manifest": {
+  "experimentId": "EXP-03",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "implementationDigest": "f3727027f2fe0e4265c632602245d0d051975c4c1ae24779d3998cac08b86b4a",
+  "configurationDigest": "97a7b406a2ac1612e918afc33eccecbfe639ca09b284d5747a7f9c57519e33c1",
+  "datasetDigest": "5a27bdc363ccefdbb854376bdf828bfab7e74517d464564524e4344a8c38f34d",
+  "referenceAnswerDigest": "5eb4b69ffd7996ba40f2e090764720dcc9bd4094d1188a8b1cf5ab5391ae33a7",
+  "canonicalSourceDigests": {
+   "docs/research/SCIENTIFIC_EXPERIMENT_CATALOG.json": "d7a2d081978a67c398ffde8480af3a96196c906e7c1d7763b5c7e106bba28d37",
+   "docs/research/SCIENTIFIC_EXPERIMENTS.md": "99913df7dac62a38707cfa77c455153a11760ab7afe34f41d69c5c7289ceb69b",
+   "docs/research/DATASET_REGISTER.json": "9b1e109d65010ec2d07f442b5991cde3f7ee8eebe8002eb65241bb6a7a1188a2",
+   "docs/research/THREATS_TO_VALIDITY.md": "3f639657c852df44423e0921b1f42603268e78170146586377b90ae33080ce0c",
+   "docs/research/CEIB_BENCHMARK_SPECIFICATION.md": "70cf9b52b95dc0da60ed1dbd7dfa5361b7bce808f61b64f5ae922ae269abdf5d",
+   "docs/research/SCIENTIFIC_VALIDATION_MATRIX.csv": "9036683d6631e4b16c877ed43229bcb033e1c2194dd442c4707220ea90886cd6",
+   "docs/architecture/ENGINEERING_ROADMAP.json": "73f1aea9e0d65d3bc46f619f842a95aaed93b15dad5fa1598bdb8ebbf26919b9",
+   "docs/requirements/OFFICIAL_REQUIREMENTS_REGISTER.json": "dc670b8483b81a39901012fdb8eb8e494ca083f87abd49e165d256f38a84c795",
+   "docs/research/MISSING_EVIDENCE_DETECTION_MODEL.md": "78ec720a61e9fa45f9e999a929ef9746d19fb2b9eccf00ba28f9b71697bd6d0b",
+   "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+   "docs/research/ADAPTIVE_MERKLE_BATCHING_MODEL.md": "0f2b7551224e5d7da3b24f5620780af9bf5a23a4a86ffcf6347bce149aa7a330",
+   "docs/research/CRYPTOGRAPHY_RESEARCH.md": "723d07625b1b7a8d8a475bdbb6a47e486648ca217bb271930471b0b06581a16b",
+   "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+   "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+   "docs/research/MACHINE_LEARNING_RESEARCH.md": "018f1076409f2cd71b845f3c65d885d1a5a4063f947d18a5b6cb0c38107e5fa0",
+   "docs/research/NLP_RESEARCH.md": "6e610e56d07d644bf61e7ef02e85b760fad176ffb29981552dedbd9371f35ece",
+   "docs/research/LLM_RAG_RESEARCH.md": "6d7627e40d48d02e900d6ed28f62de7ff3ddccdc0c0f8b432e5729ab16d4b492",
+   "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+   "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+   "docs/evidence/P04.01/HTTP_EVIDENCE.jsonl": "802baed9784011e8c228e8a52df339e486a6bf03cbefbf4edfd8a473d012b9f0",
+   "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624"
+  },
+  "canonicalSourcesMatchPins": true,
+  "dependencies": {
+   "cryptography": "51.0.1",
+   "cffi": "2.1.1",
+   "pytest": "9.2.0",
+   "hypothesis": "6.170.28",
+   "coverage": "7.18.0",
+   "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "runtime": {
+   "python": "3.12.3",
+   "implementation": "CPython",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "logicalCpus": 4,
+   "affinityCpus": 4,
+   "memoryAvailableBytes": 16193171456,
+   "dependencies": {
+    "cryptography": "51.0.1",
+    "cffi": "2.1.1",
+    "pytest": "9.2.0",
+    "hypothesis": "6.170.28",
+    "coverage": "7.18.0",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   "gitHead": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+   "gitBranch": "claude/nice-dirac-5rvncf",
+   "hashSeed": null
+  },
+  "seed": 20261206,
+  "executionStatus": "PASS",
+  "resultDigest": "41dd7600433a5cca51133dc1d957d3d52faf873eba9e1dbceabf15bf102b3403",
+  "reproduce": "python -m veritrace_d01 run EXP-03 --config configs/EXP-03.json"
+ }
+}
