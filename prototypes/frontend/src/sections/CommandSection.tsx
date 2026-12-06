@@ -174,7 +174,7 @@ function Overview({ d, partial }: { d: CommandOverviewVM; partial: string[] }) {
       </Card>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-        <Card title="Incident overview" className="xl:col-span-3" actions={<a className="text-xs text-accent hover:underline" href={href('incident-management')}>Incident Management (planned)</a>}>
+        <Card title="Incident overview" className="xl:col-span-3" actions={<a className="text-xs text-accent hover:underline" href={href('incident-management')}>Incident Management</a>}>
           <IncidentTable rows={d.incidents} />
         </Card>
         <Card title="Evidence activity" subtitle="Captured items per hour, last 24 h (synthetic)" className="xl:col-span-2">
@@ -244,7 +244,11 @@ function Overview({ d, partial }: { d: CommandOverviewVM; partial: string[] }) {
               { to: href('assets', null, { evidence: 'MISSING' }), label: 'Assets with missing evidence' },
               { to: href('organizations'), label: 'Pending organization approvals' },
               { to: href('users-and-roles', null, { tab: 'matrix' }), label: 'Permission matrix' },
-              { to: href('registry'), label: 'Registry (planned)' },
+              { to: href('registry'), label: 'Registry commitment intents' },
+              { to: href('independent-verification'), label: 'Independent verification packages' },
+              { to: href('reports'), label: 'Reports' },
+              { to: href('audit', null, { view: 'segments' }), label: 'Audit segment integrity' },
+              { to: href('system-health'), label: 'System health' },
             ].map((l) => (
               <li key={l.label}>
                 <a href={l.to} className="flex items-center justify-between rounded-md px-2 py-1.5 text-ink-2 hover:bg-surface-3 hover:text-ink-1">

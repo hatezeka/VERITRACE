@@ -27,9 +27,11 @@ beforeEach(() => {
 });
 
 describe('A03 canonical mapping', () => {
-  it('DASH-06..09 are A03 developed sections; DASH-10, 11, 12, 16 remain planned', () => {
+  it('DASH-06..09 are A03 developed sections; DASH-10, 11, 12, 16 are A04 sections (no planned section remains)', () => {
     expect(SECTIONS.filter((s) => s.stage === 'A03').map((s) => `${s.id} ${s.name}`)).toEqual(['DASH-06 SOC', 'DASH-07 Threat Intelligence', 'DASH-08 Artificial Intelligence', 'DASH-09 Registry']);
-    expect(SECTIONS.filter((s) => !isDeveloped(s)).map((s) => s.id)).toEqual(['DASH-10', 'DASH-11', 'DASH-12', 'DASH-16']);
+    // A04 (CLAUDE.A04): the planned list was ['DASH-10', 'DASH-11', 'DASH-12', 'DASH-16'] in A03; those four are now stage A04.
+    expect(SECTIONS.filter((s) => !isDeveloped(s)).map((s) => s.id)).toEqual([]);
+    expect(SECTIONS.filter((s) => s.stage === 'A04').map((s) => s.id)).toEqual(['DASH-10', 'DASH-11', 'DASH-12', 'DASH-16']);
   });
 });
 

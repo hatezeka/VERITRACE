@@ -49,6 +49,15 @@ export function createUnconfiguredProductionAdapter(): DataAdapter {
     listMerkleBatches: () => unavailable(),
     getMerkleBatch: () => unavailable(),
     getChecksumEvidence: () => unavailable(),
+    // A04 (DASH-10/11/12/16): no package source, report store, audit store or health telemetry is configured.
+    getVerificationCatalog: () => unavailable(),
+    getVerificationPackage: () => unavailable(),
+    listReports: () => unavailable(),
+    getReport: () => unavailable(),
+    listAuditEntries: () => unavailable(),
+    getAuditEntry: () => unavailable(),
+    getAuditSegment: () => unavailable(),
+    getSystemHealth: () => unavailable(),
     simulateAction: () => Promise.resolve({ outcome: 'DENIED', reason: 'Production adapter is not configured; no action can be performed.' }),
   };
 }

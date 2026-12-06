@@ -14,6 +14,7 @@ import type {
 import { findGrant, projectAction, READ_OPS } from '../../../domain/permissions';
 import { createForensicMethods } from './syntheticForensics';
 import type { A03Methods } from './syntheticA03';
+import type { A04Methods } from './syntheticA04';
 import { parseLifecycle, parseOutcome } from '../../../domain/status';
 import { SECTIONS } from '../../../app/sections';
 
@@ -31,6 +32,19 @@ function lazyA03Methods(h: Parameters<typeof import('./syntheticA03').createA03M
   return Object.fromEntries(
     (Object.keys(A03_METHOD_NAMES) as (keyof A03Methods)[]).map((name) => [name, (...args: unknown[]) => load().then((m) => (m[name] as (...a: unknown[]) => unknown)(...args))]),
   ) as unknown as A03Methods;
+}
+
+/** A04 methods: same lazy pattern, so A04 fixtures and crypto stay out of the initial bundle. */
+const A04_METHOD_NAMES: Record<keyof A04Methods, true> = {
+  getVerificationCatalog: true, getVerificationPackage: true, listReports: true, getReport: true, listAuditEntries: true, getAuditEntry: true,
+  getAuditSegment: true, getSystemHealth: true,
+};
+function lazyA04Methods(h: Parameters<typeof import('./syntheticA04').createA04Methods>[0]): A04Methods {
+  let loaded: Promise<A04Methods> | null = null;
+  const load = () => (loaded ??= import('./syntheticA04').then((m) => m.createA04Methods(h)));
+  return Object.fromEntries(
+    (Object.keys(A04_METHOD_NAMES) as (keyof A04Methods)[]).map((name) => [name, (...args: unknown[]) => load().then((m) => (m[name] as (...a: unknown[]) => unknown)(...args))]),
+  ) as unknown as A04Methods;
 }
 
 const PROVENANCE: Provenance = { mode: 'SYNTHETIC', fixtureSet: FIXTURE_SET, adapter: 'synthetic-adapter' };
@@ -109,6 +123,7 @@ export function createSyntheticAdapter(opts: SyntheticAdapterOptions = {}): Data
     simulatedLog: log,
     ...createForensicMethods({ respond, ready, denied }),
     ...lazyA03Methods({ respond, ready, denied }),
+    ...lazyA04Methods({ respond, ready, denied }),
 
     getCommandOverview(scope) {
       return respond<CommandOverviewVM>(

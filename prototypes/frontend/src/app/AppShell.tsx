@@ -26,6 +26,11 @@ const SocSection = lazy(() => import('../sections/SocSection').then((m) => ({ de
 const ThreatIntelSection = lazy(() => import('../sections/ThreatIntelSection').then((m) => ({ default: m.ThreatIntelSection })));
 const AiSection = lazy(() => import('../sections/AiSection').then((m) => ({ default: m.AiSection })));
 const RegistrySection = lazy(() => import('../sections/RegistrySection').then((m) => ({ default: m.RegistrySection })));
+// A04 sections are route-level lazy chunks too (A04 fixtures and verification code load on demand).
+const IndependentVerificationSection = lazy(() => import('../sections/IndependentVerificationSection').then((m) => ({ default: m.IndependentVerificationSection })));
+const ReportsSection = lazy(() => import('../sections/ReportsSection').then((m) => ({ default: m.ReportsSection })));
+const AuditSection = lazy(() => import('../sections/AuditSection').then((m) => ({ default: m.AuditSection })));
+const SystemHealthSection = lazy(() => import('../sections/SystemHealthSection').then((m) => ({ default: m.SystemHealthSection })));
 import { DeniedState } from '../components/ui/States';
 
 export function AppShell() {
@@ -87,6 +92,10 @@ export function AppShell() {
   else if (section.slug === 'threat-intelligence') content = <ThreatIntelSection route={route} />;
   else if (section.slug === 'artificial-intelligence') content = <AiSection route={route} />;
   else if (section.slug === 'registry') content = <RegistrySection route={route} />;
+  else if (section.slug === 'independent-verification') content = <IndependentVerificationSection route={route} />;
+  else if (section.slug === 'reports') content = <ReportsSection route={route} />;
+  else if (section.slug === 'audit') content = <AuditSection route={route} />;
+  else if (section.slug === 'system-health') content = <SystemHealthSection route={route} />;
   else content = <PlannedSection section={section} />;
 
   return (
@@ -141,7 +150,7 @@ export function AppShell() {
             </div>
           </main>
           <footer className="border-t border-line px-5 py-2 text-[11px] text-ink-3">
-            VERITRACE A01–A03 frontend prototype · {SECTIONS.length} canonical sections ({developed} prototyped, {SECTIONS.length - developed} planned) · synthetic data · not a production system
+            VERITRACE A01–A04 frontend prototype · {SECTIONS.length} canonical sections ({developed} prototyped, {SECTIONS.length - developed} planned) · synthetic data · not a production system
           </footer>
         </div>
       </div>

@@ -23,7 +23,7 @@ beforeEach(() => {
 });
 
 describe('application shell', () => {
-  it('exposes all sixteen canonical sections; four are labelled planned (A03: was eight in A02, twelve in A01)', async () => {
+  it('exposes all sixteen canonical sections; none is labelled planned (A04: was four in A03, eight in A02, twelve in A01)', async () => {
     renderAt('#/command');
     await settled();
     const nav = screen.getAllByRole('navigation', { name: 'Dashboard sections' })[0]!;
@@ -31,7 +31,8 @@ describe('application shell', () => {
     expect(links.map((l) => l.getAttribute('data-section'))).toEqual(SECTIONS.map((s) => s.id));
     // A02 (CLAUDE.A02): DASH-02..05 became developed sections, so 16 − 8 developed = 8 planned (A01 value: 12).
     // A03 (CLAUDE.A03): DASH-06..09 became developed sections, so 16 − 12 developed = 4 planned (A02 value: 8).
-    expect(within(nav).getAllByText('Planned')).toHaveLength(4);
+    // A04 (CLAUDE.A04): DASH-10, 11, 12 and 16 became developed sections, so 16 − 16 developed = 0 planned (A03 value: 4).
+    expect(within(nav).queryAllByText('Planned')).toHaveLength(0);
     for (const s of SECTIONS) expect(within(nav).getByText(s.name)).toBeInTheDocument();
   });
 
@@ -51,10 +52,12 @@ describe('application shell', () => {
     const nav = screen.getByRole('navigation', { name: 'Dashboard sections' });
     await user.click(within(nav).getByRole('link', { name: /^Assets/ }));
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Assets' })).toHaveFocus());
-    // A03 (CLAUDE.A03): Registry (DASH-09) is now developed; the planned-section check uses System Health (DASH-16), still planned.
+    // A03 (CLAUDE.A03): Registry (DASH-09) is now developed; the planned-section check used System Health (DASH-16).
+    // A04 (CLAUDE.A04): System Health is now developed and no planned section remains, so this asserts the developed view
+    // and focus instead; the PlannedSection component itself is covered directly in sections.a04.test.tsx.
     await user.click(within(nav).getByRole('link', { name: /^System Health/ }));
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'System Health' })).toBeInTheDocument());
-    expect(screen.getByText('Planned section — not implemented in A01')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'System Health' })).toHaveFocus());
+    expect(screen.queryByText('Planned section — not implemented in A01')).toBeNull();
   });
 
   it('opens search with Ctrl+K and navigates with the keyboard', async () => {

@@ -11,7 +11,8 @@ test('A03 sections are developed, reachable from navigation and free of console 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name!);
     await expect(page.locator('[data-section-status="PLANNED"]')).toHaveCount(0);
   }
-  await expect(nav.getByText('Planned', { exact: true })).toHaveCount(4);
+  // A04 (CLAUDE.A04): DASH-10/11/12/16 became developed, so no section remains planned (A03 value: 4).
+  await expect(nav.getByText('Planned', { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

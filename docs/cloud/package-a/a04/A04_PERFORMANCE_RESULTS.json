@@ -1,0 +1,209 @@
+{
+  "status": "MEASURED_SAME_HOST_UNAUDITED",
+  "source": "A04_PERFORMANCE_RAW.json (e2e/a04-perf.spec.ts, MEASURE_PERF=1, desktop project)",
+  "reproduce": "cd prototypes/frontend && npm ci && npm run build && MEASURE_PERF=1 npx playwright test e2e/a04-perf.spec.ts --project=desktop --trace off",
+  "build_identity": {
+    "source": "working tree on a44a6a4 + uncommitted A04 changes",
+    "dist_tree_sha256": "c8e6655a1b076050d140b2703eeaf0773f225ddf3fe771b128212ea5e4649139",
+    "dist_tree_method": "sha256 of sorted 'sha256sum' listing of dist/ after npm run build in the final regression"
+  },
+  "conditions": {
+    "browser": "chromium 158.0.8127.88",
+    "viewport": "1440x900",
+    "server": "vite preview (production build, localhost)",
+    "runs": 5,
+    "simulatedAdapterLatencyMs": 250,
+    "cpuThrottling": "none",
+    "network": "loopback, no throttling",
+    "fixtureSet": "A04-FIX-v1",
+    "notes": "Navigation and detail values include the synthetic adapter latency of 250 ms per projection. Verification values are actual WebCrypto computations in this browser. Mock mode only; not extrapolable to production."
+  },
+  "mock_mode_boundary": "All figures are synthetic-adapter, localhost, headless-Chromium measurements over A04-FIX-v1. Navigation and render values include a deliberate 250 ms synthetic adapter latency per projection. Verification execution values are actual WebCrypto/JCS/Merkle computations in this browser on 16 small synthetic packages. Nothing here is extrapolated to production package sizes, real audit volumes, real telemetry or server-side verification.",
+  "lazy_loading": {
+    "initial_scripts": [
+      "/assets/index.js",
+      "/assets/rolldown-runtime.js",
+      "/assets/charts.js",
+      "/assets/react.js",
+      "/assets/forensicFixtures.js",
+      "/assets/permissions.js",
+      "/assets/forensics.js",
+      "/assets/preload-helper.js",
+      "/assets/Forensic.js"
+    ],
+    "a04_chunks_on_initial_load": [],
+    "result": "PASS: no A04 section, A04 adapter or A04 fixture chunk is requested on the initial Command load"
+  },
+  "bundle_bytes": {
+    "initial_index_js": 181686,
+    "a04_lazy_chunks": {
+      "IndependentVerificationSection.js": 25202,
+      "ReportsSection.js": 12444,
+      "AuditSection.js": 21794,
+      "SystemHealthSection.js": 9766,
+      "A04.js": 49163,
+      "a04.js": 7168,
+      "syntheticA04.js": 157277
+    },
+    "all": {
+      "A03.js": 7781,
+      "A04.js": 49163,
+      "AiSection.js": 24301,
+      "AuditSection.js": 21794,
+      "Forensic.js": 64861,
+      "GraphCanvas.js": 8389,
+      "IndependentVerificationSection.js": 25202,
+      "RegistrySection.js": 22086,
+      "ReportsSection.js": 12444,
+      "SocSection.js": 23964,
+      "SystemHealthSection.js": 9766,
+      "ThreatIntelSection.js": 17060,
+      "a03.js": 26317,
+      "a03Capabilities.js": 622,
+      "a04.js": 7168,
+      "charts.js": 450298,
+      "cytoscape.esm.js": 440998,
+      "forensicFixtures.js": 62800,
+      "forensics.js": 15181,
+      "index.js": 181686,
+      "index.css": 37434,
+      "merkle.js": 1287,
+      "permissions.js": 74505,
+      "preload-helper.js": 1717,
+      "react.js": 206599,
+      "rolldown-runtime.js": 779,
+      "syntheticA03.js": 62098,
+      "syntheticA04.js": 157277
+    },
+    "note": "Uncompressed bytes from the production build measured. index.js differs from the A03-recorded value because chunking changed across builds; compare chunk sets, not single files."
+  },
+  "first_contentful_paint": {
+    "a03Recorded": {
+      "medianFirstContentfulPaintMs": 164,
+      "medianGotoToCommandReadyMs": 531,
+      "samples": [
+        {
+          "fcp": 164,
+          "ready": 525
+        },
+        {
+          "fcp": 164,
+          "ready": 523
+        },
+        {
+          "fcp": 192,
+          "ready": 551
+        },
+        {
+          "fcp": 160,
+          "ready": 531
+        },
+        {
+          "fcp": 196,
+          "ready": 610
+        }
+      ]
+    },
+    "a04Measured": {
+      "medianFirstContentfulPaintMs": 128,
+      "medianGotoToCommandReadyMs": 503,
+      "samples": [
+        {
+          "fcp": 128,
+          "ready": 511
+        },
+        {
+          "fcp": 140,
+          "ready": 523
+        },
+        {
+          "fcp": 128,
+          "ready": 495
+        },
+        {
+          "fcp": 144,
+          "ready": 503
+        },
+        {
+          "fcp": 128,
+          "ready": 503
+        }
+      ]
+    },
+    "note": "A03 values were recorded in the A03 run on the same host class; same-host reproduction only."
+  },
+  "section_navigation_ms": {
+    "independent-verification": {
+      "cold_median_ms": 584,
+      "warm_median_ms": 263
+    },
+    "reports": {
+      "cold_median_ms": 311,
+      "warm_median_ms": 268
+    },
+    "audit": {
+      "cold_median_ms": 312,
+      "warm_median_ms": 265
+    },
+    "system-health": {
+      "cold_median_ms": 580,
+      "warm_median_ms": 260
+    }
+  },
+  "detail_render_ms": {
+    "Package detail → full verification result (PKG-SYN-0001)": 837,
+    "Package detail → bound-exceeded result (PKG-SYN-0016)": 853,
+    "Report detail (RPT-SYN-0001 v2)": 311,
+    "Audit segment → recomputation done (ALPHA-01, 10 entries)": 340,
+    "System health detail (SVC-SYN-OUTBOX)": 800
+  },
+  "detail_render_note": "Some detail samples are bimodal (~300 ms vs ~800 ms) depending on whether the list projection was already cached when the detail route was opened (one vs two/three 250 ms adapter waits). Raw samples are in A04_PERFORMANCE_RAW.json.",
+  "tamper_demonstration_ms": 719,
+  "verification_execution_ms": {
+    "per_package_median": {
+      "PKG-SYN-0001": 1.5,
+      "PKG-SYN-0002": 1.6,
+      "PKG-SYN-0003": 1.8,
+      "PKG-SYN-0004": 1.5,
+      "PKG-SYN-0005": 1.3,
+      "PKG-SYN-0006": 1.7,
+      "PKG-SYN-0007": 1.2,
+      "PKG-SYN-0008": 1.2,
+      "PKG-SYN-0009": 1.5,
+      "PKG-SYN-0010": 1.4,
+      "PKG-SYN-0011": 1.2,
+      "PKG-SYN-0012": 1.2,
+      "PKG-SYN-0013": 1,
+      "PKG-SYN-0014": 1.1,
+      "PKG-SYN-0015": 0.7,
+      "PKG-SYN-0016": 1.5
+    },
+    "range_of_medians": [
+      0.7,
+      1.8
+    ],
+    "method": "performance.now() around verifyPackage in the page (data-testid=verifier-time), 5 runs per package"
+  },
+  "report_generation_ms": {
+    "Report JSON (RPT-SYN-0001 v2)": 43,
+    "Report CSV (RPT-SYN-0001 v2)": 41,
+    "Verification JSON (PKG-SYN-0001)": 48
+  },
+  "audit_table_render_ms": {
+    "median": 315,
+    "workload": "first page, 15 rows, FULL projection (includes 250 ms adapter latency)"
+  },
+  "system_health_render_ms": {
+    "System health detail (SVC-SYN-OUTBOX)": 800
+  },
+  "browser_memory_kib": {
+    "jsHeapUsedAtCommandKiB": 9654,
+    "jsHeapUsedAfterA04SectionsKiB": 9157,
+    "method": "CDP Performance.getMetrics JSHeapUsedSize after HeapProfiler.collectGarbage; single run, auditor role"
+  },
+  "limitations": [
+    "Single host, headless Chromium, 5 repetitions; no CPU or network throttling; not a statistical benchmark.",
+    "No production adapter exists; network and server latencies are not represented.",
+    "Memory is a single JSHeapUsedSize sample after forced GC."
+  ]
+}

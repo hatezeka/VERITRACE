@@ -1,0 +1,366 @@
+{
+  "A04_STATUS": "IMPLEMENTED_AND_ENGINEERING_REVIEWED_UNCOMMITTED — awaiting separate publication authorization; 42 PASS / 4 PARTIAL / 0 FAIL / 0 BLOCKED / 0 NOT_VERIFIED",
+  "ACTIVE_BRANCH": "feature/veritrace-frontend (local, uncommitted changes; HEAD = origin = a44a6a4)",
+  "BASELINE_COMMIT": "a44a6a413027700d7f76edba5190c1d0e86d5bbb",
+  "CANONICAL_ARCHITECTURE_COMMIT": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "PACKAGE_C_REFERENCE_COMMIT": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+  "DATE": "2026-12-06",
+  "IMPLEMENTED_SECTIONS": [
+    "DASH-10 Independent Verification",
+    "DASH-11 Reports",
+    "DASH-12 Audit (directive: 'Audit Logs', SD-A04-01)",
+    "DASH-16 System Health"
+  ],
+  "TOTAL_DEVELOPED_SECTIONS": 16,
+  "REMAINING_PLANNED_SECTIONS": 0,
+  "INDEPENDENT_VERIFIER_STATUS": "Browser port of Package C Engine K (local checks + composition) over prototype format veritrace-a04-prototype-package/0; actual computations; 10 dimensions; Engines G/H and custody attestation not ported (OD-A04-05). Prototype, not P24.",
+  "ACTUAL_SHA256_VERIFICATION": "ACTUAL (WebCrypto); FIPS 180-2 KAT + node:crypto (200 inputs) + Python fixture digests + Package C: agree",
+  "ACTUAL_JCS_VERIFICATION": "ACTUAL (strict RFC 8785 implementation, no JSON.stringify substitution); cyberphone vectors, P04_JCS_VECTORS.json, Python rfc8785, Package C manifest digests: agree",
+  "ACTUAL_ED25519_VERIFICATION": "ACTUAL (platform WebCrypto Ed25519, no local curve arithmetic); Wycheproof valid/invalid, node:crypto, Python cryptography: agree; unsupported platform → INDETERMINATE",
+  "ACTUAL_HASH_CHAIN_VERIFICATION": "ACTUAL; node:crypto oracle and Package C: agree; VALID only against trusted head",
+  "ACTUAL_MERKLE_VERIFICATION": "ACTUAL RFC 9162 inclusion + consistency; transparency-dev vectors and Package C agree except documented 64-node bound (OD-A04-03)",
+  "REFERENCE_ENGINE_COMPARISON": "96 Package C runs (16 × 2 policies × 3 trust configs), check by check: all comparable checks agree; PKG-SYN-0016 known difference (UNRESOLVED vs FAILED_INVALID); TC-SYN-CONFLICT external checks not comparable (PKG-SYN-0013 UNRESOLVED vs FAILED_UNTRUSTED). See A04_VERIFICATION_REFERENCE_RESULTS.json.",
+  "TAMPER_DEMONSTRATION_RESULTS": "10-step interactive demo on a working copy: one-byte change → actual SHA-256 mismatch → content/manifest-dependent dimensions marked affected; original fixture re-hashed unchanged at each step; restore → re-verify VERIFIED_IN_DECLARED_SCOPE under laboratory trust; local report exported. Keyboard-only path tested. Median 719 ms in browser.",
+  "TRUSTED_REFERENCE_BOUNDARY": "Package and trust configuration separate; package-carried keys/roots/commitments/observations never trusted; synthetic laboratory roots TC-SYN-* labelled; production trust not configured; no live chain read (OD-A04-02).",
+  "PACKAGE_IMPORT_SECURITY": "Bounded (file 2 MiB, evidence 1 MiB, manifest 64 KiB, depth 12, 2048 members, 64 proof nodes, 1024 chain entries, 5 s, report 2 MiB); strict UTF-8/JSON; unknown members rejected; no execution, HTML, URL resolution or network; ephemeral; prototype format only.",
+  "REPORTS_DASHBOARD_STATUS": "Implemented: inventory, search/filters/pagination in URL, versions, claims with cross-links, limitations, sources, history, simulated workflow with SoD; categories are prototype groupings (OD-A04-06); CAP-23-05 not implemented.",
+  "ACTUAL_REPORT_EXPORT_STATUS": "Actual downloads: JSON (RFC 8785 content + SHA-256), CSV (formula-neutralised), print view; deterministic content excluding runtime metadata; not signed/certified/submitted.",
+  "AUDIT_LOGS_STATUS": "Implemented as canonical 'Audit' (SD-A04-01): entries + segments, filters, pagination, details, projections FULL/METADATA_ONLY/CUSTODY_ONLY, read-only.",
+  "AUDIT_INTEGRITY_PRESENTATION": "Actual browser recomputation (prototype SHA-256 + JCS chain, OD-A04-07): continuous with/without checkpoint, gap, duplicate, conflict, invalid chain, unavailable, partial projection; scope stated; never tamper-proof; synthetic checkpoint.",
+  "SYSTEM_HEALTH_STATUS": "Implemented over 14 SVC-SYN-* components: effective vs reported status, freshness, dependencies, metrics, history; readiness not separated from availability (PARTIAL).",
+  "RECOVERY_STATE_PRESENTATION": "Backups, restore validation (never performed = unknown), reconciliations and outbox shown from synthetic fixtures; requests simulated; no operational action.",
+  "CROSS_SECTION_NAVIGATION": "PASS: links among all 16 sections where relevant; back/forward, deep links, preserved filters, invalid/missing/foreign/hidden → uniform denial.",
+  "MOCK_DATA_BOUNDARY_STATUS": "PASS: MOCK MODE on every section (A03-FIX-v1 + A04-FIX-v1), basis chip on every A04 value, A04 boundary statement, no network requests.",
+  "PERMISSION_PROJECTION_STATUS": "PASS: canonical matrix grants only, no new roles/permissions; presentation projection, not enforcement.",
+  "A01_REGRESSION_RESULTS": "Vitest 116/116; Playwright 72/72 (a11y 48, navigation 6, responsive 18)",
+  "A02_REGRESSION_RESULTS": "Vitest 96/96; Playwright 110/110 (a02 14, a02-a11y 72, a02-responsive 24)",
+  "A03_REGRESSION_RESULTS": "Vitest 91/91; Playwright 142/142 (a03 11, a03-a11y 98, a03-responsive 33)",
+  "NEW_A04_VITEST_RESULTS": "196/196 passed (verifier.a04 109, crypto.a04 25, auditExports.a04 8, syntheticA04 22, sections.a04 32)",
+  "NEW_A04_PLAYWRIGHT_RESULTS": "137/137 passed (a04 15, a04-a11y 92, a04-responsive 30); 4 expected desktop-only skips",
+  "TOTAL_FUNCTIONAL_TEST_INVENTORY": "960 passing functional executions = Vitest 499 (18 files, exit 0) + Playwright 461 (exit 0); 0 failed, 0 flaky; historical 627 preserved + 333 new",
+  "EXPECTED_AND_UNEXPECTED_SKIPS": "279 expected skips, 0 unexpected: historical opt-in screenshot 183 + perf 3 = 186; historical viewport-specific 4 (a03-a11y desktop-only); A04 opt-in screenshot 84 + perf 1 = 85; A04 viewport-specific 4 (a04-a11y desktop-only). Opt-in screenshot (46 passed) and perf (1 passed) runs executed separately and not counted as functional tests.",
+  "EXISTING_ASSERTION_CHANGES": [
+    "src/app/app.test.tsx: planned-count test renamed; queryAllByText('Planned') length 4 → 0 (16 developed)",
+    "src/app/app.test.tsx: navigation test previously clicked planned System Health and asserted planned text; now asserts System Health heading focus and absence of planned text",
+    "src/sections/sections.a02.test.tsx: 'twelve developed / four planned' → 'sixteen developed and zero planned'; developed list = all 16",
+    "src/sections/sections.a03.test.tsx: planned list ['DASH-10','DASH-11','DASH-12','DASH-16'] → []; A04-stage list assertion added",
+    "e2e/a02.spec.ts: planned nav count toHaveCount(4) → toHaveCount(0)",
+    "e2e/a03.spec.ts: planned nav count toHaveCount(4) → toHaveCount(0)",
+    "e2e/navigation.spec.ts: developed set gains DASH-10/11/12/16"
+  ],
+  "TYPECHECK_STATUS": "PASS (npm run typecheck exit 0)",
+  "PRODUCTION_BUILD_STATUS": "PASS (npm run build exit 0; dist tree sha256 c8e6655a1b076050d140b2703eeaf0773f225ddf3fe771b128212ea5e4649139)",
+  "BROWSER_RUNTIME_STATUS": "PASS: Chromium 158 against vite preview of the production build, desktop/tablet/mobile; no unexpected console or page errors (asserted); no requests leave the origin.",
+  "ACCESSIBILITY_RESULTS": "PARTIAL: axe-core WCAG 2.0/2.1/2.2 A/AA 0 violations (jsdom 11 routes; Chromium 15 pages × 2 themes × 3 viewports); keyboard, focus, dialogs, tables, reduced motion, non-colour status checked; no manual assistive-technology audit; no WCAG conformance claimed.",
+  "RESPONSIVE_LAYOUT_STATUS": "PASS: no page-level overflow at 1440/834/390 on 9 pages; 320 px reflow per section.",
+  "SCREENSHOT_PATHS": "docs/cloud/package-a/a04/screenshots/ (46 PNG: desktop 28, tablet 9, mobile 9); historical 107 unchanged in docs/cloud/package-a/a01..a03/screenshots/",
+  "LAZY_LOADING_STATUS": "PASS: A04 sections, adapter and fixtures are lazy chunks; none requested on initial Command load (measured).",
+  "PERFORMANCE_RESULTS": "docs/cloud/package-a/a04/A04_PERFORMANCE_RESULTS.json (final build): FCP median 128 ms (A03 164); verification execution 0.7–1.8 ms per package; navigation cold 311–584 / warm 260–268 ms incl. 250 ms synthetic latency; tamper demo 719 ms; report export 41–48 ms; audit table 315 ms; health detail 800 ms; JS heap ≈9.2–9.7 MiB; index.js 181,686 B; largest A04 chunk syntheticA04.js 157,277 B (lazy). Same-host, mock-mode only.",
+  "DEPENDENCY_SECURITY_STATUS": "PASS: no dependency added or changed; npm ci exit 0; npm audit exit 0, 0 vulnerabilities; vendored test vectors with recorded upstream commits (cyberphone 32a48195, transparency-dev 29b90f24, Wycheproof).",
+  "CANONICAL_SOURCE_HASHES": {
+    "AGENTS.md": "9381de51aecae68773a15bc79d72f4daeb1b62a3c0e52297c20fb7ec504091a8",
+    "docs/product/INDEPENDENT_VERIFIER_SPECIFICATION.md": "b0efcb16ae48b7dd5b66ec65f50642afd3a83dfc7162d3124c000c2aa8a8b73c",
+    "docs/integrations/INDEPENDENT_VERIFIER_CONTRACT.md": "2563f148e40b0f1c8a700c5cc4ab64d2b127c6f5506a73add0a023526e0291b9",
+    "docs/product/DOMAIN_ENTITY_CATALOG.json": "9df0ca01e9539e44aab39641edde783ae9d734040b40b2dcc31b008541489ba7",
+    "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624",
+    "docs/product/FRONTEND_FUNCTIONAL_SPECIFICATION.md": "bdadaf520f0ffedd682eb53e84b073c3691360c5d10be366ddbfd896129dc93e",
+    "docs/product/ROLE_CAPABILITY_MATRIX.csv": "42fa308abb062e8f30fdabb06d6e5bf5ce602eeaad2163bced9e968f9e931e9a",
+    "docs/product/INTERNAL_INTERFACE_SPECIFICATION.md": "6cd196c6397e9f4bbde7a9304b10dbad95b4fa04de9b996acc89c8c5811e7e0d",
+    "docs/product/FAILURE_AND_RECOVERY_SPECIFICATION.md": "71f8fe25b67fe94df6d59371ac26187fbc40b9e431bddd8daa1b22f22fb51c99",
+    "docs/architecture/MASTER_ARCHITECTURE_V3.0.md": "0c57ea07951419000fd74bfb1c9d7e05ca4ad108fd12e6a3e08659ba72041b1e",
+    "docs/integrations/runtime/P04_JCS_VECTORS.json": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4",
+    "docs/security/SECURITY_CONTROL_CATALOG.json": "5532526e6c058e39fb51c9950df6e33f129553b470ece8d9435465565faa95a0",
+    "prototypes/frontend/src/data/adapters/synthetic/a04/verificationFixtures.json": "798ab11271ea6879aa0d1cb221b0963e801fe9371719e521d11e8f3e733d815a",
+    "prototypes/frontend/src/data/adapters/synthetic/a04/auditFixtures.json": "297af1f960777a87d12d96c487dfda2768d70c62e68ce1b9cb191f419200407f"
+  },
+  "CANONICAL_SOURCE_HASH_CHECK": "git diff 28968c9..a44a6a4 -- docs ':!docs/cloud' is empty; canonical sources unchanged since the architecture baseline.",
+  "SOURCE_DISAGREEMENTS": [
+    {
+      "id": "SD-A04-01",
+      "sources": "CLAUDE.A04 directive ('Audit Logs') vs FRONTEND_FUNCTIONAL_SPECIFICATION / sections.ts canonical DASH-12 name ('Audit')",
+      "detail": "Directive refers to DASH-12 as 'Audit Logs'.",
+      "impact": "Label only.",
+      "resolution": "Canonical name 'Audit' kept in navigation; 'Audit Logs' used descriptively in docs.",
+      "escalation": "Informational; Codex/developer confirmation of the label."
+    }
+  ],
+  "OPEN_DESIGN_DECISIONS": [
+    "OD-A04-01 prototype package format veritrace-a04-prototype-package/0 (not P24; PD-04/OD-K-2 open)",
+    "OD-A04-02 package-carried external observations always PACKAGE_ASSERTED; no live chain/Registry read",
+    "OD-A04-03 browser bounds stricter than Package C (64 proof nodes → PKG-SYN-0016 UNRESOLVED vs FAILED_INVALID)",
+    "OD-A04-04 conflicting trusted external references → INDETERMINATE (PKG-SYN-0013 UNRESOLVED vs Package C FAILED_UNTRUSTED)",
+    "OD-A04-05 Engines G/H and custody attestation not ported (NOT_APPLICABLE / MISSING)",
+    "OD-A04-06 report categories are prototype groupings mapped to ENT-REPORT product/audit",
+    "OD-A04-07 audit integrity model: prototype SHA-256 + JCS chain, synthetic checkpoint",
+    "OD-A04-08 health precedence and freshness bounds fixture-declared; SVC-SYN-* identities",
+    "OD-A04-09 report drafts participants-only; audit projections FULL / METADATA_ONLY / CUSTODY_ONLY",
+    "OD-A04-10 section label 'Audit' vs 'Audit Logs' (SD-A04-01)",
+    "Carried forward: IF-31 unresolved; OD-K-6 Registry representation; trust-reference format; IR-01..IR-52 unapproved"
+  ],
+  "ACCEPTANCE_CRITERIA_RESULTS": {
+    "A04-01": {
+      "title": "Approved baseline and branch verified",
+      "result": "PASS",
+      "evidence": "Local HEAD and origin/feature/veritrace-frontend both a44a6a413027700d7f76edba5190c1d0e86d5bbb at start and at final review; read-only git ls-remote shows no concurrent change on any protected, research or development ref."
+    },
+    "A04-02": {
+      "title": "Canonical frontend requirements mapped",
+      "result": "PASS",
+      "evidence": "DASH-10/11/12/16 → M22, M23, M11+M23, M24; CAP-22-01..03, 23-01/02/03, 11-01, 24-01..04; IF-28/29/30/31/32, IF-17, IF-13, IF-15/16; SM-02, SM-05; ENT-REPORT, ENT-AUDIT, ENT-HEALTH. Recorded in A04_INTEGRATION_HANDOFF.md §1 and PACKAGE_A_SECTION_COVERAGE_MATRIX.json; interpretations OD-A04-01..10."
+    },
+    "A04-03": {
+      "title": "Existing design system preserved",
+      "result": "PASS",
+      "evidence": "A01–A03 tokens, components (Card, DataTable, TokenBadge, Pagination, ViewStates, SimulatedActionDialog), both themes and MOCK MODE banner reused; A04 additions catalogued in A04_COMPONENT_CATALOG.md. 107 historical screenshots byte-unchanged (git status clean for a01..a03)."
+    },
+    "A04-04": {
+      "title": "Independent Verification view",
+      "result": "PARTIAL",
+      "evidence": "Implemented: package list, detail with policy/trust pickers, ten independent dimensions (content, manifest, signature, key trust, chain, Merkle, external, provenance, custody, completeness), per-check table, import, tamper demonstration, trust view. Gap against §12: 'Authenticity' and 'Uncertainty' are not separate dimensions — authenticity is represented by signature + key trust, uncertainty by INDETERMINATE/UNAVAILABLE/MISSING reasons. Engines G/H and custody attestation are not ported (OD-A04-05), so provenance/custody are NOT_APPLICABLE or MISSING, never VALID."
+    },
+    "A04-05": {
+      "title": "Evidence-package presentation",
+      "result": "PASS",
+      "evidence": "Package metadata, evidence identity, original content digest, manifest digest, signature/key reference, chain, Merkle and external references, provenance/custody references and producer assertions (recorded and ignored) shown per package; prototype format veritrace-a04-prototype-package/0 labelled as not the approved P24 format (OD-A04-01)."
+    },
+    "A04-06": {
+      "title": "Actual SHA-256",
+      "result": "PASS",
+      "evidence": "WebCrypto SHA-256 over evidence bytes; tested against FIPS 180-2 KAT vectors and node:crypto on 200 inputs (crypto.a04.test.ts); browser e2e compares against Python-generated fixture digests; tamper e2e shows actual recomputed mismatch."
+    },
+    "A04-07": {
+      "title": "Actual JCS manifest",
+      "result": "PASS",
+      "evidence": "Strict RFC 8785 canonicalizer (no JSON.stringify substitution) tested against cyberphone vectors (6), repository P04_JCS_VECTORS.json and Python rfc8785 outputs; manifest digest compared with Package C in 96 runs."
+    },
+    "A04-08": {
+      "title": "Actual signature",
+      "result": "PASS",
+      "evidence": "Ed25519 via platform WebCrypto only, domain-separated message; Wycheproof valid/invalid cases, node:crypto signatures and the Python cryptography fixture signature; unsupported platform → INDETERMINATE/PLATFORM_UNSUPPORTED (tested)."
+    },
+    "A04-09": {
+      "title": "Actual hash chain",
+      "result": "PASS",
+      "evidence": "C_i = SHA-256(C_(i-1) ‖ H_Mi) recomputed in the browser; checked against an independent node:crypto oracle and the Package C reference; VALID only against an independently trusted head/length."
+    },
+    "A04-10": {
+      "title": "Actual Merkle",
+      "result": "PASS",
+      "evidence": "RFC 9162 inclusion and consistency with VERITRACE leaf prefix, tested against transparency-dev vectors and generated proofs; compared with Package C. One documented stricter case: 65-node proof → BOUND_EXCEEDED (OD-A04-03)."
+    },
+    "A04-11": {
+      "title": "Trusted-reference boundaries",
+      "result": "PASS",
+      "evidence": "Trust configuration separate from package; package-carried keys, roots, commitments and observations never trusted (PACKAGE_ASSERTED); TC-NONE yields no VERIFIED disposition; production trust configuration shown as not configured and not selectable; synthetic TC-SYN-* labelled as laboratory roots."
+    },
+    "A04-12": {
+      "title": "Tampered evidence rejected",
+      "result": "PASS",
+      "evidence": "PKG-SYN-0002 (modified bytes) → content INVALID / FAILED_INVALID in Vitest and Chromium; interactive tamper changes one byte in a working copy, actual mismatch shown, original fixture re-hashed unchanged at every step (data-unchanged)."
+    },
+    "A04-13": {
+      "title": "Tampered metadata rejected",
+      "result": "PASS",
+      "evidence": "Modified manifest metadata fixture → manifest INVALID / FAILED_INVALID, matching Package C; tested in the 96-run comparison and e2e."
+    },
+    "A04-14": {
+      "title": "Missing and conflicting references",
+      "result": "PASS",
+      "evidence": "Missing trusted commitment / key / checkpoint → MISSING or UNTRUSTED, never VALID; conflicting external references → CONFLICTING_EVIDENCE / INDETERMINATE, never VALID. The conflict rule intentionally differs from Package C (OD-A04-04) and is reported under A04-15."
+    },
+    "A04-15": {
+      "title": "Compared against independent references",
+      "result": "PARTIAL",
+      "evidence": "96 Package C (abc5b7a) runs (16 packages × 2 policies × 3 trust configurations) compared check by check; all comparable checks agree. Divergences: PKG-SYN-0016 Merkle bound (browser UNRESOLVED vs Package C FAILED_INVALID, OD-A04-03) and TC-SYN-CONFLICT external checks not comparable (Package C receives only the first reference; PKG-SYN-0013 default disposition browser UNRESOLVED vs Package C FAILED_UNTRUSTED, OD-A04-04). Both divergences are non-success in both engines but not identical; alignment is an open Codex decision."
+    },
+    "A04-16": {
+      "title": "Safe bounded package handling",
+      "result": "PASS",
+      "evidence": "File size refused before read, strict UTF-8, strict JSON (duplicates, BOM, surrogates, non-finite, depth, members, string length), unknown members rejected, proof/chain/time/report bounds → INDETERMINATE/BOUND_EXCEEDED; no execution or URL resolution; ephemeral; XSS fixture rendered as text (tests). Import limited to the prototype format."
+    },
+    "A04-17": {
+      "title": "Reports dashboard",
+      "result": "PASS",
+      "evidence": "Inventory with URL-backed search, category, state and date filters, pagination; categories are prototype groupings mapped to canonical ENT-REPORT types product/audit (OD-A04-06), not new production report types."
+    },
+    "A04-18": {
+      "title": "Report details and evidence references",
+      "result": "PASS",
+      "evidence": "Exact versions, state history, human review state, claims with stable cross-links to evidence, packages, incidents, audit; limitations and sources; supersession and withdrawal shown."
+    },
+    "A04-19": {
+      "title": "Actual local export",
+      "result": "PASS",
+      "evidence": "Real downloads (Blob) of JSON (RFC 8785 content + SHA-256 digest, runtime metadata outside the digest) and CSV, plus print view; Playwright verifies downloaded bytes; verification report JSON from actual local results."
+    },
+    "A04-20": {
+      "title": "Export safety",
+      "result": "PASS",
+      "evidence": "CSV formula neutralisation (= + - @ TAB CR) and full quoting, 2 MiB cap, text-only rendering, mandatory 'not signed, certified or submitted' disclaimer; tested in auditExports.a04 and e2e."
+    },
+    "A04-21": {
+      "title": "Audit Logs dashboard",
+      "result": "PASS",
+      "evidence": "Canonical section name is 'Audit' (SD-A04-01). Entries with filters, pagination, detail; read-only, no edit controls (tested)."
+    },
+    "A04-22": {
+      "title": "Audit event and actor presentation",
+      "result": "PASS",
+      "evidence": "Actor principal and role, tenant, action, target, purpose, policy, time, outcome kind (RECORDED/ATTEMPTED/DENIED/FAILED/SIMULATED), correlation, before/after where projected; FULL / METADATA_ONLY / CUSTODY_ONLY projections from canonical grants (OD-A04-09)."
+    },
+    "A04-23": {
+      "title": "Audit integrity and continuity states",
+      "result": "PASS",
+      "evidence": "Actual browser recomputation of entry digests and segment heads; continuous-against-checkpoint, continuous-no-checkpoint, gap, duplicate, conflict, invalid chain, unavailable and partial projection shown with scope note; never 'tamper-proof'. Checkpoint is synthetic (OD-A04-07)."
+    },
+    "A04-24": {
+      "title": "System Health dashboard",
+      "result": "PASS",
+      "evidence": "Service inventory of 14 synthetic components (DB, vault, collectors, Registry, chain, BCBCTI, ML, NLP, LLM, outbox, reconciliation, recovery, telemetry, worker) with effective vs reported status, last observation, freshness bound; external integrations not configured."
+    },
+    "A04-25": {
+      "title": "Service availability and dependency states",
+      "result": "PARTIAL",
+      "evidence": "Availability (ENT-HEALTH ok/degraded/unavailable/unknown), dependency links and stale/not-configured states implemented. 'Readiness' is not presented as a field distinct from availability; canonical service identities are not enumerated, so SVC-SYN-* are used (OD-A04-08)."
+    },
+    "A04-26": {
+      "title": "Missing and stale telemetry",
+      "result": "PASS",
+      "evidence": "effectiveHealth precedence NOT_CONFIGURED → NO_TELEMETRY → invalid/future time UNKNOWN → STALE → reported; missing or stale never healthy (Vitest + e2e)."
+    },
+    "A04-27": {
+      "title": "Recovery and reconciliation",
+      "result": "PASS",
+      "evidence": "Recovery card (backups, restore validation never performed = unknown), open reconciliations, outbox state; custodian RECOVERY_ONLY projection; CAP-24-02/04 requests simulated only; no restart, container, DB, Registry, chain or credential operation exposed."
+    },
+    "A04-28": {
+      "title": "Cross-section navigation",
+      "result": "PASS",
+      "evidence": "Report claim → verification → audit → evidence, health service → related section, audit target links; back/forward, preserved filters, deep links, invalid/missing/foreign/hidden identifiers → uniform denial (e2e)."
+    },
+    "A04-29": {
+      "title": "All 16 sections developed",
+      "result": "PASS",
+      "evidence": "sections.ts: 16 developed (A01 4, A02 4, A03 4, A04 4); navigation e2e and Vitest assert all 16."
+    },
+    "A04-30": {
+      "title": "Zero planned sections",
+      "result": "PASS",
+      "evidence": "No 'Planned' label in sidebar, palette or command; asserted in Vitest and Playwright."
+    },
+    "A04-31": {
+      "title": "Mock and authorization boundaries",
+      "result": "PASS",
+      "evidence": "MOCK MODE banner shows A03-FIX-v1 + A04-FIX-v1; every A04 value carries a basis chip (actual / trusted comparison / fixture-declared / simulated / not configured / unavailable / pending); permission projection from canonical matrix only, labelled as not enforcement; no network requests (e2e)."
+    },
+    "A04-32": {
+      "title": "Deterministic failure precedence",
+      "result": "PASS",
+      "evidence": "composeDisposition INVALID › UNTRUSTED › unresolved › verified; per-dimension precedence; audit and health precedence; tested exhaustively against substituted reference checks."
+    },
+    "A04-33": {
+      "title": "Empty / error / partial states",
+      "result": "PASS",
+      "evidence": "Four sections × empty / error / unavailable / partial / denied rendered and tested (sections.a04)."
+    },
+    "A04-34": {
+      "title": "Responsive",
+      "result": "PASS",
+      "evidence": "Desktop 1440, tablet 834, mobile 390 with no page-level overflow on 9 pages; 320 px reflow per section (a04-responsive)."
+    },
+    "A04-35": {
+      "title": "Accessibility checks",
+      "result": "PARTIAL",
+      "evidence": "axe-core WCAG 2.0/2.1/2.2 A/AA: 11 routes in jsdom, 15 pages × 2 themes × 3 viewports in Chromium, 0 violations; keyboard tamper demo; dialog focus trap/return; status by icon+text; global reduced-motion rule. No manual screen-reader/assistive-technology audit; no WCAG conformance claimed."
+    },
+    "A04-36": {
+      "title": "New component tests",
+      "result": "PASS",
+      "evidence": "196 new A04 Vitest tests (verifier 109, crypto 25, exports 8, adapter 22, sections 32), all passing; expected crypto outcomes from independent vectors, node:crypto, Python and Package C."
+    },
+    "A04-37": {
+      "title": "New browser tests",
+      "result": "PASS",
+      "evidence": "137 new A04 Playwright executions passed (a04 15, a04-a11y 92, a04-responsive 30); 4 desktop-only expected skips; screenshot/perf specs opt-in and not counted."
+    },
+    "A04-38": {
+      "title": "Historical regressions preserved",
+      "result": "PASS",
+      "evidence": "Vitest historical 303/303 (A01 116, A02 96, A03 91); Playwright historical 324/324 (A01 72, A02 110, A03 142). Only planned-count / developed-set expectations changed, documented in EXISTING_ASSERTION_CHANGES."
+    },
+    "A04-39": {
+      "title": "tsc and build",
+      "result": "PASS",
+      "evidence": "npm run typecheck exit 0; npm run build exit 0 (clean npm ci first)."
+    },
+    "A04-40": {
+      "title": "Screenshots",
+      "result": "PASS",
+      "evidence": "46 genuine synthetic-data screenshots captured from the final build (9 views × 3 viewports + 19 desktop states incl. failure, unavailable, indeterminate, denied, light theme); 107 historical screenshots unchanged."
+    },
+    "A04-41": {
+      "title": "Performance",
+      "result": "PASS",
+      "evidence": "Measured on the final build (A04_PERFORMANCE_RESULTS.json): lazy loading verified, bundle and chunk sizes, FCP, navigation, verification execution, report generation, audit table, health detail, memory; workload, build identity and limits recorded."
+    },
+    "A04-42": {
+      "title": "Dependency security and reproducibility",
+      "result": "PASS",
+      "evidence": "No new npm dependencies; npm ci from lockfile exit 0; npm audit 0 vulnerabilities; third-party vectors vendored with source commits; fixture generators and Package C comparison scripts reproducible. Not re-run on a second independent host (limitation)."
+    },
+    "A04-43": {
+      "title": "Cumulative handoff",
+      "result": "PASS",
+      "evidence": "PACKAGE_A_CUMULATIVE_HANDOFF.md + PACKAGE_A_SECTION_COVERAGE_MATRIX.json: section→module/capability/interface, adapter boundary, data-state mapping, authorization, mock limits, open decisions, accessibility, reproducibility, required integration tests; frontend-complete vs backend/integration-remaining distinguished."
+    },
+    "A04-44": {
+      "title": "File ownership",
+      "result": "PASS",
+      "evidence": "All changes under prototypes/frontend/ and docs/cloud/package-a/a04/; no other path modified."
+    },
+    "A04-45": {
+      "title": "Protected branches and historical evidence",
+      "result": "PASS",
+      "evidence": "No commit, push, merge or PR; remote heads unchanged (main/foundation 28968c9, frontend a44a6a4, research mathematics abc5b7a, ml 8002504, nlp 0326e45, llm be676d6); A01–A03 docs and screenshots unchanged."
+    },
+    "A04-46": {
+      "title": "No unauthorized production or phase completion claimed",
+      "result": "PASS",
+      "evidence": "No P24, P33 or P34 completion, no production readiness, no live anchoring, no approved contract, no B03.01 completion claimed; IF-31 unresolved."
+    }
+  },
+  "ACCEPTANCE_SUMMARY": {
+    "PASS": 42,
+    "PARTIAL": 4,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_VERIFIED": 0,
+    "PARTIAL_items": [
+      "A04-04",
+      "A04-15",
+      "A04-25",
+      "A04-35"
+    ]
+  },
+  "HISTORICAL_ACCEPTANCE_PRESERVED": "A01 24 PASS / 4 PARTIAL; A02 32 / 3; A03 38 / 2 — unchanged (historical results files not modified).",
+  "PACKAGE_A_CUMULATIVE_HANDOFF": "docs/cloud/package-a/a04/PACKAGE_A_CUMULATIVE_HANDOFF.md + PACKAGE_A_SECTION_COVERAGE_MATRIX.json (16 sections; IR-01..IR-52 proposed, unapproved)",
+  "FRONTEND_PROTOTYPE_COMPLETION_STATUS": "All 16 canonical sections developed as a synthetic-data frontend prototype (A01–A04). This is NOT a complete integrated product and not formal P33 completion.",
+  "PRODUCTION_INTEGRATION_READINESS": "NOT READY: no backend, production adapter (unconfigured → unavailable), approved shared contracts (IF-28..32, IF-31), trust configuration, genuine Registry/chain/BCBCTI or ML/NLP/LLM integrations; required integration tests listed in the cumulative handoff.",
+  "FILE_OWNERSHIP_STATUS": "PASS: changes only in prototypes/frontend/ and docs/cloud/package-a/a04/",
+  "PROTECTED_BRANCH_PRESERVATION": "PASS: no commit, push, merge or PR; read-only ls-remote at final review: main and feature/veritrace-v0-foundation 28968c9, feature/veritrace-frontend a44a6a4, research/veritrace-mathematics abc5b7a, -ml 8002504, -nlp 0326e45, -llm be676d6; no Codex development branch present or touched.",
+  "GIT_DIFF_SUMMARY": "16 tracked files modified (+85/−27) under prototypes/frontend; 305 untracked files (A04 sections, domain, adapter, fixtures, tests, vendored vectors, scripts; 55 files in docs/cloud/package-a/a04 incl. 46 screenshots). Nothing staged or committed.",
+  "NEXT_REQUIRED_ACTION": "Developer/Codex review of A04 (PARTIAL items A04-04, A04-15, A04-25, A04-35); decide OD-A04-01..10 and IR-38..IR-52; separately authorize publication (commit/push) of A04. Backend and genuine integration work remain outside Package A.",
+  "PUBLICATION_RECONCILIATION": {
+    "record": "docs/cloud/package-a/a04/A04_PUBLICATION_RECORD.md §7",
+    "historical_engineering_result_preserved": "42 PASS / 4 PARTIAL (ACCEPTANCE_CRITERIA_RESULTS above, unchanged)",
+    "reconciled_result": "41 PASS / 5 PARTIAL / 0 FAIL / 0 BLOCKED / 0 NOT_VERIFIED",
+    "reclassified": {
+      "A04-42": {
+        "historical": "PASS",
+        "reconciled": "PARTIAL",
+        "justification": "Dependency security and reproducibility were assessed only within this cloud workspace (clean npm ci and a fresh clone of the exact commit on the same host). No reproduction on an independent machine was performed. Same treatment as A01-24, A02-31 and A03-36."
+      }
+    },
+    "comparison_precision": "Package C comparison: 1632 check cells; 64 not comparable (TC-SYN-CONFLICT external_chain_identity/external_contract_binding); 1568 comparable, 1562 identical, 6 differ (all PKG-SYN-0016 merkle_inclusion). Dispositions differ in 12 of 96 runs (7 POL-SYN-ANCHORED x TC-SYN-CONFLICT runs from differing inputs; 5 PKG-SYN-0016 runs). No difference yields success in either engine."
+  }
+}

@@ -16,10 +16,11 @@ import type {
   CustodyQuery, CustodySummaryVM, CustodyTimelineVM, EvidenceQuery, EvidenceVM, GraphProjectionVM, IncidentQuery, IncidentVM, ProjectionSummaryVM,
 } from '../../domain/forensicViewModels';
 import type { A03Methods } from './synthetic/syntheticA03';
+import type { A04Methods } from './synthetic/syntheticA04';
 
 export interface SimulatedActionRequest {
   capabilityId: string;
-  operation: 'request' | 'approve' | 'manage' | 'prepare' | 'review' | 'adjudicate';
+  operation: 'request' | 'approve' | 'manage' | 'prepare' | 'review' | 'adjudicate' | 'release';
   targetId: string;
   purpose: string;
   expiresAt?: string;
@@ -27,7 +28,8 @@ export interface SimulatedActionRequest {
 }
 
 /** A03 (DASH-06..09) methods are declared in `A03Methods` (synthetic/syntheticA03.ts): frontend need statements IR-25..IR-37, not contracts. */
-export interface DataAdapter extends A03Methods {
+/** A04 (DASH-10/11/12/16) methods are declared in `A04Methods` (synthetic/syntheticA04.ts): need statements IR-38 onward, not contracts. */
+export interface DataAdapter extends A03Methods, A04Methods {
   readonly id: string;
   readonly mode: 'SYNTHETIC' | 'PRODUCTION_UNCONFIGURED';
   getCommandOverview(scope: SimulatedScope): Promise<ViewResult<CommandOverviewVM>>;

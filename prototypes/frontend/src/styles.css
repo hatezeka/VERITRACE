@@ -173,3 +173,11 @@ h1[tabindex='-1']:focus, main[tabindex='-1']:focus { outline: none; }
 .recharts-cartesian-axis-tick-value { fill: var(--ink-3); font-size: 11px; }
 .recharts-cartesian-grid line { stroke: var(--grid); }
 .recharts-legend-item-text { color: var(--ink-2) !important; }
+
+/* A04 print view: when a print dialog is open, print only its article (local, unsigned output). */
+@media print {
+  body.a04-printing #root { display: none !important; }
+  body.a04-printing [role="dialog"] { position: static !important; box-shadow: none !important; border: 0 !important; max-height: none !important; overflow: visible !important; }
+  body.a04-printing [role="dialog"] button { display: none !important; }
+  body.a04-printing .a04-print-root { color: #000 !important; }
+}
