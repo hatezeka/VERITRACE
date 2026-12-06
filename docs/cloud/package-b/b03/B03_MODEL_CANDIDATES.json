@@ -1,0 +1,738 @@
+{
+ "schema": "veritrace.b03.model_candidates.v1",
+ "date": "2026-12-06",
+ "status": "QUALIFICATION_PREPARED_NOT_APPROVED",
+ "basisLegend": {
+  "VERIFIED": "read from the cited source in this session",
+  "PRIOR_KNOWLEDGE_UNVERIFIED": "from prior knowledge; must be confirmed on the model card before use",
+  "ESTIMATE": "calculated estimate, not a measurement",
+  "NOT_VERIFIED": "could not be checked"
+ },
+ "blockingGap": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed.",
+ "pd06": "UNRESOLVED",
+ "pd07": "UNRESOLVED",
+ "noDownloadsPerformed": true,
+ "llmCandidates": [
+  {
+   "id": "LLM-1",
+   "rank": 1,
+   "model": "Qwen3-4B (instruction-tuned, hybrid thinking)",
+   "publisher": {
+    "value": "Qwen team, Alibaba Cloud (QwenLM)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "repository": {
+    "value": "Qwen/Qwen3-4B-GGUF (official GGUF; usage pattern -hf Qwen/Qwen3-8B-GGUF:Q8_0 shown for 8B)",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "licence": {
+    "value": "Apache-2.0 ('All our open-weight models are licensed under Apache 2.0.')",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "researchUse": {
+    "value": "Permitted under Apache-2.0",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "commercialUse": {
+    "value": "Permitted under Apache-2.0 (patent and notice terms apply)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "redistribution": {
+    "value": "Permitted with licence and NOTICE retained; B03 would not redistribute weights",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "parameters": {
+    "value": "~4.0B",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "quantizations": {
+    "value": "Q4_K_M, Q5_K_M, Q6_K, Q8_0 in official GGUF repo",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "weightSize": {
+    "Q4_K_M": {
+     "value": "~2.4-2.6 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    },
+    "Q8_0": {
+     "value": "~4.3 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    }
+   },
+   "runtime": {
+    "value": "llama.cpp >= b5401 recommended for full Qwen3 support",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "contextWindow": {
+    "value": "Not stated for 4B on GitHub; 32,768 native / 131,072 with YaRN per model card (unverified). llama.cpp example uses -c 40960.",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "languages": {
+    "value": "100+ languages and dialects",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "structuredOutput": {
+    "value": "JSON via prompt; llama.cpp grammar / JSON-schema constrained sampling enforces syntax",
+    "basis": "VERIFIED",
+    "source": "llama.cpp server README (fetched)"
+   },
+   "thinkingControl": {
+    "value": "enable_thinking=False in chat template, or /no_think in system/user message",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "limitations": [
+    "Thinking mode emits <think> blocks that would break the strict B03 JSON schema unless disabled",
+    "4B model: hallucination and instruction-following errors expected; no claim of grounding fidelity",
+    "Prompt injection susceptibility unmeasured"
+   ],
+   "exactRevision": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "ggufFilesSizesSha256": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "gated": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   }
+  },
+  {
+   "id": "LLM-2",
+   "rank": 2,
+   "model": "Qwen3-1.7B",
+   "publisher": {
+    "value": "Qwen team (QwenLM)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "repository": {
+    "value": "Qwen/Qwen3-1.7B-GGUF",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "licence": {
+    "value": "Apache-2.0",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "researchUse": {
+    "value": "Permitted",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "commercialUse": {
+    "value": "Permitted",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "redistribution": {
+    "value": "Permitted with notices",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "parameters": {
+    "value": "~1.7B (size class verified)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "quantizations": {
+    "value": "Q8_0 and others in official GGUF repo",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "weightSize": {
+    "Q8_0": {
+     "value": "~1.8 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    },
+    "Q4_K_M": {
+     "value": "~1.1 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    }
+   },
+   "runtime": {
+    "value": "llama.cpp >= b5401",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "contextWindow": {
+    "value": "32,768 tokens",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "languages": {
+    "value": "100+",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "structuredOutput": {
+    "value": "As LLM-1, weaker instruction following expected",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "thinkingControl": {
+    "value": "As LLM-1",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3 (fetched 2026-12-06)"
+   },
+   "role": "Low-memory/latency fallback and same-family ablation",
+   "limitations": [
+    "Lower answer quality expected than 4B"
+   ],
+   "exactRevision": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "ggufFilesSizesSha256": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "gated": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   }
+  },
+  {
+   "id": "LLM-3",
+   "rank": 3,
+   "model": "IBM granite-3.3-2b-instruct",
+   "publisher": {
+    "value": "IBM (ibm-granite)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/ibm-granite/granite-3.3-language-models (fetched 2026-12-06)"
+   },
+   "repository": {
+    "value": "ibm-granite/granite-3.3-2b-instruct-GGUF",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "licence": {
+    "value": "Apache-2.0 'for both research and commercial use' (README licence section text says 'Granite 3.0' - page inconsistency)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/ibm-granite/granite-3.3-language-models (fetched 2026-12-06)"
+   },
+   "researchUse": {
+    "value": "Permitted",
+    "basis": "VERIFIED",
+    "source": "https://github.com/ibm-granite/granite-3.3-language-models (fetched 2026-12-06)"
+   },
+   "commercialUse": {
+    "value": "Permitted",
+    "basis": "VERIFIED",
+    "source": "https://github.com/ibm-granite/granite-3.3-language-models (fetched 2026-12-06)"
+   },
+   "redistribution": {
+    "value": "Permitted with notices",
+    "basis": "VERIFIED",
+    "source": "https://github.com/ibm-granite/granite-3.3-language-models (fetched 2026-12-06)"
+   },
+   "parameters": {
+    "value": "2B class",
+    "basis": "VERIFIED",
+    "source": "https://github.com/ibm-granite/granite-3.3-language-models (fetched 2026-12-06)"
+   },
+   "weightSize": {
+    "Q4_K_M": {
+     "value": "~1.5 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    }
+   },
+   "runtime": {
+    "value": "llama.cpp (granite architecture)",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "contextWindow": {
+    "value": "128K per model card (GitHub says only 'long context support')",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED",
+    "source": "https://github.com/ibm-granite/granite-3.3-language-models (fetched 2026-12-06)"
+   },
+   "languages": {
+    "value": "Multilingual (count not stated)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/ibm-granite/granite-3.3-language-models (fetched 2026-12-06)"
+   },
+   "structuredOutput": {
+    "value": "Tool usage stated; RAG/citation features not stated on GitHub",
+    "basis": "VERIFIED",
+    "source": "https://github.com/ibm-granite/granite-3.3-language-models (fetched 2026-12-06)"
+   },
+   "limitations": [
+    "GitHub repository archived 2026-08-24 (read-only); successor generation exists - lifecycle risk",
+    "Different vendor gives a cross-family comparator"
+   ],
+   "exactRevision": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "ggufFilesSizesSha256": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "gated": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   }
+  }
+ ],
+ "embeddingCandidates": [
+  {
+   "id": "EMB-1",
+   "rank": 1,
+   "model": "nomic-embed-text-v1.5",
+   "publisher": {
+    "value": "Nomic AI",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "repository": {
+    "value": "nomic-ai/nomic-embed-text-v1.5-GGUF (official GGUF)",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "licence": {
+    "value": "Apache-2.0 per model card; contrastors code is Apache-2.0 and defers model licence to model cards",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED",
+    "source": "https://github.com/nomic-ai/contrastors (fetched 2026-12-06)"
+   },
+   "researchUse": {
+    "value": "Permitted if Apache-2.0 confirmed",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "commercialUse": {
+    "value": "Permitted if Apache-2.0 confirmed",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "redistribution": {
+    "value": "Permitted with notices if confirmed",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "parameters": {
+    "value": "~137M",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "dimensions": {
+    "value": "768, Matryoshka truncation to 512/256/128/64",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "contextWindow": {
+    "value": "8192 tokens",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "prefixes": {
+    "value": "'search_query: ' for queries, 'search_document: ' for documents (training config uses these prefixes)",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED",
+    "source": "https://github.com/nomic-ai/contrastors (fetched 2026-12-06)"
+   },
+   "languages": {
+    "value": "English",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "weightSize": {
+    "F16": {
+     "value": "~0.27 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    },
+    "Q8_0": {
+     "value": "~0.15 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    }
+   },
+   "runtime": {
+    "value": "llama.cpp (nomic-bert architecture), server --embedding --pooling mean",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "customCode": {
+    "value": "Transformers checkpoint needs trust_remote_code; the GGUF route does not execute repository code",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "limitations": [
+    "Missing prefixes silently degrade retrieval",
+    "English-centric",
+    "Licence must be confirmed on the model card before use"
+   ],
+   "exactRevision": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "ggufFilesSizesSha256": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "gated": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   }
+  },
+  {
+   "id": "EMB-2",
+   "rank": 2,
+   "model": "Qwen3-Embedding-0.6B",
+   "publisher": {
+    "value": "Qwen team (QwenLM)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3-Embedding (fetched 2026-12-06)"
+   },
+   "repository": {
+    "value": "Qwen/Qwen3-Embedding-0.6B-GGUF",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "licence": {
+    "value": "UNRESOLVED: GitHub page states no licence and calls the family 'the latest proprietary model of the Qwen family'; model card reportedly Apache-2.0",
+    "basis": "NOT_VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3-Embedding (fetched 2026-12-06)"
+   },
+   "researchUse": {
+    "value": "Unresolved until licence confirmed",
+    "basis": "NOT_VERIFIED"
+   },
+   "commercialUse": {
+    "value": "Unresolved",
+    "basis": "NOT_VERIFIED"
+   },
+   "redistribution": {
+    "value": "Unresolved",
+    "basis": "NOT_VERIFIED"
+   },
+   "parameters": {
+    "value": "0.6B",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3-Embedding (fetched 2026-12-06)"
+   },
+   "dimensions": {
+    "value": "1024 with MRL support",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3-Embedding (fetched 2026-12-06)"
+   },
+   "contextWindow": {
+    "value": "32K tokens (examples use max_length 8192)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3-Embedding (fetched 2026-12-06)"
+   },
+   "prefixes": {
+    "value": "Queries: 'Instruct: {task}\\nQuery:{query}'; documents need no instruction",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3-Embedding (fetched 2026-12-06)"
+   },
+   "languages": {
+    "value": "100+ languages",
+    "basis": "VERIFIED",
+    "source": "https://github.com/QwenLM/Qwen3-Embedding (fetched 2026-12-06)"
+   },
+   "weightSize": {
+    "Q8_0": {
+     "value": "~0.64 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    },
+    "F16": {
+     "value": "~1.2 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    }
+   },
+   "runtime": {
+    "value": "llama.cpp (qwen3 architecture, last-token pooling)",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "limitations": [
+    "Licence ambiguity blocks recommendation as primary",
+    "Larger and slower than EMB-1 on CPU"
+   ],
+   "exactRevision": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "ggufFilesSizesSha256": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "gated": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   }
+  },
+  {
+   "id": "EMB-3",
+   "rank": 3,
+   "model": "bge-small-en-v1.5",
+   "publisher": {
+    "value": "BAAI (FlagOpen)",
+    "basis": "VERIFIED",
+    "source": "https://github.com/FlagOpen/FlagEmbedding (fetched 2026-12-06)"
+   },
+   "repository": {
+    "value": "BAAI/bge-small-en-v1.5 (safetensors and ONNX in repo); official GGUF not confirmed",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "licence": {
+    "value": "MIT per model card; FlagEmbedding code is MIT, model licence not stated on GitHub",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED",
+    "source": "https://github.com/FlagOpen/FlagEmbedding (fetched 2026-12-06)"
+   },
+   "researchUse": {
+    "value": "Permitted if MIT confirmed",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "commercialUse": {
+    "value": "Permitted if MIT confirmed",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "redistribution": {
+    "value": "Permitted with notice if MIT confirmed",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "parameters": {
+    "value": "~33M",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "dimensions": {
+    "value": "384",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "contextWindow": {
+    "value": "512 tokens",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "prefixes": {
+    "value": "Query instruction 'Represent this sentence for searching relevant passages:'",
+    "basis": "VERIFIED",
+    "source": "https://github.com/FlagOpen/FlagEmbedding (fetched 2026-12-06)"
+   },
+   "languages": {
+    "value": "English",
+    "basis": "VERIFIED",
+    "source": "https://github.com/FlagOpen/FlagEmbedding (fetched 2026-12-06)"
+   },
+   "weightSize": {
+    "F16/ONNX": {
+     "value": "~0.07-0.13 GB",
+     "basis": "ESTIMATE",
+     "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+    }
+   },
+   "runtime": {
+    "value": "Needs local GGUF conversion (llama.cpp convert script, adds Python deps) or onnxruntime (second runtime)",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   "limitations": [
+    "512-token limit (B03 chunks are <=800 chars, so adequate)",
+    "No confirmed official GGUF; adds a conversion or runtime step"
+   ],
+   "exactRevision": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "ggufFilesSizesSha256": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   },
+   "gated": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "huggingface.co unreachable from this session (container proxy CONNECT 403; WebFetch ENOTFOUND). Not bypassed."
+   }
+  }
+ ],
+ "runtime": {
+  "recommended": "llama.cpp, built locally from the llama-cpp-python 0.3.38 sdist and served with its OpenAI-compatible server bound to 127.0.0.1 (one process per model)",
+  "llamaCppPython": {
+   "version": {
+    "value": "0.3.38 (uploaded 2026-11-23)",
+    "basis": "VERIFIED",
+    "source": "https://pypi.org/pypi/llama-cpp-python/json (fetched)"
+   },
+   "licence": {
+    "value": "MIT",
+    "basis": "VERIFIED",
+    "source": "PyPI metadata"
+   },
+   "sdist": {
+    "value": {
+     "file": "llama_cpp_python-0.3.38.tar.gz",
+     "bytes": 79441646
+    },
+    "basis": "VERIFIED",
+    "source": "PyPI metadata"
+   },
+   "serverExtraDependencies": {
+    "value": [
+     "uvicorn>=0.22.0",
+     "fastapi>=0.100.0",
+     "pydantic-settings>=2.0.1",
+     "sse-starlette>=1.6.1",
+     "starlette-context>=0.3.6,<0.4",
+     "PyYAML>=5.1"
+    ],
+    "basis": "VERIFIED",
+    "source": "PyPI requires_dist"
+   },
+   "coreDependencies": {
+    "value": [
+     "typing-extensions",
+     "numpy",
+     "diskcache",
+     "jinja2"
+    ],
+    "basis": "VERIFIED",
+    "source": "PyPI requires_dist"
+   },
+   "advisoriesForVersion": {
+    "value": 0,
+    "basis": "VERIFIED",
+    "source": "PyPI vulnerabilities field"
+   },
+   "historicalAdvisory": {
+    "value": "CVE-2024-34359 / GHSA-56xg-wfcc-g829 (chat-template injection via GGUF metadata), fixed in 0.2.72",
+    "basis": "VERIFIED",
+    "source": "PyPI vulnerabilities field for 0.2.71"
+   },
+   "bundledLlamaCppCommit": {
+    "value": null,
+    "basis": "NOT_VERIFIED",
+    "source": "Must be inspected in the sdist vendor/llama.cpp after an approved download"
+   }
+  },
+  "upstreamLlamaCpp": {
+   "latestRelease": {
+    "value": "v1.1.1, 2026-12-04 (bundles ggml v1.2.0); nightly b12977",
+    "basis": "VERIFIED",
+    "source": "https://github.com/ggml-org/llama.cpp/releases/latest (fetched)"
+   },
+   "licence": {
+    "value": "MIT",
+    "basis": "VERIFIED",
+    "source": "llama.cpp LICENSE (fetched)"
+   },
+   "serverFacts": {
+    "value": "OpenAI-compatible chat and /v1/embeddings; --host default 127.0.0.1; --embedding; --pooling none|mean|cls|last|rank; -c; --jinja default enabled; -j/--json-schema and --grammar; --api-key; default --cors-origins '*'",
+    "basis": "VERIFIED",
+    "source": "tools/server/README.md (partially read)"
+   },
+   "securityAdvisories": {
+    "value": [
+     "GHSA-96jg-mvhq-q7q7 GGUF tensor parsing heap overflow (2026-03-18, High)",
+     "GHSA-3p4r-fq3f-q74v mem_size integer overflow, bypass of CVE-2025-53630 fix (2026-03-12, High)",
+     "GHSA-j8rj-fmpv-wcxw RPC backend unauthenticated RCE (2026-03-26, Critical)",
+     "GHSA-vgg9-87g3-85w8 GGUF parser integer overflow (2025-07-10, High)",
+     "GHSA-8wwf-w4qm-gpqr malicious GGUF buffer overflow in token_to_piece (2025-06-14, High)",
+     "GHSA-8947-pfff-2f3c llama-server OOB write (2026-01-05, Low)",
+     "13 advisories total; page 2 not read; fixed versions not shown"
+    ],
+    "basis": "VERIFIED",
+    "source": "https://github.com/ggml-org/llama.cpp/security/advisories (page 1)"
+   }
+  },
+  "securityPosture": [
+   "GGUF is a data format (no pickle, no repository code), but the parser has had memory-safety advisories: load only SHA-256-verified files from the pinned revision and use a runtime that includes the 2026 fixes",
+   "Never build or enable the RPC backend",
+   "Bind to 127.0.0.1 only; disable web UI; no tools/MCP",
+   "No trust_remote_code: transformers checkpoints are not used",
+   "Chat templates come from GGUF metadata: use a llama-cpp-python version >= 0.2.72 (sandboxed Jinja)"
+  ],
+  "alternativeNotRecommended": "Upstream llama.cpp v1.1.1 built from GitHub: needs github.com plus its archive/asset hosts, which are not package registries"
+ },
+ "resources": {
+  "hostMeasured": {
+   "value": {
+    "vCPU": 4,
+    "cpuFlags": "avx avx2 fma f16c avx512f avx512bw avx_vnni avx512_vnni amx_tile",
+    "memTotalBytes": 16868786176,
+    "diskAvailableBytes": 64343265280,
+    "gpu": "none",
+    "compiler": "gcc, g++, cmake present"
+   },
+   "basis": "VERIFIED",
+   "source": "/proc/cpuinfo, free, df on 2026-12-06"
+  },
+  "recommendedCombination": [
+   "LLM-1 Qwen3-4B Q4_K_M (non-thinking)",
+   "EMB-1 nomic-embed-text-v1.5 F16 (or Q8_0)"
+  ],
+  "expectedModelDownload": {
+   "value": "~2.8 GB (LLM-1 Q4_K_M ~2.5 GB + EMB-1 F16 ~0.27 GB); ~4.9 GB if Qwen3-1.7B Q8_0 and EMB-2 Q8_0 are added for ablation",
+   "basis": "ESTIMATE",
+   "source": "file size ~= parameters x bits-per-weight / 8 (Q4_K_M ~4.8-4.9 bpw, Q8_0 ~8.5 bpw, F16 16 bpw); not a measurement"
+  },
+  "runtimeDependencyDownload": {
+   "value": "~0.1-0.2 GB (llama-cpp-python sdist 79.4 MB verified; numpy, fastapi, uvicorn, pydantic, jinja2, scikit-build-core estimated)",
+   "basis": "ESTIMATE"
+  },
+  "extractedDiskRequirement": {
+   "value": "~4-5 GB including build tree and venv; ~8 GB with ablation models",
+   "basis": "ESTIMATE"
+  },
+  "peakMemory": {
+   "value": "LLM-1 weights ~2.5 GB + KV cache ~1.1 GiB at 8,192 tokens (36 layers x 8 KV heads x 128 dims x 2 x f16, architecture recalled not verified) + buffers ~0.5 GB = ~4.3 GB; EMB-1 server ~0.5 GB; B03 pipeline at 20k docs ~0.3 GB; total ~5-6 GB of 15.7 GiB",
+   "basis": "ESTIMATE"
+  },
+  "simultaneousResidency": "Feasible by estimate. Sequential option: run the embedding server, index and embed all chunks and queries to a digest-bound file, stop it, then start the LLM server.",
+  "recommendedContextLimit": "-c 8192 tokens with B03 context_max_chars 12,000 (~3-4k tokens) and max_output_chars reduced from 16,000 to 8,000 (max_tokens 2,666) so prompt + output fit",
+  "expectedLatency": {
+   "value": "Not estimated; must be measured (CPU decode rate for a 4B Q4 model on 4 vCPU is the main unknown)",
+   "basis": "NOT_VERIFIED"
+  }
+ },
+ "network": {
+  "currentPolicyPreserved": true,
+  "requiredForModelAcquisition": [
+   {
+    "host": "huggingface.co",
+    "purpose": "API metadata (revision, LFS sha256) and /resolve/ downloads",
+    "basis": "VERIFIED"
+   },
+   {
+    "host": "cas-bridge.xethub.hf.co",
+    "purpose": "Redirect target for large files (Xet storage)",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   },
+   {
+    "host": "cdn-lfs.hf.co",
+    "purpose": "Redirect target for LFS files in some repositories",
+    "basis": "PRIOR_KNOWLEDGE_UNVERIFIED"
+   }
+  ],
+  "redirectHostCaveat": "Exact redirect hosts cannot be confirmed while huggingface.co is blocked; confirm them on the first approved metadata request. Wildcards are not proposed.",
+  "requiredForRuntime": [
+   {
+    "host": "pypi.org",
+    "basis": "package registry, already reachable"
+   },
+   {
+    "host": "files.pythonhosted.org",
+    "basis": "package registry, already reachable"
+   }
+  ],
+  "noNetworkAlternative": "The developer downloads the pinned GGUF files on an approved machine and transfers them into the session; files are accepted only if their SHA-256 matches the Hugging Face LFS hash recorded in the qualification update.",
+  "notRequired": "No runtime network: both servers bind to 127.0.0.1 and B03's provider bypasses proxies."
+ },
+ "datasetBudget": "Unaffected. Model downloads are tracked separately; no download budget is granted."
+}
