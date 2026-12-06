@@ -9,7 +9,7 @@
 | Protected branches (remote, before publication) | `main` and `feature/veritrace-v0-foundation` both at `28968c9e35f5a7b7231825e94e3bf8bea0950558`; not touched |
 | Accepted status | C03 accepted as preliminary engineering evidence, with 29 PASS and 1 PARTIAL (C03-26) |
 
-This record is committed with the C03 candidate commit. Sections 1–6 describe checks made **before** committing. Section 7 holds the clean-commit regression gate, which can only run **after** the commit exists. Its results are recorded in a separate documentation-only commit, never claimed in advance.
+This record is committed with the C03 candidate commit. Sections 1–6 describe checks made **before** committing. Section 7 holds the clean-commit regression gate, which can only run **after** the commit exists. Sections 7–12 were added by the documentation-only commit after the gate ran; no result is claimed in advance.
 
 ## 1. Reviewed inventory (38 files)
 
@@ -105,6 +105,112 @@ Each suite was run separately and sequentially from its own package directory.
 - **Assertion inspected.** The test runs `git status --porcelain --untracked-files=all`. Every line must be `??` or `A ` and must lie under `c02/` or be a `docs/cloud/package-c/` file containing `C02`. The authorized README modification (` M`) fails the first condition, and the untracked C03 files would fail the second.
 - **Inspection finding.** A second C02 git test, `test_no_c01_tracked_file_differs_from_baseline`, runs `git diff --name-only ad03e4b -- prototypes/mathematical-engines ':(exclude)prototypes/mathematical-engines/c02'`. That diff includes tracked files under `c03/`. It passes in the working tree only because the C03 files are still untracked. Committing them may therefore cause this test to fail. That is why the clean-commit gate (§7) must decide, and the result is not assumed.
 
-## 7. Clean-commit regression gate
+## 7. Clean-commit regression gate: first attempt (historical, FAILED)
 
-**Status: NOT YET EXECUTED** when this file was committed. The results of testing the actual candidate commit in a clean checkout are recorded in a follow-up documentation-only commit, or reported as a publication blocker if the gate fails. In the blocker case nothing is pushed.
+Candidate `d8fdb1988accc35aed1c0471a42dd34393ad76ff` (parent `f33b4de`). The gate ran on a fresh `git clone --no-local` of the branch, with full `.git` metadata and a clean tree before and after every suite. Suites ran separately on Python 3.12 and 3.13.18.
+
+| Suite | Python 3.12 | Python 3.13.18 |
+|---|---|---|
+| C01 | 589 passed | 589 passed |
+| C02 | 244 passed, **1 failed** | 244 passed, **1 failed** |
+| C03 | 359 passed | 359 passed |
+
+**Publication blocker.** The failing test was `c02/tests/test_c01_isolation.py::test_no_c01_tracked_file_differs_from_baseline`, line 37: `assert r.returncode == 0 and r.stdout.strip() == ""`. The command it runs is
+
+```
+git diff --name-only ad03e4b -- prototypes/mathematical-engines ':(exclude)prototypes/mathematical-engines/c02'
+```
+
+That diff listed exactly the 31 new `c03/` files and no C01 file.
+
+**Root cause.** C02 treats the whole `prototypes/mathematical-engines` tree as C01 (`C01_ROOT`) and excludes only its own `c02/` subdirectory. It did not anticipate a sibling package. While C03 was untracked, the diff was empty. The original working-tree failure, `test_no_untracked_or_modified_file_outside_c02_paths`, **passed** on the clean commit. Committing therefore resolved that failure but exposed this one.
+
+Nothing was pushed. Both the working-tree result (244/245) and this first clean-commit result (244/245) are kept as historical evidence.
+
+## 8. Authorized correction (developer approval, CLAUDE.C03.PUBLICATION.FIX)
+
+Corrective commit `c0f715bbccaf77b799b31587e38432593967f302` (parent `d8fdb19`, which is preserved unamended). It changes exactly two files.
+
+**Correction A**, in `prototypes/mathematical-engines/c02/tests/test_c01_isolation.py` (one line):
+
+```diff
+-    r = git("diff", "--name-only", C01_BASELINE, "--", c01, f":(exclude){c01}/c02")
++    r = git("diff", "--name-only", C01_BASELINE, "--", c01, f":(exclude){c01}/c02", f":(exclude){c01}/c03")
+```
+
+The pathspec was verified against git. At `ad03e4b`, no file exists under `c03/`, so all 245 C01 files tracked there remain inside the comparison. With the correction the diff against the candidate is empty, where it previously listed 31 files.
+
+**Correction B**, in `prototypes/mathematical-engines/c03/tests/test_c01_c02_isolation.py` (+18 / −3 lines):
+
+- `test_only_the_authorized_readme_line_differs_in_c01_and_c02` now allows only `{README, C02_GUARD}` to differ from `f33b4de`.
+- It requires the C02 guard's `-U0` diff to equal **exactly** the removed and added lines above, indentation included, or to be empty. A filename match is not enough.
+- `test_no_file_outside_the_authorized_paths_changed` accepts a ` M` status for the guard file, as it already did for the README.
+- The docstring records both authorized corrections.
+
+No engine source, mathematical definition, cryptographic algorithm, benchmark result or other test changed. The test inventory is unchanged: 589 / 245 / 359.
+
+## 9. Negative isolation regression (disposable clone of `c0f715b`, Python 3.13.18)
+
+**Method.** Each deliberate unauthorized change was applied twice: once uncommitted in the working tree, and once committed with a throwaway identity in the disposable clone. After each application the two guard files ran: the C02 file has 8 tests, 3 of them git-dependent; the C03 file has 6 tests, 3 of them git-dependent. Then `git reset --hard c0f715b` and `git clean -fdx` restored the clone, followed by an assertion that the tree was clean and HEAD was correct. Before any mutation, all 14 guard tests passed.
+
+| Deliberate change | Uncommitted: failing guards | Committed: failing guards |
+|---|---|---|
+| C01 source (`src/veritrace_math/raw.py`) | C02 C01-diff, C02 status, C03 status, C03 diff | C02 C01-diff, C03 diff |
+| C01 test (`tests/test_raw.py`) | same 4 | same 2 |
+| C01 file deletion (`vectors/sha256_kat.json`) | same 4 | same 2 |
+| C01 file rename (`scripts/record_provenance.py`) | same 4 | same 2 |
+| C01 report (`CLAUDE.C01_ENGINEERING_REPORT.md`) | C02 C01-diff, C02 status, C03 status | C02 C01-diff |
+| C02 source (`c02/src/veritrace_c02/gaps.py`) | C02 status, C03 status, C03 diff | C03 diff |
+| C02 test (`c02/tests/helpers.py`) | C02 status, C03 status, C03 diff | C03 diff |
+| Corrected C02 guard: extra exclusion of `src` (a weakening attempt) | C02 status, C03 diff | C03 diff |
+| Corrected C02 guard: a different assertion line weakened | C02 status, C03 diff | C03 diff |
+| Corrected C02 guard: line appended | C02 status, C03 diff | C03 diff |
+| C02 README: additional change | C02 status, C03 diff | C03 diff |
+| Outside package paths: canonical `MASTER_ARCHITECTURE_V3.0.md` | C02 status, C03 status | **none** (see note) |
+| Outside package paths: new root file | C02 status, C03 status | **none** (see note) |
+| **Positive control**: legitimate new C03 module | C02 status only (C02 requires a clean tree outside `c02/`); the C01-diff guard passes | **none** (no false C01 modification) |
+
+Every unauthorized change to C01 or C02 is detected in both modes, including attempts to weaken the corrected guard itself. Legitimate C03 growth is no longer classified as a C01 modification.
+
+**Note on committed changes outside the package paths.** These are not detected by any package guard. This predates the correction: the same cases run against the published C02 commit `f33b4de`, and against `d8fdb19`, show identical behaviour. At `d8fdb19` the only failure was the C03 false positive itself. The package guards protect the historical packages; their checks of other paths cover the working tree only. Committed repository-wide scope is enforced at publication by the changed-file inventory check against the parent (§10). A repository-wide committed-scope guard would be a separate hardening decision and is **not** part of this authorization.
+
+After the regression, all mutations were discarded with the disposable clone. The project repository was never mutated: it was clean at `c0f715b`, whose diff from `d8fdb19` contains only the two corrected files.
+
+## 10. Corrected clean-commit regression gate (`c0f715b`)
+
+The gate ran on a fresh `--no-local` clone with full `.git` metadata. The tree was clean before and after every suite, and each suite ran separately.
+
+| Suite | Python 3.12 | Python 3.13.18 |
+|---|---|---|
+| C01 | 589 passed | 589 passed |
+| C02 | **245 passed** | **245 passed** |
+| C03 | 359 passed | 359 passed |
+
+No failures, errors or skips. Every isolation test executed with git metadata present, none skipped: C02 8/8 (3 git-dependent) and C03 6/6 (3 git-dependent).
+
+**Changed-file inventory against `f33b4de`.** The only paths outside `prototypes/mathematical-engines/c03/` and the C03 / Package C reports are `c02/README.md` (one authorized line) and `c02/tests/test_c01_isolation.py` (one authorized line).
+
+The final documentation commit, which adds this record, is re-verified with the same gate before pushing. That last re-verification is reported in the publication response and is not claimed here in advance. If it fails, nothing is pushed.
+
+## 11. C03-26 final decision
+
+**C03-26 (C01 and C02 regression suites preserved): PASS on the corrected clean commit.**
+
+- C01: 589/589 on both interpreters.
+- C02: 245/245 on both interpreters.
+- No C01 or C02 engine or source file changed.
+- The only C02 test change is the approved one-line scope correction, and its exactness is itself enforced by C03.
+
+The acceptance table in `CLAUDE.C03_ENGINEERING_REPORT.md` §12 and in `C03_RESULTS.json` is **not** rewritten. It records the review-time result: 29 PASS, 1 PARTIAL. With this publication decision the cumulative C03 result becomes 30 PASS.
+
+## 12. Remaining security and integration limitations
+
+- The dependency assessment stays **PARTIAL**, and so does **C01-17**:
+  - PyPI returned zero advisories, which is not evidence of absence;
+  - OSV was unreachable through the environment proxy;
+  - the bundled OpenSSL 4.1.1 is unassessed and remains an integration obligation.
+- **C01-07** (signed checkpoint encoding) is PARTIAL. **PD-04**, **PD-08** and the **Registry checksum representation** remain open; `registry_contract` is INDETERMINATE for all 17 P04.01 commitments.
+- All open design decisions remain open: C01 (5), C02 (16 decisions and 3 source disagreements), C03 (24).
+- Simulated batching results are model outputs, not Compellio registrations.
+- Package guards do not police committed changes outside package paths (§9). Repository-wide scope relies on review and the publication inventory check.
+- This is a private research publication. It is not production security approval and completes no roadmap phase, experiment, black-box scenario or release gate.
