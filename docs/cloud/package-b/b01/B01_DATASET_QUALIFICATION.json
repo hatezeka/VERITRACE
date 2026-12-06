@@ -1,0 +1,239 @@
+{
+ "schemaVersion": 1,
+ "package": "CLAUDE.B01",
+ "date": "2026-12-06",
+ "canonicalRegisterUnchanged": "docs/research/DATASET_REGISTER.json",
+ "downloadBudgetBytes": 2147483648,
+ "downloadedBytesTotal": 244134578,
+ "sourceDisagreements": [
+  {
+   "id": "SD-B01-01",
+   "subject": "Loghub licence wording",
+   "versions": [
+    "Zenodo record 8196385 (2023-07-31) metadata licence cc-by-4.0",
+    "logpai/loghub master LICENSE and README (fetched 2026-12-06)"
+   ],
+   "location": "https://zenodo.org/api/records/8196385 field metadata.license; https://raw.githubusercontent.com/logpai/loghub/master/LICENSE",
+   "disagreement": "Zenodo declares CC-BY-4.0 (any use with attribution); the repository LICENSE restricts the stated grant to research or academic work and requires the notice in all copies.",
+   "impact": "None for B01 research training. Determines future redistribution and commercial/production use of raw data and derived model artifacts.",
+   "interpretationChosen": "Apply the narrower repository wording: research/academic use only, attribution and notice retained, no redistribution.",
+   "escalation": "Developer/legal review before any publication of raw data or trained artifacts or any production use (P36 dataset verification)."
+  },
+  {
+   "id": "SD-B01-02",
+   "subject": "Canonical register field DS01/DS02 'download not tested'",
+   "location": "docs/research/DATASET_REGISTER.json DS01.access, DS02.access",
+   "disagreement": "Register states download not tested; B01 downloaded and verified both archives.",
+   "impact": "Register is not updated by B01 (read-only path).",
+   "escalation": "Canonical register update requires a separately authorized documentation change."
+  }
+ ],
+ "candidates": [
+  {
+   "id": "DS01",
+   "name": "HDFS_v1",
+   "status": "QUALIFIED_AND_DOWNLOADED",
+   "officialSource": "https://zenodo.org/records/8196385/files/HDFS_v1.zip?download=1",
+   "doi": "10.5281/zenodo.8196385",
+   "version": "Zenodo record 8196385 file HDFS_v1.zip",
+   "md5Published": "76a24b4d9a6164d543fb275f89773260",
+   "md5Observed": "76a24b4d9a6164d543fb275f89773260",
+   "sha256Observed": "04f919f2185821f23f045dca611a7586429bdabc601bd7b43f30005f8e289b01",
+   "archiveBytes": 186645559,
+   "members": [
+    {
+     "name": "HDFS.log",
+     "bytes": 1577982906
+    },
+    {
+     "name": "preprocessed/anomaly_label.csv",
+     "bytes": 18637554
+    },
+    {
+     "name": "preprocessed/Event_occurrence_matrix.csv",
+     "bytes": 53099247
+    },
+    {
+     "name": "preprocessed/Event_traces.csv",
+     "bytes": 125412805
+    },
+    {
+     "name": "preprocessed/HDFS.log_templates.csv",
+     "bytes": 1607
+    },
+    {
+     "name": "preprocessed/HDFS.npz",
+     "bytes": 52907681
+    },
+    {
+     "name": "README.md",
+     "bytes": 1347
+    }
+   ],
+   "zenodoRecordLicence": "CC-BY-4.0 (Zenodo record 8196385 metadata, retrieved via https://zenodo.org/api/records/8196385 on 2026-12-06)",
+   "repositoryLicence": "logpai/loghub LICENSE: 'freely available for research or academic work'; usage or distribution must refer to the loghub URL, cite the ISSRE 2023 paper, and include the licence notice",
+   "permittedUse": {
+    "download": "PERMITTED",
+    "research": "PERMITTED",
+    "modelTraining": "PERMITTED (research/academic use)",
+    "redistributeRaw": "PERMITTED_WITH_ATTRIBUTION_AND_NOTICE under both texts, but NOT PERFORMED: no publication authorization",
+    "publishTrainedArtifacts": "NOT_AUTHORIZED in B01: derived artifacts kept LOCAL_ONLY pending publication authorization; commercial use under the repository wording is UNRESOLVED"
+   },
+   "agreementAccepted": "none required (anonymous public download)",
+   "attribution": [
+    "Xu et al., SOSP 2009",
+    "Zhu et al., Loghub, ISSRE 2023"
+   ],
+   "provenance": "Generated in a private cloud running benchmark workloads (maintainer README); traces sliced by block ID; labels assigned by handcrafted rules.",
+   "recordsObserved": {
+    "lines": 11175629,
+    "parseFailures": 0,
+    "linesWithoutBlock": 0,
+    "multiBlockLines": 0,
+    "events": 11175629,
+    "labelRows": 575061,
+    "blocksObserved": 575061,
+    "labelledButUnobserved": 0,
+    "observedButUnlabelled": 0,
+    "units": 575061,
+    "positives": 16838,
+    "eventKeys": 53,
+    "seconds": 177.347,
+    "duplicates": {
+     "distinctCountVectors": 597,
+     "units": 575061,
+     "duplicateUnitShare": 0.998962,
+     "labelConflictingVectors": 9,
+     "unitsInLabelConflictingVectors": 550
+    },
+    "digest": "b38ec616fd40886834b488c17c47a1d7e564d165f7dfdf4bf595550f9a8082bc"
+   },
+   "labels": "block-level Normal/Anomaly (anomaly_label.csv), 575,061 rows, 16,838 Anomaly (2.928%); validated unique and complete coverage",
+   "timestamps": "yymmdd HHMMSS, timezone unstated, second resolution; 38.7 hours",
+   "groupingIdentifier": "block ID (blk_*), masked in features",
+   "personalInformation": "No e-mail addresses or usernames found; only RFC1918 10.x addresses; not redistributed",
+   "knownLimitations": [
+    "labels from handcrafted rules (labelling rules read the same log content the models use)",
+    "only 597 distinct block count vectors among 575,061 blocks",
+    "benchmark workload in one cluster; not security events",
+    "long-lived blocks straddle chronological boundaries (178,702 purged)"
+   ],
+   "relevance": "Session-level operational anomaly detection over log event types (EXP-10, P29). Not a cybersecurity attack dataset."
+  },
+  {
+   "id": "DS02",
+   "name": "BGL",
+   "status": "QUALIFIED_AND_DOWNLOADED",
+   "officialSource": "https://zenodo.org/records/8196385/files/BGL.zip?download=1",
+   "doi": "10.5281/zenodo.8196385",
+   "version": "Zenodo record 8196385 file BGL.zip",
+   "md5Published": "4452953c470f2d95fcb32d5f6e733f7a",
+   "md5Observed": "4452953c470f2d95fcb32d5f6e733f7a",
+   "sha256Observed": "d67fd82a711aea0157a9b83175892c6ee60e384a2ddf5bc51f39118453816da8",
+   "archiveBytes": 57489019,
+   "members": [
+    {
+     "name": "BGL.log",
+     "bytes": 743185031
+    },
+    {
+     "name": "README.md",
+     "bytes": 1246
+    }
+   ],
+   "zenodoRecordLicence": "CC-BY-4.0 (Zenodo record 8196385 metadata, retrieved via https://zenodo.org/api/records/8196385 on 2026-12-06)",
+   "repositoryLicence": "logpai/loghub LICENSE: 'freely available for research or academic work'; usage or distribution must refer to the loghub URL, cite the ISSRE 2023 paper, and include the licence notice",
+   "permittedUse": {
+    "download": "PERMITTED",
+    "research": "PERMITTED",
+    "modelTraining": "PERMITTED (research/academic use)",
+    "redistributeRaw": "PERMITTED_WITH_ATTRIBUTION_AND_NOTICE under both texts, but NOT PERFORMED: no publication authorization",
+    "publishTrainedArtifacts": "NOT_AUTHORIZED in B01: derived artifacts kept LOCAL_ONLY pending publication authorization; commercial use under the repository wording is UNRESOLVED"
+   },
+   "agreementAccepted": "none required (anonymous public download)",
+   "attribution": [
+    "Oliner and Stearley, DSN 2007",
+    "Zhu et al., Loghub, ISSRE 2023"
+   ],
+   "provenance": "BlueGene/L supercomputer at LLNL; first field is the alert category tag ('-' = non-alert).",
+   "recordsObserved": {
+    "lines": 4747963,
+    "parseFailures": 0,
+    "alertLines": 348460,
+    "events": 4747963,
+    "nonMonotoneEpochSteps": 0,
+    "units": 14494,
+    "positives": 1054,
+    "eventKeys": 751,
+    "seconds": 50.567,
+    "duplicates": {
+     "distinctCountVectors": 6339,
+     "units": 14494,
+     "duplicateUnitShare": 0.562647,
+     "labelConflictingVectors": 0,
+     "unitsInLabelConflictingVectors": 0
+    },
+    "digest": "972b1b095a014a0a884627cd06154b78e844ab7e49eedbef05e7fd499e4f5267"
+   },
+   "labels": "line-level alert tags (348,460 alert lines of 4,747,963); window label = any alert line in a 300 s window",
+   "timestamps": "Unix epoch seconds, monotone in file; 214.7 days",
+   "groupingIdentifier": "300 s time window; node identifiers excluded from features",
+   "personalInformation": "No e-mail addresses or usernames found; node location names only; not redistributed",
+   "knownLimitations": [
+    "alert tags are legacy operational labels",
+    "strong temporal drift of event types (68% of test windows dominated by unseen types)",
+    "non-overlapping windows are serially correlated (1 h embargo applied)",
+    "file contains some non-UTF-8 bytes (decoded with replacement)"
+   ],
+   "relevance": "Window-level alert detection from system event logs (EXP-10, P29)."
+  },
+  {
+   "id": "DS03",
+   "name": "Linux (Loghub)",
+   "status": "NOT_USED",
+   "reason": "Same licence as DS01/DS02 but no published labels; register requires independent annotation before supervised scoring. Not downloaded."
+  },
+  {
+   "id": "DS04",
+   "name": "LANL cyber1",
+   "status": "EXCLUDED",
+   "reason": "Official terms and redistribution review pending in the canonical register; csr.lanl.gov refused by the session network policy; no terms verified, so not used for training."
+  },
+  {
+   "id": "DS05",
+   "name": "CIC-IDS2017",
+   "status": "EXCLUDED",
+   "reason": "Publisher terms/attribution review pending; access is via a registration form whose agreement cannot be accepted on the developer's behalf; host refused by network policy."
+  },
+  {
+   "id": "DS06",
+   "name": "ATT&CK STIX",
+   "status": "NOT_APPLICABLE",
+   "reason": "Taxonomy, no detection ground truth; assigned to EXP-09/EXP-11."
+  },
+  {
+   "id": "DS07",
+   "name": "Sigma rules",
+   "status": "NOT_APPLICABLE",
+   "reason": "Rules are comparators, not event labels (EXP-08)."
+  },
+  {
+   "id": "DS08",
+   "name": "EVTX samples",
+   "status": "EXCLUDED",
+   "reason": "Redistribution/provenance gate unresolved in the canonical register."
+  },
+  {
+   "id": "DS09",
+   "name": "CEIB",
+   "status": "NOT_AVAILABLE",
+   "reason": "Proposed generator; not implemented. B01 synthetic fixtures are unit-test fixtures, not CEIB."
+  },
+  {
+   "id": "LOGHUB-OTHER",
+   "name": "Thunderbird, OpenStack, HDFS_v3, Hadoop",
+   "status": "NOT_USED",
+   "reason": "Not registered in DS01-DS09 (would need canonical registration); Thunderbird archive (2.0 GB) also exceeds the remaining budget; Hadoop label semantics disputed (loghub issue #56)."
+  }
+ ]
+}

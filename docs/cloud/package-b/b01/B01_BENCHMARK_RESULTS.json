@@ -1,0 +1,467 @@
+{
+ "schemaVersion": 1,
+ "package": "CLAUDE.B01",
+ "date": "2026-12-06",
+ "hardware": {
+  "cpu": "Intel Xeon (virtualised), 4 vCPU",
+  "ramGiB": 15,
+  "gpu": "none",
+  "diskFreeGiB": 60
+ },
+ "note": "Standalone prototype on a shared cloud VM. Not a projection for the integrated VERITRACE system.",
+ "acquisition": {
+  "budgetBytes": 2147483648,
+  "plannedBytes": 244134578,
+  "datasets": [
+   {
+    "name": "HDFS_v1",
+    "datasetId": "DS01",
+    "url": "https://zenodo.org/records/8196385/files/HDFS_v1.zip?download=1",
+    "bytes": 186645559,
+    "md5Published": "76a24b4d9a6164d543fb275f89773260",
+    "md5Observed": "76a24b4d9a6164d543fb275f89773260",
+    "sha256Observed": "04f919f2185821f23f045dca611a7586429bdabc601bd7b43f30005f8e289b01",
+    "reusedExistingDownload": false,
+    "seconds": 35.629
+   },
+   {
+    "name": "BGL",
+    "datasetId": "DS02",
+    "url": "https://zenodo.org/records/8196385/files/BGL.zip?download=1",
+    "bytes": 57489019,
+    "md5Published": "4452953c470f2d95fcb32d5f6e733f7a",
+    "md5Observed": "4452953c470f2d95fcb32d5f6e733f7a",
+    "sha256Observed": "d67fd82a711aea0157a9b83175892c6ee60e384a2ddf5bc51f39118453816da8",
+    "reusedExistingDownload": false,
+    "seconds": 18.621
+   }
+  ]
+ },
+ "preparation": {
+  "HDFS_v1": {
+   "lines": 11175629,
+   "parseFailures": 0,
+   "linesWithoutBlock": 0,
+   "multiBlockLines": 0,
+   "events": 11175629,
+   "labelRows": 575061,
+   "blocksObserved": 575061,
+   "labelledButUnobserved": 0,
+   "observedButUnlabelled": 0,
+   "units": 575061,
+   "positives": 16838,
+   "eventKeys": 53,
+   "seconds": 177.347,
+   "duplicates": {
+    "distinctCountVectors": 597,
+    "units": 575061,
+    "duplicateUnitShare": 0.998962,
+    "labelConflictingVectors": 9,
+    "unitsInLabelConflictingVectors": 550
+   },
+   "digest": "b38ec616fd40886834b488c17c47a1d7e564d165f7dfdf4bf595550f9a8082bc"
+  },
+  "BGL": {
+   "lines": 4747963,
+   "parseFailures": 0,
+   "alertLines": 348460,
+   "events": 4747963,
+   "nonMonotoneEpochSteps": 0,
+   "units": 14494,
+   "positives": 1054,
+   "eventKeys": 751,
+   "seconds": 50.567,
+   "duplicates": {
+    "distinctCountVectors": 6339,
+    "units": 14494,
+    "duplicateUnitShare": 0.562647,
+    "labelConflictingVectors": 0,
+    "unitsInLabelConflictingVectors": 0
+   },
+   "digest": "972b1b095a014a0a884627cd06154b78e844ab7e49eedbef05e7fd499e4f5267"
+  },
+  "peakRssMiB": 704.6
+ },
+ "perDataset": {
+  "HDFS_v1": {
+   "dataset": "HDFS_v1",
+   "environment": {
+    "python": "3.12.3",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.7.2",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "cpus": 4
+   },
+   "note": "standalone prototype measurements on this host only",
+   "templatingLinesPerSecond": 57920.278712562904,
+   "featureExtraction": {
+    "units": 86268,
+    "repetitions": 5,
+    "medianSeconds": 0.04684075299996948,
+    "unitsPerSecond": 1841729.5725381742
+   },
+   "training": {
+    "ISOLATION_FOREST": {
+     "repetitions": 3,
+     "trainUnits": 272902,
+     "features": 41,
+     "fitSecondsMedian": 0.34059062500000437,
+     "fitSecondsAll": [
+      0.34059062500000437,
+      0.33750503600003867,
+      0.34394769699997596
+     ],
+     "cpuUtilizationMedian": 1.2240458321778795,
+     "peakRssMiBMax": 646.0703125,
+     "rssBeforeMiB": 466.71875
+    },
+    "LOGISTIC_REGRESSION": {
+     "repetitions": 3,
+     "trainUnits": 272902,
+     "features": 41,
+     "fitSecondsMedian": 1.6714877070000966,
+     "fitSecondsAll": [
+      1.5621410609999202,
+      1.764457984000046,
+      1.6714877070000966
+     ],
+     "cpuUtilizationMedian": 3.538201392228162,
+     "peakRssMiBMax": 863.71875,
+     "rssBeforeMiB": 517.9453125
+    },
+    "RANDOM_FOREST": {
+     "repetitions": 3,
+     "trainUnits": 272902,
+     "features": 41,
+     "fitSecondsMedian": 7.8328562719998445,
+     "fitSecondsAll": [
+      7.898463957999866,
+      7.798903936999977,
+      7.8328562719998445
+     ],
+     "cpuUtilizationMedian": 2.939012541526072,
+     "peakRssMiBMax": 906.4140625,
+     "rssBeforeMiB": 778.3515625
+    }
+   },
+   "inference": {
+    "engineInputUnits": 23342,
+    "models": {
+     "ISOLATION_FOREST": {
+      "loadVerifySeconds": 0.12272717399991961,
+      "singleUnitLatencyMs": {
+       "n": 1000,
+       "median": 3.2962654998982543,
+       "p95": 4.446406850047422,
+       "max": 7.218131999934485
+      },
+      "engineBatch": {
+       "units": 23342,
+       "seconds": 6.16052125300007,
+       "unitsPerSecond": 3788.965095872827,
+       "peakRssMiB": 814.94140625
+      },
+      "modelOnlyScalingSingleThreadedCaller": [
+       {
+        "rows": 1000,
+        "seconds": 0.007590709000169227,
+        "rowsPerSecond": 131739.9995148946,
+        "peakRssMiB": 799.72265625
+       },
+       {
+        "rows": 10000,
+        "seconds": 0.041073446999916996,
+        "rowsPerSecond": 243466.2958777287,
+        "peakRssMiB": 799.7265625
+       },
+       {
+        "rows": 100000,
+        "seconds": 0.30154435500003274,
+        "rowsPerSecond": 331626.17154610355,
+        "peakRssMiB": 862.2890625
+       }
+      ],
+      "artifactBytes": {
+       "decision.json": 366,
+       "feature_pipeline.json": 11083,
+       "model.skops": 2915450
+      }
+     },
+     "LOGISTIC_REGRESSION": {
+      "loadVerifySeconds": 0.003566478000038842,
+      "singleUnitLatencyMs": {
+       "n": 1000,
+       "median": 0.5079835000287858,
+       "p95": 0.5611796000039249,
+       "max": 3.283115999920483
+      },
+      "engineBatch": {
+       "units": 23342,
+       "seconds": 6.256376343000056,
+       "unitsPerSecond": 3730.913666361549,
+       "peakRssMiB": 874.80859375
+      },
+      "modelOnlyScalingSingleThreadedCaller": [
+       {
+        "rows": 1000,
+        "seconds": 0.0010091869999087066,
+        "rowsPerSecond": 990896.6327256121,
+        "peakRssMiB": 834.34375
+       },
+       {
+        "rows": 10000,
+        "seconds": 0.003151742000000013,
+        "rowsPerSecond": 3172848.5389984204,
+        "peakRssMiB": 834.34375
+       },
+       {
+        "rows": 100000,
+        "seconds": 0.04102884400003859,
+        "rowsPerSecond": 2437309.713135129,
+        "peakRssMiB": 903.90234375
+       }
+      ],
+      "artifactBytes": {
+       "decision.json": 459,
+       "feature_pipeline.json": 11083,
+       "model.skops": 31907
+      }
+     },
+     "RANDOM_FOREST": {
+      "loadVerifySeconds": 0.30461206400013907,
+      "singleUnitLatencyMs": {
+       "n": 1000,
+       "median": 34.51444050006103,
+       "p95": 45.82132345003629,
+       "max": 67.04740700001821
+      },
+      "engineBatch": {
+       "units": 23342,
+       "seconds": 6.314025503000039,
+       "unitsPerSecond": 3696.849179482932,
+       "peakRssMiB": 900.328125
+      },
+      "modelOnlyScalingSingleThreadedCaller": [
+       {
+        "rows": 1000,
+        "seconds": 0.04437558400013586,
+        "rowsPerSecond": 22534.914695363525,
+        "peakRssMiB": 870.7265625
+       },
+       {
+        "rows": 10000,
+        "seconds": 0.05530092200001491,
+        "rowsPerSecond": 180828.81149788614,
+        "peakRssMiB": 870.7265625
+       },
+       {
+        "rows": 100000,
+        "seconds": 0.20325301700017917,
+        "rowsPerSecond": 491997.61694022897,
+        "peakRssMiB": 874.89453125
+       }
+      ],
+      "artifactBytes": {
+       "decision.json": 466,
+       "feature_pipeline.json": 11083,
+       "model.skops": 8780844
+      }
+     }
+    }
+   }
+  },
+  "BGL": {
+   "dataset": "BGL",
+   "environment": {
+    "python": "3.12.3",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.7.2",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "cpus": 4
+   },
+   "note": "standalone prototype measurements on this host only",
+   "templatingLinesPerSecond": 53296.90144755496,
+   "featureExtraction": {
+    "units": 2166,
+    "repetitions": 5,
+    "medianSeconds": 0.0010150409998459509,
+    "unitsPerSecond": 2133903.9510017093
+   },
+   "training": {
+    "ISOLATION_FOREST": {
+     "repetitions": 3,
+     "trainUnits": 8696,
+     "features": 285,
+     "fitSecondsMedian": 0.7127019290001044,
+     "fitSecondsAll": [
+      0.7127019290001044,
+      0.7235373759999675,
+      0.671853247999934
+     ],
+     "cpuUtilizationMedian": 1.863321974399372,
+     "peakRssMiBMax": 307.8203125,
+     "rssBeforeMiB": 204.265625
+    },
+    "LOGISTIC_REGRESSION": {
+     "repetitions": 3,
+     "trainUnits": 8696,
+     "features": 285,
+     "fitSecondsMedian": 1.1800113280000915,
+     "fitSecondsAll": [
+      1.1382883460000812,
+      1.2189265119998254,
+      1.1800113280000915
+     ],
+     "cpuUtilizationMedian": 3.9255167404627165,
+     "peakRssMiBMax": 368.77734375,
+     "rssBeforeMiB": 307.73828125
+    },
+    "RANDOM_FOREST": {
+     "repetitions": 3,
+     "trainUnits": 8696,
+     "features": 285,
+     "fitSecondsMedian": 0.8452023540000937,
+     "fitSecondsAll": [
+      0.8952938229999745,
+      0.807081387999915,
+      0.8452023540000937
+     ],
+     "cpuUtilizationMedian": 2.7480450893513027,
+     "peakRssMiBMax": 378.39453125,
+     "rssBeforeMiB": 368.7734375
+    }
+   },
+   "inference": {
+    "engineInputUnits": 479,
+    "models": {
+     "ISOLATION_FOREST": {
+      "loadVerifySeconds": 0.42032400799985226,
+      "singleUnitLatencyMs": {
+       "n": 479,
+       "median": 10.810992999950031,
+       "p95": 29.305735000070797,
+       "max": 60.74898699989717
+      },
+      "engineBatch": {
+       "units": 479,
+       "seconds": 2.212983217000101,
+       "unitsPerSecond": 216.44990179786717,
+       "peakRssMiB": 462.734375
+      },
+      "modelOnlyScalingSingleThreadedCaller": [
+       {
+        "rows": 1000,
+        "seconds": 0.06460385000013957,
+        "rowsPerSecond": 15478.953653657476,
+        "peakRssMiB": 462.734375
+       },
+       {
+        "rows": 10000,
+        "seconds": 1.0327297620001445,
+        "rowsPerSecond": 9683.075251586097,
+        "peakRssMiB": 510.1796875
+       },
+       {
+        "rows": 100000,
+        "seconds": 15.646692567999935,
+        "rowsPerSecond": 6391.127042689935,
+        "peakRssMiB": 1064.90625
+       }
+      ],
+      "artifactBytes": {
+       "decision.json": 367,
+       "feature_pipeline.json": 62916,
+       "model.skops": 9469013
+      }
+     },
+     "LOGISTIC_REGRESSION": {
+      "loadVerifySeconds": 0.004974115999857531,
+      "singleUnitLatencyMs": {
+       "n": 479,
+       "median": 0.7817450000402459,
+       "p95": 18.728316400120068,
+       "max": 71.69825100004346
+      },
+      "engineBatch": {
+       "units": 479,
+       "seconds": 2.3225616580000406,
+       "unitsPerSecond": 206.23779711082773,
+       "peakRssMiB": 684.62890625
+      },
+      "modelOnlyScalingSingleThreadedCaller": [
+       {
+        "rows": 1000,
+        "seconds": 0.0025681209999675048,
+        "rowsPerSecond": 389389.75227906054,
+        "peakRssMiB": 467.18359375
+       },
+       {
+        "rows": 10000,
+        "seconds": 0.025925704999963273,
+        "rowsPerSecond": 385717.5725795756,
+        "peakRssMiB": 527.00390625
+       },
+       {
+        "rows": 100000,
+        "seconds": 0.31418947699989985,
+        "rowsPerSecond": 318279.27833506616,
+        "peakRssMiB": 1135.96484375
+       }
+      ],
+      "artifactBytes": {
+       "decision.json": 474,
+       "feature_pipeline.json": 62916,
+       "model.skops": 39738
+      }
+     },
+     "RANDOM_FOREST": {
+      "loadVerifySeconds": 0.3122091929999442,
+      "singleUnitLatencyMs": {
+       "n": 479,
+       "median": 35.6480069999634,
+       "p95": 60.94556730010935,
+       "max": 117.0402960001411
+      },
+      "engineBatch": {
+       "units": 479,
+       "seconds": 2.161983629999895,
+       "unitsPerSecond": 221.55579411118077,
+       "peakRssMiB": 701.46875
+      },
+      "modelOnlyScalingSingleThreadedCaller": [
+       {
+        "rows": 1000,
+        "seconds": 0.055530134999798975,
+        "rowsPerSecond": 18008.240030455898,
+        "peakRssMiB": 484.02734375
+       },
+       {
+        "rows": 10000,
+        "seconds": 0.09989512099991771,
+        "rowsPerSecond": 100104.98911161274,
+        "peakRssMiB": 521.2265625
+       },
+       {
+        "rows": 100000,
+        "seconds": 0.904429349999873,
+        "rowsPerSecond": 110566.95583797015,
+        "peakRssMiB": 1010.59765625
+       }
+      ],
+      "artifactBytes": {
+       "decision.json": 467,
+       "feature_pipeline.json": 62916,
+       "model.skops": 11646792
+      }
+     }
+    }
+   }
+  }
+ },
+ "experimentWallSeconds": {
+  "HDFS_v1": 187.33833759599997,
+  "BGL": 368.5214937889999
+ }
+}
