@@ -1,0 +1,185 @@
+{
+  "record": "A01_PUBLICATION_RECORD.md",
+  "baseline": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "publication_branch": "feature/veritrace-frontend",
+  "historical_acceptance": {
+    "source": "A01_RESULTS.json",
+    "counts": {
+      "PASS": 28
+    },
+    "preserved_unchanged": true
+  },
+  "reconciled_acceptance": {
+    "A01-01": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-02": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-03": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-04": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-05": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-06": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-07": {
+      "original": "PASS",
+      "reconciled": "PARTIAL",
+      "basis": "Command operational on synthetic data. Of canonical DASH-01 filters (time, case, source, trust state, risk category, availability) only trust state is implemented: unmet. Missing recalculation request is a correctly enforced authorization boundary (no human request grant on CAP-21-01; spec routes it through an allowed case action in a planned section), not a defect."
+    },
+    "A01-08": {
+      "original": "PASS",
+      "reconciled": "PARTIAL",
+      "basis": "DASH-13 historical-time filter and as-of timestamp load not implemented (mandatory per spec); no separate origin/owner filter. Remaining Assets functionality operational."
+    },
+    "A01-09": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-10": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-11": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-12": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-13": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-14": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-15": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-16": {
+      "original": "PASS",
+      "reconciled": "PARTIAL",
+      "basis": "Automated (Playwright/axe) and scripted keyboard, focus and zoom checks pass (A01_PUBLICATION_A11Y_CHECKS.json). No manual keyboard walkthrough or screen-reader validation performed. No WCAG 2.2 AA conformance claimed."
+    },
+    "A01-17": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-18": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-19": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-20": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-21": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-22": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-23": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-24": {
+      "original": "PASS",
+      "reconciled": "PARTIAL",
+      "basis": "Clean npm ci + gates verified in place and on a fresh clone of the exact commit within the same cloud workspace. Independent reproduction on another host not performed."
+    },
+    "A01-25": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-26": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    },
+    "A01-27": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged. Re-confirmed at publication: research/veritrace-llm (0b296ae) now exists remotely and is untouched, with the other protected branches."
+    },
+    "A01-28": {
+      "original": "PASS",
+      "reconciled": "PASS",
+      "basis": "Unchanged from original."
+    }
+  },
+  "source_disagreement_dispositions": {
+    "SD-A01-01": "RESOLVED: canonical terminology retained",
+    "SD-A01-02": "RESOLVED: preferred branch feature/veritrace-frontend; fallback only if refused; outcome reported in publication response",
+    "SD-A01-03": "RESOLVED_FOR_PROTOTYPE_SCOPE: local accessible components accepted; Cytoscape.js deferred to A02 provenance graph; stack not production-approved"
+  },
+  "open_design_decisions": [
+    "OD-01 Canonical frontend stack (ARCH-14) remains unresolved; A01 stack is experimental.",
+    "OD-02 Final verification/trust outcome vocabulary and whether the backend or UI computes summaries (IR-03).",
+    "OD-03 IF-31 projection contract, cursor/snapshot and error taxonomy (IR-01, IR-02).",
+    "OD-04 Runtime permission projection from M03 replacing static matrix derivation (IR-05).",
+    "OD-05 Routing model (hash router chosen for static hosting; may change with deployment architecture).",
+    "OD-06 Charts chunk size (126.7 kB gzip); lazy-loading Command charts not yet applied.",
+    "OD-07 Accessibility platform/interaction scope for NFR-13 and manual assistive-technology testing plan."
+  ],
+  "pre_commit_gate": {
+    "node": "22.23.5",
+    "npm": "10.9.9",
+    "npm_ci": "PASS",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "vitest": "116/116",
+    "playwright": "72 passed, 34 opt-in skipped",
+    "added_functional_tests": 0,
+    "npm_audit": "0 vulnerabilities (all and --omit=dev); advisory coverage only",
+    "lockfile_sha256": "1c5a393d2e00b9b7eaf80664743d198b6c05a4e3a886269bb1653cfffe01c06c"
+  },
+  "integration_handoff": "PRESERVED_PENDING_CODEX_REVIEW (IR-01..IR-12 not approved contracts)",
+  "reconciled_counts": {
+    "PASS": 24,
+    "PARTIAL": 4
+  }
+}

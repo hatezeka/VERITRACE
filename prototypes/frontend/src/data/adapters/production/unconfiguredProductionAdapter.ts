@@ -1,0 +1,32 @@
+/**
+ * Placeholder for the FUTURE production adapter.
+ *
+ * Deliberately unimplemented: no endpoint, host or loopback address is configured, and no
+ * request is made. Every read returns `unavailable` and every action is denied, so selecting
+ * this adapter can never fabricate data or a verification outcome. Implementation requires the
+ * approved IF-31 projection contract and the interface decisions listed in
+ * docs/cloud/package-a/a01/A01_INTEGRATION_HANDOFF.md.
+ */
+import type { DataAdapter } from '../types';
+import type { Provenance, ViewResult } from '../../../domain/viewModels';
+
+const PROVENANCE: Provenance = { mode: 'NONE', fixtureSet: 'none', adapter: 'production-unconfigured' };
+
+function unavailable<T>(): Promise<ViewResult<T>> {
+  return Promise.resolve({ state: 'unavailable', dependency: 'VERITRACE API (not configured; contract unapproved)', lastObserved: null, provenance: PROVENANCE });
+}
+
+export function createUnconfiguredProductionAdapter(): DataAdapter {
+  return {
+    id: 'production-unconfigured',
+    mode: 'PRODUCTION_UNCONFIGURED',
+    getCommandOverview: () => unavailable(),
+    listAssets: () => unavailable(),
+    getAsset: () => unavailable(),
+    listOrganizations: () => unavailable(),
+    getOrganization: () => unavailable(),
+    listPrincipals: () => unavailable(),
+    getPrincipal: () => unavailable(),
+    simulateAction: () => Promise.resolve({ outcome: 'DENIED', reason: 'Production adapter is not configured; no action can be performed.' }),
+  };
+}
