@@ -73,3 +73,6 @@ export function projectAction(
 export function canSeeDashboard(actorId: string): boolean {
   return Boolean(findGrant(actorId, 'CAP-23-04', 'read') ?? findGrant(actorId, 'CAP-23-04', 'observe'));
 }
+
+/** Operations whose grant yields a read projection in the prototype (execute is a service effect, not a UI read). */
+export const READ_OPS: readonly Operation[] = ['read', 'observe', 'manage', 'approve', 'request', 'adjudicate', 'review', 'prepare', 'verify'];

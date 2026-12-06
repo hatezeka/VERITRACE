@@ -1,5 +1,5 @@
 import { Lock, ShieldCheck } from 'lucide-react';
-import { SECTIONS, SECTION_GROUPS, type SectionDef } from './sections';
+import { SECTIONS, SECTION_GROUPS, isDeveloped, type SectionDef } from './sections';
 import { href } from './router';
 import { cn } from '../components/ui/cn';
 import { rolesWithProjection } from '../components/ViewStates';
@@ -43,7 +43,7 @@ export function Sidebar({ activeSlug, actorId, onNavigate }: { activeSlug: strin
                     >
                       <Icon aria-hidden="true" size={16} className={active ? 'text-accent' : 'text-ink-3 group-hover:text-ink-2'} />
                       <span className="flex-1 truncate">{s.name}</span>
-                      {!s.a01 && (
+                      {!isDeveloped(s) && (
                         <span className="rounded border border-line px-1 text-[9.5px] font-semibold uppercase tracking-wide text-ink-3">
                           Planned
                         </span>
@@ -63,7 +63,7 @@ export function Sidebar({ activeSlug, actorId, onNavigate }: { activeSlug: strin
           </div>
         ))}
       </div>
-      <p className="border-t border-line px-4 py-2.5 text-[10.5px] text-ink-3">Master Architecture V3.0 · P33 prototype (A01)</p>
+      <p className="border-t border-line px-4 py-2.5 text-[10.5px] text-ink-3">Master Architecture V3.0 · P33 prototype (A01–A02)</p>
     </nav>
   );
 }

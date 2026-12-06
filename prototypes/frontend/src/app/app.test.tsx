@@ -23,13 +23,14 @@ beforeEach(() => {
 });
 
 describe('application shell', () => {
-  it('exposes all sixteen canonical sections; twelve are labelled planned', async () => {
+  it('exposes all sixteen canonical sections; eight are labelled planned (A02: was twelve in A01)', async () => {
     renderAt('#/command');
     await settled();
     const nav = screen.getAllByRole('navigation', { name: 'Dashboard sections' })[0]!;
     const links = within(nav).getAllByRole('link').filter((l) => l.hasAttribute('data-section'));
     expect(links.map((l) => l.getAttribute('data-section'))).toEqual(SECTIONS.map((s) => s.id));
-    expect(within(nav).getAllByText('Planned')).toHaveLength(12);
+    // A02 (CLAUDE.A02): DASH-02..05 became developed sections, so 16 − 8 developed = 8 planned (A01 value: 12).
+    expect(within(nav).getAllByText('Planned')).toHaveLength(8);
     for (const s of SECTIONS) expect(within(nav).getByText(s.name)).toBeInTheDocument();
   });
 

@@ -11,7 +11,8 @@ import type {
   AssetQuery, AssetVM, CommandOverviewVM, OrganizationVM, Page, PrincipalQuery, PrincipalVM,
   Provenance, SimulatedActionResult, ViewResult,
 } from '../../../domain/viewModels';
-import { findGrant, projectAction, type Operation } from '../../../domain/permissions';
+import { findGrant, projectAction, READ_OPS } from '../../../domain/permissions';
+import { createForensicMethods } from './syntheticForensics';
 import { parseLifecycle, parseOutcome } from '../../../domain/status';
 import { SECTIONS } from '../../../app/sections';
 
@@ -33,8 +34,7 @@ const clone = <T,>(v: T): T => structuredClone(v);
 
 /** Any non-execute grant on any listed capability (execute is a service effect, not a UI read). */
 function hasAnyGrant(actorId: string, caps: string[]): boolean {
-  const ops: Operation[] = ['read', 'observe', 'manage', 'approve', 'request', 'adjudicate', 'review', 'prepare'];
-  return caps.some((c) => ops.some((o) => findGrant(actorId, c, o)));
+  return caps.some((c) => READ_OPS.some((o) => findGrant(actorId, c, o)));
 }
 
 const capsOf = (slug: string) => SECTIONS.find((s) => s.slug === slug)?.projectionCapabilities ?? [];
@@ -90,6 +90,7 @@ export function createSyntheticAdapter(opts: SyntheticAdapterOptions = {}): Data
     id: 'synthetic-adapter',
     mode: 'SYNTHETIC',
     simulatedLog: log,
+    ...createForensicMethods({ respond, ready, denied }),
 
     getCommandOverview(scope) {
       return respond<CommandOverviewVM>(

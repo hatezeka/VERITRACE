@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownLeft, Server } from 'lucide-react';
 import { Dialog } from '../components/ui/Dialog';
 import { SearchInput } from '../components/ui/Input';
-import { SECTIONS } from './sections';
+import { SECTIONS, isDeveloped } from './sections';
 import { href, navigate } from './router';
 import { useApp } from './AppContext';
 import type { AssetVM } from '../domain/viewModels';
@@ -22,6 +22,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   const { adapter, scope } = useApp();
   const [q, setQ] = useState('');
   const [assets, setAssets] = useState<AssetVM[]>([]);
+  const [records, setRecords] = useState<Result[]>([]);
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -29,17 +30,29 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
     if (!open) {
       setQ('');
       setAssets([]);
+      setRecords([]);
       return;
     }
     const text = q.trim();
     if (text.length < 2) {
       setAssets([]);
+      setRecords([]);
       return;
     }
     let live = true;
     const t = window.setTimeout(() => {
       void adapter.listAssets(scope, { text, assetClass: '', lifecycle: '', evidence: '', page: 1, pageSize: 6 }).then((r) => {
         if (live) setAssets(r.state === 'ready' || r.state === 'partial' ? r.data.items : []);
+      });
+      // A02 records, through the same scope-aware adapter (denied or hidden records never appear).
+      void Promise.all([
+        adapter.listEvidence(scope, { text, evidenceType: '', kind: '', source: '', incident: '', classification: '', retention: '', integrity: '', version: 'latest', page: 1, pageSize: 4 }),
+        adapter.listIncidents(scope, { text, state: '', severity: '', owner: '', rule: '', evidence: '', from: '', to: '' }),
+      ]).then(([ev, inc]) => {
+        if (!live) return;
+        const evs = ev.state === 'ready' || ev.state === 'partial' ? ev.data.items.map((e) => ({ key: `${e.id}@${e.version}`, label: e.title, hint: `${e.id} v${e.version} · synthetic evidence`, to: href('evidence-vault', e.id, { v: String(e.version) }) })) : [];
+        const incs = inc.state === 'ready' || inc.state === 'partial' ? inc.data.slice(0, 4).map((i) => ({ key: i.id, label: i.title, hint: `${i.id} · synthetic incident`, to: href('incident-management', i.id) })) : [];
+        setRecords([...evs, ...incs]);
       });
     }, 150);
     return () => {
@@ -53,12 +66,12 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
     const sec = SECTIONS.filter((s) => !t || s.name.toLowerCase().includes(t) || s.id.toLowerCase().includes(t)).map((s) => ({
       key: s.id,
       label: s.name,
-      hint: `${s.id}${s.a01 ? '' : ' · planned'}`,
+      hint: `${s.id}${isDeveloped(s) ? '' : ' · planned'}`,
       to: href(s.slug),
     }));
     const ast = assets.map((a) => ({ key: a.id, label: a.name, hint: `${a.id} · synthetic asset`, to: href('assets', a.id) }));
-    return [...sec, ...ast].slice(0, 14);
-  }, [q, assets]);
+    return [...sec, ...ast, ...records].slice(0, 18);
+  }, [q, assets, records]);
 
   useEffect(() => setActive(0), [q]);
 

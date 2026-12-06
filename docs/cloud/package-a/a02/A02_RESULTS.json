@@ -1,0 +1,412 @@
+{
+  "A02_STATUS": "IMPLEMENTED_PROTOTYPE_PENDING_REVIEW (uncommitted; publication not authorized)",
+  "ACTIVE_BRANCH": "feature/veritrace-frontend (local working tree; uncommitted)",
+  "BASELINE_COMMIT": "e86f6b9f84ecab3e628f55bb77a6f07e9dde7d5b",
+  "DATE": "2026-12-06",
+  "IMPLEMENTED_SECTIONS": {
+    "A01": [
+      "DASH-01 Command",
+      "DASH-13 Assets",
+      "DASH-14 Organizations",
+      "DASH-15 Users and Roles"
+    ],
+    "A02": [
+      "DASH-02 Evidence Vault",
+      "DASH-03 Evidence Provenance",
+      "DASH-04 Chain of Custody",
+      "DASH-05 Incident Management"
+    ]
+  },
+  "TOTAL_DEVELOPED_SECTIONS": 8,
+  "REMAINING_PLANNED_SECTIONS": [
+    "DASH-06 SOC",
+    "DASH-07 Threat Intelligence",
+    "DASH-08 Artificial Intelligence",
+    "DASH-09 Registry",
+    "DASH-10 Independent Verification",
+    "DASH-11 Reports",
+    "DASH-12 Audit",
+    "DASH-16 System Health"
+  ],
+  "STORIES_AND_INNOVATIONS": {
+    "stories": [
+      "US-M23-007",
+      "US-M23-008",
+      "US-M23-009",
+      "US-M23-010"
+    ],
+    "innovations_presented": [
+      "IN-02 Evidence Provenance Graph",
+      "IN-03 Missing Evidence Detection",
+      "IN-04 Independent Verification Toolkit (presentation of per-check results only; no verifier executed)"
+    ],
+    "story_status_note": "Implementation and acceptance status in the canonical story register are NOT changed; Definition of Done requires genuine integrations."
+  },
+  "DEPENDENCY_ADDED": {
+    "cytoscape": "3.35.0 (exact pin, MIT, zero runtime dependencies, bundled TypeScript types, lazy chunk)"
+  },
+  "TESTS": {
+    "A01_VITEST_REGRESSION": "116/116 passed (6 files)",
+    "A01_PLAYWRIGHT_REGRESSION": "72 passed, 34 opt-in skipped (screenshots/perf), on final build",
+    "NEW_A02_VITEST": "96/96 passed (forensics.a02 / provenanceGraph.a02 / forensic.a02 / sections.a02)",
+    "NEW_A02_PLAYWRIGHT": "110/110 passed (a02.spec 14 desktop; a02-a11y 72; a02-responsive 24) + 35 screenshot captures + 1 perf run",
+    "TOTAL_VITEST": "212/212",
+    "flake_found_and_fixed": "Graph pointer-click test failed 1/20 under parallel load (late layout shift before click). Test now waits for fonts and re-reads geometry per attempt; 40/40 under 10× repeat with 6 workers. Product behavior unchanged.",
+    "defects_found_by_tests_and_fixed": [
+      "boundForRender dropped edges to absent endpoints, hiding missing parents",
+      "82 px horizontal overflow at 320–390 px (badges/buttons did not wrap)",
+      "filter panel collapsed on reset (controlled <details>)",
+      "relationship buttons failed WCAG 2.5.3 label-in-name",
+      "graph viewport animation ignored OS prefers-reduced-motion"
+    ]
+  },
+  "TYPECHECK_STATUS": "PASS",
+  "PRODUCTION_BUILD_STATUS": "PASS (vite 8.4.1)",
+  "DEPENDENCY_SECURITY_STATUS": "npm audit: 0 advisories (all deps and --omit=dev) at 2026-12-06. Zero advisories reflects the advisory database coverage at that time only; it is not proof of security. Production packages 45: MIT 31, ISC 12, BSD-3-Clause 1, MIT AND ISC AND BSD-3-Clause 1.",
+  "CANONICAL_SOURCE_HASHES": {
+    "docs/product/ROLE_CAPABILITY_MATRIX.csv": "42fa308abb062e8f30fdabb06d6e5bf5ce602eeaad2163bced9e968f9e931e9a",
+    "docs/product/PRODUCT_CAPABILITY_REGISTER.json": "f1ab1c5eb5a0b1a15e26ac8b2e63d1451d7877fb47ce09c776a2ef63e2fe47f1",
+    "docs/architecture/MASTER_ARCHITECTURE_V3.0.json": "d3b88269763a4c05b31d7826950ff39bb356ec60a474d05c56059a12bc4d7004",
+    "docs/product/FRONTEND_FUNCTIONAL_SPECIFICATION.md": "bdadaf520f0ffedd682eb53e84b073c3691360c5d10be366ddbfd896129dc93e",
+    "docs/product/ACTORS_AND_PERMISSIONS.md": "c9fb0d18b834ace25d8b4fcd359225d0907346d61c1a68c159e4c6b72c183351",
+    "docs/product/USER_STORY_REGISTER.json": "82fb086b931e77a1f80d3260193077d08bbefc5760b1d9a6f45789399f6b47f2",
+    "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624",
+    "docs/product/INTERNAL_INTERFACE_SPECIFICATION.md": "6cd196c6397e9f4bbde7a9304b10dbad95b4fa04de9b996acc89c8c5811e7e0d",
+    "docs/product/EVIDENCE_LIFECYCLE_SPECIFICATION.md": "8ddf9b8ee6a564dc3875721aa177e0eba395d3800090c946a3e77471cac0550f",
+    "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md": "3d5bd019dffed6e6df156bf82e6b417d7fcd1460df55eda4fe892a0fa04b530c",
+    "docs/product/INDEPENDENT_VERIFIER_SPECIFICATION.md": "b0efcb16ae48b7dd5b66ec65f50642afd3a83dfc7162d3124c000c2aa8a8b73c",
+    "docs/product/MODULE_FUNCTIONAL_CONTRACTS.json": "72b2b4f2ed0ef0bc92a2a810f9cfb3e1b1aa82bc81454f2ec1d534f0c9c78a19",
+    "docs/product/DOMAIN_ENTITY_CATALOG.json": "9df0ca01e9539e44aab39641edde783ae9d734040b40b2dcc31b008541489ba7",
+    "docs/security/SECURITY_CONTROL_CATALOG.json": "5532526e6c058e39fb51c9950df6e33f129553b470ece8d9435465565faa95a0",
+    "docs/cloud/package-c/PACKAGE_C_CUMULATIVE_HANDOFF.md @ abc5b7a4b4 (read-only, git show)": "1b304e8b5724c2a01ec4246b4af917ead96ac3092a42056c4d93c3c71f7ab723",
+    "docs/cloud/package-c/C02_INTEGRATION_HANDOFF.md @ abc5b7a4b4 (read-only, git show)": "e84243be46203ec16ca072abc05b43cc06a502a54d72dff7b38e10c84782b733",
+    "docs/cloud/package-c/C03_INTEGRATION_HANDOFF.md @ abc5b7a4b4 (read-only, git show)": "f8dd5ddf9ad22b25ba8c2f5572502404bbe84ca0a722032f28400f3df4b5c854"
+  },
+  "CANONICAL_SOURCE_HASH_CHECK": "The nine sources recorded in A01_RESULTS.json are byte-identical (SHA-256 match). The other sources were first relied on in A02; their hashes are recorded here.",
+  "SCREENSHOT_PATHS": [
+    "docs/cloud/package-a/a02/screenshots/desktop-custody-broken.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-custody-disputed.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-custody-sod-blocked.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-incident-detail.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-incident-gaps.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-incident-review-sod.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-incidents.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-provenance-edge-conflicted.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-provenance-forbidden-cycle-light.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-provenance-incident.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-provenance-missing-parent.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-provenance-scale-1000.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-provenance-table.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-provenance-verifier-slice.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-state-denied-vault.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-state-error-incidents.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-state-partial-custody.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-state-stale-incident.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-state-unavailable-vault.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-vault-checks-light.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-vault-detail-invalid.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-vault-digests.png",
+    "docs/cloud/package-a/a02/screenshots/desktop-vault.png",
+    "docs/cloud/package-a/a02/screenshots/mobile-custody-disputed.png",
+    "docs/cloud/package-a/a02/screenshots/mobile-incident-detail.png",
+    "docs/cloud/package-a/a02/screenshots/mobile-incidents.png",
+    "docs/cloud/package-a/a02/screenshots/mobile-provenance-incident.png",
+    "docs/cloud/package-a/a02/screenshots/mobile-vault-detail-invalid.png",
+    "docs/cloud/package-a/a02/screenshots/mobile-vault.png",
+    "docs/cloud/package-a/a02/screenshots/tablet-custody-disputed.png",
+    "docs/cloud/package-a/a02/screenshots/tablet-incident-detail.png",
+    "docs/cloud/package-a/a02/screenshots/tablet-incidents.png",
+    "docs/cloud/package-a/a02/screenshots/tablet-provenance-incident.png",
+    "docs/cloud/package-a/a02/screenshots/tablet-vault-detail-invalid.png",
+    "docs/cloud/package-a/a02/screenshots/tablet-vault.png"
+  ],
+  "PERFORMANCE_RESULTS": "A02_PERFORMANCE_RESULTS.json (derived) and A02_PERFORMANCE_RAW.json (raw)",
+  "SOURCE_DISAGREEMENTS": [
+    {
+      "id": "SD-A02-01",
+      "sources": "CLAUDE.A02 directive §1/§9 vs MASTER_ARCHITECTURE_V3.0 DASH-03 and FRONTEND_FUNCTIONAL_SPECIFICATION",
+      "detail": "Directive names the section 'Evidence Provenance Graph'; the canonical section is 'DASH-03 Evidence Provenance'. 'Evidence Provenance Graph' is the canonical name of innovation IN-02.",
+      "impact": "Naming only.",
+      "resolution": "Canonical section name used (directive §4: canonical specifications take precedence); the graph is presented as the IN-02 capability within DASH-03.",
+      "escalation": "None required; informational."
+    },
+    {
+      "id": "SD-A02-02",
+      "sources": "A01 fixtures.ts (A01-FIX-v1, INC-SYN-0005) vs STATE_MACHINE_SPECIFICATION SM-09",
+      "detail": "A01 fixture used incident state 'CONTAINED', which is not an SM-09 state.",
+      "impact": "A02 incident views would have shown an unrecognised state for an A01 record.",
+      "resolution": "Fixture value changed to INVESTIGATING (synthetic data only; one-line change, A01 tests unaffected). Recorded here rather than silently.",
+      "escalation": "Developer review of the corrected A01 fixture."
+    },
+    {
+      "id": "SD-A02-03",
+      "sources": "A01 status vocabulary (src/domain/status.ts; A01 OD-02) vs INDEPENDENT_VERIFIER_SPECIFICATION / SM-02 check outcomes",
+      "detail": "A01 display vocabulary (VERIFIED, PENDING, STALE…) differs from the verifier check vocabulary (VALID, UNTRUSTED, NOT_APPLICABLE…).",
+      "impact": "Two vocabularies co-exist in the app; A02 forensic checks use the verifier vocabulary verbatim; A01 views unchanged.",
+      "resolution": "Kept separate; no mapping invented.",
+      "escalation": "Codex decision with A01 OD-02 / IR-03."
+    },
+    {
+      "id": "SD-A02-04",
+      "sources": "EVIDENCE_PROVENANCE_GRAPH_MODEL node list vs Package C C02 handoff (SD-C02-3)",
+      "detail": "generated_by/performed_by relationships require an ACTIVITY node, which is not in the canonical node list.",
+      "impact": "A02-09 PARTIAL.",
+      "resolution": "ACTIVITY rendered as a distinct, labelled type following OD-G-2; not presented as canonical.",
+      "escalation": "Codex / Package C owner (open OD-G-2, SD-C02-3)."
+    },
+    {
+      "id": "SD-A02-05",
+      "sources": "EVIDENCE_PROVENANCE_GRAPH_MODEL relation table vs C02 Engine G (OD-G-1)",
+      "detail": "Allowed endpoint-type sets per relation are not fixed canonically.",
+      "impact": "Validation warnings for endpoint types are interpretation.",
+      "resolution": "Interpretation labelled in the legend and validation issues.",
+      "escalation": "Codex / Package C owner (open OD-G-1)."
+    }
+  ],
+  "OPEN_DESIGN_DECISIONS": [
+    {
+      "id": "OD-A02-01",
+      "decision": "Graph library: Cytoscape.js 3.35.0, lazy-loaded, preset positions from a deterministic layered layout (no force layout).",
+      "status": "EXPERIMENTAL_IMPLEMENTATION_DECISION"
+    },
+    {
+      "id": "OD-A02-02",
+      "decision": "Section visibility uses read grants on the section's projection capabilities (Vault: CAP-08-01/02; CAP-08-03 is request-only). Roles without those grants (e.g. SOC manager for Vault/Provenance/Custody) see the denied state.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A02-03",
+      "decision": "Render bound 1,200 nodes; default traversal budget depth 8 / 400 nodes; paths ≤ 20; search ≤ 20.",
+      "status": "PROTOTYPE_BOUND"
+    },
+    {
+      "id": "OD-A02-04",
+      "decision": "Mapping of each SM-09 transition to CAP-15-01/02 operations.",
+      "status": "INTERPRETATION (grants nothing new)"
+    },
+    {
+      "id": "OD-A02-05",
+      "decision": "Incident visibility: SOC manager and auditor see all tenant cases; others see owned or assigned cases.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A02-06",
+      "decision": "Incident severity shown as an operational triage axis, separate from operational risk and from evidence trust.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A02-07",
+      "decision": "Evidence version carried as ?v= and projection ID as ?projection= because the hash router's path segment excludes '@' and ':'.",
+      "status": "PROTOTYPE_ROUTING"
+    },
+    {
+      "id": "OD-A02-08",
+      "decision": "Ancestor/descendant/path/impact analysis computed in the browser over the supplied bounded projection; does not replace Engine G traversal.",
+      "status": "PROTOTYPE_ONLY"
+    },
+    {
+      "id": "OD-A02-09",
+      "decision": "A02 sections and fixtures are in the main chunk (+46.9 kB gzip); route-level splitting deferred.",
+      "status": "OPEN"
+    },
+    {
+      "id": "OD-A02-10",
+      "decision": "Independent verifier sees a disclosed slice only (EV-SYN-000310@3 and a PARTIAL graph slice of INC-SYN-0007).",
+      "status": "INTERPRETATION of recipient projection"
+    },
+    {
+      "id": "UPSTREAM",
+      "decision": "OD-G-1, OD-G-2, OD-G-6, OD-MERKLE-1, SD-C02-1, SD-C02-3 (Package C); A01 OD-01..OD-06 and IR-01..IR-12 remain pending.",
+      "status": "OPEN"
+    }
+  ],
+  "ACCEPTANCE_CRITERIA_RESULTS": {
+    "A02-01": {
+      "title": "Approved A01 baseline and branch verified",
+      "result": "PASS",
+      "evidence": "Local HEAD and origin/feature/veritrace-frontend both e86f6b9f84ecab3e628f55bb77a6f07e9dde7d5b; no newer commit."
+    },
+    "A02-02": {
+      "title": "Canonical section requirements mapped",
+      "result": "PASS",
+      "evidence": "DASH-02..05 → M08/M10/M11/M15; CAP-08-01..03, CAP-10-01/02, CAP-11-01/02, CAP-15-01/02; IF-08/12/13/19/20/28/31; SM-01/02/06/07/08/09/15; stories US-M23-007..010; IN-02/03/04. Interpretations recorded as OD-A02-01..10."
+    },
+    "A02-03": {
+      "title": "Existing design system preserved",
+      "result": "PASS",
+      "evidence": "A01 components, tokens, themes and icon set reused; no new design system; 15 forensic components added (A02_COMPONENT_CATALOG.md)."
+    },
+    "A02-04": {
+      "title": "Evidence Vault operational within prototype scope",
+      "result": "PASS",
+      "evidence": "List with search, 9 filters, latest/all versions, 25-row pages; detail with versions, links to custody/provenance/incident/asset; simulated legal-hold and access requests."
+    },
+    "A02-05": {
+      "title": "Evidence detail presentation implemented",
+      "result": "PASS",
+      "evidence": "Identity, source, digests with authority, signature/chain/Merkle/TAR references, verification history, limitations, human-review alert, text-only preview."
+    },
+    "A02-06": {
+      "title": "Evidence search and applicable filters implemented",
+      "result": "PASS",
+      "evidence": "URL-held filters; tested in sections.a02 and e2e 'return to a filtered vault view'."
+    },
+    "A02-07": {
+      "title": "Cryptographic verification states accurately presented",
+      "result": "PASS",
+      "evidence": "Per-dimension non-compensating disposition; seven verifier outcomes kept distinct; fixture outcomes labelled FIXTURE_DECLARED; genuine in-browser SHA-256 recompute shown separately (MATCH on v3, deliberate MISMATCH on v2); external commitment never valid; no Compellio/Anvil result simulated."
+    },
+    "A02-08": {
+      "title": "Interactive provenance graph implemented",
+      "result": "PASS",
+      "evidence": "Cytoscape 3.35.0 canvas with typed shapes, directed edges, node and edge selection, pan/zoom/fit/reset, search-to-centre, display filters, legend, detail panel."
+    },
+    "A02-09": {
+      "title": "Canonical node and edge semantics preserved",
+      "result": "PARTIAL",
+      "evidence": "Engine G node/edge/support/completeness enums used verbatim and unknown types shown as unrecognised; declared, evidence-supported and independently verified support kept distinct. PARTIAL because ACTIVITY nodes (needed by generated_by/performed_by) are absent from the canonical node list (SD-C02-3) and endpoint-type sets follow an unapproved interpretation (OD-G-1, OD-G-2)."
+    },
+    "A02-10": {
+      "title": "Graph selection and filtering operational",
+      "result": "PASS",
+      "evidence": "Node and relationship selection by pointer, table and deep link (?node=, ?edge=); node-type, relationship-type and support filters; e2e a02 graph tests (40/40 under 10× repeat)."
+    },
+    "A02-11": {
+      "title": "Dependency and impact projections presented",
+      "result": "PASS",
+      "evidence": "Ancestors, descendants, dependency paths (≤20) and structural impact within depth/node budget, with completeness reason; computed client-side over the supplied projection only (OD-A02-08)."
+    },
+    "A02-12": {
+      "title": "Missing and conflicting graph references handled",
+      "result": "PASS",
+      "evidence": "Missing endpoints drawn as labelled placeholders and listed; identity conflicts, digest-mismatch lineage, forbidden cycles, cross-scope and unavailable sources shown; conflicts never discarded."
+    },
+    "A02-13": {
+      "title": "Bounded graph rendering verified",
+      "result": "PASS",
+      "evidence": "Render bound 1,200 nodes: 1,600 supplied → 1,200 drawn, labelled PARTIAL with reason (e2e + Vitest). Traversal budget depth 8 / 400 nodes default."
+    },
+    "A02-14": {
+      "title": "Accessible graph alternative implemented",
+      "result": "PASS",
+      "evidence": "Relationship table (paged at 50) and node list (≤200) with inspect actions, axe-clean in dark and light."
+    },
+    "A02-15": {
+      "title": "Chain of Custody view operational",
+      "result": "PASS",
+      "evidence": "Search and filters (action, state, recipient, actor, date range with validation), chronological timeline, event selection, evidence navigation, attention-only toggle, simulated request/approve with SoD."
+    },
+    "A02-16": {
+      "title": "Custody continuity and signature states represented",
+      "result": "PASS",
+      "evidence": "Per-event link finding and continuity badge; signature outcome with basis; receipt never inferred from transfer; disputes and corrections preserved; incomplete projection alerted."
+    },
+    "A02-17": {
+      "title": "Incident Management view operational",
+      "result": "PASS",
+      "evidence": "Inventory with state/severity/evidence/owner/date/rule filters; detail tabs for alerts and evidence, findings, missing evidence, CTI, timeline, review and transitions."
+    },
+    "A02-18": {
+      "title": "Canonical incident-state presentation preserved",
+      "result": "PASS",
+      "evidence": "SM-09 tokens verbatim; only transitions listed in SM-09 are offered; severity, risk and model output kept separate from trust; stale-version alert. Capability mapping per transition is interpretation OD-A02-04."
+    },
+    "A02-19": {
+      "title": "Missing-evidence states correctly represented",
+      "result": "PASS",
+      "evidence": "All six SM-06 states with basis, history and limitations; gap does not prove deletion; no heartbeat measurements."
+    },
+    "A02-20": {
+      "title": "Cross-section navigation verified",
+      "result": "PASS",
+      "evidence": "Incident → evidence → custody → provenance deep links, browser back/forward, return to filtered list, invalid/missing/foreign/unauthorized IDs (e2e a02)."
+    },
+    "A02-21": {
+      "title": "Permission projection and mock boundaries preserved",
+      "result": "PASS",
+      "evidence": "Canonical matrix only (no new grants); SoD on approvals; MOCK MODE banner names A01-FIX-v1 + A02-FIX-v1; simulated actions record SIM-REQ only; production adapter returns unavailable."
+    },
+    "A02-22": {
+      "title": "Empty, error, unavailable and partial states verified",
+      "result": "PASS",
+      "evidence": "Loading, empty, invalid input, denied/not visible, unavailable, stale, partial, conflicting, retry and unexpected error covered in sections.a02 and screenshots."
+    },
+    "A02-23": {
+      "title": "Responsive layouts verified",
+      "result": "PASS",
+      "evidence": "Desktop 1440, tablet 834, mobile 390 and 320 CSS px reflow: no page-level horizontal overflow; graph keeps usable size (e2e a02-responsive, 24 tests). Automated viewport emulation only."
+    },
+    "A02-24": {
+      "title": "Accessibility checks executed",
+      "result": "PARTIAL",
+      "evidence": "axe WCAG 2.2 AA tag set on 11 A02 pages × dark/light × 3 viewports, dialog focus, keyboard selection, graph keyboard pan/zoom, label-in-name, reduced-motion (with positive control); jsdom axe in Vitest. PARTIAL: no manual screen-reader or assistive-technology validation; no WCAG conformance claimed."
+    },
+    "A02-25": {
+      "title": "New component tests executed",
+      "result": "PASS",
+      "evidence": "96 new Vitest tests in 4 files, all passing."
+    },
+    "A02-26": {
+      "title": "New browser tests executed",
+      "result": "PASS",
+      "evidence": "110 new Playwright tests (a02 14, a02-a11y 72, a02-responsive 24) passing on the production build; plus 35 screenshot captures and 1 performance run (opt-in)."
+    },
+    "A02-27": {
+      "title": "Original A01 regression suite preserved",
+      "result": "PASS",
+      "evidence": "A01 Vitest 116/116 and A01 Playwright 72 passed (34 opt-in skipped), equal to the A01 baseline. Two A01 assertions were updated to the new required state, not loosened: Planned count 12 → 8 (app.test.tsx) and the developed-section set now includes DASH-02..05 (navigation.spec.ts)."
+    },
+    "A02-28": {
+      "title": "TypeScript and production build pass",
+      "result": "PASS",
+      "evidence": "npm run typecheck and npm run build pass after npm ci."
+    },
+    "A02-29": {
+      "title": "Actual browser screenshots captured",
+      "result": "PASS",
+      "evidence": "35 PNGs from the production build with synthetic data."
+    },
+    "A02-30": {
+      "title": "Performance and resource measurements collected",
+      "result": "PASS",
+      "evidence": "Graph 25/100/500/1,000 nodes (render, layout, selection, filter, pan/zoom frames, heap), render bound, list/detail/navigation timings, bundle sizes, A01 comparison (A02_PERFORMANCE_RESULTS.json). Same-host only."
+    },
+    "A02-31": {
+      "title": "Dependencies and reproducibility assessed",
+      "result": "PARTIAL",
+      "evidence": "npm ci clean, lock file unchanged by install, one pinned addition (cytoscape 3.35.0, MIT, 0 deps), npm audit 0 advisories (full and --omit=dev), 45 production packages with licences listed. PARTIAL: not reproduced on an independent host (same limitation as A01-24)."
+    },
+    "A02-32": {
+      "title": "Codex integration handoff prepared",
+      "result": "PASS",
+      "evidence": "A02_INTEGRATION_HANDOFF.md: canonical IF/CAP/SM mapping separated from proposed IR-13..IR-24; no approval given or implied."
+    },
+    "A02-33": {
+      "title": "Repository-wide file ownership preserved",
+      "result": "PASS",
+      "evidence": "git status: changes only under prototypes/frontend/ and docs/cloud/package-a/a02/; A01 reports and screenshots unchanged."
+    },
+    "A02-34": {
+      "title": "Protected branches and historical evidence preserved",
+      "result": "PASS",
+      "evidence": "No commit, push, merge or PR; remote heads unchanged; other branches not checked out or modified."
+    },
+    "A02-35": {
+      "title": "No unauthorized production or canonical phase completion claimed",
+      "result": "PASS",
+      "evidence": "P33 not declared complete; no backend, Registry, BCBCTI, RLS or authentication integration claimed; A03 not started."
+    }
+  },
+  "ACCEPTANCE_SUMMARY": {
+    "PASS": 32,
+    "PARTIAL": 3,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_VERIFIED": 0
+  },
+  "A01_ACCEPTANCE_PRESERVED": "24 PASS / 4 PARTIAL (A01-07, A01-08, A01-16, A01-24) unchanged; not re-evaluated or resolved by A02.",
+  "INTEGRATION_HANDOFF_STATUS": "PREPARED_PENDING_CODEX_REVIEW (A02_INTEGRATION_HANDOFF.md); IF-31 not approved; interface register unchanged",
+  "FILE_OWNERSHIP_STATUS": "PASS: only prototypes/frontend/ and docs/cloud/package-a/a02/ changed",
+  "PROTECTED_BRANCH_PRESERVATION": "PASS: no commit/push/merge/PR; remote heads unchanged",
+  "NEXT_REQUIRED_ACTION": "Developer review of A02, then separate authorization to commit and push to feature/veritrace-frontend. Codex review of IR-13..IR-24 and the open decisions."
+}

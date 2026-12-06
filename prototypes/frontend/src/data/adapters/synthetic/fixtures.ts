@@ -303,7 +303,7 @@ export const COMMAND_OVERVIEW: CommandOverviewVM = {
   incidents: [
     { id: 'INC-SYN-0007', title: 'Synthetic: digest mismatch on captured endpoint log', status: 'TRIAGE', severity: 'HIGH', owner: 'syn.incident.01', evidenceState: 'INVALID', updatedAt: isoMinusHours(1) },
     { id: 'INC-SYN-0006', title: 'Synthetic: collector sequence gap on edge-02', status: 'OPEN', severity: 'MEDIUM', owner: 'syn.analyst.01', evidenceState: 'MISSING', updatedAt: isoMinusHours(4) },
-    { id: 'INC-SYN-0005', title: 'Synthetic: suspicious authentication burst (exercise)', status: 'CONTAINED', severity: 'MEDIUM', owner: 'syn.analyst.02', evidenceState: 'PENDING', updatedAt: isoMinusHours(18) },
+    { id: 'INC-SYN-0005', title: 'Synthetic: suspicious authentication burst (exercise)', status: 'INVESTIGATING', severity: 'MEDIUM', owner: 'syn.analyst.02', evidenceState: 'PENDING', updatedAt: isoMinusHours(18) },
     { id: 'INC-SYN-0004', title: 'Synthetic: policy drift drill', status: 'CLOSED', severity: 'LOW', owner: 'syn.socmanager.01', evidenceState: 'VERIFIED', updatedAt: isoMinusHours(70) },
   ],
   missingEvidence: [

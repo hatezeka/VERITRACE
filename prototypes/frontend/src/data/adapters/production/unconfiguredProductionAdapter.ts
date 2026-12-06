@@ -27,6 +27,14 @@ export function createUnconfiguredProductionAdapter(): DataAdapter {
     getOrganization: () => unavailable(),
     listPrincipals: () => unavailable(),
     getPrincipal: () => unavailable(),
+    listEvidence: () => unavailable(),
+    getEvidence: () => unavailable(),
+    listProjections: () => unavailable(),
+    getProjection: () => unavailable(),
+    listCustody: () => unavailable(),
+    getCustodyTimeline: () => unavailable(),
+    listIncidents: () => unavailable(),
+    getIncident: () => unavailable(),
     simulateAction: () => Promise.resolve({ outcome: 'DENIED', reason: 'Production adapter is not configured; no action can be performed.' }),
   };
 }

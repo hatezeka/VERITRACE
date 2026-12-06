@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { LoadState } from '../app/useView';
 import { DeniedState, EmptyState, ErrorState, PartialNotice, Skeleton, UnavailableState } from './ui/States';
 import { SyntheticBadge } from './ui/StatusBadge';
-import { ACTORS, findGrant, type Operation } from '../domain/permissions';
+import { ACTORS, findGrant, READ_OPS } from '../domain/permissions';
 
 export interface ViewStatesProps<T> {
   result: LoadState<T>;
@@ -16,7 +16,8 @@ export interface ViewStatesProps<T> {
   deniedCapabilities?: string[];
 }
 
-const READ_OPS: Operation[] = ['read', 'observe', 'manage', 'approve', 'request', 'adjudicate', 'review', 'prepare'];
+/** Non-execute operations that yield a presentation projection. `verify` added in A02 (verifier slices); no A01 capability carries a verify grant. */
+export { READ_OPS };
 
 export function rolesWithProjection(caps: string[]): string[] {
   return ACTORS.filter((a) => caps.some((c) => READ_OPS.some((o) => findGrant(a.id, c, o)))).map((a) => a.name);

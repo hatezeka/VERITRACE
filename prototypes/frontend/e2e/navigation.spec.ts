@@ -7,7 +7,8 @@ const SECTIONS = [
   ['DASH-09', 'Registry'], ['DASH-10', 'Independent Verification'], ['DASH-11', 'Reports'], ['DASH-12', 'Audit'],
   ['DASH-13', 'Assets'], ['DASH-14', 'Organizations'], ['DASH-15', 'Users and Roles'], ['DASH-16', 'System Health'],
 ];
-const A01 = new Set(['DASH-01', 'DASH-13', 'DASH-14', 'DASH-15']);
+// Developed (non-planned) sections. A01: DASH-01/13/14/15; A02 (CLAUDE.A02) added DASH-02..05.
+const A01 = new Set(['DASH-01', 'DASH-02', 'DASH-03', 'DASH-04', 'DASH-05', 'DASH-13', 'DASH-14', 'DASH-15']);
 
 test('every canonical section is reachable from navigation without console errors', async ({ page }) => {
   const errors = await open(page, '#/command');

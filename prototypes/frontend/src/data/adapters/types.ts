@@ -1,7 +1,7 @@
 /**
  * Adapter boundary between presentation and data.
  *
- *   sections (presentation) ──► DataAdapter (this interface) ──► synthetic fixtures   [A01]
+ *   sections (presentation) ──► DataAdapter (this interface) ──► synthetic fixtures   [A01, A02]
  *                                                           └──► production adapter    [future, unapproved]
  *
  * The method set is a FRONTEND NEED STATEMENT, not an API contract. The future production
@@ -12,10 +12,13 @@ import type {
   AssetQuery, AssetVM, CommandOverviewVM, OrganizationVM, Page, PrincipalQuery, PrincipalVM,
   SimulatedActionResult, SimulatedScope, ViewResult,
 } from '../../domain/viewModels';
+import type {
+  CustodyQuery, CustodySummaryVM, CustodyTimelineVM, EvidenceQuery, EvidenceVM, GraphProjectionVM, IncidentQuery, IncidentVM, ProjectionSummaryVM,
+} from '../../domain/forensicViewModels';
 
 export interface SimulatedActionRequest {
   capabilityId: string;
-  operation: 'request' | 'approve' | 'manage';
+  operation: 'request' | 'approve' | 'manage' | 'prepare' | 'review';
   targetId: string;
   purpose: string;
   expiresAt?: string;
@@ -32,6 +35,17 @@ export interface DataAdapter {
   getOrganization(scope: SimulatedScope, id: string): Promise<ViewResult<OrganizationVM>>;
   listPrincipals(scope: SimulatedScope, query: PrincipalQuery): Promise<ViewResult<PrincipalVM[]>>;
   getPrincipal(scope: SimulatedScope, id: string): Promise<ViewResult<PrincipalVM>>;
+  // ---- A02 (DASH-02..05). Frontend need statements, not IF-31 contracts. ----
+  /** Evidence versions in scope. `id@version` keys address exact immutable versions. */
+  listEvidence(scope: SimulatedScope, query: EvidenceQuery): Promise<ViewResult<Page<EvidenceVM>>>;
+  /** `key` is `ID@version` (exact) or a bare ID (latest visible version). */
+  getEvidence(scope: SimulatedScope, key: string): Promise<ViewResult<{ item: EvidenceVM; versions: number[] }>>;
+  listProjections(scope: SimulatedScope): Promise<ViewResult<ProjectionSummaryVM[]>>;
+  getProjection(scope: SimulatedScope, id: string): Promise<ViewResult<GraphProjectionVM>>;
+  listCustody(scope: SimulatedScope, query: CustodyQuery): Promise<ViewResult<CustodySummaryVM[]>>;
+  getCustodyTimeline(scope: SimulatedScope, key: string): Promise<ViewResult<CustodyTimelineVM>>;
+  listIncidents(scope: SimulatedScope, query: IncidentQuery): Promise<ViewResult<IncidentVM[]>>;
+  getIncident(scope: SimulatedScope, id: string): Promise<ViewResult<IncidentVM>>;
   /** Mock actions are simulated only and MUST NOT change protected fixture state. */
   simulateAction(scope: SimulatedScope, req: SimulatedActionRequest): Promise<SimulatedActionResult>;
 }

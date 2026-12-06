@@ -1,0 +1,193 @@
+{
+  "status": "MEASURED_SAME_HOST_UNAUDITED",
+  "source": "A02_PERFORMANCE_RAW.json (e2e/a02-perf.spec.ts, MEASURE_PERF=1, desktop project)",
+  "reproduce": "cd prototypes/frontend && npm ci && npm run build && MEASURE_PERF=1 npx playwright test e2e/a02-perf.spec.ts --project=desktop --trace off",
+  "conditions": {
+    "browser": "chromium 158.0.8127.88",
+    "viewport": "1440x900",
+    "server": "vite preview (production build, localhost)",
+    "runs": 5,
+    "simulatedAdapterLatencyMs": 250,
+    "cpuThrottling": "none",
+    "network": "loopback, no throttling",
+    "fixtureSet": "A02-FIX-v1 (seeded scale projections)",
+    "notes": "renderMs = Cytoscape construction with preset positions through two animation frames; selection/filter = input to highlighted/filtered frame; pan/zoom = programmatic panBy+zoom per frame."
+  },
+  "graph": {
+    "library": "cytoscape 3.35.0 (MIT, 0 dependencies), lazy chunk; preset positions from a deterministic layered layout (no force simulation)",
+    "tested_sizes": [
+      {
+        "nodes": 25,
+        "edges": 26,
+        "validate_bound_index_ms": 0.6,
+        "layout_ms": 7.5,
+        "initial_render_ms": 71,
+        "selection_highlight_ms": 30.8,
+        "filter_ms": 9.7,
+        "pan_zoom_frame_median_ms": 16.6,
+        "pan_zoom_frame_p95_ms": 17.8,
+        "js_heap_after_gc_mib": 11.56,
+        "dom_nodes": 1255
+      },
+      {
+        "nodes": 100,
+        "edges": 110,
+        "validate_bound_index_ms": 0.5,
+        "layout_ms": 0.8,
+        "initial_render_ms": 131,
+        "selection_highlight_ms": 33.8,
+        "filter_ms": 17.1,
+        "pan_zoom_frame_median_ms": 16.7,
+        "pan_zoom_frame_p95_ms": 19,
+        "js_heap_after_gc_mib": 12.75,
+        "dom_nodes": 1233
+      },
+      {
+        "nodes": 500,
+        "edges": 608,
+        "validate_bound_index_ms": 1.5,
+        "layout_ms": 6.3,
+        "initial_render_ms": 371,
+        "selection_highlight_ms": 75.7,
+        "filter_ms": 46.7,
+        "pan_zoom_frame_median_ms": 16.7,
+        "pan_zoom_frame_p95_ms": 21.6,
+        "js_heap_after_gc_mib": 17.06,
+        "dom_nodes": 1278
+      },
+      {
+        "nodes": 1000,
+        "edges": 1236,
+        "validate_bound_index_ms": 4.6,
+        "layout_ms": 12.7,
+        "initial_render_ms": 535,
+        "selection_highlight_ms": 98,
+        "filter_ms": 72.2,
+        "pan_zoom_frame_median_ms": 20.1,
+        "pan_zoom_frame_p95_ms": 37.8,
+        "js_heap_after_gc_mib": 22.36,
+        "dom_nodes": 1304
+      }
+    ],
+    "render_bound": {
+      "limit_nodes": 1200,
+      "supplied": 1600,
+      "drawn": 1200,
+      "renderMs": 559,
+      "completenessLabel": "PARTIAL",
+      "note": "Nodes beyond the bound are not drawn; the projection is labelled PARTIAL with the reason. Traversal budget defaults: depth 8, 400 nodes."
+    },
+    "statistic": "median of 5 cold runs per size; pan/zoom over 30 programmatic frames per run (150 frames per size)"
+  },
+  "sections": {
+    "cold_goto_to_list_ready_ms": {
+      "evidence-vault": 471,
+      "chain-of-custody": 469,
+      "incident-management": 456
+    },
+    "cold_goto_to_detail_ready_ms": {
+      "evidence-detail EV-SYN-000310 v2": 478,
+      "custody-timeline EV-SYN-000310 v3": 467,
+      "incident-detail INC-SYN-0007": 440
+    },
+    "in_app_navigation_ms": {
+      "vault → custody (sidebar)": 323,
+      "incident list → incident detail (row link)": 312
+    },
+    "note": "Every figure includes the synthetic adapter's 250 ms simulated latency."
+  },
+  "a01_comparison": {
+    "initial_render_command": {
+      "a01": {
+        "fcp_ms": 136,
+        "goto_to_ready_ms": 502
+      },
+      "a02_final_run": {
+        "fcp_ms": 120,
+        "goto_to_ready_ms": 496
+      },
+      "a02_earlier_run_same_day": {
+        "fcp_ms": 192,
+        "goto_to_ready_ms": 571,
+        "note": "Earlier run before edge selection was added; RAW file was overwritten by the final run. Reported to show run-to-run variance; no regression claim either way is supported by 5 samples."
+      }
+    },
+    "a01_navigation_latency_reference": {
+      "assets": {
+        "medianMs": 268,
+        "samples": [
+          273,
+          267,
+          272,
+          268,
+          259
+        ]
+      },
+      "organizations": {
+        "medianMs": 264,
+        "samples": [
+          262,
+          269,
+          270,
+          264,
+          263
+        ]
+      },
+      "users-and-roles": {
+        "medianMs": 261,
+        "samples": [
+          271,
+          259,
+          260,
+          261,
+          263
+        ]
+      },
+      "registry": {
+        "medianMs": 7,
+        "samples": [
+          8,
+          7,
+          5,
+          5,
+          7
+        ]
+      }
+    },
+    "bundle_gzip_kB": {
+      "a01": {
+        "react": 64.8,
+        "app_index": 45.4,
+        "charts": 126.7,
+        "css": 6.8,
+        "initial_js_total": 237.4
+      },
+      "a02": {
+        "react": 64.83,
+        "app_index": 92.26,
+        "charts": 126.74,
+        "css": 7.58,
+        "initial_js_total": 284.27,
+        "lazy_cytoscape": 139.43,
+        "lazy_graph_canvas": 3.18
+      }
+    },
+    "bundle_raw_bytes_a02": {
+      "GraphCanvas.js": 8305,
+      "charts.js": 450298,
+      "cytoscape.esm.js": 440998,
+      "index.css": 34615,
+      "index.js": 393510,
+      "react.js": 206599,
+      "rolldown-runtime.js": 779
+    },
+    "observation": "Initial JS grows by ~46.9 kB gzip because the four A02 sections and A02-FIX-v1 fixtures are in the main chunk. Cytoscape (139.4 kB gzip) loads only when a graph is opened. Route-level splitting is open decision OD-A02-09."
+  },
+  "limitations": [
+    "One headless Chromium host; no low-end device, CPU throttling or network throttling.",
+    "Synthetic seeded projections; no extrapolation to production graph sizes or real Engine G output.",
+    "renderMs ends two animation frames after construction; it is not a paint-complete metric.",
+    "Heap is JS heap after forced GC on the last run; not peak memory.",
+    "Not independently reproduced on a second host."
+  ]
+}
