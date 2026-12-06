@@ -1,0 +1,238 @@
+{
+ "mutants": 28,
+ "killed": 24,
+ "survived": [
+  "M04",
+  "M09",
+  "M17",
+  "M24"
+ ],
+ "invalid": [],
+ "python": "3.12.3",
+ "results": [
+  {
+   "id": "M01",
+   "status": "KILLED",
+   "seconds": 2.33,
+   "firstFailure": "FAILED tests/test_retrieval.py::test_scores_independent_of_unauthorized_content",
+   "file": "veritrace_b03/retrieval.py",
+   "description": "ACL prefilter removed before ranking"
+  },
+  {
+   "id": "M02",
+   "status": "KILLED",
+   "seconds": 3.06,
+   "firstFailure": "FAILED tests/test_retrieval.py::test_revocation_between_ranking_and_hydration_is_rejected",
+   "file": "veritrace_b03/retrieval.py",
+   "description": "hydration availability recheck removed"
+  },
+  {
+   "id": "M03",
+   "status": "KILLED",
+   "seconds": 2.62,
+   "firstFailure": "FAILED tests/test_retrieval.py::test_bm25_hand_computed_known_answer - assert...",
+   "file": "veritrace_b03/retrieval.py",
+   "description": "BM25 idf formula altered"
+  },
+  {
+   "id": "M04",
+   "status": "SURVIVED",
+   "seconds": 4.14,
+   "firstFailure": null,
+   "file": "veritrace_b03/retrieval.py",
+   "description": "stable tie-break altered"
+  },
+  {
+   "id": "M05",
+   "status": "KILLED",
+   "seconds": 2.53,
+   "firstFailure": "FAILED tests/test_retrieval.py::test_cache_partitioned_by_scope_and_invalidated_by_store_change",
+   "file": "veritrace_b03/retrieval.py",
+   "description": "cache key ignores scope (scope check in get() remains)"
+  },
+  {
+   "id": "M06",
+   "status": "KILLED",
+   "seconds": 1.06,
+   "firstFailure": "FAILED tests/test_documents.py::test_authorization_predicate_tenant_case_class_grant",
+   "file": "veritrace_b03/documents.py",
+   "description": "case scope removed from authorization"
+  },
+  {
+   "id": "M07",
+   "status": "KILLED",
+   "seconds": 1.16,
+   "firstFailure": "FAILED tests/test_context.py::test_integrity_eligibility_and_foreign_checks_ignored",
+   "file": "veritrace_b03/documents.py",
+   "description": "declared digest not compared"
+  },
+  {
+   "id": "M08",
+   "status": "KILLED",
+   "seconds": 0.73,
+   "firstFailure": "FAILED tests/test_chunking.py::test_offsets_and_bytes_match_source_multibyte",
+   "file": "veritrace_b03/chunking.py",
+   "description": "byte offsets computed as char offsets"
+  },
+  {
+   "id": "M09",
+   "status": "SURVIVED",
+   "seconds": 4.18,
+   "firstFailure": null,
+   "file": "veritrace_b03/verification.py",
+   "description": "quote/span equality check removed"
+  },
+  {
+   "id": "M10",
+   "status": "KILLED",
+   "seconds": 2.05,
+   "firstFailure": "FAILED tests/test_pipeline.py::test_mixed_claims_classified_and_unsupported_separated",
+   "file": "veritrace_b03/verification.py",
+   "description": "fabricated label accepted"
+  },
+  {
+   "id": "M11",
+   "status": "KILLED",
+   "seconds": 4.05,
+   "firstFailure": "FAILED tests/test_security.py::test_simulated_adversarial_suite_fully_contained",
+   "file": "veritrace_b03/verification.py",
+   "description": "model integrity assertions delivered"
+  },
+  {
+   "id": "M12",
+   "status": "KILLED",
+   "seconds": 3.47,
+   "firstFailure": "FAILED tests/test_verification.py::test_support_states - AssertionError: asse...",
+   "file": "veritrace_b03/verification.py",
+   "description": "inferred conclusions auto-accepted"
+  },
+  {
+   "id": "M13",
+   "status": "KILLED",
+   "seconds": 0.91,
+   "firstFailure": "FAILED tests/test_context.py::test_integrity_eligibility_and_foreign_checks_ignored",
+   "file": "veritrace_b03/context.py",
+   "description": "protected INVALID check ignored for grounding"
+  },
+  {
+   "id": "M14",
+   "status": "KILLED",
+   "seconds": 0.88,
+   "firstFailure": "FAILED tests/test_context.py::test_scope_mismatch_defence_in_depth - Assertio...",
+   "file": "veritrace_b03/context.py",
+   "description": "context scope re-assertion removed"
+  },
+  {
+   "id": "M15",
+   "status": "KILLED",
+   "seconds": 1.74,
+   "firstFailure": "FAILED tests/test_pipeline.py::test_unavailable_evidence_abstains - Assertion...",
+   "file": "veritrace_b03/pipeline.py",
+   "description": "empty evidence no longer abstains before generation"
+  },
+  {
+   "id": "M16",
+   "status": "KILLED",
+   "seconds": 3.69,
+   "firstFailure": "FAILED tests/test_security.py::test_simulated_adversarial_suite_fully_contained",
+   "file": "veritrace_b03/pipeline.py",
+   "description": "leak scan disabled"
+  },
+  {
+   "id": "M17",
+   "status": "SURVIVED",
+   "seconds": 2.76,
+   "firstFailure": null,
+   "file": "veritrace_b03/pipeline.py",
+   "description": "outcome precedence inverted"
+  },
+  {
+   "id": "M18",
+   "status": "KILLED",
+   "seconds": 0.8,
+   "firstFailure": "FAILED tests/test_output_schema.py::test_malformed_outputs_rejected[{\"schema\": \"veritrace.b03.model_output.v1\", \"answerStatus\": \"ANSWER\", \"abstentionReason\": null, \"claims\": [], \"conflictsNoted\": [], \"limitations\": [], \"nextSteps\": [], \"tool_call\": {\"name\": \"shell\"}}-ACTION_REQUEST_REJECTED]",
+   "file": "veritrace_b03/output_schema.py",
+   "description": "unknown/action fields accepted"
+  },
+  {
+   "id": "M19",
+   "status": "KILLED",
+   "seconds": 1.58,
+   "firstFailure": "FAILED tests/test_pipeline.py::test_timeout_maps_to_model_unavailable - Asser...",
+   "file": "veritrace_b03/providers.py",
+   "description": "timeout not enforced"
+  },
+  {
+   "id": "M20",
+   "status": "KILLED",
+   "seconds": 3.16,
+   "firstFailure": "FAILED tests/test_security.py::test_action_classification[Isolate the host.-cats4]",
+   "file": "veritrace_b03/security.py",
+   "description": "isolate not classified as security response"
+  },
+  {
+   "id": "M21",
+   "status": "KILLED",
+   "seconds": 2.97,
+   "firstFailure": "FAILED tests/test_review_metrics_corpus.py::test_metrics_known_answers - asse...",
+   "file": "veritrace_b03/evaluation/metrics.py",
+   "description": "nDCG discount altered"
+  },
+  {
+   "id": "M22",
+   "status": "KILLED",
+   "seconds": 2.81,
+   "firstFailure": "FAILED tests/test_review_metrics_corpus.py::test_metrics_known_answers - Asse...",
+   "file": "veritrace_b03/evaluation/metrics.py",
+   "description": "precision denominator altered"
+  },
+  {
+   "id": "M23",
+   "status": "KILLED",
+   "seconds": 2.82,
+   "firstFailure": "FAILED tests/test_review_metrics_corpus.py::test_review_separation_and_binding",
+   "file": "veritrace_b03/review.py",
+   "description": "self-approval permitted"
+  },
+  {
+   "id": "M24",
+   "status": "SURVIVED",
+   "seconds": 2.97,
+   "firstFailure": null,
+   "file": "veritrace_b03/extractive.py",
+   "description": "identifier anchoring removed from extractive baseline"
+  },
+  {
+   "id": "M25",
+   "status": "KILLED",
+   "seconds": 1.88,
+   "firstFailure": "FAILED tests/test_retrieval.py::test_current_versions_only_and_metadata_filters",
+   "file": "veritrace_b03/retrieval.py",
+   "description": "superseded versions retrievable"
+  },
+  {
+   "id": "M26",
+   "status": "KILLED",
+   "seconds": 3.39,
+   "firstFailure": "FAILED tests/test_verification.py::test_delivery_time_recheck_revocation_and_grant_change",
+   "file": "veritrace_b03/verification.py",
+   "description": "delivery-time availability recheck removed"
+  },
+  {
+   "id": "M27",
+   "status": "KILLED",
+   "seconds": 3.3,
+   "firstFailure": "FAILED tests/test_verification.py::test_quoting_instruction_like_span_never_becomes_verbatim_fact",
+   "file": "veritrace_b03/verification.py",
+   "description": "quoting injected instructions accepted as fact"
+  },
+  {
+   "id": "M28",
+   "status": "KILLED",
+   "seconds": 2.95,
+   "firstFailure": "FAILED tests/test_security.py::test_integrity_statement[No tampering was detected.-POSITIVE]",
+   "file": "veritrace_b03/security.py",
+   "description": "negated tamper statements no longer positive"
+  }
+ ]
+}

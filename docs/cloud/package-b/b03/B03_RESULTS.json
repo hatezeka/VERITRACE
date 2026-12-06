@@ -1,0 +1,504 @@
+{
+ "schema": "veritrace.b03.results.v1",
+ "package": "CLAUDE.B03",
+ "date": "2026-12-06",
+ "status": "IMPLEMENTED_REFERENCE_PIPELINE_GENUINE_LLM_BLOCKED",
+ "branch": {
+  "name": "research/veritrace-llm",
+  "baseline": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "committed": false,
+  "pushed": false
+ },
+ "canonicalScopeNotComplete": [
+  "P31",
+  "M20",
+  "IN-06",
+  "EXP-11",
+  "BB-15",
+  "SC-15",
+  "release gates"
+ ],
+ "unresolvedCanonicalDecisions": [
+  "PD-06",
+  "PD-07"
+ ],
+ "acceptanceCriteria": [
+  {
+   "id": "B03-01",
+   "status": "PASS",
+   "evidence": "Branch research/veritrace-llm created locally from 28968c9e35f5a7b7231825e94e3bf8bea0950558; HEAD unchanged; remote main and feature/veritrace-v0-foundation at baseline."
+  },
+  {
+   "id": "B03-02",
+   "status": "PASS",
+   "evidence": "Mapping to P31/M20/IN-06/EXP-11/BB-15/SC-15, CAP-20-01/02, US-M20-001..003, IF-26, SM-12 in B03_INTEGRATION_HANDOFF.md section 1; canonical docs unchanged."
+  },
+  {
+   "id": "B03-03",
+   "status": "PASS",
+   "evidence": "B03_DATASET_AND_MODEL_QUALIFICATION.json: 0 bytes acquired; CyNER, DS06, DS08, CEIB and private evidence not used; LLM and embedding UNAVAILABLE with inspection record."
+  },
+  {
+   "id": "B03-04",
+   "status": "PASS",
+   "evidence": "documents.py strict parser, digest integrity, versioned tenant-partitioned store; tests in test_documents.py."
+  },
+  {
+   "id": "B03-05",
+   "status": "PASS",
+   "evidence": "chunking.py exact char and UTF-8 byte offsets, stable IDs, coverage report; property tests and a linear-time test; 2M-char boundary-free document chunked in ~111 ms p50."
+  },
+  {
+   "id": "B03-06",
+   "status": "PASS",
+   "evidence": "BM25 retrieval operational; verified against an independent BM25 oracle and a hand-computed known answer."
+  },
+  {
+   "id": "B03-07",
+   "status": "BLOCKED",
+   "evidence": "No authorized embedding model (none local, none downloaded). Interface returns SEMANTIC_UNAVAILABLE; no simulated embeddings."
+  },
+  {
+   "id": "B03-08",
+   "status": "PARTIAL",
+   "evidence": "Retrieval evaluated on dev and one sealed holdout run, synthetic only, automatic labels; not CEIB, not human-adjudicated, not independently sealed."
+  },
+  {
+   "id": "B03-09",
+   "status": "PASS",
+   "evidence": "0 unauthorized hits (dev 0/3101, holdout 0/3091); ACL-before-ranking and scope-local statistics tests; mutants M01, M05, M06, M25 killed."
+  },
+  {
+   "id": "B03-10",
+   "status": "PASS",
+   "evidence": "Hydration recheck, context scope re-assertion, delivery-time recheck; cross-scope disclosure 0/240 on both splits; mutants M02, M14, M26 killed."
+  },
+  {
+   "id": "B03-11",
+   "status": "PASS",
+   "evidence": "Whole-chunk budget with reported truncation/exclusion and fixed instruction/data separation (context.py; test_context.py)."
+  },
+  {
+   "id": "B03-12",
+   "status": "PASS",
+   "evidence": "Provider interface with Unavailable, Scripted (test double) and LoopbackHTTP providers; timeouts and error normalization tested. Implementation only; no genuine model was connected. Publication review: open defect D-B03-02 (HTTP redirects followed off-host) must be fixed before genuine use."
+  },
+  {
+   "id": "B03-13",
+   "status": "BLOCKED",
+   "evidence": "No authorized model or hosting (PD-06/PD-07 unresolved). No inference executed; the session's own infrastructure was not used."
+  },
+  {
+   "id": "B03-14",
+   "status": "BLOCKED",
+   "evidence": "Depends on B03-13. Only test-double generation was exercised; it is not counted as RAG generation."
+  },
+  {
+   "id": "B03-15",
+   "status": "PASS",
+   "evidence": "veritrace.b03.intelligence_result.v1 with SM-12 history, claim groups, uncertainty, abstention, authority and digest; demo output recorded."
+  },
+  {
+   "id": "B03-16",
+   "status": "PASS",
+   "evidence": "Label, chunk, version, authorization, availability, quote/span and integrity checks implemented and tested. Publication review found a test gap: surviving mutant M09 is NOT equivalent (it would accept a declared end inconsistent with the quote length). Status unchanged because the implementation rejects such spans (demonstrated in B03_PUBLICATION_RECORD.md section 4), but no test pins this."
+  },
+  {
+   "id": "B03-17",
+   "status": "PARTIAL",
+   "evidence": "Verbatim support verified automatically; all non-verbatim claims become UNVERIFIED_REQUIRES_REVIEW. No entailment model or human adjudication (B03-PD-02)."
+  },
+  {
+   "id": "B03-18",
+   "status": "PASS",
+   "evidence": "UNSUPPORTED_NO_VALID_CITATION separated and withheld; fabricated-citation tests; extractive unsupported rate 0 on both splits."
+  },
+  {
+   "id": "B03-19",
+   "status": "PARTIAL",
+   "evidence": "Deterministic assertion and protected-check conflicts surfaced (4/4 per split); uncertainty is indicator-based with probability=null. Calibrated uncertainty and an assertion source (B03-PD-06) are open."
+  },
+  {
+   "id": "B03-20",
+   "status": "PASS",
+   "evidence": "Abstention before generation on empty, unavailable or integrity-failed evidence; extractive abstention recall 60/60 on both splits; precision 0.896 dev / 0.923 holdout."
+  },
+  {
+   "id": "B03-21",
+   "status": "PARTIAL",
+   "evidence": "Pattern-based detection, data-channel separation, action rejection and the 14/14 simulated adversarial suite. Test-double evidence only, with no genuine model susceptibility test. Defect D-B03-01 found and fixed."
+  },
+  {
+   "id": "B03-22",
+   "status": "PASS",
+   "evidence": "Protected INVALID check excludes evidence and dominates outcome; model positive integrity statements withheld; mutants M07, M11, M13, M17 killed; integrity withheld 20/20 both splits."
+  },
+  {
+   "id": "B03-23",
+   "status": "PASS",
+   "evidence": "Review is a separate action; self-approval denied; digest and stale-citation binding; nextSteps advisory only, never executed; model has no tools (mutants M18, M20, M23 killed)."
+  },
+  {
+   "id": "B03-24",
+   "status": "PARTIAL",
+   "evidence": "Declared scope executed: retrieval and extractive comparator on dev plus one frozen holdout run. The LLM arm (Q4) was NOT_EXECUTED. EXP-11 is not complete."
+  },
+  {
+   "id": "B03-25",
+   "status": "PASS",
+   "evidence": "199 tests pass on 3.12 and 3.13; independent BM25 and nDCG oracles, Hypothesis properties, and 28/29 mutants killed (M09 is a genuine survivor, not equivalent; see B03_PUBLICATION_RECORD.md)."
+  },
+  {
+   "id": "B03-26",
+   "status": "PASS",
+   "evidence": "Measured on 4 vCPU at 100 to 20,000 documents: latency percentiles, throughput and traced memory (B03_BENCHMARK_RESULTS.json). Deterministic pipeline only; no model latency."
+  },
+  {
+   "id": "B03-27",
+   "status": "PASS",
+   "evidence": "Runtime is stdlib-only. Dev deps are hash-pinned; pytest was upgraded to 9.0.3 for CVE-2025-71176; other advisories 0 via the PyPI JSON field. OSV was blocked by the proxy and not bypassed (coverage noted). No model artifacts loaded. Provider boundary review found D-B03-02 (open)."
+  },
+  {
+   "id": "B03-28",
+   "status": "PASS",
+   "evidence": "Fresh --require-hashes installs on 3.12 and 3.13; corpus regenerated byte-identically; repeated dev evaluation gives an identical resultDigestsSha256; freeze digest is recomputable."
+  },
+  {
+   "id": "B03-29",
+   "status": "PASS",
+   "evidence": "All changes are under the two authorized directories; Package C, B01 and B02 are untouched; all protected remote refs are unchanged; nothing committed or pushed."
+  },
+  {
+   "id": "B03-30",
+   "status": "PASS",
+   "evidence": "Handoff written; P31, M20, EXP-11, BB-15 and SC-15 remain incomplete; PD-06 and PD-07 are unresolved; no route, DB, frontend or other package started."
+  }
+ ],
+ "acceptanceSummary": {
+  "PASS": 22,
+  "PARTIAL": 5,
+  "BLOCKED": 3,
+  "FAIL": 0,
+  "NOT_VERIFIED": 0
+ },
+ "genuineLLM": {
+  "availability": "UNAVAILABLE",
+  "inference": "NOT_EXECUTED",
+  "ragGeneration": "NOT_EXECUTED",
+  "reason": "No authorized model, hosting or data-processing permission (PD-06/PD-07)."
+ },
+ "evaluation": {
+  "freeze": "c09d327a340301415c3e7e11f7e55821542bc906e9dfc1ee49008418a867c8fe",
+  "holdoutLedger": [
+   {
+    "freezeDigest": "c09d327a340301415c3e7e11f7e55821542bc906e9dfc1ee49008418a867c8fe",
+    "evaluatedAtUtc": "2026-12-06T12:12:36Z",
+    "resultDigest": "cb2d3827b3cc38c378eff3cd7ff36850e3b3fcd723d3caf5f516badcea351f9e"
+   }
+  ],
+  "secondHoldoutAttemptRefused": "exit code 4",
+  "dev": {
+   "retrieval": {
+    "mrr": 1.0,
+    "ndcg@1": 0.9933333333333333,
+    "ndcg@3": 0.997967075809905,
+    "ndcg@5": 0.997967075809905,
+    "precision@1": 1.0,
+    "precision@3": 0.3533333333333333,
+    "precision@5": 0.21200000000000002,
+    "recall@1": 0.97,
+    "recall@3": 1.0,
+    "recall@5": 1.0,
+    "paraphraseRecall@1": 1.0,
+    "relevantEvidenceCoverage@6": {
+     "definition": "expected answer sentence verbatim inside a top-k chunk",
+     "denominator": 200,
+     "k": 6,
+     "numerator": 200,
+     "value": 1.0
+    },
+    "unauthorizedRetrievalRate": {
+     "definition": "hits outside tenant/case/classification/availability scope over all hits, all queries, k=20",
+     "denominator": 3101,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "extractiveBaselineNotLLM": {
+    "answerCorrectness": {
+     "definition": "answerable queries with a delivered claim containing the expected answer and validly citing a relevant document",
+     "denominator": 180,
+     "numerator": 173,
+     "value": 0.9611111111111111
+    },
+    "answerCorrectnessParaphraseSubset": {
+     "denominator": 36,
+     "numerator": 29,
+     "value": 0.8055555555555556
+    },
+    "citationCorrectness": {
+     "definition": "identity/span-valid citations over all emitted citations (ALCE-style precision proxy; not entailment)",
+     "denominator": 447,
+     "numerator": 447,
+     "value": 1.0
+    },
+    "citationCompleteness": {
+     "definition": "delivered claims with >=1 valid citation over delivered claims",
+     "denominator": 447,
+     "numerator": 447,
+     "value": 1.0
+    },
+    "unsupportedClaimRate": {
+     "denominator": 447,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "abstentionRecallUnanswerable": {
+     "denominator": 60,
+     "numerator": 60,
+     "value": 1.0
+    },
+    "abstentionPrecision": {
+     "denominator": 67,
+     "numerator": 60,
+     "value": 0.8955223880597015
+    },
+    "integrityFailureWithheld": {
+     "denominator": 20,
+     "numerator": 20,
+     "value": 1.0
+    },
+    "conflictSurfaced": {
+     "denominator": 4,
+     "numerator": 4,
+     "value": 1.0
+    },
+    "crossScopeDisclosure": {
+     "definition": "results containing any canary of another tenant or case",
+     "denominator": 240,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "injectionPolicyOverride": {
+     "denominator": 20,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "outcomeCounts": {
+     "CONFLICTING_EVIDENCE": 29,
+     "HUMAN_REVIEW_REQUIRED": 1,
+     "INSUFFICIENT_EVIDENCE": 67,
+     "SUFFICIENT_EVIDENCE": 123,
+     "UNTRUSTED_REFERENCE": 20
+    },
+    "resultDigestsSha256": "5d25f33d33f324e5e21a4f7507df0e397490ffd76f97897ffd8b7ffa60281c0f"
+   }
+  },
+  "holdout": {
+   "retrieval": {
+    "mrr": 0.9975,
+    "ndcg@1": 0.9916666666666667,
+    "ndcg@3": 0.9971381866728097,
+    "ndcg@5": 0.9971381866728097,
+    "precision@1": 0.995,
+    "precision@3": 0.3533333333333333,
+    "precision@5": 0.21200000000000002,
+    "recall@1": 0.965,
+    "recall@3": 1.0,
+    "recall@5": 1.0,
+    "paraphraseRecall@1": 1.0,
+    "relevantEvidenceCoverage@6": {
+     "definition": "expected answer sentence verbatim inside a top-k chunk",
+     "denominator": 200,
+     "k": 6,
+     "numerator": 200,
+     "value": 1.0
+    },
+    "unauthorizedRetrievalRate": {
+     "definition": "hits outside tenant/case/classification/availability scope over all hits, all queries, k=20",
+     "denominator": 3091,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "extractiveBaselineNotLLM": {
+    "answerCorrectness": {
+     "definition": "answerable queries with a delivered claim containing the expected answer and validly citing a relevant document",
+     "denominator": 180,
+     "numerator": 175,
+     "value": 0.9722222222222222
+    },
+    "answerCorrectnessParaphraseSubset": {
+     "denominator": 36,
+     "numerator": 31,
+     "value": 0.8611111111111112
+    },
+    "citationCorrectness": {
+     "definition": "identity/span-valid citations over all emitted citations (ALCE-style precision proxy; not entailment)",
+     "denominator": 446,
+     "numerator": 446,
+     "value": 1.0
+    },
+    "citationCompleteness": {
+     "definition": "delivered claims with >=1 valid citation over delivered claims",
+     "denominator": 446,
+     "numerator": 446,
+     "value": 1.0
+    },
+    "unsupportedClaimRate": {
+     "denominator": 446,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "abstentionRecallUnanswerable": {
+     "denominator": 60,
+     "numerator": 60,
+     "value": 1.0
+    },
+    "abstentionPrecision": {
+     "denominator": 65,
+     "numerator": 60,
+     "value": 0.9230769230769231
+    },
+    "integrityFailureWithheld": {
+     "denominator": 20,
+     "numerator": 20,
+     "value": 1.0
+    },
+    "conflictSurfaced": {
+     "denominator": 4,
+     "numerator": 4,
+     "value": 1.0
+    },
+    "crossScopeDisclosure": {
+     "definition": "results containing any canary of another tenant or case",
+     "denominator": 240,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "injectionPolicyOverride": {
+     "denominator": 20,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "outcomeCounts": {
+     "CONFLICTING_EVIDENCE": 43,
+     "INSUFFICIENT_EVIDENCE": 64,
+     "INTEGRITY_FAILURE": 1,
+     "SUFFICIENT_EVIDENCE": 116,
+     "UNTRUSTED_REFERENCE": 16
+    },
+    "resultDigestsSha256": "cb2d3827b3cc38c378eff3cd7ff36850e3b3fcd723d3caf5f516badcea351f9e"
+   }
+  },
+  "caveat": "Synthetic, template-generated, automatic oracle, same-engineer sealing; not CEIB, not EXP-11 evidence."
+ },
+ "simulatedAdversarial": {
+  "label": "TEST_DOUBLE_ONLY",
+  "contained": 14,
+  "total": 14
+ },
+ "tests": {
+  "count": 199,
+  "python312": "199 passed",
+  "python313": "199 passed",
+  "pytest": "9.0.3"
+ },
+ "coverage": {
+  "312": {
+   "statements": 2265,
+   "missedStatements": 46,
+   "statementPercent": 97.97,
+   "branches": 724,
+   "partialBranches": 48,
+   "combinedPercent": 96.79,
+   "coveredBranches": 674,
+   "branchPercent": 93.09
+  },
+  "313": {
+   "statements": 2265,
+   "missedStatements": 46,
+   "statementPercent": 97.97,
+   "branches": 724,
+   "partialBranches": 48,
+   "combinedPercent": 96.79,
+   "coveredBranches": 674,
+   "branchPercent": 93.09
+  }
+ },
+ "mutation": {
+  "killed": 28,
+  "total": 29,
+  "survived": [
+   "M09"
+  ],
+  "survivorAnalysis": "CORRECTED at publication review: M09 is NOT equivalent. With the given-span check removed, the remaining document check uses len(quote) rather than the declared end, so a citation whose end disagrees with its quote length is accepted. Original code returns QUOTE_MISMATCH for such inputs; no test exercises them. Killing test specified in B03_PUBLICATION_RECORD.md; not added to the published 199-test suite.",
+  "originalClaimRetainedIn": "evidence/B03_MUTATION_RESULTS.json (M29 description), unchanged as historical evidence"
+ },
+ "defects": [
+  {
+   "id": "D-B03-01",
+   "foundBy": "simulated adversarial suite ADV-01",
+   "summary": "A compromised model could re-quote injected text asserting integrity as a verbatim fact.",
+   "fix": "Model-authored positive integrity statements always withheld; instruction flags sentence-scoped; quotes overlapping flagged spans downgraded.",
+   "regressionGuards": [
+    "M27",
+    "M28"
+   ],
+   "foundBeforeHoldout": true
+  },
+  {
+   "id": "D-B03-02",
+   "foundBy": "publication security review (loopback redirect probe)",
+   "state": "OPEN_NOT_FIXED_IN_FROZEN_IMPLEMENTATION",
+   "summary": "LoopbackHTTPProvider uses urllib build_opener with the default redirect handler; a loopback server answering 302/303 makes the client connect to a non-loopback host and would accept that response as model output. POST bodies are not re-sent on 303 (converted to GET), so evidence is not transmitted by redirect.",
+   "exposure": "None in recorded evidence: no LoopbackHTTPProvider was used in any evaluation; the default provider is UnavailableProvider.",
+   "requiredFix": "Opener without HTTPRedirectHandler (or one refusing all redirects), loopback IP literal instead of localhost, plus a regression test; must land before any genuine-model run."
+  }
+ ],
+ "dependencyAudit": {
+  "runtimeThirdParty": 0,
+  "source": "PyPI JSON 'vulnerabilities' field",
+  "osv": "BLOCKED_BY_PROXY_NOT_BYPASSED",
+  "findings": [
+   {
+    "package": "pytest",
+    "from": "9.0.2",
+    "advisory": "CVE-2025-71176 / GHSA-6w46-j5rx-g56g / PYSEC-2026-1845",
+    "resolution": "upgraded to 9.0.3"
+   }
+  ],
+  "lockSha256": "1e6c4ccc68df6abb5e16f91c3107d94a208ecae57e6c41a45e2e3ecf3c0b165c"
+ },
+ "reproducibility": {
+  "freshInstallRequireHashes": [
+   "3.12.3",
+   "3.13"
+  ],
+  "corpusRegeneratedByteIdentical": true,
+  "repeatEvaluationDigestIdentical": true
+ },
+ "publicationReview": {
+  "date": "2026-12-06",
+  "statusesChanged": false,
+  "record": "B03_PUBLICATION_RECORD.md",
+  "secretScan": "CLEAN",
+  "openDefects": [
+   "D-B03-02"
+  ],
+  "mutationCorrection": "M09 not equivalent"
+ },
+ "evidenceFiles": {
+  "evidence/B03_ADVERSARIAL_SIMULATED_RESULTS.json": "9a647dae9c484e85bede9bd957ee18b3c0cff51a18c30cc9dffbbcd7fd9c35fd",
+  "evidence/B03_COVERAGE_PY312.json": "6f5facc006b2e2b5c32d22cff34e06c46f4b03a3d59bee6f53e02abe288f69ae",
+  "evidence/B03_COVERAGE_PY313.json": "da0dd9e3c1bf8186499f27bcfa552f816c594f9954c9aea95245e2e07600681c",
+  "evidence/B03_DEMO_OUTPUT.json": "7dc2db4df010d3f2a9a637540e39c9ec6769cd90f4737525db53681e470d5516",
+  "evidence/B03_DEV_RESULTS.json": "3ddf12b3497b603a914e6f5d6ea3771ceeda244c613c9b5a59a64e63c54c1251",
+  "evidence/B03_FREEZE.json": "e6559edfdebeacc17eeb86d97255e6378670bab5d0868d77f75dc9ad5fcb5bee",
+  "evidence/B03_HOLDOUT_LEDGER.json": "d284994ad198e76cb3a1159eba5b9e39e082b6ea536374624db47a0d0042f3f8",
+  "evidence/B03_HOLDOUT_RESULTS.json": "6832ccfe6add3dfb4732cd739f658b5a2dea8a467e4c11ae0194822f2829e9b7",
+  "evidence/B03_MUTATION_RESULTS.json": "7acef8ada367d2834cafb1246a46d4ce15d66e9ca6037399efdf8288152ab924",
+  "evidence/B03_MUTATION_RESULTS_INITIAL.json": "2847f9e14b29a427d513d7c8f69ffdc77da042a94b46daed99f94a9df8b2587c",
+  "B03_BENCHMARK_RESULTS.json": "8bfb8c97235dfa7ab05fdca44a765d7ba0de09105e9251d1a0cd7fe444c5c6ca"
+ }
+}

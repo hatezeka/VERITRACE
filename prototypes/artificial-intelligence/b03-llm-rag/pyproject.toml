@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veritrace-b03"
+version = "0.1.0"
+description = "VERITRACE B03 evidence-grounded LLM/RAG reference prototype (standalone research; stdlib-only runtime)"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+markers = ["slow: resource-bound tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["veritrace_b03"]
+
+[tool.coverage.report]
+show_missing = true

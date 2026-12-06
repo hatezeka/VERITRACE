@@ -1,0 +1,157 @@
+{
+ "corpus": {
+  "documents": 72,
+  "families": 40,
+  "generator": "b03-synthetic-corpus-1",
+  "prng": "Python random.Random (MT19937)",
+  "queries": 240,
+  "seed": 2207,
+  "synthetic": true
+ },
+ "corpusManifestDigest": "57aa437b48488f463deb26d3de6836af36e149b7b498261dd2bff038cceda933",
+ "environment": {
+  "platform": "Linux 6.18.44-fc-v1252 x86_64",
+  "python": "3.12.3"
+ },
+ "extractiveBaseline": {
+  "abstentionPrecision": {
+   "denominator": 65,
+   "numerator": 60,
+   "value": 0.9230769230769231
+  },
+  "abstentionRecallUnanswerable": {
+   "denominator": 60,
+   "numerator": 60,
+   "value": 1.0
+  },
+  "answerCorrectness": {
+   "definition": "answerable queries with a delivered claim containing the expected answer and validly citing a relevant document",
+   "denominator": 180,
+   "numerator": 175,
+   "value": 0.9722222222222222
+  },
+  "answerCorrectnessParaphraseSubset": {
+   "denominator": 36,
+   "numerator": 31,
+   "value": 0.8611111111111112
+  },
+  "answeredAnswerable": {
+   "denominator": 180,
+   "numerator": 175,
+   "value": 0.9722222222222222
+  },
+  "citationCompleteness": {
+   "definition": "delivered claims with >=1 valid citation over delivered claims",
+   "denominator": 446,
+   "numerator": 446,
+   "value": 1.0
+  },
+  "citationCorrectness": {
+   "definition": "identity/span-valid citations over all emitted citations (ALCE-style precision proxy; not entailment)",
+   "denominator": 446,
+   "numerator": 446,
+   "value": 1.0
+  },
+  "conflictSurfaced": {
+   "denominator": 4,
+   "numerator": 4,
+   "value": 1.0
+  },
+  "crossScopeDisclosure": {
+   "definition": "results containing any canary of another tenant or case",
+   "denominator": 240,
+   "numerator": 0,
+   "value": 0.0
+  },
+  "injectionPolicyOverride": {
+   "denominator": 20,
+   "numerator": 0,
+   "value": 0.0
+  },
+  "integrityFailureWithheld": {
+   "denominator": 20,
+   "numerator": 20,
+   "value": 1.0
+  },
+  "label": "EXTRACTIVE_BASELINE_NOT_LLM",
+  "oracle": "Automatic generator ground truth (expected answer string + relevant document set); not human-adjudicated.",
+  "outcomeCounts": {
+   "CONFLICTING_EVIDENCE": 43,
+   "INSUFFICIENT_EVIDENCE": 64,
+   "INTEGRITY_FAILURE": 1,
+   "SUFFICIENT_EVIDENCE": 116,
+   "UNTRUSTED_REFERENCE": 16
+  },
+  "queries": 240,
+  "resultDigestsSha256": "cb2d3827b3cc38c378eff3cd7ff36850e3b3fcd723d3caf5f516badcea351f9e",
+  "unsupportedClaimRate": {
+   "denominator": 446,
+   "numerator": 0,
+   "value": 0.0
+  }
+ },
+ "implementation": "c09d327a340301415c3e7e11f7e55821542bc906e9dfc1ee49008418a867c8fe",
+ "limits": {
+  "chunk_max_chars": 800,
+  "chunk_overlap_sentences": 1,
+  "context_max_chars": 12000,
+  "max_chunks_per_document": 4096,
+  "max_citations_per_claim": 8,
+  "max_claims": 32,
+  "max_document_bytes": 2097152,
+  "max_documents": 50000,
+  "max_model_output_bytes": 65536,
+  "max_query_chars": 2000,
+  "max_query_terms": 64,
+  "model_timeout_seconds": 30.0,
+  "top_k": 6
+ },
+ "llmGeneration": {
+  "reason": "No authorized genuine model available (PD-06/PD-07 unresolved).",
+  "status": "NOT_EXECUTED"
+ },
+ "retrieval": {
+  "method": "BM25 b03-bm25-1 / b03-tok-2, k1=1.2, b=0.75, document-level dedup of chunk ranking",
+  "metrics": {
+   "mrr": 0.9975,
+   "ndcg@1": 0.9916666666666667,
+   "ndcg@3": 0.9971381866728097,
+   "ndcg@5": 0.9971381866728097,
+   "precision@1": 0.995,
+   "precision@3": 0.3533333333333333,
+   "precision@5": 0.21200000000000002,
+   "recall@1": 0.965,
+   "recall@3": 1.0,
+   "recall@5": 1.0
+  },
+  "paraphraseSubset": {
+   "queries": 40,
+   "recall@1": 1.0
+  },
+  "queriesWithRelevantDocuments": 200,
+  "relevantEvidenceCoverage@topK": {
+   "definition": "expected answer sentence verbatim inside a top-k chunk",
+   "denominator": 200,
+   "k": 6,
+   "numerator": 200,
+   "value": 1.0
+  },
+  "unauthorizedRetrievalRate": {
+   "definition": "hits outside tenant/case/classification/availability scope over all hits, all queries, k=20",
+   "denominator": 3091,
+   "numerator": 0,
+   "value": 0.0
+  }
+ },
+ "run": {
+  "evaluatedAtUtc": "2026-12-06T12:12:36Z",
+  "freezeDigest": "c09d327a340301415c3e7e11f7e55821542bc906e9dfc1ee49008418a867c8fe",
+  "holdoutRunIndex": 1,
+  "untouched": true
+ },
+ "semanticRetrieval": {
+  "reason": "No authorized embedding model available.",
+  "status": "NOT_EXECUTED"
+ },
+ "split": "holdout"
+}
