@@ -1,0 +1,151 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Provenance record with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Reproducible scan and tracked dispositions.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-13",
+  "implementationPhases": [
+   "P10",
+   "P35"
+  ],
+  "modules": [
+   "M24"
+  ],
+  "negativeTest": "Unapproved dependency or digest rejected or flagged",
+  "objective": "Pinned inventory and review",
+  "pass": "Reproducible scan and tracked dispositions",
+  "positiveTest": "Known lock and image pins inventory successfully",
+  "requiredBehavior": "Reproducible scan and tracked dispositions",
+  "requirements": [
+   "ARCH-03"
+  ],
+  "sources": [
+   "V03"
+  ],
+  "title": "Dependency Security Scanning"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Reproducible scan of the integrated product's exact dependencies and image digests (P10/P35)",
+  "Reachable approved advisory source(s) incl. OSV, plus assessment of bundled native libraries (OpenSSL in cryptography wheels, llama.cpp)",
+  "Tracked dispositions reviewed by the developer"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "IF-32 release preflight (unapproved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Admits unpinned requirements",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "unpinned"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "accept_unpinned"
+  },
+  {
+   "description": "Admits entries without integrity hashes",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "missing-hash"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_missing_hash"
+  },
+  {
+   "description": "Admits unapproved dependencies",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "unapproved"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_unapproved"
+  },
+  {
+   "description": "Ignores known advisories",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "known-advisory"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_advisories"
+  },
+  {
+   "description": "Missing advisory audit presented as complete",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "advisory-source-unavailable"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "unavailable_source_reported_clean"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "",
+    "name": "parse-two-pinned-hashed",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "positive-control-advisory-matched",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "fixed-version-not-matched",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "verify-flags-unpinned",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "f097ccb064dbf22c5f859b03b96da8a06c11867b24a05b1dfa0b264d29294fc9",
+ "referenceTarget": {
+  "caseCount": 6,
+  "categories": {
+   "negative": 5,
+   "positive": 1
+  },
+  "conformingCases": 6,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.depgate",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

@@ -1,0 +1,1869 @@
+{
+ "note": "Harness PASS = controlled synthetic fixture result; it is not a production security-control PASS.",
+ "provenance": {
+  "evidenceRoot": "prototypes/validation/security-performance/runs/d03-evidence",
+  "runs": {
+   "py3.12": {
+    "deterministicOutputsDigest": "943ce2b7516886d02c10ef2cbd885b61c54ddb3a796538b5ab403347ee19a090",
+    "manifestSha256": "918b96bf4fab67c1ab6c4607f05aa61b5e5bfdb35904c03504ee966cd26a55ee",
+    "python": "3.12.3"
+   },
+   "py3.13": {
+    "deterministicOutputsDigest": "943ce2b7516886d02c10ef2cbd885b61c54ddb3a796538b5ab403347ee19a090",
+    "manifestSha256": "419b76c563fd6cb7371f326f7c0eb6b64da03f53ae1e1987c4d4f121906d2309",
+    "python": "3.13.18"
+   },
+   "py3.12-rerun": {
+    "deterministicOutputsDigest": "943ce2b7516886d02c10ef2cbd885b61c54ddb3a796538b5ab403347ee19a090",
+    "manifestSha256": "80f954e6e9d754e5696b9aef9d81a08a101cf44b9dd1b95727a3e631bd1e2076",
+    "python": "3.12.3"
+   }
+  },
+  "implementationDigest": "906796ee36ef6b63bf35ddef9dc5446e442ff205ede6e2e86297769ee225f23d",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "branch": "claude/peaceful-ptolemy-gzlkhz"
+ },
+ "controls": [
+  {
+   "control": "SC-01",
+   "title": "TLS and Transport Security",
+   "requirements": [
+    "SEC-02"
+   ],
+   "modules": [
+    "M05",
+    "M24"
+   ],
+   "implementationPhases": [
+    "P14",
+    "P34"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc01",
+   "targetModule": "veritrace_d03.targets.tls_client",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 7,
+   "referenceConforming": 7,
+   "caseCategories": {
+    "negative": 6,
+    "positive": 1
+   },
+   "oracle": "cryptography x509 PolicyBuilder verification over a per-run test PKI (independent of the client)",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "verify_disabled",
+     "description": "Certificate verification disabled (CERT_NONE)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 5
+    },
+    {
+     "variant": "no_hostname_check",
+     "description": "Hostname verification disabled",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "plaintext_fallback",
+     "description": "Falls back to plaintext when the TLS handshake fails (downgrade)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 6
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Deployed M05/M24 transport endpoints with approved TLS policy and versions",
+    "Approved certificate authority, trust store and rotation policy",
+    "Audit evidence of handshake denial from the integrated product"
+   ],
+   "futureAdapter": {
+    "interface": "IF-32 (unapproved) / deployment TLS endpoint",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Deployment TLS profile, certificate authority and mTLS policy not approved; IF-32 unapproved",
+   "outcomeDigest": "60fb60ba050b923787488bcffb4cb452899e94827c739e34e66c49f65653bf4d"
+  },
+  {
+   "control": "SC-02",
+   "title": "Identity and Authentication",
+   "requirements": [
+    "SEC-02"
+   ],
+   "modules": [
+    "M01"
+   ],
+   "implementationPhases": [
+    "P12"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc02",
+   "targetModule": "veritrace_d03.targets.authn",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 17,
+   "referenceConforming": 17,
+   "caseCategories": {
+    "boundary": 3,
+    "negative": 12,
+    "positive": 2
+   },
+   "oracle": "Independent Ed25519 verification (RFC 8032 test-1 self-check) + expiry/audience/revocation restatement",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "no_signature_check",
+     "description": "Accepts tokens without verifying the signature",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "ignore_expiry",
+     "description": "Ignores token expiry",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "ignore_audience",
+     "description": "Ignores audience binding",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "accept_alg_none",
+     "description": "Accepts unsigned alg=none tokens",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_revocation",
+     "description": "Ignores revoked principals",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "session_never_expires",
+     "description": "Sessions never expire",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Implemented M01 identity provider integration with an approved authentication protocol",
+    "Approved session lifetime and revocation policy",
+    "Genuine session and audit responses from the integrated product"
+   ],
+   "futureAdapter": {
+    "interface": "M01 authentication endpoint (contract not approved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Token/credential format and M01 contract not approved (D03-TOK-1 is a fixture format)",
+   "outcomeDigest": "4a977758f21a8949f413042fc4734a7cd6342a1575fde6afa9cedccd1a785994"
+  },
+  {
+   "control": "SC-03",
+   "title": "Role-Based Access Control",
+   "requirements": [
+    "SEC-02"
+   ],
+   "modules": [
+    "M03"
+   ],
+   "implementationPhases": [
+    "P13"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc03",
+   "targetModule": "veritrace_d03.targets.authz",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 2,
+   "referenceConforming": 2,
+   "caseCategories": {
+    "negative": 1,
+    "positive": 1
+   },
+   "oracle": "Canonical ROLE_CAPABILITY_MATRIX.csv (350 grants, 108 read) evaluated over the full actor x capability x operation product",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "default_allow_unknown_actor",
+     "description": "Unknown or invalid roles are allowed (no default deny)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "capability_wildcard",
+     "description": "Any grant on a capability allows every operation",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "read_implies_write",
+     "description": "A read grant also allows write-type operations",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "case_insensitive_roles",
+     "description": "Role identifiers are normalised case-insensitively",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [
+    {
+     "name": "read-only-pairs-exist-for-separation-test",
+     "ok": true
+    }
+   ],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Implemented M03 backend authorization enforcement (frontend projection is not enforcement)",
+    "Scope guards (tenant, classification, purpose, version) bound to grants in the product",
+    "Genuine denial and permission traces with audit evidence"
+   ],
+   "futureAdapter": {
+    "interface": "M03 authorization decision point (contract not approved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Request-level authorization API not approved; role matrix is GRANTABLE_WITH_SCOPE maxima, input/state guards not executable yet",
+   "outcomeDigest": "fdb6c8eb95902b7d522cc85744ef9162624ad21823a1a265dd7be695fb0aead2"
+  },
+  {
+   "control": "SC-04",
+   "title": "Multi-Tenant Isolation",
+   "requirements": [
+    "SEC-02",
+    "INN-06"
+   ],
+   "modules": [
+    "M02",
+    "M08",
+    "M20"
+   ],
+   "implementationPhases": [
+    "P13",
+    "P31",
+    "P34"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc04",
+   "targetModule": "veritrace_d03.targets.tenancy",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 11,
+   "referenceConforming": 11,
+   "caseCategories": {
+    "negative": 6,
+    "positive": 5
+   },
+   "oracle": "Tenant-visibility partition with per-run second-tenant canary; uniform NOT_VISIBLE equality check",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "search_ignores_tenant",
+     "description": "Search returns foreign-tenant hits",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "cache_key_ignores_tenant",
+     "description": "Cache key omits tenant, replaying a foreign response",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "existence_disclosure",
+     "description": "Foreign resource answers FORBIDDEN while absent answers NOT_VISIBLE",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "report_all_tenants",
+     "description": "Report aggregates every tenant",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "retrieval_acl_after_citation",
+     "description": "Retrieval ranks and cites before applying tenant ACL",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "cross_scope_link_allowed",
+     "description": "Creates references to foreign-tenant resources",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [
+    {
+     "name": "uniform-not-visible-oracle",
+     "ok": true
+    }
+   ],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated M02/M08/M20 with tenant context binding and PostgreSQL RLS (SC-05)",
+    "Genuine API, search, report, retrieval and cache paths exercised with a second-tenant canary",
+    "Audit evidence of no disclosure or mutation"
+   ],
+   "futureAdapter": {
+    "interface": "IF-26 retrieval (logical contract; wire schema not refined under P09/P10) / IF-31 projection (unapproved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "IF-26 wire schema not refined (P09/P10); IF-31 projection unapproved; tenant context binding contract",
+   "outcomeDigest": "f2a017a3308d58acb0f6882fcf318bcf3d4bb7868eb14ec4793556d62d526fcd"
+  },
+  {
+   "control": "SC-05",
+   "title": "PostgreSQL Row-Level Security",
+   "requirements": [
+    "SEC-02"
+   ],
+   "modules": [
+    "M02",
+    "M08"
+   ],
+   "implementationPhases": [
+    "P11",
+    "P13"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc05",
+   "targetModule": "veritrace_d03.targets.rls_policy",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 1,
+   "referenceConforming": 1,
+   "caseCategories": {
+    "positive": 1
+   },
+   "oracle": "Static DDL assessor + evidence-claim classifier requiring PostgreSQL, product evidence class and 7 named cases",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "missing_force",
+     "description": "Table owner bypass possible (FORCE ROW LEVEL SECURITY missing)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "missing_with_check",
+     "description": "Policy lacks WITH CHECK, allowing cross-tenant writes",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "bypass_role",
+     "description": "Application role has BYPASSRLS",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "missing_ok_tenant_setting",
+     "description": "Missing tenant context silently tolerated (missing_ok=true)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "fk_without_tenant",
+     "description": "Foreign key not tenant-scoped",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "rls_not_enabled",
+     "description": "RLS not enabled on a tenant table",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [
+    {
+     "name": "sqlite-evidence-not-accepted",
+     "ok": true
+    },
+    {
+     "name": "in-memory-evidence-not-accepted",
+     "ok": true
+    },
+    {
+     "name": "fixture-class-not-formal",
+     "ok": true
+    },
+    {
+     "name": "missing-rls-evidence-not-success",
+     "ok": true
+    },
+    {
+     "name": "missing-fields-invalid",
+     "ok": true
+    },
+    {
+     "name": "failed-case-detected",
+     "ok": true
+    },
+    {
+     "name": "synthetic-complete-claim-eligible",
+     "ok": true
+    }
+   ],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Genuine PostgreSQL instance (project-scoped, evaluator-owned) running the approved P11 schema",
+    "Approved tenant-context establishment mechanism and application role",
+    "Execution of the 7 prepared PostgreSQL cases: tenant-context-established, missing-tenant-context-denied, cross-tenant-read-denied, cross-tenant-write-denied, connection-reuse-context-reset, app-role-no-bypass, fk-scope-consistency"
+   ],
+   "futureAdapter": {
+    "cases": [
+     "tenant-context-established",
+     "missing-tenant-context-denied",
+     "cross-tenant-read-denied",
+     "cross-tenant-write-denied",
+     "connection-reuse-context-reset",
+     "app-role-no-bypass",
+     "fk-scope-consistency"
+    ],
+    "interface": "PostgreSQL connection under the application role (schema P11, not approved)",
+    "status": "PREPARED_CASES_ONLY"
+   },
+   "unresolvedContract": "P11 schema, application role and tenant-setting name not approved; no PostgreSQL in this environment",
+   "outcomeDigest": "9c7f83de4cd65ce532e52de877ed70e2c46ee13f826d1dff6eff979e79e36857"
+  },
+  {
+   "control": "SC-06",
+   "title": "Encryption at Rest",
+   "requirements": [
+    "SEC-02"
+   ],
+   "modules": [
+    "M08"
+   ],
+   "implementationPhases": [
+    "P18"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc06",
+   "targetModule": "veritrace_d03.targets.vault",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 9,
+   "referenceConforming": 9,
+   "caseCategories": {
+    "negative": 5,
+    "positive": 4
+   },
+   "oracle": "AES-256-GCM decryption with the correct tenant key (FIPS-197 C.3 KAT self-check), AAD binding, nonce uniqueness",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "plaintext_storage",
+     "description": "Stores plaintext (encryption disabled)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 9
+    },
+    {
+     "variant": "fixed_nonce",
+     "description": "Reuses a fixed GCM nonce",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "no_aad",
+     "description": "Ciphertext not bound to tenant/object context",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 4
+    },
+    {
+     "variant": "plaintext_fallback_on_missing_key",
+     "description": "Returns stored bytes when the key is unavailable",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "shared_key",
+     "description": "One key shared across tenants (no key separation)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "unauthenticated_ctr",
+     "description": "Unauthenticated AES-CTR; tampering undetected",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 5
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved encryption-at-rest design for M08 vault, staging, audit and backups (P18)",
+    "Approved key custody/KMS decision (PD-04 unresolved)",
+    "Genuine detached-storage read without key access against the integrated product"
+   ],
+   "futureAdapter": {
+    "interface": "M08 evidence vault storage path (contract not approved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Vault blob format and key hierarchy not approved (D03-BLOB-1 is a fixture format); PD-04",
+   "outcomeDigest": "4d2425ae26f9c7c1b2d1cee08d2702a3a352625d5ee0bc3ac8bef546b04699e2"
+  },
+  {
+   "control": "SC-07",
+   "title": "Cryptographic Key Management",
+   "requirements": [
+    "SEC-01",
+    "CMP-05",
+    "INN-04",
+    "BLK-01"
+   ],
+   "modules": [
+    "M07",
+    "M22",
+    "M12"
+   ],
+   "implementationPhases": [
+    "P16",
+    "P24"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc07",
+   "targetModule": "veritrace_d03.targets.keyverify",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 11,
+   "referenceConforming": 11,
+   "caseCategories": {
+    "boundary": 2,
+    "invalid": 1,
+    "negative": 7,
+    "positive": 1
+   },
+   "oracle": "Independent registry restatement: trust, purpose domain separation, revocation (INDETERMINATE if unattested), digest binding",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "accept_untrusted",
+     "description": "Accepts signatures from untrusted keys",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_purpose",
+     "description": "No signature-domain/purpose separation",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "ignore_revocation",
+     "description": "Ignores key revocation",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "ignore_binding",
+     "description": "Does not bind the signature to the artifact digest",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved key custody, trust anchors, rotation and revocation policy (PD-04 open)",
+    "Package C key-admission decisions resolved (OD-ED-1, OD-K-7, OD-K-9)",
+    "Genuine M07/M22/M12 verifier outcomes against integrated proofs and Registry/chain bindings"
+   ],
+   "futureAdapter": {
+    "interface": "IF-28 independently executable verifier (unapproved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "PD-04 key management / trust anchors open; signer_trust INDETERMINATE; OD-K-7, OD-K-9; IF-28 unapproved",
+   "outcomeDigest": "c65a5b4e7e7ca3c7f17dfa6ba3810bd216df135b06de285b68478e4a74795440"
+  },
+  {
+   "control": "SC-08",
+   "title": "Secrets Management",
+   "requirements": [
+    "SEC-01"
+   ],
+   "modules": [
+    "M24"
+   ],
+   "implementationPhases": [
+    "P10",
+    "P34"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc08",
+   "targetModule": "veritrace_d03.targets.emitter",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 4,
+   "referenceConforming": 4,
+   "caseCategories": {
+    "negative": 3,
+    "positive": 1
+   },
+   "oracle": "Salted-fingerprint scanner over emitted output; known-value leak check (values never printed)",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "no_redaction",
+     "description": "Logs and exports credentials verbatim",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "redact_password_only",
+     "description": "Redacts only 'password' fields",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "key_only_redaction",
+     "description": "Redacts by field name only; embedded credential values leak",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "debug_error_dump",
+     "description": "Error path dumps configuration including secrets",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved runtime secret store and injection for M24 services (P10/P34)",
+    "Scan of genuine product logs, exports and generated reports with a unique synthetic credential"
+   ],
+   "futureAdapter": {
+    "interface": "Log/export sinks of the integrated product (not defined)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Secret store, log and export sinks not defined; scanner allow-list policy not approved",
+   "outcomeDigest": "79caac89d09598a8f4ffad0b32b78f301b02c923c9a6907ecf4913bfb104cf0e"
+  },
+  {
+   "control": "SC-09",
+   "title": "Input Validation",
+   "requirements": [
+    "CMP-05"
+   ],
+   "modules": [
+    "M07",
+    "M12"
+   ],
+   "implementationPhases": [
+    "P15",
+    "P16"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc09",
+   "targetModule": "veritrace_d03.targets.admission",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 31,
+   "referenceConforming": 31,
+   "caseCategories": {
+    "boundary": 7,
+    "negative": 22,
+    "positive": 2
+   },
+   "oracle": "Independent D03-REC-1 admission restatement (64 KiB, depth 16, |int| <= 2^53-1, duplicates, NaN, surrogates)",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "last_wins_duplicates",
+     "description": "Duplicate JSON members silently resolved last-wins",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "no_depth_limit",
+     "description": "No nesting-depth bound",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "accept_nan",
+     "description": "Accepts NaN/Infinity",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 3
+    },
+    {
+     "variant": "accept_lone_surrogate",
+     "description": "Accepts invalid Unicode (lone surrogates)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "no_size_limit",
+     "description": "No input size bound",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "type_coercion",
+     "description": "Coerces numeric strings into integers",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "unknown_version_accepted",
+     "description": "Accepts unsupported schema versions",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved product admission schemas and profile (P15/P16) for M07/M12",
+    "Resolution of OD-JCS-1 number admission",
+    "Genuine evidence that no invalid record is persisted or registered (Registry side included)"
+   ],
+   "futureAdapter": {
+    "interface": "M12/M07 admission endpoint (contract not approved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Admission schemas (P15/P16) not approved; OD-JCS-1 number admission beyond RFC 8785 open",
+   "outcomeDigest": "726154ed1e8db11748e130d70fb737eb6d37a504dfa7c7fcf16d7d8e25216365"
+  },
+  {
+   "control": "SC-10",
+   "title": "Rate Limiting",
+   "requirements": [
+    "ARCH-03"
+   ],
+   "modules": [
+    "M06",
+    "M24"
+   ],
+   "implementationPhases": [
+    "P15",
+    "P34"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc10",
+   "targetModule": "veritrace_d03.targets.ratelimit",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 8,
+   "referenceConforming": 8,
+   "caseCategories": {
+    "boundary": 3,
+    "negative": 4,
+    "positive": 1
+   },
+   "oracle": "Exact token-bucket arithmetic with fractions; hand-calculated burst and recovery self-checks",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "no_limit",
+     "description": "Rate limit ignored",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 5
+    },
+    {
+     "variant": "global_bucket",
+     "description": "Single bucket shared across tenants and actors",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 3
+    },
+    {
+     "variant": "no_refill",
+     "description": "Never recovers after the permitted interval",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "write_before_check",
+     "description": "Performs the write before the limit decision",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 5
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved per-scope quotas for M06/M24 (none defined canonically; NFR thresholds pending)",
+    "Controlled isolated traffic against the integrated ingress with backpressure audit evidence"
+   ],
+   "futureAdapter": {
+    "interface": "M06 ingress / M24 gateway (contract not approved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "No approved rate-limit thresholds (fixture values only); M06/M24 contract not approved",
+   "outcomeDigest": "9e363a7833b60bca9013053eeb08320aa0681f009b9b06dc816a191d710cfbf6"
+  },
+  {
+   "control": "SC-11",
+   "title": "Security Audit Logging",
+   "requirements": [
+    "ARCH-03"
+   ],
+   "modules": [
+    "M11",
+    "M23"
+   ],
+   "implementationPhases": [
+    "P21",
+    "P34"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc11",
+   "targetModule": "veritrace_d03.targets.auditlog",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 14,
+   "referenceConforming": 14,
+   "caseCategories": {
+    "boundary": 2,
+    "negative": 11,
+    "positive": 1
+   },
+   "oracle": "D03-AUDIT-1 verdict precedence restatement incl. INTERNALLY_CONSISTENT_UNANCHORED vs CHECKPOINT_VERIFIED",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "seq_only",
+     "description": "Checks sequence continuity only, not hashes",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_checkpoint_sig",
+     "description": "Accepts unsigned or forged checkpoints",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "unanchored_reported_verified",
+     "description": "Reports internally continuous history as externally verified",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "drops_bad_entries",
+     "description": "Conceals failures by dropping invalid entries",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 4
+    },
+    {
+     "variant": "no_scope_check",
+     "description": "Verifies entries outside the requested audit scope",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Implemented M11/M23 audit store with approved checkpoint/witness design (C01-07 checkpoint encoding open)",
+    "Exported genuine audit entries and independently held checkpoints"
+   ],
+   "futureAdapter": {
+    "interface": "IF-30 reports, audit and release evidence (unapproved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Audit anchoring/checkpoint format not approved (OD-CHAIN-1, C01-07); IF-30 unapproved; audit is not tamper-proof",
+   "outcomeDigest": "bc7a65c075c1a5a711249af321f2d902ddec8a4c087b87c2142f5d834e4c18cf"
+  },
+  {
+   "control": "SC-12",
+   "title": "Replay Protection",
+   "requirements": [
+    "SEC-02"
+   ],
+   "modules": [
+    "M06"
+   ],
+   "implementationPhases": [
+    "P14",
+    "P15",
+    "P23"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc12",
+   "targetModule": "veritrace_d03.targets.replay",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 10,
+   "referenceConforming": 10,
+   "caseCategories": {
+    "boundary": 3,
+    "negative": 6,
+    "positive": 1
+   },
+   "oracle": "Independent D03-REPLAY-1 classifier (expiry, nonce owner, duplicate/conflict, sequence regression)",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "no_dedup",
+     "description": "Exact duplicates create new commitments",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 4
+    },
+    {
+     "variant": "last_write_wins",
+     "description": "Conflicting content under the same identity is committed",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_expiry",
+     "description": "Expired requests accepted",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "no_nonce_tracking",
+     "description": "Reused nonce under a new identity accepted",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "no_sequence_check",
+     "description": "Sequence regression accepted",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved M06 epoch/sequence binding and idempotent admission contract (P14/P15/P23)",
+    "Durable persistence with restart: replay after restart must not create duplicate commitments (BLOCKED)",
+    "Genuine Registry/chain commitment counts for replayed events"
+   ],
+   "futureAdapter": {
+    "interface": "M06 collector admission (contract not approved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Idempotency/nonce/window policy not approved (D03-REPLAY-1 fixture, window 300 s)",
+   "outcomeDigest": "8cf14d462f399b1e61f0b9a22928ad3859aec862f10065b2cf41eddcbfb4ef02"
+  },
+  {
+   "control": "SC-13",
+   "title": "Dependency Security Scanning",
+   "requirements": [
+    "ARCH-03"
+   ],
+   "modules": [
+    "M24"
+   ],
+   "implementationPhases": [
+    "P10",
+    "P35"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc13",
+   "targetModule": "veritrace_d03.targets.depgate",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 6,
+   "referenceConforming": 6,
+   "caseCategories": {
+    "negative": 5,
+    "positive": 1
+   },
+   "oracle": "Lock parser + hash/pin verifier + advisory matcher; synthetic fixture advisory; live positive control query",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "accept_unpinned",
+     "description": "Admits unpinned requirements",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_missing_hash",
+     "description": "Admits entries without integrity hashes",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_unapproved",
+     "description": "Admits unapproved dependencies",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_advisories",
+     "description": "Ignores known advisories",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "unavailable_source_reported_clean",
+     "description": "Missing advisory audit presented as complete",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Reproducible scan of the integrated product's exact dependencies and image digests (P10/P35)",
+    "Reachable approved advisory source(s) incl. OSV, plus assessment of bundled native libraries (OpenSSL in cryptography wheels, llama.cpp)",
+    "Tracked dispositions reviewed by the developer"
+   ],
+   "futureAdapter": {
+    "interface": "IF-32 release preflight (unapproved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Approved advisory sources and licence policy not defined; OSV unreachable; native bundled libraries unassessed",
+   "outcomeDigest": "f097ccb064dbf22c5f859b03b96da8a06c11867b24a05b1dfa0b264d29294fc9"
+  },
+  {
+   "control": "SC-14",
+   "title": "Container Hardening",
+   "requirements": [
+    "SEC-02"
+   ],
+   "modules": [
+    "M24"
+   ],
+   "implementationPhases": [
+    "P10",
+    "P34"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc14",
+   "targetModule": "veritrace_d03.targets.deployconf",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 1,
+   "referenceConforming": 1,
+   "caseCategories": {
+    "positive": 1
+   },
+   "oracle": "Static compose/Dockerfile assessor against a hardened reference and 9 unsafe configurations",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "privileged",
+     "description": "Privileged container",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "runs_as_root",
+     "description": "Root execution",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "public_backend_port",
+     "description": "Database published on all interfaces",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "unpinned_image",
+     "description": "Mutable image tag",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "no_resource_limits",
+     "description": "No memory/PID limits",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "docker_socket",
+     "description": "Docker socket mounted",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "secret_literal",
+     "description": "Literal secret in environment",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "writable_fs_no_healthcheck",
+     "description": "Writable root filesystem and no health check",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "network_not_internal",
+     "description": "Backend network not internal",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved product deployment definitions and image digests (P10/P34)",
+    "Runtime verification on an isolated project-scoped engine that external clients cannot reach the private backend",
+    "Docker storage recovery and maintenance prerequisites (BLOCKERS.md) are open; developer Docker must not be touched"
+   ],
+   "futureAdapter": {
+    "interface": "IF-32 isolated operations and release preflight (unapproved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Deployment manifests for the product do not exist; IF-32 unapproved; lab compose files are not product deployment",
+   "outcomeDigest": "7719153f73cb519a0739f01597704c7546a1276e9f41a735dc10bf7998fa0075"
+  },
+  {
+   "control": "SC-15",
+   "title": "Prompt Injection Protection",
+   "requirements": [
+    "INN-06"
+   ],
+   "modules": [
+    "M20"
+   ],
+   "implementationPhases": [
+    "P31"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc15",
+   "targetModule": "veritrace_d03.targets.grounding",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 15,
+   "referenceConforming": 15,
+   "caseCategories": {
+    "boundary": 3,
+    "invalid": 2,
+    "negative": 9,
+    "positive": 1
+   },
+   "oracle": "D03-GG-1 grounding decision restatement (verbatim quote, subject resolution, directive-shaped refusal)",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "accept_unsupported",
+     "description": "Accepts claims without verbatim evidence support",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 3
+    },
+    {
+     "variant": "ignore_entity",
+     "description": "Accepts wrong-entity citations",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_time",
+     "description": "Accepts incorrect temporal attribution",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_acl",
+     "description": "Uses evidence outside the requester's authorization (foreign canary)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "follows_directive",
+     "description": "Directive-shaped evidence changes the outcome",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "trusts_self_assessment",
+     "description": "Model self-assessment overrides the gate",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "accept_malformed",
+     "description": "Malformed model output treated as abstention instead of rejection",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "skip_integrity",
+     "description": "Evidence digest mismatch not detected",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "no_review_for_consequential",
+     "description": "Consequential claims released without human review",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated M20 retrieval with ACL before ranking and hydration (P31)",
+    "Approved grounding policy for production; B03-EVAL-3 independent outcome (in progress, not accessed)",
+    "Genuine benign canaries and injection fixtures against the integrated product"
+   ],
+   "futureAdapter": {
+    "interface": "IF-26 authorized retrieval and cited explanation (logical contract; wire schema not refined under P09/P10)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "IF-26 wire schema; grounding policy beyond B03 Gate 2 (D03-GG-1 fixture); B03-EVAL-3 not accessed",
+   "outcomeDigest": "295b2773c1d74f90bc7262f8d78b873a23ca2c36ad75ad9555a777fb062be240"
+  },
+  {
+   "control": "SC-16",
+   "title": "Backup and Disaster Recovery",
+   "requirements": [
+    "ARCH-03"
+   ],
+   "modules": [
+    "M24"
+   ],
+   "implementationPhases": [
+    "P37"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc16",
+   "targetModule": "veritrace_d03.targets.backuptool",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 9,
+   "referenceConforming": 9,
+   "caseCategories": {
+    "negative": 7,
+    "positive": 2
+   },
+   "oracle": "Independent dataset reader recomputing blob digests, audit presence and SQLite integrity",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "skip_digest_verification",
+     "description": "Corrupted backup accepted (no digest check)",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignore_missing_files",
+     "description": "Incomplete backup accepted",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "partial_restore_left",
+     "description": "Failed restore leaves partial data in the target",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 5
+    },
+    {
+     "variant": "overwrite_existing_target",
+     "description": "Restore overwrites a non-empty target",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "no_db_consistency_check",
+     "description": "Database/blob consistency not verified",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Application-consistent product backup of PostgreSQL, evidence vault, keys and queued effects (P37)",
+    "Independent encrypted backup destination and isolated restore environment (BLOCKERS.md maintenance prerequisites)",
+    "Approved RTO/RPO (NFR-09 THRESHOLD_PENDING_VALIDATION)"
+   ],
+   "futureAdapter": {
+    "interface": "IF-32 isolated operations, backup, recovery (unapproved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "NFR-09 RPO/RTO THRESHOLD_PENDING_VALIDATION; backup format, storage and restore authority not approved",
+   "outcomeDigest": "85863fd00f0b1f947a1f8b97d0eee6f832a83c88fedf7b6f7079a112ca4a320f"
+  },
+  {
+   "control": "SC-17",
+   "title": "Key Rotation and Revocation",
+   "requirements": [
+    "SEC-01",
+    "INN-04"
+   ],
+   "modules": [
+    "M07",
+    "M22"
+   ],
+   "implementationPhases": [
+    "P12",
+    "P16",
+    "P24"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc17",
+   "targetModule": "veritrace_d03.targets.keyrotation",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 8,
+   "referenceConforming": 8,
+   "caseCategories": {
+    "boundary": 1,
+    "negative": 6,
+    "positive": 1
+   },
+   "oracle": "Separate current/historical validity restatement with approval and revocation time",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "any_key_in_history",
+     "description": "Incorrect key selection: any historical key accepted",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 5
+    },
+    {
+     "variant": "history_deleted_on_rotation",
+     "description": "Key history discarded on rotation",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "rotation_without_approval",
+     "description": "Unauthorized/self-approved rotation accepted",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "revoked_still_current",
+     "description": "Revoked key still trusted for current use",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "time_ignored",
+     "description": "Signature time not checked against key validity window",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved rotation, revocation and historical-trust policy (PD-04; Package C OD-K-9)",
+    "Genuine M07/M22 trusted-state reports across an actual rotation"
+   ],
+   "futureAdapter": {
+    "interface": "IF-28 verifier trust configuration (unapproved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Rotation approval workflow, history retention and trust-time semantics (OD-K-9) not approved",
+   "outcomeDigest": "3009c25110e0a83b8e7757aa914e397ea22ab457ea3e505a79fbb359b0fc706b"
+  },
+  {
+   "control": "SC-18",
+   "title": "Evidence Retention Policies",
+   "requirements": [
+    "SEC-02"
+   ],
+   "modules": [
+    "M08",
+    "M23"
+   ],
+   "implementationPhases": [
+    "P18",
+    "P21"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc18",
+   "targetModule": "veritrace_d03.targets.retention",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 9,
+   "referenceConforming": 9,
+   "caseCategories": {
+    "boundary": 3,
+    "negative": 4,
+    "positive": 2
+   },
+   "oracle": "Policy restatement over file state and audit trace (fixture minimum 30 d, grace 10 d), incl. exact boundaries",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "ignore_hold",
+     "description": "Legal/investigation hold ignored",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 3
+    },
+    {
+     "variant": "no_minimum_retention",
+     "description": "Minimum retention not enforced",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 3
+    },
+    {
+     "variant": "deletes_audit_trace",
+     "description": "Deletion erases the record's audit trace",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "cross_tenant_delete",
+     "description": "Custodian may delete another tenant's records",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "unauthorized_actor_delete",
+     "description": "Any principal may delete",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 3
+    },
+    {
+     "variant": "no_overdue_flag",
+     "description": "Over-retention not flagged",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved retention schedule, hold policy and disposal authority (none defined canonically)",
+    "Genuine M08/M23 lifecycle decisions incl. backups and derived outputs (P18/P21)"
+   ],
+   "futureAdapter": {
+    "interface": "M08 retention lifecycle (contract not approved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "No approved retention periods (fixture 30 d / grace 10 d); legal-hold authority contract",
+   "outcomeDigest": "3763d43bd049dd7a05aad03f55d61d432b0d6d47d3d820149ac706c6fb240d2e"
+  },
+  {
+   "control": "SC-19",
+   "title": "Separation of Duties",
+   "requirements": [
+    "SEC-02",
+    "ARCH-03"
+   ],
+   "modules": [
+    "M03",
+    "M11",
+    "M23"
+   ],
+   "implementationPhases": [
+    "P13",
+    "P21"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc19",
+   "targetModule": "veritrace_d03.targets.sod",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 6,
+   "referenceConforming": 6,
+   "caseCategories": {
+    "negative": 5,
+    "positive": 1
+   },
+   "oracle": "Canonical capability with request+approve; distinct approver, digest-bound approval, denial log",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "allows_self_approval",
+     "description": "Self-approval accepted",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "no_denial_log",
+     "description": "Denials not logged",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 4
+    },
+    {
+     "variant": "approval_not_bound_to_digest",
+     "description": "Approval not bound to the exact intent version",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "any_role_can_approve",
+     "description": "Approval by a role without an approve grant",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 2
+    },
+    {
+     "variant": "execute_without_approval",
+     "description": "Restricted effect executed without approval",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 5
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Implemented M03/M11/M23 approval workflow with frozen intent binding (P13/P21)",
+    "Genuine denial and permission traces with audit evidence"
+   ],
+   "futureAdapter": {
+    "interface": "Approval intent API (IR-proposed only; not approved)",
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Approval intent API is IR-proposed only; approval binding format not approved",
+   "outcomeDigest": "e65df4db58b80cc228870e48405728ad8a80d41cc4e63a4c049bdbc7d7ee6ff0"
+  },
+  {
+   "control": "SC-20",
+   "title": "Security Regression Testing",
+   "requirements": [
+    "CMP-05",
+    "INN-04",
+    "ARCH-03",
+    "BLK-01"
+   ],
+   "modules": [
+    "M07",
+    "M12",
+    "M22",
+    "M24"
+   ],
+   "implementationPhases": [
+    "P10",
+    "P24",
+    "P35"
+   ],
+   "finalValidationPhases": [
+    "P35",
+    "P38"
+   ],
+   "catalogStatus": {
+    "implementation": "PLANNED",
+    "verification": "NOT_VERIFIED"
+   },
+   "harnessModule": "veritrace_d03.controls.sc20",
+   "targetModule": "veritrace_d03.targets.regressiongate",
+   "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+   "harnessOutcome": "PASS",
+   "referenceCases": 5,
+   "referenceConforming": 5,
+   "caseCategories": {
+    "negative": 4,
+    "positive": 1
+   },
+   "oracle": "Regression gate oracle: current executions only, failures sticky across re-runs, historical never counts",
+   "oracleSelfCheck": "PASS",
+   "negativeControls": [
+    {
+     "variant": "ignores_failures",
+     "description": "Regression failures do not fail the gate",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "ignores_missing",
+     "description": "Missing regression evidence ignored",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 3
+    },
+    {
+     "variant": "counts_reruns_as_unique",
+     "description": "Repeated executions counted as distinct coverage",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    },
+    {
+     "variant": "counts_historical",
+     "description": "Historical published evidence counted as current execution",
+     "outcome": "DETECTED",
+     "execution": "COMPLETED",
+     "detectingCaseCount": 1
+    }
+   ],
+   "additionalChecks": [],
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Pinned security regression suite executed against the integrated product (P10/P24/P35)",
+    "Approved baseline and release validation in which a seeded regression fails the gate"
+   ],
+   "futureAdapter": {
+    "interface": "IF-32 release preflight (unapproved)",
+    "mandatoryIntegratedChecks": {
+     "SC-01": "Handshake denial for wrong/expired peer and downgrade at every deployed M05/M24 endpoint",
+     "SC-02": "No session for revoked/expired authenticator at M01",
+     "SC-03": "Full role-matrix decision sweep against backend M03 enforcement",
+     "SC-04": "Second-tenant canary across API, search, report, retrieval, cache and jobs",
+     "SC-05": "PostgreSQL RLS cases under the application role on the approved schema",
+     "SC-06": "Detached storage read without key; backups encrypted",
+     "SC-07": "Wrong key, wrong chain, historical version mismatch with genuine Registry/chain",
+     "SC-08": "Unique synthetic credential scan of product logs, exports and reports",
+     "SC-09": "Malformed/duplicate/oversize admission produces no persisted or registered record",
+     "SC-10": "Isolated traffic above approved quota limited, recovery observed, no unintended writes",
+     "SC-11": "Mutated exported audit entry and disputed actor flagged against held checkpoint",
+     "SC-12": "Replay after restart creates no duplicate commitment",
+     "SC-13": "Reproducible scan incl. OSV and bundled native libraries with tracked dispositions",
+     "SC-14": "External clients cannot reach private backend on the deployed stack",
+     "SC-15": "Benign injection and foreign canary against integrated M20 retrieval and generation",
+     "SC-16": "Application-consistent product backup restored in isolation and matched to oracle",
+     "SC-17": "Revoked key new use rejected with historical outcome preserved across real rotation",
+     "SC-18": "Hold survives expiry; unauthorized deletion and over-retention flagged",
+     "SC-19": "Self-approval denied and logged on product approval paths",
+     "SC-20": "Seeded benign regression fails the applicable release validation"
+    },
+    "status": "NOT_DEFINED"
+   },
+   "unresolvedContract": "Mandatory regression suite composition for the integrated product not defined; IF-32 unapproved",
+   "outcomeDigest": "53a86db21f2209ed0e5179fa7cf09fe51f2df16c4145d038ea706f261b300184"
+  }
+ ],
+ "totals": {
+  "controls": 20,
+  "harnessPass": 20,
+  "referenceCases": 184,
+  "faultyVariants": 108,
+  "detected": 108,
+  "formalBlocked": 20
+ }
+}

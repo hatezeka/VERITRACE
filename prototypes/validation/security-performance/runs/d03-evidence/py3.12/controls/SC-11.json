@@ -1,0 +1,150 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Trace and mismatch with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Audit chain flags mismatch or conflict.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-11",
+  "implementationPhases": [
+   "P21",
+   "P34"
+  ],
+  "modules": [
+   "M11",
+   "M23"
+  ],
+  "negativeTest": "Mutate an exported audit entry or dispute its actor",
+  "objective": "Authenticated append-only custody",
+  "pass": "Audit chain flags mismatch or conflict",
+  "positiveTest": "Authorized custody action emits correlated evidence",
+  "requiredBehavior": "Audit chain flags mismatch or conflict",
+  "requirements": [
+   "ARCH-03"
+  ],
+  "sources": [
+   "F01",
+   "F03",
+   "V10"
+  ],
+  "title": "Security Audit Logging"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Implemented M11/M23 audit store with approved checkpoint/witness design (C01-07 checkpoint encoding open)",
+  "Exported genuine audit entries and independently held checkpoints"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "IF-30 reports, audit and release evidence (unapproved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Checks sequence continuity only, not hashes",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "audit-modified-entry"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "seq_only"
+  },
+  {
+   "description": "Accepts unsigned or forged checkpoints",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "audit-forged-checkpoint",
+    "audit-unsigned-checkpoint"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_checkpoint_sig"
+  },
+  {
+   "description": "Reports internally continuous history as externally verified",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "audit-intact-unanchored",
+    "audit-rewritten-rehashed-unanchored"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "unanchored_reported_verified"
+  },
+  {
+   "description": "Conceals failures by dropping invalid entries",
+   "detectingCaseCount": 4,
+   "detectingCases": [
+    "audit-missing-entry",
+    "audit-duplicate-entry",
+    "audit-conflicting-entry",
+    "audit-reordered"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "drops_bad_entries"
+  },
+  {
+   "description": "Verifies entries outside the requested audit scope",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "audit-foreign-scope-entry"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_scope_check"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Application-level hash chains are not immutable or tamper-proof storage."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "",
+    "name": "oracle-canonicalisation-matches-rfc8785-for-fixture-alphabet",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "chain-links",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "bc7a65c075c1a5a711249af321f2d902ddec8a4c087b87c2142f5d834e4c18cf",
+ "referenceTarget": {
+  "caseCount": 14,
+  "categories": {
+   "boundary": 2,
+   "negative": 11,
+   "positive": 1
+  },
+  "conformingCases": 14,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.auditlog",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

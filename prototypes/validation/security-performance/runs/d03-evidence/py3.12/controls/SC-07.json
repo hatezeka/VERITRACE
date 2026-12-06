@@ -1,0 +1,149 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Trusted-state report with versioned input and audit evidence",
+   "Mismatch verdict with versioned input and audit evidence",
+   "Separate verdicts with versioned input and audit evidence",
+   "Distinct verifier outcomes with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: No proof accepted with failed key or commitment binding.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-07",
+  "implementationPhases": [
+   "P16",
+   "P24"
+  ],
+  "modules": [
+   "M07",
+   "M22",
+   "M12"
+  ],
+  "negativeTest": "Wrong key, wrong chain and historical version mismatch",
+  "objective": "Key lifecycle and historical trust; Hash exact raw bytes; Independent signature and trust check; Independent version/checkpoint binding",
+  "pass": "No proof accepted with failed key or commitment binding",
+  "positiveTest": "Provision isolated signing key and validate independent trust",
+  "requiredBehavior": "No proof accepted with failed key or commitment binding",
+  "requirements": [
+   "SEC-01",
+   "CMP-05",
+   "INN-04",
+   "BLK-01"
+  ],
+  "sources": [
+   "H05",
+   "H06",
+   "H01",
+   "H03",
+   "H04"
+  ],
+  "title": "Cryptographic Key Management"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Approved key custody, trust anchors, rotation and revocation policy (PD-04 open)",
+  "Package C key-admission decisions resolved (OD-ED-1, OD-K-7, OD-K-9)",
+  "Genuine M07/M22/M12 verifier outcomes against integrated proofs and Registry/chain bindings"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "IF-28 independently executable verifier (unapproved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Accepts signatures from untrusted keys",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "key-untrusted-key"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "accept_untrusted"
+  },
+  {
+   "description": "No signature-domain/purpose separation",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "key-audit-key-as-manifest",
+    "key-audit-key-cross-domain-sig"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_purpose"
+  },
+  {
+   "description": "Ignores key revocation",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "key-revoked-after",
+    "key-revoked-time-unattested"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_revocation"
+  },
+  {
+   "description": "Does not bind the signature to the artifact digest",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "key-digest-binding-mismatch"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_binding"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Test-only keys generated per run; no production key or credential is generated or accessed.",
+  "Revoked key with unattested signing time yields INDETERMINATE, preserving Package C OD-K-9."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "",
+    "name": "rfc8032-test1",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "domain-separation-distinct",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "c65a5b4e7e7ca3c7f17dfa6ba3810bd216df135b06de285b68478e4a74795440",
+ "referenceTarget": {
+  "caseCount": 11,
+  "categories": {
+   "boundary": 2,
+   "invalid": 1,
+   "negative": 7,
+   "positive": 1
+  },
+  "conformingCases": 11,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.keyverify",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

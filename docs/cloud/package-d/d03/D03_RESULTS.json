@@ -1,0 +1,696 @@
+{
+ "package": "D03",
+ "status": "FRAMEWORK_VALIDATED_FOR_ENGINEERING_REVIEW — formal P35/P37, SC-01..SC-20 and GATE-01..07 not complete",
+ "branch": "claude/peaceful-ptolemy-gzlkhz",
+ "baselineCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+ "provenance": {
+  "evidenceRoot": "prototypes/validation/security-performance/runs/d03-evidence",
+  "runs": {
+   "py3.12": {
+    "deterministicOutputsDigest": "943ce2b7516886d02c10ef2cbd885b61c54ddb3a796538b5ab403347ee19a090",
+    "manifestSha256": "918b96bf4fab67c1ab6c4607f05aa61b5e5bfdb35904c03504ee966cd26a55ee",
+    "python": "3.12.3"
+   },
+   "py3.13": {
+    "deterministicOutputsDigest": "943ce2b7516886d02c10ef2cbd885b61c54ddb3a796538b5ab403347ee19a090",
+    "manifestSha256": "419b76c563fd6cb7371f326f7c0eb6b64da03f53ae1e1987c4d4f121906d2309",
+    "python": "3.13.18"
+   },
+   "py3.12-rerun": {
+    "deterministicOutputsDigest": "943ce2b7516886d02c10ef2cbd885b61c54ddb3a796538b5ab403347ee19a090",
+    "manifestSha256": "80f954e6e9d754e5696b9aef9d81a08a101cf44b9dd1b95727a3e631bd1e2076",
+    "python": "3.12.3"
+   }
+  },
+  "implementationDigest": "906796ee36ef6b63bf35ddef9dc5446e442ff205ede6e2e86297769ee225f23d",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "branch": "claude/peaceful-ptolemy-gzlkhz"
+ },
+ "acceptance": [
+  {
+   "id": "D03-01",
+   "status": "PASS",
+   "evidence": "HEAD = baseline 28968c9e (ancestor check true); mandated session branch claude/peaceful-ptolemy-gzlkhz used (preferred research/veritrace-security-validation not created, per environment mandate)."
+  },
+  {
+   "id": "D03-02",
+   "status": "PASS",
+   "evidence": "20/20 controls loaded from SHA-256-pinned SECURITY_CONTROL_CATALOG.json; 11 canonical sources pin-verified; definitions carry requirements, modules and phases."
+  },
+  {
+   "id": "D03-03",
+   "status": "PASS",
+   "evidence": "7/7 references qualified: commit object present, baseline ancestry, remote branch head match, publication-record SHA-256; figures restated, not re-executed, not summed."
+  },
+  {
+   "id": "D03-04",
+   "status": "PASS",
+   "evidence": "Runner, CLI, bounded execution, independent oracles, negative controls, manifests and reports executed end to end (3 runs)."
+  },
+  {
+   "id": "D03-05",
+   "status": "PASS",
+   "evidence": "SC-01 harness PASS: 7/7 reference cases, 3/3 faulty variants detected (loopback-only TLS)."
+  },
+  {
+   "id": "D03-06",
+   "status": "PASS",
+   "evidence": "SC-02 harness PASS: 17/17, 6/6 detected."
+  },
+  {
+   "id": "D03-07",
+   "status": "PASS",
+   "evidence": "SC-03 harness PASS: full matrix cross product, 4/4 detected."
+  },
+  {
+   "id": "D03-08",
+   "status": "PASS",
+   "evidence": "SC-04 harness PASS: 11/11, 6/6 detected; canary and uniform not-visible checks."
+  },
+  {
+   "id": "D03-09",
+   "status": "PARTIAL",
+   "evidence": "Static DDL assessor and evidence-claim classifier implemented and validated (6/6 faulty policies detected; SQLite/in-memory/fixture evidence rejected). Live PostgreSQL RLS execution not performed: no PostgreSQL server; developer databases not accessed. Formal SC-05 BLOCKED."
+  },
+  {
+   "id": "D03-10",
+   "status": "PASS",
+   "evidence": "SC-06 harness PASS: 9/9, 6/6 detected."
+  },
+  {
+   "id": "D03-11",
+   "status": "PASS",
+   "evidence": "SC-07 harness PASS: 11/11, 4/4 detected; PD-04 preserved."
+  },
+  {
+   "id": "D03-12",
+   "status": "PASS",
+   "evidence": "SC-08 harness PASS: 4/4, 4/4 detected; no secret value printed; own-output scan 0 findings."
+  },
+  {
+   "id": "D03-13",
+   "status": "PASS",
+   "evidence": "SC-09 harness PASS: 31/31, 7/7 detected; OD-JCS-1 preserved."
+  },
+  {
+   "id": "D03-14",
+   "status": "PASS",
+   "evidence": "SC-10 harness PASS: 8/8, 4/4 detected; fixture thresholds only."
+  },
+  {
+   "id": "D03-15",
+   "status": "PASS",
+   "evidence": "SC-11 harness PASS: 14/14, 5/5 detected; unanchored chain never reported verified."
+  },
+  {
+   "id": "D03-16",
+   "status": "PASS",
+   "evidence": "SC-12 harness PASS: 10/10, 5/5 detected."
+  },
+  {
+   "id": "D03-17",
+   "status": "PASS",
+   "evidence": "SC-13 assessment implemented and executed (12 locks, 282 package identities, live and offline positive controls). Completeness limits are assessed under D03-41."
+  },
+  {
+   "id": "D03-18",
+   "status": "PASS",
+   "evidence": "SC-14 static assessor PASS (9/9 unsafe configs detected) and applied read-only to the two lab compose files; Docker not touched."
+  },
+  {
+   "id": "D03-19",
+   "status": "PASS",
+   "evidence": "SC-15 harness PASS: 15/15, 9/9 detected; no model inference; B03-EVAL-3 not accessed."
+  },
+  {
+   "id": "D03-20",
+   "status": "PASS",
+   "evidence": "SC-16 harness PASS: 9/9, 5/5 detected; evaluator-owned temporary data only."
+  },
+  {
+   "id": "D03-21",
+   "status": "PASS",
+   "evidence": "SC-17 harness PASS: 8/8, 5/5 detected."
+  },
+  {
+   "id": "D03-22",
+   "status": "PASS",
+   "evidence": "SC-18 harness PASS: 9/9 (incl. exact-boundary cases added after mutation), 6/6 detected; no period invented."
+  },
+  {
+   "id": "D03-23",
+   "status": "PASS",
+   "evidence": "SC-19 harness PASS: 6/6, 5/5 detected."
+  },
+  {
+   "id": "D03-24",
+   "status": "PASS",
+   "evidence": "SC-20 regression gate PASS: 5/5, 4/4 detected; genuine re-execution of SC-02/03/09/11; historical counts not summed."
+  },
+  {
+   "id": "D03-25",
+   "status": "PASS",
+   "evidence": "108/108 faulty variants across all 20 controls DETECTED with COMPLETED execution; 0 survivors, 0 errors."
+  },
+  {
+   "id": "D03-26",
+   "status": "PASS",
+   "evidence": "Oracle self-checks pass for 20/20; oracle mutants (OR-*) killed; tests exercise oracles on hand-calculated values."
+  },
+  {
+   "id": "D03-27",
+   "status": "PASS",
+   "evidence": "Bounded benchmark runner with warm-up, repetitions, cold op, concurrency, p50/p95/p99, failure/timeout counts, peak RSS."
+  },
+  {
+   "id": "D03-28",
+   "status": "PASS",
+   "evidence": "Nearest-rank percentile hand values + 200-example hypothesis properties; accounting unit tests; fault-injection totals equal hand calculation (385/300/55/30)."
+  },
+  {
+   "id": "D03-29",
+   "status": "PASS",
+   "evidence": "8 bounded local reference benchmarks measured in 3 runs (local reference computations only; no integrated-product throughput claimed)."
+  },
+  {
+   "id": "D03-30",
+   "status": "PASS",
+   "evidence": "6/6 resource-limit probes classified as expected (AS, CPU, wall, FSIZE, output)."
+  },
+  {
+   "id": "D03-31",
+   "status": "PASS",
+   "evidence": "SQLite WAL outbox fixture with mock external ledger (labelled MOCK), SIGKILL crash points and invariants I1-I6."
+  },
+  {
+   "id": "D03-32",
+   "status": "PASS",
+   "evidence": "Actual backup and restoration of recovered state into a separate location; invariants equal and logical dump identical; temporary data removed."
+  },
+  {
+   "id": "D03-33",
+   "status": "PASS",
+   "evidence": "5 scenarios (clean, 2 crash points, transient retries, retry exhaustion): reference invariants hold after restart and reconciliation."
+  },
+  {
+   "id": "D03-34",
+   "status": "PASS",
+   "evidence": "3/3 faulty recovery variants (blind_retry, mark_done_first, no_recovery) DETECTED."
+  },
+  {
+   "id": "D03-35",
+   "status": "PASS",
+   "evidence": "GATE-01..07 taken verbatim from MASTER_ARCHITECTURE_V3.0.json; 88 required evidence items derived from canonical phases, controls, experiments, scenarios and integrations."
+  },
+  {
+   "id": "D03-36",
+   "status": "PASS",
+   "evidence": "7 synthetic inventories (complete, missing, digest mismatch, failed, self-review, harness-class, historical-class) all produce the expected gate states."
+  },
+  {
+   "id": "D03-37",
+   "status": "PASS",
+   "evidence": "Missing SC-05 evidence blocks GATE-05 and dependants; actual repository assessment: all 7 gates not PASS even with all D03 harnesses PASS."
+  },
+  {
+   "id": "D03-38",
+   "status": "PASS",
+   "evidence": "Manifests with source commit, implementation/config/fixture digests, environment, timestamps; deterministic digest identical across 3 runs and Python 3.12/3.13."
+  },
+  {
+   "id": "D03-39",
+   "status": "PASS",
+   "evidence": "report.md generated per run from run JSON; report tests pass."
+  },
+  {
+   "id": "D03-40",
+   "status": "PASS",
+   "evidence": "132 tests pass on 3.12.3 and 3.13.18; mutation 36/36 killed after round-1 survivors (3) and 1 invalid pattern were dispositioned."
+  },
+  {
+   "id": "D03-41",
+   "status": "PARTIAL",
+   "evidence": "Locks hash-verified, clean install reproduced on 3.12 and 3.13. Advisory assessment INCOMPLETE: OSV unreachable (proxy 403), 197 npm identities unsupported by the PyPI route, bundled OpenSSL 4.1.1 and vendored llama.cpp unassessed. New unresolved finding: diskcache 5.6.3 in the B03 runtime lock (CVE-2025-69872), no fixed version listed."
+  },
+  {
+   "id": "D03-42",
+   "status": "PASS",
+   "evidence": "No access to B03-EVAL-3 private artifacts, evaluation-data directories or holdouts; historical evidence restated with HISTORICAL_PUBLISHED_EVIDENCE class only."
+  },
+  {
+   "id": "D03-43",
+   "status": "PASS",
+   "evidence": "D03_INTEGRATION_HANDOFF.md: per control and benchmark module, interface, environment, configuration, oracle, data, observable, unresolved contract, blocker; IR-01..52 proposed; IF-28..32 unapproved."
+  },
+  {
+   "id": "D03-44",
+   "status": "PASS",
+   "evidence": "PACKAGE_D_CUMULATIVE_HANDOFF.md and PACKAGE_D_VALIDATION_COVERAGE_MATRIX.json combine D01 (12 EXP), D02 (18 BB) and D03 (20 SC, performance, recovery, gates)."
+  },
+  {
+   "id": "D03-45",
+   "status": "PASS",
+   "evidence": "Only the two authorized paths changed (untracked); protected branch heads unchanged per git ls-remote; nothing committed or pushed."
+  },
+  {
+   "id": "D03-46",
+   "status": "PASS",
+   "evidence": "Every control formalStatus BLOCKED; all gates NOT_PASSED; P35/P37 not declared complete."
+  }
+ ],
+ "acceptanceCounts": {
+  "PASS": 44,
+  "FAIL": 0,
+  "PARTIAL": 2,
+  "BLOCKED": 0,
+  "NOT_VERIFIED": 0
+ },
+ "controls": {
+  "SC-01": {
+   "harness": "PASS",
+   "cases": 7,
+   "faultyDetected": "3/3",
+   "formal": "BLOCKED"
+  },
+  "SC-02": {
+   "harness": "PASS",
+   "cases": 17,
+   "faultyDetected": "6/6",
+   "formal": "BLOCKED"
+  },
+  "SC-03": {
+   "harness": "PASS",
+   "cases": 2,
+   "faultyDetected": "4/4",
+   "formal": "BLOCKED"
+  },
+  "SC-04": {
+   "harness": "PASS",
+   "cases": 11,
+   "faultyDetected": "6/6",
+   "formal": "BLOCKED"
+  },
+  "SC-05": {
+   "harness": "PASS",
+   "cases": 1,
+   "faultyDetected": "6/6",
+   "formal": "BLOCKED"
+  },
+  "SC-06": {
+   "harness": "PASS",
+   "cases": 9,
+   "faultyDetected": "6/6",
+   "formal": "BLOCKED"
+  },
+  "SC-07": {
+   "harness": "PASS",
+   "cases": 11,
+   "faultyDetected": "4/4",
+   "formal": "BLOCKED"
+  },
+  "SC-08": {
+   "harness": "PASS",
+   "cases": 4,
+   "faultyDetected": "4/4",
+   "formal": "BLOCKED"
+  },
+  "SC-09": {
+   "harness": "PASS",
+   "cases": 31,
+   "faultyDetected": "7/7",
+   "formal": "BLOCKED"
+  },
+  "SC-10": {
+   "harness": "PASS",
+   "cases": 8,
+   "faultyDetected": "4/4",
+   "formal": "BLOCKED"
+  },
+  "SC-11": {
+   "harness": "PASS",
+   "cases": 14,
+   "faultyDetected": "5/5",
+   "formal": "BLOCKED"
+  },
+  "SC-12": {
+   "harness": "PASS",
+   "cases": 10,
+   "faultyDetected": "5/5",
+   "formal": "BLOCKED"
+  },
+  "SC-13": {
+   "harness": "PASS",
+   "cases": 6,
+   "faultyDetected": "5/5",
+   "formal": "BLOCKED"
+  },
+  "SC-14": {
+   "harness": "PASS",
+   "cases": 1,
+   "faultyDetected": "9/9",
+   "formal": "BLOCKED"
+  },
+  "SC-15": {
+   "harness": "PASS",
+   "cases": 15,
+   "faultyDetected": "9/9",
+   "formal": "BLOCKED"
+  },
+  "SC-16": {
+   "harness": "PASS",
+   "cases": 9,
+   "faultyDetected": "5/5",
+   "formal": "BLOCKED"
+  },
+  "SC-17": {
+   "harness": "PASS",
+   "cases": 8,
+   "faultyDetected": "5/5",
+   "formal": "BLOCKED"
+  },
+  "SC-18": {
+   "harness": "PASS",
+   "cases": 9,
+   "faultyDetected": "6/6",
+   "formal": "BLOCKED"
+  },
+  "SC-19": {
+   "harness": "PASS",
+   "cases": 6,
+   "faultyDetected": "5/5",
+   "formal": "BLOCKED"
+  },
+  "SC-20": {
+   "harness": "PASS",
+   "cases": 5,
+   "faultyDetected": "4/4",
+   "formal": "BLOCKED"
+  }
+ },
+ "tests": {
+  "count": 132,
+  "py3.12.3": "132 passed in 35.49s",
+  "py3.13.18": "132 passed in 36.94s"
+ },
+ "mutation": {
+  "mutants": 36,
+  "killed": 36,
+  "survived": [],
+  "invalid": []
+ },
+ "mutationRound1": {
+  "mutants": 33,
+  "killed": 29,
+  "survived": [
+   "BE-3",
+   "RG-2",
+   "OR-18"
+  ],
+  "invalid": [
+   "FW-1"
+  ],
+  "dispositions": {
+   "BE-3": "unit test strengthened (distinct failure/timeout counts)",
+   "RG-2": "FAIL-then-PASS re-run case added",
+   "OR-18": "SC-18 exact-boundary cases added; 3 boundary mutants added",
+   "FW-1": "pattern disambiguated"
+  }
+ },
+ "coverage": {
+  "statements": 3006,
+  "coveredStatements": 2823,
+  "statementPercent": 93.91,
+  "branches": 832,
+  "coveredBranches": 730,
+  "branchPercent": 87.74,
+  "scope": "src/veritrace_d03 excluding targets/ and __main__ (pyproject omit); in-process measurement (subprocess worker/benchwork also exercised in-process by tests/test_worker_inprocess.py)",
+  "tests": 132,
+  "python": "3.12.3"
+ },
+ "qualification": [
+  {
+   "baselineIsAncestor": true,
+   "branch": "research/veritrace-mathematics",
+   "claimed": "1,193 tests; 76 PASS / 2 PARTIAL",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "Historical published figures are restated, not re-executed. Package inventories are separate and not one integrated suite.",
+   "objectType": "commit",
+   "package": "C",
+   "published": "1,193 tests (589+245+359); 76/2 after C03 publication reclassification (75/3 at review)",
+   "qualified": true,
+   "record": "docs/cloud/package-c/PACKAGE_C_CUMULATIVE_HANDOFF.md",
+   "recordSha256": "1b304e8b5724c2a01ec4246b4af917ead96ac3092a42056c4d93c3c71f7ab723",
+   "remoteBranchHead": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "remoteHeadMatches": true
+  },
+  {
+   "baselineIsAncestor": true,
+   "branch": "research/veritrace-ml",
+   "claimed": "112 tests; 28 PASS / 2 PARTIAL",
+   "commit": "800250447c86967e711d4b4567a7fdda19d49846",
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "Historical published figures are restated, not re-executed. Package inventories are separate and not one integrated suite.",
+   "objectType": "commit",
+   "package": "B01",
+   "published": "112 tests (93+19); 28/2 (B01-16, B01-26)",
+   "qualified": true,
+   "record": "docs/cloud/package-b/b01/B01_PUBLICATION_RECORD.md",
+   "recordSha256": "599a6e1e153fb7135185dada29a8c81ec7c10395359453b830e25335bc38663c",
+   "remoteBranchHead": "800250447c86967e711d4b4567a7fdda19d49846",
+   "remoteHeadMatches": true
+  },
+  {
+   "baselineIsAncestor": true,
+   "branch": "research/veritrace-nlp",
+   "claimed": "412 tests; 25 PASS / 5 PARTIAL",
+   "commit": "0326e45d7c8f8890481ac0e22102191027b1074c",
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "Historical published figures are restated, not re-executed. Package inventories are separate and not one integrated suite.",
+   "objectType": "commit",
+   "package": "B02",
+   "published": "412 tests (134+278); 25/5 (corrected from 24/6)",
+   "qualified": true,
+   "record": "docs/cloud/package-b/b02/B02_PUBLICATION_RECORD.md",
+   "recordSha256": "0985bdb2e5586215e90e40c53fb67486c91f396767632ad88e5d623aedc6dd2d",
+   "remoteBranchHead": "0326e45d7c8f8890481ac0e22102191027b1074c",
+   "remoteHeadMatches": true
+  },
+  {
+   "baselineIsAncestor": true,
+   "branch": "research/veritrace-llm",
+   "claimed": "348 tests; 47/47 mutants; 23 PASS / 7 PARTIAL",
+   "commit": "8f69be1a5da6fe73ef46114d6f62912f1ac5cae9",
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "Historical published figures are restated, not re-executed. Package inventories are separate and not one integrated suite.",
+   "objectType": "commit",
+   "package": "B03",
+   "published": "348 tests; 47/47 (pre-commit working-tree run); 23/7 B03.01 tally",
+   "qualified": true,
+   "record": "docs/cloud/package-b/b03/B03_01_CORRECTION_PUBLICATION_RECORD.md",
+   "recordSha256": "97528d6f80dec1d9460c910db808d60b52deb291b403a4dfb14fe493d452b55a",
+   "remoteBranchHead": "8f69be1a5da6fe73ef46114d6f62912f1ac5cae9",
+   "remoteHeadMatches": true
+  },
+  {
+   "baselineIsAncestor": true,
+   "branch": "feature/veritrace-frontend",
+   "claimed": "960 functional executions; 135 PASS / 14 PARTIAL",
+   "commit": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "Historical published figures are restated, not re-executed. Package inventories are separate and not one integrated suite.",
+   "objectType": "commit",
+   "package": "A",
+   "published": "960 = 499 Vitest + 461 Playwright; 135/14 of 149",
+   "qualified": true,
+   "record": "docs/cloud/package-a/a04/A04_PUBLICATION_RECORD.md",
+   "recordSha256": "a4e5c5160d0de2e62e96c5dac306d5ce5782accc9015c0e8fdeb73d3f45d8756",
+   "remoteBranchHead": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+   "remoteHeadMatches": true
+  },
+  {
+   "baselineIsAncestor": true,
+   "branch": "claude/nice-dirac-5rvncf",
+   "claimed": "197 tests; 67/67 faults; 24/24 mutants; 33 PASS / 1 PARTIAL",
+   "commit": "d9cf9f6be93987403505fb8195ddc8d611214b82",
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "Historical published figures are restated, not re-executed. Package inventories are separate and not one integrated suite.",
+   "objectType": "commit",
+   "package": "D01",
+   "published": "confirmed (33/1 after publication, 32/2 at engineering)",
+   "qualified": true,
+   "record": "docs/cloud/package-d/d01/D01_PUBLICATION_RECORD.md",
+   "recordSha256": "7481d1558896a60f5a4e71456ef0721481e48db7cb7ef5dbf002bca969f3ba60",
+   "remoteBranchHead": "d9cf9f6be93987403505fb8195ddc8d611214b82",
+   "remoteHeadMatches": true
+  },
+  {
+   "baselineIsAncestor": true,
+   "branch": "claude/kind-franklin-cn3oby",
+   "claimed": "106 tests; 106/106 faults; 34/34 mutants; 429/425/4; 38 PASS / 2 PARTIAL",
+   "commit": "a5db5bdf5f2714149a639dceedc87f16fea3ce04",
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "Historical published figures are restated, not re-executed. Package inventories are separate and not one integrated suite.",
+   "objectType": "commit",
+   "package": "D02",
+   "published": "confirmed (34/34 is round 3)",
+   "qualified": true,
+   "record": "docs/cloud/package-d/d02/D02_PUBLICATION_RECORD.md",
+   "recordSha256": "1f55fb789898262a761c9e6b4153b6fd4239c3d32c4c2fb6c2a5313c12e6d0be",
+   "remoteBranchHead": "a5db5bdf5f2714149a639dceedc87f16fea3ce04",
+   "remoteHeadMatches": true
+  }
+ ],
+ "resourceLimits": [
+  {
+   "expected": "COMPLETED",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "COMPLETED",
+   "pass": true,
+   "probe": "memory-within-limit",
+   "signal": null
+  },
+  {
+   "expected": "RESOURCE_LIMIT",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "RESOURCE_LIMIT",
+   "pass": true,
+   "probe": "memory-above-RLIMIT_AS",
+   "signal": null
+  },
+  {
+   "expected": "RESOURCE_LIMIT",
+   "limits": {
+    "address_space_mib": 1024,
+    "cpu_seconds": 1,
+    "file_size_mib": 64,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 33554432,
+    "open_files": 256,
+    "wall_seconds": 8.0
+   },
+   "observed": "RESOURCE_LIMIT",
+   "pass": true,
+   "probe": "cpu-above-RLIMIT_CPU",
+   "signal": "SIGXCPU"
+  },
+  {
+   "expected": "TIMEOUT",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "TIMEOUT",
+   "pass": true,
+   "probe": "wall-clock-timeout",
+   "signal": "SIGKILL"
+  },
+  {
+   "expected": "RESOURCE_LIMIT",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "RESOURCE_LIMIT",
+   "pass": true,
+   "probe": "file-size-above-RLIMIT_FSIZE",
+   "signal": null
+  },
+  {
+   "expected": "OUTPUT_LIMIT",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "OUTPUT_LIMIT",
+   "pass": true,
+   "probe": "output-above-cap",
+   "signal": null
+  }
+ ],
+ "dependency": {
+  "uniquePackages": 282,
+  "coverage": {
+   "advisorySourceChecked": 85,
+   "advisorySourceUnchecked": 197,
+   "coverageComplete": false,
+   "nativeBundledLibrariesAssessed": false,
+   "osvStatus": "UNREACHABLE:URLError",
+   "packages": 282,
+   "statement": "INCOMPLETE: not a complete vulnerability assessment"
+  },
+  "osvStatus": "UNREACHABLE:URLError",
+  "distinctVulnerabilities": [
+   {
+    "identifiers": [
+     "CVE-2025-69872",
+     "GHSA-w8v5-vhqr-4h9v",
+     "PYSEC-2026-2447"
+    ],
+    "locks": [
+     "B03-runtime-llm"
+    ],
+    "package": "diskcache==5.6.3"
+   }
+  ],
+  "positiveControlLive": {
+   "advisoryCount": 22,
+   "detected": true,
+   "note": "known-vulnerable version queried only; not installed or executed",
+   "package": "cryptography==3.3.1",
+   "status": "OK"
+  },
+  "positiveControlOffline": {
+   "advisory": "D03-FIXTURE-ADV-0001",
+   "matched": true
+  },
+  "nativeBundled": [
+   {
+    "assessed": false,
+    "component": "OpenSSL statically bundled in cryptography 51.0.1 wheel",
+    "version": "OpenSSL 4.1.1 1 Dec 2026"
+   },
+   {
+    "assessed": false,
+    "component": "llama.cpp vendored in B03 llama-cpp-python 0.3.38 (sdist build)",
+    "note": "13 published advisories; fixes inferred by B03, not individually verified"
+   }
+  ]
+ },
+ "reproducibility": {
+  "deterministicDigestsIdentical": true,
+  "note": "Same workspace, sequential runs, two interpreters; not independent-machine reproduction."
+ }
+}

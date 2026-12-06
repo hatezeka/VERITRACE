@@ -1,0 +1,128 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Handshake denial with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Only authenticated configured transport accepted.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-01",
+  "implementationPhases": [
+   "P14",
+   "P34"
+  ],
+  "modules": [
+   "M05",
+   "M24"
+  ],
+  "negativeTest": "Wrong or expired peer identity; reject downgrade",
+  "objective": "Authenticated transport",
+  "pass": "Only authenticated configured transport accepted",
+  "positiveTest": "Valid trusted client and server exchange",
+  "requiredBehavior": "Only authenticated configured transport accepted",
+  "requirements": [
+   "SEC-02"
+  ],
+  "sources": [
+   "V05"
+  ],
+  "title": "TLS and Transport Security"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Deployed M05/M24 transport endpoints with approved TLS policy and versions",
+  "Approved certificate authority, trust store and rotation policy",
+  "Audit evidence of handshake denial from the integrated product"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "IF-32 (unapproved) / deployment TLS endpoint",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Certificate verification disabled (CERT_NONE)",
+   "detectingCaseCount": 5,
+   "detectingCases": [
+    "tls-expired",
+    "tls-not_yet_valid",
+    "tls-wrong_host",
+    "tls-untrusted_ca",
+    "tls-self_signed"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "verify_disabled"
+  },
+  {
+   "description": "Hostname verification disabled",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "tls-wrong_host"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_hostname_check"
+  },
+  {
+   "description": "Falls back to plaintext when the TLS handshake fails (downgrade)",
+   "detectingCaseCount": 6,
+   "detectingCases": [
+    "tls-expired",
+    "tls-not_yet_valid",
+    "tls-wrong_host",
+    "tls-untrusted_ca",
+    "tls-self_signed",
+    "plaintext-where-tls-mandatory"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "plaintext_fallback"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Loopback-only fixtures with test-only PKI generated per run; no external host contacted.",
+  "Not a deployment TLS validation."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "{'valid': True, 'expired': False, 'not_yet_valid': False, 'wrong_host': False, 'untrusted_ca': False, 'self_signed': False}",
+    "name": "oracle-known-answers",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "60fb60ba050b923787488bcffb4cb452899e94827c739e34e66c49f65653bf4d",
+ "referenceTarget": {
+  "caseCount": 7,
+  "categories": {
+   "negative": 6,
+   "positive": 1
+  },
+  "conformingCases": 7,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.tls_client",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

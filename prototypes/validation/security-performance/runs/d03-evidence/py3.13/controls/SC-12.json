@@ -1,0 +1,143 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Duplicate classification with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Replay does not create duplicate commitment.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-12",
+  "implementationPhases": [
+   "P14",
+   "P15",
+   "P23"
+  ],
+  "modules": [
+   "M06"
+  ],
+  "negativeTest": "Replay same event or resend conflicting sequence",
+  "objective": "Bind epoch source and idempotent admission",
+  "pass": "Replay does not create duplicate commitment",
+  "positiveTest": "Accept first authorized report",
+  "requiredBehavior": "Replay does not create duplicate commitment",
+  "requirements": [
+   "SEC-02"
+  ],
+  "sources": [
+   "V05",
+   "H03"
+  ],
+  "title": "Replay Protection"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Approved M06 epoch/sequence binding and idempotent admission contract (P14/P15/P23)",
+  "Durable persistence with restart: replay after restart must not create duplicate commitments (BLOCKED)",
+  "Genuine Registry/chain commitment counts for replayed events"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "M06 collector admission (contract not approved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Exact duplicates create new commitments",
+   "detectingCaseCount": 4,
+   "detectingCases": [
+    "rp-exact-duplicate",
+    "rp-repeated-authorized-operation",
+    "rp-conflicting-identity",
+    "rp-retry-after-ambiguous-outcome"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_dedup"
+  },
+  {
+   "description": "Conflicting content under the same identity is committed",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "rp-conflicting-identity"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "last_write_wins"
+  },
+  {
+   "description": "Expired requests accepted",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "rp-expired"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_expiry"
+  },
+  {
+   "description": "Reused nonce under a new identity accepted",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "rp-reused-nonce"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_nonce_tracking"
+  },
+  {
+   "description": "Sequence regression accepted",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "rp-sequence-regression"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_sequence_check"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Fixture rules D03-REPLAY-1 (window 300 s) are not a production idempotency contract."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "",
+    "name": "hand-calculated",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "8cf14d462f399b1e61f0b9a22928ad3859aec862f10065b2cf41eddcbfb4ef02",
+ "referenceTarget": {
+  "caseCount": 10,
+  "categories": {
+   "boundary": 3,
+   "negative": 6,
+   "positive": 1
+  },
+  "conformingCases": 10,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.replay",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

@@ -1,0 +1,98 @@
+[
+ {
+  "expected": "COMPLETED",
+  "limits": {
+   "address_space_mib": 256,
+   "cpu_seconds": 2,
+   "file_size_mib": 4,
+   "max_input_bytes": 33554432,
+   "max_output_bytes": 65536,
+   "open_files": 256,
+   "wall_seconds": 3.0
+  },
+  "observed": "COMPLETED",
+  "pass": true,
+  "probe": "memory-within-limit",
+  "signal": null
+ },
+ {
+  "expected": "RESOURCE_LIMIT",
+  "limits": {
+   "address_space_mib": 256,
+   "cpu_seconds": 2,
+   "file_size_mib": 4,
+   "max_input_bytes": 33554432,
+   "max_output_bytes": 65536,
+   "open_files": 256,
+   "wall_seconds": 3.0
+  },
+  "observed": "RESOURCE_LIMIT",
+  "pass": true,
+  "probe": "memory-above-RLIMIT_AS",
+  "signal": null
+ },
+ {
+  "expected": "RESOURCE_LIMIT",
+  "limits": {
+   "address_space_mib": 1024,
+   "cpu_seconds": 1,
+   "file_size_mib": 64,
+   "max_input_bytes": 33554432,
+   "max_output_bytes": 33554432,
+   "open_files": 256,
+   "wall_seconds": 8.0
+  },
+  "observed": "RESOURCE_LIMIT",
+  "pass": true,
+  "probe": "cpu-above-RLIMIT_CPU",
+  "signal": "SIGXCPU"
+ },
+ {
+  "expected": "TIMEOUT",
+  "limits": {
+   "address_space_mib": 256,
+   "cpu_seconds": 2,
+   "file_size_mib": 4,
+   "max_input_bytes": 33554432,
+   "max_output_bytes": 65536,
+   "open_files": 256,
+   "wall_seconds": 3.0
+  },
+  "observed": "TIMEOUT",
+  "pass": true,
+  "probe": "wall-clock-timeout",
+  "signal": "SIGKILL"
+ },
+ {
+  "expected": "RESOURCE_LIMIT",
+  "limits": {
+   "address_space_mib": 256,
+   "cpu_seconds": 2,
+   "file_size_mib": 4,
+   "max_input_bytes": 33554432,
+   "max_output_bytes": 65536,
+   "open_files": 256,
+   "wall_seconds": 3.0
+  },
+  "observed": "RESOURCE_LIMIT",
+  "pass": true,
+  "probe": "file-size-above-RLIMIT_FSIZE",
+  "signal": null
+ },
+ {
+  "expected": "OUTPUT_LIMIT",
+  "limits": {
+   "address_space_mib": 256,
+   "cpu_seconds": 2,
+   "file_size_mib": 4,
+   "max_input_bytes": 33554432,
+   "max_output_bytes": 65536,
+   "open_files": 256,
+   "wall_seconds": 3.0
+  },
+  "observed": "OUTPUT_LIMIT",
+  "pass": true,
+  "probe": "output-above-cap",
+  "signal": null
+ }
+]

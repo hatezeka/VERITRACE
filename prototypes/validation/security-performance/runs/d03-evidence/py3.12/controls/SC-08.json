@@ -1,0 +1,151 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "No sensitive output with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: No secret in tracked files or exported output.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-08",
+  "implementationPhases": [
+   "P10",
+   "P34"
+  ],
+  "modules": [
+   "M24"
+  ],
+  "negativeTest": "Scan artifacts/logs for unique synthetic credential",
+  "objective": "Protected secret injection and log redaction",
+  "pass": "No secret in tracked files or exported output",
+  "positiveTest": "Approved secret available only at runtime to intended service",
+  "requiredBehavior": "No secret in tracked files or exported output",
+  "requirements": [
+   "SEC-01"
+  ],
+  "sources": [
+   "V03",
+   "V04"
+  ],
+  "title": "Secrets Management"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Approved runtime secret store and injection for M24 services (P10/P34)",
+  "Scan of genuine product logs, exports and generated reports with a unique synthetic credential"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "Log/export sinks of the integrated product (not defined)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Logs and exports credentials verbatim",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "log-event",
+    "export-record"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_redaction"
+  },
+  {
+   "description": "Redacts only 'password' fields",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "log-event",
+    "export-record"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "redact_password_only"
+  },
+  {
+   "description": "Redacts by field name only; embedded credential values leak",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "log-event",
+    "export-record"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "key_only_redaction"
+  },
+  {
+   "description": "Error path dumps configuration including secrets",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "error-path"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "debug_error_dump"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Pattern-based checker; it does not provide complete secret detection.",
+  "Matched values are never printed; salted fingerprints only."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "[('.env', 'SENSITIVE_PATH'), ('app.json', 'CREDENTIAL_ASSIGNMENT'), ('app.json', 'SYNTHETIC_CANARY'), ('config.yaml', 'UNSAFE_CONFIG_FIELD'), ('key.txt', 'PRIVATE_KEY_PEM'), ('settings.ini', 'CREDENTIAL_ASSIGNMENT')]",
+    "name": "planted-tree-exact-findings",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "report-never-contains-values",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "placeholder-not-flagged",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "env-example-not-sensitive",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "canary-classified-verified-synthetic",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "79caac89d09598a8f4ffad0b32b78f301b02c923c9a6907ecf4913bfb104cf0e",
+ "referenceTarget": {
+  "caseCount": 4,
+  "categories": {
+   "negative": 3,
+   "positive": 1
+  },
+  "conformingCases": 4,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.emitter",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

@@ -1,0 +1,14 @@
+{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "veritrace-d03/control-result", "type": "object",
+ "required": ["control", "evidenceClass", "fixtureLabel", "harnessOutcome", "referenceTarget", "oracleSelfCheck", "negativeControls",
+              "negativeControlStatus", "additionalChecks", "resourceLimits", "formalStatus", "formalPrerequisites", "futureAdapter", "outcomeDigest"],
+ "properties": {
+  "control": {"type": "object", "required": ["id", "title", "catalogVerificationStatus"], "properties": {"id": {"type": "string", "pattern": "^SC-(0[1-9]|1[0-9]|20)$"}}},
+  "evidenceClass": {"const": "CONTROLLED_SYNTHETIC_TARGET"},
+  "harnessOutcome": {"enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_VERIFIED"]},
+  "negativeControlStatus": {"enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_VERIFIED"]},
+  "formalStatus": {"const": "BLOCKED"},
+  "formalPrerequisites": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+  "outcomeDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+  "referenceTarget": {"type": "object", "required": ["variant", "execution", "caseCount", "conformingCases"], "properties": {"variant": {"const": "reference"}}},
+  "negativeControls": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["variant", "outcome", "execution", "detectingCases"],
+    "properties": {"outcome": {"enum": ["DETECTED", "SURVIVED", "ERROR"]}}}}}}

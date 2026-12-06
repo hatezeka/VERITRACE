@@ -1,0 +1,283 @@
+{
+ "backupRestoreAfterRecovery": {
+  "invariantsEqual": true,
+  "logicalDumpIdentical": true
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "externalSystemLabel": "MOCK_TEST_DOUBLE_SIMULATED_EXTERNAL_LEDGER_NOT_GENUINE_SERVICE",
+ "formalPrerequisites": [
+  "Integrated product with durable PostgreSQL outbox, genuine Registry/BCBCTI effects",
+  "Approved RTO/RPO and maintenance evidence (NFR-09)",
+  "Isolated restart of genuine services (P37/P38)"
+ ],
+ "formalStatus": "BLOCKED",
+ "harnessOutcome": "PASS",
+ "negativeControls": [
+  {
+   "description": "Recovery retries in-flight ops without checking the external outcome",
+   "detectingScenarios": [
+    "crash-after-external-before-local"
+   ],
+   "outcome": "DETECTED",
+   "variant": "blind_retry",
+   "violations": {
+    "crash-after-external-before-local": {
+     "consistencyViolations": 0,
+     "duplicateExternalEffects": 1,
+     "observedDataLossOps": 0,
+     "reconciliationFailures": 0,
+     "unresolvedPendingOps": 0
+    },
+    "crash-before-external": {
+     "consistencyViolations": 0,
+     "duplicateExternalEffects": 0,
+     "observedDataLossOps": 0,
+     "reconciliationFailures": 0,
+     "unresolvedPendingOps": 0
+    }
+   }
+  },
+  {
+   "description": "Marks operations done before the external effect",
+   "detectingScenarios": [
+    "crash-before-external"
+   ],
+   "outcome": "DETECTED",
+   "variant": "mark_done_first",
+   "violations": {
+    "crash-after-external-before-local": {
+     "consistencyViolations": 0,
+     "duplicateExternalEffects": 0,
+     "observedDataLossOps": 0,
+     "reconciliationFailures": 0,
+     "unresolvedPendingOps": 0
+    },
+    "crash-before-external": {
+     "consistencyViolations": 0,
+     "duplicateExternalEffects": 0,
+     "observedDataLossOps": 1,
+     "reconciliationFailures": 1,
+     "unresolvedPendingOps": 0
+    }
+   }
+  },
+  {
+   "description": "Restart ignores in-flight operations",
+   "detectingScenarios": [
+    "crash-after-external-before-local",
+    "crash-before-external"
+   ],
+   "outcome": "DETECTED",
+   "variant": "no_recovery",
+   "violations": {
+    "crash-after-external-before-local": {
+     "consistencyViolations": 0,
+     "duplicateExternalEffects": 0,
+     "observedDataLossOps": 0,
+     "reconciliationFailures": 1,
+     "unresolvedPendingOps": 1
+    },
+    "crash-before-external": {
+     "consistencyViolations": 0,
+     "duplicateExternalEffects": 0,
+     "observedDataLossOps": 1,
+     "reconciliationFailures": 0,
+     "unresolvedPendingOps": 1
+    }
+   }
+  }
+ ],
+ "rtoRpo": "NOT_APPROVED: NFR-09 RPO/RTO are THRESHOLD_PENDING_VALIDATION; observed values are measurements only",
+ "scenarios": [
+  {
+   "firstRun": "COMPLETED",
+   "firstRunSignal": null,
+   "invariantsHold": true,
+   "recoveryReport": {
+    "processed": 0,
+    "recovery": {
+     "in_flight_found": 0,
+     "resolved": 0
+    }
+   },
+   "restartRun": "COMPLETED",
+   "scenario": "clean-run",
+   "stateAfterInterruption": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 0,
+    "observedDataLossOps": 0,
+    "opsDoneExactlyOnce": 40,
+    "reconciliationFailures": 0,
+    "unresolvedPendingOps": 0
+   },
+   "stateAfterRecovery": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 0,
+    "observedDataLossOps": 0,
+    "opsDoneExactlyOnce": 40,
+    "reconciliationFailures": 0,
+    "unresolvedPendingOps": 0
+   },
+   "variant": "reference",
+   "workerKilled": false
+  },
+  {
+   "firstRun": "CRASHED",
+   "firstRunSignal": "SIGKILL",
+   "invariantsHold": true,
+   "recoveryReport": {
+    "processed": 32,
+    "recovery": {
+     "in_flight_found": 1,
+     "resolved": 1
+    }
+   },
+   "restartRun": "COMPLETED",
+   "scenario": "crash-after-external-before-local",
+   "stateAfterInterruption": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 0,
+    "observedDataLossOps": 32,
+    "opsDoneExactlyOnce": 7,
+    "reconciliationFailures": 1,
+    "unresolvedPendingOps": 33
+   },
+   "stateAfterRecovery": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 0,
+    "observedDataLossOps": 0,
+    "opsDoneExactlyOnce": 40,
+    "reconciliationFailures": 0,
+    "unresolvedPendingOps": 0
+   },
+   "variant": "reference",
+   "workerKilled": true
+  },
+  {
+   "firstRun": "CRASHED",
+   "firstRunSignal": "SIGKILL",
+   "invariantsHold": true,
+   "recoveryReport": {
+    "processed": 36,
+    "recovery": {
+     "in_flight_found": 1,
+     "resolved": 1
+    }
+   },
+   "restartRun": "COMPLETED",
+   "scenario": "crash-before-external",
+   "stateAfterInterruption": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 0,
+    "observedDataLossOps": 36,
+    "opsDoneExactlyOnce": 4,
+    "reconciliationFailures": 0,
+    "unresolvedPendingOps": 36
+   },
+   "stateAfterRecovery": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 0,
+    "observedDataLossOps": 0,
+    "opsDoneExactlyOnce": 40,
+    "reconciliationFailures": 0,
+    "unresolvedPendingOps": 0
+   },
+   "variant": "reference",
+   "workerKilled": true
+  },
+  {
+   "firstRun": "COMPLETED",
+   "firstRunSignal": null,
+   "invariantsHold": true,
+   "recoveryReport": {
+    "processed": 0,
+    "recovery": {
+     "in_flight_found": 0,
+     "resolved": 0
+    }
+   },
+   "restartRun": "COMPLETED",
+   "scenario": "transient-external-failures-retried",
+   "stateAfterInterruption": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 0,
+    "observedDataLossOps": 0,
+    "opsDoneExactlyOnce": 40,
+    "reconciliationFailures": 0,
+    "unresolvedPendingOps": 0
+   },
+   "stateAfterRecovery": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 0,
+    "observedDataLossOps": 0,
+    "opsDoneExactlyOnce": 40,
+    "reconciliationFailures": 0,
+    "unresolvedPendingOps": 0
+   },
+   "variant": "reference",
+   "workerKilled": false
+  },
+  {
+   "firstRun": "COMPLETED",
+   "firstRunSignal": null,
+   "invariantsHold": true,
+   "recoveryReport": {
+    "processed": 0,
+    "recovery": {
+     "in_flight_found": 0,
+     "resolved": 0
+    }
+   },
+   "restartRun": "COMPLETED",
+   "scenario": "retry-limit-exhausted",
+   "stateAfterInterruption": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 1,
+    "observedDataLossOps": 0,
+    "opsDoneExactlyOnce": 39,
+    "reconciliationFailures": 0,
+    "unresolvedPendingOps": 0
+   },
+   "stateAfterRecovery": {
+    "acknowledgedOps": 40,
+    "conservationHolds": true,
+    "consistencyViolations": 0,
+    "duplicateExternalEffects": 0,
+    "failedOpsAfterRetryLimit": 1,
+    "observedDataLossOps": 0,
+    "opsDoneExactlyOnce": 39,
+    "reconciliationFailures": 0,
+    "unresolvedPendingOps": 0
+   },
+   "variant": "reference",
+   "workerKilled": false
+  }
+ ]
+}

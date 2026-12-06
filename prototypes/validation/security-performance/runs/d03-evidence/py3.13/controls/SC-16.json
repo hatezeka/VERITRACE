@@ -1,0 +1,151 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Restore checkpoint and validation with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Restored checkpoint and expected records match oracle.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-16",
+  "implementationPhases": [
+   "P37"
+  ],
+  "modules": [
+   "M24"
+  ],
+  "negativeTest": "Invalid or incomplete backup fails verification",
+  "objective": "Consistent backup and isolated restore",
+  "pass": "Restored checkpoint and expected records match oracle",
+  "positiveTest": "Perform isolated test restore of application-consistent fixture",
+  "requiredBehavior": "Restored checkpoint and expected records match oracle",
+  "requirements": [
+   "ARCH-03"
+  ],
+  "sources": [
+   "V09"
+  ],
+  "title": "Backup and Disaster Recovery"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Application-consistent product backup of PostgreSQL, evidence vault, keys and queued effects (P37)",
+  "Independent encrypted backup destination and isolated restore environment (BLOCKERS.md maintenance prerequisites)",
+  "Approved RTO/RPO (NFR-09 THRESHOLD_PENDING_VALIDATION)"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "IF-32 isolated operations, backup, recovery (unapproved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Corrupted backup accepted (no digest check)",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "restore-corrupted-db"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "skip_digest_verification"
+  },
+  {
+   "description": "Incomplete backup accepted",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "restore-incomplete-audit"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_missing_files"
+  },
+  {
+   "description": "Failed restore leaves partial data in the target",
+   "detectingCaseCount": 5,
+   "detectingCases": [
+    "restore-corrupted-blob",
+    "restore-corrupted-db",
+    "restore-incomplete",
+    "restore-incomplete-audit",
+    "restore-inconsistent"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "partial_restore_left"
+  },
+  {
+   "description": "Restore overwrites a non-empty target",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "restore-into-occupied-target"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "overwrite_existing_target"
+  },
+  {
+   "description": "Database/blob consistency not verified",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "restore-inconsistent"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_db_consistency_check"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Actual SQLite online-backup and file restore operations on evaluator-owned temporary data.",
+  "SQLite is a stateful fixture only; it is not PostgreSQL and not the product store."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "",
+    "name": "reference-backup-roundtrip",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "corruption-detected-by-oracle",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "cleanup-refuses-foreign-path",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "85863fd00f0b1f947a1f8b97d0eee6f832a83c88fedf7b6f7079a112ca4a320f",
+ "referenceTarget": {
+  "caseCount": 9,
+  "categories": {
+   "negative": 7,
+   "positive": 2
+  },
+  "conformingCases": 9,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.backuptool",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

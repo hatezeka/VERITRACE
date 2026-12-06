@@ -1,0 +1,165 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Trusted-state report with versioned input and audit evidence",
+   "Separate verdicts with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Separate current and historical trust outcomes.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-17",
+  "implementationPhases": [
+   "P12",
+   "P16",
+   "P24"
+  ],
+  "modules": [
+   "M07",
+   "M22"
+  ],
+  "negativeTest": "Reject new use of revoked key and preserve historical outcome",
+  "objective": "Key lifecycle and historical trust; Independent signature and trust check",
+  "pass": "Separate current and historical trust outcomes",
+  "positiveTest": "Old authorized signature and new key data handled per policy",
+  "requiredBehavior": "Separate current and historical trust outcomes",
+  "requirements": [
+   "SEC-01",
+   "INN-04"
+  ],
+  "sources": [
+   "H05",
+   "H06",
+   "H03"
+  ],
+  "title": "Key Rotation and Revocation"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Approved rotation, revocation and historical-trust policy (PD-04; Package C OD-K-9)",
+  "Genuine M07/M22 trusted-state reports across an actual rotation"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "IF-28 verifier trust configuration (unapproved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Incorrect key selection: any historical key accepted",
+   "detectingCaseCount": 5,
+   "detectingCases": [
+    "historical-verification",
+    "old-key-after-rotation",
+    "revocation",
+    "incorrect-key-selection",
+    "missing-key-history"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "any_key_in_history"
+  },
+  {
+   "description": "Key history discarded on rotation",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "historical-verification",
+    "old-key-after-rotation"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "history_deleted_on_rotation"
+  },
+  {
+   "description": "Unauthorized/self-approved rotation accepted",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "unauthorized-rotation",
+    "self-approved-rotation"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "rotation_without_approval"
+  },
+  {
+   "description": "Revoked key still trusted for current use",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "revocation"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "revoked_still_current"
+  },
+  {
+   "description": "Signature time not checked against key validity window",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "old-key-after-rotation",
+    "revocation"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "time_ignored"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Test-only keys; no actual credential or production key is rotated."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "",
+    "name": "hand-historical-valid-not-current",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "hand-revoked-new-use-invalid",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "hand-revoked-prior-use-historically-valid",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "ed25519-deterministic",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "3009c25110e0a83b8e7757aa914e397ea22ab457ea3e505a79fbb359b0fc706b",
+ "referenceTarget": {
+  "caseCount": 8,
+  "categories": {
+   "boundary": 1,
+   "negative": 6,
+   "positive": 1
+  },
+  "conformingCases": 8,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.keyrotation",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

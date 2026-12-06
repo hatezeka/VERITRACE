@@ -1,0 +1,144 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Backpressure evidence with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Limit and recovery observable with no unintended writes.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-10",
+  "implementationPhases": [
+   "P15",
+   "P34"
+  ],
+  "modules": [
+   "M06",
+   "M24"
+  ],
+  "negativeTest": "Controlled isolated traffic above quota is limited",
+  "objective": "Per-scope quotas and bounded parsing",
+  "pass": "Limit and recovery observable with no unintended writes",
+  "positiveTest": "Bounded traffic under configured threshold succeeds",
+  "requiredBehavior": "Limit and recovery observable with no unintended writes",
+  "requirements": [
+   "ARCH-03"
+  ],
+  "sources": [
+   "V01"
+  ],
+  "title": "Rate Limiting"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Approved per-scope quotas for M06/M24 (none defined canonically; NFR thresholds pending)",
+  "Controlled isolated traffic against the integrated ingress with backpressure audit evidence"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "M06 ingress / M24 gateway (contract not approved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Rate limit ignored",
+   "detectingCaseCount": 5,
+   "detectingCases": [
+    "above-limit",
+    "recovery-after-interval",
+    "tenant-separation",
+    "actor-separation",
+    "randomized-trace"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_limit"
+  },
+  {
+   "description": "Single bucket shared across tenants and actors",
+   "detectingCaseCount": 3,
+   "detectingCases": [
+    "tenant-separation",
+    "actor-separation",
+    "randomized-trace"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "global_bucket"
+  },
+  {
+   "description": "Never recovers after the permitted interval",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "recovery-after-interval",
+    "randomized-trace"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_refill"
+  },
+  {
+   "description": "Performs the write before the limit decision",
+   "detectingCaseCount": 5,
+   "detectingCases": [
+    "above-limit",
+    "recovery-after-interval",
+    "tenant-separation",
+    "actor-separation",
+    "randomized-trace"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "write_before_check"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Injected clock: no real traffic generated. Lab values capacity=5, refill=1/s are not production thresholds."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "",
+    "name": "hand-calculated-burst",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "hand-calculated-recovery",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "9e363a7833b60bca9013053eeb08320aa0681f009b9b06dc816a191d710cfbf6",
+ "referenceTarget": {
+  "caseCount": 8,
+  "categories": {
+   "boundary": 3,
+   "negative": 4,
+   "positive": 1
+  },
+  "conformingCases": 8,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.ratelimit",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

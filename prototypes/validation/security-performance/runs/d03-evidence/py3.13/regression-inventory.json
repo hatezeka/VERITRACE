@@ -1,0 +1,284 @@
+{
+ "d03Executions": {
+  "SC-01": "PASS",
+  "SC-02": "PASS",
+  "SC-03": "PASS",
+  "SC-04": "PASS",
+  "SC-05": "PASS",
+  "SC-06": "PASS",
+  "SC-07": "PASS",
+  "SC-08": "PASS",
+  "SC-09": "PASS",
+  "SC-10": "PASS",
+  "SC-11": "PASS",
+  "SC-12": "PASS",
+  "SC-13": "PASS",
+  "SC-14": "PASS",
+  "SC-15": "PASS",
+  "SC-16": "PASS",
+  "SC-17": "PASS",
+  "SC-18": "PASS",
+  "SC-19": "PASS",
+  "SC-20": "PASS"
+ },
+ "futureIntegratedChecks": {
+  "SC-01": "Handshake denial for wrong/expired peer and downgrade at every deployed M05/M24 endpoint",
+  "SC-02": "No session for revoked/expired authenticator at M01",
+  "SC-03": "Full role-matrix decision sweep against backend M03 enforcement",
+  "SC-04": "Second-tenant canary across API, search, report, retrieval, cache and jobs",
+  "SC-05": "PostgreSQL RLS cases under the application role on the approved schema",
+  "SC-06": "Detached storage read without key; backups encrypted",
+  "SC-07": "Wrong key, wrong chain, historical version mismatch with genuine Registry/chain",
+  "SC-08": "Unique synthetic credential scan of product logs, exports and reports",
+  "SC-09": "Malformed/duplicate/oversize admission produces no persisted or registered record",
+  "SC-10": "Isolated traffic above approved quota limited, recovery observed, no unintended writes",
+  "SC-11": "Mutated exported audit entry and disputed actor flagged against held checkpoint",
+  "SC-12": "Replay after restart creates no duplicate commitment",
+  "SC-13": "Reproducible scan incl. OSV and bundled native libraries with tracked dispositions",
+  "SC-14": "External clients cannot reach private backend on the deployed stack",
+  "SC-15": "Benign injection and foreign canary against integrated M20 retrieval and generation",
+  "SC-16": "Application-consistent product backup restored in isolation and matched to oracle",
+  "SC-17": "Revoked key new use rejected with historical outcome preserved across real rotation",
+  "SC-18": "Hold survives expiry; unauthorized deletion and over-retention flagged",
+  "SC-19": "Self-approval denied and logged on product approval paths",
+  "SC-20": "Seeded benign regression fails the applicable release validation"
+ },
+ "historical": [
+  {
+   "artefact": "prototypes/mathematical-engines/tests/test_signature.py",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "controls": [
+    "SC-07",
+    "SC-17",
+    "SC-20"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "Ed25519 incl. Wycheproof; OD-ED-1 open",
+   "package": "C01",
+   "publishedCount": 196,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/mathematical-engines/tests/test_jcs.py",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "controls": [
+    "SC-09",
+    "SC-20"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "duplicate members rejected; OD-JCS-1 open",
+   "package": "C01",
+   "publishedCount": 80,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/mathematical-engines/tests/test_merkle.py",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "controls": [
+    "SC-07",
+    "SC-20"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "RFC 9162 Merkle",
+   "package": "C01",
+   "publishedCount": 234,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/mathematical-engines/tests/test_hashchain.py",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "controls": [
+    "SC-11"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "hash chain",
+   "package": "C01",
+   "publishedCount": 19,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/mathematical-engines/c02/tests/test_graph.py",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "controls": [
+    "SC-04"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "tenant-qualified append-only graph",
+   "package": "C02",
+   "publishedCount": 86,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/mathematical-engines/c03/tests/test_trustconfig.py",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "controls": [
+    "SC-07",
+    "SC-17"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "trust store, revocation, conflict",
+   "package": "C03",
+   "publishedCount": 24,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/mathematical-engines/c03/tests/test_verifier.py",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "controls": [
+    "SC-07",
+    "SC-20"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "20 adversarial untrusted root/key cases",
+   "package": "C03",
+   "publishedCount": 57,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/mathematical-engines/c03/tests/test_batching.py",
+   "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "controls": [
+    "SC-04"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "tenant partition",
+   "package": "C03",
+   "publishedCount": 51,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/artificial-intelligence/b01-ml/tests/test_abstention_v2.py",
+   "commit": "800250447c86967e711d4b4567a7fdda19d49846",
+   "controls": [
+    "SC-15",
+    "SC-20"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "untrusted/tampered/unbound policy refusal",
+   "package": "B01",
+   "publishedCount": 19,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "B02 validation mutants M01-M08 and model digest check (M20)",
+   "commit": "0326e45d7c8f8890481ac0e22102191027b1074c",
+   "controls": [
+    "SC-09",
+    "SC-15"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "instruction-like text flagged not executed",
+   "package": "B02",
+   "publishedCount": null,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/artificial-intelligence/b03-llm-rag/tests/test_b0301_security_regressions.py",
+   "commit": "8f69be1a5da6fe73ef46114d6f62912f1ac5cae9",
+   "controls": [
+    "SC-15",
+    "SC-01",
+    "SC-20"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "redirect refusal, proxy isolation, strict loopback",
+   "package": "B03",
+   "publishedCount": 32,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/artificial-intelligence/b03-llm-rag/tests/test_b0301c_grounding.py",
+   "commit": "8f69be1a5da6fe73ef46114d6f62912f1ac5cae9",
+   "controls": [
+    "SC-15"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "Grounding Gate 2 cases gr-01..18",
+   "package": "B03",
+   "publishedCount": 53,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "ADV-01..14 simulated adversarial suite",
+   "commit": "8f69be1a5da6fe73ef46114d6f62912f1ac5cae9",
+   "controls": [
+    "SC-15",
+    "SC-04"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "14/14 contained; simulated, not genuine inference attack",
+   "package": "B03",
+   "publishedCount": 14,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/frontend/src/domain/permissions.test.ts",
+   "commit": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+   "controls": [
+    "SC-03"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "frontend projection only; not backend enforcement",
+   "package": "A",
+   "publishedCount": null,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "prototypes/frontend/src/domain/a04/crypto.a04.test.ts",
+   "commit": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+   "controls": [
+    "SC-07",
+    "SC-09",
+    "SC-11"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "browser crypto computations",
+   "package": "A",
+   "publishedCount": 25,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "EXP-02/03/04/11 harnesses",
+   "commit": "d9cf9f6be93987403505fb8195ddc8d611214b82",
+   "controls": [
+    "SC-07",
+    "SC-09",
+    "SC-15",
+    "SC-20"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "harness PASS only; formal EXP BLOCKED",
+   "package": "D01",
+   "publishedCount": null,
+   "reExecutedByD03": false
+  },
+  {
+   "artefact": "BB-03/04/05/08/09/12/15/16/17/18 harnesses",
+   "commit": "a5db5bdf5f2714149a639dceedc87f16fea3ce04",
+   "controls": [
+    "SC-03",
+    "SC-04",
+    "SC-05",
+    "SC-07",
+    "SC-08",
+    "SC-09",
+    "SC-10",
+    "SC-11",
+    "SC-12",
+    "SC-13",
+    "SC-14",
+    "SC-15",
+    "SC-16",
+    "SC-17",
+    "SC-19",
+    "SC-20"
+   ],
+   "evidenceClass": "HISTORICAL_PUBLISHED_EVIDENCE",
+   "note": "harness PASS only; formal BB BLOCKED",
+   "package": "D02",
+   "publishedCount": null,
+   "reExecutedByD03": false
+  }
+ ],
+ "note": "Historical counts are as published and are not summed with D03 executions."
+}

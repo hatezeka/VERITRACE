@@ -1,0 +1,194 @@
+{
+ "additionalChecks": [
+  {
+   "detail": "",
+   "name": "sqlite-evidence-not-accepted",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "in-memory-evidence-not-accepted",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "fixture-class-not-formal",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "missing-rls-evidence-not-success",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "missing-fields-invalid",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "failed-case-detected",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "synthetic-complete-claim-eligible",
+   "ok": true
+  }
+ ],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "No disclosure or mutation with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Policy isolates reads and writes and role has no bypass.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-05",
+  "implementationPhases": [
+   "P11",
+   "P13"
+  ],
+  "modules": [
+   "M02",
+   "M08"
+  ],
+  "negativeTest": "Attempt foreign-ID operations under app role",
+  "objective": "Tenant-scoped RLS and non-bypass role",
+  "pass": "Policy isolates reads and writes and role has no bypass",
+  "positiveTest": "Non-owner application role reads scoped rows",
+  "requiredBehavior": "Policy isolates reads and writes and role has no bypass",
+  "requirements": [
+   "SEC-02"
+  ],
+  "sources": [
+   "V02",
+   "V10"
+  ],
+  "title": "PostgreSQL Row-Level Security"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Genuine PostgreSQL instance (project-scoped, evaluator-owned) running the approved P11 schema",
+  "Approved tenant-context establishment mechanism and application role",
+  "Execution of the 7 prepared PostgreSQL cases: tenant-context-established, missing-tenant-context-denied, cross-tenant-read-denied, cross-tenant-write-denied, connection-reuse-context-reset, app-role-no-bypass, fk-scope-consistency"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "cases": [
+   "tenant-context-established",
+   "missing-tenant-context-denied",
+   "cross-tenant-read-denied",
+   "cross-tenant-write-denied",
+   "connection-reuse-context-reset",
+   "app-role-no-bypass",
+   "fk-scope-consistency"
+  ],
+  "interface": "PostgreSQL connection under the application role (schema P11, not approved)",
+  "status": "PREPARED_CASES_ONLY"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Table owner bypass possible (FORCE ROW LEVEL SECURITY missing)",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "ddl"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "missing_force"
+  },
+  {
+   "description": "Policy lacks WITH CHECK, allowing cross-tenant writes",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "ddl"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "missing_with_check"
+  },
+  {
+   "description": "Application role has BYPASSRLS",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "ddl"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "bypass_role"
+  },
+  {
+   "description": "Missing tenant context silently tolerated (missing_ok=true)",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "ddl"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "missing_ok_tenant_setting"
+  },
+  {
+   "description": "Foreign key not tenant-scoped",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "ddl"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "fk_without_tenant"
+  },
+  {
+   "description": "RLS not enabled on a tenant table",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "ddl"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "rls_not_enabled"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Static DDL assessment of a D03 proposed fixture; it does not prove PostgreSQL RLS.",
+  "No PostgreSQL server was started or accessed."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "['APP_ROLE_BYPASSRLS', 'APP_ROLE_SUPERUSER', 'NO_POLICY:evidence', 'NO_TENANT_COLUMN:evidence', 'RLS_NOT_ENABLED:evidence', 'RLS_NOT_FORCED:evidence']",
+    "name": "detects-bypass-and-missing-rls",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "9c7f83de4cd65ce532e52de877ed70e2c46ee13f826d1dff6eff979e79e36857",
+ "referenceTarget": {
+  "caseCount": 1,
+  "categories": {
+   "positive": 1
+  },
+  "conformingCases": 1,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.rls_policy",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

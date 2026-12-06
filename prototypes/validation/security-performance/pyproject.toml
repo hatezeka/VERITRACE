@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veritrace-d03"
+version = "0.1.0"
+description = "VERITRACE D03 security, performance, recovery and release-gate validation framework (prototype; not a product component)"
+requires-python = ">=3.12"
+dependencies = ["cryptography==51.0.1", "rfc8785==0.1.4"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "hypothesis==6.170.28", "coverage==7.18.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"
+markers = ["slow: process-heavy executions (full control runs, benchmarks, recovery)"]
+
+[tool.coverage.run]
+branch = true
+source = ["veritrace_d03"]
+omit = ["*/veritrace_d03/targets/*", "*/veritrace_d03/__main__.py"]
+
+[tool.coverage.report]
+show_missing = false
+skip_covered = false

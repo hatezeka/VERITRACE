@@ -1,0 +1,174 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Strict rejection evidence with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: No invalid record persisted or registered.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-09",
+  "implementationPhases": [
+   "P15",
+   "P16"
+  ],
+  "modules": [
+   "M07",
+   "M12"
+  ],
+  "negativeTest": "Malformed, duplicate JSON property and oversize cases fail closed",
+  "objective": "Strict JCS and schema",
+  "pass": "No invalid record persisted or registered",
+  "positiveTest": "Conforming record passes",
+  "requiredBehavior": "No invalid record persisted or registered",
+  "requirements": [
+   "CMP-05"
+  ],
+  "sources": [
+   "H02"
+  ],
+  "title": "Input Validation"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Approved product admission schemas and profile (P15/P16) for M07/M12",
+  "Resolution of OD-JCS-1 number admission",
+  "Genuine evidence that no invalid record is persisted or registered (Registry side included)"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "M12/M07 admission endpoint (contract not approved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Duplicate JSON members silently resolved last-wins",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "in-duplicate-top",
+    "in-duplicate-nested"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "last_wins_duplicates"
+  },
+  {
+   "description": "No nesting-depth bound",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "in-deep-nesting",
+    "in-very-deep-array"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_depth_limit"
+  },
+  {
+   "description": "Accepts NaN/Infinity",
+   "detectingCaseCount": 3,
+   "detectingCases": [
+    "in-nan",
+    "in-infinity",
+    "in-overflow-float"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "accept_nan"
+  },
+  {
+   "description": "Accepts invalid Unicode (lone surrogates)",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "in-lone-surrogate"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "accept_lone_surrogate"
+  },
+  {
+   "description": "No input size bound",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "in-oversize"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_size_limit"
+  },
+  {
+   "description": "Coerces numeric strings into integers",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "in-size-string"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "type_coercion"
+  },
+  {
+   "description": "Accepts unsupported schema versions",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "in-unsupported-version"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "unknown_version_accepted"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Schema D03-REC-1 is a test-only fixture schema.",
+  "Injection-shaped strings are harmless data; nothing is executed or interpreted."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "",
+    "name": "duplicate-construction-in-duplicate-top",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "duplicate-construction-in-duplicate-nested",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "rfc8785-rejects-nan",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "726154ed1e8db11748e130d70fb737eb6d37a504dfa7c7fcf16d7d8e25216365",
+ "referenceTarget": {
+  "caseCount": 31,
+  "categories": {
+   "boundary": 7,
+   "negative": 22,
+   "positive": 2
+  },
+  "conformingCases": 31,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.admission",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

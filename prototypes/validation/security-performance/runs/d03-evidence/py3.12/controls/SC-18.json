@@ -1,0 +1,157 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Policy audit and preservation evidence with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Policy decisions and audit evidence match configured schedule.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-18",
+  "implementationPhases": [
+   "P18",
+   "P21"
+  ],
+  "modules": [
+   "M08",
+   "M23"
+  ],
+  "negativeTest": "Unauthorized deletion or over-retention case flagged",
+  "objective": "Scoped retention and hold review",
+  "pass": "Policy decisions and audit evidence match configured schedule",
+  "positiveTest": "Hold fixture survives expiry while ordinary fixture follows policy",
+  "requiredBehavior": "Policy decisions and audit evidence match configured schedule",
+  "requirements": [
+   "SEC-02"
+  ],
+  "sources": [
+   "F01",
+   "V10"
+  ],
+  "title": "Evidence Retention Policies"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Approved retention schedule, hold policy and disposal authority (none defined canonically)",
+  "Genuine M08/M23 lifecycle decisions incl. backups and derived outputs (P18/P21)"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "M08 retention lifecycle (contract not approved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Legal/investigation hold ignored",
+   "detectingCaseCount": 3,
+   "detectingCases": [
+    "ret-eligibility",
+    "ret-delete-held",
+    "ret-boundary-ages"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "ignore_hold"
+  },
+  {
+   "description": "Minimum retention not enforced",
+   "detectingCaseCount": 3,
+   "detectingCases": [
+    "ret-eligibility",
+    "ret-delete-under-minimum",
+    "ret-boundary-ages"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_minimum_retention"
+  },
+  {
+   "description": "Deletion erases the record's audit trace",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "ret-audit-trace-preserved"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "deletes_audit_trace"
+  },
+  {
+   "description": "Custodian may delete another tenant's records",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "ret-cross-tenant-delete"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "cross_tenant_delete"
+  },
+  {
+   "description": "Any principal may delete",
+   "detectingCaseCount": 3,
+   "detectingCases": [
+    "ret-cross-tenant-delete",
+    "ret-unauthorized-actor-delete",
+    "ret-audit-trace-preserved"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "unauthorized_actor_delete"
+  },
+  {
+   "description": "Over-retention not flagged",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "ret-eligibility",
+    "ret-boundary-ages"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_overdue_flag"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Retention values are laboratory fixture values, not an approved retention period.",
+  "Deletion is confined to disposable evaluator-owned fixture files."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "{'results': [{'eligible': ['r-bravo', 'r-old', 'r-older'], 'overdue': ['r-older']}], 'remaining': ['r-bravo', 'r-hold', 'r-new', 'r-old', 'r-older'], 'audit': []}",
+    "name": "hand-eligibility",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "3763d43bd049dd7a05aad03f55d61d432b0d6d47d3d820149ac706c6fb240d2e",
+ "referenceTarget": {
+  "caseCount": 9,
+  "categories": {
+   "boundary": 3,
+   "negative": 4,
+   "positive": 2
+  },
+  "conformingCases": 9,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.retention",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

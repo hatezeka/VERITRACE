@@ -1,0 +1,11 @@
+{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "veritrace-d03/config", "type": "object", "additionalProperties": false,
+ "properties": {
+  "seed": {"type": "integer"},
+  "advisoryNetwork": {"type": "boolean"},
+  "controls": {"type": "array", "items": {"type": "string", "pattern": "^SC-(0[1-9]|1[0-9]|20)$"}},
+  "bench": {"type": "object", "additionalProperties": false, "properties": {"warmup": {"type": "integer", "minimum": 0}, "repetitions": {"type": "integer", "minimum": 1}}},
+  "limits": {"type": "object", "additionalProperties": false, "properties": {
+    "address_space_mib": {"type": "number", "exclusiveMinimum": 0}, "cpu_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "wall_seconds": {"type": "number", "exclusiveMinimum": 0}, "file_size_mib": {"type": "number", "exclusiveMinimum": 0},
+    "open_files": {"type": "number", "exclusiveMinimum": 0}, "max_output_bytes": {"type": "number", "exclusiveMinimum": 0},
+    "max_input_bytes": {"type": "number", "exclusiveMinimum": 0}}}}}

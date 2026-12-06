@@ -1,0 +1,11 @@
+{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "veritrace-d03/evidence-inventory", "type": "array",
+ "items": {"type": "object", "required": ["item", "status", "evidenceClass", "artifact", "producer", "reviewers"],
+  "properties": {
+   "item": {"type": "string"},
+   "status": {"enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_VERIFIED"]},
+   "evidenceClass": {"type": "string"},
+   "artifact": {"type": "object", "required": ["commit", "sha256"], "properties": {
+     "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "path": {"type": "string"}}},
+   "producer": {"type": "string"},
+   "reviewers": {"type": "array", "items": {"type": "object", "required": ["id", "independent", "approved"],
+     "properties": {"id": {"type": "string"}, "independent": {"type": "boolean"}, "approved": {"type": "boolean"}}}}}}}

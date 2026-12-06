@@ -1,0 +1,739 @@
+{
+ "evidenceClass": "LOCAL_REFERENCE_COMPUTATION",
+ "statement": "Bounded local reference computations on one shared cloud container (4 vCPU). These are not VERITRACE product throughput or latency, and no NFR threshold is evaluated (NFR-02..07, NFR-09, NFR-16 numerical targets are THRESHOLD_PENDING_VALIDATION).",
+ "percentileDefinition": "nearest-rank: P_p = x[ceil(p/100*n)] of sorted successful latencies; None for n=0",
+ "throughputDefinition": "successful ops / measured wall seconds of a repetition; median across repetitions",
+ "aggregation": "Per run: median over 5 repetitions of per-repetition statistics. Here: min/median/max of those per-run values over 3 sequential runs (py3.12, py3.13, py3.12-rerun).",
+ "provenance": {
+  "evidenceRoot": "prototypes/validation/security-performance/runs/d03-evidence",
+  "runs": {
+   "py3.12": {
+    "deterministicOutputsDigest": "943ce2b7516886d02c10ef2cbd885b61c54ddb3a796538b5ab403347ee19a090",
+    "manifestSha256": "918b96bf4fab67c1ab6c4607f05aa61b5e5bfdb35904c03504ee966cd26a55ee",
+    "python": "3.12.3"
+   },
+   "py3.13": {
+    "deterministicOutputsDigest": "943ce2b7516886d02c10ef2cbd885b61c54ddb3a796538b5ab403347ee19a090",
+    "manifestSha256": "419b76c563fd6cb7371f326f7c0eb6b64da03f53ae1e1987c4d4f121906d2309",
+    "python": "3.13.18"
+   },
+   "py3.12-rerun": {
+    "deterministicOutputsDigest": "943ce2b7516886d02c10ef2cbd885b61c54ddb3a796538b5ab403347ee19a090",
+    "manifestSha256": "80f954e6e9d754e5696b9aef9d81a08a101cf44b9dd1b95727a3e631bd1e2076",
+    "python": "3.12.3"
+   }
+  },
+  "implementationDigest": "906796ee36ef6b63bf35ddef9dc5446e442ff205ede6e2e86297769ee225f23d",
+  "sourceCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "workingTreeDirty": true,
+  "branch": "claude/peaceful-ptolemy-gzlkhz"
+ },
+ "environment": {
+  "cpuCount": 4,
+  "cryptographyBundledOpenSSL": "OpenSSL 4.1.1 1 Dec 2026",
+  "dependencies": {
+   "cffi": "2.1.1",
+   "coverage": "7.18.0",
+   "cryptography": "51.0.1",
+   "hypothesis": "6.170.28",
+   "pycparser": "3.12",
+   "pytest": "9.2.0",
+   "rfc8785": "0.1.4"
+  },
+  "implementation": "CPython",
+  "machine": "x86_64",
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "stdlibSslOpenSSL": "OpenSSL 3.0.13 30 Jan 2024"
+ },
+ "benchmarks": [
+  {
+   "id": "content-hashing-1MiB",
+   "workload": "sha256",
+   "params": {
+    "bytes": 1048576
+   },
+   "iterationsPerRepetition": 200,
+   "concurrency": 1,
+   "warmup": 20,
+   "repetitions": 5,
+   "opTimeoutSeconds": null,
+   "executions": [
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED"
+   ],
+   "outcomeDigestStable": true,
+   "totalsPerRun": {
+    "attempted": 1000,
+    "failed": 0,
+    "succeeded": 1000,
+    "timedOut": 0
+   },
+   "totalsIdenticalAcrossRuns": true,
+   "throughputOpsPerSecond": {
+    "min": 1411.058,
+    "median": 1452.761,
+    "max": 1465.651
+   },
+   "p50Ms": {
+    "min": 0.670972,
+    "median": 0.675271,
+    "max": 0.675685
+   },
+   "p95Ms": {
+    "min": 0.723076,
+    "median": 0.7356,
+    "max": 0.759302
+   },
+   "p99Ms": {
+    "min": 0.773294,
+    "median": 0.898986,
+    "max": 0.934289
+   },
+   "peakRssKiB": {
+    "min": 28092,
+    "median": 28260,
+    "max": 29720
+   },
+   "coldFirstOpMs": {
+    "min": 0.709298,
+    "median": 0.711033,
+    "max": 0.78012
+   },
+   "setupMs": {
+    "min": 3.595,
+    "median": 3.81,
+    "max": 4.734
+   }
+  },
+  {
+   "id": "content-hashing-64KiB-c4",
+   "workload": "sha256",
+   "params": {
+    "bytes": 65536
+   },
+   "iterationsPerRepetition": 2000,
+   "concurrency": 4,
+   "warmup": 20,
+   "repetitions": 5,
+   "opTimeoutSeconds": null,
+   "executions": [
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED"
+   ],
+   "outcomeDigestStable": true,
+   "totalsPerRun": {
+    "attempted": 10000,
+    "failed": 0,
+    "succeeded": 10000,
+    "timedOut": 0
+   },
+   "totalsIdenticalAcrossRuns": true,
+   "throughputOpsPerSecond": {
+    "min": 17157.249,
+    "median": 22874.825,
+    "max": 23928.72
+   },
+   "p50Ms": {
+    "min": 0.13636,
+    "median": 0.136504,
+    "max": 0.165738
+   },
+   "p95Ms": {
+    "min": 0.22163,
+    "median": 0.224598,
+    "max": 0.340886
+   },
+   "p99Ms": {
+    "min": 0.302922,
+    "median": 0.31897,
+    "max": 0.490018
+   },
+   "peakRssKiB": {
+    "min": 30624,
+    "median": 30768,
+    "max": 32124
+   },
+   "coldFirstOpMs": {
+    "min": 0.059346,
+    "median": 0.06412,
+    "max": 0.082202
+   },
+   "setupMs": {
+    "min": 0.239,
+    "median": 0.325,
+    "max": 0.405
+   }
+  },
+  {
+   "id": "signature-verification",
+   "workload": "ed25519_verify",
+   "params": {
+    "bytes": 256
+   },
+   "iterationsPerRepetition": 2000,
+   "concurrency": 1,
+   "warmup": 20,
+   "repetitions": 5,
+   "opTimeoutSeconds": null,
+   "executions": [
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED"
+   ],
+   "outcomeDigestStable": true,
+   "totalsPerRun": {
+    "attempted": 10000,
+    "failed": 0,
+    "succeeded": 10000,
+    "timedOut": 0
+   },
+   "totalsIdenticalAcrossRuns": true,
+   "throughputOpsPerSecond": {
+    "min": 8966.266,
+    "median": 9355.518,
+    "max": 9360.973
+   },
+   "p50Ms": {
+    "min": 0.103916,
+    "median": 0.10399,
+    "max": 0.105604
+   },
+   "p95Ms": {
+    "min": 0.117558,
+    "median": 0.11788,
+    "max": 0.138819
+   },
+   "p99Ms": {
+    "min": 0.135533,
+    "median": 0.138478,
+    "max": 0.164587
+   },
+   "peakRssKiB": {
+    "min": 28092,
+    "median": 28260,
+    "max": 29720
+   },
+   "coldFirstOpMs": {
+    "min": 0.106751,
+    "median": 0.110829,
+    "max": 0.176244
+   },
+   "setupMs": {
+    "min": 2.944,
+    "median": 3.198,
+    "max": 4.673
+   }
+  },
+  {
+   "id": "merkle-proof-verification-65536",
+   "workload": "merkle_proof_verify",
+   "params": {
+    "leaves": 65536
+   },
+   "iterationsPerRepetition": 2000,
+   "concurrency": 1,
+   "warmup": 20,
+   "repetitions": 5,
+   "opTimeoutSeconds": null,
+   "executions": [
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED"
+   ],
+   "outcomeDigestStable": true,
+   "totalsPerRun": {
+    "attempted": 10000,
+    "failed": 0,
+    "succeeded": 10000,
+    "timedOut": 0
+   },
+   "totalsIdenticalAcrossRuns": true,
+   "throughputOpsPerSecond": {
+    "min": 75818.072,
+    "median": 82936.021,
+    "max": 84483.053
+   },
+   "p50Ms": {
+    "min": 0.009798,
+    "median": 0.010947,
+    "max": 0.010962
+   },
+   "p95Ms": {
+    "min": 0.013997,
+    "median": 0.014684,
+    "max": 0.015594
+   },
+   "p99Ms": {
+    "min": 0.025464,
+    "median": 0.027783,
+    "max": 0.028027
+   },
+   "peakRssKiB": {
+    "min": 32724,
+    "median": 32816,
+    "max": 34204
+   },
+   "coldFirstOpMs": {
+    "min": 0.037187,
+    "median": 0.042679,
+    "max": 0.058647
+   },
+   "setupMs": {
+    "min": 5232.253,
+    "median": 5487.209,
+    "max": 5980.055
+   }
+  },
+  {
+   "id": "jcs-canonicalization-1000",
+   "workload": "jcs_canonicalize",
+   "params": {
+    "members": 1000
+   },
+   "iterationsPerRepetition": 100,
+   "concurrency": 1,
+   "warmup": 20,
+   "repetitions": 5,
+   "opTimeoutSeconds": null,
+   "executions": [
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED"
+   ],
+   "outcomeDigestStable": true,
+   "totalsPerRun": {
+    "attempted": 500,
+    "failed": 0,
+    "succeeded": 500,
+    "timedOut": 0
+   },
+   "totalsIdenticalAcrossRuns": true,
+   "throughputOpsPerSecond": {
+    "min": 235.427,
+    "median": 239.794,
+    "max": 243.817
+   },
+   "p50Ms": {
+    "min": 3.977647,
+    "median": 4.127302,
+    "max": 4.131716
+   },
+   "p95Ms": {
+    "min": 4.350867,
+    "median": 4.596335,
+    "max": 4.712097
+   },
+   "p99Ms": {
+    "min": 4.603831,
+    "median": 6.582165,
+    "max": 6.763594
+   },
+   "peakRssKiB": {
+    "min": 28092,
+    "median": 28260,
+    "max": 29720
+   },
+   "coldFirstOpMs": {
+    "min": 4.533083,
+    "median": 5.811147,
+    "max": 6.905931
+   },
+   "setupMs": {
+    "min": 1.753,
+    "median": 2.245,
+    "max": 2.403
+   }
+  },
+  {
+   "id": "manifest-processing-1000",
+   "workload": "manifest_processing",
+   "params": {
+    "members": 1000
+   },
+   "iterationsPerRepetition": 200,
+   "concurrency": 1,
+   "warmup": 20,
+   "repetitions": 5,
+   "opTimeoutSeconds": null,
+   "executions": [
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED"
+   ],
+   "outcomeDigestStable": true,
+   "totalsPerRun": {
+    "attempted": 1000,
+    "failed": 0,
+    "succeeded": 1000,
+    "timedOut": 0
+   },
+   "totalsIdenticalAcrossRuns": true,
+   "throughputOpsPerSecond": {
+    "min": 1197.532,
+    "median": 1205.023,
+    "max": 1298.841
+   },
+   "p50Ms": {
+    "min": 0.71543,
+    "median": 0.803319,
+    "max": 0.808272
+   },
+   "p95Ms": {
+    "min": 0.89106,
+    "median": 0.974065,
+    "max": 1.085795
+   },
+   "p99Ms": {
+    "min": 1.162273,
+    "median": 1.283377,
+    "max": 1.395647
+   },
+   "peakRssKiB": {
+    "min": 28092,
+    "median": 28260,
+    "max": 29720
+   },
+   "coldFirstOpMs": {
+    "min": 0.879647,
+    "median": 1.599468,
+    "max": 1.600239
+   },
+   "setupMs": {
+    "min": 1.443,
+    "median": 2.774,
+    "max": 2.795
+   }
+  },
+  {
+   "id": "audit-chain-verify-1000",
+   "workload": "audit_chain_verify",
+   "params": {
+    "entries": 1000
+   },
+   "iterationsPerRepetition": 50,
+   "concurrency": 1,
+   "warmup": 20,
+   "repetitions": 5,
+   "opTimeoutSeconds": null,
+   "executions": [
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED"
+   ],
+   "outcomeDigestStable": true,
+   "totalsPerRun": {
+    "attempted": 250,
+    "failed": 0,
+    "succeeded": 250,
+    "timedOut": 0
+   },
+   "totalsIdenticalAcrossRuns": true,
+   "throughputOpsPerSecond": {
+    "min": 189.234,
+    "median": 190.718,
+    "max": 196.788
+   },
+   "p50Ms": {
+    "min": 4.792348,
+    "median": 5.19634,
+    "max": 5.216589
+   },
+   "p95Ms": {
+    "min": 5.629199,
+    "median": 5.798995,
+    "max": 5.802991
+   },
+   "p99Ms": {
+    "min": 6.29945,
+    "median": 6.623431,
+    "max": 11.737881
+   },
+   "peakRssKiB": {
+    "min": 28092,
+    "median": 28260,
+    "max": 29720
+   },
+   "coldFirstOpMs": {
+    "min": 5.384393,
+    "median": 10.989492,
+    "max": 11.862329
+   },
+   "setupMs": {
+    "min": 6.21,
+    "median": 6.739,
+    "max": 10.002
+   }
+  },
+  {
+   "id": "failure-and-timeout-accounting",
+   "workload": "fault_injection",
+   "params": {
+    "slow_seconds": 0.02
+   },
+   "iterationsPerRepetition": 77,
+   "concurrency": 1,
+   "warmup": 20,
+   "repetitions": 5,
+   "opTimeoutSeconds": 0.01,
+   "executions": [
+    "COMPLETED",
+    "COMPLETED",
+    "COMPLETED"
+   ],
+   "outcomeDigestStable": true,
+   "totalsPerRun": {
+    "attempted": 385,
+    "failed": 55,
+    "succeeded": 300,
+    "timedOut": 30
+   },
+   "totalsIdenticalAcrossRuns": true,
+   "throughputOpsPerSecond": {
+    "min": 493.342,
+    "median": 494.701,
+    "max": 495.005
+   },
+   "p50Ms": {
+    "min": 0.000222,
+    "median": 0.000243,
+    "max": 0.000247
+   },
+   "p95Ms": {
+    "min": 0.002,
+    "median": 0.002104,
+    "max": 0.002804
+   },
+   "p99Ms": {
+    "min": 0.002365,
+    "median": 0.00322,
+    "max": 0.003579
+   },
+   "peakRssKiB": {
+    "min": 28092,
+    "median": 28260,
+    "max": 29724
+   },
+   "coldFirstOpMs": {
+    "min": 0.001641,
+    "median": 0.00201,
+    "max": 0.002275
+   },
+   "setupMs": {
+    "min": 0.031,
+    "median": 0.034,
+    "max": 0.124
+   }
+  }
+ ],
+ "resourceLimits": [
+  {
+   "expected": "COMPLETED",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "COMPLETED",
+   "pass": true,
+   "probe": "memory-within-limit",
+   "signal": null
+  },
+  {
+   "expected": "RESOURCE_LIMIT",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "RESOURCE_LIMIT",
+   "pass": true,
+   "probe": "memory-above-RLIMIT_AS",
+   "signal": null
+  },
+  {
+   "expected": "RESOURCE_LIMIT",
+   "limits": {
+    "address_space_mib": 1024,
+    "cpu_seconds": 1,
+    "file_size_mib": 64,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 33554432,
+    "open_files": 256,
+    "wall_seconds": 8.0
+   },
+   "observed": "RESOURCE_LIMIT",
+   "pass": true,
+   "probe": "cpu-above-RLIMIT_CPU",
+   "signal": "SIGXCPU"
+  },
+  {
+   "expected": "TIMEOUT",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "TIMEOUT",
+   "pass": true,
+   "probe": "wall-clock-timeout",
+   "signal": "SIGKILL"
+  },
+  {
+   "expected": "RESOURCE_LIMIT",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "RESOURCE_LIMIT",
+   "pass": true,
+   "probe": "file-size-above-RLIMIT_FSIZE",
+   "signal": null
+  },
+  {
+   "expected": "OUTPUT_LIMIT",
+   "limits": {
+    "address_space_mib": 256,
+    "cpu_seconds": 2,
+    "file_size_mib": 4,
+    "max_input_bytes": 33554432,
+    "max_output_bytes": 65536,
+    "open_files": 256,
+    "wall_seconds": 3.0
+   },
+   "observed": "OUTPUT_LIMIT",
+   "pass": true,
+   "probe": "output-above-cap",
+   "signal": null
+  }
+ ],
+ "futureWorkloads": [
+  {
+   "domain": "Evidence ingestion",
+   "requirement": "M05/M06/M08 integrated ingest path",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "Content hashing",
+   "requirement": "Local reference computation executed (sha256)",
+   "status": "EXECUTED_REFERENCE"
+  },
+  {
+   "domain": "Manifest processing",
+   "requirement": "Local reference computation executed",
+   "status": "EXECUTED_REFERENCE"
+  },
+  {
+   "domain": "Digital signature verification",
+   "requirement": "Local reference computation executed (Ed25519)",
+   "status": "EXECUTED_REFERENCE"
+  },
+  {
+   "domain": "Merkle proof verification",
+   "requirement": "Local reference computation executed (RFC 9162)",
+   "status": "EXECUTED_REFERENCE"
+  },
+  {
+   "domain": "Provenance queries",
+   "requirement": "M09/M10 graph store (Package C C02 published benchmarks only)",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "Missing-evidence processing",
+   "requirement": "M14 integrated (Package C C02 published benchmarks only)",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "SOC event processing",
+   "requirement": "M15/M16 integrated pipeline",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "CTI processing",
+   "requirement": "Genuine BCBCTI integration (P04 NOT_PASSED)",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "ML assessment",
+   "requirement": "B01 models in integrated product; no new run under D03",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "NLP extraction",
+   "requirement": "B02 pipeline (published 455 docs/s); not repeated",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "LLM/RAG",
+   "requirement": "B03 published p50 58.7 s / p95 163.1 s; multi-hour runs not repeated",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "Registry operations",
+   "requirement": "Genuine Compellio Registry (P04 NOT_PASSED)",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "Reporting",
+   "requirement": "M23 integrated reports",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "API and frontend responsiveness",
+   "requirement": "Integrated API + Package A frontend with genuine backend",
+   "status": "BLOCKED"
+  },
+  {
+   "domain": "Audit-chain verification",
+   "requirement": "Local reference computation executed",
+   "status": "EXECUTED_REFERENCE"
+  }
+ ],
+ "publishedPerformancePreserved": [
+  "B03 LLM: p50 58.7 s, p95 163.1 s, ~5.3 tok/s, 7.8 GiB (not repeated)",
+  "B03 retrieval: p95 101 ms at 5k documents, 551 ms at 20k (not repeated)",
+  "B02 NLP: 455 docs/s; quadratic behaviour without sentence boundaries (not repeated)",
+  "C mathematical engines: SHA-256 ~1,760 MiB/s and other C02 figures (not repeated)"
+ ],
+ "controlHarnessElapsedSeconds": {
+  "SC-01": 0.2738,
+  "SC-02": 0.3877,
+  "SC-03": 0.5047,
+  "SC-04": 0.2946,
+  "SC-05": 0.2617,
+  "SC-06": 0.3436,
+  "SC-07": 0.2864,
+  "SC-08": 0.1857,
+  "SC-09": 0.3615,
+  "SC-10": 0.1819,
+  "SC-11": 0.3294,
+  "SC-12": 0.2613,
+  "SC-13": 0.3089,
+  "SC-14": 0.536,
+  "SC-15": 0.5645,
+  "SC-16": 1.9569,
+  "SC-17": 0.2633,
+  "SC-18": 0.6325,
+  "SC-19": 0.2211,
+  "SC-20": 0.6515
+ }
+}

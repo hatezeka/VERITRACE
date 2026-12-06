@@ -1,0 +1,8 @@
+{"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "veritrace-d03/benchmark-result", "type": "object",
+ "required": ["id", "workload", "execution", "repetitions", "warmup", "opTimeoutSeconds", "measurement", "outcomeDigest", "evidenceClass"],
+ "properties": {
+  "evidenceClass": {"const": "LOCAL_REFERENCE_COMPUTATION"},
+  "execution": {"enum": ["COMPLETED", "TIMEOUT", "RESOURCE_LIMIT", "CRASHED", "OUTPUT_LIMIT", "PROTOCOL_ERROR"]},
+  "repetitions": {"type": "integer", "minimum": 1},
+  "measurement": {"type": "object", "required": ["totals", "peakRssKiB", "medianP50Ms", "medianP95Ms", "medianP99Ms", "coldFirstOpMs"],
+   "properties": {"totals": {"type": "object", "required": ["attempted", "succeeded", "failed", "timedOut"]}}}}}

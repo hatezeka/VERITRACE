@@ -1,0 +1,191 @@
+{
+ "additionalChecks": [],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "Network and capability evidence with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: Network and privileges match approved boundaries.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-14",
+  "implementationPhases": [
+   "P10",
+   "P34"
+  ],
+  "modules": [
+   "M24"
+  ],
+  "negativeTest": "Validate external test clients cannot reach private backend",
+  "objective": "No public backend and least privilege",
+  "pass": "Network and privileges match approved boundaries",
+  "positiveTest": "Project-private service passes health check",
+  "requiredBehavior": "Network and privileges match approved boundaries",
+  "requirements": [
+   "SEC-02"
+  ],
+  "sources": [
+   "V04"
+  ],
+  "title": "Container Hardening"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Approved product deployment definitions and image digests (P10/P34)",
+  "Runtime verification on an isolated project-scoped engine that external clients cannot reach the private backend",
+  "Docker storage recovery and maintenance prerequisites (BLOCKERS.md) are open; developer Docker must not be touched"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "IF-32 isolated operations and release preflight (unapproved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Privileged container",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "compose"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "privileged"
+  },
+  {
+   "description": "Root execution",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "compose"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "runs_as_root"
+  },
+  {
+   "description": "Database published on all interfaces",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "compose"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "public_backend_port"
+  },
+  {
+   "description": "Mutable image tag",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "compose"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "unpinned_image"
+  },
+  {
+   "description": "No memory/PID limits",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "compose"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "no_resource_limits"
+  },
+  {
+   "description": "Docker socket mounted",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "compose"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "docker_socket"
+  },
+  {
+   "description": "Literal secret in environment",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "compose"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "secret_literal"
+  },
+  {
+   "description": "Writable root filesystem and no health check",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "compose"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "writable_fs_no_healthcheck"
+  },
+  {
+   "description": "Backend network not internal",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "compose"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "network_not_internal"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "Static assessment only; not proof of container runtime security. No container engine contacted."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "['FILESYSTEM_NOT_READ_ONLY', 'IMAGE_NOT_DIGEST_PINNED', 'NO_CAP_DROP_ALL', 'NO_HEALTHCHECK', 'NO_NEW_PRIVILEGES_UNSET', 'NO_RESOURCE_LIMITS', 'RUNS_AS_ROOT_OR_UNSET_USER', 'SECRET_LITERAL_IN_ENV']",
+    "name": "file-secret-ref-not-literal-but-literal-flagged",
+    "ok": true
+   },
+   {
+    "detail": "['FILESYSTEM_NOT_READ_ONLY', 'HOST_NETWORK', 'IMAGE_NOT_DIGEST_PINNED', 'NO_CAP_DROP_ALL', 'NO_HEALTHCHECK', 'NO_NEW_PRIVILEGES_UNSET', 'NO_RESOURCE_LIMITS', 'PRIVILEGED', 'PUBLIC_PORT_BINDING', 'RUNS_AS_ROOT_OR_UNSET_USER', 'SECRET_LITERAL_IN_ENV']",
+    "name": "compose-known-unsafe",
+    "ok": true
+   },
+   {
+    "detail": "['DOCKERFILE_BASE_NOT_DIGEST_PINNED', 'DOCKERFILE_NO_HEALTHCHECK', 'DOCKERFILE_NO_NONROOT_USER', 'DOCKERFILE_PIPE_TO_SHELL', 'DOCKERFILE_REMOTE_ADD']",
+    "name": "dockerfile-known-unsafe",
+    "ok": true
+   },
+   {
+    "detail": "[]",
+    "name": "dockerfile-hardened-clean",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "7719153f73cb519a0739f01597704c7546a1276e9f41a735dc10bf7998fa0075",
+ "referenceTarget": {
+  "caseCount": 1,
+  "categories": {
+   "positive": 1
+  },
+  "conformingCases": 1,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.deployconf",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}

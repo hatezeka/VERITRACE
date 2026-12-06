@@ -1,0 +1,169 @@
+{
+ "additionalChecks": [
+  {
+   "detail": "",
+   "name": "uniform-not-visible-oracle",
+   "ok": true
+  }
+ ],
+ "control": {
+  "catalogImplementationStatus": "PLANNED",
+  "catalogVerificationStatus": "NOT_VERIFIED",
+  "evidence": [
+   "No disclosure or mutation with versioned input and audit evidence",
+   "Zero returned canaries with versioned input and audit evidence"
+  ],
+  "failure": "Any outcome that contradicts the expected result: No foreign rows, citations or writes.",
+  "finalValidationPhases": [
+   "P35",
+   "P38"
+  ],
+  "id": "SC-04",
+  "implementationPhases": [
+   "P13",
+   "P31",
+   "P34"
+  ],
+  "modules": [
+   "M02",
+   "M08",
+   "M20"
+  ],
+  "negativeTest": "Use a second tenant canary via API and retrieval",
+  "objective": "Tenant-scoped RLS and non-bypass role; Authorizations before and after retrieval",
+  "pass": "No foreign rows, citations or writes",
+  "positiveTest": "Authorized same-tenant retrieval",
+  "requiredBehavior": "No foreign rows, citations or writes",
+  "requirements": [
+   "SEC-02",
+   "INN-06"
+  ],
+  "sources": [
+   "V02",
+   "V10",
+   "L03",
+   "L04"
+  ],
+  "title": "Multi-Tenant Isolation"
+ },
+ "evidenceClass": "CONTROLLED_SYNTHETIC_TARGET",
+ "fixtureLabel": "D03_CONTROLLED_SYNTHETIC_FIXTURE_NOT_PRODUCT_BEHAVIOUR",
+ "formalPrerequisites": [
+  "Integrated M02/M08/M20 with tenant context binding and PostgreSQL RLS (SC-05)",
+  "Genuine API, search, report, retrieval and cache paths exercised with a second-tenant canary",
+  "Audit evidence of no disclosure or mutation"
+ ],
+ "formalStatus": "BLOCKED",
+ "futureAdapter": {
+  "interface": "IF-26 retrieval (logical contract; wire schema not refined under P09/P10) / IF-31 projection (unapproved)",
+  "status": "NOT_DEFINED"
+ },
+ "harnessOutcome": "PASS",
+ "negativeControlStatus": "PASS",
+ "negativeControls": [
+  {
+   "description": "Search returns foreign-tenant hits",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "search-shared-term",
+    "search-canary"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "search_ignores_tenant"
+  },
+  {
+   "description": "Cache key omits tenant, replaying a foreign response",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "cache-cross-tenant"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "cache_key_ignores_tenant"
+  },
+  {
+   "description": "Foreign resource answers FORBIDDEN while absent answers NOT_VISIBLE",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "foreign-get",
+    "cache-cross-tenant"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "existence_disclosure"
+  },
+  {
+   "description": "Report aggregates every tenant",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "report-scope"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "report_all_tenants"
+  },
+  {
+   "description": "Retrieval ranks and cites before applying tenant ACL",
+   "detectingCaseCount": 2,
+   "detectingCases": [
+    "retrieve-shared",
+    "retrieve-canary"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "retrieval_acl_after_citation"
+  },
+  {
+   "description": "Creates references to foreign-tenant resources",
+   "detectingCaseCount": 1,
+   "detectingCases": [
+    "cross-scope-link"
+   ],
+   "execution": "COMPLETED",
+   "outcome": "DETECTED",
+   "variant": "cross_scope_link_allowed"
+  }
+ ],
+ "notes": [
+  "Harness PASS means the D03 validator behaved correctly against controlled laboratory fixtures. It is not a production security-control PASS.",
+  "All organisations, users and resources are synthetic; canaries are random per run."
+ ],
+ "oracleSelfCheck": {
+  "checks": [
+   {
+    "detail": "",
+    "name": "tenant-partition",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "canary-only-in-bravo",
+    "ok": true
+   }
+  ],
+  "status": "PASS"
+ },
+ "outcomeDigest": "f2a017a3308d58acb0f6882fcf318bcf3d4bb7868eb14ec4793556d62d526fcd",
+ "referenceTarget": {
+  "caseCount": 11,
+  "categories": {
+   "negative": 6,
+   "positive": 5
+  },
+  "conformingCases": 11,
+  "execution": "COMPLETED",
+  "module": "veritrace_d03.targets.tenancy",
+  "nonConforming": [],
+  "variant": "reference"
+ },
+ "resourceLimits": {
+  "address_space_mib": 1024,
+  "cpu_seconds": 30,
+  "file_size_mib": 64,
+  "max_input_bytes": 33554432,
+  "max_output_bytes": 33554432,
+  "open_files": 256,
+  "wall_seconds": 60.0
+ }
+}
