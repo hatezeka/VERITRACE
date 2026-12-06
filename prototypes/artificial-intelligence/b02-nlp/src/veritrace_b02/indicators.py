@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from .intervals import CoverageIndex
+
 RULESET_ID = "veritrace.b02.indicators"
 RULESET_VERSION = "1.0.0"
 
@@ -345,10 +347,14 @@ def resolve_overlaps(cands: list[Indicator]) -> tuple[list[Indicator], list[Indi
     live = [c for c in cands if c.state != "REJECTED"]
     live.sort(key=lambda c: (-(c.end - c.start), _PRIORITY.get(c.type, 9), c.start))
     taken: list[Indicator] = []
+    # Equivalent to testing c against every span in ``taken`` with the half-open overlap predicate
+    # (see intervals.CoverageIndex); O(length of c) instead of O(len(taken)).
+    index = CoverageIndex(max((c.end for c in live), default=0))
     for c in live:
-        if any(c.start < t.end and t.start < c.end for t in taken):
+        if index.overlaps(c.start, c.end):
             continue
         taken.append(c)
+        index.add(c.start, c.end)
     taken.sort(key=lambda c: (c.start, c.end))
     rejected.sort(key=lambda c: (c.start, c.end))
     return taken, rejected

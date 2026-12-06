@@ -119,6 +119,30 @@ PYTHONPATH=src .venv3.12/bin/python -m veritrace_b02.mutation --python .venv3.12
 PYTHONPATH=src .venv3.12/bin/python -m veritrace_b02.bench --reps 5
 ```
 
+### Performance correction (PERF-B02-01, v0.1.1)
+
+The v0.1.1 correction replaces quadratic overlap, sentence and seed scans with linear or `O(n log n)`
+indexes (`src/veritrace_b02/intervals.py`, `bisect`, single-pass seed scan). Extraction semantics are
+unchanged. The model is unchanged and was not retrained. See
+`docs/cloud/package-b/b02/B02_PERFORMANCE_CORRECTION_REPORT.md`. Benchmark workloads in `scripts/workloads.py` are
+synthetic. To compare against the original v0.1.0 source tree (`<orig_src>`):
+
+```bash
+.venv3.12/bin/python scripts/differential.py run --impl <orig_src> --out /tmp/orig.jsonl
+```
+
+```bash
+.venv3.12/bin/python scripts/differential.py run --impl src --out /tmp/new.jsonl
+```
+
+```bash
+.venv3.12/bin/python scripts/differential.py compare /tmp/orig.jsonl /tmp/new.jsonl --out /tmp/diff_report.json
+```
+
+```bash
+.venv3.12/bin/python scripts/bench_compare.py --ref <orig_src> --new src --out /tmp/bench.json
+```
+
 ## Security notes
 
 * Input text is data. Instruction-like passages are located and reported (`instructionLikeText`) and are

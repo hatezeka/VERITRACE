@@ -1,0 +1,1037 @@
+{
+ "schemaVersion": 1,
+ "package": "CLAUDE.B02.PUBLICATION_AND_CORRECTION",
+ "date": "2026-12-06",
+ "originalResearchCommit": "f69b1ee8d139c56c257dabc931f84555b69e5ffd",
+ "correctedPipelineVersion": "0.1.1",
+ "originalPipelineVersion": "0.1.0",
+ "evidenceClass": "Prototype engineering evidence; not P30/EXP-11 completion; no new sealed evaluation",
+ "acceptanceInventoryReconciliation": {
+  "reportTable": {
+   "PASS": 25,
+   "PARTIAL": 5,
+   "FAIL": 0,
+   "BLOCKED": 0,
+   "NOT_VERIFIED": 0
+  },
+  "PASS": [
+   "B02-01",
+   "B02-02",
+   "B02-03",
+   "B02-05",
+   "B02-06",
+   "B02-07",
+   "B02-08",
+   "B02-09",
+   "B02-10",
+   "B02-11",
+   "B02-12",
+   "B02-14",
+   "B02-15",
+   "B02-16",
+   "B02-17",
+   "B02-19",
+   "B02-20",
+   "B02-21",
+   "B02-22",
+   "B02-23",
+   "B02-25",
+   "B02-27",
+   "B02-28",
+   "B02-29",
+   "B02-30"
+  ],
+  "PARTIAL": [
+   "B02-04",
+   "B02-13",
+   "B02-18",
+   "B02-24",
+   "B02-26"
+  ],
+  "discrepancy": "The original final chat summary stated PASS 24 / PARTIAL 6 while listing 25 PASS and 5 PARTIAL identifiers; the PARTIAL heading was a miscount. No repository file contained the miscount. Statuses unchanged.",
+  "historicalSummaryPreserved": "CLAUDE.B02_ENGINEERING_REPORT.md unchanged"
+ },
+ "rootCause": {
+  "profiling": "cProfile, full pipeline, DENSE_REPEAT/DENSE_VARIED/SPARSE at 100k and 400k chars (original f69b1ee)",
+  "superlinearOperations": [
+   {
+    "operation": "Overlap resolution of entity candidates (_merge)",
+    "location": "pipeline.py:259 (f69b1ee)",
+    "original": "O(C*K) scan of all kept mentions per candidate",
+    "growth100kTo400k": "self 0.119s->3.233s (x27) DENSE_REPEAT; 0.265->5.316 (x20) DENSE_VARIED"
+   },
+   {
+    "operation": "Relationship lookup: per-sentence mention filtering (_relations)",
+    "location": "pipeline.py:352",
+    "original": "O(S*M)",
+    "growth100kTo400k": "self 0.102->2.446 (x24); 0.100->3.344 (x33)"
+   },
+   {
+    "operation": "Sentence association of mentions",
+    "location": "pipeline.py:164/166",
+    "original": "O(M*S) linear scan per mention",
+    "growth100kTo400k": "0.089->1.794 (x20); 0.088->1.499 (x17)"
+   },
+   {
+    "operation": "Document propagation overlap check and list concatenation (_propagate)",
+    "location": "pipeline.py:292",
+    "original": "O(P*(M+P)) scans plus O(M+P) list copy per occurrence",
+    "growth100kTo400k": "genexpr 0.053->1.068 (x20); 0.105->2.022 (x19)"
+   },
+   {
+    "operation": "Repeated full-text regex scan per propagation seed",
+    "location": "pipeline.py:290",
+    "original": "O(seeds*N)",
+    "growth100kTo400k": "_propagate self 1.038->11.929 (x11.5) DENSE_VARIED"
+   },
+   {
+    "operation": "Indicator overlap resolution",
+    "location": "indicators.py:349",
+    "original": "O(I*T) scan of taken indicators",
+    "growth100kTo400k": "0.065->0.968 (x15); cum resolve_overlaps 0.125->1.773 (x14)"
+   },
+   {
+    "operation": "Atomic-indicator selection per sentence for the statistical model",
+    "location": "pipeline.py:225",
+    "original": "O(S*I) scan of all indicators per sentence",
+    "growth100kTo400k": "_statistical self 0.073->1.231 (x17)"
+   },
+   {
+    "operation": "Instruction-span check per mention",
+    "location": "pipeline.py:182",
+    "original": "O(M*instruction spans); instruction scan executed twice",
+    "growth100kTo400k": "not dominant on these workloads (few instruction spans); adversarially quadratic"
+   },
+   {
+    "operation": "Surface-form de-duplication in entity resolution",
+    "location": "pipeline.py:327",
+    "original": "list membership O(forms) per mention",
+    "growth100kTo400k": "minor"
+   }
+  ],
+  "linearAlready": [
+   "Character-to-byte offsets (prefix array built once in Document.byte_offset)",
+   "Evidence span attribution and verify_span (per mention, O(span))",
+   "Perceptron feature extraction and Viterbi (per sentence)",
+   "Sentence segmentation, tokenisation, gazetteer trie, rule NER, indicator regexes",
+   "Context analysis on normally segmented text"
+  ],
+  "notChanged": {
+   "operation": "Context cue scanning per mention (context.analyse/_cues)",
+   "reason": "Output-sensitive: each mention's assertion lists every cue in its clause/sentence; on documents without sentence boundaries both output size and time grow quadratically. Changing it would alter output semantics (unresolved policy).",
+   "measured": {
+    "GIANT_SENTENCE_fullPipeline_seconds": {
+     "original": {
+      "25000": 3.76,
+      "50000": 14.45,
+      "100000": 60.37
+     },
+     "corrected": {
+      "25000": 3.7,
+      "50000": 14.22,
+      "100000": 59.03
+     }
+    },
+    "identicalDigests": true,
+    "outputGrowth_deterministic": {
+     "chars": [
+      12500,
+      25000,
+      50000
+     ],
+     "mentions": [
+      88,
+      167,
+      333
+     ],
+     "cueEntries": [
+      6618,
+      23178,
+      94080
+     ],
+     "resultJsonBytes": [
+      842248,
+      2718217,
+      10494686
+     ]
+    }
+   }
+  }
+ },
+ "algorithms": [
+  {
+   "operation": "_merge clash detection",
+   "previous": "scan of every kept span",
+   "new": "CoverageIndex with owner array: bytearray.find over the candidate span, jumping by owner span end",
+   "time": "O(C log C sort + sum of candidate lengths + N) vs O(C*K)",
+   "space": "N+1 bytes + 4(N+1) bytes owner array",
+   "index": "O(N) allocation per document; O(span) per insertion",
+   "worstCase": "Sum of candidate lengths; candidates are sentence/name/indicator-bounded"
+  },
+  {
+   "operation": "_propagate overlap",
+   "previous": "scan of mentions + added (with list copy) per occurrence",
+   "new": "CoverageIndex (no owners)",
+   "time": "O(N + total occurrence length)",
+   "space": "N+1 bytes",
+   "index": "O(N + total mention length)",
+   "worstCase": "linear"
+  },
+  {
+   "operation": "Seed occurrence search",
+   "previous": "one full-text re.finditer per seed",
+   "new": "one scan for look-behind-valid start positions whose first char starts a seed; 4-char prefix dictionary; verification with the seed's own compiled pattern; greedy leftmost non-overlapping selection identical to finditer",
+   "time": "O(N + candidates * seeds sharing a 4-char prefix)",
+   "space": "O(seeds + candidates)",
+   "index": "O(seeds)",
+   "worstCase": "Many seeds sharing one 4-char prefix occurring at many positions degrade toward O(N * seeds); surfaces shorter than 4 use the original scan"
+  },
+  {
+   "operation": "resolve_overlaps",
+   "previous": "scan of taken indicators",
+   "new": "CoverageIndex",
+   "time": "O(I log I + sum of live lengths)",
+   "space": "max end + 1 bytes",
+   "index": "O(max end)",
+   "worstCase": "linear in total candidate length"
+  },
+  {
+   "operation": "Sentence association",
+   "previous": "linear scan of sentences per mention",
+   "new": "bisect on sentence starts (sentences verified sorted/disjoint/non-empty; empty mentions and unverified inputs use the original scan)",
+   "time": "O(M log S)",
+   "space": "O(S)",
+   "index": "O(S)",
+   "worstCase": "O(M log S)"
+  },
+  {
+   "operation": "Per-sentence relation buckets",
+   "previous": "filter all mentions for each sentence",
+   "new": "single pass bucketing preserving mention order",
+   "time": "O(M + S)",
+   "space": "O(M)",
+   "index": "O(M)",
+   "worstCase": "linear"
+  },
+  {
+   "operation": "Atomic indicators per sentence",
+   "previous": "scan all indicators",
+   "new": "bisect on starts/ends of verified sorted disjoint indicators",
+   "time": "O(S log I + atoms)",
+   "space": "O(I)",
+   "index": "O(I)",
+   "worstCase": "linear"
+  },
+  {
+   "operation": "Instruction-span flag",
+   "previous": "scan instruction spans per mention; instruction scan run twice",
+   "new": "IntervalMaxIndex (sorted starts + prefix max of ends) cached per sentence; single instruction scan reused",
+   "time": "O(I log I + S_with_mentions log I + M)",
+   "space": "O(I + S)",
+   "index": "O(I log I)",
+   "worstCase": "logarithmic per query"
+  },
+  {
+   "operation": "Surface-form dedup",
+   "previous": "list membership",
+   "new": "auxiliary set per entity group (internal; not emitted)",
+   "time": "O(M)",
+   "space": "O(distinct forms)",
+   "index": "-",
+   "worstCase": "linear"
+  }
+ ],
+ "benchmark": {
+  "protocol": "scripts/bench_compare.py; fresh subprocess per cell; full pipeline (ATT&CK gazetteer + perceptron); 1 warm-up; 5 reps <=100k, 3 reps >=500k; p95 by linear interpolation (with 3 reps it approximates the max)",
+  "environment": {
+   "python": "3.12.3",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "processor": "x86_64",
+   "utcStart": "2026-12-06T10:47:48Z",
+   "utcEnd": "2026-12-06T11:27:36Z"
+  },
+  "sourceSha256": "466935a3935dfc35cc59809cdca68975f632f269f9f6ec66b1eafdc203708430",
+  "table": [
+   {
+    "workload": "DENSE_REPEAT",
+    "chars": 1000,
+    "original": {
+     "reps": 5,
+     "medianS": 0.011205198999959975,
+     "p95S": 0.011574329800032502,
+     "minS": 0.0110877370000253,
+     "maxS": 0.011662566000040897,
+     "stdevS": 0.000222469043188424,
+     "charsPerSecond": 89244.28740654868,
+     "peakRssKiB": 40364,
+     "mentions": 19,
+     "relations": 6,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 103188
+    },
+    "corrected": {
+     "reps": 5,
+     "medianS": 0.014431988000069396,
+     "p95S": 0.015263841799878719,
+     "minS": 0.013929641000004267,
+     "maxS": 0.015394850999882692,
+     "stdevS": 0.0005419284023682963,
+     "charsPerSecond": 69290.5232456673,
+     "peakRssKiB": 40420,
+     "mentions": 19,
+     "relations": 6,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 113290,
+     "indexStructuresSelfS": 0.00014929,
+     "seedOccurrencesCumS": 6.9979e-05,
+     "profiledTotalS": 0.031218285000000002
+    },
+    "speedupMedian": 0.7764141017790547,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "DENSE_REPEAT",
+    "chars": 10000,
+    "original": {
+     "reps": 5,
+     "medianS": 0.1163909900001272,
+     "p95S": 0.11710682060006547,
+     "minS": 0.11520789900009731,
+     "maxS": 0.11719596100010676,
+     "stdevS": 0.0008320784185604582,
+     "charsPerSecond": 85917.30339254843,
+     "peakRssKiB": 40272,
+     "mentions": 190,
+     "relations": 63,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 1293863
+    },
+    "corrected": {
+     "reps": 5,
+     "medianS": 0.13557566100007534,
+     "p95S": 0.17310287699988292,
+     "minS": 0.11151969999991707,
+     "maxS": 0.182444723999879,
+     "stdevS": 0.028863894162898626,
+     "charsPerSecond": 73759.55187114628,
+     "peakRssKiB": 40324,
+     "mentions": 190,
+     "relations": 63,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 1332999,
+     "indexStructuresSelfS": 0.001149208,
+     "seedOccurrencesCumS": 0.000346118,
+     "profiledTotalS": 0.294629958
+    },
+    "speedupMedian": 0.8584947264248449,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "DENSE_REPEAT",
+    "chars": 100000,
+    "original": {
+     "reps": 5,
+     "medianS": 1.7574241770000754,
+     "p95S": 1.8230071209999097,
+     "minS": 1.6352110849998098,
+     "maxS": 1.8314996199999314,
+     "stdevS": 0.07610906152557168,
+     "charsPerSecond": 56901.45914044502,
+     "peakRssKiB": 61244,
+     "mentions": 1887,
+     "relations": 629,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 11780358
+    },
+    "corrected": {
+     "reps": 5,
+     "medianS": 1.1468869430000268,
+     "p95S": 1.338725117199965,
+     "minS": 0.9193510879999849,
+     "maxS": 1.3806162559999393,
+     "stdevS": 0.16374759198691735,
+     "charsPerSecond": 87192.55250950893,
+     "peakRssKiB": 61300,
+     "mentions": 1887,
+     "relations": 629,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 12074934,
+     "indexStructuresSelfS": 0.0093582,
+     "seedOccurrencesCumS": 0.002894321,
+     "profiledTotalS": 3.123979401
+    },
+    "speedupMedian": 1.5323429983455956,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "DENSE_REPEAT",
+    "chars": 500000,
+    "original": {
+     "reps": 3,
+     "medianS": 22.886414950000017,
+     "p95S": 24.225723942699936,
+     "minS": 22.632786728999918,
+     "maxS": 24.37453605299993,
+     "stdevS": 0.9409677996027854,
+     "charsPerSecond": 21847.02152313286,
+     "peakRssKiB": 153424,
+     "mentions": 9435,
+     "relations": 3145,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 59068834
+    },
+    "corrected": {
+     "reps": 3,
+     "medianS": 5.867322941999873,
+     "p95S": 5.8686439016998975,
+     "minS": 5.327690103000123,
+     "maxS": 5.8687906749999,
+     "stdevS": 0.3119817260101347,
+     "charsPerSecond": 85217.73983512407,
+     "peakRssKiB": 152652,
+     "mentions": 9435,
+     "relations": 3145,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 59991945,
+     "indexStructuresSelfS": 0.08871920200000001,
+     "seedOccurrencesCumS": 0.025801609000000003,
+     "profiledTotalS": 17.410394203000003
+    },
+    "speedupMedian": 3.900657109935591,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "DENSE_REPEAT",
+    "chars": 1000000,
+    "original": {
+     "reps": 3,
+     "medianS": 89.9146675259999,
+     "p95S": 94.45518551610003,
+     "minS": 84.35472291400015,
+     "maxS": 94.95968751500004,
+     "stdevS": 5.304565407369656,
+     "charsPerSecond": 11121.655982444,
+     "peakRssKiB": 255136,
+     "mentions": 18868,
+     "relations": 6289,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 118265548
+    },
+    "corrected": {
+     "reps": 3,
+     "medianS": 13.182616135999979,
+     "p95S": 13.414049060600155,
+     "minS": 11.701582083999938,
+     "maxS": 13.439763830000174,
+     "stdevS": 0.938159775113112,
+     "charsPerSecond": 75857.47697447796,
+     "peakRssKiB": 259196,
+     "mentions": 18868,
+     "relations": 6289,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 120115933,
+     "indexStructuresSelfS": 0.160991885,
+     "seedOccurrencesCumS": 0.033920524,
+     "profiledTotalS": 31.501640836000004
+    },
+    "speedupMedian": 6.820699821521379,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "DENSE_VARIED",
+    "chars": 1000,
+    "original": {
+     "reps": 5,
+     "medianS": 0.020564625000133674,
+     "p95S": 0.02081790939992061,
+     "minS": 0.02032782900005259,
+     "maxS": 0.020833055999901262,
+     "stdevS": 0.00021623152968371027,
+     "charsPerSecond": 48627.19354199261,
+     "peakRssKiB": 41872,
+     "mentions": 21,
+     "relations": 6,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 131513
+    },
+    "corrected": {
+     "reps": 5,
+     "medianS": 0.013333264000266354,
+     "p95S": 0.013838505000148871,
+     "minS": 0.012736824000057823,
+     "maxS": 0.013839392000136286,
+     "stdevS": 0.00048378505275633644,
+     "charsPerSecond": 75000.39000052976,
+     "peakRssKiB": 41668,
+     "mentions": 21,
+     "relations": 6,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 148057,
+     "indexStructuresSelfS": 0.000221427,
+     "seedOccurrencesCumS": 0.000158617,
+     "profiledTotalS": 0.044897946
+    },
+    "speedupMedian": 1.5423548952246697,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "DENSE_VARIED",
+    "chars": 10000,
+    "original": {
+     "reps": 5,
+     "medianS": 0.1328156620002119,
+     "p95S": 0.13802476079999906,
+     "minS": 0.1254366210000626,
+     "maxS": 0.1384796610000194,
+     "stdevS": 0.005029722125294222,
+     "charsPerSecond": 75292.32508726303,
+     "peakRssKiB": 41932,
+     "mentions": 198,
+     "relations": 50,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 1401913
+    },
+    "corrected": {
+     "reps": 5,
+     "medianS": 0.1517317660000117,
+     "p95S": 0.16983680959983757,
+     "minS": 0.13384189499993226,
+     "maxS": 0.17249358999970354,
+     "stdevS": 0.014306586724509036,
+     "charsPerSecond": 65905.77743621088,
+     "peakRssKiB": 41844,
+     "mentions": 198,
+     "relations": 50,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 1535946,
+     "indexStructuresSelfS": 0.001360317,
+     "seedOccurrencesCumS": 0.008572679,
+     "profiledTotalS": 0.329939943
+    },
+    "speedupMedian": 0.8753319459828975,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "DENSE_VARIED",
+    "chars": 100000,
+    "original": {
+     "reps": 5,
+     "medianS": 2.550808879000215,
+     "p95S": 2.8041859819999444,
+     "minS": 2.4705427100002453,
+     "maxS": 2.861057910999989,
+     "stdevS": 0.15057626088847745,
+     "charsPerSecond": 39203.25071127823,
+     "peakRssKiB": 65700,
+     "mentions": 1974,
+     "relations": 493,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 13690841
+    },
+    "corrected": {
+     "reps": 5,
+     "medianS": 1.3446835729996565,
+     "p95S": 1.485906106799939,
+     "minS": 1.2080540740003016,
+     "maxS": 1.5209802889999082,
+     "stdevS": 0.12034195220356567,
+     "charsPerSecond": 74366.93807222226,
+     "peakRssKiB": 65140,
+     "mentions": 1974,
+     "relations": 493,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 13889845,
+     "indexStructuresSelfS": 0.012621553,
+     "seedOccurrencesCumS": 0.075352399,
+     "profiledTotalS": 3.3851288790000003
+    },
+    "speedupMedian": 1.8969584593868363,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "DENSE_VARIED",
+    "chars": 500000,
+    "original": {
+     "reps": 3,
+     "medianS": 52.84914382800025,
+     "p95S": 55.33198474140013,
+     "minS": 48.930669261000276,
+     "maxS": 55.607855954000115,
+     "stdevS": 3.3553379775003904,
+     "charsPerSecond": 9460.891204354622,
+     "peakRssKiB": 161316,
+     "mentions": 9874,
+     "relations": 2468,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 64772704
+    },
+    "corrected": {
+     "reps": 3,
+     "medianS": 6.409444807,
+     "p95S": 6.887870002000045,
+     "minS": 6.302307395999833,
+     "maxS": 6.94102835700005,
+     "stdevS": 0.3420584651507,
+     "charsPerSecond": 78009.87683893164,
+     "peakRssKiB": 165280,
+     "mentions": 9874,
+     "relations": 2468,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 65643221,
+     "indexStructuresSelfS": 0.059378779,
+     "seedOccurrencesCumS": 0.379456571,
+     "profiledTotalS": 15.621095910000001
+    },
+    "speedupMedian": 8.245510402130568,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "DENSE_VARIED",
+    "chars": 1000000,
+    "original": {
+     "reps": 3,
+     "medianS": 170.23015492099967,
+     "p95S": 170.42647800860013,
+     "minS": 150.65510697000036,
+     "maxS": 170.44829168500019,
+     "stdevS": 11.365153225934627,
+     "charsPerSecond": 5874.399870364211,
+     "peakRssKiB": 278708,
+     "mentions": 19748,
+     "relations": 4935,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 127543525
+    },
+    "corrected": {
+     "reps": 3,
+     "medianS": 12.967403837999882,
+     "p95S": 13.66698715079965,
+     "minS": 12.709418070000083,
+     "maxS": 13.744718629999625,
+     "stdevS": 0.5389221019602327,
+     "charsPerSecond": 77116.43845544352,
+     "peakRssKiB": 282168,
+     "mentions": 19748,
+     "relations": 4935,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 129271294,
+     "indexStructuresSelfS": 0.11902797100000001,
+     "seedOccurrencesCumS": 0.407908323,
+     "profiledTotalS": 33.856191791
+    },
+    "speedupMedian": 13.127543265225887,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "SPARSE",
+    "chars": 1000,
+    "original": {
+     "reps": 5,
+     "medianS": 0.010750774999905843,
+     "p95S": 0.01270449000003282,
+     "minS": 0.009805243000300834,
+     "maxS": 0.013042812000094273,
+     "stdevS": 0.00133121778337936,
+     "charsPerSecond": 93016.549970468,
+     "peakRssKiB": 40376,
+     "mentions": 0,
+     "relations": 0,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 67962
+    },
+    "corrected": {
+     "reps": 5,
+     "medianS": 0.010299685000063619,
+     "p95S": 0.011904113799846527,
+     "minS": 0.009999803000027896,
+     "maxS": 0.01216761299974678,
+     "stdevS": 0.0008667628329638602,
+     "charsPerSecond": 97090.34790809847,
+     "peakRssKiB": 40400,
+     "mentions": 0,
+     "relations": 0,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 67842,
+     "indexStructuresSelfS": 1.3157000000000001e-05,
+     "seedOccurrencesCumS": 0,
+     "profiledTotalS": 0.030429944
+    },
+    "speedupMedian": 1.0437964850225456,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "SPARSE",
+    "chars": 10000,
+    "original": {
+     "reps": 5,
+     "medianS": 0.09828989199968419,
+     "p95S": 0.10034883819980678,
+     "minS": 0.09719098899995515,
+     "maxS": 0.1004401219997817,
+     "stdevS": 0.001378413942140926,
+     "charsPerSecond": 101739.86151121349,
+     "peakRssKiB": 40328,
+     "mentions": 3,
+     "relations": 1,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 578664
+    },
+    "corrected": {
+     "reps": 5,
+     "medianS": 0.09752192699988882,
+     "p95S": 0.09797299119964009,
+     "minS": 0.09569910100026391,
+     "maxS": 0.0980711149995841,
+     "stdevS": 0.0010361936551119841,
+     "charsPerSecond": 102541.04187267958,
+     "peakRssKiB": 40388,
+     "mentions": 3,
+     "relations": 1,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 577081,
+     "indexStructuresSelfS": 6.6745e-05,
+     "seedOccurrencesCumS": 0.000602807,
+     "profiledTotalS": 0.29499425900000004
+    },
+    "speedupMedian": 1.0078747931200769,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "SPARSE",
+    "chars": 100000,
+    "original": {
+     "reps": 5,
+     "medianS": 1.0771372549997977,
+     "p95S": 1.1194676529999925,
+     "minS": 1.0133330519997799,
+     "maxS": 1.1212830340000437,
+     "stdevS": 0.050546711198420004,
+     "charsPerSecond": 92838.67913381083,
+     "peakRssKiB": 41740,
+     "mentions": 39,
+     "relations": 10,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 5039720
+    },
+    "corrected": {
+     "reps": 5,
+     "medianS": 1.1001673729997492,
+     "p95S": 1.2557527809999556,
+     "minS": 1.04516733499986,
+     "maxS": 1.2753941949999898,
+     "stdevS": 0.09292571082026564,
+     "charsPerSecond": 90895.26053416492,
+     "peakRssKiB": 41600,
+     "mentions": 39,
+     "relations": 10,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 5053909,
+     "indexStructuresSelfS": 0.000818564,
+     "seedOccurrencesCumS": 0.006711423,
+     "profiledTotalS": 3.141111505
+    },
+    "speedupMedian": 0.9790667142426185,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "SPARSE",
+    "chars": 500000,
+    "original": {
+     "reps": 3,
+     "medianS": 5.725965145999908,
+     "p95S": 6.0671652628998345,
+     "minS": 5.555440601999635,
+     "maxS": 6.105076386999826,
+     "stdevS": 0.28133711963638214,
+     "charsPerSecond": 87321.52349011313,
+     "peakRssKiB": 62356,
+     "mentions": 196,
+     "relations": 49,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 24788405
+    },
+    "corrected": {
+     "reps": 3,
+     "medianS": 5.447378805999961,
+     "p95S": 5.54844482170015,
+     "minS": 5.026066420999996,
+     "maxS": 5.559674379000171,
+     "stdevS": 0.2813218424719633,
+     "charsPerSecond": 91787.26462886701,
+     "peakRssKiB": 62644,
+     "mentions": 196,
+     "relations": 49,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 24852154,
+     "indexStructuresSelfS": 0.0029192650000000003,
+     "seedOccurrencesCumS": 0.02184414,
+     "profiledTotalS": 15.915439354000002
+    },
+    "speedupMedian": 1.0511413562231253,
+    "outputEquivalent": true
+   },
+   {
+    "workload": "SPARSE",
+    "chars": 1000000,
+    "original": {
+     "reps": 3,
+     "medianS": 13.101108116000432,
+     "p95S": 13.622742985099876,
+     "minS": 12.989464643999781,
+     "maxS": 13.680702414999814,
+     "stdevS": 0.37108028608600746,
+     "charsPerSecond": 76329.42123259758,
+     "peakRssKiB": 89772,
+     "mentions": 396,
+     "relations": 99,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 49542337
+    },
+    "corrected": {
+     "reps": 3,
+     "medianS": 10.582389321999926,
+     "p95S": 11.37015823299971,
+     "minS": 10.179960309000307,
+     "maxS": 11.457688111999687,
+     "stdevS": 0.6532847032288084,
+     "charsPerSecond": 94496.61787825944,
+     "peakRssKiB": 90288,
+     "mentions": 396,
+     "relations": 99,
+     "status": "RESULT_READY",
+     "tracemallocPeakBytes": 49673504,
+     "indexStructuresSelfS": 0.0059813900000000005,
+     "seedOccurrencesCumS": 0.045698124,
+     "profiledTotalS": 32.322965529
+    },
+    "speedupMedian": 1.2380104074194562,
+    "outputEquivalent": true
+   }
+  ],
+  "scalingRatios": {
+   "original": {
+    "DENSE_REPEAT": {
+     "t1M_over_t100k": 51.16275780357382,
+     "t1M_over_t500k": 3.92873535337171,
+     "t500k_over_t100k": 13.02270405148696
+    },
+    "DENSE_VARIED": {
+     "t1M_over_t100k": 66.73575441987684,
+     "t1M_over_t500k": 3.221057950816021,
+     "t500k_over_t100k": 20.718582353654963
+    },
+    "SPARSE": {
+     "t1M_over_t100k": 12.16289572678729,
+     "t1M_over_t500k": 2.288017440195687,
+     "t500k_over_t100k": 5.315910409208698
+    }
+   },
+   "corrected": {
+    "DENSE_REPEAT": {
+     "t1M_over_t100k": 11.494259496508777,
+     "t1M_over_t500k": 2.2467855044479097,
+     "t500k_over_t100k": 5.115868637105703
+    },
+    "DENSE_VARIED": {
+     "t1M_over_t100k": 9.643461181780344,
+     "t1M_over_t500k": 2.0231711526461207,
+     "t500k_over_t100k": 4.766507850394955
+    },
+    "SPARSE": {
+     "t1M_over_t100k": 9.618890344971481,
+     "t1M_over_t500k": 1.9426571382082076,
+     "t500k_over_t100k": 4.9514091579965465
+    }
+   }
+  },
+  "smallDocumentRecheck": {
+   "note": "Small-document differences (1k-10k chars, 0.78-1.54x) are within run-to-run variability: a 60-rep re-check gave medians varying by up to ~30% between repeated runs of the same implementation, with comparable minima (DENSE_REPEAT 1k: original 11.29/8.92 ms, corrected 11.23/11.58 ms). Direct measurement attributes 0.0001 s (1k) and 0.0011 s (10k) to the new index structures. No small-document regression or gain is established.",
+   "runs": [
+    {
+     "impl": "original",
+     "DENSE_REPEAT_1k_ms_median": [
+      11.62,
+      9.44
+     ],
+     "DENSE_REPEAT_10k_ms_median": [
+      126.17,
+      150.71
+     ],
+     "DENSE_VARIED_10k_ms_median": [
+      155.44,
+      157.44
+     ]
+    },
+    {
+     "impl": "corrected",
+     "DENSE_REPEAT_1k_ms_median": [
+      11.67,
+      17.11
+     ],
+     "DENSE_REPEAT_10k_ms_median": [
+      149.47,
+      115.64
+     ],
+     "DENSE_VARIED_10k_ms_median": [
+      176.75,
+      121.47
+     ]
+    }
+   ]
+  },
+  "comparabilityWithOriginalB02Benchmark": "Original B02 measured DENSE_REPEAT 1M at 82.35 s (2 reps, runs in one process); this protocol measured the same implementation at 89.91 s median (3 reps, fresh process). Historical figures in B02_BENCHMARK_RESULTS.json are preserved unchanged."
+ },
+ "differentialRegression": {
+  "tool": "scripts/differential.py",
+  "reference": "export of f69b1ee (0.1.0)",
+  "candidate": "corrected working tree (0.1.1)",
+  "records": 1966,
+  "identicalRecords": 1966,
+  "differences": 0,
+  "byCategory": {
+   "HANDCRAFTED": {
+    "records": 54,
+    "identical": 54
+   },
+   "INVALID_OR_UNSUPPORTED": {
+    "records": 21,
+    "identical": 21
+   },
+   "SHORT_SYNTHETIC": {
+    "records": 900,
+    "identical": 900
+   },
+   "UNICODE_MULTIBYTE": {
+    "records": 360,
+    "identical": 360
+   },
+   "BYTES_INPUT": {
+    "records": 120,
+    "identical": 120
+   },
+   "LARGE_DENSE_REPEAT": {
+    "records": 9,
+    "identical": 9
+   },
+   "LARGE_DENSE_VARIED": {
+    "records": 9,
+    "identical": 9
+   },
+   "LARGE_SPARSE": {
+    "records": 9,
+    "identical": 9
+   },
+   "LARGE_GIANT_SENTENCE": {
+    "records": 6,
+    "identical": 6
+   },
+   "ATTACK_DEV": {
+    "records": 208,
+    "identical": 208
+   },
+   "ATTACK_TEST": {
+    "records": 270,
+    "identical": 270
+   }
+  },
+  "comparedFields": [
+   "case",
+   "category",
+   "config",
+   "exception",
+   "components",
+   "config_dict",
+   "status",
+   "mentions",
+   "relations",
+   "resultSha256",
+   "stixSha256",
+   "resultBytes",
+   "elapsedSecondsPresent"
+  ],
+  "excludedFromResultDigest": [
+   "job.elapsedSeconds",
+   "job.pipelineVersion",
+   "job.recipeDigest"
+  ],
+  "nonSemanticDifferences": [
+   "job.pipelineVersion 0.1.0 -> 0.1.1",
+   "job.recipeDigest (SHA-256 including pipelineVersion; components and config compared in full and identical)",
+   "job.elapsedSeconds (wall-clock)"
+  ],
+  "configs": [
+   "FULL",
+   "DETERMINISTIC",
+   "NO_RESOURCES",
+   "ATT&CK KNOWN_ENTITY",
+   "ATT&CK HELD_OUT_SOFTWARE"
+  ],
+  "attackItems": "239 ATT&CK 20.1 relationship descriptions (DEV 104, TEST 135) in both experiment settings: HISTORICAL_REGRESSION_CHECK (MITRE-licensed; not a new sealed evaluation; original metrics unchanged)",
+  "cyner": "Not processed (SD-B02-01)",
+  "stixExport": "compared (SHA-256 of prototype bundle) for every RESULT_READY/PARTIAL record",
+  "goldenFixture": "tests/fixtures/golden_v0_1_0.json: 216 normalized digests generated by f69b1ee; reproduced by the corrected code in tests"
+ },
+ "m14": {
+  "mutation": "relations.py: `if not left or not right: continue` -> `if not left and not right: continue`",
+  "status": "EQUIVALENT (proved by case analysis)",
+  "argument": "The mutant differs only when exactly one of left/right is empty. left empty: li = None (search over reversed(left)); the DURING_CAMPAIGN fallback iterates left and yields None, so the loop continues. right empty (left non-empty): ri = None; whatever li becomes, the guard `if ri is None or ...: continue` fires before any emission. Everything evaluated in between is side-effect free (local variables, regex searches, generator expressions over valid indices), raises no exception, and the guard runs before any emit or `seen` update. Observable behaviour is identical for all inputs; the original guard only short-circuits work.",
+  "previousEvidence": "30,000-layout probe, 0 differences (empirical only)",
+  "counterexample": "none can exist (see argument)",
+  "addedTests": "tests/test_performance_correction.py::test_cue_with_endpoints_on_one_side_only_yields_no_relation (4 cases documenting the boundary)",
+  "denominatorUnchanged": true
+ },
+ "mutation": {
+  "original22": {
+   "applicable": 22,
+   "killed": 21,
+   "survived": [
+    "M14"
+   ]
+  },
+  "extended": {
+   "mutants": 26,
+   "applicable": 26,
+   "killed": 25,
+   "survived": [
+    "M14"
+   ],
+   "added": [
+    "M23",
+    "M24",
+    "M25",
+    "M26"
+   ]
+  },
+  "retargeted": {
+   "M08": "same rule (indicator overlap resolution disabled); pattern moved from the removed `any(...)` scan to `if index.overlaps(c.start, c.end):`"
+  }
+ },
+ "tests": {
+  "originalTests": 134,
+  "addedTests": 278,
+  "total": 412,
+  "originalTestFilesModified": false,
+  "py312": "412 passed, 0 skipped",
+  "py313": "412 passed, 0 skipped",
+  "coverage": {
+   "312": {
+    "statements": "1666/1756 (94.87%)",
+    "branches": "660/748 (88.24%)"
+   },
+   "313": {
+    "statements": "1666/1756 (94.87%)",
+    "branches": "660/748 (88.24%)"
+   }
+  },
+  "uncoveredNewLines": "pipeline.py linear fallbacks for unsorted/overlapping inputs (unreachable from the pipeline's own outputs but kept for exactness) and the <4-character seed path"
+ },
+ "preserved": {
+  "modelSha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc",
+  "modelRetrained": false,
+  "originalFreezeCodeDigest": "64b9bba950ffdc18ca1561db220737b25ffe6c31fed0e45171869b8b56c1f186",
+  "correctedCodeDigest": "51779d3213263f183bad27e15b84a3fdd88b049fdeea6134a24a5609b95a8582",
+  "historicalResultsModified": false,
+  "sealedTestsReopened": false,
+  "note": "The corrected code has a new code digest (FROZEN_FILES now includes intervals.py), so open_sealed refuses the original freezes; no sealed evaluation was repeated."
+ }
+}

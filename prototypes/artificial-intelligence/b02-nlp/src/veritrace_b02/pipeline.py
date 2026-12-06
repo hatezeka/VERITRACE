@@ -14,6 +14,7 @@ import hashlib
 import json
 import re
 import time
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,6 +23,7 @@ from .context import CONTEXT_ID, CONTEXT_VERSION, analyse, instruction_like_span
 from .document import DEFAULT_MAX_BYTES, Document, DocumentRejected, load_document, sentence_spans, token_spans
 from .entities import GAZETTEER_ID, GAZETTEER_VERSION, RULE_NER_ID, RULE_NER_VERSION, EntityMention, GazetteerNER, RuleNER
 from .indicators import RULESET_ID, RULESET_VERSION, extract_indicators
+from .intervals import CoverageIndex, IntervalMaxIndex, sorted_disjoint_nonempty
 from .perceptron import MODEL_ID, Perceptron, bio_to_spans, token_features
 from .relations import RELATIONS_ID, RELATIONS_VERSION, extract_relations
 
@@ -145,11 +147,14 @@ class NLPPipeline:
         elif c.use_gazetteer:
             status_reasons.append("DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK")
         if c.use_statistical and self.model:
+            ind_spans = [(i.start, i.end) for i in indicators]
+            ind_index = (([a for a, _ in ind_spans], [b for _, b in ind_spans])
+                         if sorted_disjoint_nonempty(ind_spans) else None)
             for s in sents:
                 if s.end - s.start > MAX_SENTENCE_CHARS_FOR_MODEL:
                     status_reasons.append("SENTENCE_TOO_LONG_FOR_MODEL_SKIPPED")
                     continue
-                for m in self._statistical(text, s.start, s.end, indicators):
+                for m in self._statistical(text, s.start, s.end, indicators, ind_index):
                     cands.append((2, self._ent(m)))
         elif c.use_statistical:
             status_reasons.append("STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK")
@@ -157,13 +162,14 @@ class NLPPipeline:
             for m in self.rules.find(text):
                 cands.append((3, self._ent(m)))
 
-        mentions = self._merge(cands)
+        mentions = self._merge(cands, len(text))
         mentions = self._propagate(text, mentions)
         sent_index = [(s.start, s.end) for s in sents]
+        sent_starts = [a for a, _ in sent_index] if sorted_disjoint_nonempty(sent_index) else None
         for m in mentions:
-            si = next((k for k, (a, b) in enumerate(sent_index) if a <= m["start"] and m["end"] <= b), None)
+            si = self._sentence_of(sent_index, sent_starts, m["start"], m["end"])
             if si is None:  # mention crosses a sentence boundary: attach to the containing span
-                si = next(k for k, (a, b) in enumerate(sent_index) if a <= m["start"] < b)
+                si = self._sentence_containing_start(sent_index, sent_starts, m["start"])
                 m.setdefault("flags", []).append("CROSSES_SENTENCE_BOUNDARY")
             m["sentenceIndex"] = si
             sb = sent_index[si]
@@ -177,9 +183,14 @@ class NLPPipeline:
                              "charEnd": m["end"], "byteStart": bs, "byteEnd": be}
             m["mentionId"] = "mention--" + _h(doc.sha256, m["start"], m["end"], m["type"], m["methodId"])[:32]
         instr = instruction_like_spans(text)
+        instr_index = IntervalMaxIndex([(i["start"], i["end"]) for i in instr])
+        instr_sentence: dict[int, bool] = {}
         for m in mentions:
-            a, b = sent_index[m["sentenceIndex"]]
-            if any(i["start"] < b and a < i["end"] for i in instr):
+            si = m["sentenceIndex"]
+            if si not in instr_sentence:
+                a, b = sent_index[si]
+                instr_sentence[si] = instr_index.overlaps(a, b)
+            if instr_sentence[si]:
                 m["assertion"]["reasons"].append("IN_SENTENCE_WITH_INSTRUCTION_LIKE_TEXT")
         entities = self._resolve(mentions)
         relations = self._relations(doc, sent_index, mentions)
@@ -196,7 +207,7 @@ class NLPPipeline:
         if not mentions:
             status_reasons.append("NO_SUPPORTED_ENTITIES_FOUND")
         return {"status": status, "statusReasons": sorted(set(status_reasons)),
-                "document": self._doc_meta(doc, source_ref, instruction_like_spans(text)),
+                "document": self._doc_meta(doc, source_ref, instr),
                 "sentences": [{"index": k, "start": a, "end": b} for k, (a, b) in enumerate(sent_index)],
                 "mentions": mentions, "entities": entities, "relations": relations,
                 "documentReferences": doc_refs,
@@ -221,8 +232,37 @@ class NLPPipeline:
                                "MULTIPLE_KB_CANDIDATES" in m.reasons else "CANDIDATE", "reasons": m.reasons},
                 "kbCandidates": m.kb_candidates}
 
-    def _statistical(self, text: str, s: int, e: int, indicators) -> list[EntityMention]:
-        atoms = [(i.start, i.end) for i in indicators if s <= i.start and i.end <= e]
+    @staticmethod
+    def _sentence_of(sent_index, sent_starts, start: int, end: int):
+        """First sentence k with a <= start and end <= b (None if none)."""
+        if sent_starts is None or start >= end:
+            return next((k for k, (a, b) in enumerate(sent_index) if a <= start and end <= b), None)
+        # Sorted, disjoint, non-empty sentences: only the last sentence starting at or before ``start`` can
+        # contain it.
+        k = bisect_right(sent_starts, start) - 1
+        if k >= 0 and end <= sent_index[k][1]:
+            return k
+        return None
+
+    @staticmethod
+    def _sentence_containing_start(sent_index, sent_starts, start: int) -> int:
+        """First sentence k with a <= start < b; raises StopIteration like the original scan if none."""
+        if sent_starts is None:
+            return next(k for k, (a, b) in enumerate(sent_index) if a <= start < b)
+        k = bisect_right(sent_starts, start) - 1
+        if k >= 0 and start < sent_index[k][1]:
+            return k
+        raise StopIteration
+
+    def _statistical(self, text: str, s: int, e: int, indicators, ind_index=None) -> list[EntityMention]:
+        if ind_index is None:
+            atoms = [(i.start, i.end) for i in indicators if s <= i.start and i.end <= e]
+        else:
+            # Sorted, disjoint, non-empty indicators: starts and ends both increase, so the contained ones
+            # form one contiguous run beginning at the first start >= s and ending at the last end <= e.
+            starts, ends = ind_index
+            lo, hi = bisect_left(starts, s), bisect_right(ends, e)
+            atoms = [(starts[k], ends[k]) for k in range(lo, hi)]
         toks = token_spans(text, s, e, atoms)
         words = [text[t.start:t.end] for t in toks]
         if not words:
@@ -252,14 +292,18 @@ class NLPPipeline:
         return out
 
     @staticmethod
-    def _merge(cands: list[tuple[int, dict]]) -> list[dict]:
+    def _merge(cands: list[tuple[int, dict]], length: int) -> list[dict]:
         cands.sort(key=lambda pc: (pc[0], -(pc[1]["end"] - pc[1]["start"]), pc[1]["start"]))
         kept: list[dict] = []
+        # Kept spans are pairwise disjoint (a candidate is kept only when it clashes with nothing), so a
+        # coverage index returns the same clash set, in the same kept order, as scanning ``kept``.
+        index = CoverageIndex(length, track_owners=True)
         for prec, m in cands:
-            clash = [k for k in kept if m["start"] < k["end"] and k["start"] < m["end"]]
+            clash = [kept[i] for i in index.overlapping(m["start"], m["end"])]
             if not clash:
                 m["alternatives"] = []
                 kept.append(m)
+                index.add(m["start"], m["end"])
                 continue
             for k in clash:
                 if (k["start"], k["end"], k["type"]) != (m["start"], m["end"], m["type"]) or k["method"] != m["method"]:
@@ -286,11 +330,19 @@ class NLPPipeline:
                     and len(m["surface"]) >= 4 and any(ch.isupper() for ch in m["surface"]):
                 seeds.setdefault(m["surface"], m)
         added = []
+        if not seeds:
+            return sorted(mentions, key=lambda m: (m["start"], m["end"]))
+        # Overlap with existing or already-added mentions; coverage gives the same answer as scanning
+        # ``mentions + added`` (see intervals.CoverageIndex).
+        index = CoverageIndex(len(text))
+        for x in mentions:
+            index.add(x["start"], x["end"])
+        occurrences = seed_occurrences(text, list(seeds))
         for surf, seed in seeds.items():
-            for mm in re.finditer(r"(?<![\w-])" + re.escape(surf) + r"(?![\w-])", text):
-                a, b = mm.span()
-                if any(a < x["end"] and x["start"] < b for x in mentions + added):
+            for a, b in occurrences[surf]:
+                if index.overlaps(a, b):
                     continue
+                index.add(a, b)
                 added.append({"type": seed["type"], "start": a, "end": b, "surface": surf,
                               "method": "DOCUMENT_PROPAGATION", "methodId": seed["methodId"] + "+propagation",
                               "confidence": round(seed["confidence"] * 0.8, 4),
@@ -322,9 +374,10 @@ class NLPPipeline:
             g = groups.setdefault(key, {"type": m["type"], "normalizedValue": m["normalizedValue"],
                                         "resolution": resolution, "knowledgeBaseRef": kb,
                                         "candidates": cands, "mentionIds": [], "surfaceForms": [],
-                                        "statuses": set(), "dispositions": set()})
+                                        "statuses": set(), "dispositions": set(), "surfaceSet": set()})
             g["mentionIds"].append(m["mentionId"])
-            if m["surface"] not in g["surfaceForms"]:
+            if m["surface"] not in g["surfaceSet"]:
+                g["surfaceSet"].add(m["surface"])
                 g["surfaceForms"].append(m["surface"])
             g["statuses"].add(m["assertion"]["polarity"])
             g["dispositions"].add(m["assertion"]["disposition"])
@@ -348,8 +401,11 @@ class NLPPipeline:
 
     def _relations(self, doc: Document, sent_index, mentions: list[dict]) -> list[dict]:
         out = []
+        by_sentence: dict[int, list[dict]] = {}
+        for m in mentions:  # one pass; each bucket keeps the order of ``mentions``
+            by_sentence.setdefault(m["sentenceIndex"], []).append(m)
         for si, (a, b) in enumerate(sent_index):
-            ms = [m for m in mentions if m["sentenceIndex"] == si]
+            ms = by_sentence.get(si, [])
             for r in extract_relations(doc.text, (a, b), ms):
                 subj, obj = ms[r.subject], ms[r.object]
                 trig = analyse(doc.text, (a, b), r.trigger[0], r.trigger[1])
@@ -376,6 +432,54 @@ class NLPPipeline:
                     "method": "PATTERN_RULE", "methodId": f"{RELATIONS_ID}@{RELATIONS_VERSION}:{r.rule_id}",
                     "reasons": reasons, "lifecycle": "PROPOSED_INFERENCE_UNADJUDICATED"})
         return out
+
+
+def _seed_pattern(surf: str) -> re.Pattern:
+    return re.compile(r"(?<![\w-])" + re.escape(surf) + r"(?![\w-])")
+
+
+def seed_occurrences_reference(text: str, surfaces: list[str]) -> dict[str, list[tuple[int, int]]]:
+    """Original algorithm (one full-text ``re.finditer`` per surface), kept as the test oracle."""
+    return {surf: [m.span() for m in _seed_pattern(surf).finditer(text)] for surf in surfaces}
+
+
+def seed_occurrences(text: str, surfaces: list[str]) -> dict[str, list[tuple[int, int]]]:
+    """For each surface, the spans ``re.finditer`` of its seed pattern yields, computed in one text scan.
+
+    Every match starts at a position that satisfies the pattern's look-behind and begins with the surface's
+    first four characters (surfaces are at least four characters long; shorter ones use the reference scan).
+    Those positions are enumerated once. Each candidate is checked with the surface's own compiled pattern,
+    and the leftmost non-overlapping selection that ``finditer`` makes for a fixed-length pattern is then
+    applied. Cost O(N + candidates x surfaces sharing a 4-character prefix) instead of O(N x surfaces).
+    """
+    out: dict[str, list[tuple[int, int]]] = {}
+    short = [s for s in surfaces if len(s) < 4]
+    if short:
+        out.update(seed_occurrences_reference(text, short))
+    long_ = [s for s in surfaces if len(s) >= 4]
+    if not long_:
+        return out
+    by_prefix: dict[str, list[str]] = {}
+    for surf in long_:
+        by_prefix.setdefault(surf[:4], []).append(surf)
+    patterns = {surf: _seed_pattern(surf) for surf in long_}
+    firsts = "".join(sorted({re.escape(surf[0]) for surf in long_}))
+    starts = re.compile(r"(?<![\w-])(?=[" + firsts + r"])")
+    found: dict[str, list[tuple[int, int]]] = {surf: [] for surf in long_}
+    for m in starts.finditer(text):
+        p = m.start()
+        for surf in by_prefix.get(text[p:p + 4], ()):
+            mm = patterns[surf].match(text, p)
+            if mm is not None:
+                found[surf].append(mm.span())
+    for surf in long_:
+        spans, last_end = [], -1
+        for a, b in found[surf]:  # positions ascending; keep leftmost non-overlapping, like finditer
+            if a >= last_end:
+                spans.append((a, b))
+                last_end = b
+        out[surf] = spans
+    return out
 
 
 def result_digest(result: dict) -> str:

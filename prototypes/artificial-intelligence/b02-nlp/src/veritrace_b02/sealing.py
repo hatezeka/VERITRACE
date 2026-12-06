@@ -16,7 +16,7 @@ SRC = Path(__file__).parent
 # Files whose behaviour determines extraction or scoring. Reporting/CLI/benchmark code is excluded so that
 # fixes there do not invalidate a freeze; any change to these files does.
 FROZEN_FILES = ["__init__.py", "document.py", "indicators.py", "entities.py", "perceptron.py", "context.py",
-                "relations.py", "pipeline.py", "corpora.py", "metrics.py", "resources/icann_tlds.json"]
+                "relations.py", "pipeline.py", "intervals.py", "corpora.py", "metrics.py", "resources/icann_tlds.json"]
 
 
 def code_digest() -> str:
