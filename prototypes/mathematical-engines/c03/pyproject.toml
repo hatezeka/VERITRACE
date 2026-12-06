@@ -1,0 +1,21 @@
+[project]
+name = "veritrace-c03"
+version = "0.1.0.dev0"
+description = "VERITRACE CLAUDE.C03 trust intelligence, adaptive Merkle batching and independent verification reference engines (prototype, not production)"
+requires-python = ">=3.12"
+license = "LicenseRef-VERITRACE-Private"
+# Runtime: Python standard library plus the unchanged C01 package (../src) and C02 package (../c02/src),
+# both imported read-only. C01 pins rfc8785 0.1.4 and cryptography 51.0.1. C03 adds no third-party dependency.
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "../c02/src", "../src"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -p no:cacheprovider"
+
+[tool.coverage.run]
+branch = true
+source = ["veritrace_c03"]
+
+[tool.coverage.report]
+show_missing = true

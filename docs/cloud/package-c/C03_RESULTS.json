@@ -1,0 +1,278 @@
+{
+ "artifact": "C03_RESULTS",
+ "package": "CLAUDE.C03",
+ "date": "2026-12-05",
+ "state": "UNCOMMITTED",
+ "baseline": {
+  "original": "28968c9",
+  "c01": "ad03e4b",
+  "c02": "f33b4de287b259dfe0cd3af461bb7ed2df11c556"
+ },
+ "labels": {
+  "implemented": "offline in-memory Python reference code",
+  "verified": "executed tests/oracles/mutants/benchmarks on one machine",
+  "SIMULATED": "synthetic traces and service times, arbitrary cost units"
+ },
+ "tests": {
+  "c03": {
+   "unique": 359,
+   "py312": "359 passed",
+   "py313": "359 passed",
+   "fresh_py312": "359 passed",
+   "git_dependent": {
+    "file": "tests/test_c01_c02_isolation.py",
+    "tests": 6,
+    "passed": 6,
+    "skipped": 0
+   }
+  },
+  "c01": {
+   "expected": 589,
+   "py312": "589 passed",
+   "py313": "589 passed"
+  },
+  "c02": {
+   "expected": 245,
+   "py312": "244 passed, 1 failed",
+   "py313": "244 passed, 1 failed",
+   "failing": "tests/test_c01_isolation.py::test_no_untracked_or_modified_file_outside_c02_paths",
+   "cause": "git working-tree guard: authorized README edit and untracked C03 files",
+   "control": "clean clone at f33b4de 245/245; README edit alone reproduces the single failure"
+  }
+ },
+ "coverage": {
+  "statements": "2180/2180",
+  "branches": "715/716",
+  "missing_branch": "simulator.py 186->193 (bounded-loop exhaustion guard)"
+ },
+ "mutation": {
+  "mutants": 37,
+  "killed": 37,
+  "first_run": "36/37 (K-sequence-untrusted-boundary survived; tests strengthened, no engine change)"
+ },
+ "property_tests": 14,
+ "oracles": [
+  "trust_oracle",
+  "merkle_oracle",
+  "verifier_oracle",
+  "batch_oracle"
+ ],
+ "defects_fixed": [
+  "D-J-1 writer-busy fragmentation",
+  "D-I-1 completeness crash",
+  "D-I-2 Wilson boundary residue",
+  "D-J-2 fixed-size over-sealing",
+  "D-K-1 malformed chain entry exception"
+ ],
+ "dependency_audit": {
+  "status": "PARTIAL",
+  "pypi_advisories_returned": 0,
+  "packages": 13,
+  "osv": "refused by proxy (CONNECT 403)",
+  "bundled_openssl": "OpenSSL 4.1.1 1 Dec 2026, not assessed"
+ },
+ "acceptance": {
+  "C03-01": {
+   "result": "PASS",
+   "evidence": "HEAD f33b4de; clean-clone C02 245/245; C03 isolation tests confirm C01/C02 byte-identical except the authorized README line"
+  },
+  "C03-02": {
+   "result": "PASS",
+   "evidence": "branch research/veritrace-mathematics; only c03/, four docs/cloud/package-c C03/Package-C files and the C02 README line"
+  },
+  "C03-03": {
+   "result": "PASS",
+   "evidence": "engineering report section 1 source-to-implementation map"
+  },
+  "C03-04": {
+   "result": "PASS",
+   "evidence": "trust.py; 145 trust + 22 scenario tests"
+  },
+  "C03-05": {
+   "result": "PASS",
+   "evidence": "signature checks feed authenticity only; test_integrity_mapping_for_trust_excludes_signature_and_irrelevant_checks; scenarios 03/04"
+  },
+  "C03-06": {
+   "result": "PASS",
+   "evidence": "distinct MISSING/UNKNOWN/CONFLICTING/INDETERMINATE/UNAVAILABLE; separate uncertainty components; scenarios 05/06/07/11"
+  },
+  "C03-07": {
+   "result": "PASS",
+   "evidence": "noncompensatory proof gate; scenarios 02/10; adversarial 20; mutants killed"
+  },
+  "C03-08": {
+   "result": "PASS",
+   "evidence": "separate RISK record; scenarios 09/10"
+  },
+  "C03-09": {
+   "result": "PASS",
+   "evidence": "rule IDs, reasons and evidence refs per dimension"
+  },
+  "C03-10": {
+   "result": "PASS",
+   "evidence": "independent trust oracle; found D-I-2"
+  },
+  "C03-11": {
+   "result": "PASS",
+   "evidence": "canonical deadline constraint, serial writer, EXPERIMENTAL parameters; PD-08 open; optimality not claimed (OD-J-1)"
+  },
+  "C03-12": {
+   "result": "PASS",
+   "evidence": "property tests; conservation true in 52/52 simulation runs; 0 invalid batches in 46 per-batch-validated runs"
+  },
+  "C03-13": {
+   "result": "PASS",
+   "evidence": "independent RFC 9162 oracle; per-batch validation"
+  },
+  "C03-14": {
+   "result": "PASS",
+   "evidence": "6 policies x 7 patterns + lambda sweeps; deterministic re-run identical (37/37 overlapping cases); static wins reported"
+  },
+  "C03-15": {
+   "result": "PASS",
+   "evidence": "SIMULATED labels, arbitrary cost units, no prices; anchoredStates 0 in every run"
+  },
+  "C03-16": {
+   "result": "PASS",
+   "evidence": "verifier.py over a labelled prototype input model (P24 format open, OD-K-2)"
+  },
+  "C03-17": {
+   "result": "PASS",
+   "evidence": "package-supplied roots/heads/keys UNTRUSTED; mandatory basis; mutants killed"
+  },
+  "C03-18": {
+   "result": "PASS",
+   "evidence": "20 adversarial cases computed; malformed input -> FAILED_INPUT"
+  },
+  "C03-19": {
+   "result": "PASS",
+   "evidence": "MISSING/UNAVAILABLE -> UNRESOLVED; outage never tampering"
+  },
+  "C03-20": {
+   "result": "PASS",
+   "evidence": "stored text 17/17, original 16/17, RFC 8785 2/17; registry_contract INDETERMINATE 17/17"
+  },
+  "C03-21": {
+   "result": "PASS",
+   "evidence": "combined demo of 11 engines executed; clean VERIFIED_IN_DECLARED_SCOPE, tampered FAILED_INVALID"
+  },
+  "C03-22": {
+   "result": "PASS",
+   "evidence": "359/359 on 3.12, 3.13 and fresh install; 14 property tests"
+  },
+  "C03-23": {
+   "result": "PASS",
+   "evidence": "trust, merkle, verifier and batch oracles"
+  },
+  "C03-24": {
+   "result": "PASS",
+   "evidence": "C03_BENCHMARK_RESULTS.json"
+  },
+  "C03-25": {
+   "result": "PASS",
+   "evidence": "Python 3.12 and 3.13.18: 359/359, identical coverage"
+  },
+  "C03-26": {
+   "result": "PARTIAL",
+   "evidence": "C01 589/589 both interpreters; C02 244/245 in this working tree (git-state guard test_no_untracked_or_modified_file_outside_c02_paths fails on the authorized README edit and untracked C03 files); clean-clone control 245/245; no C01/C02 test modified"
+  },
+  "C03-27": {
+   "result": "PASS",
+   "evidence": "limitations documented; audit itself remains PARTIAL"
+  },
+  "C03-28": {
+   "result": "PASS",
+   "evidence": "fresh --require-hashes install 359/359"
+  },
+  "C03-29": {
+   "result": "PASS",
+   "evidence": "C03_INTEGRATION_HANDOFF.md and PACKAGE_C_CUMULATIVE_HANDOFF.md"
+  },
+  "C03-30": {
+   "result": "PASS",
+   "evidence": "no canonical document changed; no phase, EXP or BB completion claimed"
+  }
+ },
+ "acceptance_totals": {
+  "PASS": 29,
+  "PARTIAL": 1,
+  "FAIL": 0,
+  "BLOCKED": 0,
+  "NOT_VERIFIED": 0
+ },
+ "final_fields": {
+  "CLAUDE_C03_STATUS": "IMPLEMENTED_AND_REVIEWED_UNCOMMITTED: 29 PASS, 1 PARTIAL (C03-26); awaiting developer authorization to commit",
+  "ACTIVE_BRANCH": "research/veritrace-mathematics",
+  "C02_BASELINE_COMMIT": "f33b4de287b259dfe0cd3af461bb7ed2df11c556",
+  "IMPLEMENTED_ENGINES": [
+   "I Multidimensional Trust Intelligence (trust.py, risk.py)",
+   "J Adaptive Merkle Batching (batching.py, simulator.py)",
+   "K Independent Verification Toolkit (verifier.py, trustconfig.py)",
+   "combined C01-C03 workflow (workflow.py)"
+  ],
+  "DEFERRED_COMPONENTS": [
+   "P24 package format, CLI, exit codes",
+   "live Registry/chain reads",
+   "signed checkpoint encoding (C01-07)",
+   "custody attestation encoding",
+   "weighted trust aggregation (deferred canonically)",
+   "production persistence and durable outbox",
+   "PD-04 and PD-08 decisions",
+   "Registry checksum representation"
+  ],
+  "SOURCE_FILES_CREATED": {
+   "count": 31,
+   "src": 8,
+   "tests_and_oracles": 17,
+   "benchmarks_tools": 2,
+   "config_readme": 4,
+   "docs": 6,
+   "lines": {
+    "src": 3343,
+    "tests": 2558,
+    "benchmarks_tools": 580
+   }
+  },
+  "TRUST_INTELLIGENCE_STATUS": "IMPLEMENTED_PROTOTYPE_VERIFIED",
+  "TRUST_DIMENSION_STATUS": "T(e,p)=(I,A,C,R,Q,U) typed records; no scalar; Wilson reliability by cohort",
+  "TRUST_EXPLANATION_STATUS": "rule-based explanations with rule IDs, reasons, evidence refs; models have no authority",
+  "CRYPTOGRAPHIC_FAILURE_PRECEDENCE": "noncompensatory; any INVALID integrity/authenticity check -> PROOF_FAILED; precedence INVALID>UNTRUSTED>CONFLICTING>INDETERMINATE>UNAVAILABLE>MISSING (OD-I-2)",
+  "UNCERTAINTY_HANDLING_STATUS": "distinct UNKNOWN/MISSING/CONFLICTING/INDETERMINATE/UNAVAILABLE; separate sampling, disagreement, lack-of-data and scope components",
+  "RISK_SEPARATION_STATUS": "separate RISK record; no trust field read or written",
+  "ADAPTIVE_BATCHING_STATUS": "IMPLEMENTED_PROTOTYPE_VERIFIED; parameters EXPERIMENTAL; PD-08 open",
+  "BATCH_CONSERVATION_STATUS": "verified by property tests and in 52/52 simulation runs",
+  "BATCH_SCOPE_ISOLATION": "one tenant and partition per batch; verified by property tests and mutants",
+  "STATIC_VS_ADAPTIVE_RESULTS": "SIMULATED: no universal winner. Fixed-time wins bursty p95; well-tuned fixed-time-2000 meets deadlines with fewer anchors in 4 patterns; fixed-size-64 best under 16 scopes; adaptive-cost robust without tuning (0 misses in all single-scope uniform-deadline patterns)",
+  "BATCH_LATENCY_RESULTS": "SIMULATED p95 completion: adaptive-cost 2180-2482 ms single-scope; adaptive-deadline 4457-4720 ms; fixed policies 2246 ms to 481 s depending on tuning",
+  "SIMULATED_ANCHORING_RESULTS": "anchoredStates 0 in every run; simulated operations only, arbitrary cost units",
+  "INDEPENDENT_VERIFIER_STATUS": "IMPLEMENTED_PROTOTYPE_VERIFIED over labelled prototype package model",
+  "TRUSTED_REFERENCE_HANDLING": "only independently configured statements with basis; package-supplied references UNTRUSTED; conflicts INDETERMINATE",
+  "EXTERNAL_COMMITMENT_STATUS": "comparison against preserved P04.01 observations only; registry_contract INDETERMINATE 17/17; no live read",
+  "TAMPER_DETECTION_STATUS": "20/20 adversarial cases computed and asserted",
+  "COMBINED_C01_C03_STATUS": "executed; 11 engines; p50 13.7 ms",
+  "C03_TESTS_EXECUTED": 359,
+  "C03_TESTS_PASSED": 359,
+  "C03_TESTS_FAILED": 0,
+  "C01_REGRESSION_RESULTS": "589/589 on 3.12 and 3.13",
+  "C02_REGRESSION_RESULTS": "244/245 on 3.12 and 3.13 (git-state guard); clean-clone control 245/245",
+  "STATEMENT_COVERAGE": "100.00% (2180/2180)",
+  "BRANCH_COVERAGE": "99.86% (715/716)",
+  "PROPERTY_BASED_TEST_RESULTS": "14/14 passed (deterministic, max_examples 300)",
+  "INDEPENDENT_ORACLE_RESULTS": "4 oracles, all agree; found D-I-2 and D-J-2",
+  "PYTHON_312_COMPATIBILITY": "PASS 359/359 (venv and fresh install)",
+  "PYTHON_313_COMPATIBILITY": "PASS 359/359 (3.13.18)",
+  "MEASURED_PERFORMANCE": "see C03_BENCHMARK_RESULTS.json; trust p50 2.40 ms @1k history; batching 72.7k-91.9k items/s; verifier p50 1.83-387.5 ms (world 8-2048)",
+  "MEMORY_SCALABILITY": "trust 37 MB peak @100k history; batching ~450 B/pending item (447 MB @1M); verifier 61.7 MB @world 2048",
+  "DEPENDENCY_SECURITY_STATUS": "PARTIAL: PyPI 0 advisories for 13 packages (not evidence of absence); OSV refused by proxy; bundled OpenSSL 4.1.1 not assessed",
+  "C01_17_AUDIT_STATUS": "PARTIAL",
+  "REPRODUCIBILITY_STATUS": "fresh hashed install 359/359; deterministic seeds; simulation re-run identical",
+  "OPEN_DESIGN_DECISIONS": "24 new (OD-I-1..8, OD-J-1..7, OD-K-1..9); C01, C02, PD-04, PD-08, C01-07, C01-17, Registry representation carried open",
+  "ACCEPTANCE_CRITERIA_RESULTS": "29 PASS, 1 PARTIAL (C03-26), 0 FAIL, 0 BLOCKED, 0 NOT_VERIFIED",
+  "C02_README_CORRECTION_STATUS": "DONE: '22 semantic mutants' -> '24 semantic mutants' (one line)",
+  "INTEGRATION_HANDOFF_STATUS": "C03_INTEGRATION_HANDOFF.md written",
+  "PACKAGE_C_CUMULATIVE_STATUS": "PACKAGE_C_CUMULATIVE_HANDOFF.md written (11 engines, phase mapping, obligations)",
+  "FILE_OWNERSHIP_COMPLIANCE": "COMPLIANT",
+  "GIT_DIFF_SUMMARY": "1 tracked file modified (prototypes/mathematical-engines/c02/README.md, 1 line: 22 -> 24 mutants); 31 untracked files under prototypes/mathematical-engines/c03/; 5 untracked files under docs/cloud/package-c/ (C03 report, results, benchmark results, integration handoff, Package C cumulative handoff); nothing staged, committed or pushed",
+  "NEXT_REQUIRED_ACTION": "developer review and explicit authorization to commit and push C03 to research/veritrace-mathematics"
+ }
+}

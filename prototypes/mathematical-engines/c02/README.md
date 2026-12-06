@@ -44,7 +44,7 @@ PYTHONPATH=src:../src .venv/bin/python -m veritrace_c02.scenarios
 
 - `pytest` runs the C02 suite only. The C01 suite stays separate: run `pytest` from the parent directory.
 - `veritrace_c02.scenarios` runs combined scenarios A–J. The fixture holds inputs only; the outcomes are computed.
-- `tools/mutation_check.py` runs 22 semantic mutants on a temporary copy.
+- `tools/mutation_check.py` runs 24 semantic mutants on a temporary copy.
 - `run_benchmarks.py` runs the full benchmarks. Use `--quick` for a smoke run.
 
 Property tests use a derandomized Hypothesis profile (`tests/conftest.py`). Seeded tests use fixed `random.Random` seeds.
