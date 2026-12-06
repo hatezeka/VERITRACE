@@ -33,7 +33,7 @@ def test_baseline_commit_is_an_ancestor_of_head():
 @needs_git
 def test_no_c01_tracked_file_differs_from_baseline():
     c01 = str(C01_ROOT.relative_to(REPO_ROOT))
-    r = git("diff", "--name-only", C01_BASELINE, "--", c01, f":(exclude){c01}/c02")
+    r = git("diff", "--name-only", C01_BASELINE, "--", c01, f":(exclude){c01}/c02", f":(exclude){c01}/c03")
     assert r.returncode == 0 and r.stdout.strip() == ""
     docs = [f"docs/cloud/package-c/{f}" for f in C01_DOC_FILES]
     r = git("diff", "--name-only", C01_BASELINE, "--", *docs)
