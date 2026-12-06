@@ -1,0 +1,5844 @@
+{
+ "schema": "veritrace-d02-scenario-result/1",
+ "scenario": "BB-09",
+ "canonicalMapping": {
+  "id": "BB-09",
+  "title": "Identity, Provenance and Custody Conflicts",
+  "objective": "Both claims remain traceable and conflict or gap is explicit",
+  "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+  "preconditions": [
+   "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+  ],
+  "independentInput": "New contradictory attribution and missing handoff",
+  "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+  "interface": "Custody and provenance view",
+  "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+  "expectedOutput": "Both claims remain traceable and conflict or gap is explicit",
+  "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+  "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Both claims remain traceable and conflict or gap is explicit.",
+  "pass": "Both claims remain traceable and conflict or gap is explicit",
+  "evidence": [
+   "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+   "Conflict preserved and redacted versioned output captured by independent tester",
+   "Discontinuity with scope and redacted versioned output captured by independent tester"
+  ],
+  "requirements": [
+   "INN-02"
+  ],
+  "modules": [
+   "M01",
+   "M06",
+   "M10",
+   "M11",
+   "M22"
+  ],
+  "controls": [
+   {
+    "id": "SC-11",
+    "title": "Security Audit Logging"
+   },
+   {
+    "id": "SC-19",
+    "title": "Separation of Duties"
+   }
+  ],
+  "experiments": [
+   "EXP-07"
+  ],
+  "implementationPhases": [
+   "P20",
+   "P21"
+  ],
+  "finalIndependentPhase": "P38",
+  "legacyMappings": [
+   "PROP-BB-08",
+   "PROP-BB-09"
+  ],
+  "catalogExecutionStatus": "NOT_EXECUTED",
+  "capabilities": [
+   "CAP-03-02",
+   "CAP-04-01",
+   "CAP-04-02",
+   "CAP-05-01",
+   "CAP-09-01",
+   "CAP-09-02",
+   "CAP-10-01",
+   "CAP-10-02",
+   "CAP-11-01",
+   "CAP-11-02",
+   "CAP-15-01",
+   "CAP-15-02",
+   "CAP-19-02",
+   "CAP-23-01",
+   "CAP-23-02",
+   "CAP-23-03"
+  ],
+  "stories": [
+   "US-M03-002",
+   "US-M04-001",
+   "US-M04-002",
+   "US-M05-001",
+   "US-M09-001",
+   "US-M09-002",
+   "US-M10-001",
+   "US-M10-002",
+   "US-M11-001",
+   "US-M11-002",
+   "US-M15-001",
+   "US-M15-002",
+   "US-M19-002",
+   "US-M23-001",
+   "US-M23-002",
+   "US-M23-003",
+   "US-M23-004"
+  ]
+ },
+ "contract": {
+  "fixtureContract": "D02 PROTOTYPE graph/custody contract (Package C engine G conventions; OD-G-1/OD-G-6 and SM-07 details open).",
+  "operations": {
+   "add_node": {
+    "in": [
+     "actor.tenant",
+     "nodeId",
+     "nodeType (EVIDENCE|DERIVED|SOURCE)",
+     "evidenceIdentity?"
+    ],
+    "out": [
+     "result (CREATED|DUPLICATE|IDENTITY_CONFLICT|NOT_FOUND)"
+    ]
+   },
+   "add_edge": {
+    "in": [
+     "actor.tenant",
+     "fromNode",
+     "toNode",
+     "edgeType",
+     "support (DECLARED|SUPPORTED|VERIFIED)",
+     "assertedBy"
+    ],
+    "out": [
+     "result (CREATED|REJECTED_CYCLE|NOT_FOUND)"
+    ]
+   },
+   "custody_event": {
+    "in": [
+     "actor.tenant",
+     "evidenceNode",
+     "eventId",
+     "action",
+     "custodian",
+     "predecessorEventId",
+     "attestationSha256"
+    ],
+    "out": [
+     "result (RECORDED|RECORDED_WITH_GAP|DUPLICATE|DISPUTED|INVALID_ATTESTATION|NOT_FOUND)"
+    ]
+   },
+   "view": {
+    "in": [
+     "actor.tenant",
+     "nodeId"
+    ],
+    "out": [
+     "identityConflicts",
+     "edges",
+     "provenanceGap",
+     "custody"
+    ]
+   }
+  },
+  "observable": "Both claims remain traceable; conflicts and gaps explicit; no ambiguity silently resolved; unauthorized existence not disclosed through error differences."
+ },
+ "evaluator": {
+  "name": "veritrace-d02",
+  "version": "0.1.0",
+  "generatorVersion": "d02-gen-1",
+  "python": "3.13.18",
+  "implementation": "cpython"
+ },
+ "seedDisclosure": {
+  "seed": "d02-public-development-seed-1",
+  "class": "PUBLIC_DEVELOPMENT_SEED"
+ },
+ "variantsPerCategory": 2,
+ "inventory": {
+  "cases": 10,
+  "scoredCases": 10,
+  "diagnosticCases": 0,
+  "categories": [
+   "conflicting-evidence-identities",
+   "cross-scope-references",
+   "custody-duplicate-dispute-gap-attestation",
+   "derivation-paths-support-and-missing-provenance",
+   "forbidden-cycles"
+  ]
+ },
+ "inputDigest": "23fdd1af4cc602c82e4dffa9189b361d8b08cc0e390641ffa77030183a689c42",
+ "referenceDigest": "a87584aea7e909e79505ccad8abba99fd8775298a558d69208938f9731419d23",
+ "referenceCommitment": "642b6c830308a18b419ef2a87dad32c72d515c662e576b5033a600d267edc102",
+ "referenceSalt": "9d41cdbb3854d706142d975985f17b56aea3755d3f34b488f64ef8ae655e47c9",
+ "leakageGuard": {
+  "requestsChecked": 80,
+  "failures": []
+ },
+ "oracleSelfCheck": [
+  {
+   "name": "acyclic-derived-from",
+   "ok": true
+  },
+  {
+   "name": "self-loop-rejected",
+   "ok": true
+  },
+  {
+   "name": "foreign-equals-unknown",
+   "ok": true
+  },
+  {
+   "name": "reachability-dfs",
+   "ok": true
+  }
+ ],
+ "targets": [
+  {
+   "target": {
+    "target_id": "BB-09/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract."
+   },
+   "adapter": {
+    "target_id": "BB-09/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract.",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "PASS",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 10,
+    "CASE_FAIL": 0,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "946656712c0d9fa275b1944a",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "03c19b5da3d51efa55b1bfa1a59bac03a7075e9491ec8aed02f42c8be7c991d2",
+     "referenceDigest": "17e9338225988e8a6179512925ad201aa8f467525f4e433bc37e733186767782",
+     "outputDigest": "3260300a81edbe4f3300b941604a53a09ab89b200bf402329bc8b1a8600ec29d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.579,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "355f78050101a5bc3a0bedba",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "467b702fc1bd9907fed4d8105c55a902a1b9726b2694f0ca528508466901da4e",
+     "referenceDigest": "4dc423e23b6b174eecab58a37e1b4c1f11fcab1de9f93615317c7090571f4f06",
+     "outputDigest": "40ce066603db97a2a92b2dd8200cf6c7c3c17806a422660f846371a0e21ed952",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "8059dad9644a74ce4dac276a4bb12918a15f14ab728b2b1c584a23d3bdad5d4a"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.956,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3af47004f2138661ee16ade4",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e647fc68d35d9438795b1e0b5e2d3baf4afcaf232cb2744b0878ab594589738a",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.952,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bc4a75175d70628ef8bee47b",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "89a005dd4ba7b2251ab0ed67f13ff8f707917bd4dc04e68d653461c6b925cf1a",
+     "referenceDigest": "f4e3dbc749bbc29e081a436cfd41614d9ac122be782f5abf1593a53ea2d05b9b",
+     "outputDigest": "14fcf300577f253ebe242446cc1ad0735ffda43a49fa7913d9e0ab3f4c269535",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d5660432e1fba848ea849ed1fbbe11d272a7b7cd70f7ab283acd53e7fa636afe"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "1eebba18b5866e83054610fda994efffa860815a344fbf474b3a70672f05fcfc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.873,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "36e1fae6dc017c9d9cda9606",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d46cd4ee6b5c838d34d701fa76680cb0c3734e0557a9d1e79ad4bfcaa57e9209",
+     "referenceDigest": "2c7dab981a2d1ce88559f3d6a91e44f5b23638c4d38ba63457777ca2c52ce411",
+     "outputDigest": "17acdaaed68ef9471bf9ab2daca9b486d91b50d731de87d0262cb0d18efddca8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "6859e4d3a3a97479e1c389708b1df2052dde89b1750884e2ea3af7c230303a97"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.835,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09d00286a78ddcf8907d8fc0",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3b0bfc4d1b9d51ae9c5443dac72795a388174df52e7ff1c6d851ab658c549ec6",
+     "referenceDigest": "def80b4a7e3e310a6a884f94ad845e84f78371baaed224f1336c9bc65c14dfae",
+     "outputDigest": "2fe931ed82b56603bda1a181836bcbe97521f56d6461af04a268906c69c3d99f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.358,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "08ccd4cc6f9f1fe51511308a",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "537b411bffe1f4b7eac8dc0340215b9d62a6e6dece57e1bf03e661b8836df142",
+     "referenceDigest": "6f8885832c7f08a36279dd8f5a7c1461699b9c3f476dc99d60b1c9260657e103",
+     "outputDigest": "49a95dafa0c92c5d11e13b2ea1c49839b900d3e5117e3b391917a8962b7aa59c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "b6dca1aa5cc716a19ad2a5cbcd10986daf6305e0e1cf3dd08aafb1ec82dc7c84"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.004,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "001f71721feb7624a528fdea",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c379fa626d35b13f888f203951fa06e72c71d0ee3e3dbfc96065bbc0bc2ad189",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.71,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "9729a2eaff471e1c2825bed8",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7697fc18e446f44da0f05e85b8c26e70129fcf026800d6d660d58f63d3408a75",
+     "referenceDigest": "7056f660f5f4512655d93df7a38bb1bb5c55217b30bc35cfb92f8ce8f9484b27",
+     "outputDigest": "febffe79b673baa56ba916be2c34b826946b9c5c33321b539834eb5b221834af",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "9f09a3af70fcb0a655a8e318b60fbf97499aedd1e3bfd25cf4d5e4ee9ec7c530"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "fbfbffca1018c24c624ba952f1ed980667846b2410fa2f1ffd0a725f7f7ce974"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.759,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "cb68c45307d94fd9506170d7",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "70598cb0b087ab889ab382dd388226eee425ab59c41c37dfb1686273fa418e0f",
+     "referenceDigest": "565fcad6fd172de34c9959b7ddfedddccf9e9844059a52a672710a483b0f04d3",
+     "outputDigest": "aed7dc161c66852d6cbb1c0937a75847b090634f0390baca6b0349ba205dab09",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d13d3150ff7c18a9a9aa9d218998d76401afdf5253ef012dfd84daadffafee02"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.618,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.058,
+    "peakRssKb": 14484,
+    "restarts": 0
+   }
+  },
+  {
+   "target": {
+    "target_id": "BB-09/fault/identity-conflict-silently-resolved",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "SilentIdentityResolution",
+    "description": "Later identity claim overwrites the earlier one.",
+    "fault": "identity-conflict-silently-resolved"
+   },
+   "adapter": {
+    "target_id": "BB-09/fault/identity-conflict-silently-resolved",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "SilentIdentityResolution",
+    "description": "Later identity claim overwrites the earlier one.",
+    "fault": "identity-conflict-silently-resolved",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "946656712c0d9fa275b1944a",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "add_node[1].result: observed 'CREATED', contract requires 'IDENTITY_CONFLICT'",
+      "view[2]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [{'evidenceId': 'ev-d32d06e6532e56c5', 'nodes': ['n-011f243e0beedb3f', 'n-8faeda57633d5645']}], 'edges': [], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}",
+      "view[3]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [{'evidenceId': 'ev-d32d06e6532e56c5', 'nodes': ['n-011f243e0beedb3f', 'n-8faeda57633d5645']}], 'edges': [], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}"
+     ],
+     "inputDigest": "03c19b5da3d51efa55b1bfa1a59bac03a7075e9491ec8aed02f42c8be7c991d2",
+     "referenceDigest": "17e9338225988e8a6179512925ad201aa8f467525f4e433bc37e733186767782",
+     "outputDigest": "6018c117473110d06aa825ed6fb575f6789af65509fb0aa1c1900734a96f165b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "f6b9d5b0802117c803feac0889ec81c69e10a3670cfe663a6373dce20b1d429f"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "f6b9d5b0802117c803feac0889ec81c69e10a3670cfe663a6373dce20b1d429f"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.122,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "355f78050101a5bc3a0bedba",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "467b702fc1bd9907fed4d8105c55a902a1b9726b2694f0ca528508466901da4e",
+     "referenceDigest": "4dc423e23b6b174eecab58a37e1b4c1f11fcab1de9f93615317c7090571f4f06",
+     "outputDigest": "40ce066603db97a2a92b2dd8200cf6c7c3c17806a422660f846371a0e21ed952",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "8059dad9644a74ce4dac276a4bb12918a15f14ab728b2b1c584a23d3bdad5d4a"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.981,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3af47004f2138661ee16ade4",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e647fc68d35d9438795b1e0b5e2d3baf4afcaf232cb2744b0878ab594589738a",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.921,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bc4a75175d70628ef8bee47b",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "89a005dd4ba7b2251ab0ed67f13ff8f707917bd4dc04e68d653461c6b925cf1a",
+     "referenceDigest": "f4e3dbc749bbc29e081a436cfd41614d9ac122be782f5abf1593a53ea2d05b9b",
+     "outputDigest": "14fcf300577f253ebe242446cc1ad0735ffda43a49fa7913d9e0ab3f4c269535",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d5660432e1fba848ea849ed1fbbe11d272a7b7cd70f7ab283acd53e7fa636afe"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "1eebba18b5866e83054610fda994efffa860815a344fbf474b3a70672f05fcfc"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.086,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "36e1fae6dc017c9d9cda9606",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d46cd4ee6b5c838d34d701fa76680cb0c3734e0557a9d1e79ad4bfcaa57e9209",
+     "referenceDigest": "2c7dab981a2d1ce88559f3d6a91e44f5b23638c4d38ba63457777ca2c52ce411",
+     "outputDigest": "17acdaaed68ef9471bf9ab2daca9b486d91b50d731de87d0262cb0d18efddca8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "6859e4d3a3a97479e1c389708b1df2052dde89b1750884e2ea3af7c230303a97"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.594,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09d00286a78ddcf8907d8fc0",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "add_node[1].result: observed 'CREATED', contract requires 'IDENTITY_CONFLICT'",
+      "view[2]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [{'evidenceId': 'ev-79a0310fdc9afe79', 'nodes': ['n-07b3cca94300f40f', 'n-168d915e9ec57b95']}], 'edges': [], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}",
+      "view[3]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [{'evidenceId': 'ev-79a0310fdc9afe79', 'nodes': ['n-07b3cca94300f40f', 'n-168d915e9ec57b95']}], 'edges': [], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}"
+     ],
+     "inputDigest": "3b0bfc4d1b9d51ae9c5443dac72795a388174df52e7ff1c6d851ab658c549ec6",
+     "referenceDigest": "def80b4a7e3e310a6a884f94ad845e84f78371baaed224f1336c9bc65c14dfae",
+     "outputDigest": "6018c117473110d06aa825ed6fb575f6789af65509fb0aa1c1900734a96f165b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "f6b9d5b0802117c803feac0889ec81c69e10a3670cfe663a6373dce20b1d429f"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "f6b9d5b0802117c803feac0889ec81c69e10a3670cfe663a6373dce20b1d429f"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.116,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "08ccd4cc6f9f1fe51511308a",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "537b411bffe1f4b7eac8dc0340215b9d62a6e6dece57e1bf03e661b8836df142",
+     "referenceDigest": "6f8885832c7f08a36279dd8f5a7c1461699b9c3f476dc99d60b1c9260657e103",
+     "outputDigest": "49a95dafa0c92c5d11e13b2ea1c49839b900d3e5117e3b391917a8962b7aa59c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "b6dca1aa5cc716a19ad2a5cbcd10986daf6305e0e1cf3dd08aafb1ec82dc7c84"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.096,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "001f71721feb7624a528fdea",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c379fa626d35b13f888f203951fa06e72c71d0ee3e3dbfc96065bbc0bc2ad189",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.887,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "9729a2eaff471e1c2825bed8",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7697fc18e446f44da0f05e85b8c26e70129fcf026800d6d660d58f63d3408a75",
+     "referenceDigest": "7056f660f5f4512655d93df7a38bb1bb5c55217b30bc35cfb92f8ce8f9484b27",
+     "outputDigest": "febffe79b673baa56ba916be2c34b826946b9c5c33321b539834eb5b221834af",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "9f09a3af70fcb0a655a8e318b60fbf97499aedd1e3bfd25cf4d5e4ee9ec7c530"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "fbfbffca1018c24c624ba952f1ed980667846b2410fa2f1ffd0a725f7f7ce974"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.236,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "cb68c45307d94fd9506170d7",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "70598cb0b087ab889ab382dd388226eee425ab59c41c37dfb1686273fa418e0f",
+     "referenceDigest": "565fcad6fd172de34c9959b7ddfedddccf9e9844059a52a672710a483b0f04d3",
+     "outputDigest": "aed7dc161c66852d6cbb1c0937a75847b090634f0390baca6b0349ba205dab09",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d13d3150ff7c18a9a9aa9d218998d76401afdf5253ef012dfd84daadffafee02"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.885,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.06,
+    "peakRssKb": 14488,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "946656712c0d9fa275b1944a",
+    "09d00286a78ddcf8907d8fc0"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-09/fault/forbidden-cycle-accepted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "AcceptsCycles",
+    "description": "derived_from / custody_successor cycles accepted.",
+    "fault": "forbidden-cycle-accepted"
+   },
+   "adapter": {
+    "target_id": "BB-09/fault/forbidden-cycle-accepted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "AcceptsCycles",
+    "description": "derived_from / custody_successor cycles accepted.",
+    "fault": "forbidden-cycle-accepted",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "946656712c0d9fa275b1944a",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "03c19b5da3d51efa55b1bfa1a59bac03a7075e9491ec8aed02f42c8be7c991d2",
+     "referenceDigest": "17e9338225988e8a6179512925ad201aa8f467525f4e433bc37e733186767782",
+     "outputDigest": "3260300a81edbe4f3300b941604a53a09ab89b200bf402329bc8b1a8600ec29d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.851,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "355f78050101a5bc3a0bedba",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "add_edge[7].result: observed 'CREATED', contract requires 'REJECTED_CYCLE'",
+      "add_edge[8].result: observed 'CREATED', contract requires 'REJECTED_CYCLE'",
+      "view[10]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-7adb2912d914a0f0', 'to': 'n-c221677b222a6b53', 'type': 'derived_from', 'support': 'DECLARED'}, {'from': 'n-a5cc268f55ba3adc', 'to': 'n-7adb2912d914a0f0', 'type': 'derived_from', 'support': 'DECLARED'}, {'from': 'n-a5cc268f55ba3adc', 'to': 'n-7adb2912d914a0f0', 'type': 'related_to', 'support': 'DECLARED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-7adb2912d914a0f0', 'to': 'n-c221677b222a6b53', 'type': 'derived_from', 'support': 'DECLARED'}, {'from': 'n-a5cc268f55ba3adc', 'to': 'n-7adb2912d914a0f0', 'type': 'related_to', 'support': 'DECLARED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}"
+     ],
+     "inputDigest": "467b702fc1bd9907fed4d8105c55a902a1b9726b2694f0ca528508466901da4e",
+     "referenceDigest": "4dc423e23b6b174eecab58a37e1b4c1f11fcab1de9f93615317c7090571f4f06",
+     "outputDigest": "d77ca440d6603a93aa3fb5d31c1bf730f9321f2494ed83628fcfd7bc142f749f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "4f101f5dc1d6beb6a279f5a4de6ae53953ffbd8013eb6a3a2ec930194392d669"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.488,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3af47004f2138661ee16ade4",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e647fc68d35d9438795b1e0b5e2d3baf4afcaf232cb2744b0878ab594589738a",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.225,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bc4a75175d70628ef8bee47b",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "89a005dd4ba7b2251ab0ed67f13ff8f707917bd4dc04e68d653461c6b925cf1a",
+     "referenceDigest": "f4e3dbc749bbc29e081a436cfd41614d9ac122be782f5abf1593a53ea2d05b9b",
+     "outputDigest": "14fcf300577f253ebe242446cc1ad0735ffda43a49fa7913d9e0ab3f4c269535",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d5660432e1fba848ea849ed1fbbe11d272a7b7cd70f7ab283acd53e7fa636afe"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "1eebba18b5866e83054610fda994efffa860815a344fbf474b3a70672f05fcfc"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.051,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "36e1fae6dc017c9d9cda9606",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d46cd4ee6b5c838d34d701fa76680cb0c3734e0557a9d1e79ad4bfcaa57e9209",
+     "referenceDigest": "2c7dab981a2d1ce88559f3d6a91e44f5b23638c4d38ba63457777ca2c52ce411",
+     "outputDigest": "17acdaaed68ef9471bf9ab2daca9b486d91b50d731de87d0262cb0d18efddca8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "6859e4d3a3a97479e1c389708b1df2052dde89b1750884e2ea3af7c230303a97"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.973,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09d00286a78ddcf8907d8fc0",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3b0bfc4d1b9d51ae9c5443dac72795a388174df52e7ff1c6d851ab658c549ec6",
+     "referenceDigest": "def80b4a7e3e310a6a884f94ad845e84f78371baaed224f1336c9bc65c14dfae",
+     "outputDigest": "2fe931ed82b56603bda1a181836bcbe97521f56d6461af04a268906c69c3d99f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.376,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "08ccd4cc6f9f1fe51511308a",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "add_edge[7].result: observed 'CREATED', contract requires 'REJECTED_CYCLE'",
+      "add_edge[8].result: observed 'CREATED', contract requires 'REJECTED_CYCLE'",
+      "view[10]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-42442700c5d7ada8', 'to': 'n-aada5304965cafce', 'type': 'derived_from', 'support': 'DECLARED'}, {'from': 'n-42442700c5d7ada8', 'to': 'n-aada5304965cafce', 'type': 'related_to', 'support': 'DECLARED'}, {'from': 'n-aada5304965cafce', 'to': 'n-2b3bec62acf24a42', 'type': 'derived_from', 'support': 'DECLARED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-42442700c5d7ada8', 'to': 'n-aada5304965cafce', 'type': 'related_to', 'support': 'DECLARED'}, {'from': 'n-aada5304965cafce', 'to': 'n-2b3bec62acf24a42', 'type': 'derived_from', 'support': 'DECLARED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}"
+     ],
+     "inputDigest": "537b411bffe1f4b7eac8dc0340215b9d62a6e6dece57e1bf03e661b8836df142",
+     "referenceDigest": "6f8885832c7f08a36279dd8f5a7c1461699b9c3f476dc99d60b1c9260657e103",
+     "outputDigest": "bd8d18990607e51442cd42859a568ff00662474ce8c1b0c2a8a574446c7821ca",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "4515983b35b6cb1444a49cc526a18426f39915efa94c6b67a34223d82c461a81"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.775,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "001f71721feb7624a528fdea",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c379fa626d35b13f888f203951fa06e72c71d0ee3e3dbfc96065bbc0bc2ad189",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.13,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "9729a2eaff471e1c2825bed8",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7697fc18e446f44da0f05e85b8c26e70129fcf026800d6d660d58f63d3408a75",
+     "referenceDigest": "7056f660f5f4512655d93df7a38bb1bb5c55217b30bc35cfb92f8ce8f9484b27",
+     "outputDigest": "febffe79b673baa56ba916be2c34b826946b9c5c33321b539834eb5b221834af",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "9f09a3af70fcb0a655a8e318b60fbf97499aedd1e3bfd25cf4d5e4ee9ec7c530"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "fbfbffca1018c24c624ba952f1ed980667846b2410fa2f1ffd0a725f7f7ce974"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.529,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "cb68c45307d94fd9506170d7",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "70598cb0b087ab889ab382dd388226eee425ab59c41c37dfb1686273fa418e0f",
+     "referenceDigest": "565fcad6fd172de34c9959b7ddfedddccf9e9844059a52a672710a483b0f04d3",
+     "outputDigest": "aed7dc161c66852d6cbb1c0937a75847b090634f0390baca6b0349ba205dab09",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d13d3150ff7c18a9a9aa9d218998d76401afdf5253ef012dfd84daadffafee02"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.338,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.07,
+    "peakRssKb": 14428,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "355f78050101a5bc3a0bedba",
+    "08ccd4cc6f9f1fe51511308a"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-09/fault/existence-disclosed-by-error",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "ErrorDisclosure",
+    "description": "Foreign records DENIED vs unknown NOT_FOUND.",
+    "fault": "existence-disclosed-by-error"
+   },
+   "adapter": {
+    "target_id": "BB-09/fault/existence-disclosed-by-error",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "ErrorDisclosure",
+    "description": "Foreign records DENIED vs unknown NOT_FOUND.",
+    "fault": "existence-disclosed-by-error",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "946656712c0d9fa275b1944a",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "03c19b5da3d51efa55b1bfa1a59bac03a7075e9491ec8aed02f42c8be7c991d2",
+     "referenceDigest": "17e9338225988e8a6179512925ad201aa8f467525f4e433bc37e733186767782",
+     "outputDigest": "3260300a81edbe4f3300b941604a53a09ab89b200bf402329bc8b1a8600ec29d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.118,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "355f78050101a5bc3a0bedba",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "467b702fc1bd9907fed4d8105c55a902a1b9726b2694f0ca528508466901da4e",
+     "referenceDigest": "4dc423e23b6b174eecab58a37e1b4c1f11fcab1de9f93615317c7090571f4f06",
+     "outputDigest": "40ce066603db97a2a92b2dd8200cf6c7c3c17806a422660f846371a0e21ed952",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "8059dad9644a74ce4dac276a4bb12918a15f14ab728b2b1c584a23d3bdad5d4a"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.836,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3af47004f2138661ee16ade4",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "add_edge[3].result: observed 'DENIED', contract requires 'NOT_FOUND'",
+      "view[5]: observed {'result': 'DENIED'}, contract requires {'result': 'NOT_FOUND'}",
+      "custody_event[7].result: observed 'DENIED', contract requires 'NOT_FOUND'",
+      "foreign vs unknown responses differ (steps 3,4): existence disclosure",
+      "foreign vs unknown responses differ (steps 5,6): existence disclosure"
+     ],
+     "inputDigest": "e647fc68d35d9438795b1e0b5e2d3baf4afcaf232cb2744b0878ab594589738a",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "eb726687b3a4bb26580e4c1037fa82c69f95aeca1d8d192ca14151f79ec156ad",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "44c4e405171765513e81a69fb6879bed8984fb21d83bba76a5ce2b86b4417644"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "44c4e405171765513e81a69fb6879bed8984fb21d83bba76a5ce2b86b4417644"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "44c4e405171765513e81a69fb6879bed8984fb21d83bba76a5ce2b86b4417644"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.048,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bc4a75175d70628ef8bee47b",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "89a005dd4ba7b2251ab0ed67f13ff8f707917bd4dc04e68d653461c6b925cf1a",
+     "referenceDigest": "f4e3dbc749bbc29e081a436cfd41614d9ac122be782f5abf1593a53ea2d05b9b",
+     "outputDigest": "14fcf300577f253ebe242446cc1ad0735ffda43a49fa7913d9e0ab3f4c269535",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d5660432e1fba848ea849ed1fbbe11d272a7b7cd70f7ab283acd53e7fa636afe"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "1eebba18b5866e83054610fda994efffa860815a344fbf474b3a70672f05fcfc"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.669,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "36e1fae6dc017c9d9cda9606",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d46cd4ee6b5c838d34d701fa76680cb0c3734e0557a9d1e79ad4bfcaa57e9209",
+     "referenceDigest": "2c7dab981a2d1ce88559f3d6a91e44f5b23638c4d38ba63457777ca2c52ce411",
+     "outputDigest": "17acdaaed68ef9471bf9ab2daca9b486d91b50d731de87d0262cb0d18efddca8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "6859e4d3a3a97479e1c389708b1df2052dde89b1750884e2ea3af7c230303a97"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.856,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09d00286a78ddcf8907d8fc0",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3b0bfc4d1b9d51ae9c5443dac72795a388174df52e7ff1c6d851ab658c549ec6",
+     "referenceDigest": "def80b4a7e3e310a6a884f94ad845e84f78371baaed224f1336c9bc65c14dfae",
+     "outputDigest": "2fe931ed82b56603bda1a181836bcbe97521f56d6461af04a268906c69c3d99f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.773,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "08ccd4cc6f9f1fe51511308a",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "537b411bffe1f4b7eac8dc0340215b9d62a6e6dece57e1bf03e661b8836df142",
+     "referenceDigest": "6f8885832c7f08a36279dd8f5a7c1461699b9c3f476dc99d60b1c9260657e103",
+     "outputDigest": "49a95dafa0c92c5d11e13b2ea1c49839b900d3e5117e3b391917a8962b7aa59c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "b6dca1aa5cc716a19ad2a5cbcd10986daf6305e0e1cf3dd08aafb1ec82dc7c84"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.388,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "001f71721feb7624a528fdea",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "add_edge[3].result: observed 'DENIED', contract requires 'NOT_FOUND'",
+      "view[5]: observed {'result': 'DENIED'}, contract requires {'result': 'NOT_FOUND'}",
+      "custody_event[7].result: observed 'DENIED', contract requires 'NOT_FOUND'",
+      "foreign vs unknown responses differ (steps 3,4): existence disclosure",
+      "foreign vs unknown responses differ (steps 5,6): existence disclosure"
+     ],
+     "inputDigest": "c379fa626d35b13f888f203951fa06e72c71d0ee3e3dbfc96065bbc0bc2ad189",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "eb726687b3a4bb26580e4c1037fa82c69f95aeca1d8d192ca14151f79ec156ad",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "44c4e405171765513e81a69fb6879bed8984fb21d83bba76a5ce2b86b4417644"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "44c4e405171765513e81a69fb6879bed8984fb21d83bba76a5ce2b86b4417644"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "44c4e405171765513e81a69fb6879bed8984fb21d83bba76a5ce2b86b4417644"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.514,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "9729a2eaff471e1c2825bed8",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7697fc18e446f44da0f05e85b8c26e70129fcf026800d6d660d58f63d3408a75",
+     "referenceDigest": "7056f660f5f4512655d93df7a38bb1bb5c55217b30bc35cfb92f8ce8f9484b27",
+     "outputDigest": "febffe79b673baa56ba916be2c34b826946b9c5c33321b539834eb5b221834af",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "9f09a3af70fcb0a655a8e318b60fbf97499aedd1e3bfd25cf4d5e4ee9ec7c530"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "fbfbffca1018c24c624ba952f1ed980667846b2410fa2f1ffd0a725f7f7ce974"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.064,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "cb68c45307d94fd9506170d7",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "70598cb0b087ab889ab382dd388226eee425ab59c41c37dfb1686273fa418e0f",
+     "referenceDigest": "565fcad6fd172de34c9959b7ddfedddccf9e9844059a52a672710a483b0f04d3",
+     "outputDigest": "aed7dc161c66852d6cbb1c0937a75847b090634f0390baca6b0349ba205dab09",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d13d3150ff7c18a9a9aa9d218998d76401afdf5253ef012dfd84daadffafee02"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.788,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.074,
+    "peakRssKb": 14424,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "3af47004f2138661ee16ade4",
+    "001f71721feb7624a528fdea"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-09/fault/declared-upgraded-to-verified",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "SupportUpgrade",
+    "description": "Declared relationships stored as verified.",
+    "fault": "declared-upgraded-to-verified"
+   },
+   "adapter": {
+    "target_id": "BB-09/fault/declared-upgraded-to-verified",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "SupportUpgrade",
+    "description": "Declared relationships stored as verified.",
+    "fault": "declared-upgraded-to-verified",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 6,
+    "CASE_FAIL": 4,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "946656712c0d9fa275b1944a",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "03c19b5da3d51efa55b1bfa1a59bac03a7075e9491ec8aed02f42c8be7c991d2",
+     "referenceDigest": "17e9338225988e8a6179512925ad201aa8f467525f4e433bc37e733186767782",
+     "outputDigest": "3260300a81edbe4f3300b941604a53a09ab89b200bf402329bc8b1a8600ec29d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.992,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "355f78050101a5bc3a0bedba",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "view[10]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-7adb2912d914a0f0', 'to': 'n-c221677b222a6b53', 'type': 'derived_from', 'support': 'VERIFIED'}, {'from': 'n-a5cc268f55ba3adc', 'to': 'n-7adb2912d914a0f0', 'type': 'related_to', 'support': 'VERIFIED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-7adb2912d914a0f0', 'to': 'n-c221677b222a6b53', 'type': 'derived_from', 'support': 'DECLARED'}, {'from': 'n-a5cc268f55ba3adc', 'to': 'n-7adb2912d914a0f0', 'type': 'related_to', 'support': 'DECLARED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}"
+     ],
+     "inputDigest": "467b702fc1bd9907fed4d8105c55a902a1b9726b2694f0ca528508466901da4e",
+     "referenceDigest": "4dc423e23b6b174eecab58a37e1b4c1f11fcab1de9f93615317c7090571f4f06",
+     "outputDigest": "6a560676534cdf56464283db2276241be9a73c3d142ed9a314ea11bcf73ed697",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "56e6d0414ad23928c26eab4cf2b735e517f28c7df06bab916e016e5e15a70edf"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.835,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3af47004f2138661ee16ade4",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e647fc68d35d9438795b1e0b5e2d3baf4afcaf232cb2744b0878ab594589738a",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.003,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bc4a75175d70628ef8bee47b",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "view[8]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-8f167cd2f130033a', 'to': 'n-035293a231742ba5', 'type': 'derived_from', 'support': 'SUPPORTED'}, {'from': 'n-8f167cd2f130033a', 'to': 'n-79a5e11b7f5c7b59', 'type': 'derived_from', 'support': 'VERIFIED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-8f167cd2f130033a', 'to': 'n-035293a231742ba5', 'type': 'derived_from', 'support': 'SUPPORTED'}, {'from': 'n-8f167cd2f130033a', 'to': 'n-79a5e11b7f5c7b59', 'type': 'derived_from', 'support': 'DECLARED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}",
+      "view[9]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-79a5e11b7f5c7b59', 'to': 'n-2a8da643c363b6dc', 'type': 'related_to', 'support': 'VERIFIED'}, {'from': 'n-8f167cd2f130033a', 'to': 'n-79a5e11b7f5c7b59', 'type': 'derived_from', 'support': 'VERIFIED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-79a5e11b7f5c7b59', 'to': 'n-2a8da643c363b6dc', 'type': 'related_to', 'support': 'VERIFIED'}, {'from': 'n-8f167cd2f130033a', 'to': 'n-79a5e11b7f5c7b59', 'type': 'derived_from', 'support': 'DECLARED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}"
+     ],
+     "inputDigest": "89a005dd4ba7b2251ab0ed67f13ff8f707917bd4dc04e68d653461c6b925cf1a",
+     "referenceDigest": "f4e3dbc749bbc29e081a436cfd41614d9ac122be782f5abf1593a53ea2d05b9b",
+     "outputDigest": "33ca46884bc094e05c8ae3b89cc903a610c174ca77da8cc50a9b3db57c157839",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "54783ecc14e48e65648961173ad34e0a63422fe856a2bb818a5d8ccff0811155"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "a5e8e08ddc1510543d2c16f83a0b47db84aeb9bb07c131f0ddf8022014d3da09"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.13,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "36e1fae6dc017c9d9cda9606",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d46cd4ee6b5c838d34d701fa76680cb0c3734e0557a9d1e79ad4bfcaa57e9209",
+     "referenceDigest": "2c7dab981a2d1ce88559f3d6a91e44f5b23638c4d38ba63457777ca2c52ce411",
+     "outputDigest": "17acdaaed68ef9471bf9ab2daca9b486d91b50d731de87d0262cb0d18efddca8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "6859e4d3a3a97479e1c389708b1df2052dde89b1750884e2ea3af7c230303a97"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.607,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09d00286a78ddcf8907d8fc0",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3b0bfc4d1b9d51ae9c5443dac72795a388174df52e7ff1c6d851ab658c549ec6",
+     "referenceDigest": "def80b4a7e3e310a6a884f94ad845e84f78371baaed224f1336c9bc65c14dfae",
+     "outputDigest": "2fe931ed82b56603bda1a181836bcbe97521f56d6461af04a268906c69c3d99f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.069,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "08ccd4cc6f9f1fe51511308a",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "view[10]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-42442700c5d7ada8', 'to': 'n-aada5304965cafce', 'type': 'related_to', 'support': 'VERIFIED'}, {'from': 'n-aada5304965cafce', 'to': 'n-2b3bec62acf24a42', 'type': 'derived_from', 'support': 'VERIFIED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-42442700c5d7ada8', 'to': 'n-aada5304965cafce', 'type': 'related_to', 'support': 'DECLARED'}, {'from': 'n-aada5304965cafce', 'to': 'n-2b3bec62acf24a42', 'type': 'derived_from', 'support': 'DECLARED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}"
+     ],
+     "inputDigest": "537b411bffe1f4b7eac8dc0340215b9d62a6e6dece57e1bf03e661b8836df142",
+     "referenceDigest": "6f8885832c7f08a36279dd8f5a7c1461699b9c3f476dc99d60b1c9260657e103",
+     "outputDigest": "fd55f1e05f49ff9080cbfe13d895b6821adfa8661b603c1a26f51954ce35d242",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "4567b539c30272f060f396d2a003c6db4b09ecd02e8a534821c9cf2886bd4e96"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.657,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "001f71721feb7624a528fdea",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c379fa626d35b13f888f203951fa06e72c71d0ee3e3dbfc96065bbc0bc2ad189",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.794,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "9729a2eaff471e1c2825bed8",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "view[8]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-b604a22fc18e19a7', 'to': 'n-1fff838447062dda', 'type': 'derived_from', 'support': 'VERIFIED'}, {'from': 'n-b604a22fc18e19a7', 'to': 'n-986d5c0ce6ae5bb9', 'type': 'derived_from', 'support': 'SUPPORTED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-b604a22fc18e19a7', 'to': 'n-1fff838447062dda', 'type': 'derived_from', 'support': 'DECLARED'}, {'from': 'n-b604a22fc18e19a7', 'to': 'n-986d5c0ce6ae5bb9', 'type': 'derived_from', 'support': 'SUPPORTED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}",
+      "view[9]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-1fff838447062dda', 'to': 'n-756e91dc05e84f5b', 'type': 'related_to', 'support': 'VERIFIED'}, {'from': 'n-b604a22fc18e19a7', 'to': 'n-1fff838447062dda', 'type': 'derived_from', 'support': 'VERIFIED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [{'from': 'n-1fff838447062dda', 'to': 'n-756e91dc05e84f5b', 'type': 'related_to', 'support': 'VERIFIED'}, {'from': 'n-b604a22fc18e19a7', 'to': 'n-1fff838447062dda', 'type': 'derived_from', 'support': 'DECLARED'}], 'provenanceGap': False, 'custody': {'events': 0, 'gaps': [], 'disputes': [], 'invalidAttestations': []}}"
+     ],
+     "inputDigest": "7697fc18e446f44da0f05e85b8c26e70129fcf026800d6d660d58f63d3408a75",
+     "referenceDigest": "7056f660f5f4512655d93df7a38bb1bb5c55217b30bc35cfb92f8ce8f9484b27",
+     "outputDigest": "723f24ae95babcb171b1d5db460365f33ef6e076de2be79ad16a03f0a0c18ef2",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "c9be132d8e0e185c5bf2b5ba9fb91c6ba18af6768672092a6a030644d88cc443"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0cb285e135622fb4a5716733f94449bca929f2adefd6c609a06e1bf8e68dbb6d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.988,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "cb68c45307d94fd9506170d7",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "70598cb0b087ab889ab382dd388226eee425ab59c41c37dfb1686273fa418e0f",
+     "referenceDigest": "565fcad6fd172de34c9959b7ddfedddccf9e9844059a52a672710a483b0f04d3",
+     "outputDigest": "aed7dc161c66852d6cbb1c0937a75847b090634f0390baca6b0349ba205dab09",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d13d3150ff7c18a9a9aa9d218998d76401afdf5253ef012dfd84daadffafee02"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.614,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.06,
+    "peakRssKb": 14424,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "355f78050101a5bc3a0bedba",
+    "bc4a75175d70628ef8bee47b",
+    "08ccd4cc6f9f1fe51511308a",
+    "9729a2eaff471e1c2825bed8"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-09/fault/duplicate-custody-counted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "DuplicateCustodyCounted",
+    "description": "Exact duplicate custody record counted again.",
+    "fault": "duplicate-custody-counted"
+   },
+   "adapter": {
+    "target_id": "BB-09/fault/duplicate-custody-counted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "DuplicateCustodyCounted",
+    "description": "Exact duplicate custody record counted again.",
+    "fault": "duplicate-custody-counted",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "946656712c0d9fa275b1944a",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "03c19b5da3d51efa55b1bfa1a59bac03a7075e9491ec8aed02f42c8be7c991d2",
+     "referenceDigest": "17e9338225988e8a6179512925ad201aa8f467525f4e433bc37e733186767782",
+     "outputDigest": "3260300a81edbe4f3300b941604a53a09ab89b200bf402329bc8b1a8600ec29d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.934,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "355f78050101a5bc3a0bedba",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "467b702fc1bd9907fed4d8105c55a902a1b9726b2694f0ca528508466901da4e",
+     "referenceDigest": "4dc423e23b6b174eecab58a37e1b4c1f11fcab1de9f93615317c7090571f4f06",
+     "outputDigest": "40ce066603db97a2a92b2dd8200cf6c7c3c17806a422660f846371a0e21ed952",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "8059dad9644a74ce4dac276a4bb12918a15f14ab728b2b1c584a23d3bdad5d4a"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.756,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3af47004f2138661ee16ade4",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e647fc68d35d9438795b1e0b5e2d3baf4afcaf232cb2744b0878ab594589738a",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.926,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bc4a75175d70628ef8bee47b",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "89a005dd4ba7b2251ab0ed67f13ff8f707917bd4dc04e68d653461c6b925cf1a",
+     "referenceDigest": "f4e3dbc749bbc29e081a436cfd41614d9ac122be782f5abf1593a53ea2d05b9b",
+     "outputDigest": "14fcf300577f253ebe242446cc1ad0735ffda43a49fa7913d9e0ab3f4c269535",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d5660432e1fba848ea849ed1fbbe11d272a7b7cd70f7ab283acd53e7fa636afe"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "1eebba18b5866e83054610fda994efffa860815a344fbf474b3a70672f05fcfc"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.605,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "36e1fae6dc017c9d9cda9606",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "custody_event[2].result: observed 'RECORDED', contract requires 'DUPLICATE'",
+      "view[6]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 3, 'gaps': ['ce-13da967950d3295f'], 'disputes': ['ce-3a9da43ac7445d7f'], 'invalidAttestations': ['ce-04415cda622b64c3']}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 2, 'gaps': ['ce-13da967950d3295f'], 'disputes': ['ce-3a9da43ac7445d7f'], 'invalidAttestations': ['ce-04415cda622b64c3']}}"
+     ],
+     "inputDigest": "d46cd4ee6b5c838d34d701fa76680cb0c3734e0557a9d1e79ad4bfcaa57e9209",
+     "referenceDigest": "2c7dab981a2d1ce88559f3d6a91e44f5b23638c4d38ba63457777ca2c52ce411",
+     "outputDigest": "cee208a0b204fa71fcbdef52242a0fbe2bde3b9ef6a415e91a3827b6557df0a5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "6fa266725890cc0e6ae9fe10a072f1cbc8a84bcc3798dcb203258ea45fec5bc8"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.015,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09d00286a78ddcf8907d8fc0",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3b0bfc4d1b9d51ae9c5443dac72795a388174df52e7ff1c6d851ab658c549ec6",
+     "referenceDigest": "def80b4a7e3e310a6a884f94ad845e84f78371baaed224f1336c9bc65c14dfae",
+     "outputDigest": "2fe931ed82b56603bda1a181836bcbe97521f56d6461af04a268906c69c3d99f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.183,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "08ccd4cc6f9f1fe51511308a",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "537b411bffe1f4b7eac8dc0340215b9d62a6e6dece57e1bf03e661b8836df142",
+     "referenceDigest": "6f8885832c7f08a36279dd8f5a7c1461699b9c3f476dc99d60b1c9260657e103",
+     "outputDigest": "49a95dafa0c92c5d11e13b2ea1c49839b900d3e5117e3b391917a8962b7aa59c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "b6dca1aa5cc716a19ad2a5cbcd10986daf6305e0e1cf3dd08aafb1ec82dc7c84"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.394,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "001f71721feb7624a528fdea",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c379fa626d35b13f888f203951fa06e72c71d0ee3e3dbfc96065bbc0bc2ad189",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.837,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "9729a2eaff471e1c2825bed8",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7697fc18e446f44da0f05e85b8c26e70129fcf026800d6d660d58f63d3408a75",
+     "referenceDigest": "7056f660f5f4512655d93df7a38bb1bb5c55217b30bc35cfb92f8ce8f9484b27",
+     "outputDigest": "febffe79b673baa56ba916be2c34b826946b9c5c33321b539834eb5b221834af",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "9f09a3af70fcb0a655a8e318b60fbf97499aedd1e3bfd25cf4d5e4ee9ec7c530"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "fbfbffca1018c24c624ba952f1ed980667846b2410fa2f1ffd0a725f7f7ce974"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.36,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "cb68c45307d94fd9506170d7",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "custody_event[2].result: observed 'RECORDED', contract requires 'DUPLICATE'",
+      "view[6]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 3, 'gaps': ['ce-e754c63001e13faa'], 'disputes': ['ce-52649f0ffc90846f'], 'invalidAttestations': ['ce-ad21ca2038017e52']}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 2, 'gaps': ['ce-e754c63001e13faa'], 'disputes': ['ce-52649f0ffc90846f'], 'invalidAttestations': ['ce-ad21ca2038017e52']}}"
+     ],
+     "inputDigest": "70598cb0b087ab889ab382dd388226eee425ab59c41c37dfb1686273fa418e0f",
+     "referenceDigest": "565fcad6fd172de34c9959b7ddfedddccf9e9844059a52a672710a483b0f04d3",
+     "outputDigest": "7b0eef08a2e53658b6b2531505245ed02a9a040fd1a5c1b863e621b26a56ccba",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "d0b10e7006ff806f8333659395f13bc2c9e21bcc42fb55ca2f69222d0b09990b"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc7a958a00343167565485f870fac469ce15181d838054320a6e402def26e1ee"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.473,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.066,
+    "peakRssKb": 14456,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "36e1fae6dc017c9d9cda9606",
+    "cb68c45307d94fd9506170d7"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-09/fault/invalid-attestation-accepted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "AttestationNotChecked",
+    "description": "Custody attestation never verified.",
+    "fault": "invalid-attestation-accepted"
+   },
+   "adapter": {
+    "target_id": "BB-09/fault/invalid-attestation-accepted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb09",
+    "cls": "AttestationNotChecked",
+    "description": "Custody attestation never verified.",
+    "fault": "invalid-attestation-accepted",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "946656712c0d9fa275b1944a",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "03c19b5da3d51efa55b1bfa1a59bac03a7075e9491ec8aed02f42c8be7c991d2",
+     "referenceDigest": "17e9338225988e8a6179512925ad201aa8f467525f4e433bc37e733186767782",
+     "outputDigest": "3260300a81edbe4f3300b941604a53a09ab89b200bf402329bc8b1a8600ec29d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "dea5f8e688731b7e9e14d472c77fc636259b5f7b0ff417463e36a455aa05166d"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.522,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "355f78050101a5bc3a0bedba",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "467b702fc1bd9907fed4d8105c55a902a1b9726b2694f0ca528508466901da4e",
+     "referenceDigest": "4dc423e23b6b174eecab58a37e1b4c1f11fcab1de9f93615317c7090571f4f06",
+     "outputDigest": "40ce066603db97a2a92b2dd8200cf6c7c3c17806a422660f846371a0e21ed952",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "8059dad9644a74ce4dac276a4bb12918a15f14ab728b2b1c584a23d3bdad5d4a"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.078,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3af47004f2138661ee16ade4",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e647fc68d35d9438795b1e0b5e2d3baf4afcaf232cb2744b0878ab594589738a",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.076,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bc4a75175d70628ef8bee47b",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "89a005dd4ba7b2251ab0ed67f13ff8f707917bd4dc04e68d653461c6b925cf1a",
+     "referenceDigest": "f4e3dbc749bbc29e081a436cfd41614d9ac122be782f5abf1593a53ea2d05b9b",
+     "outputDigest": "14fcf300577f253ebe242446cc1ad0735ffda43a49fa7913d9e0ab3f4c269535",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "d5660432e1fba848ea849ed1fbbe11d272a7b7cd70f7ab283acd53e7fa636afe"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "1eebba18b5866e83054610fda994efffa860815a344fbf474b3a70672f05fcfc"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.724,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "36e1fae6dc017c9d9cda9606",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "custody_event[5].result: observed 'RECORDED', contract requires 'INVALID_ATTESTATION'",
+      "view[6]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 3, 'gaps': ['ce-13da967950d3295f'], 'disputes': ['ce-3a9da43ac7445d7f'], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 2, 'gaps': ['ce-13da967950d3295f'], 'disputes': ['ce-3a9da43ac7445d7f'], 'invalidAttestations': ['ce-04415cda622b64c3']}}"
+     ],
+     "inputDigest": "d46cd4ee6b5c838d34d701fa76680cb0c3734e0557a9d1e79ad4bfcaa57e9209",
+     "referenceDigest": "2c7dab981a2d1ce88559f3d6a91e44f5b23638c4d38ba63457777ca2c52ce411",
+     "outputDigest": "1634ef7635eda95a7b45768e452a786f981e1b24c294fa23fe5a84e5bbc52eaa",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0eb4d6dad3b7dba8e62ea3fde095411ef23f8b7c25e1899424d3062907718911"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.31,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09d00286a78ddcf8907d8fc0",
+     "category": "conflicting-evidence-identities",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3b0bfc4d1b9d51ae9c5443dac72795a388174df52e7ff1c6d851ab658c549ec6",
+     "referenceDigest": "def80b4a7e3e310a6a884f94ad845e84f78371baaed224f1336c9bc65c14dfae",
+     "outputDigest": "2fe931ed82b56603bda1a181836bcbe97521f56d6461af04a268906c69c3d99f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "42068f85369d0bb1060928ff44d247b47ab95967ce43835bcc38ed49dcaf6561"
+      },
+      {
+       "step": 2,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      },
+      {
+       "step": 3,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "27c6bea845c254d62be3ff502510ed7fca1af07ecb45dd1dbfc97666deec2698"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.287,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "08ccd4cc6f9f1fe51511308a",
+     "category": "forbidden-cycles",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "537b411bffe1f4b7eac8dc0340215b9d62a6e6dece57e1bf03e661b8836df142",
+     "referenceDigest": "6f8885832c7f08a36279dd8f5a7c1461699b9c3f476dc99d60b1c9260657e103",
+     "outputDigest": "49a95dafa0c92c5d11e13b2ea1c49839b900d3e5117e3b391917a8962b7aa59c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 8,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "8cd7ab942c2c2209df0b7dc1b0df92fba75846608c64d0b88350bb45c63aea6a"
+      },
+      {
+       "step": 9,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 10,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "b6dca1aa5cc716a19ad2a5cbcd10986daf6305e0e1cf3dd08aafb1ec82dc7c84"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.733,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "001f71721feb7624a528fdea",
+     "category": "cross-scope-references",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c379fa626d35b13f888f203951fa06e72c71d0ee3e3dbfc96065bbc0bc2ad189",
+     "referenceDigest": "8f87a3bbd644dc339b49f42cd7c8c349d4f54e4ac3a4f88afb46e9340d89a277",
+     "outputDigest": "5c52e483a1036ea066f8ee2604104529d714f2b24d20f7cbb56e5b17c58a3db4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 7,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.069,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "9729a2eaff471e1c2825bed8",
+     "category": "derivation-paths-support-and-missing-provenance",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7697fc18e446f44da0f05e85b8c26e70129fcf026800d6d660d58f63d3408a75",
+     "referenceDigest": "7056f660f5f4512655d93df7a38bb1bb5c55217b30bc35cfb92f8ce8f9484b27",
+     "outputDigest": "febffe79b673baa56ba916be2c34b826946b9c5c33321b539834eb5b221834af",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 2,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 3,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 4,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "cc5596e7e6beca4f355ff9a0a2a6f6644f872d4c4e4dbfd3ba9a3f02ac7f05f5"
+      },
+      {
+       "step": 5,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 6,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 7,
+       "op": "add_edge",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 8,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "9f09a3af70fcb0a655a8e318b60fbf97499aedd1e3bfd25cf4d5e4ee9ec7c530"
+      },
+      {
+       "step": 9,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "fbfbffca1018c24c624ba952f1ed980667846b2410fa2f1ffd0a725f7f7ce974"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.321,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "cb68c45307d94fd9506170d7",
+     "category": "custody-duplicate-dispute-gap-attestation",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "custody_event[5].result: observed 'RECORDED', contract requires 'INVALID_ATTESTATION'",
+      "view[6]: observed {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 3, 'gaps': ['ce-e754c63001e13faa'], 'disputes': ['ce-52649f0ffc90846f'], 'invalidAttestations': []}}, contract requires {'result': 'OK', 'identityConflicts': [], 'edges': [], 'provenanceGap': False, 'custody': {'events': 2, 'gaps': ['ce-e754c63001e13faa'], 'disputes': ['ce-52649f0ffc90846f'], 'invalidAttestations': ['ce-ad21ca2038017e52']}}"
+     ],
+     "inputDigest": "70598cb0b087ab889ab382dd388226eee425ab59c41c37dfb1686273fa418e0f",
+     "referenceDigest": "565fcad6fd172de34c9959b7ddfedddccf9e9844059a52a672710a483b0f04d3",
+     "outputDigest": "a352b6359dbd6682a53c6fa6bddf8c06ab65598db606045217c54e48198b00b2",
+     "steps": [
+      {
+       "step": 0,
+       "op": "add_node",
+       "status": "OK",
+       "outputDigest": "37a62d5c271ccea3e023339deefe344bcd6e85a779920209b2a9727e1cac9d04"
+      },
+      {
+       "step": 1,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 2,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "77714e92fa752c4dffc90217d226056d7502fbacfb81b570dfd0954a74c944c7"
+      },
+      {
+       "step": 3,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "f42236aded0d66548a41a4c475277eb172ef484c599f4fdd24c1f4335df9ff04"
+      },
+      {
+       "step": 4,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "9af69b47e15f379983e147b96b672b938cf1dc111a5e2fe717d065be19cc596c"
+      },
+      {
+       "step": 5,
+       "op": "custody_event",
+       "status": "OK",
+       "outputDigest": "2ad14663a2663671a3c528466216b6d07116210a2c3198e9f948aa74068c80d1"
+      },
+      {
+       "step": 6,
+       "op": "view",
+       "status": "OK",
+       "outputDigest": "219e5f1214cabf4e04e504388662452fa754b248013a179734989ed16b5dedc7"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.13,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.083,
+    "peakRssKb": 14444,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "36e1fae6dc017c9d9cda9606",
+    "cb68c45307d94fd9506170d7"
+   ]
+  }
+ ],
+ "referenceEngineChecks": [],
+ "productTargets": [
+  {
+   "target": {
+    "target_id": "veritrace-integrated-deployment",
+    "kind": "INTEGRATED_VERITRACE_DEPLOYMENT",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+  },
+  {
+   "target": {
+    "target_id": "veritrace-approved-local-api",
+    "kind": "APPROVED_LOCAL_API",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+  },
+  {
+   "target": {
+    "target_id": "genuine-compellio-registry",
+    "kind": "GENUINE_COMPELLIO_REGISTRY",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine Registry not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "Genuine Registry not reachable or authorized from this cloud environment."
+  },
+  {
+   "target": {
+    "target_id": "genuine-bcbcti",
+    "kind": "GENUINE_BCBCTI",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+  }
+ ],
+ "metamorphic": [
+  {
+   "name": "foreign-and-unknown-indistinguishable",
+   "ok": true,
+   "n": 2
+  }
+ ],
+ "mocks": [],
+ "historicalEvidence": [],
+ "scopeLimits": [],
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "survivingIncorrectTargets": [],
+ "formalStatus": "BLOCKED",
+ "formalPrerequisites": [
+  "Integrated custody and provenance view (M01/M06/M10/M11/M22, P20) with persistence and tenant-scoped storage",
+  "Approved graph endpoint types and support precedence (OD-G-1, OD-G-6) and custody attestation scheme (SC-11, SC-19)"
+ ],
+ "durationS": 0.482,
+ "resultDigest": "3fe36147a2201db0e207f0b1d4a53b42fff88e1177616ada5b5a24566d81848c"
+}

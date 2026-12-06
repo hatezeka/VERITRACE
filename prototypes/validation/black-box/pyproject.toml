@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veritrace-d02"
+version = "0.1.0"
+description = "VERITRACE D02 independent black-box evaluation harness (prototype; not a product component)"
+requires-python = ">=3.12"
+dependencies = ["cryptography==51.0.1", "rfc8785==0.1.4"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "hypothesis==6.170.28", "coverage==7.18.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"
+markers = ["slow: process-heavy scenario executions (BB-16 clean install, BB-18 load)"]
+
+[tool.coverage.run]
+branch = true
+source = ["veritrace_d02"]
+omit = ["*/veritrace_d02/targets/*", "*/veritrace_d02/__main__.py"]
+
+[tool.coverage.report]
+show_missing = false
+skip_covered = false

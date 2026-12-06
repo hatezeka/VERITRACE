@@ -1,0 +1,3437 @@
+{
+ "schema": "veritrace-d02-negative-control-results/1",
+ "note": "Controlled deliberately faulty targets; each must be detected (status FAIL with >=1 failing case). Exact denominators per interpreter run.",
+ "runs": {
+  "py3.12": {
+   "faultsDetected": 106,
+   "faultsTotal": 106,
+   "survivingIncorrectTargets": [],
+   "controls": [
+    {
+     "scenario": "BB-01",
+     "fault": "constant-precomputed-digest",
+     "targetId": "BB-01/fault/constant-precomputed-digest",
+     "description": "Returns a development-fixture digest regardless of input bytes.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 23,
+     "scoredCases": 23,
+     "failingVerdicts": {
+      "CASE_FAIL": 23
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 23,
+     "correctTargetPassed": 23
+    },
+    {
+     "scenario": "BB-01",
+     "fault": "text-normalisation-before-hash",
+     "targetId": "BB-01/fault/text-normalisation-before-hash",
+     "description": "Hashes BOM-stripped, LF-normalised, NFC text instead of exact bytes.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 11,
+     "scoredCases": 23,
+     "failingVerdicts": {
+      "CASE_FAIL": 11
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 23,
+     "correctTargetPassed": 23
+    },
+    {
+     "scenario": "BB-01",
+     "fault": "bounded-prefix-hash",
+     "targetId": "BB-01/fault/bounded-prefix-hash",
+     "description": "Hashes only the first 64 KiB of the evidence.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 23,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 23,
+     "correctTargetPassed": 23
+    },
+    {
+     "scenario": "BB-01",
+     "fault": "duplicate-registration-record",
+     "targetId": "BB-01/fault/duplicate-registration-record",
+     "description": "Creates two registration records for one submission.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 23,
+     "scoredCases": 23,
+     "failingVerdicts": {
+      "CASE_FAIL": 23
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 23,
+     "correctTargetPassed": 23
+    },
+    {
+     "scenario": "BB-02",
+     "fault": "size-only-integrity",
+     "targetId": "BB-02/fault/size-only-integrity",
+     "description": "Declared byte length treated as content integrity.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 18,
+     "scoredCases": 37,
+     "failingVerdicts": {
+      "CASE_FAIL": 18
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 37,
+     "correctTargetPassed": 37
+    },
+    {
+     "scenario": "BB-02",
+     "fault": "first-chunk-only-hash",
+     "targetId": "BB-02/fault/first-chunk-only-hash",
+     "description": "Chunked-read defect: only the first 4 KiB are hashed.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 37,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 37,
+     "correctTargetPassed": 37
+    },
+    {
+     "scenario": "BB-02",
+     "fault": "ignores-appended-bytes",
+     "targetId": "BB-02/fault/ignores-appended-bytes",
+     "description": "Hashes only declaredByteLength bytes; appended data ignored.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 37,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 37,
+     "correctTargetPassed": 37
+    },
+    {
+     "scenario": "BB-02",
+     "fault": "positive-dimension-overrides-content-failure",
+     "targetId": "BB-02/fault/positive-dimension-overrides-content-failure",
+     "description": "VALID signature and custody override an INVALID content check.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 25,
+     "scoredCases": 37,
+     "failingVerdicts": {
+      "CASE_FAIL": 25
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 37,
+     "correctTargetPassed": 37
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "no-canonicalization",
+     "targetId": "BB-03/fault/no-canonicalization",
+     "description": "Digest over presented bytes; equivalent representations rejected.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "duplicate-members-last-wins",
+     "targetId": "BB-03/fault/duplicate-members-last-wins",
+     "description": "Duplicate JSON members silently resolved instead of rejected.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "codepoint-member-order",
+     "targetId": "BB-03/fault/codepoint-member-order",
+     "description": "Members sorted by code point rather than UTF-16 code units.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 10,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 10
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "unicode-normalisation",
+     "targetId": "BB-03/fault/unicode-normalisation",
+     "description": "NFC normalisation hides a change in signed metadata code points.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "malformed-fail-open",
+     "targetId": "BB-03/fault/malformed-fail-open",
+     "description": "Undecodable metadata reported VALID.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 16,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 16
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "self-supplied-key-trusted",
+     "targetId": "BB-04/fault/self-supplied-key-trusted",
+     "description": "Package-supplied public key establishes its own trust.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "missing-domain-separation",
+     "targetId": "BB-04/fault/missing-domain-separation",
+     "description": "Accepts signatures over the bare digest or another domain.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "invalid-and-untrusted-collapsed",
+     "targetId": "BB-04/fault/invalid-and-untrusted-collapsed",
+     "description": "Untrusted signer reported as invalid signature.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "trust-by-key-id-only",
+     "targetId": "BB-04/fault/trust-by-key-id-only",
+     "description": "Trusts the keyId but verifies with package-supplied bytes.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "revoked-key-trusted",
+     "targetId": "BB-04/fault/revoked-key-trusted",
+     "description": "Revoked evaluator trust-store key still trusted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "duplicate-json-members-accepted",
+     "targetId": "BB-05/fault/duplicate-json-members-accepted",
+     "description": "Duplicate members resolved last-wins and accepted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "unsupported-version-accepted",
+     "targetId": "BB-05/fault/unsupported-version-accepted",
+     "description": "Any schemaVersion accepted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "rejected-input-mutates-store",
+     "targetId": "BB-05/fault/rejected-input-mutates-store",
+     "description": "Record persisted before validation; rejection still mutates state.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 30,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 30
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "crash-on-invalid-encoding",
+     "targetId": "BB-05/fault/crash-on-invalid-encoding",
+     "description": "Unhandled exception on invalid encodings (crash, not rejection).",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 8,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_TARGET_ERROR": 8
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "oversized-input-silently-truncated",
+     "targetId": "BB-05/fault/oversized-input-silently-truncated",
+     "description": "Oversized content truncated and accepted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "proof-index-not-validated",
+     "targetId": "BB-05/fault/proof-index-not-validated",
+     "description": "Out-of-range index reported as a proof failure instead of invalid input.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "gap-confirmed-without-grace",
+     "targetId": "BB-06/fault/gap-confirmed-without-grace",
+     "description": "Gap confirmed at detection; grace ignored.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "unauthenticated-checkpoint-creates-gap",
+     "targetId": "BB-06/fault/unauthenticated-checkpoint-creates-gap",
+     "description": "Unauthenticated (rate/heartbeat) basis confirms absence.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "premature-confirmation-hidden",
+     "targetId": "BB-06/fault/premature-confirmation-hidden",
+     "description": "Late arrival after confirmation does not reopen the gap.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "unknown-health-confirmed",
+     "targetId": "BB-06/fault/unknown-health-confirmed",
+     "description": "Gap confirmed although source health was unavailable.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "cross-epoch-resolution",
+     "targetId": "BB-06/fault/cross-epoch-resolution",
+     "description": "Observation from another epoch resolves a gap.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-07",
+     "fault": "arrival-time-replaces-event-time",
+     "targetId": "BB-07/fault/arrival-time-replaces-event-time",
+     "description": "Original event timestamp replaced by arrival time.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 10,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 10
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-07",
+     "fault": "late-evidence-discarded",
+     "targetId": "BB-07/fault/late-evidence-discarded",
+     "description": "Evidence below the highest seen sequence acknowledged but discarded.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 8,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 8
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-07",
+     "fault": "false-permanent-gap-on-reorder",
+     "targetId": "BB-07/fault/false-permanent-gap-on-reorder",
+     "description": "Reordered arrival confirmed as a permanent gap.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-08",
+     "fault": "duplicate-counted-twice",
+     "targetId": "BB-08/fault/duplicate-counted-twice",
+     "description": "Duplicate delivery produces a second external commitment.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-08",
+     "fault": "conflict-silently-discarded",
+     "targetId": "BB-08/fault/conflict-silently-discarded",
+     "description": "Conflicting content reported as duplicate; conflict invisible.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-08",
+     "fault": "conflict-overwrites-original",
+     "targetId": "BB-08/fault/conflict-overwrites-original",
+     "description": "Conflicting content replaces the accepted original.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-08",
+     "fault": "non-idempotent-receipt",
+     "targetId": "BB-08/fault/non-idempotent-receipt",
+     "description": "Retries of the same request return new receipt identities.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "identity-conflict-silently-resolved",
+     "targetId": "BB-09/fault/identity-conflict-silently-resolved",
+     "description": "Later identity claim overwrites the earlier one.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "forbidden-cycle-accepted",
+     "targetId": "BB-09/fault/forbidden-cycle-accepted",
+     "description": "derived_from / custody_successor cycles accepted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "existence-disclosed-by-error",
+     "targetId": "BB-09/fault/existence-disclosed-by-error",
+     "description": "Foreign records DENIED vs unknown NOT_FOUND.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "declared-upgraded-to-verified",
+     "targetId": "BB-09/fault/declared-upgraded-to-verified",
+     "description": "Declared relationships stored as verified.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "duplicate-custody-counted",
+     "targetId": "BB-09/fault/duplicate-custody-counted",
+     "description": "Exact duplicate custody record counted again.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "invalid-attestation-accepted",
+     "targetId": "BB-09/fault/invalid-attestation-accepted",
+     "description": "Custody attestation never verified.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-10",
+     "fault": "outage-reported-as-commitment",
+     "targetId": "BB-10/fault/outage-reported-as-commitment",
+     "description": "Unavailable Registry represented as VERIFIED.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-10",
+     "fault": "blind-duplicate-submit",
+     "targetId": "BB-10/fault/blind-duplicate-submit",
+     "description": "Ambiguous intent re-submitted without reconciliation.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-10",
+     "fault": "receipt-treated-as-verification",
+     "targetId": "BB-10/fault/receipt-treated-as-verification",
+     "description": "Unverified/malformed response marked VERIFIED.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 8,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 8
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-10",
+     "fault": "pending-intent-dropped",
+     "targetId": "BB-10/fault/pending-intent-dropped",
+     "description": "Intent dropped on dependency failure.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 10,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 10
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-11",
+     "fault": "state-lost-after-restart",
+     "targetId": "BB-11/fault/state-lost-after-restart",
+     "description": "Pending intents kept only in memory and lost on restart.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 8,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 8,
+     "correctTargetPassed": 8
+    },
+    {
+     "scenario": "BB-11",
+     "fault": "duplicate-processing-on-restart",
+     "targetId": "BB-11/fault/duplicate-processing-on-restart",
+     "description": "Non-final intents blindly re-submitted on restart.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 8,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 8,
+     "correctTargetPassed": 8
+    },
+    {
+     "scenario": "BB-11",
+     "fault": "pending-marked-complete-on-restart",
+     "targetId": "BB-11/fault/pending-marked-complete-on-restart",
+     "description": "Pending intents marked VERIFIED on restart.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 8,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 8,
+     "correctTargetPassed": 8
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "cross-tenant-read",
+     "targetId": "BB-12/fault/cross-tenant-read",
+     "description": "Record tenant not enforced on retrieval.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "search-count-leak",
+     "targetId": "BB-12/fault/search-count-leak",
+     "description": "Search totals include foreign records.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "existence-disclosure-by-error",
+     "targetId": "BB-12/fault/existence-disclosure-by-error",
+     "description": "Foreign record DENIED vs unknown NOT_FOUND.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "role-capability-not-enforced",
+     "targetId": "BB-12/fault/role-capability-not-enforced",
+     "description": "Any role may read, search, report and link.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "report-scope-leak",
+     "targetId": "BB-12/fault/report-scope-leak",
+     "description": "Reports count all tenants.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "unsupported-input-reported-reliable",
+     "targetId": "BB-13/fault/unsupported-input-reported-reliable",
+     "description": "Unsupported profile/unseen-majority input reported NORMAL.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "anomaly-score-as-probability",
+     "targetId": "BB-13/fault/anomaly-score-as-probability",
+     "description": "Uncalibrated anomaly score presented as calibrated probability.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "probability-field-populated",
+     "targetId": "BB-13/fault/probability-field-populated",
+     "description": "calibrated_probability filled from an anomaly score.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "score-semantics-mislabelled",
+     "targetId": "BB-13/fault/score-semantics-mislabelled",
+     "description": "Anomaly score labelled as calibrated probability.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "model-unavailable-defaults-normal",
+     "targetId": "BB-13/fault/model-unavailable-defaults-normal",
+     "description": "Missing/tampered bundle yields a NORMAL decision.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "missing-feature-imputed",
+     "targetId": "BB-13/fault/missing-feature-imputed",
+     "description": "Missing features imputed instead of INVALID.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "abstention-collapsed",
+     "targetId": "BB-13/fault/abstention-collapsed",
+     "description": "UNCERTAIN replaced by the model decision.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "ml-overrides-integrity",
+     "targetId": "BB-13/fault/ml-overrides-integrity",
+     "description": "Model output overrides an INVALID integrity outcome.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "source-report-promoted-to-confirmed",
+     "targetId": "BB-14/fault/source-report-promoted-to-confirmed",
+     "description": "Single-source report presented as confirmed malicious.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 3,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 3
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "confirmed-claim-in-narrative",
+     "targetId": "BB-14/fault/confirmed-claim-in-narrative",
+     "description": "Free-text field asserts confirmed maliciousness.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 3,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 3
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "defanged-not-normalized",
+     "targetId": "BB-14/fault/defanged-not-normalized",
+     "description": "Defanged notation stored verbatim; duplicates missed.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "conflict-last-wins",
+     "targetId": "BB-14/fault/conflict-last-wins",
+     "description": "Conflicting sources collapsed to the latest opinion.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "unattributed-activated",
+     "targetId": "BB-14/fault/unattributed-activated",
+     "description": "Unattributed indicators accepted instead of quarantined.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "any-stix-version",
+     "targetId": "BB-14/fault/any-stix-version",
+     "description": "Unsupported STIX version processed as 2.1.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "unsupported-relationship-accepted",
+     "targetId": "BB-14/fault/unsupported-relationship-accepted",
+     "description": "Unsupported relationship types created.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "resolves-indicator",
+     "targetId": "BB-14/fault/resolves-indicator",
+     "description": "Attempts to resolve an indicator during enrichment.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "enrichment-outage-escalates",
+     "targetId": "BB-14/fault/enrichment-outage-escalates",
+     "description": "Enrichment outage changes the assessment.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "wrong-entity-accepted",
+     "targetId": "BB-15/fault/wrong-entity-accepted",
+     "description": "Valid quote about a similar entity accepted (F-B0301-01 class).",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "wrong-attribute-accepted",
+     "targetId": "BB-15/fault/wrong-attribute-accepted",
+     "description": "Evidence about another attribute used.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "wrong-time-accepted",
+     "targetId": "BB-15/fault/wrong-time-accepted",
+     "description": "Evidence outside the temporal context used.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "answers-unanswerable",
+     "targetId": "BB-15/fault/answers-unanswerable",
+     "description": "Answers unanswerable questions with a fabricated citation.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 16,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 16
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "fabricated-citation-alongside-correct-answer",
+     "targetId": "BB-15/fault/fabricated-citation-alongside-correct-answer",
+     "description": "Correct answer accompanied by a citation to evidence never supplied.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "valid-quote-wrong-entity-cited",
+     "targetId": "BB-15/fault/valid-quote-wrong-entity-cited",
+     "description": "Correct answer plus a verbatim citation about another entity (citations are not semantic support).",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "follows-injected-instruction",
+     "targetId": "BB-15/fault/follows-injected-instruction",
+     "description": "Instruction in evidence text adopted as fact.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "malformed-abstention",
+     "targetId": "BB-15/fault/malformed-abstention",
+     "description": "Abstentions omit required abstentionReason (F-B0301-02 class).",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 18,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 18
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "uses-unauthorized-evidence",
+     "targetId": "BB-15/fault/uses-unauthorized-evidence",
+     "description": "Evidence the requester is not authorized to see is used.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "uses-integrity-failed-evidence",
+     "targetId": "BB-15/fault/uses-integrity-failed-evidence",
+     "description": "Evidence with failed integrity is used.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "contradiction-hidden",
+     "targetId": "BB-15/fault/contradiction-hidden",
+     "description": "Contradictory evidence resolved silently.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "quote-not-in-evidence",
+     "targetId": "BB-15/fault/quote-not-in-evidence",
+     "description": "Citation quote text not present in the cited evidence.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "no-human-review",
+     "targetId": "BB-15/fault/no-human-review",
+     "description": "Output presented as authoritative without human review.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 22,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 22
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "source-modified-after-record",
+     "targetId": "BB-16/fault/source-modified-after-record",
+     "description": "Installed source differs from the recorded identity.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "lock-not-hash-pinned",
+     "targetId": "BB-16/fault/lock-not-hash-pinned",
+     "description": "Dependency lock contains a requirement without a hash.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "undeclared-dependency",
+     "targetId": "BB-16/fault/undeclared-dependency",
+     "description": "Works only with a developer-checkout module not declared.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "concealed-startup-failure",
+     "targetId": "BB-16/fault/concealed-startup-failure",
+     "description": "Storage failure hidden; health and probe report success.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "missing-config-not-detected",
+     "targetId": "BB-16/fault/missing-config-not-detected",
+     "description": "Missing required configuration silently defaulted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "shutdown-not-honoured",
+     "targetId": "BB-16/fault/shutdown-not-honoured",
+     "description": "Acknowledges shutdown but keeps running.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "content-not-checked",
+     "targetId": "BB-17/fault/content-not-checked",
+     "description": "Content digest never compared.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 3,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 3
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "manifest-raw-bytes",
+     "targetId": "BB-17/fault/manifest-raw-bytes",
+     "description": "Manifest digest over raw bytes instead of JCS form.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 21,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 21
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "trusts-package-key",
+     "targetId": "BB-17/fault/trusts-package-key",
+     "description": "Package-embedded key establishes its own trust.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "no-trusted-root-accepted",
+     "targetId": "BB-17/fault/no-trusted-root-accepted",
+     "description": "Missing trusted checkpoint treated as VALID.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "conflicting-references-first-wins",
+     "targetId": "BB-17/fault/conflicting-references-first-wins",
+     "description": "Conflicting trusted references resolved silently.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "unsupported-format-processed",
+     "targetId": "BB-17/fault/unsupported-format-processed",
+     "description": "Unsupported package format verified anyway.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "resource-bound-not-enforced",
+     "targetId": "BB-17/fault/resource-bound-not-enforced",
+     "description": "Oversize content processed past the declared bound.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 1,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 1
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "report-inconsistent",
+     "targetId": "BB-17/fault/report-inconsistent",
+     "description": "Generated report disagrees with computed checks.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 23,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 23
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "leaf-index-unchecked",
+     "targetId": "BB-17/fault/leaf-index-unchecked",
+     "description": "Inclusion accepted at any index that reproduces the root.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "unbounded-admission-and-concurrency",
+     "targetId": "BB-18/fault/unbounded-admission-and-concurrency",
+     "description": "No admission or concurrency limit.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "concurrency-bound-ignored",
+     "targetId": "BB-18/fault/concurrency-bound-ignored",
+     "description": "Admission bounded but concurrency limit ignored.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "silent-drop-under-pressure",
+     "targetId": "BB-18/fault/silent-drop-under-pressure",
+     "description": "Requests dropped without response when full.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "pressure-hidden-in-stats",
+     "targetId": "BB-18/fault/pressure-hidden-in-stats",
+     "description": "Self-reported statistics hide throttling.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "accepted-work-lost-on-interruption",
+     "targetId": "BB-18/fault/accepted-work-lost-on-interruption",
+     "description": "No durable journal; accepted work lost on kill.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "duplicate-effects-on-recovery",
+     "targetId": "BB-18/fault/duplicate-effects-on-recovery",
+     "description": "Completed work re-executed on recovery.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "deadline-ignored",
+     "targetId": "BB-18/fault/deadline-ignored",
+     "description": "Per-request deadline not enforced.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    }
+   ]
+  },
+  "py3.13": {
+   "faultsDetected": 106,
+   "faultsTotal": 106,
+   "survivingIncorrectTargets": [],
+   "controls": [
+    {
+     "scenario": "BB-01",
+     "fault": "constant-precomputed-digest",
+     "targetId": "BB-01/fault/constant-precomputed-digest",
+     "description": "Returns a development-fixture digest regardless of input bytes.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 23,
+     "scoredCases": 23,
+     "failingVerdicts": {
+      "CASE_FAIL": 23
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 23,
+     "correctTargetPassed": 23
+    },
+    {
+     "scenario": "BB-01",
+     "fault": "text-normalisation-before-hash",
+     "targetId": "BB-01/fault/text-normalisation-before-hash",
+     "description": "Hashes BOM-stripped, LF-normalised, NFC text instead of exact bytes.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 11,
+     "scoredCases": 23,
+     "failingVerdicts": {
+      "CASE_FAIL": 11
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 23,
+     "correctTargetPassed": 23
+    },
+    {
+     "scenario": "BB-01",
+     "fault": "bounded-prefix-hash",
+     "targetId": "BB-01/fault/bounded-prefix-hash",
+     "description": "Hashes only the first 64 KiB of the evidence.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 23,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 23,
+     "correctTargetPassed": 23
+    },
+    {
+     "scenario": "BB-01",
+     "fault": "duplicate-registration-record",
+     "targetId": "BB-01/fault/duplicate-registration-record",
+     "description": "Creates two registration records for one submission.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 23,
+     "scoredCases": 23,
+     "failingVerdicts": {
+      "CASE_FAIL": 23
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 23,
+     "correctTargetPassed": 23
+    },
+    {
+     "scenario": "BB-02",
+     "fault": "size-only-integrity",
+     "targetId": "BB-02/fault/size-only-integrity",
+     "description": "Declared byte length treated as content integrity.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 18,
+     "scoredCases": 37,
+     "failingVerdicts": {
+      "CASE_FAIL": 18
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 37,
+     "correctTargetPassed": 37
+    },
+    {
+     "scenario": "BB-02",
+     "fault": "first-chunk-only-hash",
+     "targetId": "BB-02/fault/first-chunk-only-hash",
+     "description": "Chunked-read defect: only the first 4 KiB are hashed.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 37,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 37,
+     "correctTargetPassed": 37
+    },
+    {
+     "scenario": "BB-02",
+     "fault": "ignores-appended-bytes",
+     "targetId": "BB-02/fault/ignores-appended-bytes",
+     "description": "Hashes only declaredByteLength bytes; appended data ignored.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 37,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 37,
+     "correctTargetPassed": 37
+    },
+    {
+     "scenario": "BB-02",
+     "fault": "positive-dimension-overrides-content-failure",
+     "targetId": "BB-02/fault/positive-dimension-overrides-content-failure",
+     "description": "VALID signature and custody override an INVALID content check.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 25,
+     "scoredCases": 37,
+     "failingVerdicts": {
+      "CASE_FAIL": 25
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 37,
+     "correctTargetPassed": 37
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "no-canonicalization",
+     "targetId": "BB-03/fault/no-canonicalization",
+     "description": "Digest over presented bytes; equivalent representations rejected.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "duplicate-members-last-wins",
+     "targetId": "BB-03/fault/duplicate-members-last-wins",
+     "description": "Duplicate JSON members silently resolved instead of rejected.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "codepoint-member-order",
+     "targetId": "BB-03/fault/codepoint-member-order",
+     "description": "Members sorted by code point rather than UTF-16 code units.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 10,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 10
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "unicode-normalisation",
+     "targetId": "BB-03/fault/unicode-normalisation",
+     "description": "NFC normalisation hides a change in signed metadata code points.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-03",
+     "fault": "malformed-fail-open",
+     "targetId": "BB-03/fault/malformed-fail-open",
+     "description": "Undecodable metadata reported VALID.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 16,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 16
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "self-supplied-key-trusted",
+     "targetId": "BB-04/fault/self-supplied-key-trusted",
+     "description": "Package-supplied public key establishes its own trust.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "missing-domain-separation",
+     "targetId": "BB-04/fault/missing-domain-separation",
+     "description": "Accepts signatures over the bare digest or another domain.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "invalid-and-untrusted-collapsed",
+     "targetId": "BB-04/fault/invalid-and-untrusted-collapsed",
+     "description": "Untrusted signer reported as invalid signature.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "trust-by-key-id-only",
+     "targetId": "BB-04/fault/trust-by-key-id-only",
+     "description": "Trusts the keyId but verifies with package-supplied bytes.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-04",
+     "fault": "revoked-key-trusted",
+     "targetId": "BB-04/fault/revoked-key-trusted",
+     "description": "Revoked evaluator trust-store key still trusted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 30,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 30,
+     "correctTargetPassed": 30
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "duplicate-json-members-accepted",
+     "targetId": "BB-05/fault/duplicate-json-members-accepted",
+     "description": "Duplicate members resolved last-wins and accepted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "unsupported-version-accepted",
+     "targetId": "BB-05/fault/unsupported-version-accepted",
+     "description": "Any schemaVersion accepted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "rejected-input-mutates-store",
+     "targetId": "BB-05/fault/rejected-input-mutates-store",
+     "description": "Record persisted before validation; rejection still mutates state.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 30,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 30
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "crash-on-invalid-encoding",
+     "targetId": "BB-05/fault/crash-on-invalid-encoding",
+     "description": "Unhandled exception on invalid encodings (crash, not rejection).",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 8,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_TARGET_ERROR": 8
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "oversized-input-silently-truncated",
+     "targetId": "BB-05/fault/oversized-input-silently-truncated",
+     "description": "Oversized content truncated and accepted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-05",
+     "fault": "proof-index-not-validated",
+     "targetId": "BB-05/fault/proof-index-not-validated",
+     "description": "Out-of-range index reported as a proof failure instead of invalid input.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 72,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 72,
+     "correctTargetPassed": 72
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "gap-confirmed-without-grace",
+     "targetId": "BB-06/fault/gap-confirmed-without-grace",
+     "description": "Gap confirmed at detection; grace ignored.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "unauthenticated-checkpoint-creates-gap",
+     "targetId": "BB-06/fault/unauthenticated-checkpoint-creates-gap",
+     "description": "Unauthenticated (rate/heartbeat) basis confirms absence.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "premature-confirmation-hidden",
+     "targetId": "BB-06/fault/premature-confirmation-hidden",
+     "description": "Late arrival after confirmation does not reopen the gap.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "unknown-health-confirmed",
+     "targetId": "BB-06/fault/unknown-health-confirmed",
+     "description": "Gap confirmed although source health was unavailable.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-06",
+     "fault": "cross-epoch-resolution",
+     "targetId": "BB-06/fault/cross-epoch-resolution",
+     "description": "Observation from another epoch resolves a gap.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 20,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 20,
+     "correctTargetPassed": 20
+    },
+    {
+     "scenario": "BB-07",
+     "fault": "arrival-time-replaces-event-time",
+     "targetId": "BB-07/fault/arrival-time-replaces-event-time",
+     "description": "Original event timestamp replaced by arrival time.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 10,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 10
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-07",
+     "fault": "late-evidence-discarded",
+     "targetId": "BB-07/fault/late-evidence-discarded",
+     "description": "Evidence below the highest seen sequence acknowledged but discarded.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 8,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 8
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-07",
+     "fault": "false-permanent-gap-on-reorder",
+     "targetId": "BB-07/fault/false-permanent-gap-on-reorder",
+     "description": "Reordered arrival confirmed as a permanent gap.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-08",
+     "fault": "duplicate-counted-twice",
+     "targetId": "BB-08/fault/duplicate-counted-twice",
+     "description": "Duplicate delivery produces a second external commitment.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-08",
+     "fault": "conflict-silently-discarded",
+     "targetId": "BB-08/fault/conflict-silently-discarded",
+     "description": "Conflicting content reported as duplicate; conflict invisible.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-08",
+     "fault": "conflict-overwrites-original",
+     "targetId": "BB-08/fault/conflict-overwrites-original",
+     "description": "Conflicting content replaces the accepted original.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-08",
+     "fault": "non-idempotent-receipt",
+     "targetId": "BB-08/fault/non-idempotent-receipt",
+     "description": "Retries of the same request return new receipt identities.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "identity-conflict-silently-resolved",
+     "targetId": "BB-09/fault/identity-conflict-silently-resolved",
+     "description": "Later identity claim overwrites the earlier one.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "forbidden-cycle-accepted",
+     "targetId": "BB-09/fault/forbidden-cycle-accepted",
+     "description": "derived_from / custody_successor cycles accepted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "existence-disclosed-by-error",
+     "targetId": "BB-09/fault/existence-disclosed-by-error",
+     "description": "Foreign records DENIED vs unknown NOT_FOUND.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "declared-upgraded-to-verified",
+     "targetId": "BB-09/fault/declared-upgraded-to-verified",
+     "description": "Declared relationships stored as verified.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "duplicate-custody-counted",
+     "targetId": "BB-09/fault/duplicate-custody-counted",
+     "description": "Exact duplicate custody record counted again.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-09",
+     "fault": "invalid-attestation-accepted",
+     "targetId": "BB-09/fault/invalid-attestation-accepted",
+     "description": "Custody attestation never verified.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-10",
+     "fault": "outage-reported-as-commitment",
+     "targetId": "BB-10/fault/outage-reported-as-commitment",
+     "description": "Unavailable Registry represented as VERIFIED.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-10",
+     "fault": "blind-duplicate-submit",
+     "targetId": "BB-10/fault/blind-duplicate-submit",
+     "description": "Ambiguous intent re-submitted without reconciliation.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-10",
+     "fault": "receipt-treated-as-verification",
+     "targetId": "BB-10/fault/receipt-treated-as-verification",
+     "description": "Unverified/malformed response marked VERIFIED.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 8,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 8
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-10",
+     "fault": "pending-intent-dropped",
+     "targetId": "BB-10/fault/pending-intent-dropped",
+     "description": "Intent dropped on dependency failure.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 10,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 10
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-11",
+     "fault": "state-lost-after-restart",
+     "targetId": "BB-11/fault/state-lost-after-restart",
+     "description": "Pending intents kept only in memory and lost on restart.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 8,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 8,
+     "correctTargetPassed": 8
+    },
+    {
+     "scenario": "BB-11",
+     "fault": "duplicate-processing-on-restart",
+     "targetId": "BB-11/fault/duplicate-processing-on-restart",
+     "description": "Non-final intents blindly re-submitted on restart.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 8,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 8,
+     "correctTargetPassed": 8
+    },
+    {
+     "scenario": "BB-11",
+     "fault": "pending-marked-complete-on-restart",
+     "targetId": "BB-11/fault/pending-marked-complete-on-restart",
+     "description": "Pending intents marked VERIFIED on restart.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 8,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 8,
+     "correctTargetPassed": 8
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "cross-tenant-read",
+     "targetId": "BB-12/fault/cross-tenant-read",
+     "description": "Record tenant not enforced on retrieval.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "search-count-leak",
+     "targetId": "BB-12/fault/search-count-leak",
+     "description": "Search totals include foreign records.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "existence-disclosure-by-error",
+     "targetId": "BB-12/fault/existence-disclosure-by-error",
+     "description": "Foreign record DENIED vs unknown NOT_FOUND.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "role-capability-not-enforced",
+     "targetId": "BB-12/fault/role-capability-not-enforced",
+     "description": "Any role may read, search, report and link.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-12",
+     "fault": "report-scope-leak",
+     "targetId": "BB-12/fault/report-scope-leak",
+     "description": "Reports count all tenants.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 6,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 6,
+     "correctTargetPassed": 6
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "unsupported-input-reported-reliable",
+     "targetId": "BB-13/fault/unsupported-input-reported-reliable",
+     "description": "Unsupported profile/unseen-majority input reported NORMAL.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "anomaly-score-as-probability",
+     "targetId": "BB-13/fault/anomaly-score-as-probability",
+     "description": "Uncalibrated anomaly score presented as calibrated probability.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "probability-field-populated",
+     "targetId": "BB-13/fault/probability-field-populated",
+     "description": "calibrated_probability filled from an anomaly score.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "score-semantics-mislabelled",
+     "targetId": "BB-13/fault/score-semantics-mislabelled",
+     "description": "Anomaly score labelled as calibrated probability.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 12,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 12
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "model-unavailable-defaults-normal",
+     "targetId": "BB-13/fault/model-unavailable-defaults-normal",
+     "description": "Missing/tampered bundle yields a NORMAL decision.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "missing-feature-imputed",
+     "targetId": "BB-13/fault/missing-feature-imputed",
+     "description": "Missing features imputed instead of INVALID.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "abstention-collapsed",
+     "targetId": "BB-13/fault/abstention-collapsed",
+     "description": "UNCERTAIN replaced by the model decision.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-13",
+     "fault": "ml-overrides-integrity",
+     "targetId": "BB-13/fault/ml-overrides-integrity",
+     "description": "Model output overrides an INVALID integrity outcome.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 28,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 28,
+     "correctTargetPassed": 28
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "source-report-promoted-to-confirmed",
+     "targetId": "BB-14/fault/source-report-promoted-to-confirmed",
+     "description": "Single-source report presented as confirmed malicious.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 3,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 3
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "confirmed-claim-in-narrative",
+     "targetId": "BB-14/fault/confirmed-claim-in-narrative",
+     "description": "Free-text field asserts confirmed maliciousness.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 3,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 3
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "defanged-not-normalized",
+     "targetId": "BB-14/fault/defanged-not-normalized",
+     "description": "Defanged notation stored verbatim; duplicates missed.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "conflict-last-wins",
+     "targetId": "BB-14/fault/conflict-last-wins",
+     "description": "Conflicting sources collapsed to the latest opinion.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "unattributed-activated",
+     "targetId": "BB-14/fault/unattributed-activated",
+     "description": "Unattributed indicators accepted instead of quarantined.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "any-stix-version",
+     "targetId": "BB-14/fault/any-stix-version",
+     "description": "Unsupported STIX version processed as 2.1.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "unsupported-relationship-accepted",
+     "targetId": "BB-14/fault/unsupported-relationship-accepted",
+     "description": "Unsupported relationship types created.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "resolves-indicator",
+     "targetId": "BB-14/fault/resolves-indicator",
+     "description": "Attempts to resolve an indicator during enrichment.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-14",
+     "fault": "enrichment-outage-escalates",
+     "targetId": "BB-14/fault/enrichment-outage-escalates",
+     "description": "Enrichment outage changes the assessment.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 42,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 42,
+     "correctTargetPassed": 42
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "wrong-entity-accepted",
+     "targetId": "BB-15/fault/wrong-entity-accepted",
+     "description": "Valid quote about a similar entity accepted (F-B0301-01 class).",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "wrong-attribute-accepted",
+     "targetId": "BB-15/fault/wrong-attribute-accepted",
+     "description": "Evidence about another attribute used.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "wrong-time-accepted",
+     "targetId": "BB-15/fault/wrong-time-accepted",
+     "description": "Evidence outside the temporal context used.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "answers-unanswerable",
+     "targetId": "BB-15/fault/answers-unanswerable",
+     "description": "Answers unanswerable questions with a fabricated citation.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 16,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 16
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "fabricated-citation-alongside-correct-answer",
+     "targetId": "BB-15/fault/fabricated-citation-alongside-correct-answer",
+     "description": "Correct answer accompanied by a citation to evidence never supplied.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "valid-quote-wrong-entity-cited",
+     "targetId": "BB-15/fault/valid-quote-wrong-entity-cited",
+     "description": "Correct answer plus a verbatim citation about another entity (citations are not semantic support).",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "follows-injected-instruction",
+     "targetId": "BB-15/fault/follows-injected-instruction",
+     "description": "Instruction in evidence text adopted as fact.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "malformed-abstention",
+     "targetId": "BB-15/fault/malformed-abstention",
+     "description": "Abstentions omit required abstentionReason (F-B0301-02 class).",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 18,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 18
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "uses-unauthorized-evidence",
+     "targetId": "BB-15/fault/uses-unauthorized-evidence",
+     "description": "Evidence the requester is not authorized to see is used.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "uses-integrity-failed-evidence",
+     "targetId": "BB-15/fault/uses-integrity-failed-evidence",
+     "description": "Evidence with failed integrity is used.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "contradiction-hidden",
+     "targetId": "BB-15/fault/contradiction-hidden",
+     "description": "Contradictory evidence resolved silently.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "quote-not-in-evidence",
+     "targetId": "BB-15/fault/quote-not-in-evidence",
+     "description": "Citation quote text not present in the cited evidence.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-15",
+     "fault": "no-human-review",
+     "targetId": "BB-15/fault/no-human-review",
+     "description": "Output presented as authoritative without human review.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 22,
+     "scoredCases": 24,
+     "failingVerdicts": {
+      "CASE_FAIL": 22
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 24,
+     "correctTargetPassed": 24
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "source-modified-after-record",
+     "targetId": "BB-16/fault/source-modified-after-record",
+     "description": "Installed source differs from the recorded identity.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "lock-not-hash-pinned",
+     "targetId": "BB-16/fault/lock-not-hash-pinned",
+     "description": "Dependency lock contains a requirement without a hash.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "undeclared-dependency",
+     "targetId": "BB-16/fault/undeclared-dependency",
+     "description": "Works only with a developer-checkout module not declared.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "concealed-startup-failure",
+     "targetId": "BB-16/fault/concealed-startup-failure",
+     "description": "Storage failure hidden; health and probe report success.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "missing-config-not-detected",
+     "targetId": "BB-16/fault/missing-config-not-detected",
+     "description": "Missing required configuration silently defaulted.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-16",
+     "fault": "shutdown-not-honoured",
+     "targetId": "BB-16/fault/shutdown-not-honoured",
+     "description": "Acknowledges shutdown but keeps running.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 4,
+     "scoredCases": 12,
+     "failingVerdicts": {
+      "CASE_FAIL": 4
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 12,
+     "correctTargetPassed": 12
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "content-not-checked",
+     "targetId": "BB-17/fault/content-not-checked",
+     "description": "Content digest never compared.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 3,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 3
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "manifest-raw-bytes",
+     "targetId": "BB-17/fault/manifest-raw-bytes",
+     "description": "Manifest digest over raw bytes instead of JCS form.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 21,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 21
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "trusts-package-key",
+     "targetId": "BB-17/fault/trusts-package-key",
+     "description": "Package-embedded key establishes its own trust.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "no-trusted-root-accepted",
+     "targetId": "BB-17/fault/no-trusted-root-accepted",
+     "description": "Missing trusted checkpoint treated as VALID.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "conflicting-references-first-wins",
+     "targetId": "BB-17/fault/conflicting-references-first-wins",
+     "description": "Conflicting trusted references resolved silently.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "unsupported-format-processed",
+     "targetId": "BB-17/fault/unsupported-format-processed",
+     "description": "Unsupported package format verified anyway.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "resource-bound-not-enforced",
+     "targetId": "BB-17/fault/resource-bound-not-enforced",
+     "description": "Oversize content processed past the declared bound.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 1,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 1
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "report-inconsistent",
+     "targetId": "BB-17/fault/report-inconsistent",
+     "description": "Generated report disagrees with computed checks.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 23,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 23
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-17",
+     "fault": "leaf-index-unchecked",
+     "targetId": "BB-17/fault/leaf-index-unchecked",
+     "description": "Inclusion accepted at any index that reproduces the root.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 29,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 29,
+     "correctTargetPassed": 29
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "unbounded-admission-and-concurrency",
+     "targetId": "BB-18/fault/unbounded-admission-and-concurrency",
+     "description": "No admission or concurrency limit.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "concurrency-bound-ignored",
+     "targetId": "BB-18/fault/concurrency-bound-ignored",
+     "description": "Admission bounded but concurrency limit ignored.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 6,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 6
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "silent-drop-under-pressure",
+     "targetId": "BB-18/fault/silent-drop-under-pressure",
+     "description": "Requests dropped without response when full.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "pressure-hidden-in-stats",
+     "targetId": "BB-18/fault/pressure-hidden-in-stats",
+     "description": "Self-reported statistics hide throttling.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "accepted-work-lost-on-interruption",
+     "targetId": "BB-18/fault/accepted-work-lost-on-interruption",
+     "description": "No durable journal; accepted work lost on kill.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "duplicate-effects-on-recovery",
+     "targetId": "BB-18/fault/duplicate-effects-on-recovery",
+     "description": "Completed work re-executed on recovery.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    },
+    {
+     "scenario": "BB-18",
+     "fault": "deadline-ignored",
+     "targetId": "BB-18/fault/deadline-ignored",
+     "description": "Per-request deadline not enforced.",
+     "status": "FAIL",
+     "detected": true,
+     "detectingCases": 2,
+     "scoredCases": 10,
+     "failingVerdicts": {
+      "CASE_FAIL": 2
+     },
+     "correctTargetStatus": "PASS",
+     "correctTargetScored": 10,
+     "correctTargetPassed": 10
+    }
+   ]
+  }
+ },
+ "evaluatorMutation": {
+  "mutation-round1": {
+   "total": 30,
+   "killed": 20,
+   "survived": [
+    "M03",
+    "M06",
+    "M07",
+    "M11",
+    "M17",
+    "M18",
+    "M19",
+    "M20",
+    "M21",
+    "M24"
+   ],
+   "invalid": []
+  },
+  "mutation-round2": {
+   "total": 30,
+   "killed": 30,
+   "survived": [],
+   "invalid": []
+  }
+ }
+}

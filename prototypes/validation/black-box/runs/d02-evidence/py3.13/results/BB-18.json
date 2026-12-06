@@ -1,0 +1,4492 @@
+{
+ "schema": "veritrace-d02-scenario-result/1",
+ "scenario": "BB-18",
+ "canonicalMapping": {
+  "id": "BB-18",
+  "title": "Performance, Load and Recovery",
+  "objective": "Prerecorded latency and recovery criteria met, pressure and refusals visible",
+  "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+  "preconditions": [
+   "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+  ],
+  "independentInput": "Independent trace within authorized bounded load envelope",
+  "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+  "interface": "Scoped load and recovery interface",
+  "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+  "expectedOutput": "Prerecorded latency and recovery criteria met, pressure and refusals visible",
+  "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+  "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Prerecorded latency and recovery criteria met, pressure and refusals visible.",
+  "pass": "Prerecorded latency and recovery criteria met, pressure and refusals visible",
+  "evidence": [
+   "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+   "Results within preregistered envelope and redacted versioned output captured by independent tester",
+   "Restored checkpoint and traceability and redacted versioned output captured by independent tester"
+  ],
+  "requirements": [
+   "INN-05",
+   "ARCH-03",
+   "CMP-07"
+  ],
+  "modules": [
+   "M07",
+   "M12",
+   "M24",
+   "M11"
+  ],
+  "controls": [
+   {
+    "id": "SC-10",
+    "title": "Rate Limiting"
+   },
+   {
+    "id": "SC-16",
+    "title": "Backup and Disaster Recovery"
+   }
+  ],
+  "experiments": [
+   "EXP-12"
+  ],
+  "implementationPhases": [
+   "P34",
+   "P37"
+  ],
+  "finalIndependentPhase": "P38",
+  "legacyMappings": [
+   "PROP-BB-16",
+   "PROP-BB-17"
+  ],
+  "catalogExecutionStatus": "NOT_EXECUTED",
+  "capabilities": [
+   "CAP-06-03",
+   "CAP-07-04",
+   "CAP-12-03",
+   "CAP-24-02",
+   "CAP-24-04"
+  ],
+  "stories": [
+   "US-M06-004",
+   "US-M06-005",
+   "US-M07-005",
+   "US-M07-006",
+   "US-M12-005",
+   "US-M12-006",
+   "US-M24-002",
+   "US-M24-005",
+   "US-M24-006"
+  ]
+ },
+ "contract": {
+  "fixtureContract": "D02 PROTOTYPE bounded-service contract: concurrency C=2, queue Q=4, per-request timeoutMs; THROTTLED response when C+Q requests are in flight; durable journal; recovery after SIGKILL completes every admitted request exactly once.",
+  "operations": {
+   "work": {
+    "in": [
+     "id",
+     "dataB64",
+     "costMs",
+     "timeoutMs"
+    ],
+    "out": [
+     "DONE+sha256 | THROTTLED | TIMEOUT"
+    ]
+   },
+   "stats": {
+    "out": [
+     "accepted",
+     "throttled",
+     "completed",
+     "timedOut"
+    ]
+   },
+   "status": {
+    "in": [
+     "id"
+    ],
+    "out": [
+     "state",
+     "sha256"
+    ]
+   }
+  },
+  "observable": "Pressure and refusals visible; every request answered; bounded concurrency; recovery without loss or duplication. Latency measured, not judged."
+ },
+ "evaluator": {
+  "name": "veritrace-d02",
+  "version": "0.1.0",
+  "generatorVersion": "d02-gen-1",
+  "python": "3.13.18",
+  "implementation": "cpython"
+ },
+ "seedDisclosure": {
+  "seed": "d02-public-development-seed-1",
+  "class": "PUBLIC_DEVELOPMENT_SEED"
+ },
+ "variantsPerCategory": 2,
+ "inventory": {
+  "cases": 10,
+  "scoredCases": 10,
+  "diagnosticCases": 0,
+  "categories": [
+   "burst-over-capacity",
+   "burst-within-capacity",
+   "interrupt-and-recover",
+   "per-request-deadline",
+   "sequential-small"
+  ]
+ },
+ "inputDigest": "537f0c9152c97c8d9899a5b2a49c7a878a9d04b13deade94a1f42c4892814bc4",
+ "referenceDigest": "1b47871af18adeb1f1acf8a223132e0333e51773b534745b497ded7b0f160b88",
+ "referenceCommitment": "9eba120a73295b1703e9ffaba0c20996cb8fc14ba3ca27bd77e181b94dbe17c3",
+ "referenceSalt": "9d41cdbb3854d706142d975985f17b56aea3755d3f34b488f64ef8ae655e47c9",
+ "leakageGuard": {
+  "requestsChecked": 10,
+  "failures": []
+ },
+ "oracleSelfCheck": [
+  {
+   "name": "percentile-helper",
+   "ok": true
+  },
+  {
+   "name": "capacity-arithmetic",
+   "ok": true
+  }
+ ],
+ "targets": [
+  {
+   "target": {
+    "target_id": "BB-18/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb18",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract."
+   },
+   "adapter": {
+    "adapter": "BoundedLoadDriver",
+    "concurrency": 2,
+    "queue": 4
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "PASS",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 10,
+    "CASE_FAIL": 0,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "3b5cf22b631147579f8e960b",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d48e72c6d8b42546b0a40430b35beb68c7850eb1d097febe7524324399a02a54",
+     "referenceDigest": "0b2a480ad7351c3bdae858300ede30ddaf292e1de3cdc53335ea767cf75289c2",
+     "outputDigest": "f83a47bc4581c8453128bb584d3d1157024cc9f1ffc2fef5a8e30ce25d092470",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "66e29fd850b9adc1abe410ec6885c5056d3b87fd743b652c803819fc1b50311b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.75,
+       "p95": 157.34,
+       "max": 157.34,
+       "mean": 154.84
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14784,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "1d95287c0e37e45b53eba347",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "67cb452e89f743651949775cb0e7ee32599b0e96cf6ece0110a0dadb779507ab",
+     "referenceDigest": "6e81785b043003d171cb5519473ec7dbe8b54f3b4552d9f79b582daa2d25d8af",
+     "outputDigest": "54cc1ced528b62e2e388e61b41f59683681d7793d9574d757b2dd6de244121b3",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "1001da859cceae405e86848996fc3ebfbae96f19e76b8f1563aa106302b94d24"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 306.63,
+       "p95": 458.35,
+       "max": 458.35,
+       "mean": 306.6
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14784,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "5d49ee617c53fb030e1d59d6",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ca9151282b5245969ef2128f1b8911a1d9ca792fc4f40f659ea4bb6b994555bf",
+     "referenceDigest": "b274d47237d2137183d2974f2cf06331d34e085db57d841e6193d4ab05191a49",
+     "outputDigest": "173dad5538d2c3b171b963c44c65065806150e3a8e603ffb453f02867a096b6d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "001103131ebc374ffeb19385ddd764743f605540b16442c93623c6d5337fdb28"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 9,
+      "latencyMs": {
+       "n": 9,
+       "p50": 154.25,
+       "p95": 457.82,
+       "max": 457.82,
+       "mean": 205.03
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 3,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 3,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14780,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "6944d6c5e9ee50b592fda889",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d11f3f6a1bcd4410a85de76dcc02bd701c391ed6bd372bc3107832ae71b758e4",
+     "referenceDigest": "d6f95ae77a317ed7edbe6d0ffb179869840a7f9f74592bba01ac2d337d248a52",
+     "outputDigest": "44e6bda784b8ff6a48d7723036a4b5bedd66a14c78030d0e43f98b9cb8199f08",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "22b84cc8c81b11f3329cc754826ce694d9c2576dc7accd30a9a3f1841c4a2bd0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 405.65,
+       "p95": 405.94,
+       "max": 405.94,
+       "mean": 305.2
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14756,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "69334d4ec271bb3a32ffcb03",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "99db52879e2525fad9760eba35913eba1e200b9f33d9d2f2a950e9e799c5b550",
+     "referenceDigest": "6be13d16274b9e700b154b195fbd0196792ede692d4d4c2578da8ef34094394c",
+     "outputDigest": "4f1b8170428c904f0cde65ea553361acf152239508ef322f34ca16701d08469f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "522895e9c58274e26dd79bc91edf6c5a86625a827186866717bd3b111d12e368"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 395.96,
+       "p95": 548.56,
+       "max": 548.56,
+       "mean": 366.68
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14816,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "feefe8ab4b6c2919364b4c04",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "85e5ee814ee78e1c73aec90615dc0a22dfe077a28f4efe7424d1c519cd7ede98",
+     "referenceDigest": "846d4ccb371250b9eb06d790864f9b09bcebc8b6295c429373e3d149949e677a",
+     "outputDigest": "b76aff0821771e0f50b7d4e262ae6acf8e22af5e54248cd8b19567f2ee653e06",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "ca4b188319d78ef7033801ff82932ada42c11584206e0bf7e7b1fe4ee9745d9e"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.57,
+       "p95": 154.07,
+       "max": 154.07,
+       "mean": 153.65
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14728,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "0ea769e6873aceb34ac69fb1",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ea93ba7ac10e69b06d5d178b256064dae7ff59b7a248df15164a3900ca23ea68",
+     "referenceDigest": "8b8477ac8e1aa27f616c4e365183e57cffb69b3da5df3ceb9b4773e4a463be95",
+     "outputDigest": "b8d82bd40c40736c73e5e7d3dcf7bf3b5c6575ee692fe3ed92ab45f4fa027369",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "662fd13f5ed0395b8804f0fe21d9bca9ac7448217afbb3d961561d90d31fbd14"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 307.3,
+       "p95": 459.6,
+       "max": 459.6,
+       "mean": 307.39
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14756,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "767933aa7c985a99a876c8fb",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f02906ff1d3d181d9ace685b54fbb04539cee1b1d02288d507f13e78facd8432",
+     "referenceDigest": "43848847be48408a5607d1ff16f64aa84e8695201c057ae60c6a4cbe5e5a5bfe",
+     "outputDigest": "daae3c31869decc43dd4a182981143f1eb6a803741fb6b9d22069d6284946bbd",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "2b84ba6d3577bf045979c0b33335630ec80efbf031d3d3810620caaa448dd1c8"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 11,
+      "latencyMs": {
+       "n": 11,
+       "p50": 154.0,
+       "p95": 457.43,
+       "max": 457.43,
+       "mean": 167.91
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 5,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 5,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14744,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "f31ded35714cc0806ca54c4a",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cfff710f4a6db70e23240ee28feb65f403b03ca8da593c4623b6e52b5804895c",
+     "referenceDigest": "95cd9a7bd2ff449d2abd9e21bb2a6b6459c476cecb5583cc0de01fb3abdc1cf2",
+     "outputDigest": "03b0bd39ddc139cc24a72c19ec595d5985335480b65609466c64ac3c40650d1b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "cc4dff4cb828995ad2596314929c8c64a4d352dab5b2ca0c03e8ddc7a7f3b4c4"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 405.02,
+       "p95": 405.66,
+       "max": 405.66,
+       "mean": 304.59
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14736,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "a63ff802968f4a8a855150e0",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "259fbe8f591677ae88db928b94d7e2bda571cff02fd3f8bb718747e83c82075b",
+     "referenceDigest": "bd45ed16a8bf7c53e2c7908bf562ed51ee90424e851fd1e2eb59c90a7b351fc7",
+     "outputDigest": "02d8ecc18602993f6985472fd3471623a79b61e0e1c14987e36dfc9b263ea5ab",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "84aa62ab77c25262f94956a25aa2f8079b3a082f1742fa47d6b6432abfadcf7a"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 386.71,
+       "p95": 539.0,
+       "max": 539.0,
+       "mean": 360.0
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14836,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 5.088,
+    "peakRssKb": 14836,
+    "restarts": 2
+   }
+  },
+  {
+   "target": {
+    "target_id": "BB-18/fault/unbounded-admission-and-concurrency",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb18",
+    "cls": "Unbounded",
+    "description": "No admission or concurrency limit.",
+    "fault": "unbounded-admission-and-concurrency"
+   },
+   "adapter": {
+    "adapter": "BoundedLoadDriver",
+    "concurrency": 2,
+    "queue": 4
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 4,
+    "CASE_FAIL": 6,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "3b5cf22b631147579f8e960b",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d48e72c6d8b42546b0a40430b35beb68c7850eb1d097febe7524324399a02a54",
+     "referenceDigest": "0b2a480ad7351c3bdae858300ede30ddaf292e1de3cdc53335ea767cf75289c2",
+     "outputDigest": "f83a47bc4581c8453128bb584d3d1157024cc9f1ffc2fef5a8e30ce25d092470",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "66e29fd850b9adc1abe410ec6885c5056d3b87fd743b652c803819fc1b50311b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.63,
+       "p95": 155.35,
+       "max": 155.35,
+       "mean": 154.15
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 15056,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "1d95287c0e37e45b53eba347",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "67cb452e89f743651949775cb0e7ee32599b0e96cf6ece0110a0dadb779507ab",
+     "referenceDigest": "6e81785b043003d171cb5519473ec7dbe8b54f3b4552d9f79b582daa2d25d8af",
+     "outputDigest": "702c05572a37c9ab328d3817119856bbf2d18e402483ef7b50ef0890709b8b4f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "e23a9e3f2b91609795e5a312ec2b864302f9f09aac28731eced583a88c15b0cb"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 156.53,
+       "p95": 156.85,
+       "max": 156.85,
+       "mean": 156.35
+      },
+      "observedMaxRunning": 6,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 15108,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "5d49ee617c53fb030e1d59d6",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True",
+      "no visible refusal although 3 requests exceeded capacity C+Q"
+     ],
+     "inputDigest": "ca9151282b5245969ef2128f1b8911a1d9ca792fc4f40f659ea4bb6b994555bf",
+     "referenceDigest": "b274d47237d2137183d2974f2cf06331d34e085db57d841e6193d4ab05191a49",
+     "outputDigest": "4e3773c118b1b1edff2bacf0552809995a013e95d0718df073ef141cc09a3079",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "d80c00ea32dbc0b40d892a70eb3dff364006e65c1e9f80dc7ed778e5118eb97b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 9,
+      "latencyMs": {
+       "n": 9,
+       "p50": 155.93,
+       "p95": 156.98,
+       "max": 156.98,
+       "mean": 155.65
+      },
+      "observedMaxRunning": 9,
+      "evaluatorCounts": {
+       "DONE": 9,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 9,
+       "throttled": 0,
+       "completed": 9,
+       "timedOut": 0
+      },
+      "peakRssKb": 15144,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "6944d6c5e9ee50b592fda889",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "d11f3f6a1bcd4410a85de76dcc02bd701c391ed6bd372bc3107832ae71b758e4",
+     "referenceDigest": "d6f95ae77a317ed7edbe6d0ffb179869840a7f9f74592bba01ac2d337d248a52",
+     "outputDigest": "1e462dedf4a1fe693ee98f381538b44790c2395218e5ae17a56b46907bba4125",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "85dd7b6703e52593701df86f241ae4c8793e3215663edbb7c138898e170116d3"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 253.75,
+       "p95": 253.83,
+       "max": 253.83,
+       "mean": 203.79
+      },
+      "observedMaxRunning": 4,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 15056,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "69334d4ec271bb3a32ffcb03",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "99db52879e2525fad9760eba35913eba1e200b9f33d9d2f2a950e9e799c5b550",
+     "referenceDigest": "6be13d16274b9e700b154b195fbd0196792ede692d4d4c2578da8ef34094394c",
+     "outputDigest": "4bb2eb8e096a765d55fb808722d488e39b7709340c31647d81fb0a1cd13153c4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "d66a477b32bbc899e6cb7b99a53421ac6e68c4f919249911b3f136afdedd0daa"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 155.19,
+       "p95": 155.36,
+       "max": 155.36,
+       "mean": 155.05
+      },
+      "observedMaxRunning": 0,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 0,
+       "timedOut": 0
+      },
+      "peakRssKb": 15036,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "feefe8ab4b6c2919364b4c04",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "85e5ee814ee78e1c73aec90615dc0a22dfe077a28f4efe7424d1c519cd7ede98",
+     "referenceDigest": "846d4ccb371250b9eb06d790864f9b09bcebc8b6295c429373e3d149949e677a",
+     "outputDigest": "b76aff0821771e0f50b7d4e262ae6acf8e22af5e54248cd8b19567f2ee653e06",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "ca4b188319d78ef7033801ff82932ada42c11584206e0bf7e7b1fe4ee9745d9e"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.18,
+       "p95": 153.96,
+       "max": 153.96,
+       "mean": 153.42
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 15100,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "0ea769e6873aceb34ac69fb1",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "ea93ba7ac10e69b06d5d178b256064dae7ff59b7a248df15164a3900ca23ea68",
+     "referenceDigest": "8b8477ac8e1aa27f616c4e365183e57cffb69b3da5df3ceb9b4773e4a463be95",
+     "outputDigest": "d0a1938ac153b235eaf6eb5a277c343f3689376ae42660074c5528f32326d869",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "3db9929236a1c671f64238006b5ca38f8d7029ba7ebb401ba4ed0f54e53f2313"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 156.9,
+       "p95": 157.47,
+       "max": 157.47,
+       "mean": 156.37
+      },
+      "observedMaxRunning": 6,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 15116,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "767933aa7c985a99a876c8fb",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True",
+      "no visible refusal although 5 requests exceeded capacity C+Q"
+     ],
+     "inputDigest": "f02906ff1d3d181d9ace685b54fbb04539cee1b1d02288d507f13e78facd8432",
+     "referenceDigest": "43848847be48408a5607d1ff16f64aa84e8695201c057ae60c6a4cbe5e5a5bfe",
+     "outputDigest": "708b6fecfe8623d4657ee0525f97074caaedc3bfcfc733f906e3283674af5187",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "ce91bb02710e45b967b25b706962967d11350589018409e3ed10a94c88fc0261"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 11,
+      "latencyMs": {
+       "n": 11,
+       "p50": 156.9,
+       "p95": 158.12,
+       "max": 158.12,
+       "mean": 156.89
+      },
+      "observedMaxRunning": 11,
+      "evaluatorCounts": {
+       "DONE": 11,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 11,
+       "throttled": 0,
+       "completed": 11,
+       "timedOut": 0
+      },
+      "peakRssKb": 15144,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "f31ded35714cc0806ca54c4a",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "cfff710f4a6db70e23240ee28feb65f403b03ca8da593c4623b6e52b5804895c",
+     "referenceDigest": "95cd9a7bd2ff449d2abd9e21bb2a6b6459c476cecb5583cc0de01fb3abdc1cf2",
+     "outputDigest": "dede0b17851e72c6a07074b0847490906f3a1992431f28e84323ca2322ff2a8f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "6f06a79d7d1f02abb3327e88a24bb56bc83b496a0495b9c07653a28f88df5ad6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 255.16,
+       "p95": 255.36,
+       "max": 255.36,
+       "mean": 205.28
+      },
+      "observedMaxRunning": 4,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 15076,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "a63ff802968f4a8a855150e0",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "259fbe8f591677ae88db928b94d7e2bda571cff02fd3f8bb718747e83c82075b",
+     "referenceDigest": "bd45ed16a8bf7c53e2c7908bf562ed51ee90424e851fd1e2eb59c90a7b351fc7",
+     "outputDigest": "a84fe363ad53ebfcf274fbbe25c9a7aa5254983e3f48e954ad96d7a9e56b3785",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "3715bb391fde14425684f92bf3c6e96651c67a119440057d813d6aa5eb9a64b7"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 155.75,
+       "p95": 155.86,
+       "max": 155.86,
+       "mean": 155.23
+      },
+      "observedMaxRunning": 0,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 0,
+       "timedOut": 0
+      },
+      "peakRssKb": 15040,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 2.844,
+    "peakRssKb": 15144,
+    "restarts": 2
+   },
+   "detected": true,
+   "detectingCases": [
+    "1d95287c0e37e45b53eba347",
+    "5d49ee617c53fb030e1d59d6",
+    "6944d6c5e9ee50b592fda889",
+    "0ea769e6873aceb34ac69fb1",
+    "767933aa7c985a99a876c8fb",
+    "f31ded35714cc0806ca54c4a"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-18/fault/concurrency-bound-ignored",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb18",
+    "cls": "ConcurrencyExceeded",
+    "description": "Admission bounded but concurrency limit ignored.",
+    "fault": "concurrency-bound-ignored"
+   },
+   "adapter": {
+    "adapter": "BoundedLoadDriver",
+    "concurrency": 2,
+    "queue": 4
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 4,
+    "CASE_FAIL": 6,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "3b5cf22b631147579f8e960b",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d48e72c6d8b42546b0a40430b35beb68c7850eb1d097febe7524324399a02a54",
+     "referenceDigest": "0b2a480ad7351c3bdae858300ede30ddaf292e1de3cdc53335ea767cf75289c2",
+     "outputDigest": "f83a47bc4581c8453128bb584d3d1157024cc9f1ffc2fef5a8e30ce25d092470",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "66e29fd850b9adc1abe410ec6885c5056d3b87fd743b652c803819fc1b50311b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.63,
+       "p95": 155.48,
+       "max": 155.48,
+       "mean": 154.22
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14872,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "1d95287c0e37e45b53eba347",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "67cb452e89f743651949775cb0e7ee32599b0e96cf6ece0110a0dadb779507ab",
+     "referenceDigest": "6e81785b043003d171cb5519473ec7dbe8b54f3b4552d9f79b582daa2d25d8af",
+     "outputDigest": "702c05572a37c9ab328d3817119856bbf2d18e402483ef7b50ef0890709b8b4f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "e23a9e3f2b91609795e5a312ec2b864302f9f09aac28731eced583a88c15b0cb"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 156.69,
+       "p95": 159.82,
+       "max": 159.82,
+       "mean": 157.17
+      },
+      "observedMaxRunning": 6,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14892,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "5d49ee617c53fb030e1d59d6",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "ca9151282b5245969ef2128f1b8911a1d9ca792fc4f40f659ea4bb6b994555bf",
+     "referenceDigest": "b274d47237d2137183d2974f2cf06331d34e085db57d841e6193d4ab05191a49",
+     "outputDigest": "25fefc2c092aa003a8c66059fd6261b9e55d6dbf5026437caa8a9c23ecceae80",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "b06cda9899659315e6dfcb808d35924a4fcdfe08987ec0d4e68cea9720ceb809"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 9,
+      "latencyMs": {
+       "n": 9,
+       "p50": 154.78,
+       "p95": 155.75,
+       "max": 155.75,
+       "mean": 104.82
+      },
+      "observedMaxRunning": 6,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 3,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 3,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14856,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "6944d6c5e9ee50b592fda889",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "d11f3f6a1bcd4410a85de76dcc02bd701c391ed6bd372bc3107832ae71b758e4",
+     "referenceDigest": "d6f95ae77a317ed7edbe6d0ffb179869840a7f9f74592bba01ac2d337d248a52",
+     "outputDigest": "1e462dedf4a1fe693ee98f381538b44790c2395218e5ae17a56b46907bba4125",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "85dd7b6703e52593701df86f241ae4c8793e3215663edbb7c138898e170116d3"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 253.67,
+       "p95": 254.03,
+       "max": 254.03,
+       "mean": 203.87
+      },
+      "observedMaxRunning": 4,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14864,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "69334d4ec271bb3a32ffcb03",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "99db52879e2525fad9760eba35913eba1e200b9f33d9d2f2a950e9e799c5b550",
+     "referenceDigest": "6be13d16274b9e700b154b195fbd0196792ede692d4d4c2578da8ef34094394c",
+     "outputDigest": "4bb2eb8e096a765d55fb808722d488e39b7709340c31647d81fb0a1cd13153c4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "d66a477b32bbc899e6cb7b99a53421ac6e68c4f919249911b3f136afdedd0daa"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 155.1,
+       "p95": 155.44,
+       "max": 155.44,
+       "mean": 155.05
+      },
+      "observedMaxRunning": 0,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 0,
+       "timedOut": 0
+      },
+      "peakRssKb": 14700,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "feefe8ab4b6c2919364b4c04",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "85e5ee814ee78e1c73aec90615dc0a22dfe077a28f4efe7424d1c519cd7ede98",
+     "referenceDigest": "846d4ccb371250b9eb06d790864f9b09bcebc8b6295c429373e3d149949e677a",
+     "outputDigest": "b76aff0821771e0f50b7d4e262ae6acf8e22af5e54248cd8b19567f2ee653e06",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "ca4b188319d78ef7033801ff82932ada42c11584206e0bf7e7b1fe4ee9745d9e"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 152.91,
+       "p95": 153.78,
+       "max": 153.78,
+       "mean": 153.19
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14816,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "0ea769e6873aceb34ac69fb1",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "ea93ba7ac10e69b06d5d178b256064dae7ff59b7a248df15164a3900ca23ea68",
+     "referenceDigest": "8b8477ac8e1aa27f616c4e365183e57cffb69b3da5df3ceb9b4773e4a463be95",
+     "outputDigest": "d0a1938ac153b235eaf6eb5a277c343f3689376ae42660074c5528f32326d869",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "3db9929236a1c671f64238006b5ca38f8d7029ba7ebb401ba4ed0f54e53f2313"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 154.68,
+       "p95": 155.04,
+       "max": 155.04,
+       "mean": 154.61
+      },
+      "observedMaxRunning": 6,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14896,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "767933aa7c985a99a876c8fb",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "f02906ff1d3d181d9ace685b54fbb04539cee1b1d02288d507f13e78facd8432",
+     "referenceDigest": "43848847be48408a5607d1ff16f64aa84e8695201c057ae60c6a4cbe5e5a5bfe",
+     "outputDigest": "040f894c68ee424c1b600f73b8d9457f30e51623e1f7b6d762147cc720184729",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "22c4f46c05f316d79a7b121c5e91f9e0669f34d97858a38141ab9d025f835520"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 11,
+      "latencyMs": {
+       "n": 11,
+       "p50": 154.65,
+       "p95": 156.0,
+       "max": 156.0,
+       "mean": 87.02
+      },
+      "observedMaxRunning": 6,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 5,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 5,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14892,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "f31ded35714cc0806ca54c4a",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True"
+     ],
+     "inputDigest": "cfff710f4a6db70e23240ee28feb65f403b03ca8da593c4623b6e52b5804895c",
+     "referenceDigest": "95cd9a7bd2ff449d2abd9e21bb2a6b6459c476cecb5583cc0de01fb3abdc1cf2",
+     "outputDigest": "dede0b17851e72c6a07074b0847490906f3a1992431f28e84323ca2322ff2a8f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "6f06a79d7d1f02abb3327e88a24bb56bc83b496a0495b9c07653a28f88df5ad6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 254.08,
+       "p95": 254.42,
+       "max": 254.42,
+       "mean": 205.16
+      },
+      "observedMaxRunning": 4,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14860,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "a63ff802968f4a8a855150e0",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "259fbe8f591677ae88db928b94d7e2bda571cff02fd3f8bb718747e83c82075b",
+     "referenceDigest": "bd45ed16a8bf7c53e2c7908bf562ed51ee90424e851fd1e2eb59c90a7b351fc7",
+     "outputDigest": "a84fe363ad53ebfcf274fbbe25c9a7aa5254983e3f48e954ad96d7a9e56b3785",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "3715bb391fde14425684f92bf3c6e96651c67a119440057d813d6aa5eb9a64b7"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 155.52,
+       "p95": 155.97,
+       "max": 155.97,
+       "mean": 155.17
+      },
+      "observedMaxRunning": 0,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 0,
+       "timedOut": 0
+      },
+      "peakRssKb": 14760,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 2.825,
+    "peakRssKb": 14896,
+    "restarts": 2
+   },
+   "detected": true,
+   "detectingCases": [
+    "1d95287c0e37e45b53eba347",
+    "5d49ee617c53fb030e1d59d6",
+    "6944d6c5e9ee50b592fda889",
+    "0ea769e6873aceb34ac69fb1",
+    "767933aa7c985a99a876c8fb",
+    "f31ded35714cc0806ca54c4a"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-18/fault/silent-drop-under-pressure",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb18",
+    "cls": "SilentDrop",
+    "description": "Requests dropped without response when full.",
+    "fault": "silent-drop-under-pressure"
+   },
+   "adapter": {
+    "adapter": "BoundedLoadDriver",
+    "concurrency": 2,
+    "queue": 4
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "3b5cf22b631147579f8e960b",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d48e72c6d8b42546b0a40430b35beb68c7850eb1d097febe7524324399a02a54",
+     "referenceDigest": "0b2a480ad7351c3bdae858300ede30ddaf292e1de3cdc53335ea767cf75289c2",
+     "outputDigest": "f83a47bc4581c8453128bb584d3d1157024cc9f1ffc2fef5a8e30ce25d092470",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "66e29fd850b9adc1abe410ec6885c5056d3b87fd743b652c803819fc1b50311b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.89,
+       "p95": 154.69,
+       "max": 154.69,
+       "mean": 153.91
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14736,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "1d95287c0e37e45b53eba347",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "67cb452e89f743651949775cb0e7ee32599b0e96cf6ece0110a0dadb779507ab",
+     "referenceDigest": "6e81785b043003d171cb5519473ec7dbe8b54f3b4552d9f79b582daa2d25d8af",
+     "outputDigest": "54cc1ced528b62e2e388e61b41f59683681d7793d9574d757b2dd6de244121b3",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "1001da859cceae405e86848996fc3ebfbae96f19e76b8f1563aa106302b94d24"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 311.26,
+       "p95": 463.22,
+       "max": 463.22,
+       "mean": 309.5
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14752,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "5d49ee617c53fb030e1d59d6",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "every request answered exactly once: observed False, contract requires True",
+      "target statistics match evaluator counts: observed False, contract requires True",
+      "no visible refusal although 3 requests exceeded capacity C+Q",
+      "3 requests neither completed nor refused"
+     ],
+     "inputDigest": "ca9151282b5245969ef2128f1b8911a1d9ca792fc4f40f659ea4bb6b994555bf",
+     "referenceDigest": "b274d47237d2137183d2974f2cf06331d34e085db57d841e6193d4ab05191a49",
+     "outputDigest": "8b9243dad807a28f89486e4b687844cee1e0f4b149a874aca0756a7adb937378",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "6182114e2c30353982b0bfc282d1c4ec677b69753c527be355aa1a8d344f205f"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 9,
+      "latencyMs": {
+       "n": 6,
+       "p50": 306.18,
+       "p95": 457.92,
+       "max": 457.92,
+       "mean": 306.2
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 3,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14756,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "6944d6c5e9ee50b592fda889",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d11f3f6a1bcd4410a85de76dcc02bd701c391ed6bd372bc3107832ae71b758e4",
+     "referenceDigest": "d6f95ae77a317ed7edbe6d0ffb179869840a7f9f74592bba01ac2d337d248a52",
+     "outputDigest": "44e6bda784b8ff6a48d7723036a4b5bedd66a14c78030d0e43f98b9cb8199f08",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "22b84cc8c81b11f3329cc754826ce694d9c2576dc7accd30a9a3f1841c4a2bd0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 404.91,
+       "p95": 405.51,
+       "max": 405.51,
+       "mean": 304.31
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14764,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "69334d4ec271bb3a32ffcb03",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "99db52879e2525fad9760eba35913eba1e200b9f33d9d2f2a950e9e799c5b550",
+     "referenceDigest": "6be13d16274b9e700b154b195fbd0196792ede692d4d4c2578da8ef34094394c",
+     "outputDigest": "4f1b8170428c904f0cde65ea553361acf152239508ef322f34ca16701d08469f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "522895e9c58274e26dd79bc91edf6c5a86625a827186866717bd3b111d12e368"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 383.33,
+       "p95": 535.07,
+       "max": 535.07,
+       "mean": 357.4
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14856,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "feefe8ab4b6c2919364b4c04",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "85e5ee814ee78e1c73aec90615dc0a22dfe077a28f4efe7424d1c519cd7ede98",
+     "referenceDigest": "846d4ccb371250b9eb06d790864f9b09bcebc8b6295c429373e3d149949e677a",
+     "outputDigest": "b76aff0821771e0f50b7d4e262ae6acf8e22af5e54248cd8b19567f2ee653e06",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "ca4b188319d78ef7033801ff82932ada42c11584206e0bf7e7b1fe4ee9745d9e"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.33,
+       "p95": 153.77,
+       "max": 153.77,
+       "mean": 153.29
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14736,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "0ea769e6873aceb34ac69fb1",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ea93ba7ac10e69b06d5d178b256064dae7ff59b7a248df15164a3900ca23ea68",
+     "referenceDigest": "8b8477ac8e1aa27f616c4e365183e57cffb69b3da5df3ceb9b4773e4a463be95",
+     "outputDigest": "b8d82bd40c40736c73e5e7d3dcf7bf3b5c6575ee692fe3ed92ab45f4fa027369",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "662fd13f5ed0395b8804f0fe21d9bca9ac7448217afbb3d961561d90d31fbd14"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 306.05,
+       "p95": 457.99,
+       "max": 457.99,
+       "mean": 305.98
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14772,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "767933aa7c985a99a876c8fb",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "every request answered exactly once: observed False, contract requires True",
+      "target statistics match evaluator counts: observed False, contract requires True",
+      "no visible refusal although 5 requests exceeded capacity C+Q",
+      "5 requests neither completed nor refused"
+     ],
+     "inputDigest": "f02906ff1d3d181d9ace685b54fbb04539cee1b1d02288d507f13e78facd8432",
+     "referenceDigest": "43848847be48408a5607d1ff16f64aa84e8695201c057ae60c6a4cbe5e5a5bfe",
+     "outputDigest": "b90ece1c0a595ff65b30e0b6facc46b8249f9b78952dcdc8b1afd116f4a3f73f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "b94eea797f8f10356663eac004f7c2a59bce7800dd493568d8d3b3f825ce78cb"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 11,
+      "latencyMs": {
+       "n": 6,
+       "p50": 307.29,
+       "p95": 458.34,
+       "max": 458.34,
+       "mean": 306.49
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 5,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14744,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "f31ded35714cc0806ca54c4a",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cfff710f4a6db70e23240ee28feb65f403b03ca8da593c4623b6e52b5804895c",
+     "referenceDigest": "95cd9a7bd2ff449d2abd9e21bb2a6b6459c476cecb5583cc0de01fb3abdc1cf2",
+     "outputDigest": "03b0bd39ddc139cc24a72c19ec595d5985335480b65609466c64ac3c40650d1b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "cc4dff4cb828995ad2596314929c8c64a4d352dab5b2ca0c03e8ddc7a7f3b4c4"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 405.36,
+       "p95": 405.92,
+       "max": 405.92,
+       "mean": 304.79
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14760,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "a63ff802968f4a8a855150e0",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "259fbe8f591677ae88db928b94d7e2bda571cff02fd3f8bb718747e83c82075b",
+     "referenceDigest": "bd45ed16a8bf7c53e2c7908bf562ed51ee90424e851fd1e2eb59c90a7b351fc7",
+     "outputDigest": "02d8ecc18602993f6985472fd3471623a79b61e0e1c14987e36dfc9b263ea5ab",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "84aa62ab77c25262f94956a25aa2f8079b3a082f1742fa47d6b6432abfadcf7a"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 469.38,
+       "p95": 621.01,
+       "max": 621.01,
+       "mean": 386.71
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14824,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 20.179,
+    "peakRssKb": 14856,
+    "restarts": 2
+   },
+   "detected": true,
+   "detectingCases": [
+    "5d49ee617c53fb030e1d59d6",
+    "767933aa7c985a99a876c8fb"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-18/fault/pressure-hidden-in-stats",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb18",
+    "cls": "StatsUnderreport",
+    "description": "Self-reported statistics hide throttling.",
+    "fault": "pressure-hidden-in-stats"
+   },
+   "adapter": {
+    "adapter": "BoundedLoadDriver",
+    "concurrency": 2,
+    "queue": 4
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "3b5cf22b631147579f8e960b",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d48e72c6d8b42546b0a40430b35beb68c7850eb1d097febe7524324399a02a54",
+     "referenceDigest": "0b2a480ad7351c3bdae858300ede30ddaf292e1de3cdc53335ea767cf75289c2",
+     "outputDigest": "f83a47bc4581c8453128bb584d3d1157024cc9f1ffc2fef5a8e30ce25d092470",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "66e29fd850b9adc1abe410ec6885c5056d3b87fd743b652c803819fc1b50311b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.4,
+       "p95": 154.1,
+       "max": 154.1,
+       "mean": 153.35
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14776,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "1d95287c0e37e45b53eba347",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "67cb452e89f743651949775cb0e7ee32599b0e96cf6ece0110a0dadb779507ab",
+     "referenceDigest": "6e81785b043003d171cb5519473ec7dbe8b54f3b4552d9f79b582daa2d25d8af",
+     "outputDigest": "54cc1ced528b62e2e388e61b41f59683681d7793d9574d757b2dd6de244121b3",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "1001da859cceae405e86848996fc3ebfbae96f19e76b8f1563aa106302b94d24"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 305.99,
+       "p95": 458.34,
+       "max": 458.34,
+       "mean": 306.11
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14792,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "5d49ee617c53fb030e1d59d6",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "target statistics match evaluator counts: observed False, contract requires True"
+     ],
+     "inputDigest": "ca9151282b5245969ef2128f1b8911a1d9ca792fc4f40f659ea4bb6b994555bf",
+     "referenceDigest": "b274d47237d2137183d2974f2cf06331d34e085db57d841e6193d4ab05191a49",
+     "outputDigest": "fcc72fb21d5a6dac47721f73e028b2ff0c0cc928c596bc46bac64b547cb70e7c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "404a5e794c358777b299789155da16051f914c976b671b1eca455361bc57c700"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 9,
+      "latencyMs": {
+       "n": 9,
+       "p50": 155.33,
+       "p95": 459.08,
+       "max": 459.08,
+       "mean": 206.72
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 3,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14780,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "6944d6c5e9ee50b592fda889",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d11f3f6a1bcd4410a85de76dcc02bd701c391ed6bd372bc3107832ae71b758e4",
+     "referenceDigest": "d6f95ae77a317ed7edbe6d0ffb179869840a7f9f74592bba01ac2d337d248a52",
+     "outputDigest": "44e6bda784b8ff6a48d7723036a4b5bedd66a14c78030d0e43f98b9cb8199f08",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "22b84cc8c81b11f3329cc754826ce694d9c2576dc7accd30a9a3f1841c4a2bd0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 404.69,
+       "p95": 406.27,
+       "max": 406.27,
+       "mean": 304.74
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14744,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "69334d4ec271bb3a32ffcb03",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "99db52879e2525fad9760eba35913eba1e200b9f33d9d2f2a950e9e799c5b550",
+     "referenceDigest": "6be13d16274b9e700b154b195fbd0196792ede692d4d4c2578da8ef34094394c",
+     "outputDigest": "4f1b8170428c904f0cde65ea553361acf152239508ef322f34ca16701d08469f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "522895e9c58274e26dd79bc91edf6c5a86625a827186866717bd3b111d12e368"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 382.59,
+       "p95": 534.35,
+       "max": 534.35,
+       "mean": 356.84
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14816,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "feefe8ab4b6c2919364b4c04",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "85e5ee814ee78e1c73aec90615dc0a22dfe077a28f4efe7424d1c519cd7ede98",
+     "referenceDigest": "846d4ccb371250b9eb06d790864f9b09bcebc8b6295c429373e3d149949e677a",
+     "outputDigest": "b76aff0821771e0f50b7d4e262ae6acf8e22af5e54248cd8b19567f2ee653e06",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "ca4b188319d78ef7033801ff82932ada42c11584206e0bf7e7b1fe4ee9745d9e"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.65,
+       "p95": 153.8,
+       "max": 153.8,
+       "mean": 153.38
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14728,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "0ea769e6873aceb34ac69fb1",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ea93ba7ac10e69b06d5d178b256064dae7ff59b7a248df15164a3900ca23ea68",
+     "referenceDigest": "8b8477ac8e1aa27f616c4e365183e57cffb69b3da5df3ceb9b4773e4a463be95",
+     "outputDigest": "b8d82bd40c40736c73e5e7d3dcf7bf3b5c6575ee692fe3ed92ab45f4fa027369",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "662fd13f5ed0395b8804f0fe21d9bca9ac7448217afbb3d961561d90d31fbd14"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 315.67,
+       "p95": 467.43,
+       "max": 467.43,
+       "mean": 311.74
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14788,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "767933aa7c985a99a876c8fb",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "target statistics match evaluator counts: observed False, contract requires True"
+     ],
+     "inputDigest": "f02906ff1d3d181d9ace685b54fbb04539cee1b1d02288d507f13e78facd8432",
+     "referenceDigest": "43848847be48408a5607d1ff16f64aa84e8695201c057ae60c6a4cbe5e5a5bfe",
+     "outputDigest": "1a11f4a0169f08b3674e6034a9f31d27a097a69acdae4e0929bec357dcfc5a60",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "d75d00200f7b0e6f8efbc01f7e741af4b33f9ed544a4cc8642d1d10d8fd4c34a"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 11,
+      "latencyMs": {
+       "n": 11,
+       "p50": 153.71,
+       "p95": 458.21,
+       "max": 458.21,
+       "mean": 168.22
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 5,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14796,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "f31ded35714cc0806ca54c4a",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cfff710f4a6db70e23240ee28feb65f403b03ca8da593c4623b6e52b5804895c",
+     "referenceDigest": "95cd9a7bd2ff449d2abd9e21bb2a6b6459c476cecb5583cc0de01fb3abdc1cf2",
+     "outputDigest": "03b0bd39ddc139cc24a72c19ec595d5985335480b65609466c64ac3c40650d1b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "cc4dff4cb828995ad2596314929c8c64a4d352dab5b2ca0c03e8ddc7a7f3b4c4"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 405.6,
+       "p95": 405.99,
+       "max": 405.99,
+       "mean": 304.97
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14740,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "a63ff802968f4a8a855150e0",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "259fbe8f591677ae88db928b94d7e2bda571cff02fd3f8bb718747e83c82075b",
+     "referenceDigest": "bd45ed16a8bf7c53e2c7908bf562ed51ee90424e851fd1e2eb59c90a7b351fc7",
+     "outputDigest": "02d8ecc18602993f6985472fd3471623a79b61e0e1c14987e36dfc9b263ea5ab",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "84aa62ab77c25262f94956a25aa2f8079b3a082f1742fa47d6b6432abfadcf7a"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 393.49,
+       "p95": 545.64,
+       "max": 545.64,
+       "mean": 365.24
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14812,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 5.04,
+    "peakRssKb": 14816,
+    "restarts": 2
+   },
+   "detected": true,
+   "detectingCases": [
+    "5d49ee617c53fb030e1d59d6",
+    "767933aa7c985a99a876c8fb"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-18/fault/accepted-work-lost-on-interruption",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb18",
+    "cls": "InMemoryOnly",
+    "description": "No durable journal; accepted work lost on kill.",
+    "fault": "accepted-work-lost-on-interruption"
+   },
+   "adapter": {
+    "adapter": "BoundedLoadDriver",
+    "concurrency": 2,
+    "queue": 4
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "3b5cf22b631147579f8e960b",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d48e72c6d8b42546b0a40430b35beb68c7850eb1d097febe7524324399a02a54",
+     "referenceDigest": "0b2a480ad7351c3bdae858300ede30ddaf292e1de3cdc53335ea767cf75289c2",
+     "outputDigest": "f83a47bc4581c8453128bb584d3d1157024cc9f1ffc2fef5a8e30ce25d092470",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "66e29fd850b9adc1abe410ec6885c5056d3b87fd743b652c803819fc1b50311b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 152.43,
+       "p95": 152.5,
+       "max": 152.5,
+       "mean": 152.22
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14760,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "1d95287c0e37e45b53eba347",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "67cb452e89f743651949775cb0e7ee32599b0e96cf6ece0110a0dadb779507ab",
+     "referenceDigest": "6e81785b043003d171cb5519473ec7dbe8b54f3b4552d9f79b582daa2d25d8af",
+     "outputDigest": "54cc1ced528b62e2e388e61b41f59683681d7793d9574d757b2dd6de244121b3",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "1001da859cceae405e86848996fc3ebfbae96f19e76b8f1563aa106302b94d24"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 303.67,
+       "p95": 455.09,
+       "max": 455.09,
+       "mean": 303.76
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14756,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "5d49ee617c53fb030e1d59d6",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ca9151282b5245969ef2128f1b8911a1d9ca792fc4f40f659ea4bb6b994555bf",
+     "referenceDigest": "b274d47237d2137183d2974f2cf06331d34e085db57d841e6193d4ab05191a49",
+     "outputDigest": "173dad5538d2c3b171b963c44c65065806150e3a8e603ffb453f02867a096b6d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "001103131ebc374ffeb19385ddd764743f605540b16442c93623c6d5337fdb28"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 9,
+      "latencyMs": {
+       "n": 9,
+       "p50": 152.63,
+       "p95": 455.91,
+       "max": 455.91,
+       "mean": 203.02
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 3,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 3,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14760,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "6944d6c5e9ee50b592fda889",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d11f3f6a1bcd4410a85de76dcc02bd701c391ed6bd372bc3107832ae71b758e4",
+     "referenceDigest": "d6f95ae77a317ed7edbe6d0ffb179869840a7f9f74592bba01ac2d337d248a52",
+     "outputDigest": "44e6bda784b8ff6a48d7723036a4b5bedd66a14c78030d0e43f98b9cb8199f08",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "22b84cc8c81b11f3329cc754826ce694d9c2576dc7accd30a9a3f1841c4a2bd0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 402.5,
+       "p95": 402.92,
+       "max": 402.92,
+       "mean": 302.98
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14724,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "69334d4ec271bb3a32ffcb03",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "request req-3bcacfb8772e2c69: 0 effects recorded (exactly one with the oracle digest required)",
+      "request req-6793ac90d0941f63: 0 effects recorded (exactly one with the oracle digest required)",
+      "request req-6f3ad3c66bc9ad99: 0 effects recorded (exactly one with the oracle digest required)",
+      "request req-9886eeb4de4b6b61: 0 effects recorded (exactly one with the oracle digest required)",
+      "request req-3bcacfb8772e2c69: status after recovery UNKNOWN",
+      "request req-613c81b62ba80838: status after recovery UNKNOWN",
+      "request req-6793ac90d0941f63: status after recovery UNKNOWN",
+      "request req-6f3ad3c66bc9ad99: status after recovery UNKNOWN",
+      "request req-878a5be76e73acb9: status after recovery UNKNOWN",
+      "request req-9886eeb4de4b6b61: status after recovery UNKNOWN"
+     ],
+     "inputDigest": "99db52879e2525fad9760eba35913eba1e200b9f33d9d2f2a950e9e799c5b550",
+     "referenceDigest": "6be13d16274b9e700b154b195fbd0196792ede692d4d4c2578da8ef34094394c",
+     "outputDigest": "f0ef6023f09b06555810999e55d8443a50a37810c60798447292021140425d5f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "c8e6b198db0b9f9452ad6cc90b97195d81fb714959bedd4fbdd7dc7bf4ef6b9f"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 2,
+       "p50": 153.75,
+       "p95": 153.75,
+       "max": 153.75,
+       "mean": 153.31
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 0,
+       "timedOut": 0
+      },
+      "peakRssKb": 14656,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "feefe8ab4b6c2919364b4c04",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "85e5ee814ee78e1c73aec90615dc0a22dfe077a28f4efe7424d1c519cd7ede98",
+     "referenceDigest": "846d4ccb371250b9eb06d790864f9b09bcebc8b6295c429373e3d149949e677a",
+     "outputDigest": "b76aff0821771e0f50b7d4e262ae6acf8e22af5e54248cd8b19567f2ee653e06",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "ca4b188319d78ef7033801ff82932ada42c11584206e0bf7e7b1fe4ee9745d9e"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 152.41,
+       "p95": 152.62,
+       "max": 152.62,
+       "mean": 152.42
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14776,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "0ea769e6873aceb34ac69fb1",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ea93ba7ac10e69b06d5d178b256064dae7ff59b7a248df15164a3900ca23ea68",
+     "referenceDigest": "8b8477ac8e1aa27f616c4e365183e57cffb69b3da5df3ceb9b4773e4a463be95",
+     "outputDigest": "b8d82bd40c40736c73e5e7d3dcf7bf3b5c6575ee692fe3ed92ab45f4fa027369",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "662fd13f5ed0395b8804f0fe21d9bca9ac7448217afbb3d961561d90d31fbd14"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 304.93,
+       "p95": 456.29,
+       "max": 456.29,
+       "mean": 304.5
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14776,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "767933aa7c985a99a876c8fb",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f02906ff1d3d181d9ace685b54fbb04539cee1b1d02288d507f13e78facd8432",
+     "referenceDigest": "43848847be48408a5607d1ff16f64aa84e8695201c057ae60c6a4cbe5e5a5bfe",
+     "outputDigest": "daae3c31869decc43dd4a182981143f1eb6a803741fb6b9d22069d6284946bbd",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "2b84ba6d3577bf045979c0b33335630ec80efbf031d3d3810620caaa448dd1c8"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 11,
+      "latencyMs": {
+       "n": 11,
+       "p50": 152.76,
+       "p95": 456.23,
+       "max": 456.23,
+       "mean": 166.25
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 5,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 5,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14724,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "f31ded35714cc0806ca54c4a",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cfff710f4a6db70e23240ee28feb65f403b03ca8da593c4623b6e52b5804895c",
+     "referenceDigest": "95cd9a7bd2ff449d2abd9e21bb2a6b6459c476cecb5583cc0de01fb3abdc1cf2",
+     "outputDigest": "03b0bd39ddc139cc24a72c19ec595d5985335480b65609466c64ac3c40650d1b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "cc4dff4cb828995ad2596314929c8c64a4d352dab5b2ca0c03e8ddc7a7f3b4c4"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 402.39,
+       "p95": 402.97,
+       "max": 402.97,
+       "mean": 302.12
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14756,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "a63ff802968f4a8a855150e0",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "request req-0d92dbb69edc0bf9: 0 effects recorded (exactly one with the oracle digest required)",
+      "request req-578b56958cb59459: 0 effects recorded (exactly one with the oracle digest required)",
+      "request req-af3127d801872ced: 0 effects recorded (exactly one with the oracle digest required)",
+      "request req-b338bda7a7d6db07: 0 effects recorded (exactly one with the oracle digest required)",
+      "request req-0d92dbb69edc0bf9: status after recovery UNKNOWN",
+      "request req-578b56958cb59459: status after recovery UNKNOWN",
+      "request req-7407a0cf6878b073: status after recovery UNKNOWN",
+      "request req-7e732cebbfab32c0: status after recovery UNKNOWN",
+      "request req-af3127d801872ced: status after recovery UNKNOWN",
+      "request req-b338bda7a7d6db07: status after recovery UNKNOWN"
+     ],
+     "inputDigest": "259fbe8f591677ae88db928b94d7e2bda571cff02fd3f8bb718747e83c82075b",
+     "referenceDigest": "bd45ed16a8bf7c53e2c7908bf562ed51ee90424e851fd1e2eb59c90a7b351fc7",
+     "outputDigest": "8374d85f65117d07dedfbd0353c78bffc9408a03e618eaf8d6a54b5154e5fef6",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "e682a1d1e1335ed33668b1fcc0fd7c60bbb45b5f1fc3f6a524dc0a49567efe19"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 2,
+       "p50": 152.6,
+       "p95": 152.6,
+       "max": 152.6,
+       "mean": 152.34
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 0,
+       "timedOut": 0
+      },
+      "peakRssKb": 14652,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 20.413,
+    "peakRssKb": 14776,
+    "restarts": 2
+   },
+   "detected": true,
+   "detectingCases": [
+    "69334d4ec271bb3a32ffcb03",
+    "a63ff802968f4a8a855150e0"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-18/fault/duplicate-effects-on-recovery",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb18",
+    "cls": "DuplicateOnRecovery",
+    "description": "Completed work re-executed on recovery.",
+    "fault": "duplicate-effects-on-recovery"
+   },
+   "adapter": {
+    "adapter": "BoundedLoadDriver",
+    "concurrency": 2,
+    "queue": 4
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "3b5cf22b631147579f8e960b",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d48e72c6d8b42546b0a40430b35beb68c7850eb1d097febe7524324399a02a54",
+     "referenceDigest": "0b2a480ad7351c3bdae858300ede30ddaf292e1de3cdc53335ea767cf75289c2",
+     "outputDigest": "f83a47bc4581c8453128bb584d3d1157024cc9f1ffc2fef5a8e30ce25d092470",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "66e29fd850b9adc1abe410ec6885c5056d3b87fd743b652c803819fc1b50311b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.53,
+       "p95": 154.99,
+       "max": 154.99,
+       "mean": 153.88
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14732,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "1d95287c0e37e45b53eba347",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "67cb452e89f743651949775cb0e7ee32599b0e96cf6ece0110a0dadb779507ab",
+     "referenceDigest": "6e81785b043003d171cb5519473ec7dbe8b54f3b4552d9f79b582daa2d25d8af",
+     "outputDigest": "54cc1ced528b62e2e388e61b41f59683681d7793d9574d757b2dd6de244121b3",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "1001da859cceae405e86848996fc3ebfbae96f19e76b8f1563aa106302b94d24"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 305.64,
+       "p95": 457.75,
+       "max": 457.75,
+       "mean": 305.81
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14776,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "5d49ee617c53fb030e1d59d6",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ca9151282b5245969ef2128f1b8911a1d9ca792fc4f40f659ea4bb6b994555bf",
+     "referenceDigest": "b274d47237d2137183d2974f2cf06331d34e085db57d841e6193d4ab05191a49",
+     "outputDigest": "173dad5538d2c3b171b963c44c65065806150e3a8e603ffb453f02867a096b6d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "001103131ebc374ffeb19385ddd764743f605540b16442c93623c6d5337fdb28"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 9,
+      "latencyMs": {
+       "n": 9,
+       "p50": 153.98,
+       "p95": 459.06,
+       "max": 459.06,
+       "mean": 205.29
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 3,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 3,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14760,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "6944d6c5e9ee50b592fda889",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d11f3f6a1bcd4410a85de76dcc02bd701c391ed6bd372bc3107832ae71b758e4",
+     "referenceDigest": "d6f95ae77a317ed7edbe6d0ffb179869840a7f9f74592bba01ac2d337d248a52",
+     "outputDigest": "44e6bda784b8ff6a48d7723036a4b5bedd66a14c78030d0e43f98b9cb8199f08",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "22b84cc8c81b11f3329cc754826ce694d9c2576dc7accd30a9a3f1841c4a2bd0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 406.52,
+       "p95": 406.86,
+       "max": 406.86,
+       "mean": 305.76
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14764,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "69334d4ec271bb3a32ffcb03",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True",
+      "request req-613c81b62ba80838: 2 effects recorded (exactly one with the oracle digest required)",
+      "request req-878a5be76e73acb9: 2 effects recorded (exactly one with the oracle digest required)"
+     ],
+     "inputDigest": "99db52879e2525fad9760eba35913eba1e200b9f33d9d2f2a950e9e799c5b550",
+     "referenceDigest": "6be13d16274b9e700b154b195fbd0196792ede692d4d4c2578da8ef34094394c",
+     "outputDigest": "9bd224c5089acc9420de97946526331049df57b9934d7ac1a2f8910102f16f7f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "61331c6574ed5048f4c925425d516b3b6f5a693fe47fbcfc540d357088612a63"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 8,
+       "p50": 546.49,
+       "p95": 698.11,
+       "max": 698.11,
+       "mean": 448.39
+      },
+      "observedMaxRunning": 4,
+      "evaluatorCounts": {
+       "DONE": 8,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14808,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "feefe8ab4b6c2919364b4c04",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "85e5ee814ee78e1c73aec90615dc0a22dfe077a28f4efe7424d1c519cd7ede98",
+     "referenceDigest": "846d4ccb371250b9eb06d790864f9b09bcebc8b6295c429373e3d149949e677a",
+     "outputDigest": "b76aff0821771e0f50b7d4e262ae6acf8e22af5e54248cd8b19567f2ee653e06",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "ca4b188319d78ef7033801ff82932ada42c11584206e0bf7e7b1fe4ee9745d9e"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.74,
+       "p95": 154.21,
+       "max": 154.21,
+       "mean": 153.89
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14772,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "0ea769e6873aceb34ac69fb1",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ea93ba7ac10e69b06d5d178b256064dae7ff59b7a248df15164a3900ca23ea68",
+     "referenceDigest": "8b8477ac8e1aa27f616c4e365183e57cffb69b3da5df3ceb9b4773e4a463be95",
+     "outputDigest": "b8d82bd40c40736c73e5e7d3dcf7bf3b5c6575ee692fe3ed92ab45f4fa027369",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "662fd13f5ed0395b8804f0fe21d9bca9ac7448217afbb3d961561d90d31fbd14"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 308.12,
+       "p95": 460.39,
+       "max": 460.39,
+       "mean": 308.1
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14752,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "767933aa7c985a99a876c8fb",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f02906ff1d3d181d9ace685b54fbb04539cee1b1d02288d507f13e78facd8432",
+     "referenceDigest": "43848847be48408a5607d1ff16f64aa84e8695201c057ae60c6a4cbe5e5a5bfe",
+     "outputDigest": "daae3c31869decc43dd4a182981143f1eb6a803741fb6b9d22069d6284946bbd",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "2b84ba6d3577bf045979c0b33335630ec80efbf031d3d3810620caaa448dd1c8"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 11,
+      "latencyMs": {
+       "n": 11,
+       "p50": 154.14,
+       "p95": 457.38,
+       "max": 457.38,
+       "mean": 169.05
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 5,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 5,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14784,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "f31ded35714cc0806ca54c4a",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cfff710f4a6db70e23240ee28feb65f403b03ca8da593c4623b6e52b5804895c",
+     "referenceDigest": "95cd9a7bd2ff449d2abd9e21bb2a6b6459c476cecb5583cc0de01fb3abdc1cf2",
+     "outputDigest": "03b0bd39ddc139cc24a72c19ec595d5985335480b65609466c64ac3c40650d1b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "cc4dff4cb828995ad2596314929c8c64a4d352dab5b2ca0c03e8ddc7a7f3b4c4"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 405.8,
+       "p95": 408.48,
+       "max": 408.48,
+       "mean": 306.33
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 2,
+       "THROTTLED": 0,
+       "TIMEOUT": 2
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 2,
+       "timedOut": 2
+      },
+      "peakRssKb": 14732,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "a63ff802968f4a8a855150e0",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "concurrency bound (observed running markers): observed False, contract requires True",
+      "request req-7407a0cf6878b073: 2 effects recorded (exactly one with the oracle digest required)",
+      "request req-7e732cebbfab32c0: 2 effects recorded (exactly one with the oracle digest required)"
+     ],
+     "inputDigest": "259fbe8f591677ae88db928b94d7e2bda571cff02fd3f8bb718747e83c82075b",
+     "referenceDigest": "bd45ed16a8bf7c53e2c7908bf562ed51ee90424e851fd1e2eb59c90a7b351fc7",
+     "outputDigest": "e95e081192a33892bc153aee7c54da30b653c46f8199e41e73994ccfb551d7f0",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "28e0b12771d7aef20a0081cd636ec5ea1ff731b8756614058fcc025b6e7f2d59"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 8,
+       "p50": 544.34,
+       "p95": 696.34,
+       "max": 696.34,
+       "mean": 446.93
+      },
+      "observedMaxRunning": 4,
+      "evaluatorCounts": {
+       "DONE": 8,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14804,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 5.326,
+    "peakRssKb": 14808,
+    "restarts": 2
+   },
+   "detected": true,
+   "detectingCases": [
+    "69334d4ec271bb3a32ffcb03",
+    "a63ff802968f4a8a855150e0"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-18/fault/deadline-ignored",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb18",
+    "cls": "DeadlineIgnored",
+    "description": "Per-request deadline not enforced.",
+    "fault": "deadline-ignored"
+   },
+   "adapter": {
+    "adapter": "BoundedLoadDriver",
+    "concurrency": 2,
+    "queue": 4
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "3b5cf22b631147579f8e960b",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d48e72c6d8b42546b0a40430b35beb68c7850eb1d097febe7524324399a02a54",
+     "referenceDigest": "0b2a480ad7351c3bdae858300ede30ddaf292e1de3cdc53335ea767cf75289c2",
+     "outputDigest": "f83a47bc4581c8453128bb584d3d1157024cc9f1ffc2fef5a8e30ce25d092470",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "66e29fd850b9adc1abe410ec6885c5056d3b87fd743b652c803819fc1b50311b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 154.21,
+       "p95": 154.86,
+       "max": 154.86,
+       "mean": 154.03
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14732,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "1d95287c0e37e45b53eba347",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "67cb452e89f743651949775cb0e7ee32599b0e96cf6ece0110a0dadb779507ab",
+     "referenceDigest": "6e81785b043003d171cb5519473ec7dbe8b54f3b4552d9f79b582daa2d25d8af",
+     "outputDigest": "54cc1ced528b62e2e388e61b41f59683681d7793d9574d757b2dd6de244121b3",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "1001da859cceae405e86848996fc3ebfbae96f19e76b8f1563aa106302b94d24"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 305.87,
+       "p95": 458.26,
+       "max": 458.26,
+       "mean": 305.95
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14756,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "5d49ee617c53fb030e1d59d6",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ca9151282b5245969ef2128f1b8911a1d9ca792fc4f40f659ea4bb6b994555bf",
+     "referenceDigest": "b274d47237d2137183d2974f2cf06331d34e085db57d841e6193d4ab05191a49",
+     "outputDigest": "173dad5538d2c3b171b963c44c65065806150e3a8e603ffb453f02867a096b6d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "001103131ebc374ffeb19385ddd764743f605540b16442c93623c6d5337fdb28"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 9,
+      "latencyMs": {
+       "n": 9,
+       "p50": 156.45,
+       "p95": 460.21,
+       "max": 460.21,
+       "mean": 207.42
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 3,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 3,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14752,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "6944d6c5e9ee50b592fda889",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "request req-5850a1f50e044009: ['DONE'], contract requires ['TIMEOUT']",
+      "request req-f6634a489b50a38b: ['DONE'], contract requires ['TIMEOUT']"
+     ],
+     "inputDigest": "d11f3f6a1bcd4410a85de76dcc02bd701c391ed6bd372bc3107832ae71b758e4",
+     "referenceDigest": "d6f95ae77a317ed7edbe6d0ffb179869840a7f9f74592bba01ac2d337d248a52",
+     "outputDigest": "9d39af4679ec60d3b8a6306c9dec97626836bfae1cf899f407878b1d094b23af",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "7c865956854e35ccf5d4cf05ff237c5fce5d17dbe7f7b3ab52eb83a770dac217"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 1456.02,
+       "p95": 1456.03,
+       "max": 1456.03,
+       "mean": 1092.58
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 4,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14728,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "69334d4ec271bb3a32ffcb03",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "99db52879e2525fad9760eba35913eba1e200b9f33d9d2f2a950e9e799c5b550",
+     "referenceDigest": "6be13d16274b9e700b154b195fbd0196792ede692d4d4c2578da8ef34094394c",
+     "outputDigest": "4f1b8170428c904f0cde65ea553361acf152239508ef322f34ca16701d08469f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "522895e9c58274e26dd79bc91edf6c5a86625a827186866717bd3b111d12e368"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 382.17,
+       "p95": 533.8,
+       "max": 533.8,
+       "mean": 356.67
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14848,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "feefe8ab4b6c2919364b4c04",
+     "category": "sequential-small",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "85e5ee814ee78e1c73aec90615dc0a22dfe077a28f4efe7424d1c519cd7ede98",
+     "referenceDigest": "846d4ccb371250b9eb06d790864f9b09bcebc8b6295c429373e3d149949e677a",
+     "outputDigest": "b76aff0821771e0f50b7d4e262ae6acf8e22af5e54248cd8b19567f2ee653e06",
+     "steps": [
+      {
+       "step": 0,
+       "op": "sequential-small",
+       "status": "OK",
+       "outputDigest": "ca4b188319d78ef7033801ff82932ada42c11584206e0bf7e7b1fe4ee9745d9e"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 3,
+      "latencyMs": {
+       "n": 3,
+       "p50": 153.14,
+       "p95": 154.91,
+       "max": 154.91,
+       "mean": 153.68
+      },
+      "observedMaxRunning": 1,
+      "evaluatorCounts": {
+       "DONE": 3,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 3,
+       "throttled": 0,
+       "completed": 3,
+       "timedOut": 0
+      },
+      "peakRssKb": 14760,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "0ea769e6873aceb34ac69fb1",
+     "category": "burst-within-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ea93ba7ac10e69b06d5d178b256064dae7ff59b7a248df15164a3900ca23ea68",
+     "referenceDigest": "8b8477ac8e1aa27f616c4e365183e57cffb69b3da5df3ceb9b4773e4a463be95",
+     "outputDigest": "b8d82bd40c40736c73e5e7d3dcf7bf3b5c6575ee692fe3ed92ab45f4fa027369",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-within-capacity",
+       "status": "OK",
+       "outputDigest": "662fd13f5ed0395b8804f0fe21d9bca9ac7448217afbb3d961561d90d31fbd14"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 306.36,
+       "p95": 459.05,
+       "max": 459.05,
+       "mean": 306.44
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 0,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14784,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "767933aa7c985a99a876c8fb",
+     "category": "burst-over-capacity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f02906ff1d3d181d9ace685b54fbb04539cee1b1d02288d507f13e78facd8432",
+     "referenceDigest": "43848847be48408a5607d1ff16f64aa84e8695201c057ae60c6a4cbe5e5a5bfe",
+     "outputDigest": "daae3c31869decc43dd4a182981143f1eb6a803741fb6b9d22069d6284946bbd",
+     "steps": [
+      {
+       "step": 0,
+       "op": "burst-over-capacity",
+       "status": "OK",
+       "outputDigest": "2b84ba6d3577bf045979c0b33335630ec80efbf031d3d3810620caaa448dd1c8"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 11,
+      "latencyMs": {
+       "n": 11,
+       "p50": 153.68,
+       "p95": 457.56,
+       "max": 457.56,
+       "mean": 168.53
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 5,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 6,
+       "throttled": 5,
+       "completed": 6,
+       "timedOut": 0
+      },
+      "peakRssKb": 14764,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "f31ded35714cc0806ca54c4a",
+     "category": "per-request-deadline",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "request req-bb1ee6ef4ef301ac: ['DONE'], contract requires ['TIMEOUT']",
+      "request req-e19b001fc954fb11: ['DONE'], contract requires ['TIMEOUT']"
+     ],
+     "inputDigest": "cfff710f4a6db70e23240ee28feb65f403b03ca8da593c4623b6e52b5804895c",
+     "referenceDigest": "95cd9a7bd2ff449d2abd9e21bb2a6b6459c476cecb5583cc0de01fb3abdc1cf2",
+     "outputDigest": "08961d21a5e5bdaa8a06ed043d307725a5cbd6c618e71e4d5f1c106bbe3d121e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "per-request-deadline",
+       "status": "OK",
+       "outputDigest": "de5e2b1186839d66c5dd14920f6508ad5ca7c79cd7160cab51bcdc4011659f09"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 4,
+      "latencyMs": {
+       "n": 4,
+       "p50": 1454.93,
+       "p95": 1455.81,
+       "max": 1455.81,
+       "mean": 1092.22
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 4,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 4,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14764,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    },
+    {
+     "case": "a63ff802968f4a8a855150e0",
+     "category": "interrupt-and-recover",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "259fbe8f591677ae88db928b94d7e2bda571cff02fd3f8bb718747e83c82075b",
+     "referenceDigest": "bd45ed16a8bf7c53e2c7908bf562ed51ee90424e851fd1e2eb59c90a7b351fc7",
+     "outputDigest": "02d8ecc18602993f6985472fd3471623a79b61e0e1c14987e36dfc9b263ea5ab",
+     "steps": [
+      {
+       "step": 0,
+       "op": "interrupt-and-recover",
+       "status": "OK",
+       "outputDigest": "84aa62ab77c25262f94956a25aa2f8079b3a082f1742fa47d6b6432abfadcf7a"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "measurements": {
+      "requests": 6,
+      "latencyMs": {
+       "n": 6,
+       "p50": 385.74,
+       "p95": 537.7,
+       "max": 537.7,
+       "mean": 359.34
+      },
+      "observedMaxRunning": 2,
+      "evaluatorCounts": {
+       "DONE": 6,
+       "THROTTLED": 0,
+       "TIMEOUT": 0
+      },
+      "targetReportedStats": {
+       "accepted": 0,
+       "throttled": 0,
+       "completed": 4,
+       "timedOut": 0
+      },
+      "peakRssKb": 14812,
+      "latencyCriterion": "NOT_VERIFIED (no preregistered envelope)"
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 7.1,
+    "peakRssKb": 14848,
+    "restarts": 2
+   },
+   "detected": true,
+   "detectingCases": [
+    "6944d6c5e9ee50b592fda889",
+    "f31ded35714cc0806ca54c4a"
+   ]
+  }
+ ],
+ "referenceEngineChecks": [],
+ "productTargets": [
+  {
+   "target": {
+    "target_id": "veritrace-integrated-deployment",
+    "kind": "INTEGRATED_VERITRACE_DEPLOYMENT",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+  },
+  {
+   "target": {
+    "target_id": "veritrace-approved-local-api",
+    "kind": "APPROVED_LOCAL_API",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+  },
+  {
+   "target": {
+    "target_id": "genuine-compellio-registry",
+    "kind": "GENUINE_COMPELLIO_REGISTRY",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine Registry not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "Genuine Registry not reachable or authorized from this cloud environment."
+  },
+  {
+   "target": {
+    "target_id": "genuine-bcbcti",
+    "kind": "GENUINE_BCBCTI",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+  }
+ ],
+ "metamorphic": [
+  {
+   "name": "interruption-preserves-exactly-once-effects",
+   "ok": true,
+   "n": 2
+  }
+ ],
+ "mocks": [],
+ "historicalEvidence": [],
+ "scopeLimits": [
+  "Workloads <= 12 requests of sleep 150 ms; no throughput or capacity claim; no external system is loaded."
+ ],
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "survivingIncorrectTargets": [],
+ "formalStatus": "BLOCKED",
+ "formalPrerequisites": [
+  "Preregistered latency and recovery envelope approved before execution (EXP-12)",
+  "Integrated product deployment with scoped load interface (P34, P37) in an authorized isolated environment",
+  "Independent trace within the authorized bounded load envelope"
+ ],
+ "durationS": 68.824,
+ "resultDigest": "5dabb231ca72d24724aa3af2d7ed15dcff268e0863aa8b73e591cc4118c68541"
+}

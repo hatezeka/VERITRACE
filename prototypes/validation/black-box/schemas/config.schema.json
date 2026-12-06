@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "veritrace-d02-config/1",
+  "title": "VERITRACE D02 harness configuration (prototype-only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "seed", "seedClass", "variants", "scenarios", "limits"],
+  "properties": {
+    "schema": {"type": "string", "enum": ["veritrace-d02-config/1"]},
+    "seed": {"type": "string", "minLength": 8},
+    "seedClass": {"type": "string", "enum": ["PUBLIC_DEVELOPMENT_SEED"]},
+    "variants": {"type": "integer", "minimum": 1, "maximum": 10},
+    "scenarios": {"oneOf": [{"type": "string", "enum": ["all"]},
+                             {"type": "array", "items": {"type": "string", "pattern": "^BB-(0[1-9]|1[0-8])$"}}]},
+    "includeReferenceEngines": {"type": "boolean"},
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestTimeoutS", "startupTimeoutS", "maxResponseBytes", "addressSpaceBytes", "cpuSeconds", "fileSizeBytes", "openFiles", "scenarioTimeoutS", "maxCasesPerScenario"],
+      "properties": {
+        "requestTimeoutS": {"type": "number", "minimum": 0.1, "maximum": 60},
+        "startupTimeoutS": {"type": "number", "minimum": 1, "maximum": 120},
+        "maxResponseBytes": {"type": "integer", "minimum": 1024, "maximum": 16777216},
+        "addressSpaceBytes": {"type": "integer", "minimum": 268435456, "maximum": 4294967296},
+        "cpuSeconds": {"type": "integer", "minimum": 5, "maximum": 600},
+        "fileSizeBytes": {"type": "integer", "minimum": 1048576, "maximum": 268435456},
+        "openFiles": {"type": "integer", "minimum": 16, "maximum": 1024},
+        "scenarioTimeoutS": {"type": "number", "minimum": 10, "maximum": 3600},
+        "maxCasesPerScenario": {"type": "integer", "minimum": 1, "maximum": 10000}
+      }
+    },
+    "scratchDir": {"type": ["string", "null"]}
+  }
+}

@@ -1,0 +1,240 @@
+{
+ "schema": "veritrace-d02-harness-selftest/1",
+ "evidenceLevel": "HARNESS_SELF_TEST",
+ "status": "PASS",
+ "checks": [
+  {
+   "name": "guard-Echo",
+   "expected": "OK",
+   "observed": "OK",
+   "ok": true,
+   "detail": {
+    "target": "Echo",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "OK",
+    "error": null,
+    "response": {
+     "echo": {
+      "x": 1
+     }
+    },
+    "seconds": 0.05
+   }
+  },
+  {
+   "name": "guard-Hang",
+   "expected": "TIMEOUT",
+   "observed": "TIMEOUT",
+   "ok": true,
+   "detail": {
+    "target": "Hang",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "TIMEOUT",
+    "error": "deadline exceeded",
+    "response": null,
+    "recoveredAfter": "OK",
+    "seconds": 2.08
+   }
+  },
+  {
+   "name": "guard-Spin",
+   "expected": "TIMEOUT",
+   "observed": "TIMEOUT",
+   "ok": true,
+   "detail": {
+    "target": "Spin",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "TIMEOUT",
+    "error": "deadline exceeded",
+    "response": null,
+    "recoveredAfter": "OK",
+    "seconds": 2.08
+   }
+  },
+  {
+   "name": "guard-Alloc",
+   "expected": "RESOURCE_LIMIT",
+   "observed": "RESOURCE_LIMIT",
+   "ok": true,
+   "detail": {
+    "target": "Alloc",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "RESOURCE_LIMIT",
+    "error": "MemoryError",
+    "response": null,
+    "recoveredAfter": "OK",
+    "seconds": 0.41
+   }
+  },
+  {
+   "name": "guard-Huge",
+   "expected": "RESOURCE_LIMIT",
+   "observed": "RESOURCE_LIMIT",
+   "ok": true,
+   "detail": {
+    "target": "Huge",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "RESOURCE_LIMIT",
+    "error": "response exceeds bound",
+    "response": null,
+    "recoveredAfter": "OK",
+    "seconds": 0.09
+   }
+  },
+  {
+   "name": "guard-Crash",
+   "expected": "TARGET_ERROR",
+   "observed": "TARGET_ERROR",
+   "ok": true,
+   "detail": {
+    "target": "Crash",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "TARGET_ERROR",
+    "error": "worker exited rc=-6",
+    "response": null,
+    "recoveredAfter": "OK",
+    "seconds": 0.08
+   }
+  },
+  {
+   "name": "guard-Exit",
+   "expected": "TARGET_ERROR",
+   "observed": "TARGET_ERROR",
+   "ok": true,
+   "detail": {
+    "target": "Exit",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "TARGET_ERROR",
+    "error": "worker exited rc=3",
+    "response": null,
+    "recoveredAfter": "OK",
+    "seconds": 0.06
+   }
+  },
+  {
+   "name": "guard-Raises",
+   "expected": "TARGET_ERROR",
+   "observed": "TARGET_ERROR",
+   "ok": true,
+   "detail": {
+    "target": "Raises",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "TARGET_ERROR",
+    "error": "ValueError",
+    "response": null,
+    "recoveredAfter": "OK",
+    "seconds": 0.04
+   }
+  },
+  {
+   "name": "guard-NoisyStdout",
+   "expected": "OK",
+   "observed": "OK",
+   "ok": true,
+   "detail": {
+    "target": "NoisyStdout",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "OK",
+    "error": null,
+    "response": {
+     "echo": {
+      "x": 1
+     }
+    },
+    "seconds": 0.04
+   }
+  },
+  {
+   "name": "guard-NetworkAttempt",
+   "expected": "TARGET_ERROR",
+   "observed": "TARGET_ERROR",
+   "ok": true,
+   "detail": {
+    "target": "NetworkAttempt",
+    "open": "AVAILABLE",
+    "beginCase": "OK",
+    "status": "TARGET_ERROR",
+    "error": "PermissionError",
+    "response": null,
+    "recoveredAfter": "OK",
+    "seconds": 0.04
+   }
+  },
+  {
+   "name": "guard-setup-failure",
+   "expected": "TARGET_ERROR",
+   "observed": "TARGET_ERROR",
+   "ok": true,
+   "detail": {
+    "target": "BadBeginCase",
+    "open": "AVAILABLE",
+    "beginCase": "TARGET_ERROR",
+    "seconds": 0.04
+   }
+  },
+  {
+   "name": "leak-guard-blocks-expectedOutcome",
+   "ok": true
+  },
+  {
+   "name": "leak-guard-blocks-nested",
+   "ok": true
+  },
+  {
+   "name": "leak-guard-blocks-note",
+   "ok": true
+  },
+  {
+   "name": "leak-guard-allows-benign",
+   "ok": true
+  },
+  {
+   "name": "references-sealed-until-executions-complete",
+   "ok": true
+  },
+  {
+   "name": "commitment-verifies",
+   "ok": true
+  },
+  {
+   "name": "product-target-unavailable-INTEGRATED_VERITRACE_DEPLOYMENT",
+   "ok": true
+  },
+  {
+   "name": "product-target-unavailable-APPROVED_LOCAL_API",
+   "ok": true
+  },
+  {
+   "name": "product-target-unavailable-GENUINE_COMPELLIO_REGISTRY",
+   "ok": true
+  },
+  {
+   "name": "product-target-unavailable-GENUINE_BCBCTI",
+   "ok": true
+  },
+  {
+   "name": "external-command-requires-authorization",
+   "ok": true
+  }
+ ],
+ "limits": {
+  "request_timeout_s": 2.0,
+  "startup_timeout_s": 20.0,
+  "max_response_bytes": 1048576,
+  "address_space_bytes": 536870912,
+  "cpu_seconds": 120,
+  "file_size_bytes": 33554432,
+  "open_files": 64,
+  "scenario_timeout_s": 900.0,
+  "max_cases_per_scenario": 2000
+ }
+}

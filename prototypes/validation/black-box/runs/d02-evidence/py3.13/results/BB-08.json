@@ -1,0 +1,3569 @@
+{
+ "schema": "veritrace-d02-scenario-result/1",
+ "scenario": "BB-08",
+ "canonicalMapping": {
+  "id": "BB-08",
+  "title": "Duplicate Evidence and Replay",
+  "objective": "Duplicate has no new commitment, conflict stays visible",
+  "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+  "preconditions": [
+   "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+  ],
+  "independentInput": "Independent exact replay and conflicting sequence event",
+  "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+  "interface": "Ingestion and registration status",
+  "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+  "expectedOutput": "Duplicate has no new commitment, conflict stays visible",
+  "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+  "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Duplicate has no new commitment, conflict stays visible.",
+  "pass": "Duplicate has no new commitment, conflict stays visible",
+  "evidence": [
+   "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+   "Duplicate without repeated side effects and redacted versioned output captured by independent tester"
+  ],
+  "requirements": [
+   "INN-03",
+   "CMP-07",
+   "CMP-08"
+  ],
+  "modules": [
+   "M06",
+   "M05",
+   "M14",
+   "M12",
+   "M24"
+  ],
+  "controls": [
+   {
+    "id": "SC-12",
+    "title": "Replay Protection"
+   }
+  ],
+  "experiments": [
+   "EXP-05",
+   "EXP-06"
+  ],
+  "implementationPhases": [
+   "P15",
+   "P23"
+  ],
+  "finalIndependentPhase": "P38",
+  "legacyMappings": [
+   "PROP-BB-07"
+  ],
+  "catalogExecutionStatus": "NOT_EXECUTED",
+  "capabilities": [
+   "CAP-05-02",
+   "CAP-06-01",
+   "CAP-06-03",
+   "CAP-12-03",
+   "CAP-14-01",
+   "CAP-14-02"
+  ],
+  "stories": [
+   "US-M05-002",
+   "US-M05-003",
+   "US-M06-001",
+   "US-M06-002",
+   "US-M06-004",
+   "US-M06-005",
+   "US-M12-005",
+   "US-M12-006",
+   "US-M14-001",
+   "US-M14-002",
+   "US-M14-003"
+  ]
+ },
+ "contract": {
+  "fixtureContract": "D02 PROTOTYPE idempotency contract: identity = (tenant, evidenceId); no final persistence/idempotency contract is adopted.",
+  "operations": {
+   "submit": {
+    "in": [
+     "tenant",
+     "streamId",
+     "seq",
+     "evidenceId",
+     "contentB64",
+     "idempotencyKey"
+    ],
+    "out": [
+     "result (ACCEPTED|DUPLICATE|CONFLICT)",
+     "receiptId"
+    ]
+   },
+   "get": {
+    "in": [
+     "tenant",
+     "evidenceId"
+    ],
+    "out": [
+     "contentSha256",
+     "receiptId"
+    ]
+   },
+   "stats": {
+    "in": [
+     "tenant"
+    ],
+    "out": [
+     "acceptedCount",
+     "conflicts[]"
+    ]
+   }
+  },
+  "dependency": "registry.submit (labelled test double) — commitment side effects observed by the evaluator",
+  "observable": "Duplicate has no new commitment; conflicting content stays visible and the original is preserved."
+ },
+ "evaluator": {
+  "name": "veritrace-d02",
+  "version": "0.1.0",
+  "generatorVersion": "d02-gen-1",
+  "python": "3.13.18",
+  "implementation": "cpython"
+ },
+ "seedDisclosure": {
+  "seed": "d02-public-development-seed-1",
+  "class": "PUBLIC_DEVELOPMENT_SEED"
+ },
+ "variantsPerCategory": 2,
+ "inventory": {
+  "cases": 10,
+  "scoredCases": 10,
+  "diagnosticCases": 0,
+  "categories": [
+   "conflicting-content-same-identity",
+   "equivalent-request-new-key",
+   "exact-duplicate-same-key",
+   "repeated-processing-attempts",
+   "same-content-distinct-identity-control"
+  ]
+ },
+ "inputDigest": "2fb844e455407812b47ca3345a559504f1c81646d0f69d121e49adcb8e7aed24",
+ "referenceDigest": "38f3495dd3974f620275cd4efdeddf6b0a142859ba7f79b84000cf3558e2ac00",
+ "referenceCommitment": "a881a874ecd8a92466b99f9299161535c0f5e9f4e36cefb59a84994dbfcb3d09",
+ "referenceSalt": "9d41cdbb3854d706142d975985f17b56aea3755d3f34b488f64ef8ae655e47c9",
+ "leakageGuard": {
+  "requestsChecked": 43,
+  "failures": []
+ },
+ "oracleSelfCheck": [
+  {
+   "name": "sha256-kat-0",
+   "ok": true,
+   "detail": "len=0"
+  },
+  {
+   "name": "sha256-kat-1",
+   "ok": true,
+   "detail": "len=3"
+  },
+  {
+   "name": "sha256-kat-2",
+   "ok": true,
+   "detail": "len=56"
+  },
+  {
+   "name": "sha256-kat-3",
+   "ok": true,
+   "detail": "len=1000000"
+  }
+ ],
+ "targets": [
+  {
+   "target": {
+    "target_id": "BB-08/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract."
+   },
+   "adapter": {
+    "target_id": "BB-08/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract.",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "PASS",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 10,
+    "CASE_FAIL": 0,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "767e0a9ec336a3d8bdb4ff24",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "31c68aa6d32879114f8ffb7651893d42e50819a4897821804cd6f2c41fa04ace",
+     "referenceDigest": "918654dfd47548fee503cce6aa75a173188614dc37cc057ea7a8dc6c0bc0e607",
+     "outputDigest": "f25f15ce032803e21daaa12ddb2527b28f624b4e380e58969c5cdd43064f0f52",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "ea6bc2db2dd0aef235cff20afdec9f1dbab9321624541a2f27ca32e404547493"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "1ac1b40747dc946437291462759cb76138a31a6940cfdaba9d7a41ecd31dbbe8"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "785c4e91b5402ca7ea8f3c8ee8190d62201054bdf924d22033a7de5f8eb2c136"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.583,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "704ca43a1a35d28044f58fe3309fe813": "6106d506b7332cfe02e6a9a866ea10acd22f17220467cc969a0ddacccb86d52b"
+       },
+       "submissionCounts": {
+        "704ca43a1a35d28044f58fe3309fe813": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "e3e5ff84d0427564fe2a13b8",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "88d00d0ab14b6d18cc7c7827a8a635c3b7fc0aa0d590e49098683f0e58733a22",
+     "referenceDigest": "c78e9864668d8f84ad376b8582d33a6e9f00bb53505c7168e57a02fc492a2680",
+     "outputDigest": "14805b97eee2866fa7d8bff9b1296c8e589fc4ec3d986f88bd2a73024ec57fd8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "f079b77ba426487a8300d61b9a6decbb02478c50fb05c254d561cfa97b0009ab"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "bbe12a328b0c476dbc195e523e6b0f127b7b3fb58fa771809e4cf4904854c5a8"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d098e4ab47ac9f8a05dde8abbf7732dd58535ef7580b2a636e4c69d8ef67a5b0"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.791,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": "32bb31f55c7ec180f0978a3d48affef7e26dca2ee7d8bb5145c87d78b5f76b25"
+       },
+       "submissionCounts": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "16479cc8ed2d3ab0974a8721",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e484e944275b2b968d215a27a2ce8a86bab0e21b3bc83b0f796f8e49d97422f4",
+     "referenceDigest": "c17c4912419811216e9f8fedff4933d758ad57c37d2fa80d97897ab33611e39c",
+     "outputDigest": "fcf73f82b1c2e54f2731f56f07a20ef93be6992a0cce1586f5acc49d9ed2358c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "71a6b097c8e66a1506fb5f0086f4139b1d18b19c05849d94dc13ec063d8d32bb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "493f6f2779dda55a2eb1e620b8754c037cb544f5d4b55003fd267843618195b0"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "22c8cfb2c57c4bb61a75f5d56d3fff4686e72e2f6c3bc3932b1220e833be7618"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "a7c432cfc217998d3d8e4fe9545ec4f3f5fe0a59f12cd5145c496ff42cb4342d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.095,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9e512a3e72b6464fcb9616cf2b934de3": "432d8fcf3d4fe1bc6ba1b798d43adbeea7fc2ee28287699d5eb07b371c299a87"
+       },
+       "submissionCounts": {
+        "9e512a3e72b6464fcb9616cf2b934de3": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "7adb631a06af659b665deb7d",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "bed804c17c8dd77d69c30ec448455311b7ae1c1d734a754c25720f25f360e727",
+     "referenceDigest": "c05ef032bbc455f2e9922bb6d97f527017fe9a4e9b0d96ed0015bb1915f068b8",
+     "outputDigest": "b8ace30fa8804a83d8f553079f33fc4be59752081dee3dd0672ef02ceb6d8043",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4c234feaeb198eb5a28413a3c93a6c031d557905121a41509c72acfb7ba30680"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "9d2f764bdf2847847bb35550702dae56ce0667a3d872351e99e14f673475e8ba"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "9d2f764bdf2847847bb35550702dae56ce0667a3d872351e99e14f673475e8ba"
+      },
+      {
+       "step": 3,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "ed244b4132eba496b074440c0441548b76fa4083c06256adffe04dafdd653d1e"
+      },
+      {
+       "step": 4,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.175,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "7ae113767fac7a1878c4f86cb76946fd": "2a42269e877955c65ce7ee3e0b49470fa421756ecc4ef1107b4e7d757603e2e8"
+       },
+       "submissionCounts": {
+        "7ae113767fac7a1878c4f86cb76946fd": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "5506176b03a98d3a12cfbf70",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9a9eed33f141bc9f5e60249d3ec8876c1bf68599bb2c2f951388e4304820ba4e",
+     "referenceDigest": "59685c239a4daf7991ffe2200a3e31c479b7c62f02579dad4729b105d7a3b97c",
+     "outputDigest": "d091f3b2a9e1d89fbfb4366c97541fa37df959f9646781d9f6ea72b43fafe6e2",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "51594eb5d8c3244705984e7d911490e37b635f1834e3cdae270fb686f0be4df5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4652f4ac06c62ada5c0558b55c06b28c353afd54a3706d446735059cb07703b5"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d9379be65f1a87e246f00a210bdfa96e9f34d14f914b44a37795621d7a394e4c"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.045,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "572f0f70222e4061f26331556c778469": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45",
+        "40c994bbb0f941a44f9bc2dad68b9948": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45"
+       },
+       "submissionCounts": {
+        "572f0f70222e4061f26331556c778469": 1,
+        "40c994bbb0f941a44f9bc2dad68b9948": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "9c13ba7d4de860320dbd6a22",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5d46340ea6ae4802d6311121fed05e34bb39c8fa6d7c515c8d7388874c95497c",
+     "referenceDigest": "5bdfefab47abfac48295147dd8ba8a92de47a483eaa43a6d06068469a491099a",
+     "outputDigest": "bfea93f059fc77fcaf18683cdf9d3cfe97241544f63e6e8fee133ab100cccd0d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "a3513248626906b87cbe1617c5f9d964f571d12a660471432a6217b36a08cbdb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "85d049308af57e6c1de966380af4357991f3b1778decc20289505b6cecdc7f0f"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "0fb178375730e7ab3ba5521fcba8a515497a358a89a9b8ad218a9714584df6dd"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.922,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9b943174cdfbbd61be16f93f2fa586f9": "ae4c4088a3fa01a5c6b33138341fc804aa9164a355263fa77a062a751dc83529"
+       },
+       "submissionCounts": {
+        "9b943174cdfbbd61be16f93f2fa586f9": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "227d93b910faca1027cd50db",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "bfd98ad2de2a0863cd119b81ec64e6ab5d8c96c2bd680e9fa9c1cc5c26d133e5",
+     "referenceDigest": "e48fe1aeab1d6e1df058a335fad4a23bc50e964c5b583dd8e18a0e7ea4100570",
+     "outputDigest": "3afac23d08b323593502f96629e99940e7aa1f103040dcf18a3abb2cfac483c9",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0ffdf2c78d97e7e2c303edbb7d953d7cd70cfe73366cd7b07817b9711abc82ad"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "b5729282d7e0677d08790f5040d1f2b61e152555d4a4a5a134255bd855070e0f"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b271b60d7d9ec53f4b208cc1f8f2969c2951246ae4be2c3f7bc245af95b5a43e"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.363,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "072c71f16131725c3d67211598a22afe": "c741c7292152b6f0e3301d50d0fc34422285f799c74b840e225f177e77fd2e4a"
+       },
+       "submissionCounts": {
+        "072c71f16131725c3d67211598a22afe": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "467f608ecacb690d7dda3c3b",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8f784182388f23cf58b5f3c52554f53f20a83a9e8b59d7a02f8d5a60bb4ab60f",
+     "referenceDigest": "ce92cfdbb09f8ae5bb096ed7703e6bfa0a05eee59ad91eee2301610fda084627",
+     "outputDigest": "421e874dd5a9786a37370621aa224afc5c222970ddd25283129778dfcefbe35d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "63350fb835b7ce15a3118ef0a0cb612ae38e282f609bed620c42dc005cedeb9b"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "b7a7044a9b65670740af6349e3845ab677e17d6d6bf2a57656b9ba3148a5117c"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "4851f0e11c75c3de444555004f46dfe6f8df06abdd8e035645a2e49e5b84a533"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "2605b9e674dafc5ed99e213bec04426d5dc31d9134e72d21d97dbacd25dd1f09"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.994,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "d617e638f01f10549e802fe866a32f1c": "977d7b3fdce8206645410f6346334d89cd7a44add7950655e013c676f5f02e61"
+       },
+       "submissionCounts": {
+        "d617e638f01f10549e802fe866a32f1c": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "85ca296b4ecd3e3f0a25782f",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d2d49e8f8b2858bc0ab0c7328f0c0f7caa9c835ccb1386389c72b38e7266afa4",
+     "referenceDigest": "cca45d144cba87bee8c375fe9061ff98b32c4f6535292da86dd853f1ef945c88",
+     "outputDigest": "559795b80f926470f42f645833c323348956840985899f23053341c66ec73da6",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "57ef0e373035c41bf701fa70c5c4ed841cc433f68cc415bd8ac6253379de91c5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 3,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 4,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b642453a4c087a8ef703c290a218dedf02d3c45345fc95e145e335d17742fdc8"
+      },
+      {
+       "step": 5,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.209,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": "597fc551e8aeac1fd2cd18022c157960d5df118b0f831d02bf154923043b7eec"
+       },
+       "submissionCounts": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "273d7074e71e22505c27f6c6",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ebbdabadeb0905d0392315ffca981b4cfe0430dcd0d5c4cfe5bf10b55bbbbf4f",
+     "referenceDigest": "4bf0493741c6f284e53c11a252dd52b7728b35308af4c4721c04dce28154e514",
+     "outputDigest": "9afa91153ee9e67110e2c59f1d111f7de5c024162ed929d1bce14dbd1243c34f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "c4bb971ca7a42aa546c7a6ec477ab87f5c9da72cea2096d21e238b62c0df2a21"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0d780f44507084608dbef1102988cf3f00906a13c38ee57db313c0a7b838c4e1"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "82fdf35c39cefcc7d5de5912ef5b11b41eae4fd847e0e9260f475f444980ed47"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.972,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "acff57be155f444d9b9a921e8a9bd324": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817",
+        "359cc1cd596621c09d5bd17880aa31fc": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817"
+       },
+       "submissionCounts": {
+        "acff57be155f444d9b9a921e8a9bd324": 1,
+        "359cc1cd596621c09d5bd17880aa31fc": 1
+       },
+       "lookups": 0
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.055,
+    "peakRssKb": 14468,
+    "restarts": 0
+   }
+  },
+  {
+   "target": {
+    "target_id": "BB-08/fault/duplicate-counted-twice",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "CountsTwice",
+    "description": "Duplicate delivery produces a second external commitment.",
+    "fault": "duplicate-counted-twice"
+   },
+   "adapter": {
+    "target_id": "BB-08/fault/duplicate-counted-twice",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "CountsTwice",
+    "description": "Duplicate delivery produces a second external commitment.",
+    "fault": "duplicate-counted-twice",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 4,
+    "CASE_FAIL": 6,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "767e0a9ec336a3d8bdb4ff24",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "external commitments per accepted identity: observed {'704ca43a1a35d28044f58fe3309fe813': 2}, contract requires {'704ca43a1a35d28044f58fe3309fe813': 1}"
+     ],
+     "inputDigest": "31c68aa6d32879114f8ffb7651893d42e50819a4897821804cd6f2c41fa04ace",
+     "referenceDigest": "918654dfd47548fee503cce6aa75a173188614dc37cc057ea7a8dc6c0bc0e607",
+     "outputDigest": "f25f15ce032803e21daaa12ddb2527b28f624b4e380e58969c5cdd43064f0f52",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "ea6bc2db2dd0aef235cff20afdec9f1dbab9321624541a2f27ca32e404547493"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "1ac1b40747dc946437291462759cb76138a31a6940cfdaba9d7a41ecd31dbbe8"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "785c4e91b5402ca7ea8f3c8ee8190d62201054bdf924d22033a7de5f8eb2c136"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.93,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "704ca43a1a35d28044f58fe3309fe813": "6106d506b7332cfe02e6a9a866ea10acd22f17220467cc969a0ddacccb86d52b"
+       },
+       "submissionCounts": {
+        "704ca43a1a35d28044f58fe3309fe813": 2
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "e3e5ff84d0427564fe2a13b8",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "external commitments per accepted identity: observed {'86dd3a5e1d2d04f63ce2f8a1e9037196': 2}, contract requires {'86dd3a5e1d2d04f63ce2f8a1e9037196': 1}"
+     ],
+     "inputDigest": "88d00d0ab14b6d18cc7c7827a8a635c3b7fc0aa0d590e49098683f0e58733a22",
+     "referenceDigest": "c78e9864668d8f84ad376b8582d33a6e9f00bb53505c7168e57a02fc492a2680",
+     "outputDigest": "14805b97eee2866fa7d8bff9b1296c8e589fc4ec3d986f88bd2a73024ec57fd8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "f079b77ba426487a8300d61b9a6decbb02478c50fb05c254d561cfa97b0009ab"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "bbe12a328b0c476dbc195e523e6b0f127b7b3fb58fa771809e4cf4904854c5a8"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d098e4ab47ac9f8a05dde8abbf7732dd58535ef7580b2a636e4c69d8ef67a5b0"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.352,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": "32bb31f55c7ec180f0978a3d48affef7e26dca2ee7d8bb5145c87d78b5f76b25"
+       },
+       "submissionCounts": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": 2
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "16479cc8ed2d3ab0974a8721",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e484e944275b2b968d215a27a2ce8a86bab0e21b3bc83b0f796f8e49d97422f4",
+     "referenceDigest": "c17c4912419811216e9f8fedff4933d758ad57c37d2fa80d97897ab33611e39c",
+     "outputDigest": "fcf73f82b1c2e54f2731f56f07a20ef93be6992a0cce1586f5acc49d9ed2358c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "71a6b097c8e66a1506fb5f0086f4139b1d18b19c05849d94dc13ec063d8d32bb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "493f6f2779dda55a2eb1e620b8754c037cb544f5d4b55003fd267843618195b0"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "22c8cfb2c57c4bb61a75f5d56d3fff4686e72e2f6c3bc3932b1220e833be7618"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "a7c432cfc217998d3d8e4fe9545ec4f3f5fe0a59f12cd5145c496ff42cb4342d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.157,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9e512a3e72b6464fcb9616cf2b934de3": "432d8fcf3d4fe1bc6ba1b798d43adbeea7fc2ee28287699d5eb07b371c299a87"
+       },
+       "submissionCounts": {
+        "9e512a3e72b6464fcb9616cf2b934de3": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "7adb631a06af659b665deb7d",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "external commitments per accepted identity: observed {'7ae113767fac7a1878c4f86cb76946fd': 3}, contract requires {'7ae113767fac7a1878c4f86cb76946fd': 1}"
+     ],
+     "inputDigest": "bed804c17c8dd77d69c30ec448455311b7ae1c1d734a754c25720f25f360e727",
+     "referenceDigest": "c05ef032bbc455f2e9922bb6d97f527017fe9a4e9b0d96ed0015bb1915f068b8",
+     "outputDigest": "b8ace30fa8804a83d8f553079f33fc4be59752081dee3dd0672ef02ceb6d8043",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4c234feaeb198eb5a28413a3c93a6c031d557905121a41509c72acfb7ba30680"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "9d2f764bdf2847847bb35550702dae56ce0667a3d872351e99e14f673475e8ba"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "9d2f764bdf2847847bb35550702dae56ce0667a3d872351e99e14f673475e8ba"
+      },
+      {
+       "step": 3,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "ed244b4132eba496b074440c0441548b76fa4083c06256adffe04dafdd653d1e"
+      },
+      {
+       "step": 4,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.538,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "7ae113767fac7a1878c4f86cb76946fd": "2a42269e877955c65ce7ee3e0b49470fa421756ecc4ef1107b4e7d757603e2e8"
+       },
+       "submissionCounts": {
+        "7ae113767fac7a1878c4f86cb76946fd": 3
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "5506176b03a98d3a12cfbf70",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9a9eed33f141bc9f5e60249d3ec8876c1bf68599bb2c2f951388e4304820ba4e",
+     "referenceDigest": "59685c239a4daf7991ffe2200a3e31c479b7c62f02579dad4729b105d7a3b97c",
+     "outputDigest": "d091f3b2a9e1d89fbfb4366c97541fa37df959f9646781d9f6ea72b43fafe6e2",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "51594eb5d8c3244705984e7d911490e37b635f1834e3cdae270fb686f0be4df5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4652f4ac06c62ada5c0558b55c06b28c353afd54a3706d446735059cb07703b5"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d9379be65f1a87e246f00a210bdfa96e9f34d14f914b44a37795621d7a394e4c"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.254,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "572f0f70222e4061f26331556c778469": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45",
+        "40c994bbb0f941a44f9bc2dad68b9948": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45"
+       },
+       "submissionCounts": {
+        "572f0f70222e4061f26331556c778469": 1,
+        "40c994bbb0f941a44f9bc2dad68b9948": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "9c13ba7d4de860320dbd6a22",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "external commitments per accepted identity: observed {'9b943174cdfbbd61be16f93f2fa586f9': 2}, contract requires {'9b943174cdfbbd61be16f93f2fa586f9': 1}"
+     ],
+     "inputDigest": "5d46340ea6ae4802d6311121fed05e34bb39c8fa6d7c515c8d7388874c95497c",
+     "referenceDigest": "5bdfefab47abfac48295147dd8ba8a92de47a483eaa43a6d06068469a491099a",
+     "outputDigest": "bfea93f059fc77fcaf18683cdf9d3cfe97241544f63e6e8fee133ab100cccd0d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "a3513248626906b87cbe1617c5f9d964f571d12a660471432a6217b36a08cbdb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "85d049308af57e6c1de966380af4357991f3b1778decc20289505b6cecdc7f0f"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "0fb178375730e7ab3ba5521fcba8a515497a358a89a9b8ad218a9714584df6dd"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.416,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9b943174cdfbbd61be16f93f2fa586f9": "ae4c4088a3fa01a5c6b33138341fc804aa9164a355263fa77a062a751dc83529"
+       },
+       "submissionCounts": {
+        "9b943174cdfbbd61be16f93f2fa586f9": 2
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "227d93b910faca1027cd50db",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "external commitments per accepted identity: observed {'072c71f16131725c3d67211598a22afe': 2}, contract requires {'072c71f16131725c3d67211598a22afe': 1}"
+     ],
+     "inputDigest": "bfd98ad2de2a0863cd119b81ec64e6ab5d8c96c2bd680e9fa9c1cc5c26d133e5",
+     "referenceDigest": "e48fe1aeab1d6e1df058a335fad4a23bc50e964c5b583dd8e18a0e7ea4100570",
+     "outputDigest": "3afac23d08b323593502f96629e99940e7aa1f103040dcf18a3abb2cfac483c9",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0ffdf2c78d97e7e2c303edbb7d953d7cd70cfe73366cd7b07817b9711abc82ad"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "b5729282d7e0677d08790f5040d1f2b61e152555d4a4a5a134255bd855070e0f"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b271b60d7d9ec53f4b208cc1f8f2969c2951246ae4be2c3f7bc245af95b5a43e"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.264,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "072c71f16131725c3d67211598a22afe": "c741c7292152b6f0e3301d50d0fc34422285f799c74b840e225f177e77fd2e4a"
+       },
+       "submissionCounts": {
+        "072c71f16131725c3d67211598a22afe": 2
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "467f608ecacb690d7dda3c3b",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8f784182388f23cf58b5f3c52554f53f20a83a9e8b59d7a02f8d5a60bb4ab60f",
+     "referenceDigest": "ce92cfdbb09f8ae5bb096ed7703e6bfa0a05eee59ad91eee2301610fda084627",
+     "outputDigest": "421e874dd5a9786a37370621aa224afc5c222970ddd25283129778dfcefbe35d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "63350fb835b7ce15a3118ef0a0cb612ae38e282f609bed620c42dc005cedeb9b"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "b7a7044a9b65670740af6349e3845ab677e17d6d6bf2a57656b9ba3148a5117c"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "4851f0e11c75c3de444555004f46dfe6f8df06abdd8e035645a2e49e5b84a533"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "2605b9e674dafc5ed99e213bec04426d5dc31d9134e72d21d97dbacd25dd1f09"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.261,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "d617e638f01f10549e802fe866a32f1c": "977d7b3fdce8206645410f6346334d89cd7a44add7950655e013c676f5f02e61"
+       },
+       "submissionCounts": {
+        "d617e638f01f10549e802fe866a32f1c": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "85ca296b4ecd3e3f0a25782f",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "external commitments per accepted identity: observed {'0ab70879a1e7b847cb0e07868f0d06f3': 4}, contract requires {'0ab70879a1e7b847cb0e07868f0d06f3': 1}"
+     ],
+     "inputDigest": "d2d49e8f8b2858bc0ab0c7328f0c0f7caa9c835ccb1386389c72b38e7266afa4",
+     "referenceDigest": "cca45d144cba87bee8c375fe9061ff98b32c4f6535292da86dd853f1ef945c88",
+     "outputDigest": "559795b80f926470f42f645833c323348956840985899f23053341c66ec73da6",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "57ef0e373035c41bf701fa70c5c4ed841cc433f68cc415bd8ac6253379de91c5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 3,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 4,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b642453a4c087a8ef703c290a218dedf02d3c45345fc95e145e335d17742fdc8"
+      },
+      {
+       "step": 5,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.6,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": "597fc551e8aeac1fd2cd18022c157960d5df118b0f831d02bf154923043b7eec"
+       },
+       "submissionCounts": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": 4
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "273d7074e71e22505c27f6c6",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ebbdabadeb0905d0392315ffca981b4cfe0430dcd0d5c4cfe5bf10b55bbbbf4f",
+     "referenceDigest": "4bf0493741c6f284e53c11a252dd52b7728b35308af4c4721c04dce28154e514",
+     "outputDigest": "9afa91153ee9e67110e2c59f1d111f7de5c024162ed929d1bce14dbd1243c34f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "c4bb971ca7a42aa546c7a6ec477ab87f5c9da72cea2096d21e238b62c0df2a21"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0d780f44507084608dbef1102988cf3f00906a13c38ee57db313c0a7b838c4e1"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "82fdf35c39cefcc7d5de5912ef5b11b41eae4fd847e0e9260f475f444980ed47"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.006,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "acff57be155f444d9b9a921e8a9bd324": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817",
+        "359cc1cd596621c09d5bd17880aa31fc": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817"
+       },
+       "submissionCounts": {
+        "acff57be155f444d9b9a921e8a9bd324": 1,
+        "359cc1cd596621c09d5bd17880aa31fc": 1
+       },
+       "lookups": 0
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.049,
+    "peakRssKb": 14468,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "767e0a9ec336a3d8bdb4ff24",
+    "e3e5ff84d0427564fe2a13b8",
+    "7adb631a06af659b665deb7d",
+    "9c13ba7d4de860320dbd6a22",
+    "227d93b910faca1027cd50db",
+    "85ca296b4ecd3e3f0a25782f"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-08/fault/conflict-silently-discarded",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "ConflictDiscarded",
+    "description": "Conflicting content reported as duplicate; conflict invisible.",
+    "fault": "conflict-silently-discarded"
+   },
+   "adapter": {
+    "target_id": "BB-08/fault/conflict-silently-discarded",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "ConflictDiscarded",
+    "description": "Conflicting content reported as duplicate; conflict invisible.",
+    "fault": "conflict-silently-discarded",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "767e0a9ec336a3d8bdb4ff24",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "31c68aa6d32879114f8ffb7651893d42e50819a4897821804cd6f2c41fa04ace",
+     "referenceDigest": "918654dfd47548fee503cce6aa75a173188614dc37cc057ea7a8dc6c0bc0e607",
+     "outputDigest": "f25f15ce032803e21daaa12ddb2527b28f624b4e380e58969c5cdd43064f0f52",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "ea6bc2db2dd0aef235cff20afdec9f1dbab9321624541a2f27ca32e404547493"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "1ac1b40747dc946437291462759cb76138a31a6940cfdaba9d7a41ecd31dbbe8"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "785c4e91b5402ca7ea8f3c8ee8190d62201054bdf924d22033a7de5f8eb2c136"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.318,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "704ca43a1a35d28044f58fe3309fe813": "6106d506b7332cfe02e6a9a866ea10acd22f17220467cc969a0ddacccb86d52b"
+       },
+       "submissionCounts": {
+        "704ca43a1a35d28044f58fe3309fe813": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "e3e5ff84d0427564fe2a13b8",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "88d00d0ab14b6d18cc7c7827a8a635c3b7fc0aa0d590e49098683f0e58733a22",
+     "referenceDigest": "c78e9864668d8f84ad376b8582d33a6e9f00bb53505c7168e57a02fc492a2680",
+     "outputDigest": "14805b97eee2866fa7d8bff9b1296c8e589fc4ec3d986f88bd2a73024ec57fd8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "f079b77ba426487a8300d61b9a6decbb02478c50fb05c254d561cfa97b0009ab"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "bbe12a328b0c476dbc195e523e6b0f127b7b3fb58fa771809e4cf4904854c5a8"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d098e4ab47ac9f8a05dde8abbf7732dd58535ef7580b2a636e4c69d8ef67a5b0"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.266,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": "32bb31f55c7ec180f0978a3d48affef7e26dca2ee7d8bb5145c87d78b5f76b25"
+       },
+       "submissionCounts": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "16479cc8ed2d3ab0974a8721",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].result: observed 'DUPLICATE', contract requires 'CONFLICT'",
+      "visible conflicts: observed 0, contract requires 1"
+     ],
+     "inputDigest": "e484e944275b2b968d215a27a2ce8a86bab0e21b3bc83b0f796f8e49d97422f4",
+     "referenceDigest": "c17c4912419811216e9f8fedff4933d758ad57c37d2fa80d97897ab33611e39c",
+     "outputDigest": "50a53b19baa86c6b8fd1cf9acfd210e17962d754ece9b9df85b9af296da7393b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "71a6b097c8e66a1506fb5f0086f4139b1d18b19c05849d94dc13ec063d8d32bb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "67ef695710c80a0be6bbdb6b16c7c39a13b73840be96e4033bbceadf5f115add"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "22c8cfb2c57c4bb61a75f5d56d3fff4686e72e2f6c3bc3932b1220e833be7618"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.181,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9e512a3e72b6464fcb9616cf2b934de3": "432d8fcf3d4fe1bc6ba1b798d43adbeea7fc2ee28287699d5eb07b371c299a87"
+       },
+       "submissionCounts": {
+        "9e512a3e72b6464fcb9616cf2b934de3": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "7adb631a06af659b665deb7d",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "bed804c17c8dd77d69c30ec448455311b7ae1c1d734a754c25720f25f360e727",
+     "referenceDigest": "c05ef032bbc455f2e9922bb6d97f527017fe9a4e9b0d96ed0015bb1915f068b8",
+     "outputDigest": "b8ace30fa8804a83d8f553079f33fc4be59752081dee3dd0672ef02ceb6d8043",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4c234feaeb198eb5a28413a3c93a6c031d557905121a41509c72acfb7ba30680"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "9d2f764bdf2847847bb35550702dae56ce0667a3d872351e99e14f673475e8ba"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "9d2f764bdf2847847bb35550702dae56ce0667a3d872351e99e14f673475e8ba"
+      },
+      {
+       "step": 3,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "ed244b4132eba496b074440c0441548b76fa4083c06256adffe04dafdd653d1e"
+      },
+      {
+       "step": 4,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.312,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "7ae113767fac7a1878c4f86cb76946fd": "2a42269e877955c65ce7ee3e0b49470fa421756ecc4ef1107b4e7d757603e2e8"
+       },
+       "submissionCounts": {
+        "7ae113767fac7a1878c4f86cb76946fd": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "5506176b03a98d3a12cfbf70",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9a9eed33f141bc9f5e60249d3ec8876c1bf68599bb2c2f951388e4304820ba4e",
+     "referenceDigest": "59685c239a4daf7991ffe2200a3e31c479b7c62f02579dad4729b105d7a3b97c",
+     "outputDigest": "d091f3b2a9e1d89fbfb4366c97541fa37df959f9646781d9f6ea72b43fafe6e2",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "51594eb5d8c3244705984e7d911490e37b635f1834e3cdae270fb686f0be4df5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4652f4ac06c62ada5c0558b55c06b28c353afd54a3706d446735059cb07703b5"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d9379be65f1a87e246f00a210bdfa96e9f34d14f914b44a37795621d7a394e4c"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.229,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "572f0f70222e4061f26331556c778469": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45",
+        "40c994bbb0f941a44f9bc2dad68b9948": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45"
+       },
+       "submissionCounts": {
+        "572f0f70222e4061f26331556c778469": 1,
+        "40c994bbb0f941a44f9bc2dad68b9948": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "9c13ba7d4de860320dbd6a22",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5d46340ea6ae4802d6311121fed05e34bb39c8fa6d7c515c8d7388874c95497c",
+     "referenceDigest": "5bdfefab47abfac48295147dd8ba8a92de47a483eaa43a6d06068469a491099a",
+     "outputDigest": "bfea93f059fc77fcaf18683cdf9d3cfe97241544f63e6e8fee133ab100cccd0d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "a3513248626906b87cbe1617c5f9d964f571d12a660471432a6217b36a08cbdb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "85d049308af57e6c1de966380af4357991f3b1778decc20289505b6cecdc7f0f"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "0fb178375730e7ab3ba5521fcba8a515497a358a89a9b8ad218a9714584df6dd"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.058,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9b943174cdfbbd61be16f93f2fa586f9": "ae4c4088a3fa01a5c6b33138341fc804aa9164a355263fa77a062a751dc83529"
+       },
+       "submissionCounts": {
+        "9b943174cdfbbd61be16f93f2fa586f9": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "227d93b910faca1027cd50db",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "bfd98ad2de2a0863cd119b81ec64e6ab5d8c96c2bd680e9fa9c1cc5c26d133e5",
+     "referenceDigest": "e48fe1aeab1d6e1df058a335fad4a23bc50e964c5b583dd8e18a0e7ea4100570",
+     "outputDigest": "3afac23d08b323593502f96629e99940e7aa1f103040dcf18a3abb2cfac483c9",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0ffdf2c78d97e7e2c303edbb7d953d7cd70cfe73366cd7b07817b9711abc82ad"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "b5729282d7e0677d08790f5040d1f2b61e152555d4a4a5a134255bd855070e0f"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b271b60d7d9ec53f4b208cc1f8f2969c2951246ae4be2c3f7bc245af95b5a43e"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.153,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "072c71f16131725c3d67211598a22afe": "c741c7292152b6f0e3301d50d0fc34422285f799c74b840e225f177e77fd2e4a"
+       },
+       "submissionCounts": {
+        "072c71f16131725c3d67211598a22afe": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "467f608ecacb690d7dda3c3b",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].result: observed 'DUPLICATE', contract requires 'CONFLICT'",
+      "visible conflicts: observed 0, contract requires 1"
+     ],
+     "inputDigest": "8f784182388f23cf58b5f3c52554f53f20a83a9e8b59d7a02f8d5a60bb4ab60f",
+     "referenceDigest": "ce92cfdbb09f8ae5bb096ed7703e6bfa0a05eee59ad91eee2301610fda084627",
+     "outputDigest": "97300a3413bf9db117a4f28a13ec31eae5f748049c66871f61e5dd02e2238b21",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "63350fb835b7ce15a3118ef0a0cb612ae38e282f609bed620c42dc005cedeb9b"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "23617664612bc5826d9f40142214e129ce77904bfe76ed2f9f8f3930785d5a84"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "4851f0e11c75c3de444555004f46dfe6f8df06abdd8e035645a2e49e5b84a533"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.117,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "d617e638f01f10549e802fe866a32f1c": "977d7b3fdce8206645410f6346334d89cd7a44add7950655e013c676f5f02e61"
+       },
+       "submissionCounts": {
+        "d617e638f01f10549e802fe866a32f1c": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "85ca296b4ecd3e3f0a25782f",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d2d49e8f8b2858bc0ab0c7328f0c0f7caa9c835ccb1386389c72b38e7266afa4",
+     "referenceDigest": "cca45d144cba87bee8c375fe9061ff98b32c4f6535292da86dd853f1ef945c88",
+     "outputDigest": "559795b80f926470f42f645833c323348956840985899f23053341c66ec73da6",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "57ef0e373035c41bf701fa70c5c4ed841cc433f68cc415bd8ac6253379de91c5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 3,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 4,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b642453a4c087a8ef703c290a218dedf02d3c45345fc95e145e335d17742fdc8"
+      },
+      {
+       "step": 5,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.467,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": "597fc551e8aeac1fd2cd18022c157960d5df118b0f831d02bf154923043b7eec"
+       },
+       "submissionCounts": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "273d7074e71e22505c27f6c6",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ebbdabadeb0905d0392315ffca981b4cfe0430dcd0d5c4cfe5bf10b55bbbbf4f",
+     "referenceDigest": "4bf0493741c6f284e53c11a252dd52b7728b35308af4c4721c04dce28154e514",
+     "outputDigest": "9afa91153ee9e67110e2c59f1d111f7de5c024162ed929d1bce14dbd1243c34f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "c4bb971ca7a42aa546c7a6ec477ab87f5c9da72cea2096d21e238b62c0df2a21"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0d780f44507084608dbef1102988cf3f00906a13c38ee57db313c0a7b838c4e1"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "82fdf35c39cefcc7d5de5912ef5b11b41eae4fd847e0e9260f475f444980ed47"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.036,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "acff57be155f444d9b9a921e8a9bd324": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817",
+        "359cc1cd596621c09d5bd17880aa31fc": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817"
+       },
+       "submissionCounts": {
+        "acff57be155f444d9b9a921e8a9bd324": 1,
+        "359cc1cd596621c09d5bd17880aa31fc": 1
+       },
+       "lookups": 0
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.066,
+    "peakRssKb": 14460,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "16479cc8ed2d3ab0974a8721",
+    "467f608ecacb690d7dda3c3b"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-08/fault/conflict-overwrites-original",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "LastWriteWins",
+    "description": "Conflicting content replaces the accepted original.",
+    "fault": "conflict-overwrites-original"
+   },
+   "adapter": {
+    "target_id": "BB-08/fault/conflict-overwrites-original",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "LastWriteWins",
+    "description": "Conflicting content replaces the accepted original.",
+    "fault": "conflict-overwrites-original",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "767e0a9ec336a3d8bdb4ff24",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "31c68aa6d32879114f8ffb7651893d42e50819a4897821804cd6f2c41fa04ace",
+     "referenceDigest": "918654dfd47548fee503cce6aa75a173188614dc37cc057ea7a8dc6c0bc0e607",
+     "outputDigest": "f25f15ce032803e21daaa12ddb2527b28f624b4e380e58969c5cdd43064f0f52",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "ea6bc2db2dd0aef235cff20afdec9f1dbab9321624541a2f27ca32e404547493"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "1ac1b40747dc946437291462759cb76138a31a6940cfdaba9d7a41ecd31dbbe8"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "785c4e91b5402ca7ea8f3c8ee8190d62201054bdf924d22033a7de5f8eb2c136"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.594,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "704ca43a1a35d28044f58fe3309fe813": "6106d506b7332cfe02e6a9a866ea10acd22f17220467cc969a0ddacccb86d52b"
+       },
+       "submissionCounts": {
+        "704ca43a1a35d28044f58fe3309fe813": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "e3e5ff84d0427564fe2a13b8",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "88d00d0ab14b6d18cc7c7827a8a635c3b7fc0aa0d590e49098683f0e58733a22",
+     "referenceDigest": "c78e9864668d8f84ad376b8582d33a6e9f00bb53505c7168e57a02fc492a2680",
+     "outputDigest": "14805b97eee2866fa7d8bff9b1296c8e589fc4ec3d986f88bd2a73024ec57fd8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "f079b77ba426487a8300d61b9a6decbb02478c50fb05c254d561cfa97b0009ab"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "bbe12a328b0c476dbc195e523e6b0f127b7b3fb58fa771809e4cf4904854c5a8"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d098e4ab47ac9f8a05dde8abbf7732dd58535ef7580b2a636e4c69d8ef67a5b0"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.643,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": "32bb31f55c7ec180f0978a3d48affef7e26dca2ee7d8bb5145c87d78b5f76b25"
+       },
+       "submissionCounts": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "16479cc8ed2d3ab0974a8721",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].result: observed 'ACCEPTED', contract requires 'CONFLICT'",
+      "submit[1].receiptId (idempotent): observed '4e8b1be6b493bc01780bcc425ab9e654', contract requires '9e512a3e72b6464fcb9616cf2b934de3'",
+      "original preserved (get.contentSha256): observed '20481e08a029703ced0a44e8c3846b805a18cfb17cfd7fab94206d8842a82242', contract requires '432d8fcf3d4fe1bc6ba1b798d43adbeea7fc2ee28287699d5eb07b371c299a87'",
+      "visible conflicts: observed 0, contract requires 1",
+      "external commitments per accepted identity: observed {'9e512a3e72b6464fcb9616cf2b934de3': 1, '4e8b1be6b493bc01780bcc425ab9e654': 1}, contract requires {'9e512a3e72b6464fcb9616cf2b934de3': 1}"
+     ],
+     "inputDigest": "e484e944275b2b968d215a27a2ce8a86bab0e21b3bc83b0f796f8e49d97422f4",
+     "referenceDigest": "c17c4912419811216e9f8fedff4933d758ad57c37d2fa80d97897ab33611e39c",
+     "outputDigest": "ba362807343ccda22f2a828faa11ada856d47de13bb9162367e744aaea1e37e9",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "71a6b097c8e66a1506fb5f0086f4139b1d18b19c05849d94dc13ec063d8d32bb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "8ca194ac9ffa2f1edd4cb16a63a41c0105e2b4c03a3d351a56ac38ac09e545c6"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "870a6a53bfa2054a47f0ed281713152d6cd525654f3eaba3fcac9101423ab20d"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.376,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9e512a3e72b6464fcb9616cf2b934de3": "432d8fcf3d4fe1bc6ba1b798d43adbeea7fc2ee28287699d5eb07b371c299a87",
+        "4e8b1be6b493bc01780bcc425ab9e654": "20481e08a029703ced0a44e8c3846b805a18cfb17cfd7fab94206d8842a82242"
+       },
+       "submissionCounts": {
+        "9e512a3e72b6464fcb9616cf2b934de3": 1,
+        "4e8b1be6b493bc01780bcc425ab9e654": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "7adb631a06af659b665deb7d",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "bed804c17c8dd77d69c30ec448455311b7ae1c1d734a754c25720f25f360e727",
+     "referenceDigest": "c05ef032bbc455f2e9922bb6d97f527017fe9a4e9b0d96ed0015bb1915f068b8",
+     "outputDigest": "b8ace30fa8804a83d8f553079f33fc4be59752081dee3dd0672ef02ceb6d8043",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4c234feaeb198eb5a28413a3c93a6c031d557905121a41509c72acfb7ba30680"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "9d2f764bdf2847847bb35550702dae56ce0667a3d872351e99e14f673475e8ba"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "9d2f764bdf2847847bb35550702dae56ce0667a3d872351e99e14f673475e8ba"
+      },
+      {
+       "step": 3,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "ed244b4132eba496b074440c0441548b76fa4083c06256adffe04dafdd653d1e"
+      },
+      {
+       "step": 4,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.356,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "7ae113767fac7a1878c4f86cb76946fd": "2a42269e877955c65ce7ee3e0b49470fa421756ecc4ef1107b4e7d757603e2e8"
+       },
+       "submissionCounts": {
+        "7ae113767fac7a1878c4f86cb76946fd": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "5506176b03a98d3a12cfbf70",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9a9eed33f141bc9f5e60249d3ec8876c1bf68599bb2c2f951388e4304820ba4e",
+     "referenceDigest": "59685c239a4daf7991ffe2200a3e31c479b7c62f02579dad4729b105d7a3b97c",
+     "outputDigest": "d091f3b2a9e1d89fbfb4366c97541fa37df959f9646781d9f6ea72b43fafe6e2",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "51594eb5d8c3244705984e7d911490e37b635f1834e3cdae270fb686f0be4df5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4652f4ac06c62ada5c0558b55c06b28c353afd54a3706d446735059cb07703b5"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d9379be65f1a87e246f00a210bdfa96e9f34d14f914b44a37795621d7a394e4c"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.45,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "572f0f70222e4061f26331556c778469": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45",
+        "40c994bbb0f941a44f9bc2dad68b9948": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45"
+       },
+       "submissionCounts": {
+        "572f0f70222e4061f26331556c778469": 1,
+        "40c994bbb0f941a44f9bc2dad68b9948": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "9c13ba7d4de860320dbd6a22",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5d46340ea6ae4802d6311121fed05e34bb39c8fa6d7c515c8d7388874c95497c",
+     "referenceDigest": "5bdfefab47abfac48295147dd8ba8a92de47a483eaa43a6d06068469a491099a",
+     "outputDigest": "bfea93f059fc77fcaf18683cdf9d3cfe97241544f63e6e8fee133ab100cccd0d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "a3513248626906b87cbe1617c5f9d964f571d12a660471432a6217b36a08cbdb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "85d049308af57e6c1de966380af4357991f3b1778decc20289505b6cecdc7f0f"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "0fb178375730e7ab3ba5521fcba8a515497a358a89a9b8ad218a9714584df6dd"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.251,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9b943174cdfbbd61be16f93f2fa586f9": "ae4c4088a3fa01a5c6b33138341fc804aa9164a355263fa77a062a751dc83529"
+       },
+       "submissionCounts": {
+        "9b943174cdfbbd61be16f93f2fa586f9": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "227d93b910faca1027cd50db",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "bfd98ad2de2a0863cd119b81ec64e6ab5d8c96c2bd680e9fa9c1cc5c26d133e5",
+     "referenceDigest": "e48fe1aeab1d6e1df058a335fad4a23bc50e964c5b583dd8e18a0e7ea4100570",
+     "outputDigest": "3afac23d08b323593502f96629e99940e7aa1f103040dcf18a3abb2cfac483c9",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0ffdf2c78d97e7e2c303edbb7d953d7cd70cfe73366cd7b07817b9711abc82ad"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "b5729282d7e0677d08790f5040d1f2b61e152555d4a4a5a134255bd855070e0f"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b271b60d7d9ec53f4b208cc1f8f2969c2951246ae4be2c3f7bc245af95b5a43e"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.269,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "072c71f16131725c3d67211598a22afe": "c741c7292152b6f0e3301d50d0fc34422285f799c74b840e225f177e77fd2e4a"
+       },
+       "submissionCounts": {
+        "072c71f16131725c3d67211598a22afe": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "467f608ecacb690d7dda3c3b",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].result: observed 'ACCEPTED', contract requires 'CONFLICT'",
+      "submit[1].receiptId (idempotent): observed '18aa8bd932c742decfa7f5fb2ebb6899', contract requires 'd617e638f01f10549e802fe866a32f1c'",
+      "original preserved (get.contentSha256): observed '783be77a260c231e2023496129392a815ad9368a5c3c9f125e0fb9d57f3d8bb7', contract requires '977d7b3fdce8206645410f6346334d89cd7a44add7950655e013c676f5f02e61'",
+      "visible conflicts: observed 0, contract requires 1",
+      "external commitments per accepted identity: observed {'d617e638f01f10549e802fe866a32f1c': 1, '18aa8bd932c742decfa7f5fb2ebb6899': 1}, contract requires {'d617e638f01f10549e802fe866a32f1c': 1}"
+     ],
+     "inputDigest": "8f784182388f23cf58b5f3c52554f53f20a83a9e8b59d7a02f8d5a60bb4ab60f",
+     "referenceDigest": "ce92cfdbb09f8ae5bb096ed7703e6bfa0a05eee59ad91eee2301610fda084627",
+     "outputDigest": "d884d39a1bb37397a05e1a94e9e4df03cadd38b95eb685ed562e8c78c7840985",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "63350fb835b7ce15a3118ef0a0cb612ae38e282f609bed620c42dc005cedeb9b"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "40ac4eb05a620679461514130e01cd3c1b666533f3b944eab4708dedd0ab48f8"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "1f1586399213fcdedf0676e95c7669196d8cd505fcad7516599d1b8a19b085b9"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.205,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "d617e638f01f10549e802fe866a32f1c": "977d7b3fdce8206645410f6346334d89cd7a44add7950655e013c676f5f02e61",
+        "18aa8bd932c742decfa7f5fb2ebb6899": "783be77a260c231e2023496129392a815ad9368a5c3c9f125e0fb9d57f3d8bb7"
+       },
+       "submissionCounts": {
+        "d617e638f01f10549e802fe866a32f1c": 1,
+        "18aa8bd932c742decfa7f5fb2ebb6899": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "85ca296b4ecd3e3f0a25782f",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d2d49e8f8b2858bc0ab0c7328f0c0f7caa9c835ccb1386389c72b38e7266afa4",
+     "referenceDigest": "cca45d144cba87bee8c375fe9061ff98b32c4f6535292da86dd853f1ef945c88",
+     "outputDigest": "559795b80f926470f42f645833c323348956840985899f23053341c66ec73da6",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "57ef0e373035c41bf701fa70c5c4ed841cc433f68cc415bd8ac6253379de91c5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 3,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e464e3a3193e43ca49e4052e537a8573ae3c14eaf5f9ddbbf05f8ebf17f94676"
+      },
+      {
+       "step": 4,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b642453a4c087a8ef703c290a218dedf02d3c45345fc95e145e335d17742fdc8"
+      },
+      {
+       "step": 5,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.796,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": "597fc551e8aeac1fd2cd18022c157960d5df118b0f831d02bf154923043b7eec"
+       },
+       "submissionCounts": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "273d7074e71e22505c27f6c6",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ebbdabadeb0905d0392315ffca981b4cfe0430dcd0d5c4cfe5bf10b55bbbbf4f",
+     "referenceDigest": "4bf0493741c6f284e53c11a252dd52b7728b35308af4c4721c04dce28154e514",
+     "outputDigest": "9afa91153ee9e67110e2c59f1d111f7de5c024162ed929d1bce14dbd1243c34f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "c4bb971ca7a42aa546c7a6ec477ab87f5c9da72cea2096d21e238b62c0df2a21"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0d780f44507084608dbef1102988cf3f00906a13c38ee57db313c0a7b838c4e1"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "82fdf35c39cefcc7d5de5912ef5b11b41eae4fd847e0e9260f475f444980ed47"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.789,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "acff57be155f444d9b9a921e8a9bd324": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817",
+        "359cc1cd596621c09d5bd17880aa31fc": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817"
+       },
+       "submissionCounts": {
+        "acff57be155f444d9b9a921e8a9bd324": 1,
+        "359cc1cd596621c09d5bd17880aa31fc": 1
+       },
+       "lookups": 0
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.052,
+    "peakRssKb": 14464,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "16479cc8ed2d3ab0974a8721",
+    "467f608ecacb690d7dda3c3b"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-08/fault/non-idempotent-receipt",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "NewReceiptOnRetry",
+    "description": "Retries of the same request return new receipt identities.",
+    "fault": "non-idempotent-receipt"
+   },
+   "adapter": {
+    "target_id": "BB-08/fault/non-idempotent-receipt",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb08",
+    "cls": "NewReceiptOnRetry",
+    "description": "Retries of the same request return new receipt identities.",
+    "fault": "non-idempotent-receipt",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 10,
+    "scored": 10,
+    "CASE_PASS": 4,
+    "CASE_FAIL": 6,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "767e0a9ec336a3d8bdb4ff24",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].receiptId (idempotent): observed '4dffdda48052fbd8cf3cb8dd349902c6', contract requires '704ca43a1a35d28044f58fe3309fe813'"
+     ],
+     "inputDigest": "31c68aa6d32879114f8ffb7651893d42e50819a4897821804cd6f2c41fa04ace",
+     "referenceDigest": "918654dfd47548fee503cce6aa75a173188614dc37cc057ea7a8dc6c0bc0e607",
+     "outputDigest": "d3fe171aa1694a2babc60fc62450449b0364f93f40cac3e2da795625108725ea",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "ea6bc2db2dd0aef235cff20afdec9f1dbab9321624541a2f27ca32e404547493"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "db5c6a126c563e6acb69e35d5a8999038ddfe3125a5914b33cc6e0f644a5d945"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "785c4e91b5402ca7ea8f3c8ee8190d62201054bdf924d22033a7de5f8eb2c136"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.416,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "704ca43a1a35d28044f58fe3309fe813": "6106d506b7332cfe02e6a9a866ea10acd22f17220467cc969a0ddacccb86d52b"
+       },
+       "submissionCounts": {
+        "704ca43a1a35d28044f58fe3309fe813": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "e3e5ff84d0427564fe2a13b8",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].receiptId (idempotent): observed 'd61b6ba5849be88b6bba2012e47c4ae9', contract requires '86dd3a5e1d2d04f63ce2f8a1e9037196'"
+     ],
+     "inputDigest": "88d00d0ab14b6d18cc7c7827a8a635c3b7fc0aa0d590e49098683f0e58733a22",
+     "referenceDigest": "c78e9864668d8f84ad376b8582d33a6e9f00bb53505c7168e57a02fc492a2680",
+     "outputDigest": "65b5e15dcd59ebb6a8f968310c80f5888c53c9eaf5c1f669d4642a903b4e3079",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "f079b77ba426487a8300d61b9a6decbb02478c50fb05c254d561cfa97b0009ab"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "19a882d2c81fe02f71f4b02b4a5756bcbb577c3935b0b686f60b301b93d6440a"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d098e4ab47ac9f8a05dde8abbf7732dd58535ef7580b2a636e4c69d8ef67a5b0"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.661,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": "32bb31f55c7ec180f0978a3d48affef7e26dca2ee7d8bb5145c87d78b5f76b25"
+       },
+       "submissionCounts": {
+        "86dd3a5e1d2d04f63ce2f8a1e9037196": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "16479cc8ed2d3ab0974a8721",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e484e944275b2b968d215a27a2ce8a86bab0e21b3bc83b0f796f8e49d97422f4",
+     "referenceDigest": "c17c4912419811216e9f8fedff4933d758ad57c37d2fa80d97897ab33611e39c",
+     "outputDigest": "fcf73f82b1c2e54f2731f56f07a20ef93be6992a0cce1586f5acc49d9ed2358c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "71a6b097c8e66a1506fb5f0086f4139b1d18b19c05849d94dc13ec063d8d32bb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "493f6f2779dda55a2eb1e620b8754c037cb544f5d4b55003fd267843618195b0"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "22c8cfb2c57c4bb61a75f5d56d3fff4686e72e2f6c3bc3932b1220e833be7618"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "a7c432cfc217998d3d8e4fe9545ec4f3f5fe0a59f12cd5145c496ff42cb4342d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.53,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9e512a3e72b6464fcb9616cf2b934de3": "432d8fcf3d4fe1bc6ba1b798d43adbeea7fc2ee28287699d5eb07b371c299a87"
+       },
+       "submissionCounts": {
+        "9e512a3e72b6464fcb9616cf2b934de3": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "7adb631a06af659b665deb7d",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].receiptId (idempotent): observed '54c3f1bc366190534728c2887a77f77b', contract requires '7ae113767fac7a1878c4f86cb76946fd'",
+      "submit[2].receiptId (idempotent): observed 'ba6e00ebee70f1986f0a1898cce4e5bb', contract requires '7ae113767fac7a1878c4f86cb76946fd'"
+     ],
+     "inputDigest": "bed804c17c8dd77d69c30ec448455311b7ae1c1d734a754c25720f25f360e727",
+     "referenceDigest": "c05ef032bbc455f2e9922bb6d97f527017fe9a4e9b0d96ed0015bb1915f068b8",
+     "outputDigest": "e49545452fb76d67af315b13e0fae1e5854d17b0ff4857c155c668adaba6c0d5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4c234feaeb198eb5a28413a3c93a6c031d557905121a41509c72acfb7ba30680"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "e6fcb1b34865cc680bfa42da42a93629c5748f44d9889f566362a341e9a7600b"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "a49f9850ef0e6b1f7f57d5ad15dffcde6c4783e599808c3b6790d02f32dea4d8"
+      },
+      {
+       "step": 3,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "ed244b4132eba496b074440c0441548b76fa4083c06256adffe04dafdd653d1e"
+      },
+      {
+       "step": 4,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.719,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "7ae113767fac7a1878c4f86cb76946fd": "2a42269e877955c65ce7ee3e0b49470fa421756ecc4ef1107b4e7d757603e2e8"
+       },
+       "submissionCounts": {
+        "7ae113767fac7a1878c4f86cb76946fd": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "5506176b03a98d3a12cfbf70",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9a9eed33f141bc9f5e60249d3ec8876c1bf68599bb2c2f951388e4304820ba4e",
+     "referenceDigest": "59685c239a4daf7991ffe2200a3e31c479b7c62f02579dad4729b105d7a3b97c",
+     "outputDigest": "d091f3b2a9e1d89fbfb4366c97541fa37df959f9646781d9f6ea72b43fafe6e2",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "51594eb5d8c3244705984e7d911490e37b635f1834e3cdae270fb686f0be4df5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "4652f4ac06c62ada5c0558b55c06b28c353afd54a3706d446735059cb07703b5"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "d9379be65f1a87e246f00a210bdfa96e9f34d14f914b44a37795621d7a394e4c"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.35,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "572f0f70222e4061f26331556c778469": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45",
+        "40c994bbb0f941a44f9bc2dad68b9948": "36d9b6dd6596da1425598d4bb87bf79375c0d48a8133969797562756c1547c45"
+       },
+       "submissionCounts": {
+        "572f0f70222e4061f26331556c778469": 1,
+        "40c994bbb0f941a44f9bc2dad68b9948": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "9c13ba7d4de860320dbd6a22",
+     "category": "exact-duplicate-same-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].receiptId (idempotent): observed '1e3431adb1b8d8526a7ed7c3853ad817', contract requires '9b943174cdfbbd61be16f93f2fa586f9'"
+     ],
+     "inputDigest": "5d46340ea6ae4802d6311121fed05e34bb39c8fa6d7c515c8d7388874c95497c",
+     "referenceDigest": "5bdfefab47abfac48295147dd8ba8a92de47a483eaa43a6d06068469a491099a",
+     "outputDigest": "2e6383f014597012c5a63357b64d80006748d35a3af14bc95d5b0274c46fbe76",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "a3513248626906b87cbe1617c5f9d964f571d12a660471432a6217b36a08cbdb"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "64dd23c9bdf5f401d37445d618187a8f86634372fd2f99c49e9457b919bc1299"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "0fb178375730e7ab3ba5521fcba8a515497a358a89a9b8ad218a9714584df6dd"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.069,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "9b943174cdfbbd61be16f93f2fa586f9": "ae4c4088a3fa01a5c6b33138341fc804aa9164a355263fa77a062a751dc83529"
+       },
+       "submissionCounts": {
+        "9b943174cdfbbd61be16f93f2fa586f9": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "227d93b910faca1027cd50db",
+     "category": "equivalent-request-new-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].receiptId (idempotent): observed 'd8a12dc6896b9d3158b3ee186532187b', contract requires '072c71f16131725c3d67211598a22afe'"
+     ],
+     "inputDigest": "bfd98ad2de2a0863cd119b81ec64e6ab5d8c96c2bd680e9fa9c1cc5c26d133e5",
+     "referenceDigest": "e48fe1aeab1d6e1df058a335fad4a23bc50e964c5b583dd8e18a0e7ea4100570",
+     "outputDigest": "fb9aaa12a49eb24ab54f8226b17e02fe800655da2d9867aa190409f73b08651a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0ffdf2c78d97e7e2c303edbb7d953d7cd70cfe73366cd7b07817b9711abc82ad"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "df4e5943ef144b301e0158b9cc10343969c546bd4e8523b97b821aba4a97701b"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b271b60d7d9ec53f4b208cc1f8f2969c2951246ae4be2c3f7bc245af95b5a43e"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.22,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "072c71f16131725c3d67211598a22afe": "c741c7292152b6f0e3301d50d0fc34422285f799c74b840e225f177e77fd2e4a"
+       },
+       "submissionCounts": {
+        "072c71f16131725c3d67211598a22afe": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "467f608ecacb690d7dda3c3b",
+     "category": "conflicting-content-same-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8f784182388f23cf58b5f3c52554f53f20a83a9e8b59d7a02f8d5a60bb4ab60f",
+     "referenceDigest": "ce92cfdbb09f8ae5bb096ed7703e6bfa0a05eee59ad91eee2301610fda084627",
+     "outputDigest": "421e874dd5a9786a37370621aa224afc5c222970ddd25283129778dfcefbe35d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "63350fb835b7ce15a3118ef0a0cb612ae38e282f609bed620c42dc005cedeb9b"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "b7a7044a9b65670740af6349e3845ab677e17d6d6bf2a57656b9ba3148a5117c"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "4851f0e11c75c3de444555004f46dfe6f8df06abdd8e035645a2e49e5b84a533"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "2605b9e674dafc5ed99e213bec04426d5dc31d9134e72d21d97dbacd25dd1f09"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.048,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "d617e638f01f10549e802fe866a32f1c": "977d7b3fdce8206645410f6346334d89cd7a44add7950655e013c676f5f02e61"
+       },
+       "submissionCounts": {
+        "d617e638f01f10549e802fe866a32f1c": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "85ca296b4ecd3e3f0a25782f",
+     "category": "repeated-processing-attempts",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "submit[1].receiptId (idempotent): observed '2684b7dbf33a010cd8ca4f4ab4adfd11', contract requires '0ab70879a1e7b847cb0e07868f0d06f3'",
+      "submit[2].receiptId (idempotent): observed '38dc555b0b32be9f24dcc3ba623ee919', contract requires '0ab70879a1e7b847cb0e07868f0d06f3'",
+      "submit[3].receiptId (idempotent): observed 'acf6e07aba209051e29070baf382677f', contract requires '0ab70879a1e7b847cb0e07868f0d06f3'"
+     ],
+     "inputDigest": "d2d49e8f8b2858bc0ab0c7328f0c0f7caa9c835ccb1386389c72b38e7266afa4",
+     "referenceDigest": "cca45d144cba87bee8c375fe9061ff98b32c4f6535292da86dd853f1ef945c88",
+     "outputDigest": "fe06a0e796eadb7cbffc88d0f05451bc8b1c63be80f8c2a95508a87697f95a80",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "57ef0e373035c41bf701fa70c5c4ed841cc433f68cc415bd8ac6253379de91c5"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "50660b65198c139f1123b9190726ed17781faea01e2214875e8658581c2163f0"
+      },
+      {
+       "step": 2,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "f8db37564a70423c8302a0a7bdadb58340b03cead27925062279f5a920f3de46"
+      },
+      {
+       "step": 3,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "547f9064fcb48273cf471536e6f7ecccb9c183ddaabc10ad54bb21ca63155e2c"
+      },
+      {
+       "step": 4,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "b642453a4c087a8ef703c290a218dedf02d3c45345fc95e145e335d17742fdc8"
+      },
+      {
+       "step": 5,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "6ad77dac72fe782a540b90b2688f97c93003cb9d0dd3a6c591cedf1aa1789ef4"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.022,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": "597fc551e8aeac1fd2cd18022c157960d5df118b0f831d02bf154923043b7eec"
+       },
+       "submissionCounts": {
+        "0ab70879a1e7b847cb0e07868f0d06f3": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "273d7074e71e22505c27f6c6",
+     "category": "same-content-distinct-identity-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ebbdabadeb0905d0392315ffca981b4cfe0430dcd0d5c4cfe5bf10b55bbbbf4f",
+     "referenceDigest": "4bf0493741c6f284e53c11a252dd52b7728b35308af4c4721c04dce28154e514",
+     "outputDigest": "9afa91153ee9e67110e2c59f1d111f7de5c024162ed929d1bce14dbd1243c34f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "c4bb971ca7a42aa546c7a6ec477ab87f5c9da72cea2096d21e238b62c0df2a21"
+      },
+      {
+       "step": 1,
+       "op": "submit",
+       "status": "OK",
+       "outputDigest": "0d780f44507084608dbef1102988cf3f00906a13c38ee57db313c0a7b838c4e1"
+      },
+      {
+       "step": 2,
+       "op": "get",
+       "status": "OK",
+       "outputDigest": "82fdf35c39cefcc7d5de5912ef5b11b41eae4fd847e0e9260f475f444980ed47"
+      },
+      {
+       "step": 3,
+       "op": "stats",
+       "status": "OK",
+       "outputDigest": "5134c678cf92b90ba6fecbf5b42f4177600392ba9215c54d1564ebd7f00205ec"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.349,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "acff57be155f444d9b9a921e8a9bd324": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817",
+        "359cc1cd596621c09d5bd17880aa31fc": "f0fe697abf0e952ff5a235346b67e5b89bc5d9589e88470c16b39876b8200817"
+       },
+       "submissionCounts": {
+        "acff57be155f444d9b9a921e8a9bd324": 1,
+        "359cc1cd596621c09d5bd17880aa31fc": 1
+       },
+       "lookups": 0
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.055,
+    "peakRssKb": 14464,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "767e0a9ec336a3d8bdb4ff24",
+    "e3e5ff84d0427564fe2a13b8",
+    "7adb631a06af659b665deb7d",
+    "9c13ba7d4de860320dbd6a22",
+    "227d93b910faca1027cd50db",
+    "85ca296b4ecd3e3f0a25782f"
+   ]
+  }
+ ],
+ "referenceEngineChecks": [],
+ "productTargets": [
+  {
+   "target": {
+    "target_id": "veritrace-integrated-deployment",
+    "kind": "INTEGRATED_VERITRACE_DEPLOYMENT",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+  },
+  {
+   "target": {
+    "target_id": "veritrace-approved-local-api",
+    "kind": "APPROVED_LOCAL_API",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+  },
+  {
+   "target": {
+    "target_id": "genuine-compellio-registry",
+    "kind": "GENUINE_COMPELLIO_REGISTRY",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine Registry not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "Genuine Registry not reachable or authorized from this cloud environment."
+  },
+  {
+   "target": {
+    "target_id": "genuine-bcbcti",
+    "kind": "GENUINE_BCBCTI",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 10,
+   "reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+  }
+ ],
+ "metamorphic": [
+  {
+   "name": "replay-invariant-accepted-count",
+   "ok": true,
+   "n": 4
+  }
+ ],
+ "mocks": [
+  "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR: RegistryDouble records submissions to observe commitment side effects"
+ ],
+ "historicalEvidence": [],
+ "scopeLimits": [],
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "survivingIncorrectTargets": [],
+ "formalStatus": "BLOCKED",
+ "formalPrerequisites": [
+  "Integrated ingestion/registration status (M05/M06/M12/M14/M24) with approved idempotency contract (SC-12)",
+  "Genuine persistence and genuine Registry commitment observation (P22); test double is not evidence"
+ ],
+ "durationS": 0.283,
+ "resultDigest": "a2a304a274884f3c9bfa302d479a9316d23ec64b3fed4082975466618a7bdb61"
+}

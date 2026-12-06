@@ -1,0 +1,5349 @@
+{
+ "schema": "veritrace-d02-scenario-result/1",
+ "scenario": "BB-01",
+ "canonicalMapping": {
+  "id": "BB-01",
+  "title": "Previously Unknown Evidence Registration",
+  "objective": "Exactly one real registered reference and independent byte commitment match",
+  "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+  "preconditions": [
+   "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+  ],
+  "independentInput": "New tester-generated evidence and nonce",
+  "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+  "interface": "Authorized collector API and Registry verification",
+  "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+  "expectedOutput": "Exactly one real registered reference and independent byte commitment match",
+  "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+  "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Exactly one real registered reference and independent byte commitment match.",
+  "pass": "Exactly one real registered reference and independent byte commitment match",
+  "evidence": [
+   "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects"
+  ],
+  "requirements": [
+   "CMP-05",
+   "CMP-07",
+   "CMP-08"
+  ],
+  "modules": [
+   "M07",
+   "M08",
+   "M22",
+   "M12",
+   "M24"
+  ],
+  "controls": [
+   {
+    "id": "SC-09",
+    "title": "Input Validation"
+   },
+   {
+    "id": "SC-12",
+    "title": "Replay Protection"
+   }
+  ],
+  "experiments": [
+   "EXP-01",
+   "EXP-06"
+  ],
+  "implementationPhases": [
+   "P15",
+   "P22",
+   "P34"
+  ],
+  "finalIndependentPhase": "P38",
+  "legacyMappings": [],
+  "catalogExecutionStatus": "NOT_EXECUTED",
+  "capabilities": [
+   "CAP-05-02",
+   "CAP-06-01",
+   "CAP-07-01",
+   "CAP-12-01",
+   "CAP-22-01",
+   "CAP-23-06",
+   "CAP-24-05"
+  ],
+  "stories": [
+   "US-M05-002",
+   "US-M05-003",
+   "US-M06-001",
+   "US-M06-002",
+   "US-M07-001",
+   "US-M07-002",
+   "US-M12-001",
+   "US-M12-002",
+   "US-M22-001",
+   "US-M22-002",
+   "US-M22-003",
+   "US-M23-023",
+   "US-M24-007",
+   "US-M24-008"
+  ]
+ },
+ "contract": {
+  "fixtureContract": "D02 PROTOTYPE fixture contract; approved collector/Registry wire schemas are refined in P09/P10/P22.",
+  "operations": {
+   "register": {
+    "in": [
+     "tenant",
+     "sourceId",
+     "sourceType",
+     "evidenceId",
+     "nonce",
+     "mediaType",
+     "contentB64"
+    ],
+    "out": [
+     "result",
+     "registrationId",
+     "contentSha256",
+     "byteLength"
+    ]
+   },
+   "lookup": {
+    "in": [
+     "tenant",
+     "registrationId"
+    ],
+    "out": [
+     "result",
+     "evidenceId",
+     "contentSha256",
+     "byteLength"
+    ]
+   },
+   "list_registrations": {
+    "in": [
+     "tenant",
+     "evidenceId"
+    ],
+    "out": [
+     "result",
+     "registrationIds"
+    ]
+   }
+  },
+  "observable": "Exactly one registration per submission and an exact SHA-256 commitment over the submitted bytes."
+ },
+ "evaluator": {
+  "name": "veritrace-d02",
+  "version": "0.1.0",
+  "generatorVersion": "d02-gen-1",
+  "python": "3.13.18",
+  "implementation": "cpython"
+ },
+ "seedDisclosure": {
+  "seed": "d02-public-development-seed-1",
+  "class": "PUBLIC_DEVELOPMENT_SEED"
+ },
+ "variantsPerCategory": 2,
+ "inventory": {
+  "cases": 23,
+  "scoredCases": 23,
+  "diagnosticCases": 0,
+  "categories": [
+   "binary-random",
+   "control-pair",
+   "empty",
+   "large-bounded",
+   "structure-csv",
+   "structure-json",
+   "structure-xml",
+   "text-utf-16-be",
+   "text-utf-16-le",
+   "text-utf-8",
+   "text-utf-8-bom",
+   "unicode-nfd"
+  ]
+ },
+ "inputDigest": "395ec697aaba875bf41bed767fc8c9dea28b3328eb70a43201f404fee8e0d9ff",
+ "referenceDigest": "4a66306725bd4049d126f29cdc236cfb8d9701e9705d8dc57aa44a6e529b2c87",
+ "referenceCommitment": "a6420218e3a0f1953b78de157f0dad16421ae871675d9f2723b3f4d5854a487a",
+ "referenceSalt": "9d41cdbb3854d706142d975985f17b56aea3755d3f34b488f64ef8ae655e47c9",
+ "leakageGuard": {
+  "requestsChecked": 75,
+  "failures": []
+ },
+ "oracleSelfCheck": [
+  {
+   "name": "sha256-kat-0",
+   "ok": true,
+   "detail": "len=0"
+  },
+  {
+   "name": "sha256-kat-1",
+   "ok": true,
+   "detail": "len=3"
+  },
+  {
+   "name": "sha256-kat-2",
+   "ok": true,
+   "detail": "len=56"
+  },
+  {
+   "name": "sha256-kat-3",
+   "ok": true,
+   "detail": "len=1000000"
+  }
+ ],
+ "targets": [
+  {
+   "target": {
+    "target_id": "BB-01/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract."
+   },
+   "adapter": {
+    "target_id": "BB-01/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract.",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "PASS",
+   "counts": {
+    "total": 23,
+    "scored": 23,
+    "CASE_PASS": 23,
+    "CASE_FAIL": 0,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "a08399d434ec8d1408cc11b3",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "799d49b2cd3b942c5c686e54622f31cbbff7bced3bc2848b76ba1aa3730a0509",
+     "referenceDigest": "7b01855e784ab6295c8bfd728030137ee9cdfe236b84a119b437c8228b8e9eb9",
+     "outputDigest": "00f7b3a2e18dbf3633c141a81bd084b1c785b4596f461b763e30d3699243a727",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "511a9a726329ee185322c8bf9df6994eaa76ac98901626bed3f96265b8ea8de8"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "63c29057a7ae01ac25a269127317012987d60ce7053c43b5cd53e1681cf7360d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "4a353495400b0eb6c1c168c0bf1b4fd6bb6018c0e2fced0eea39036cec2c50fb"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.582,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "30022a66d81cee4d694a7af4",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "be26cb1b3cd181ce67bce98682ed2e7fea6dbe2af93f6ffab354aa63c89525e9",
+     "referenceDigest": "570fe19d0bbefcd580cdc34876a83fbdd014081a0be496149a05ccdeb7dbbbfc",
+     "outputDigest": "78af21580342bd1b89d7cecf3e73264c2e715702518a98f96d472551857fda89",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ccce7c69bf9ec7badadc67bbcd59d537744e9317c3255d13db25e8114c81889e"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7263aac8be6b8289c779de5be34d5149ab1e857af53723fc9d407c774e8a2bf8"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "2b98ce2e42a97a29cfc276b5463c7d15df5767c867ff0a9c4cf95faf727e8652"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.166,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1d5e58a4970d71f19121e3c4",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "18a68ca29d78471c329422510a4ef1cfb7f42d0dc8210dfe54b3d555de413dc3",
+     "referenceDigest": "9bb690c056f055b1816e8c0fc8d054654ccb3936d2ebff14d9644b2b461e0e31",
+     "outputDigest": "82ea3fa0247bde45c55c99c7a0fe0ed8e1e3a36bb77fb1a68c9bb2c442381c99",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "90b44b02981935ce5799fd32a7e9efcbe4dac3bc2578b0b0f1b251f946e44bfb"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "497f27ab290d6853c27083a6bd2c28aadf8ccb88fe91613b2714126b2dd20e0e"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "0136fd0263617705580e3457d768e1a9c2e955143371742fc937813b44a4dced"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.184,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f1b3054a984f31153fd47818",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "49acb7344ac39f74e9ab6d16ea52f26d0685291a069126ee5db7ff912312262f",
+     "referenceDigest": "da6ac5e056ccbf87886e3ddf6bffc2fefa20b4d8b503cc38068a3c5a196c1466",
+     "outputDigest": "75d9f8e6a023708b5eb0d3de5ad78ccdd952005944caadeadf9e4a600bfc180f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "58b277e467afbf671255e0ea4705bb2759079114cd2b4a8caee241906d9cbb1d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "8bcdd5855ee9218ed68acc45311c33b01514e2e7aec596f8dc07c081186702c9"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "f4241981662edb6e827028d7f13722550413862353487d0274387b87d7b32278"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.073,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a380739459640312bef9bf05",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "339fd42512276423794355ae8d06814dc790c2e762e876c2d8c14bcdcd228302",
+     "referenceDigest": "b8c9a0bb6e31dc3218e6db47a444eecd5f6275387fb3d871f68e8b672b656ceb",
+     "outputDigest": "1913530b895454f88244c6e0dab03d582efecfe4ce985e0f04166418aca73e17",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "d7075d88135644ba608da2406c64ff132c3ba61e91bc76d474c5c8b8a43fa829"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "5430ee9a105874df88a5d65b2b7449e6963394c3f849be0cb7b9d0e5c7b79426"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "933a10008c6e866d04867cfe7c4aa9d739a219874995171f8fdec1699505f3df"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.977,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "76b8769d104c1aa83781f224",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a76c05c521294e90f42c5cfef41ecbe1f62246a3c4076843e3a59045aa049205",
+     "referenceDigest": "1d3257101a14426a813497dd62e5085d12778dddef1fd66c751105d9474ac3db",
+     "outputDigest": "23c23ca1134877e41d159c678dabd5c9316931c7196cefe67f0286fab6ae695d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ed90bc9f663f3f7cc8fc32377bab85e6bc73b6a96e3b87f329d2971abce8e954"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7caf78cdceb878a4ef6b906d7f63f5e0af9fffa648574e46784aa57184652fe4"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "020e6a75d41ad48108589e4a7270f6d7b8520e74fe27f1b2f1e31859a6c36cf0"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.014,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "0cc06b773a1544d4eb5eeb1b",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "fcc8d04009b1a0168bb51f4a5fc6bf05ed1ec2db856f3dc2f5abdd034ea830a7",
+     "referenceDigest": "e18dd0f962e2572cbf66760da1a5e4c3a8ffdfea996d08914c1d6ef4cafb7336",
+     "outputDigest": "65372c3f8f1bf27928fe2d6b5784729d082e50ac82494385a2a007b665b747c8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "8c939e54abb199c469e51145409b333d181316b2059c3bf04a818033676e1f20"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "a41f0afbb54bf458df7da832681f69b69e98ed5cf953842b8252a145f3f0667d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "c1733a647441932479e3e60a003450982834cc24fc39549ace358428020d094a"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.984,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "32a3b31ef6414750095ebc60",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5029bcceec428829c6a3f5746beaf18bbcc31fd93089f296dc14c08af125934b",
+     "referenceDigest": "71db7cd3f236285aa93039524119d6bc8ff30a31c138978ce8b1e18e5c69920d",
+     "outputDigest": "3449dc95081baaf68bb0fdbffb78e19a88833066f14a210a49c0c55cfe0e23cb",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "8d7e2630f4674361f7cb7d5fb99daaee2bedc0958c5589a5a1f762dd81c6393b"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ce8dcf484359a0cd6ddd566e7b1531ae5231b38b2750f6797b541069bd2919ad"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "89e80a31e8f7d5a368355ec30339914681c3aa269105565fe1ba2f4fac8b6841"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.919,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "692fc36639454cc8b92c13d6",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6bdc88e56360b58aa60efcdf91e3a6918af698acb0e6207fa829780ad179933a",
+     "referenceDigest": "4664211121021d6f43d1eee0a4b94542644ce69b62043837acd589084c0cbf02",
+     "outputDigest": "ba7e73f9ac450822ee17475123c7a4e9d24043bd803b5d56bffd1d32e596f505",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "08910ae0e7fc1e9eb4aced1744629306e31e9608a3db3998d591dbb9fec8524d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ee1613b120aa941a580d873fe667daa7b8187a1f597c0ddcc152315db7d48a37"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "01b0bf947b18a5fea96f8e34218de7b80c8eb268b4fedac231cd995e90dc8fc8"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.93,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b1e3850ce6947b13c2e0b85b",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d2968a049348212a1699d9766b71c39a90d99c3bc5d1b13fbf7195eab8f2d7fc",
+     "referenceDigest": "8d62b6bc60a42f931136e70fae41bf7cb1165ca7d9c1ed8ef7e933cbc8451f4c",
+     "outputDigest": "fc3a6cfaeabaa67333a304f5ff6b7d5355b76c317587c1ad41116a64cf807589",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "854687e5a35d8b9c2ae51104f59b05edb08a5bdcd97de1279da5c976c8a9e224"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "d33429bc02f08ae748f45b2b2adf39620c3359bde50af32f1ed8009f181a8191"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "6eb5a9d65c1cddbe719af729ac1c99246059564aef6860d7e424cf039fa547c4"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.927,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e0723badcfa749412489a93c",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3df71fdabc0fc141cccfc00b5ae7168aa3ac00ecd483c6a8aa55fbcb2e5bc966",
+     "referenceDigest": "1df8d86447f6594acfd4f22efb612f7f7890f36165e0fa872482b78c1c39bcf0",
+     "outputDigest": "9e281e6904a2d4ed540e18de546cb9fc7d0f8dedba562fd713290e701030c0f7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "e9cff3f782541930ded85a439b9bb1dc9a0f68e7adce1ae83f9c270fb1457d26"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7271e08fb2698d11550247008a5e8dda56c746c3a69a00b49de5f458889473a2"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "3b75b08e700b3e22f55554835186f1f02c0fd8477abb498409b742cfde59f4ea"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.872,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dd8b50eb59a26d0c10445018",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8613fd574c4af9cd4a9b31981c96b2d7668bcc2943b78555898ff01b1d0eb06e",
+     "referenceDigest": "db0ff5bc261dde25bf3d37f73977a7a804a9fe9ac7578805ab3317c2c540a9a3",
+     "outputDigest": "77a8776051871c8f2b46cb430641b9b07894ded8eafda1939f152e9bdc3af052",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "dff7df1b7eac91eedf4c2d7fdfa58bd040f48b30d3695adc5c5ba1ab3a5e32db"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "356411a8781a4eaa683f9ef7796b878e400cd33164a997be6b7b17dae314ede3"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "731f0e4bc76d7b877b9b48e2be39abe15ad63cddc41939f3764350082f651da5"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.954,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8fd85d1a5e03b15c60912a0c",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "10530742a82d6ca970c242e2ce54606e11ee9ae86a7c3563f2cd363dd42b585f",
+     "referenceDigest": "fdef60aa6d6c00523a94cfc9ab66bfac6dc1791668c6a702ad0efe6cc53d9418",
+     "outputDigest": "87992fcdbd7590896fa241c99499be66fa68dc37660530a531decf5436d2120e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "da2812964860eb01c11bb0ee06eed0a2da99b30f701fcbc6c7fe202b84274455"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "65ae931d506b6bd0b1b913882d2fd7facb103d93ad91519c11308946bdfc287b"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "362e5d1e06080790395e12955400605b61ba45f0061646c4305baa42a0bcbf9d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.042,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2e794f11214de972006ee833",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "4bd18b2eafc305fad21fdfc125c637e9e3a50545fd5b5b84ebf3814821eb616c",
+     "referenceDigest": "e867f3877016adf859a1a7eb2f368001edcc699b70c39235e8c16776ac9ebae8",
+     "outputDigest": "052f562696eb58ec08d81b2d2d01fabc73a9d5341e34415eb135b6a5e8763b64",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "3e3636a736c36a367488a2becb671806e1feecee35caa6b9905a8ddc9437a401"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "b011ab509659c9b536164bf95f05af6e845c338d532032f1766dc64614475bc7"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "a44dfeb745dd630bd26cd1880d3da657ee8a627b0c2da01c91a6c7d8861783ff"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.91,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2226a774c77faeba08ab679e",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a3d34f8b8785ce43e0ff618e9858076f2a39863bbf45588629f8a11fe52c64ce",
+     "referenceDigest": "27ed97e6bc3bf9d2e6c2e9d43799c560d49d4ca91e800255936b9c22e4438854",
+     "outputDigest": "d9dd9603f0596806e76a6edcae459f841c049e098e15d4707aa5e53ed0334f2d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c7c0e38f3158c3b832d64467cb4d28f0a951cd1e59e2ec053792e93d23e82c71"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "8ad494261f0d7685eef4feac019277e6966cd28d3c4543e234e943aabcab782d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "9259b08ee0b28784cee33e4cab0fdeab927d4bbc55c7df1c80a7e07d3ce9383d"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.93,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d32c3d091f6debdc1ae32bc0",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "4a4b3d28530bb56ef624cbf66bdd03c451d3ab40c36ce761427761ae5338b229",
+     "referenceDigest": "94070ba3892b1c1b9e7717f2034348d9dccf6df87c3baf980c5bd8cf2853f543",
+     "outputDigest": "7168625896b7c3f509b924b5779e616b9d90ddc44a568644c1a24b67ec1fefa3",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "2771fabd968825f211347a03214a73c45ed4842f1b6bf572c6781c1dcc38ebe8"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "e81bbab50f91af8c093fee8f0ea251c745a232a12bae6b01cbd0dbb9d3235269"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fe9ebd97e4e4e647084a5e93454960191614477f568563966f3b9e8d409a2fd4"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.95,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "42f9c07e2d9796b34973f25c",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5ce8baaed143b1d14ec417032d350c4a4c95e0a67796bbf99de47a04f9381408",
+     "referenceDigest": "34666fdf51aaf7976a310718aecac337e52f2676bd9df42e0ecc1e45cfb61c67",
+     "outputDigest": "0355e9221215ac4e02452cf7fbfe32e69f290a8600a5df76a7435c4065f2f2bc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "973757040c3499e65d50ccf307614069d19a80540b1df0b369711dc1c80e4d3b"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "22318db5e6072819ebb3bcbc3ca1a1f70bc8b9727f987767d06a2bf572703eb0"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "8b71a6df2f6809d5480f19db7a225f013db44093a9a1e86c5ee86b0c78f7f26e"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.012,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "89864963089de220b0342535",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "baa9df6187992902a18b3dcf31370ae85be823ca2b8e6baa96ede06cd937624c",
+     "referenceDigest": "34ece62a9cfb7fa07681c198a3e40952040c58e18526889219de95c3a0bc9a3d",
+     "outputDigest": "4a2402de252f02c192912cd532a7b817b22539db7e86a84221b365baab9c83e1",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "f20d32af2a80a665051f127a071eaec394b61756586c11cf56c3638eaaa2e9c0"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "c5084eefccf74344aeefa69a805e6c71f45f4f027e104def63db520f99220322"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "b31f38ecdcae3a5cf5afb62506ed571554fd2325dcfe8281b81dbb7cc7c0ff83"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.918,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bf6155cad50ea4eba0b463ce",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "358daaac1ac2cb6f9f987bb0ae987fb13fd3096f27e6b609da42ec8fdc90e71c",
+     "referenceDigest": "42b83aeb4c2594e1ef37fe6de7c60f69777e76efe774d84685a3de8296da0ff9",
+     "outputDigest": "84a9495d153a284793cd067956621e0691eb252b0aa811f48946baa85fc66fa5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ae52fa60476f7afbe97a96a22113dc7ec000c35bafa3eda9954b5b7e29e08b0d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "2e5c250f826efea734cd916b5d3f13e3d277ebd46897f1efd2da00161df656a7"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "10267d923bba7658de291de652c27146699fe1a6037c728dd38fcc152c601dd3"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.932,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2c41fd21a20006fa065c4049",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7ab963204069ec29706e5dfba1f51c7e3f9c39ee24e7430c0bbcc318d994beb8",
+     "referenceDigest": "bc6249dcc9772c4929545a750e31ff00264f3bbd69472ac40b4e31fc334fc2f8",
+     "outputDigest": "73af95fafc0523bfb30be58a318876fdaf4dce59a002d9ecbfdc79d2a7df7f59",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "0cffff7188cc2ac1793427fd8e7820828d0a8a84b47c5f38ea29f1d4ca324661"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "4b2b30bca611c98c0a581633c8cedd3f4fed73565f91a475a224ebea1bb3952f"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "840fcc67d0b42f441cacc346d40d96273a4fdb763f7c1b174bf4ef68463f3a81"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.88,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b2c6debde0579a8a807018d1",
+     "category": "empty",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6b933911bbb42413e5f2d6a3e137ee69cf793a50889565dcdedf203e400f2f04",
+     "referenceDigest": "bbefa74d076e3e514ea483f4aef7c991ba9e8d7c0b8af237155fe3269c7e09de",
+     "outputDigest": "8167b1746956848a191e30d1d7fb9e469fa68f2bb244564da42e6d8076f73058",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "6863e7b5133a8d2b2760304138acd551fd6a437c3f7971b0ef7652ee8b3e4de6"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "30b376bf5f2ecd2cf713fa4b1348817e73c9c10e3ba23b2dd30508b09d348334"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "ed9e2e057beb6ec8af20b1cc674b959a5a01cbf07ba5a7f86c9d7d82f4047822"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.945,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6db389116caf6fb791a294c",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "67878b9ef0c99a6f6c1673e38c8a00d6fbe2c090a11d8ee06eff5e4590b5b7a4",
+     "referenceDigest": "336cffcea1fe54fbcca78fac0f74279cc84d06c89135261366f628186aacd57b",
+     "outputDigest": "4642aaa1aa76a30e1cc743015807465ae86e6a3579bcaec5820d2a8fbc484870",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "4f524c203849f3eea97c6cb70f97603165ecff4cbfc15b010a85791a16715b37"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "fcb22a8537136b864e2e1edde1ffb5996dc26f9ba8b80bba2f53112f0ba06cd6"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fcbd2e261d035513a1765b35fa336998f149886ff977c405e030b7fe75dd63d2"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c40a409d99f39bda7959f81d248f34272db8e3f14bc8f7d60f2b2e03b263d5b8"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "bd4faa0398d6a30212a04ff7d92b259145d2d4638817b2ec9cf82e3ad467c794"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fef91380daa5b77ad5030c0fd79fc8767c0d4d70385df4847f13ee0c9127ca3c"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.377,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c203a86ffec975413f37a6ab",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8cf6620227da8cf3d573a47f71311879aa18f30895e35eb551d82f46cf067f97",
+     "referenceDigest": "4d3b9163bf8152ae66ef2f1778a14b6449e8e1b6bdcb7f9ac8219f79108d1b2a",
+     "outputDigest": "1dd4937590d2ad02b41ae580b011474d68225284a944508943a54db3a58583fc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "6b22d215dbcd4788fc7729433430fa364aa7200140ce4d208629f46a69b3960f"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "dbbbcd2a07572c094a56643b6535f818ca6fabfcc77742523fa3c873b96fe538"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "35523cb3b6bdcf2a0f9c6a43aba08900fa9fe1f08c30773e27643d24673dda4d"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "3ba9f8950a241918e1fb9a392bb1b8946689c75b4aaef07207baf09f55c7eddc"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "4c837975b96d211374aef26be7b711d4bbcc70baff592d2b9362f963803218b5"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "6d0550b174ab01b8b3ee5a48941fdde85dfbc783c67c0c0ea3036fc408e8dade"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.424,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.062,
+    "peakRssKb": 15144,
+    "restarts": 0
+   }
+  },
+  {
+   "target": {
+    "target_id": "BB-01/fault/constant-precomputed-digest",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "ConstantFixture",
+    "description": "Returns a development-fixture digest regardless of input bytes.",
+    "fault": "constant-precomputed-digest"
+   },
+   "adapter": {
+    "target_id": "BB-01/fault/constant-precomputed-digest",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "ConstantFixture",
+    "description": "Returns a development-fixture digest regardless of input bytes.",
+    "fault": "constant-precomputed-digest",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 23,
+    "scored": 23,
+    "CASE_PASS": 0,
+    "CASE_FAIL": 23,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "a08399d434ec8d1408cc11b3",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'f602c77a9dc16b9fc1905a1fffeb2734e01cd2a18018c8a265f1ac956c1d3756'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'f602c77a9dc16b9fc1905a1fffeb2734e01cd2a18018c8a265f1ac956c1d3756'"
+     ],
+     "inputDigest": "799d49b2cd3b942c5c686e54622f31cbbff7bced3bc2848b76ba1aa3730a0509",
+     "referenceDigest": "7b01855e784ab6295c8bfd728030137ee9cdfe236b84a119b437c8228b8e9eb9",
+     "outputDigest": "6da2513dceb161dd6fe8e8cfb499f3ddaccf017780dbffe68aca1757ad349472",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "f54feeff10c8c9876b93ab564352fbd9367297ef419eab40878fab414fe4baea"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ab4cbe4f3ec103c3cdb2359eb406dee10ccd36abf990b352e604b24b38d68a2f"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "98ba24d7065a2d892cf63cb596c810d53857fe4b2fa12f9fb74277a961cd541e"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.479,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "30022a66d81cee4d694a7af4",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'c83432bcdba5feec271df6cf498a19483220812772f01e0f7462982aaee15da1'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'c83432bcdba5feec271df6cf498a19483220812772f01e0f7462982aaee15da1'"
+     ],
+     "inputDigest": "be26cb1b3cd181ce67bce98682ed2e7fea6dbe2af93f6ffab354aa63c89525e9",
+     "referenceDigest": "570fe19d0bbefcd580cdc34876a83fbdd014081a0be496149a05ccdeb7dbbbfc",
+     "outputDigest": "cb2feca6b3e01445b84b46941c9f556d1c50d30fa9544a814fca16a844ec0eac",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "4d5e3731dd476b644487c573bb4aecc9c6dd9102d165cae14aaa2b806e01cd16"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "10f00028494b0ca3244fdc3d5e046b4ce9ce642a36d51a66ee21efc1708e65f7"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "d78182839e7b4acb3162c7a3552555a46093b78e85dac7fcbc0f2d15f344b297"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.431,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1d5e58a4970d71f19121e3c4",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '80faa78859ff1dbf854eee5e1f31c68238ffc8496435271fc0600981a8e12b82'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '80faa78859ff1dbf854eee5e1f31c68238ffc8496435271fc0600981a8e12b82'"
+     ],
+     "inputDigest": "18a68ca29d78471c329422510a4ef1cfb7f42d0dc8210dfe54b3d555de413dc3",
+     "referenceDigest": "9bb690c056f055b1816e8c0fc8d054654ccb3936d2ebff14d9644b2b461e0e31",
+     "outputDigest": "4442667a9c1a1d2117f2e5d3a68a07ccd2116d308599fe2206b518cf4d496fab",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "a5a3f36157af32be87f907fefcabce22818f3c467fc84b0c7f2b8b1e29eedcad"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "11a0792bcdcf8db50cb5f45814419b3bf9c5b6141a2265d33d3ca085165d2e13"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "bf0fa89cba01f8bec67e54d7414fd6cde725da56b5259f38c2dc21f8b3669aaa"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.613,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f1b3054a984f31153fd47818",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '1578b820d555639ef0968b4ba7c4e2e4f4d6845562853059ca321fcbdc04a788'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '1578b820d555639ef0968b4ba7c4e2e4f4d6845562853059ca321fcbdc04a788'"
+     ],
+     "inputDigest": "49acb7344ac39f74e9ab6d16ea52f26d0685291a069126ee5db7ff912312262f",
+     "referenceDigest": "da6ac5e056ccbf87886e3ddf6bffc2fefa20b4d8b503cc38068a3c5a196c1466",
+     "outputDigest": "4810fe06cb5b5f266d71462c5ac90e8ff2b685d07f4d2254d9b254a52753a9a4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "f437847331a563e0842652fc930c96c4d1ff611382bcd9af19f1a86d61307b54"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "59505edb3965eb93a5b5477464a8cf4ebab97e19d64436bc15b9c462f0c50810"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "f3f9cb5925808470352de7db355b3cfec2e5e69f1fdae6e5da0a42ce0e8e71d1"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.421,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a380739459640312bef9bf05",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '88b11d89441343858e0dab2f6381beefb2dfb5efe4731e6888e156b1bc55683e'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '88b11d89441343858e0dab2f6381beefb2dfb5efe4731e6888e156b1bc55683e'"
+     ],
+     "inputDigest": "339fd42512276423794355ae8d06814dc790c2e762e876c2d8c14bcdcd228302",
+     "referenceDigest": "b8c9a0bb6e31dc3218e6db47a444eecd5f6275387fb3d871f68e8b672b656ceb",
+     "outputDigest": "b12a39f058efb43ba6edbfe913a453efdc674ba929cb7a8bc695436e382e672a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "8878058e60cc624498fe5f3ce2937850b098bda68632c1f585b66a06a501971e"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ca7271b3b574dc4f62bf393c3eed9f1f2bda223aad07e5a922f6350e1e153357"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "99357d88b2d19f5896db3024e0e342b5538b69297eb79c8c0500c8b57b2aba92"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.224,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "76b8769d104c1aa83781f224",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '62656da8ee05da0caa9fb61cb61db6f869fe42b59cf8cd800d543ad19bb45d36'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '62656da8ee05da0caa9fb61cb61db6f869fe42b59cf8cd800d543ad19bb45d36'"
+     ],
+     "inputDigest": "a76c05c521294e90f42c5cfef41ecbe1f62246a3c4076843e3a59045aa049205",
+     "referenceDigest": "1d3257101a14426a813497dd62e5085d12778dddef1fd66c751105d9474ac3db",
+     "outputDigest": "cf11a2ff9fd8988ba6177cad55ea0e51a56ea50436acd9079315b3c9d8b7d2eb",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "55fdee64933afd9819c69e9c6d9e5e4e8476b25ab5039a58af0e56998bd03e5f"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "48327d105faf49003ad6ed4937621d74d1fd1c3ea42d044cb65a5aa0286a0240"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "3893d333e49b2c20139513e30b678bd7578ef287371c0894d5898552f66b7d8b"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.069,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "0cc06b773a1544d4eb5eeb1b",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '49a27aff5b86cd908340a174b6b63e188f514ca530980e8eb813d201818e8e9d'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '49a27aff5b86cd908340a174b6b63e188f514ca530980e8eb813d201818e8e9d'"
+     ],
+     "inputDigest": "fcc8d04009b1a0168bb51f4a5fc6bf05ed1ec2db856f3dc2f5abdd034ea830a7",
+     "referenceDigest": "e18dd0f962e2572cbf66760da1a5e4c3a8ffdfea996d08914c1d6ef4cafb7336",
+     "outputDigest": "ce553bf238a9e7fe65b735e876933dffa9b66b2331a7ba380fc478f525406537",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "5a2bdbc45e5550f2ee804d6043a27994c53a49f79b1e9214b6eb81136db74946"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "d742018a7e115911212e3ac05699215a0813ebb09988626088fd198c81b79500"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "cd0653190352bd8b37f7132890786a6baefdc90213975f68fe24c3bb6a7370d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.887,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "32a3b31ef6414750095ebc60",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'f3036996f83e6c33dca25cfc4ad1c24f1ac7e516764a780d3d0fc1b72b996053'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'f3036996f83e6c33dca25cfc4ad1c24f1ac7e516764a780d3d0fc1b72b996053'"
+     ],
+     "inputDigest": "5029bcceec428829c6a3f5746beaf18bbcc31fd93089f296dc14c08af125934b",
+     "referenceDigest": "71db7cd3f236285aa93039524119d6bc8ff30a31c138978ce8b1e18e5c69920d",
+     "outputDigest": "8a1dac51dd899e86f3fd2c8bcb95bc6dbfb1a0a9537f384f8894138bf216e77d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c39ac2ce885bae886fad780838f37208bd2732bbe969d277a516820d111fb5dc"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "0a29de0916a6c8670fdf49bcf5bbbfa8796b2e4daebf05345fd96db0796d6530"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "2169dd3a32a76f1464327949e013bd2b996a35f5c0c92a052f1a5bdf81770e47"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.008,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "692fc36639454cc8b92c13d6",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '2fec3c8715a9d6c05be1a33f450c3fdf2f5caf375986e3c3d2780945c9270d8b'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '2fec3c8715a9d6c05be1a33f450c3fdf2f5caf375986e3c3d2780945c9270d8b'"
+     ],
+     "inputDigest": "6bdc88e56360b58aa60efcdf91e3a6918af698acb0e6207fa829780ad179933a",
+     "referenceDigest": "4664211121021d6f43d1eee0a4b94542644ce69b62043837acd589084c0cbf02",
+     "outputDigest": "c97ba932926bc3e293e27521ce67ce03dd6452a79c1c95b4621b9f4cf27fc092",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "6844473ad6fbb81fdc67cc282765549009f0f2cbbe0e1873a35768c1382223fb"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "77277f4f2ff7c2d005c9d1bd4c24aef1cb7acf0b24acdf2a39e1ef1d48e0397e"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "bec7d38780677d5fd3529ee5e4ae96462984cc04b9e290187dc8bc0e67332fa0"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.807,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b1e3850ce6947b13c2e0b85b",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'd62680d32e3eb77f1b5fb932c0cd9efaa2ff7ae24d4dac4639ea8a5794411992'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'd62680d32e3eb77f1b5fb932c0cd9efaa2ff7ae24d4dac4639ea8a5794411992'"
+     ],
+     "inputDigest": "d2968a049348212a1699d9766b71c39a90d99c3bc5d1b13fbf7195eab8f2d7fc",
+     "referenceDigest": "8d62b6bc60a42f931136e70fae41bf7cb1165ca7d9c1ed8ef7e933cbc8451f4c",
+     "outputDigest": "d490256f39364c8b7c5b5f16640f75cf3c0b6377f65922f16cc216527c2e057a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "cab373e2abcab9d16310da48fc826d0cd241aa1745e95e8fd2f9e9d81662d7e6"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "2d6186eea79f1384b920419622d42860d627ab3cadd36b5352873e814725688d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "3847f9163c14fb1a7ff1bb02c8ef2785465bcd983532807621435e657a3561e0"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.774,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e0723badcfa749412489a93c",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'e472b469a61ef5c9acb6c3dc17070a16c02a8d93b6748727b8d301253619ceb5'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'e472b469a61ef5c9acb6c3dc17070a16c02a8d93b6748727b8d301253619ceb5'"
+     ],
+     "inputDigest": "3df71fdabc0fc141cccfc00b5ae7168aa3ac00ecd483c6a8aa55fbcb2e5bc966",
+     "referenceDigest": "1df8d86447f6594acfd4f22efb612f7f7890f36165e0fa872482b78c1c39bcf0",
+     "outputDigest": "e10f42e74482181d17d80221e57b0709c6bf2502967a40fb0e19ce516744287b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "d4d66eeb789095748c8e7de5f33923adbe613c2ed1475553af493ef23c5ab081"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "79636da996fca15bae4966be7b273d503a1e51c13d4a0c0134098459963e8d80"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "c42614e7bf4701db38e31b68fe5130e1091a2f94dd0063c10d2858bd0adf11c4"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.751,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dd8b50eb59a26d0c10445018",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '98b5f65ce2e85a1e7baba0b854b82e0e215d1777b010ed8a13f908ab758f3393'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '98b5f65ce2e85a1e7baba0b854b82e0e215d1777b010ed8a13f908ab758f3393'"
+     ],
+     "inputDigest": "8613fd574c4af9cd4a9b31981c96b2d7668bcc2943b78555898ff01b1d0eb06e",
+     "referenceDigest": "db0ff5bc261dde25bf3d37f73977a7a804a9fe9ac7578805ab3317c2c540a9a3",
+     "outputDigest": "4cb6fd2089c4e7bd9bc14a3344b99b07ac67ed20bae4d02945fb24afed371cb7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ceb98fd4ca0774677cbbec281e319842d79b62b1131d2ef1ab2737486e3d51a4"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "a9d31de636880b9a9b45c38a375de001bd2d2953029b14a69958e8996316b921"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "6cb91db5b42f354697f09b5ddef56b2c711ee58084c4ec929d7e54f2f2ff8560"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.05,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8fd85d1a5e03b15c60912a0c",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '21e3857e9ce11bf58a4bd6a7db31484b5af916df4da19b42d0b8211a319544ac'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '21e3857e9ce11bf58a4bd6a7db31484b5af916df4da19b42d0b8211a319544ac'"
+     ],
+     "inputDigest": "10530742a82d6ca970c242e2ce54606e11ee9ae86a7c3563f2cd363dd42b585f",
+     "referenceDigest": "fdef60aa6d6c00523a94cfc9ab66bfac6dc1791668c6a702ad0efe6cc53d9418",
+     "outputDigest": "627d0482a073dfd5aae798b1fc971420a6179f08a3939223bb03944b75871ad4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "1b8284540a705aa6aa0edc04237b33ba9d9b714cf135038c9229ca1cb8274442"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "b6cff95ec50c9aeffd8d100d46051b890bd7b90ed03d91ed7f7c23cbf0a77b05"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "f532598d1a5e7cae60b930478f0f6482641c5e1f54a9b1874f7ad375ffe26ae9"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.953,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2e794f11214de972006ee833",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '21a4b32e88b1f191b7b1f0fbd0439a0ea131503723f94d622b0e7821634ee9ef'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '21a4b32e88b1f191b7b1f0fbd0439a0ea131503723f94d622b0e7821634ee9ef'"
+     ],
+     "inputDigest": "4bd18b2eafc305fad21fdfc125c637e9e3a50545fd5b5b84ebf3814821eb616c",
+     "referenceDigest": "e867f3877016adf859a1a7eb2f368001edcc699b70c39235e8c16776ac9ebae8",
+     "outputDigest": "614ddc08529fccbd75a2521033973cb65e43f2cf1bc28345a4bfb69bd3399591",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "67a379def3c58b815572ed200469353becd400e8513d6ef164c4613a249af4c2"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "58930c4d57f45f24bdbfaf79af97237b68d7d652c5525c928fb8b0c894db49ab"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "ea45f72415b621aebeb62e4165d3d76292f8b57146f91e4485e889c041a1b8a1"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.705,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2226a774c77faeba08ab679e",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'd5411ad8ee9c638549083ee641bef4a2eb02b8745981252abc51396a50fa46fd'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'd5411ad8ee9c638549083ee641bef4a2eb02b8745981252abc51396a50fa46fd'"
+     ],
+     "inputDigest": "a3d34f8b8785ce43e0ff618e9858076f2a39863bbf45588629f8a11fe52c64ce",
+     "referenceDigest": "27ed97e6bc3bf9d2e6c2e9d43799c560d49d4ca91e800255936b9c22e4438854",
+     "outputDigest": "c1085ec79a54f8f14a41d101aad1f48c3f939b34d38e29c8f4d86de410c3c618",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c5a9a4bd9f01764b586555345323ffc13b7c65708ffa64333e454c597ee4e33c"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "4a68f4cc76340e2035da901b29cb205eb09832ac17503401b4fd041e6a80ef48"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "f19b903f2bcf068057271e1060942037eb4c75c3f3b2160558346df5aef1cdd6"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.746,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d32c3d091f6debdc1ae32bc0",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'cbe8c53190780acdd5a3e8b3b1f563a35227b781ca7519973068831c568c186d'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'cbe8c53190780acdd5a3e8b3b1f563a35227b781ca7519973068831c568c186d'"
+     ],
+     "inputDigest": "4a4b3d28530bb56ef624cbf66bdd03c451d3ab40c36ce761427761ae5338b229",
+     "referenceDigest": "94070ba3892b1c1b9e7717f2034348d9dccf6df87c3baf980c5bd8cf2853f543",
+     "outputDigest": "eb5f7408a95beae59f963867387006ffbee50709de9aba4bfd893ec6b3ae7408",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "32cdef0e1fb5726bed3bfe4b92a2fcff37626786c45bd79db4c0e3a0ed61cc2d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "25c6789058c09d50f7fe43b8b048b0570c97e5a02f069d485e34d0d52c3ba203"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "f7e560e05fca7e8054d04f0b1f11ed93d449712221e7d7cfce382298b105380a"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.789,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "42f9c07e2d9796b34973f25c",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '054e85923b0fc37b06503aaf1073e26c0651410d5febd7f9138f50a3d000a3a4'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '054e85923b0fc37b06503aaf1073e26c0651410d5febd7f9138f50a3d000a3a4'"
+     ],
+     "inputDigest": "5ce8baaed143b1d14ec417032d350c4a4c95e0a67796bbf99de47a04f9381408",
+     "referenceDigest": "34666fdf51aaf7976a310718aecac337e52f2676bd9df42e0ecc1e45cfb61c67",
+     "outputDigest": "7254267a726daa57fde7856f79743bf0da7e20f8fac4c674c4040cc3a31b4f45",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "d2da47f0ac29bf90e92a88e2278cd88c70325801a69c9cb442fed705b7c4660f"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "bd7a8b5d50b4fe8c2cf4519773f0a8cf6c094aceb0ed6c66221bf2b03658b06b"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "a0b4746fdf90b5ec7f728832b34d62da0537f97358fbff0d8661e207b97a25dc"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.671,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "89864963089de220b0342535",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'c6d945d0368f0d0c488757a296cc9e8e51b5f15a3e14ef627db0d245e556a9c6'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'c6d945d0368f0d0c488757a296cc9e8e51b5f15a3e14ef627db0d245e556a9c6'"
+     ],
+     "inputDigest": "baa9df6187992902a18b3dcf31370ae85be823ca2b8e6baa96ede06cd937624c",
+     "referenceDigest": "34ece62a9cfb7fa07681c198a3e40952040c58e18526889219de95c3a0bc9a3d",
+     "outputDigest": "d3ee26078a57682e883069d39601e7c5de50938c237c060148a1f11ab819adfe",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "8943c5f9ad51cd419cfc7bb00945522ede0691ba00176b875ffde479eace2ca2"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "71b3f87c7474020410b83e9282790ffc04c4149a45e226009e22f7fdee60cc42"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "3653485c66b39909927710d700d375b18dc327e1b5b9a53b73cb49dbdd4a3625"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.647,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bf6155cad50ea4eba0b463ce",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'ab7f131403a3f3656dbe4cb1a2d93b8011b742f1a9a2020d32cdf4f2f9c13f3b'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'ab7f131403a3f3656dbe4cb1a2d93b8011b742f1a9a2020d32cdf4f2f9c13f3b'"
+     ],
+     "inputDigest": "358daaac1ac2cb6f9f987bb0ae987fb13fd3096f27e6b609da42ec8fdc90e71c",
+     "referenceDigest": "42b83aeb4c2594e1ef37fe6de7c60f69777e76efe774d84685a3de8296da0ff9",
+     "outputDigest": "613129ec167053a140462ffaae1b4131b2a4f73b8e1f156e4357bc8efe6d7a5c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "42a402f51e95507f9f1ef85e33bf51d75be28ee5acdea270b968a0b99eb2ad2f"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "3d5fa9aeb248d164d8be00f541bb88cb0d461bb505bd512ecfdf2fd99f7c06b6"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "abb4f5f63b5d11a5e19c9437198fd447c27d37fabcb4cfb098b3e4cfda8dd76f"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.695,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2c41fd21a20006fa065c4049",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '22bb1835712db08415129ee640441bf3a68fd97cbd2c143386486306d2da617b'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '22bb1835712db08415129ee640441bf3a68fd97cbd2c143386486306d2da617b'"
+     ],
+     "inputDigest": "7ab963204069ec29706e5dfba1f51c7e3f9c39ee24e7430c0bbcc318d994beb8",
+     "referenceDigest": "bc6249dcc9772c4929545a750e31ff00264f3bbd69472ac40b4e31fc334fc2f8",
+     "outputDigest": "3738d1902d5e1398a84bb6db3bb1fd8e57346a5bb44852e5bc6ccac19161e20c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "cbbe14be61dfca742165463df536fe4948e1f4072abae8f451129e1785135655"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "6cd670fe1dfebeff03118ea53eb57edcd0566d7e211624ade4e5830a46ea9576"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "6d9aea9bf57faa65596413ef36502871652df64329fab5cc93eb81a154242a2b"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.663,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b2c6debde0579a8a807018d1",
+     "category": "empty",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'"
+     ],
+     "inputDigest": "6b933911bbb42413e5f2d6a3e137ee69cf793a50889565dcdedf203e400f2f04",
+     "referenceDigest": "bbefa74d076e3e514ea483f4aef7c991ba9e8d7c0b8af237155fe3269c7e09de",
+     "outputDigest": "7f7781d998697e796ecfada113ec86761fdd02add93899f1e25cefa3e9fb217a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "026899468aa3d91f23b0e3bfb27c9f46a782a8471f8b5936d278c18a0ffacd37"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "a1da19981ce5441a4519f9c05a22fe3ae5c688ce56db4165c96ed433a882e4ca"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "58ae95545f8b0cd721e7a3a03d7fbc3417a7003bc22bd5764c1146e7a10a48a5"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.712,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6db389116caf6fb791a294c",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '54485ab6aa9ee5714877c5bbb3e228ab16a3a0b88fad5fa0805b17b91ea681dd'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '54485ab6aa9ee5714877c5bbb3e228ab16a3a0b88fad5fa0805b17b91ea681dd'",
+      "register[3].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '5f3a054480b26d0e532395fa791aff52fb75047d6695cff9a6332819624f9d94'",
+      "lookup[3].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '5f3a054480b26d0e532395fa791aff52fb75047d6695cff9a6332819624f9d94'"
+     ],
+     "inputDigest": "67878b9ef0c99a6f6c1673e38c8a00d6fbe2c090a11d8ee06eff5e4590b5b7a4",
+     "referenceDigest": "336cffcea1fe54fbcca78fac0f74279cc84d06c89135261366f628186aacd57b",
+     "outputDigest": "133a80221dc3a29c0942baab1125e137aa61a836237a4bf1616f1edec384b015",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "a5d1f0ed8924388a630657caad8dcb36434f9c2806a8b23f8b5b503b820e459e"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "c5102aa7c4cfb9bf42a283d39a659cdca30dce5fca0e7738b60a972970ebf1a9"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "490e071d47dd7a05a121b9b31b942d0cd885379170022f4b8cec7e0defef960a"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "104b3be87efa02400cd2b47d973c26abc37bd59323c4e8ce3ff7b266a066afd1"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "5646306b7362fc74cd294a7dbc0a89229ed2717ee33967ccac8521c630934890"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "52a9571654ffefe08bdbacc726bd01827d62271f1a508bdff83cab7dfaf8bb41"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.278,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c203a86ffec975413f37a6ab",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '85636c8b5455358c5947ce2a2330c8a34fe752206372551fa9041d63be18420f'",
+      "lookup[0].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '85636c8b5455358c5947ce2a2330c8a34fe752206372551fa9041d63be18420f'",
+      "register[3].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '8f2943cac7507a05b4e9dd7289b803a143a11f12d6a47ae0b04b98e918d4f5c2'",
+      "lookup[3].contentSha256: observed '9ad47e6409ea0817c9159cd89ad99340c076705082577383f466cc71a01bf163', contract requires '8f2943cac7507a05b4e9dd7289b803a143a11f12d6a47ae0b04b98e918d4f5c2'"
+     ],
+     "inputDigest": "8cf6620227da8cf3d573a47f71311879aa18f30895e35eb551d82f46cf067f97",
+     "referenceDigest": "4d3b9163bf8152ae66ef2f1778a14b6449e8e1b6bdcb7f9ac8219f79108d1b2a",
+     "outputDigest": "238a8bd17d3a3901a25c8812bc2f43fe6183ee3b335151f4e168a03ac1a67eaa",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "19a670346caa7a2299e0addd966d53c80d5748b5fa0a957f504578510045eab7"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "3860d63dd387dad3201a05730ee95a30458836f1a8bec6877b61bccc2e9df5d5"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fabfb8561216888c74a6c5e8cf79555aa40375c5b738c1626cc8efe9ef79b5da"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "100313659fcc5be7cb0bc391fd3852330146b54716feda004e6562135c5d89ec"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "472c73c7c34a209d986f8845bc3904a0f6c8693acf98247b174a5b4ca6188af5"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "ef0de9c172f6fd86212377657bedd6c2288b327c15e9135b68315a7c4bf9eb78"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.307,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.068,
+    "peakRssKb": 15172,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "a08399d434ec8d1408cc11b3",
+    "30022a66d81cee4d694a7af4",
+    "1d5e58a4970d71f19121e3c4",
+    "f1b3054a984f31153fd47818",
+    "a380739459640312bef9bf05",
+    "76b8769d104c1aa83781f224",
+    "0cc06b773a1544d4eb5eeb1b",
+    "32a3b31ef6414750095ebc60",
+    "692fc36639454cc8b92c13d6",
+    "b1e3850ce6947b13c2e0b85b",
+    "e0723badcfa749412489a93c",
+    "dd8b50eb59a26d0c10445018",
+    "8fd85d1a5e03b15c60912a0c",
+    "2e794f11214de972006ee833",
+    "2226a774c77faeba08ab679e",
+    "d32c3d091f6debdc1ae32bc0",
+    "42f9c07e2d9796b34973f25c",
+    "89864963089de220b0342535",
+    "bf6155cad50ea4eba0b463ce",
+    "2c41fd21a20006fa065c4049",
+    "b2c6debde0579a8a807018d1",
+    "f6db389116caf6fb791a294c",
+    "c203a86ffec975413f37a6ab"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-01/fault/text-normalisation-before-hash",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "NormalizingText",
+    "description": "Hashes BOM-stripped, LF-normalised, NFC text instead of exact bytes.",
+    "fault": "text-normalisation-before-hash"
+   },
+   "adapter": {
+    "target_id": "BB-01/fault/text-normalisation-before-hash",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "NormalizingText",
+    "description": "Hashes BOM-stripped, LF-normalised, NFC text instead of exact bytes.",
+    "fault": "text-normalisation-before-hash",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 23,
+    "scored": 23,
+    "CASE_PASS": 12,
+    "CASE_FAIL": 11,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "a08399d434ec8d1408cc11b3",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "799d49b2cd3b942c5c686e54622f31cbbff7bced3bc2848b76ba1aa3730a0509",
+     "referenceDigest": "7b01855e784ab6295c8bfd728030137ee9cdfe236b84a119b437c8228b8e9eb9",
+     "outputDigest": "00f7b3a2e18dbf3633c141a81bd084b1c785b4596f461b763e30d3699243a727",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "511a9a726329ee185322c8bf9df6994eaa76ac98901626bed3f96265b8ea8de8"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "63c29057a7ae01ac25a269127317012987d60ce7053c43b5cd53e1681cf7360d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "4a353495400b0eb6c1c168c0bf1b4fd6bb6018c0e2fced0eea39036cec2c50fb"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.879,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "30022a66d81cee4d694a7af4",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "be26cb1b3cd181ce67bce98682ed2e7fea6dbe2af93f6ffab354aa63c89525e9",
+     "referenceDigest": "570fe19d0bbefcd580cdc34876a83fbdd014081a0be496149a05ccdeb7dbbbfc",
+     "outputDigest": "78af21580342bd1b89d7cecf3e73264c2e715702518a98f96d472551857fda89",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ccce7c69bf9ec7badadc67bbcd59d537744e9317c3255d13db25e8114c81889e"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7263aac8be6b8289c779de5be34d5149ab1e857af53723fc9d407c774e8a2bf8"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "2b98ce2e42a97a29cfc276b5463c7d15df5767c867ff0a9c4cf95faf727e8652"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.407,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1d5e58a4970d71f19121e3c4",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '39acda91fc9996f5063ba5c9f9eb9c15112f2982cecdf70ac4a9a02c987b7666', contract requires '80faa78859ff1dbf854eee5e1f31c68238ffc8496435271fc0600981a8e12b82'",
+      "lookup[0].contentSha256: observed '39acda91fc9996f5063ba5c9f9eb9c15112f2982cecdf70ac4a9a02c987b7666', contract requires '80faa78859ff1dbf854eee5e1f31c68238ffc8496435271fc0600981a8e12b82'"
+     ],
+     "inputDigest": "18a68ca29d78471c329422510a4ef1cfb7f42d0dc8210dfe54b3d555de413dc3",
+     "referenceDigest": "9bb690c056f055b1816e8c0fc8d054654ccb3936d2ebff14d9644b2b461e0e31",
+     "outputDigest": "7b38a23caaac63daa87917e89f0d0ffd35582bc1d3ebee18778f163d7777af2f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "f25de00cb8603e42bba8f167adf920128edf1b15583e2840e5f1f19bbd56a7a2"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "8833d3f94b46be90cdd4d34d2d8207b72cbbe1221a113ed1bc0e65705c0a808a"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "922a4364056d2ff6341ddcdd85777b866e4303f1ad4a92b60c2f04f84c688718"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.108,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f1b3054a984f31153fd47818",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '39acda91fc9996f5063ba5c9f9eb9c15112f2982cecdf70ac4a9a02c987b7666', contract requires '1578b820d555639ef0968b4ba7c4e2e4f4d6845562853059ca321fcbdc04a788'",
+      "lookup[0].contentSha256: observed '39acda91fc9996f5063ba5c9f9eb9c15112f2982cecdf70ac4a9a02c987b7666', contract requires '1578b820d555639ef0968b4ba7c4e2e4f4d6845562853059ca321fcbdc04a788'"
+     ],
+     "inputDigest": "49acb7344ac39f74e9ab6d16ea52f26d0685291a069126ee5db7ff912312262f",
+     "referenceDigest": "da6ac5e056ccbf87886e3ddf6bffc2fefa20b4d8b503cc38068a3c5a196c1466",
+     "outputDigest": "815c7ca1b615dcdcde0a6d96a70bcb65eb3cb478d6cfdfcf3ea4c16df0d02a84",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c706e5c9f3d2d9cf69c7f2dec2153e7b912e435f8f7304d4037f5bce613fdd61"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "1a8a94bfe17adb81c4d69120732563ca1b07075becf95e986b95d59d2be82539"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "93c56019b313be1c0ee93800369b2fa41188d289b5ebc606ccd9af6abbd993c5"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.366,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a380739459640312bef9bf05",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "339fd42512276423794355ae8d06814dc790c2e762e876c2d8c14bcdcd228302",
+     "referenceDigest": "b8c9a0bb6e31dc3218e6db47a444eecd5f6275387fb3d871f68e8b672b656ceb",
+     "outputDigest": "1913530b895454f88244c6e0dab03d582efecfe4ce985e0f04166418aca73e17",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "d7075d88135644ba608da2406c64ff132c3ba61e91bc76d474c5c8b8a43fa829"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "5430ee9a105874df88a5d65b2b7449e6963394c3f849be0cb7b9d0e5c7b79426"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "933a10008c6e866d04867cfe7c4aa9d739a219874995171f8fdec1699505f3df"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.982,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "76b8769d104c1aa83781f224",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a76c05c521294e90f42c5cfef41ecbe1f62246a3c4076843e3a59045aa049205",
+     "referenceDigest": "1d3257101a14426a813497dd62e5085d12778dddef1fd66c751105d9474ac3db",
+     "outputDigest": "23c23ca1134877e41d159c678dabd5c9316931c7196cefe67f0286fab6ae695d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ed90bc9f663f3f7cc8fc32377bab85e6bc73b6a96e3b87f329d2971abce8e954"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7caf78cdceb878a4ef6b906d7f63f5e0af9fffa648574e46784aa57184652fe4"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "020e6a75d41ad48108589e4a7270f6d7b8520e74fe27f1b2f1e31859a6c36cf0"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.866,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "0cc06b773a1544d4eb5eeb1b",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed 'e739c2ba9a3fd07578aab141a012aa9cc5d8d0d83fbca2700a63818c9319dbee', contract requires '49a27aff5b86cd908340a174b6b63e188f514ca530980e8eb813d201818e8e9d'",
+      "lookup[0].contentSha256: observed 'e739c2ba9a3fd07578aab141a012aa9cc5d8d0d83fbca2700a63818c9319dbee', contract requires '49a27aff5b86cd908340a174b6b63e188f514ca530980e8eb813d201818e8e9d'"
+     ],
+     "inputDigest": "fcc8d04009b1a0168bb51f4a5fc6bf05ed1ec2db856f3dc2f5abdd034ea830a7",
+     "referenceDigest": "e18dd0f962e2572cbf66760da1a5e4c3a8ffdfea996d08914c1d6ef4cafb7336",
+     "outputDigest": "c474ec199e31cb0fc7cf391e04676453ead6229824bb907ffa031c4c8f40d51e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "a02c554a82af358ad1815331d6a5e808329d9d89e3a3eb5cd42a7d4e759b5f95"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "0e9ce035749a7e97bcc70d4f9f3284c630d045f0c06786807c498a97cc822fd3"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "8d1fc56f4c0a06252ed20154e15305372ca2df762bd135f0196ac40b16fc89d4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.08,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "32a3b31ef6414750095ebc60",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5029bcceec428829c6a3f5746beaf18bbcc31fd93089f296dc14c08af125934b",
+     "referenceDigest": "71db7cd3f236285aa93039524119d6bc8ff30a31c138978ce8b1e18e5c69920d",
+     "outputDigest": "3449dc95081baaf68bb0fdbffb78e19a88833066f14a210a49c0c55cfe0e23cb",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "8d7e2630f4674361f7cb7d5fb99daaee2bedc0958c5589a5a1f762dd81c6393b"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ce8dcf484359a0cd6ddd566e7b1531ae5231b38b2750f6797b541069bd2919ad"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "89e80a31e8f7d5a368355ec30339914681c3aa269105565fe1ba2f4fac8b6841"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.937,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "692fc36639454cc8b92c13d6",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed 'b2fa2ef49cec7b625dec9ff5dee78bc42eebe7bab173244a25e7cbbad5821010', contract requires '2fec3c8715a9d6c05be1a33f450c3fdf2f5caf375986e3c3d2780945c9270d8b'",
+      "lookup[0].contentSha256: observed 'b2fa2ef49cec7b625dec9ff5dee78bc42eebe7bab173244a25e7cbbad5821010', contract requires '2fec3c8715a9d6c05be1a33f450c3fdf2f5caf375986e3c3d2780945c9270d8b'"
+     ],
+     "inputDigest": "6bdc88e56360b58aa60efcdf91e3a6918af698acb0e6207fa829780ad179933a",
+     "referenceDigest": "4664211121021d6f43d1eee0a4b94542644ce69b62043837acd589084c0cbf02",
+     "outputDigest": "4f8cefc42b513299bd8b6993bbff59934f78a81f76a98d62ddec2ec34591336b",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "9be4c64eeadbf262158a357339bbc47bd7acb677aa28bbf445b231039daecad1"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "cdb58c4d53497f83ba63de151bac3069d35d76cb890d416df989e80800311d22"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "ddd613dd2ddfd3234124aa098a340254cd9aa619f81dd64bfd2425163b322579"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.329,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b1e3850ce6947b13c2e0b85b",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '93254ec90b7f49995d38b3887139104c50a1b2132b8d59dc09380d64de0d4266', contract requires 'd62680d32e3eb77f1b5fb932c0cd9efaa2ff7ae24d4dac4639ea8a5794411992'",
+      "lookup[0].contentSha256: observed '93254ec90b7f49995d38b3887139104c50a1b2132b8d59dc09380d64de0d4266', contract requires 'd62680d32e3eb77f1b5fb932c0cd9efaa2ff7ae24d4dac4639ea8a5794411992'"
+     ],
+     "inputDigest": "d2968a049348212a1699d9766b71c39a90d99c3bc5d1b13fbf7195eab8f2d7fc",
+     "referenceDigest": "8d62b6bc60a42f931136e70fae41bf7cb1165ca7d9c1ed8ef7e933cbc8451f4c",
+     "outputDigest": "51466ea2827d0919d911735ff9d11f55a790f150b66abcbf6205984ebfd62da7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "1069cfa567f16a9576b5ea7c0e1dbc450c8ef19eb3a546669f146b234baeaf58"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "3e5d1d2c5f7846c1b9133bfc707630b33be53f80d365f6729d013cf9f190c1c7"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "cbfac8e927cecb4ec55a85ee63af7790a0f686fac82d5eced87bb59e80c6bee3"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.84,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e0723badcfa749412489a93c",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3df71fdabc0fc141cccfc00b5ae7168aa3ac00ecd483c6a8aa55fbcb2e5bc966",
+     "referenceDigest": "1df8d86447f6594acfd4f22efb612f7f7890f36165e0fa872482b78c1c39bcf0",
+     "outputDigest": "9e281e6904a2d4ed540e18de546cb9fc7d0f8dedba562fd713290e701030c0f7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "e9cff3f782541930ded85a439b9bb1dc9a0f68e7adce1ae83f9c270fb1457d26"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7271e08fb2698d11550247008a5e8dda56c746c3a69a00b49de5f458889473a2"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "3b75b08e700b3e22f55554835186f1f02c0fd8477abb498409b742cfde59f4ea"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.214,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dd8b50eb59a26d0c10445018",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8613fd574c4af9cd4a9b31981c96b2d7668bcc2943b78555898ff01b1d0eb06e",
+     "referenceDigest": "db0ff5bc261dde25bf3d37f73977a7a804a9fe9ac7578805ab3317c2c540a9a3",
+     "outputDigest": "77a8776051871c8f2b46cb430641b9b07894ded8eafda1939f152e9bdc3af052",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "dff7df1b7eac91eedf4c2d7fdfa58bd040f48b30d3695adc5c5ba1ab3a5e32db"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "356411a8781a4eaa683f9ef7796b878e400cd33164a997be6b7b17dae314ede3"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "731f0e4bc76d7b877b9b48e2be39abe15ad63cddc41939f3764350082f651da5"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.086,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8fd85d1a5e03b15c60912a0c",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '99314f9a62253bdc551f05a672c83b64cab0cdbcd8698b8bc008a5e8adc920f1', contract requires '21e3857e9ce11bf58a4bd6a7db31484b5af916df4da19b42d0b8211a319544ac'",
+      "lookup[0].contentSha256: observed '99314f9a62253bdc551f05a672c83b64cab0cdbcd8698b8bc008a5e8adc920f1', contract requires '21e3857e9ce11bf58a4bd6a7db31484b5af916df4da19b42d0b8211a319544ac'"
+     ],
+     "inputDigest": "10530742a82d6ca970c242e2ce54606e11ee9ae86a7c3563f2cd363dd42b585f",
+     "referenceDigest": "fdef60aa6d6c00523a94cfc9ab66bfac6dc1791668c6a702ad0efe6cc53d9418",
+     "outputDigest": "f9eb5b3f4a46d2357dd3abbd6913c559cb0f5dc6445bc4b5c72197485355636e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "09c4d2049358cb49a57abe22ea67d10523a3e3633a5c1eb3f9c0f9cf4aec3286"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "72c2350bcbbd680db784272bb258a163a5c5548f1e6c42752201d607233d58d4"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "bab3367a6ec5472b124d15636eefa0189a4c7d671aa46098453615eec86bf24b"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.113,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2e794f11214de972006ee833",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '99314f9a62253bdc551f05a672c83b64cab0cdbcd8698b8bc008a5e8adc920f1', contract requires '21a4b32e88b1f191b7b1f0fbd0439a0ea131503723f94d622b0e7821634ee9ef'",
+      "lookup[0].contentSha256: observed '99314f9a62253bdc551f05a672c83b64cab0cdbcd8698b8bc008a5e8adc920f1', contract requires '21a4b32e88b1f191b7b1f0fbd0439a0ea131503723f94d622b0e7821634ee9ef'"
+     ],
+     "inputDigest": "4bd18b2eafc305fad21fdfc125c637e9e3a50545fd5b5b84ebf3814821eb616c",
+     "referenceDigest": "e867f3877016adf859a1a7eb2f368001edcc699b70c39235e8c16776ac9ebae8",
+     "outputDigest": "996a45bdca63b7916e8aa0c737fc6d250120fb32ef2ee9f87235cb619bc0185a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "0c30a55d016cbfd0c5a547ee525a5e62e6c22491f95343cffca17f88142b21f1"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "252febf28109a566da09a6c7b76f8ef905f8b8141d7ca5ecce7db306f09ed080"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "0455c56111afd3c5803ca4f07039847ddab24becb63e2d230a6180dc149509a2"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.957,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2226a774c77faeba08ab679e",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a3d34f8b8785ce43e0ff618e9858076f2a39863bbf45588629f8a11fe52c64ce",
+     "referenceDigest": "27ed97e6bc3bf9d2e6c2e9d43799c560d49d4ca91e800255936b9c22e4438854",
+     "outputDigest": "d9dd9603f0596806e76a6edcae459f841c049e098e15d4707aa5e53ed0334f2d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c7c0e38f3158c3b832d64467cb4d28f0a951cd1e59e2ec053792e93d23e82c71"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "8ad494261f0d7685eef4feac019277e6966cd28d3c4543e234e943aabcab782d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "9259b08ee0b28784cee33e4cab0fdeab927d4bbc55c7df1c80a7e07d3ce9383d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.54,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d32c3d091f6debdc1ae32bc0",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "4a4b3d28530bb56ef624cbf66bdd03c451d3ab40c36ce761427761ae5338b229",
+     "referenceDigest": "94070ba3892b1c1b9e7717f2034348d9dccf6df87c3baf980c5bd8cf2853f543",
+     "outputDigest": "7168625896b7c3f509b924b5779e616b9d90ddc44a568644c1a24b67ec1fefa3",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "2771fabd968825f211347a03214a73c45ed4842f1b6bf572c6781c1dcc38ebe8"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "e81bbab50f91af8c093fee8f0ea251c745a232a12bae6b01cbd0dbb9d3235269"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fe9ebd97e4e4e647084a5e93454960191614477f568563966f3b9e8d409a2fd4"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.942,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "42f9c07e2d9796b34973f25c",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed 'b7812ca954d331a93ebc9896fbefe949e690a4f88f0abcdd8500f82b40682119', contract requires '054e85923b0fc37b06503aaf1073e26c0651410d5febd7f9138f50a3d000a3a4'",
+      "lookup[0].contentSha256: observed 'b7812ca954d331a93ebc9896fbefe949e690a4f88f0abcdd8500f82b40682119', contract requires '054e85923b0fc37b06503aaf1073e26c0651410d5febd7f9138f50a3d000a3a4'"
+     ],
+     "inputDigest": "5ce8baaed143b1d14ec417032d350c4a4c95e0a67796bbf99de47a04f9381408",
+     "referenceDigest": "34666fdf51aaf7976a310718aecac337e52f2676bd9df42e0ecc1e45cfb61c67",
+     "outputDigest": "9e4d26f6c645bdd54c5ff6f6c4f9184fb3ed6fc45df7c1f7b0ca17db9a1afc34",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "d81c540c0bf16eeb58da18ec83b39216839d93985f3960d461fc4b3a1a9c4d3b"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "cb982dc09e753426f423502143ae696eac994afe415b6a8f45d0265fe9a04a80"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "0328b7534466e4ec63e0c93379d68526b0bcb19c11748f04228a593dde4738cd"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.827,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "89864963089de220b0342535",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed 'a05fa325340c9c02074fc0a4557825dacb2b10b4de3772cd791556555e039519', contract requires 'c6d945d0368f0d0c488757a296cc9e8e51b5f15a3e14ef627db0d245e556a9c6'",
+      "lookup[0].contentSha256: observed 'a05fa325340c9c02074fc0a4557825dacb2b10b4de3772cd791556555e039519', contract requires 'c6d945d0368f0d0c488757a296cc9e8e51b5f15a3e14ef627db0d245e556a9c6'"
+     ],
+     "inputDigest": "baa9df6187992902a18b3dcf31370ae85be823ca2b8e6baa96ede06cd937624c",
+     "referenceDigest": "34ece62a9cfb7fa07681c198a3e40952040c58e18526889219de95c3a0bc9a3d",
+     "outputDigest": "dec13a32801449ecf2f83b622cf127fc55d38a644c324316c95c35c364293ecd",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "684682e3606a6ef7753805827cd138819ad58d41fe0e7106bab013bd6851396c"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "a846c956b1f9d886d11acd2298e47d0d212656722eca4718df7eee0091688e7e"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "4e09ba93240f8fa6e680c5bf5967caed294e912618ffc9bda4208296d6530323"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.821,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bf6155cad50ea4eba0b463ce",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '4c837868a43a8388826d2e653e0f365304a18d3cd9caa699ca9add827e085568', contract requires 'ab7f131403a3f3656dbe4cb1a2d93b8011b742f1a9a2020d32cdf4f2f9c13f3b'",
+      "lookup[0].contentSha256: observed '4c837868a43a8388826d2e653e0f365304a18d3cd9caa699ca9add827e085568', contract requires 'ab7f131403a3f3656dbe4cb1a2d93b8011b742f1a9a2020d32cdf4f2f9c13f3b'"
+     ],
+     "inputDigest": "358daaac1ac2cb6f9f987bb0ae987fb13fd3096f27e6b609da42ec8fdc90e71c",
+     "referenceDigest": "42b83aeb4c2594e1ef37fe6de7c60f69777e76efe774d84685a3de8296da0ff9",
+     "outputDigest": "5707c68dfe5674df42a8b4baf37f6342476a348017c6521034e62a26bd89d29c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ed55b0bc509e1229c5ecf22bfaad4960c8646bfc4e26d32c0ff74ddd6d8750e7"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ebfb35869ff3a4383ab4c056bae26c5f0ed0a17c561e6292d512bc37db66b878"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "27724b758f1edcffbcb0acfeda49edabb148eabb6630a0fb04cbdcc92880ba6b"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.815,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2c41fd21a20006fa065c4049",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed 'a62764254508a8677b76cbb2ad76cb8f1a4e412021820134a2797f1f88e2b3e9', contract requires '22bb1835712db08415129ee640441bf3a68fd97cbd2c143386486306d2da617b'",
+      "lookup[0].contentSha256: observed 'a62764254508a8677b76cbb2ad76cb8f1a4e412021820134a2797f1f88e2b3e9', contract requires '22bb1835712db08415129ee640441bf3a68fd97cbd2c143386486306d2da617b'"
+     ],
+     "inputDigest": "7ab963204069ec29706e5dfba1f51c7e3f9c39ee24e7430c0bbcc318d994beb8",
+     "referenceDigest": "bc6249dcc9772c4929545a750e31ff00264f3bbd69472ac40b4e31fc334fc2f8",
+     "outputDigest": "6728d56c5da94d9beed4197bc2e256458b10c0a37910c797e5494b112697fdc5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "b5e9117e656609eab0fa9ee1bc08fec5b3e4116ada3dceeefa0a37f42f15f5ff"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "4641e340842aff5c92d7e3d4d9d42e883ee6bd700745546bc6d27e44ab808f18"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fc86f1553b0869c4182e95547569456cf12cb6762875c4a6c4d3012affec1afa"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.279,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b2c6debde0579a8a807018d1",
+     "category": "empty",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6b933911bbb42413e5f2d6a3e137ee69cf793a50889565dcdedf203e400f2f04",
+     "referenceDigest": "bbefa74d076e3e514ea483f4aef7c991ba9e8d7c0b8af237155fe3269c7e09de",
+     "outputDigest": "8167b1746956848a191e30d1d7fb9e469fa68f2bb244564da42e6d8076f73058",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "6863e7b5133a8d2b2760304138acd551fd6a437c3f7971b0ef7652ee8b3e4de6"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "30b376bf5f2ecd2cf713fa4b1348817e73c9c10e3ba23b2dd30508b09d348334"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "ed9e2e057beb6ec8af20b1cc674b959a5a01cbf07ba5a7f86c9d7d82f4047822"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.189,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6db389116caf6fb791a294c",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "67878b9ef0c99a6f6c1673e38c8a00d6fbe2c090a11d8ee06eff5e4590b5b7a4",
+     "referenceDigest": "336cffcea1fe54fbcca78fac0f74279cc84d06c89135261366f628186aacd57b",
+     "outputDigest": "4642aaa1aa76a30e1cc743015807465ae86e6a3579bcaec5820d2a8fbc484870",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "4f524c203849f3eea97c6cb70f97603165ecff4cbfc15b010a85791a16715b37"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "fcb22a8537136b864e2e1edde1ffb5996dc26f9ba8b80bba2f53112f0ba06cd6"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fcbd2e261d035513a1765b35fa336998f149886ff977c405e030b7fe75dd63d2"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c40a409d99f39bda7959f81d248f34272db8e3f14bc8f7d60f2b2e03b263d5b8"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "bd4faa0398d6a30212a04ff7d92b259145d2d4638817b2ec9cf82e3ad467c794"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fef91380daa5b77ad5030c0fd79fc8767c0d4d70385df4847f13ee0c9127ca3c"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.676,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c203a86ffec975413f37a6ab",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8cf6620227da8cf3d573a47f71311879aa18f30895e35eb551d82f46cf067f97",
+     "referenceDigest": "4d3b9163bf8152ae66ef2f1778a14b6449e8e1b6bdcb7f9ac8219f79108d1b2a",
+     "outputDigest": "1dd4937590d2ad02b41ae580b011474d68225284a944508943a54db3a58583fc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "6b22d215dbcd4788fc7729433430fa364aa7200140ce4d208629f46a69b3960f"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "dbbbcd2a07572c094a56643b6535f818ca6fabfcc77742523fa3c873b96fe538"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "35523cb3b6bdcf2a0f9c6a43aba08900fa9fe1f08c30773e27643d24673dda4d"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "3ba9f8950a241918e1fb9a392bb1b8946689c75b4aaef07207baf09f55c7eddc"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "4c837975b96d211374aef26be7b711d4bbcc70baff592d2b9362f963803218b5"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "6d0550b174ab01b8b3ee5a48941fdde85dfbc783c67c0c0ea3036fc408e8dade"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.406,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.065,
+    "peakRssKb": 15532,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "1d5e58a4970d71f19121e3c4",
+    "f1b3054a984f31153fd47818",
+    "0cc06b773a1544d4eb5eeb1b",
+    "692fc36639454cc8b92c13d6",
+    "b1e3850ce6947b13c2e0b85b",
+    "8fd85d1a5e03b15c60912a0c",
+    "2e794f11214de972006ee833",
+    "42f9c07e2d9796b34973f25c",
+    "89864963089de220b0342535",
+    "bf6155cad50ea4eba0b463ce",
+    "2c41fd21a20006fa065c4049"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-01/fault/bounded-prefix-hash",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "PrefixHash",
+    "description": "Hashes only the first 64 KiB of the evidence.",
+    "fault": "bounded-prefix-hash"
+   },
+   "adapter": {
+    "target_id": "BB-01/fault/bounded-prefix-hash",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "PrefixHash",
+    "description": "Hashes only the first 64 KiB of the evidence.",
+    "fault": "bounded-prefix-hash",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 23,
+    "scored": 23,
+    "CASE_PASS": 21,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "a08399d434ec8d1408cc11b3",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "799d49b2cd3b942c5c686e54622f31cbbff7bced3bc2848b76ba1aa3730a0509",
+     "referenceDigest": "7b01855e784ab6295c8bfd728030137ee9cdfe236b84a119b437c8228b8e9eb9",
+     "outputDigest": "00f7b3a2e18dbf3633c141a81bd084b1c785b4596f461b763e30d3699243a727",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "511a9a726329ee185322c8bf9df6994eaa76ac98901626bed3f96265b8ea8de8"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "63c29057a7ae01ac25a269127317012987d60ce7053c43b5cd53e1681cf7360d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "4a353495400b0eb6c1c168c0bf1b4fd6bb6018c0e2fced0eea39036cec2c50fb"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.967,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "30022a66d81cee4d694a7af4",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '423d9338fcf8f397a09bc78d58e2132538f45d797ae405fa5f8a85a047959182', contract requires 'c83432bcdba5feec271df6cf498a19483220812772f01e0f7462982aaee15da1'",
+      "lookup[0].contentSha256: observed '423d9338fcf8f397a09bc78d58e2132538f45d797ae405fa5f8a85a047959182', contract requires 'c83432bcdba5feec271df6cf498a19483220812772f01e0f7462982aaee15da1'"
+     ],
+     "inputDigest": "be26cb1b3cd181ce67bce98682ed2e7fea6dbe2af93f6ffab354aa63c89525e9",
+     "referenceDigest": "570fe19d0bbefcd580cdc34876a83fbdd014081a0be496149a05ccdeb7dbbbfc",
+     "outputDigest": "b92788e315259b2b0ee33f524d314886625291dcd1c7c0db2bf8786c6dc3f29d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "9dba06ba48ee114e27f1b7b1666f09f4c9cc5e11730fc85ae621a984dc1173ba"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "c8b61fa1f0e9442477e2b859fe69a285345f3dce409a341fc71d1326f65117b4"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "7fdf083e22a9e5e1f46af14e9998d3e129a09342c10a9da5c393195b239c3b02"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.564,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1d5e58a4970d71f19121e3c4",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "18a68ca29d78471c329422510a4ef1cfb7f42d0dc8210dfe54b3d555de413dc3",
+     "referenceDigest": "9bb690c056f055b1816e8c0fc8d054654ccb3936d2ebff14d9644b2b461e0e31",
+     "outputDigest": "82ea3fa0247bde45c55c99c7a0fe0ed8e1e3a36bb77fb1a68c9bb2c442381c99",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "90b44b02981935ce5799fd32a7e9efcbe4dac3bc2578b0b0f1b251f946e44bfb"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "497f27ab290d6853c27083a6bd2c28aadf8ccb88fe91613b2714126b2dd20e0e"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "0136fd0263617705580e3457d768e1a9c2e955143371742fc937813b44a4dced"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.624,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f1b3054a984f31153fd47818",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "49acb7344ac39f74e9ab6d16ea52f26d0685291a069126ee5db7ff912312262f",
+     "referenceDigest": "da6ac5e056ccbf87886e3ddf6bffc2fefa20b4d8b503cc38068a3c5a196c1466",
+     "outputDigest": "75d9f8e6a023708b5eb0d3de5ad78ccdd952005944caadeadf9e4a600bfc180f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "58b277e467afbf671255e0ea4705bb2759079114cd2b4a8caee241906d9cbb1d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "8bcdd5855ee9218ed68acc45311c33b01514e2e7aec596f8dc07c081186702c9"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "f4241981662edb6e827028d7f13722550413862353487d0274387b87d7b32278"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.742,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a380739459640312bef9bf05",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "339fd42512276423794355ae8d06814dc790c2e762e876c2d8c14bcdcd228302",
+     "referenceDigest": "b8c9a0bb6e31dc3218e6db47a444eecd5f6275387fb3d871f68e8b672b656ceb",
+     "outputDigest": "1913530b895454f88244c6e0dab03d582efecfe4ce985e0f04166418aca73e17",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "d7075d88135644ba608da2406c64ff132c3ba61e91bc76d474c5c8b8a43fa829"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "5430ee9a105874df88a5d65b2b7449e6963394c3f849be0cb7b9d0e5c7b79426"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "933a10008c6e866d04867cfe7c4aa9d739a219874995171f8fdec1699505f3df"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.647,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "76b8769d104c1aa83781f224",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a76c05c521294e90f42c5cfef41ecbe1f62246a3c4076843e3a59045aa049205",
+     "referenceDigest": "1d3257101a14426a813497dd62e5085d12778dddef1fd66c751105d9474ac3db",
+     "outputDigest": "23c23ca1134877e41d159c678dabd5c9316931c7196cefe67f0286fab6ae695d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ed90bc9f663f3f7cc8fc32377bab85e6bc73b6a96e3b87f329d2971abce8e954"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7caf78cdceb878a4ef6b906d7f63f5e0af9fffa648574e46784aa57184652fe4"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "020e6a75d41ad48108589e4a7270f6d7b8520e74fe27f1b2f1e31859a6c36cf0"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.392,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "0cc06b773a1544d4eb5eeb1b",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "fcc8d04009b1a0168bb51f4a5fc6bf05ed1ec2db856f3dc2f5abdd034ea830a7",
+     "referenceDigest": "e18dd0f962e2572cbf66760da1a5e4c3a8ffdfea996d08914c1d6ef4cafb7336",
+     "outputDigest": "65372c3f8f1bf27928fe2d6b5784729d082e50ac82494385a2a007b665b747c8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "8c939e54abb199c469e51145409b333d181316b2059c3bf04a818033676e1f20"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "a41f0afbb54bf458df7da832681f69b69e98ed5cf953842b8252a145f3f0667d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "c1733a647441932479e3e60a003450982834cc24fc39549ace358428020d094a"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.102,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "32a3b31ef6414750095ebc60",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5029bcceec428829c6a3f5746beaf18bbcc31fd93089f296dc14c08af125934b",
+     "referenceDigest": "71db7cd3f236285aa93039524119d6bc8ff30a31c138978ce8b1e18e5c69920d",
+     "outputDigest": "3449dc95081baaf68bb0fdbffb78e19a88833066f14a210a49c0c55cfe0e23cb",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "8d7e2630f4674361f7cb7d5fb99daaee2bedc0958c5589a5a1f762dd81c6393b"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ce8dcf484359a0cd6ddd566e7b1531ae5231b38b2750f6797b541069bd2919ad"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "89e80a31e8f7d5a368355ec30339914681c3aa269105565fe1ba2f4fac8b6841"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.487,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "692fc36639454cc8b92c13d6",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6bdc88e56360b58aa60efcdf91e3a6918af698acb0e6207fa829780ad179933a",
+     "referenceDigest": "4664211121021d6f43d1eee0a4b94542644ce69b62043837acd589084c0cbf02",
+     "outputDigest": "ba7e73f9ac450822ee17475123c7a4e9d24043bd803b5d56bffd1d32e596f505",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "08910ae0e7fc1e9eb4aced1744629306e31e9608a3db3998d591dbb9fec8524d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ee1613b120aa941a580d873fe667daa7b8187a1f597c0ddcc152315db7d48a37"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "01b0bf947b18a5fea96f8e34218de7b80c8eb268b4fedac231cd995e90dc8fc8"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.373,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b1e3850ce6947b13c2e0b85b",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d2968a049348212a1699d9766b71c39a90d99c3bc5d1b13fbf7195eab8f2d7fc",
+     "referenceDigest": "8d62b6bc60a42f931136e70fae41bf7cb1165ca7d9c1ed8ef7e933cbc8451f4c",
+     "outputDigest": "fc3a6cfaeabaa67333a304f5ff6b7d5355b76c317587c1ad41116a64cf807589",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "854687e5a35d8b9c2ae51104f59b05edb08a5bdcd97de1279da5c976c8a9e224"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "d33429bc02f08ae748f45b2b2adf39620c3359bde50af32f1ed8009f181a8191"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "6eb5a9d65c1cddbe719af729ac1c99246059564aef6860d7e424cf039fa547c4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.415,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e0723badcfa749412489a93c",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3df71fdabc0fc141cccfc00b5ae7168aa3ac00ecd483c6a8aa55fbcb2e5bc966",
+     "referenceDigest": "1df8d86447f6594acfd4f22efb612f7f7890f36165e0fa872482b78c1c39bcf0",
+     "outputDigest": "9e281e6904a2d4ed540e18de546cb9fc7d0f8dedba562fd713290e701030c0f7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "e9cff3f782541930ded85a439b9bb1dc9a0f68e7adce1ae83f9c270fb1457d26"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7271e08fb2698d11550247008a5e8dda56c746c3a69a00b49de5f458889473a2"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "3b75b08e700b3e22f55554835186f1f02c0fd8477abb498409b742cfde59f4ea"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.034,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dd8b50eb59a26d0c10445018",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "register[0].contentSha256: observed '2bbbde029c5ea1fca5d55d0e6d4bbfa67a9ffce7ff3a475b11faeef99c325042', contract requires '98b5f65ce2e85a1e7baba0b854b82e0e215d1777b010ed8a13f908ab758f3393'",
+      "lookup[0].contentSha256: observed '2bbbde029c5ea1fca5d55d0e6d4bbfa67a9ffce7ff3a475b11faeef99c325042', contract requires '98b5f65ce2e85a1e7baba0b854b82e0e215d1777b010ed8a13f908ab758f3393'"
+     ],
+     "inputDigest": "8613fd574c4af9cd4a9b31981c96b2d7668bcc2943b78555898ff01b1d0eb06e",
+     "referenceDigest": "db0ff5bc261dde25bf3d37f73977a7a804a9fe9ac7578805ab3317c2c540a9a3",
+     "outputDigest": "8d6b995f23dd2e10344120d15d50bb56e99a63441af3509fe5e877d8b79aeb01",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "44dc26df39d448ba6551e168257528cbac9de45a42a668b47e13d8a858cdfce1"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "41ab024cecdc95112c08656bdb0b7523f68676f98e9050b5cfc26a8c8aaf320b"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "c1dd42da5da99db5a22c3af00d7f2a735419c50bfc07cd2a82f30cc767418bc4"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.299,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8fd85d1a5e03b15c60912a0c",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "10530742a82d6ca970c242e2ce54606e11ee9ae86a7c3563f2cd363dd42b585f",
+     "referenceDigest": "fdef60aa6d6c00523a94cfc9ab66bfac6dc1791668c6a702ad0efe6cc53d9418",
+     "outputDigest": "87992fcdbd7590896fa241c99499be66fa68dc37660530a531decf5436d2120e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "da2812964860eb01c11bb0ee06eed0a2da99b30f701fcbc6c7fe202b84274455"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "65ae931d506b6bd0b1b913882d2fd7facb103d93ad91519c11308946bdfc287b"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "362e5d1e06080790395e12955400605b61ba45f0061646c4305baa42a0bcbf9d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.279,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2e794f11214de972006ee833",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "4bd18b2eafc305fad21fdfc125c637e9e3a50545fd5b5b84ebf3814821eb616c",
+     "referenceDigest": "e867f3877016adf859a1a7eb2f368001edcc699b70c39235e8c16776ac9ebae8",
+     "outputDigest": "052f562696eb58ec08d81b2d2d01fabc73a9d5341e34415eb135b6a5e8763b64",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "3e3636a736c36a367488a2becb671806e1feecee35caa6b9905a8ddc9437a401"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "b011ab509659c9b536164bf95f05af6e845c338d532032f1766dc64614475bc7"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "a44dfeb745dd630bd26cd1880d3da657ee8a627b0c2da01c91a6c7d8861783ff"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.954,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2226a774c77faeba08ab679e",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a3d34f8b8785ce43e0ff618e9858076f2a39863bbf45588629f8a11fe52c64ce",
+     "referenceDigest": "27ed97e6bc3bf9d2e6c2e9d43799c560d49d4ca91e800255936b9c22e4438854",
+     "outputDigest": "d9dd9603f0596806e76a6edcae459f841c049e098e15d4707aa5e53ed0334f2d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c7c0e38f3158c3b832d64467cb4d28f0a951cd1e59e2ec053792e93d23e82c71"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "8ad494261f0d7685eef4feac019277e6966cd28d3c4543e234e943aabcab782d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "9259b08ee0b28784cee33e4cab0fdeab927d4bbc55c7df1c80a7e07d3ce9383d"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.921,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d32c3d091f6debdc1ae32bc0",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "4a4b3d28530bb56ef624cbf66bdd03c451d3ab40c36ce761427761ae5338b229",
+     "referenceDigest": "94070ba3892b1c1b9e7717f2034348d9dccf6df87c3baf980c5bd8cf2853f543",
+     "outputDigest": "7168625896b7c3f509b924b5779e616b9d90ddc44a568644c1a24b67ec1fefa3",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "2771fabd968825f211347a03214a73c45ed4842f1b6bf572c6781c1dcc38ebe8"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "e81bbab50f91af8c093fee8f0ea251c745a232a12bae6b01cbd0dbb9d3235269"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fe9ebd97e4e4e647084a5e93454960191614477f568563966f3b9e8d409a2fd4"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.865,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "42f9c07e2d9796b34973f25c",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5ce8baaed143b1d14ec417032d350c4a4c95e0a67796bbf99de47a04f9381408",
+     "referenceDigest": "34666fdf51aaf7976a310718aecac337e52f2676bd9df42e0ecc1e45cfb61c67",
+     "outputDigest": "0355e9221215ac4e02452cf7fbfe32e69f290a8600a5df76a7435c4065f2f2bc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "973757040c3499e65d50ccf307614069d19a80540b1df0b369711dc1c80e4d3b"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "22318db5e6072819ebb3bcbc3ca1a1f70bc8b9727f987767d06a2bf572703eb0"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "8b71a6df2f6809d5480f19db7a225f013db44093a9a1e86c5ee86b0c78f7f26e"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.09,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "89864963089de220b0342535",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "baa9df6187992902a18b3dcf31370ae85be823ca2b8e6baa96ede06cd937624c",
+     "referenceDigest": "34ece62a9cfb7fa07681c198a3e40952040c58e18526889219de95c3a0bc9a3d",
+     "outputDigest": "4a2402de252f02c192912cd532a7b817b22539db7e86a84221b365baab9c83e1",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "f20d32af2a80a665051f127a071eaec394b61756586c11cf56c3638eaaa2e9c0"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "c5084eefccf74344aeefa69a805e6c71f45f4f027e104def63db520f99220322"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "b31f38ecdcae3a5cf5afb62506ed571554fd2325dcfe8281b81dbb7cc7c0ff83"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.851,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bf6155cad50ea4eba0b463ce",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "358daaac1ac2cb6f9f987bb0ae987fb13fd3096f27e6b609da42ec8fdc90e71c",
+     "referenceDigest": "42b83aeb4c2594e1ef37fe6de7c60f69777e76efe774d84685a3de8296da0ff9",
+     "outputDigest": "84a9495d153a284793cd067956621e0691eb252b0aa811f48946baa85fc66fa5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ae52fa60476f7afbe97a96a22113dc7ec000c35bafa3eda9954b5b7e29e08b0d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "2e5c250f826efea734cd916b5d3f13e3d277ebd46897f1efd2da00161df656a7"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "10267d923bba7658de291de652c27146699fe1a6037c728dd38fcc152c601dd3"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.697,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2c41fd21a20006fa065c4049",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7ab963204069ec29706e5dfba1f51c7e3f9c39ee24e7430c0bbcc318d994beb8",
+     "referenceDigest": "bc6249dcc9772c4929545a750e31ff00264f3bbd69472ac40b4e31fc334fc2f8",
+     "outputDigest": "73af95fafc0523bfb30be58a318876fdaf4dce59a002d9ecbfdc79d2a7df7f59",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "0cffff7188cc2ac1793427fd8e7820828d0a8a84b47c5f38ea29f1d4ca324661"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "4b2b30bca611c98c0a581633c8cedd3f4fed73565f91a475a224ebea1bb3952f"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "840fcc67d0b42f441cacc346d40d96273a4fdb763f7c1b174bf4ef68463f3a81"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.912,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b2c6debde0579a8a807018d1",
+     "category": "empty",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6b933911bbb42413e5f2d6a3e137ee69cf793a50889565dcdedf203e400f2f04",
+     "referenceDigest": "bbefa74d076e3e514ea483f4aef7c991ba9e8d7c0b8af237155fe3269c7e09de",
+     "outputDigest": "8167b1746956848a191e30d1d7fb9e469fa68f2bb244564da42e6d8076f73058",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "6863e7b5133a8d2b2760304138acd551fd6a437c3f7971b0ef7652ee8b3e4de6"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "30b376bf5f2ecd2cf713fa4b1348817e73c9c10e3ba23b2dd30508b09d348334"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "ed9e2e057beb6ec8af20b1cc674b959a5a01cbf07ba5a7f86c9d7d82f4047822"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.883,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6db389116caf6fb791a294c",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "67878b9ef0c99a6f6c1673e38c8a00d6fbe2c090a11d8ee06eff5e4590b5b7a4",
+     "referenceDigest": "336cffcea1fe54fbcca78fac0f74279cc84d06c89135261366f628186aacd57b",
+     "outputDigest": "4642aaa1aa76a30e1cc743015807465ae86e6a3579bcaec5820d2a8fbc484870",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "4f524c203849f3eea97c6cb70f97603165ecff4cbfc15b010a85791a16715b37"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "fcb22a8537136b864e2e1edde1ffb5996dc26f9ba8b80bba2f53112f0ba06cd6"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fcbd2e261d035513a1765b35fa336998f149886ff977c405e030b7fe75dd63d2"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c40a409d99f39bda7959f81d248f34272db8e3f14bc8f7d60f2b2e03b263d5b8"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "bd4faa0398d6a30212a04ff7d92b259145d2d4638817b2ec9cf82e3ad467c794"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "fef91380daa5b77ad5030c0fd79fc8767c0d4d70385df4847f13ee0c9127ca3c"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.232,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c203a86ffec975413f37a6ab",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8cf6620227da8cf3d573a47f71311879aa18f30895e35eb551d82f46cf067f97",
+     "referenceDigest": "4d3b9163bf8152ae66ef2f1778a14b6449e8e1b6bdcb7f9ac8219f79108d1b2a",
+     "outputDigest": "1dd4937590d2ad02b41ae580b011474d68225284a944508943a54db3a58583fc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "6b22d215dbcd4788fc7729433430fa364aa7200140ce4d208629f46a69b3960f"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "dbbbcd2a07572c094a56643b6535f818ca6fabfcc77742523fa3c873b96fe538"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "35523cb3b6bdcf2a0f9c6a43aba08900fa9fe1f08c30773e27643d24673dda4d"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "3ba9f8950a241918e1fb9a392bb1b8946689c75b4aaef07207baf09f55c7eddc"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "4c837975b96d211374aef26be7b711d4bbcc70baff592d2b9362f963803218b5"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "6d0550b174ab01b8b3ee5a48941fdde85dfbc783c67c0c0ea3036fc408e8dade"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.212,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.071,
+    "peakRssKb": 15156,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "30022a66d81cee4d694a7af4",
+    "dd8b50eb59a26d0c10445018"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-01/fault/duplicate-registration-record",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "DoubleRegistration",
+    "description": "Creates two registration records for one submission.",
+    "fault": "duplicate-registration-record"
+   },
+   "adapter": {
+    "target_id": "BB-01/fault/duplicate-registration-record",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb01",
+    "cls": "DoubleRegistration",
+    "description": "Creates two registration records for one submission.",
+    "fault": "duplicate-registration-record",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 23,
+    "scored": 23,
+    "CASE_PASS": 0,
+    "CASE_FAIL": 23,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "a08399d434ec8d1408cc11b3",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['714d4fc6f1b315096e58295eb40edced', '714d4fc6f1b315096e58295eb40edced-r'], contract requires ['714d4fc6f1b315096e58295eb40edced']"
+     ],
+     "inputDigest": "799d49b2cd3b942c5c686e54622f31cbbff7bced3bc2848b76ba1aa3730a0509",
+     "referenceDigest": "7b01855e784ab6295c8bfd728030137ee9cdfe236b84a119b437c8228b8e9eb9",
+     "outputDigest": "416c22dc54e986ed4a1ecc245c4c7fa5ab4caded7f5c6cadc6c2f9811ad56068",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "511a9a726329ee185322c8bf9df6994eaa76ac98901626bed3f96265b8ea8de8"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "63c29057a7ae01ac25a269127317012987d60ce7053c43b5cd53e1681cf7360d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "2a3efa705c0d35ce62f6acbd49c62bdba3735e2ff26bb6238bda8a8bddda1dca"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.219,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "30022a66d81cee4d694a7af4",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['a035db51eb051b0d7331d062f5cc3676', 'a035db51eb051b0d7331d062f5cc3676-r'], contract requires ['a035db51eb051b0d7331d062f5cc3676']"
+     ],
+     "inputDigest": "be26cb1b3cd181ce67bce98682ed2e7fea6dbe2af93f6ffab354aa63c89525e9",
+     "referenceDigest": "570fe19d0bbefcd580cdc34876a83fbdd014081a0be496149a05ccdeb7dbbbfc",
+     "outputDigest": "b9c1ed75f46ee2e9b59ef1a60321ccf3e04e39575cd08f7a764328d7189307e2",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ccce7c69bf9ec7badadc67bbcd59d537744e9317c3255d13db25e8114c81889e"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7263aac8be6b8289c779de5be34d5149ab1e857af53723fc9d407c774e8a2bf8"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "e5489693d9725707ae293fec0f7ff7a6be8e4799ce19a8b75f870b8a9be24bea"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.269,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1d5e58a4970d71f19121e3c4",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['b1b605511209844a66623150d9d0dbeb', 'b1b605511209844a66623150d9d0dbeb-r'], contract requires ['b1b605511209844a66623150d9d0dbeb']"
+     ],
+     "inputDigest": "18a68ca29d78471c329422510a4ef1cfb7f42d0dc8210dfe54b3d555de413dc3",
+     "referenceDigest": "9bb690c056f055b1816e8c0fc8d054654ccb3936d2ebff14d9644b2b461e0e31",
+     "outputDigest": "cd11761525dfb3e315f523c10e3777d7a5ec5dcca144d3954123a0ce78a4cce9",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "90b44b02981935ce5799fd32a7e9efcbe4dac3bc2578b0b0f1b251f946e44bfb"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "497f27ab290d6853c27083a6bd2c28aadf8ccb88fe91613b2714126b2dd20e0e"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "6bb209e82105e6608584ee874eddc6ca6bf18524f0aa7334b08e7f01df94e19d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.225,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f1b3054a984f31153fd47818",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['adf6f5c301f2bb6eb384dc8eaa46baa0', 'adf6f5c301f2bb6eb384dc8eaa46baa0-r'], contract requires ['adf6f5c301f2bb6eb384dc8eaa46baa0']"
+     ],
+     "inputDigest": "49acb7344ac39f74e9ab6d16ea52f26d0685291a069126ee5db7ff912312262f",
+     "referenceDigest": "da6ac5e056ccbf87886e3ddf6bffc2fefa20b4d8b503cc38068a3c5a196c1466",
+     "outputDigest": "c6593741931e596daa42a6d446dfbfabbff3dd4dc9fed6b686083d72f02c97fa",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "58b277e467afbf671255e0ea4705bb2759079114cd2b4a8caee241906d9cbb1d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "8bcdd5855ee9218ed68acc45311c33b01514e2e7aec596f8dc07c081186702c9"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "cc1e942494fd4164b414e2a8a8915d0fac4dade3d00b53a5dbb53a7680f30ec7"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.891,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a380739459640312bef9bf05",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['fb6d98664e33c16c3908a063a51b7229', 'fb6d98664e33c16c3908a063a51b7229-r'], contract requires ['fb6d98664e33c16c3908a063a51b7229']"
+     ],
+     "inputDigest": "339fd42512276423794355ae8d06814dc790c2e762e876c2d8c14bcdcd228302",
+     "referenceDigest": "b8c9a0bb6e31dc3218e6db47a444eecd5f6275387fb3d871f68e8b672b656ceb",
+     "outputDigest": "dbf2844e869fd1f793e578c7dc6d1779c94447d30242b8a092d399e54349abcb",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "d7075d88135644ba608da2406c64ff132c3ba61e91bc76d474c5c8b8a43fa829"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "5430ee9a105874df88a5d65b2b7449e6963394c3f849be0cb7b9d0e5c7b79426"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "47f39bd23103cfae49057b94f7388133eea8b160069a17d8d67887721b99e674"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.778,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "76b8769d104c1aa83781f224",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['d2be2150cbf276b0e56dc37889b48599', 'd2be2150cbf276b0e56dc37889b48599-r'], contract requires ['d2be2150cbf276b0e56dc37889b48599']"
+     ],
+     "inputDigest": "a76c05c521294e90f42c5cfef41ecbe1f62246a3c4076843e3a59045aa049205",
+     "referenceDigest": "1d3257101a14426a813497dd62e5085d12778dddef1fd66c751105d9474ac3db",
+     "outputDigest": "c31cac9b1f76c47ecb42fc59add2093cddc479ce8760ca231535c8d70425b1c8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ed90bc9f663f3f7cc8fc32377bab85e6bc73b6a96e3b87f329d2971abce8e954"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7caf78cdceb878a4ef6b906d7f63f5e0af9fffa648574e46784aa57184652fe4"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "9bb7f50eb149d4928792a6e11b181387422cd3b27e349b91dceb055b07cf1812"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.95,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "0cc06b773a1544d4eb5eeb1b",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['4a325a9afb84b33dc025d19fe6bedcc8', '4a325a9afb84b33dc025d19fe6bedcc8-r'], contract requires ['4a325a9afb84b33dc025d19fe6bedcc8']"
+     ],
+     "inputDigest": "fcc8d04009b1a0168bb51f4a5fc6bf05ed1ec2db856f3dc2f5abdd034ea830a7",
+     "referenceDigest": "e18dd0f962e2572cbf66760da1a5e4c3a8ffdfea996d08914c1d6ef4cafb7336",
+     "outputDigest": "ca71ade337cc322de2e9640abf66018a9b28f4fb4f6491bbf31edd61c0eded68",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "8c939e54abb199c469e51145409b333d181316b2059c3bf04a818033676e1f20"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "a41f0afbb54bf458df7da832681f69b69e98ed5cf953842b8252a145f3f0667d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "5e188de99a4314430b4fe39953128ae004e51d8426d6afebf135e692f3d09878"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.848,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "32a3b31ef6414750095ebc60",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['c78b36ad34d7e4afbe4ef8b3205fb944', 'c78b36ad34d7e4afbe4ef8b3205fb944-r'], contract requires ['c78b36ad34d7e4afbe4ef8b3205fb944']"
+     ],
+     "inputDigest": "5029bcceec428829c6a3f5746beaf18bbcc31fd93089f296dc14c08af125934b",
+     "referenceDigest": "71db7cd3f236285aa93039524119d6bc8ff30a31c138978ce8b1e18e5c69920d",
+     "outputDigest": "a37efbc0299f152b2b5af1c0ce7a8612d28e1a7140958ac3b54a67ae95230cfd",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "8d7e2630f4674361f7cb7d5fb99daaee2bedc0958c5589a5a1f762dd81c6393b"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ce8dcf484359a0cd6ddd566e7b1531ae5231b38b2750f6797b541069bd2919ad"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "4d095db9a80532439b40435714786c28b64ec34a69be9de1143f88cf7424a33d"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.011,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "692fc36639454cc8b92c13d6",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['ec57b8dbf3822c2c33cb688af360f417', 'ec57b8dbf3822c2c33cb688af360f417-r'], contract requires ['ec57b8dbf3822c2c33cb688af360f417']"
+     ],
+     "inputDigest": "6bdc88e56360b58aa60efcdf91e3a6918af698acb0e6207fa829780ad179933a",
+     "referenceDigest": "4664211121021d6f43d1eee0a4b94542644ce69b62043837acd589084c0cbf02",
+     "outputDigest": "8460503f5d838e5a8ee8e220d540a0aeda1612b688ac33e8c71f0b1cd594c30a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "08910ae0e7fc1e9eb4aced1744629306e31e9608a3db3998d591dbb9fec8524d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "ee1613b120aa941a580d873fe667daa7b8187a1f597c0ddcc152315db7d48a37"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "c3c95578d4261b2403e277b8efa6f526d4f024e31b141507cb77e7d324b2acaa"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.98,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b1e3850ce6947b13c2e0b85b",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['dff904ecff7ceb51d36314a7bdea753b', 'dff904ecff7ceb51d36314a7bdea753b-r'], contract requires ['dff904ecff7ceb51d36314a7bdea753b']"
+     ],
+     "inputDigest": "d2968a049348212a1699d9766b71c39a90d99c3bc5d1b13fbf7195eab8f2d7fc",
+     "referenceDigest": "8d62b6bc60a42f931136e70fae41bf7cb1165ca7d9c1ed8ef7e933cbc8451f4c",
+     "outputDigest": "48747afe86024b4a62f28a6ad8175f00171b362be059550693922db167f3cc76",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "854687e5a35d8b9c2ae51104f59b05edb08a5bdcd97de1279da5c976c8a9e224"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "d33429bc02f08ae748f45b2b2adf39620c3359bde50af32f1ed8009f181a8191"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "396c6d813b269f52577487a695d50207b1cc5408806068043c7959243edddaac"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.985,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e0723badcfa749412489a93c",
+     "category": "binary-random",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['99421a1261aa13a9e6cf1d8cd704ba2e', '99421a1261aa13a9e6cf1d8cd704ba2e-r'], contract requires ['99421a1261aa13a9e6cf1d8cd704ba2e']"
+     ],
+     "inputDigest": "3df71fdabc0fc141cccfc00b5ae7168aa3ac00ecd483c6a8aa55fbcb2e5bc966",
+     "referenceDigest": "1df8d86447f6594acfd4f22efb612f7f7890f36165e0fa872482b78c1c39bcf0",
+     "outputDigest": "15b4c279951e9ae5ee527ab5b084966e2888d5e5b5054a237ee44067f791de37",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "e9cff3f782541930ded85a439b9bb1dc9a0f68e7adce1ae83f9c270fb1457d26"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "7271e08fb2698d11550247008a5e8dda56c746c3a69a00b49de5f458889473a2"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "23bdd328bba96e0ffe2e3d42cd7387d2058b79d7a1047d5e34b4959065bc454f"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.856,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dd8b50eb59a26d0c10445018",
+     "category": "large-bounded",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['453db11bcfe29c31d3d32fbd53d3950f', '453db11bcfe29c31d3d32fbd53d3950f-r'], contract requires ['453db11bcfe29c31d3d32fbd53d3950f']"
+     ],
+     "inputDigest": "8613fd574c4af9cd4a9b31981c96b2d7668bcc2943b78555898ff01b1d0eb06e",
+     "referenceDigest": "db0ff5bc261dde25bf3d37f73977a7a804a9fe9ac7578805ab3317c2c540a9a3",
+     "outputDigest": "030a7e07e2db479b3bc6699bafbadf167e3011dff48b33a42e68b2a036b6e475",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "dff7df1b7eac91eedf4c2d7fdfa58bd040f48b30d3695adc5c5ba1ab3a5e32db"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "356411a8781a4eaa683f9ef7796b878e400cd33164a997be6b7b17dae314ede3"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "f1308c5c46b612460872eb54408db0b00ee2f9fbba0c799c4785be1bfdfb872c"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.098,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8fd85d1a5e03b15c60912a0c",
+     "category": "text-utf-8",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['1706a9fe6fa3fdb89f5af9a60202cffa', '1706a9fe6fa3fdb89f5af9a60202cffa-r'], contract requires ['1706a9fe6fa3fdb89f5af9a60202cffa']"
+     ],
+     "inputDigest": "10530742a82d6ca970c242e2ce54606e11ee9ae86a7c3563f2cd363dd42b585f",
+     "referenceDigest": "fdef60aa6d6c00523a94cfc9ab66bfac6dc1791668c6a702ad0efe6cc53d9418",
+     "outputDigest": "24fe62421b76fa02150e4c1eaa305ba1b73116a04b2820b46f161f5a5c3de320",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "da2812964860eb01c11bb0ee06eed0a2da99b30f701fcbc6c7fe202b84274455"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "65ae931d506b6bd0b1b913882d2fd7facb103d93ad91519c11308946bdfc287b"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "ca8b3072df48f84a669541456675ba3accc98e99858236d370a030eb70f0b09b"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.337,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2e794f11214de972006ee833",
+     "category": "text-utf-8-bom",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['b96f1d9631d64bc3e0780a019837348f', 'b96f1d9631d64bc3e0780a019837348f-r'], contract requires ['b96f1d9631d64bc3e0780a019837348f']"
+     ],
+     "inputDigest": "4bd18b2eafc305fad21fdfc125c637e9e3a50545fd5b5b84ebf3814821eb616c",
+     "referenceDigest": "e867f3877016adf859a1a7eb2f368001edcc699b70c39235e8c16776ac9ebae8",
+     "outputDigest": "733cbb3ef966f65849dbfecd5de8243446419378c920e66b5e86a351e72c4e1d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "3e3636a736c36a367488a2becb671806e1feecee35caa6b9905a8ddc9437a401"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "b011ab509659c9b536164bf95f05af6e845c338d532032f1766dc64614475bc7"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "a4169fc7c3755374f9f3ebc9e72d603937bae3cdf8d81ace14a61d1cc6351390"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.017,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2226a774c77faeba08ab679e",
+     "category": "text-utf-16-le",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['b3ffdc0dc482a41a9dda229d92c0f275', 'b3ffdc0dc482a41a9dda229d92c0f275-r'], contract requires ['b3ffdc0dc482a41a9dda229d92c0f275']"
+     ],
+     "inputDigest": "a3d34f8b8785ce43e0ff618e9858076f2a39863bbf45588629f8a11fe52c64ce",
+     "referenceDigest": "27ed97e6bc3bf9d2e6c2e9d43799c560d49d4ca91e800255936b9c22e4438854",
+     "outputDigest": "0d5964a58e9a63f415ca5c3b6ed82fd51cfc367cb9a66fecaee54bd9180d35cd",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c7c0e38f3158c3b832d64467cb4d28f0a951cd1e59e2ec053792e93d23e82c71"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "8ad494261f0d7685eef4feac019277e6966cd28d3c4543e234e943aabcab782d"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "ff15d96bd732174ae367e8e17120f1c29d09317bc5d9a1c8df10de5f3db6836f"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.14,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d32c3d091f6debdc1ae32bc0",
+     "category": "text-utf-16-be",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['31cb65adaa0cb662b28ed1b0ec2610ec', '31cb65adaa0cb662b28ed1b0ec2610ec-r'], contract requires ['31cb65adaa0cb662b28ed1b0ec2610ec']"
+     ],
+     "inputDigest": "4a4b3d28530bb56ef624cbf66bdd03c451d3ab40c36ce761427761ae5338b229",
+     "referenceDigest": "94070ba3892b1c1b9e7717f2034348d9dccf6df87c3baf980c5bd8cf2853f543",
+     "outputDigest": "fa4a7d6ef550f6c607c6dba160009fae887fa5512bb768c664c7ef3186c42657",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "2771fabd968825f211347a03214a73c45ed4842f1b6bf572c6781c1dcc38ebe8"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "e81bbab50f91af8c093fee8f0ea251c745a232a12bae6b01cbd0dbb9d3235269"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "9f174f54d417df1b8df2d04d1e9df66fce099909a92860d81649b00b307a1f80"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.62,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "42f9c07e2d9796b34973f25c",
+     "category": "unicode-nfd",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['f7e815cf4d431b8271957db5d9a5e474', 'f7e815cf4d431b8271957db5d9a5e474-r'], contract requires ['f7e815cf4d431b8271957db5d9a5e474']"
+     ],
+     "inputDigest": "5ce8baaed143b1d14ec417032d350c4a4c95e0a67796bbf99de47a04f9381408",
+     "referenceDigest": "34666fdf51aaf7976a310718aecac337e52f2676bd9df42e0ecc1e45cfb61c67",
+     "outputDigest": "e41eb048e38d5eb895c7862ecfb6acded7e14ea71b78def96fd6f446cb660273",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "973757040c3499e65d50ccf307614069d19a80540b1df0b369711dc1c80e4d3b"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "22318db5e6072819ebb3bcbc3ca1a1f70bc8b9727f987767d06a2bf572703eb0"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "41418e00109e2707fb479c0b37852edc96d4ad435890973b0767f1b4637205ff"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.154,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "89864963089de220b0342535",
+     "category": "structure-json",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['6ab81dffb798bb044902ae318c35028b', '6ab81dffb798bb044902ae318c35028b-r'], contract requires ['6ab81dffb798bb044902ae318c35028b']"
+     ],
+     "inputDigest": "baa9df6187992902a18b3dcf31370ae85be823ca2b8e6baa96ede06cd937624c",
+     "referenceDigest": "34ece62a9cfb7fa07681c198a3e40952040c58e18526889219de95c3a0bc9a3d",
+     "outputDigest": "030e00d4c7ce3caf17ca9fb2d771a20d7c3081d15b4b96c7f06b31324de95a52",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "f20d32af2a80a665051f127a071eaec394b61756586c11cf56c3638eaaa2e9c0"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "c5084eefccf74344aeefa69a805e6c71f45f4f027e104def63db520f99220322"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "4cfe9d27573ff4d7a5d8320c8a181072f3506e43d2ba9592f2ecfbe6ae7ca240"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.169,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "bf6155cad50ea4eba0b463ce",
+     "category": "structure-xml",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['f6bd916dd1aad21e0c4981e90934e85c', 'f6bd916dd1aad21e0c4981e90934e85c-r'], contract requires ['f6bd916dd1aad21e0c4981e90934e85c']"
+     ],
+     "inputDigest": "358daaac1ac2cb6f9f987bb0ae987fb13fd3096f27e6b609da42ec8fdc90e71c",
+     "referenceDigest": "42b83aeb4c2594e1ef37fe6de7c60f69777e76efe774d84685a3de8296da0ff9",
+     "outputDigest": "15189c74c4008fb637b5b93631abbe86cba7e11e9dec2ef7adc6f1fb76fde1ae",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "ae52fa60476f7afbe97a96a22113dc7ec000c35bafa3eda9954b5b7e29e08b0d"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "2e5c250f826efea734cd916b5d3f13e3d277ebd46897f1efd2da00161df656a7"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "1759c92c82c60a92e791de22c2e228da6fd10f7f639f9bc96006465c275117a6"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.277,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2c41fd21a20006fa065c4049",
+     "category": "structure-csv",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['ca2699ce9be823654ecf397928d6c933', 'ca2699ce9be823654ecf397928d6c933-r'], contract requires ['ca2699ce9be823654ecf397928d6c933']"
+     ],
+     "inputDigest": "7ab963204069ec29706e5dfba1f51c7e3f9c39ee24e7430c0bbcc318d994beb8",
+     "referenceDigest": "bc6249dcc9772c4929545a750e31ff00264f3bbd69472ac40b4e31fc334fc2f8",
+     "outputDigest": "02b340cffd36c1bafce2dc29f1d87e4cfb9641859a5e01c832da57065d4f261a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "0cffff7188cc2ac1793427fd8e7820828d0a8a84b47c5f38ea29f1d4ca324661"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "4b2b30bca611c98c0a581633c8cedd3f4fed73565f91a475a224ebea1bb3952f"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "ebd3bdc5798062d9be1698fc06ae71a630059743e0563d6b81a0af469935a4c5"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.091,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "b2c6debde0579a8a807018d1",
+     "category": "empty",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['d1a2371eab2911101532357a12719f15', 'd1a2371eab2911101532357a12719f15-r'], contract requires ['d1a2371eab2911101532357a12719f15']"
+     ],
+     "inputDigest": "6b933911bbb42413e5f2d6a3e137ee69cf793a50889565dcdedf203e400f2f04",
+     "referenceDigest": "bbefa74d076e3e514ea483f4aef7c991ba9e8d7c0b8af237155fe3269c7e09de",
+     "outputDigest": "128f589e8dce7b9947c6ac2c4f28c2dc3ee9504aab657f8de7cb675462a061b8",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "6863e7b5133a8d2b2760304138acd551fd6a437c3f7971b0ef7652ee8b3e4de6"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "30b376bf5f2ecd2cf713fa4b1348817e73c9c10e3ba23b2dd30508b09d348334"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "5353ea8232687422a524ad077e136d9be5c7f76f413067f405e54bb702aec56f"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.312,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6db389116caf6fb791a294c",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['c448ef81afe263c526f15bb6643881bd', 'c448ef81afe263c526f15bb6643881bd-r'], contract requires ['c448ef81afe263c526f15bb6643881bd']",
+      "list[3] exactly one registration: observed ['d8f621e56fa702fa931e7b21f635ba31', 'd8f621e56fa702fa931e7b21f635ba31-r'], contract requires ['d8f621e56fa702fa931e7b21f635ba31']"
+     ],
+     "inputDigest": "67878b9ef0c99a6f6c1673e38c8a00d6fbe2c090a11d8ee06eff5e4590b5b7a4",
+     "referenceDigest": "336cffcea1fe54fbcca78fac0f74279cc84d06c89135261366f628186aacd57b",
+     "outputDigest": "3a197feb34bf5ff0db70f6f6196f1aaf9d8cbad755f38252b2ed3523342a8eab",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "4f524c203849f3eea97c6cb70f97603165ecff4cbfc15b010a85791a16715b37"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "fcb22a8537136b864e2e1edde1ffb5996dc26f9ba8b80bba2f53112f0ba06cd6"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "025c4f1949791194272eda8c32576f82a3a1bc62a6659a9a5459c90a93664920"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "c40a409d99f39bda7959f81d248f34272db8e3f14bc8f7d60f2b2e03b263d5b8"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "bd4faa0398d6a30212a04ff7d92b259145d2d4638817b2ec9cf82e3ad467c794"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "4b23bf4aa0cd32d8705b80fb2ed1f8a48a8155b24a9a43cbabaf01c982684994"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.374,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c203a86ffec975413f37a6ab",
+     "category": "control-pair",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "list[0] exactly one registration: observed ['39f5621aee06a3851e7c84397b13d4a2', '39f5621aee06a3851e7c84397b13d4a2-r'], contract requires ['39f5621aee06a3851e7c84397b13d4a2']",
+      "list[3] exactly one registration: observed ['7cb3676d5cf34b7a2c5713e9a431b5dd', '7cb3676d5cf34b7a2c5713e9a431b5dd-r'], contract requires ['7cb3676d5cf34b7a2c5713e9a431b5dd']"
+     ],
+     "inputDigest": "8cf6620227da8cf3d573a47f71311879aa18f30895e35eb551d82f46cf067f97",
+     "referenceDigest": "4d3b9163bf8152ae66ef2f1778a14b6449e8e1b6bdcb7f9ac8219f79108d1b2a",
+     "outputDigest": "0353c17da2b09363f0dc40a61018a13cd81e001a41d11da9b8b6b64664a9fe80",
+     "steps": [
+      {
+       "step": 0,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "6b22d215dbcd4788fc7729433430fa364aa7200140ce4d208629f46a69b3960f"
+      },
+      {
+       "step": 1,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "dbbbcd2a07572c094a56643b6535f818ca6fabfcc77742523fa3c873b96fe538"
+      },
+      {
+       "step": 2,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "4ccbe324002e27c3c923b3d1591319f429dd20b83f0b2f59dc4aea73453a8abd"
+      },
+      {
+       "step": 3,
+       "op": "register",
+       "status": "OK",
+       "outputDigest": "3ba9f8950a241918e1fb9a392bb1b8946689c75b4aaef07207baf09f55c7eddc"
+      },
+      {
+       "step": 4,
+       "op": "lookup",
+       "status": "OK",
+       "outputDigest": "4c837975b96d211374aef26be7b711d4bbcc70baff592d2b9362f963803218b5"
+      },
+      {
+       "step": 5,
+       "op": "list_registrations",
+       "status": "OK",
+       "outputDigest": "01f59166bb78d67b24f902b397e2bb26d8c4b8fcd58ed06a8bfd66046d49bf0a"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.685,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.073,
+    "peakRssKb": 15144,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "a08399d434ec8d1408cc11b3",
+    "30022a66d81cee4d694a7af4",
+    "1d5e58a4970d71f19121e3c4",
+    "f1b3054a984f31153fd47818",
+    "a380739459640312bef9bf05",
+    "76b8769d104c1aa83781f224",
+    "0cc06b773a1544d4eb5eeb1b",
+    "32a3b31ef6414750095ebc60",
+    "692fc36639454cc8b92c13d6",
+    "b1e3850ce6947b13c2e0b85b",
+    "e0723badcfa749412489a93c",
+    "dd8b50eb59a26d0c10445018",
+    "8fd85d1a5e03b15c60912a0c",
+    "2e794f11214de972006ee833",
+    "2226a774c77faeba08ab679e",
+    "d32c3d091f6debdc1ae32bc0",
+    "42f9c07e2d9796b34973f25c",
+    "89864963089de220b0342535",
+    "bf6155cad50ea4eba0b463ce",
+    "2c41fd21a20006fa065c4049",
+    "b2c6debde0579a8a807018d1",
+    "f6db389116caf6fb791a294c",
+    "c203a86ffec975413f37a6ab"
+   ]
+  }
+ ],
+ "referenceEngineChecks": [],
+ "productTargets": [
+  {
+   "target": {
+    "target_id": "veritrace-integrated-deployment",
+    "kind": "INTEGRATED_VERITRACE_DEPLOYMENT",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 23,
+   "reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+  },
+  {
+   "target": {
+    "target_id": "veritrace-approved-local-api",
+    "kind": "APPROVED_LOCAL_API",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 23,
+   "reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+  },
+  {
+   "target": {
+    "target_id": "genuine-compellio-registry",
+    "kind": "GENUINE_COMPELLIO_REGISTRY",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine Registry not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 23,
+   "reason": "Genuine Registry not reachable or authorized from this cloud environment."
+  },
+  {
+   "target": {
+    "target_id": "genuine-bcbcti",
+    "kind": "GENUINE_BCBCTI",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 23,
+   "reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+  }
+ ],
+ "metamorphic": [
+  {
+   "name": "distinct-bytes-distinct-commitments",
+   "ok": true,
+   "n": 25,
+   "detail": "oracle distinct=25 target distinct=25"
+  }
+ ],
+ "mocks": [],
+ "historicalEvidence": [],
+ "scopeLimits": [
+  "Registry verification is BLOCKED; the fixture verifies only the byte commitment and registration count."
+ ],
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "survivingIncorrectTargets": [],
+ "formalStatus": "BLOCKED",
+ "formalPrerequisites": [
+  "Integrated authorized collector API (M06/M07) with approved request schema (P15, P22)",
+  "Genuine Compellio Registry registration and independent Registry verification (M12, P22)",
+  "Evaluator-generated evidence and nonce created after candidate freeze",
+  "Scoped test credentials for an independent evaluator (SC-09, SC-12)"
+ ],
+ "durationS": 0.37,
+ "resultDigest": "4276327be79909f661563bc1684b9fa6e7116d5b2978ed6a87a5441aa77c807b"
+}

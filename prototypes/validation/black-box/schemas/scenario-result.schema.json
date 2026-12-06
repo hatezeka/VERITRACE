@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "veritrace-d02-scenario-result/1",
+  "title": "VERITRACE D02 scenario harness result (prototype-only)",
+  "type": "object",
+  "required": ["schema", "scenario", "canonicalMapping", "contract", "evaluator", "seedDisclosure", "inventory",
+               "inputDigest", "referenceDigest", "referenceCommitment", "leakageGuard", "oracleSelfCheck", "targets",
+               "referenceEngineChecks", "productTargets", "metamorphic", "harnessStatus", "harnessProblems",
+               "survivingIncorrectTargets", "formalStatus", "formalPrerequisites", "resultDigest"],
+  "properties": {
+    "schema": {"type": "string", "enum": ["veritrace-d02-scenario-result/1"]},
+    "scenario": {"type": "string", "pattern": "^BB-(0[1-9]|1[0-8])$"},
+    "harnessStatus": {"type": "string", "enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_EXECUTED", "NOT_VERIFIED",
+                                                   "INVALID_EVALUATION", "TARGET_UNAVAILABLE"]},
+    "formalStatus": {"type": "string", "enum": ["BLOCKED"]},
+    "inputDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "referenceDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "referenceCommitment": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "resultDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "targets": {"type": "array", "items": {"type": "object", "required": ["target", "status", "counts", "cases"],
+      "properties": {"status": {"type": "string", "enum": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_EXECUTED", "NOT_VERIFIED",
+                                                             "INVALID_EVALUATION", "TARGET_UNAVAILABLE"]}}}},
+    "productTargets": {"type": "array", "items": {"type": "object", "required": ["target", "status"],
+      "properties": {"status": {"type": "string", "enum": ["TARGET_UNAVAILABLE"]}}}}
+  }
+}

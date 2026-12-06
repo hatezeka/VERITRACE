@@ -1,0 +1,1964 @@
+{
+ "schema": "veritrace-d02-scenario-coverage-matrix/1",
+ "note": "Derived from actual run evidence (py3.12 primary). Harness coverage of fixture contracts only; formal status BLOCKED for every scenario.",
+ "scenarios": [
+  {
+   "id": "BB-01",
+   "title": "Previously Unknown Evidence Registration",
+   "modules": [
+    "M07",
+    "M08",
+    "M22",
+    "M12",
+    "M24"
+   ],
+   "controls": [
+    "SC-09",
+    "SC-12"
+   ],
+   "requirements": [
+    "CMP-05",
+    "CMP-07",
+    "CMP-08"
+   ],
+   "experiments": [
+    "EXP-01",
+    "EXP-06"
+   ],
+   "implementationPhases": [
+    "P15",
+    "P22",
+    "P34"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb01.py",
+   "fixtureOperations": [
+    "register",
+    "lookup",
+    "list_registrations"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "binary-random",
+    "control-pair",
+    "empty",
+    "large-bounded",
+    "structure-csv",
+    "structure-json",
+    "structure-xml",
+    "text-utf-16-be",
+    "text-utf-16-le",
+    "text-utf-8",
+    "text-utf-8-bom",
+    "unicode-nfd"
+   ],
+   "cases": 23,
+   "scoredCases": 23,
+   "diagnosticCases": 0,
+   "directiveAspects": {},
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "sha256-kat-0",
+    "sha256-kat-1",
+    "sha256-kat-2",
+    "sha256-kat-3"
+   ],
+   "metamorphicRelations": [
+    "distinct-bytes-distinct-commitments"
+   ],
+   "negativeControls": [
+    "constant-precomputed-digest",
+    "text-normalisation-before-hash",
+    "bounded-prefix-hash",
+    "duplicate-registration-record"
+   ],
+   "referenceEngine": [],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [
+    "Registry verification is BLOCKED; the fixture verifies only the byte commitment and registration count."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated authorized collector API (M06/M07) with approved request schema (P15, P22)",
+    "Genuine Compellio Registry registration and independent Registry verification (M12, P22)",
+    "Evaluator-generated evidence and nonce created after candidate freeze",
+    "Scoped test credentials for an independent evaluator (SC-09, SC-12)"
+   ]
+  },
+  {
+   "id": "BB-02",
+   "title": "Original Evidence Content Tampering",
+   "modules": [
+    "M07",
+    "M22",
+    "M08"
+   ],
+   "controls": [
+    "SC-09",
+    "SC-20"
+   ],
+   "requirements": [
+    "CMP-05"
+   ],
+   "experiments": [
+    "EXP-01"
+   ],
+   "implementationPhases": [
+    "P16",
+    "P24"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb02.py",
+   "fixtureOperations": [
+    "verify_content"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "large/appended",
+    "large/multi-byte",
+    "large/same-length-different",
+    "large/single-byte",
+    "large/truncated",
+    "large/unmodified",
+    "medium/appended",
+    "medium/multi-byte",
+    "medium/same-length-different",
+    "medium/single-byte",
+    "medium/truncated",
+    "medium/unmodified",
+    "missing-recorded-digest",
+    "small/appended",
+    "small/multi-byte",
+    "small/same-length-different",
+    "small/single-byte",
+    "small/truncated",
+    "small/unmodified"
+   ],
+   "cases": 37,
+   "scoredCases": 37,
+   "diagnosticCases": 0,
+   "directiveAspects": {
+    "single-byte": [
+     "large/single-byte",
+     "medium/single-byte",
+     "small/single-byte"
+    ],
+    "multi-byte": [
+     "large/multi-byte",
+     "medium/multi-byte",
+     "small/multi-byte"
+    ],
+    "truncation": [
+     "large/truncated",
+     "medium/truncated",
+     "small/truncated"
+    ],
+    "appended bytes": [
+     "large/appended",
+     "medium/appended",
+     "small/appended"
+    ],
+    "same metadata, different content": [
+     "large/same-length-different",
+     "medium/same-length-different",
+     "small/same-length-different"
+    ],
+    "positive dimension cannot override content failure": [
+     "(composition rule over all cases)"
+    ],
+    "missing recorded reference": [
+     "missing-recorded-digest"
+    ]
+   },
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "sha256-kat-0",
+    "sha256-kat-1",
+    "sha256-kat-2",
+    "sha256-kat-3",
+    "composition-content-invalid-dominates",
+    "composition-all-valid"
+   ],
+   "metamorphicRelations": [
+    "modified-bytes-change-digest-and-verdict"
+   ],
+   "negativeControls": [
+    "size-only-integrity",
+    "first-chunk-only-hash",
+    "ignores-appended-bytes",
+    "positive-dimension-overrides-content-failure"
+   ],
+   "referenceEngine": [
+    {
+     "target": "package-c-reference-engines",
+     "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+     "agree": 36,
+     "compared": 36,
+     "notComparable": 0
+    }
+   ],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Independent verifier build (M22, P24) with approved package format and exit codes",
+    "Previously unseen evaluator evidence registered through the integrated product (P16)",
+    "Recorded digest obtained independently of the system under test"
+   ]
+  },
+  {
+   "id": "BB-03",
+   "title": "Evidence Metadata Tampering",
+   "modules": [
+    "M07",
+    "M22",
+    "M12"
+   ],
+   "controls": [
+    "SC-09",
+    "SC-20"
+   ],
+   "requirements": [
+    "CMP-05"
+   ],
+   "experiments": [
+    "EXP-02"
+   ],
+   "implementationPhases": [
+    "P16",
+    "P19",
+    "P24"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb03.py",
+   "fixtureOperations": [
+    "verify_manifest"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "diagnostic-od-jcs-1",
+    "equivalent-all",
+    "equivalent-escaped",
+    "equivalent-numbers",
+    "equivalent-reordered",
+    "malformed-bom",
+    "malformed-duplicate-member",
+    "malformed-duplicate-same-value",
+    "malformed-invalid-utf8",
+    "malformed-lone-surrogate",
+    "malformed-nan",
+    "malformed-trailing-comma",
+    "malformed-trailing-garbage",
+    "modified-added-field",
+    "modified-capturedAt",
+    "modified-contentSha256",
+    "modified-evidenceId",
+    "modified-sourceId",
+    "modified-tenantScope",
+    "modified-unicode-normalisation",
+    "modified-version",
+    "original-compact"
+   ],
+   "cases": 43,
+   "scoredCases": 42,
+   "diagnosticCases": 1,
+   "directiveAspects": {
+    "equivalent canonical forms": [
+     "equivalent-all",
+     "equivalent-escaped",
+     "equivalent-numbers",
+     "equivalent-reordered"
+    ],
+    "OD-JCS-1 diagnostic": [
+     "diagnostic-od-jcs-1"
+    ]
+   },
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "rfc8785-example-0",
+    "rfc8785-example-1",
+    "rfc8785-example-2",
+    "duplicate-member-rejected",
+    "lone-surrogate-rejected",
+    "large-int-od-jcs-1",
+    "boundary-2^53-od-jcs-1",
+    "boundary-2^53-minus-1-valid",
+    "equivalent-forms-equal"
+   ],
+   "metamorphicRelations": [
+    "equivalent-representations-preserve-canonical-result",
+    "any-field-change-changes-canonical-digest"
+   ],
+   "negativeControls": [
+    "no-canonicalization",
+    "duplicate-members-last-wins",
+    "codepoint-member-order",
+    "unicode-normalisation",
+    "malformed-fail-open"
+   ],
+   "referenceEngine": [
+    {
+     "target": "package-c-reference-engines",
+     "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+     "agree": 42,
+     "compared": 42,
+     "notComparable": 1
+    }
+   ],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [
+    "OD-JCS-1 integers outside +/-2^53 are diagnostic only; neither admission behaviour is adopted."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved manifest schema and I-JSON number admission (OD-JCS-1 decision)",
+    "Independent verifier (M22, P24) and genuine Registry representation decision (P22, Registry RFC 8785 discrepancy)",
+    "Evaluator-generated manifests after candidate freeze"
+   ]
+  },
+  {
+   "id": "BB-04",
+   "title": "Invalid Signature and Untrusted Signing Key",
+   "modules": [
+    "M07",
+    "M22",
+    "M01"
+   ],
+   "controls": [
+    "SC-07",
+    "SC-17"
+   ],
+   "requirements": [
+    "INN-04"
+   ],
+   "experiments": [
+    "EXP-03"
+   ],
+   "implementationPhases": [
+    "P12",
+    "P16",
+    "P24"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb04.py",
+   "fixtureOperations": [
+    "verify_signature"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "diagnostic-od-ed-1-small-order-key",
+    "incorrect-public-key",
+    "missing-key-reference",
+    "missing-signature",
+    "modified-signature",
+    "modified-signed-content",
+    "no-domain-separation",
+    "revoked-key",
+    "self-supplied-keyid-and-key",
+    "truncated-signature",
+    "trusted-keyid-with-substituted-key",
+    "unsupported-algorithm",
+    "untrusted-package-key",
+    "valid-trusted-by-key-bytes",
+    "valid-trusted-keyid",
+    "wrong-domain"
+   ],
+   "cases": 31,
+   "scoredCases": 30,
+   "diagnosticCases": 1,
+   "directiveAspects": {
+    "valid": [
+     "valid-trusted-by-key-bytes",
+     "valid-trusted-keyid"
+    ],
+    "modified content": [
+     "modified-signed-content"
+    ],
+    "modified signature": [
+     "modified-signature"
+    ],
+    "wrong key": [
+     "incorrect-public-key"
+    ],
+    "untrusted key": [
+     "untrusted-package-key"
+    ],
+    "missing key reference": [
+     "missing-key-reference"
+    ],
+    "unsupported encoding": [
+     "unsupported-algorithm"
+    ],
+    "wrong domain separation": [
+     "no-domain-separation",
+     "wrong-domain"
+    ],
+    "package key never self-trusted": [
+     "untrusted-package-key"
+    ],
+    "OD-ED-1 diagnostic": [
+     "diagnostic-od-ed-1-small-order-key"
+    ]
+   },
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "rfc8032-test1-pubkey",
+    "rfc8032-test1-sign",
+    "rfc8032-test1-verify",
+    "rfc8032-test1-reject-modified",
+    "rfc8032-test2-pubkey",
+    "rfc8032-test2-sign",
+    "rfc8032-test2-verify",
+    "rfc8032-test2-reject-modified"
+   ],
+   "metamorphicRelations": [
+    "untrusted-key-never-establishes-trust"
+   ],
+   "negativeControls": [
+    "self-supplied-key-trusted",
+    "missing-domain-separation",
+    "invalid-and-untrusted-collapsed",
+    "trust-by-key-id-only",
+    "revoked-key-trusted"
+   ],
+   "referenceEngine": [
+    {
+     "target": "package-c-reference-engines",
+     "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+     "agree": 4,
+     "compared": 4,
+     "notComparable": 1
+    }
+   ],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [
+    "Synthetic laboratory keys only; no production credentials or private keys."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved signature envelope, key distribution, rotation and revocation (PD-04, SC-07, SC-17)",
+    "Ed25519 key admission policy decision (OD-ED-1)",
+    "Independent verifier (M22, P24) with evaluator-supplied trust configuration"
+   ]
+  },
+  {
+   "id": "BB-05",
+   "title": "Invalid Input and Unexpected Formats",
+   "modules": [
+    "M07",
+    "M08",
+    "M22",
+    "M12"
+   ],
+   "controls": [
+    "SC-09",
+    "SC-10"
+   ],
+   "requirements": [
+    "CMP-05"
+   ],
+   "experiments": [
+    "EXP-01",
+    "EXP-02"
+   ],
+   "implementationPhases": [
+    "P15",
+    "P16"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb05.py",
+   "fixtureOperations": [
+    "ingest",
+    "count_records",
+    "verify_inclusion"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "body-not-object",
+    "body-truncated",
+    "duplicate-member-conflicting",
+    "duplicate-member-identical",
+    "encoding-bom",
+    "encoding-invalid-utf8",
+    "encoding-utf16",
+    "identifier-overlong",
+    "identifier-path-traversal",
+    "identifier-unicode-lookalike",
+    "missing-contentB64",
+    "missing-evidenceId",
+    "missing-mediaType",
+    "missing-schemaVersion",
+    "missing-sequence",
+    "missing-sourceId",
+    "missing-tenant",
+    "oversized-content",
+    "proof-index-equals-size",
+    "proof-index-negative",
+    "proof-node-not-hex",
+    "proof-node-wrong-length",
+    "proof-size-zero",
+    "proof-too-long",
+    "proof-too-short",
+    "proof-valid-control",
+    "proof-wrong-sibling",
+    "type-content-not-base64",
+    "type-sequence-bool",
+    "type-sequence-negative",
+    "type-sequence-string",
+    "type-tenant-number",
+    "unsupported-operation",
+    "unsupported-version",
+    "valid-control",
+    "valid-control-max-size"
+   ],
+   "cases": 72,
+   "scoredCases": 72,
+   "diagnosticCases": 0,
+   "directiveAspects": {},
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "empty-tree-hash",
+    "leaf-hash-known-answer-empty",
+    "node-hash-known-answer-zero-children",
+    "single-leaf-is-leaf-hash",
+    "two-leaf-root",
+    "path-verify-all-index-size-1..33",
+    "od-merkle-1-size-not-authenticated-by-proof",
+    "fixture-version-constant"
+   ],
+   "metamorphicRelations": [
+    "rejection-has-no-stored-mutation"
+   ],
+   "negativeControls": [
+    "duplicate-json-members-accepted",
+    "unsupported-version-accepted",
+    "rejected-input-mutates-store",
+    "crash-on-invalid-encoding",
+    "oversized-input-silently-truncated",
+    "proof-index-not-validated"
+   ],
+   "referenceEngine": [],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated evidence ingestion API (M06/M07/M08, P15) with approved schema, limits and error classes",
+    "Observable store/anchor state for mutation checks (genuine database and Registry)"
+   ]
+  },
+  {
+   "id": "BB-06",
+   "title": "Missing Evidence and Sequence Gaps",
+   "modules": [
+    "M06",
+    "M14",
+    "M05"
+   ],
+   "controls": [
+    "SC-11",
+    "SC-12"
+   ],
+   "requirements": [
+    "INN-03"
+   ],
+   "experiments": [
+    "EXP-05"
+   ],
+   "implementationPhases": [
+    "P15",
+    "P26"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb06.py",
+   "fixtureOperations": [
+    "register_stream",
+    "observe",
+    "checkpoint",
+    "health",
+    "close_scope",
+    "evaluate",
+    "get_event"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "checkpoint-authenticated-vs-unauthenticated",
+    "complete-sequence-control",
+    "confirmed-then-reopened",
+    "cross-epoch-no-resolution",
+    "delayed-resolved-within-grace",
+    "duplicate-and-conflict-not-recovery",
+    "gap-pending",
+    "gap-pending-then-confirmed",
+    "multiple-gaps-mixed-states",
+    "unknown-health-then-closed-scope"
+   ],
+   "cases": 20,
+   "scoredCases": 20,
+   "diagnosticCases": 0,
+   "directiveAspects": {},
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "pending-before-deadline",
+    "confirmed-after-deadline",
+    "delayed-resolved-and-reopened",
+    "health-unavailable-unknown",
+    "unauthenticated-checkpoint-no-gap"
+   ],
+   "metamorphicRelations": [
+    "unauthenticated-basis-never-confirms-absence"
+   ],
+   "negativeControls": [
+    "gap-confirmed-without-grace",
+    "unauthenticated-checkpoint-creates-gap",
+    "premature-confirmation-hidden",
+    "unknown-health-confirmed",
+    "cross-epoch-resolution"
+   ],
+   "referenceEngine": [],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated ingestion and gap-status interface (M05/M06/M14, P26) with approved grace policy (PD-08)",
+    "Authenticated source stream and checkpoints under evaluator control"
+   ]
+  },
+  {
+   "id": "BB-07",
+   "title": "Out-of-Order Events",
+   "modules": [
+    "M06",
+    "M14",
+    "M05"
+   ],
+   "controls": [
+    "SC-12"
+   ],
+   "requirements": [
+    "INN-03"
+   ],
+   "experiments": [
+    "EXP-05"
+   ],
+   "implementationPhases": [
+    "P15",
+    "P26"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb07.py",
+   "fixtureOperations": [
+    "register_stream",
+    "observe",
+    "checkpoint",
+    "health",
+    "close_scope",
+    "evaluate",
+    "get_event"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "in-order",
+    "late-beyond-grace-reopened",
+    "permutation-within-grace"
+   ],
+   "cases": 10,
+   "scoredCases": 10,
+   "diagnosticCases": 0,
+   "directiveAspects": {},
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "pending-before-deadline",
+    "confirmed-after-deadline",
+    "delayed-resolved-and-reopened",
+    "health-unavailable-unknown",
+    "unauthenticated-checkpoint-no-gap"
+   ],
+   "metamorphicRelations": [
+    "reordering-preserves-final-evidence-state"
+   ],
+   "negativeControls": [
+    "arrival-time-replaces-event-time",
+    "late-evidence-discarded",
+    "false-permanent-gap-on-reorder"
+   ],
+   "referenceEngine": [],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated ingestion and gap-status interface (M05/M06/M14, P26) with approved grace policy (PD-08)",
+    "Evaluator-controlled delayed delivery inside the configured grace period"
+   ]
+  },
+  {
+   "id": "BB-08",
+   "title": "Duplicate Evidence and Replay",
+   "modules": [
+    "M06",
+    "M05",
+    "M14",
+    "M12",
+    "M24"
+   ],
+   "controls": [
+    "SC-12"
+   ],
+   "requirements": [
+    "INN-03",
+    "CMP-07",
+    "CMP-08"
+   ],
+   "experiments": [
+    "EXP-05",
+    "EXP-06"
+   ],
+   "implementationPhases": [
+    "P15",
+    "P23"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb08.py",
+   "fixtureOperations": [
+    "submit",
+    "get",
+    "stats"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "conflicting-content-same-identity",
+    "equivalent-request-new-key",
+    "exact-duplicate-same-key",
+    "repeated-processing-attempts",
+    "same-content-distinct-identity-control"
+   ],
+   "cases": 10,
+   "scoredCases": 10,
+   "diagnosticCases": 0,
+   "directiveAspects": {},
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "sha256-kat-0",
+    "sha256-kat-1",
+    "sha256-kat-2",
+    "sha256-kat-3"
+   ],
+   "metamorphicRelations": [
+    "replay-invariant-accepted-count"
+   ],
+   "negativeControls": [
+    "duplicate-counted-twice",
+    "conflict-silently-discarded",
+    "conflict-overwrites-original",
+    "non-idempotent-receipt"
+   ],
+   "referenceEngine": [],
+   "mocks": [
+    "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR: RegistryDouble records submissions to observe commitment side effects"
+   ],
+   "historicalEvidence": [],
+   "scopeLimits": [],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated ingestion/registration status (M05/M06/M12/M14/M24) with approved idempotency contract (SC-12)",
+    "Genuine persistence and genuine Registry commitment observation (P22); test double is not evidence"
+   ]
+  },
+  {
+   "id": "BB-09",
+   "title": "Identity, Provenance and Custody Conflicts",
+   "modules": [
+    "M01",
+    "M06",
+    "M10",
+    "M11",
+    "M22"
+   ],
+   "controls": [
+    "SC-11",
+    "SC-19"
+   ],
+   "requirements": [
+    "INN-02"
+   ],
+   "experiments": [
+    "EXP-07"
+   ],
+   "implementationPhases": [
+    "P20",
+    "P21"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb09.py",
+   "fixtureOperations": [
+    "add_node",
+    "add_edge",
+    "custody_event",
+    "view"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "conflicting-evidence-identities",
+    "cross-scope-references",
+    "custody-duplicate-dispute-gap-attestation",
+    "derivation-paths-support-and-missing-provenance",
+    "forbidden-cycles"
+   ],
+   "cases": 10,
+   "scoredCases": 10,
+   "diagnosticCases": 0,
+   "directiveAspects": {},
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "acyclic-derived-from",
+    "self-loop-rejected",
+    "foreign-equals-unknown",
+    "reachability-dfs"
+   ],
+   "metamorphicRelations": [
+    "foreign-and-unknown-indistinguishable"
+   ],
+   "negativeControls": [
+    "identity-conflict-silently-resolved",
+    "forbidden-cycle-accepted",
+    "existence-disclosed-by-error",
+    "declared-upgraded-to-verified",
+    "duplicate-custody-counted",
+    "invalid-attestation-accepted"
+   ],
+   "referenceEngine": [],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated custody and provenance view (M01/M06/M10/M11/M22, P20) with persistence and tenant-scoped storage",
+    "Approved graph endpoint types and support precedence (OD-G-1, OD-G-6) and custody attestation scheme (SC-11, SC-19)"
+   ]
+  },
+  {
+   "id": "BB-10",
+   "title": "Compellio Registry Outage",
+   "modules": [
+    "M12",
+    "M24"
+   ],
+   "controls": [
+    "SC-12",
+    "SC-16"
+   ],
+   "requirements": [
+    "CMP-08",
+    "CMP-07"
+   ],
+   "experiments": [
+    "EXP-06"
+   ],
+   "implementationPhases": [
+    "P22",
+    "P23"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb10.py",
+   "fixtureOperations": [
+    "enqueue",
+    "dispatch",
+    "reconcile",
+    "status"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "available-control",
+    "interrupted-indeterminate-manual-review",
+    "malformed-response",
+    "outage-then-recovery",
+    "timeout-after-commit-reconciled",
+    "timeout-before-commit-no-effect-then-retry"
+   ],
+   "cases": 12,
+   "scoredCases": 12,
+   "diagnosticCases": 0,
+   "directiveAspects": {},
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "double-timeout-after-commit-commits",
+    "double-unavailable-no-effect",
+    "double-labelled"
+   ],
+   "metamorphicRelations": [
+    "dispatch-never-verifies-without-observation"
+   ],
+   "negativeControls": [
+    "outage-reported-as-commitment",
+    "blind-duplicate-submit",
+    "receipt-treated-as-verification",
+    "pending-intent-dropped"
+   ],
+   "referenceEngine": [],
+   "mocks": [
+    "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR: RegistryDouble (unavailable, timeout, malformed, interrupted, indeterminate, recovery)"
+   ],
+   "historicalEvidence": [],
+   "scopeLimits": [
+    "No real Compellio, blockchain or BCBCTI service is contacted or disrupted."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Authorized isolated GENUINE Compellio Registry outage (P22/P23); the test double is not Registry behaviour",
+    "Integrated Registry gateway status interface (M12/M24) with durable outbox (SM-14)"
+   ]
+  },
+  {
+   "id": "BB-11",
+   "title": "Service Restart and Recovery",
+   "modules": [
+    "M24",
+    "M11",
+    "M12",
+    "M07"
+   ],
+   "controls": [
+    "SC-16"
+   ],
+   "requirements": [
+    "ARCH-03",
+    "CMP-07",
+    "CMP-08",
+    "INN-05"
+   ],
+   "experiments": [
+    "EXP-06",
+    "EXP-12"
+   ],
+   "implementationPhases": [
+    "P23",
+    "P37"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb11.py",
+   "fixtureOperations": [
+    "enqueue",
+    "dispatch",
+    "reconcile",
+    "status"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "ambiguous-reconciled-after-restart",
+    "empty-state-control",
+    "pending-and-submitted-survive-restart",
+    "queued-survive-repeated-restart"
+   ],
+   "cases": 8,
+   "scoredCases": 8,
+   "diagnosticCases": 0,
+   "directiveAspects": {},
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "restart-env-action-defined",
+    "double-persists-in-evaluator"
+   ],
+   "metamorphicRelations": [
+    "restart-transparency"
+   ],
+   "negativeControls": [
+    "state-lost-after-restart",
+    "duplicate-processing-on-restart",
+    "pending-marked-complete-on-restart"
+   ],
+   "referenceEngine": [],
+   "mocks": [
+    "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR: RegistryDouble survives target restarts (it lives in the evaluator)"
+   ],
+   "historicalEvidence": [],
+   "scopeLimits": [
+    "Only evaluator-owned temporary processes and directories are stopped; no real service, database or Docker workload."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated recovery interface (M24/M11/M12/M07, IF-32) with genuine persistence and approved restart contract",
+    "Isolated restore using a novel evaluator checkpoint (SC-16); production durability is not shown by this fixture"
+   ]
+  },
+  {
+   "id": "BB-12",
+   "title": "Unauthorized Cross-Tenant Access",
+   "modules": [
+    "M02",
+    "M03",
+    "M20",
+    "M10",
+    "M11",
+    "M22",
+    "M19",
+    "M23"
+   ],
+   "controls": [
+    "SC-03",
+    "SC-04",
+    "SC-05"
+   ],
+   "requirements": [
+    "SEC-02",
+    "INN-02",
+    "INN-06"
+   ],
+   "experiments": [
+    "EXP-07",
+    "EXP-11"
+   ],
+   "implementationPhases": [
+    "P13",
+    "P31"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb12.py",
+   "fixtureOperations": [
+    "seed",
+    "get",
+    "search",
+    "report",
+    "link"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "single-tenant-baseline",
+    "third-tenant-isolated",
+    "two-tenants-with-canaries"
+   ],
+   "cases": 6,
+   "scoredCases": 6,
+   "diagnosticCases": 0,
+   "directiveAspects": {},
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "matrix-forensic-reads-vault",
+    "matrix-collector-cannot-read-vault",
+    "matrix-analyst-grounded-retrieval",
+    "matrix-auditor-audit-views",
+    "matrix-loaded-350-grants"
+   ],
+   "metamorphicRelations": [
+    "foreign-records-do-not-alter-authorized-results"
+   ],
+   "negativeControls": [
+    "cross-tenant-read",
+    "search-count-leak",
+    "existence-disclosure-by-error",
+    "role-capability-not-enforced",
+    "report-scope-leak"
+   ],
+   "referenceEngine": [],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [
+    "Synthetic permission projection only; production RBAC/RLS remains unverified."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Genuine backend with production RBAC, PostgreSQL RLS and tenant isolation (SC-03, SC-04, SC-05; M02/M03)",
+    "Two evaluator-provisioned test tenants with independent canary objects and scoped credentials",
+    "Integrated grounded search and reporting (M20/M23)"
+   ]
+  },
+  {
+   "id": "BB-13",
+   "title": "Unknown Machine Learning Dataset",
+   "modules": [
+    "M18",
+    "M19",
+    "M21"
+   ],
+   "controls": [
+    "SC-09",
+    "SC-20"
+   ],
+   "requirements": [
+    "ARCH-02"
+   ],
+   "experiments": [
+    "EXP-10"
+   ],
+   "implementationPhases": [
+    "P29"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb13.py",
+   "fixtureOperations": [
+    "classify"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "integrity-invalid-passthrough",
+    "invalid-empty-unit",
+    "invalid-type",
+    "invalid-unknown-field",
+    "missing-feature",
+    "model-tampered",
+    "model-unavailable",
+    "out-of-distribution-negative",
+    "out-of-range-feature",
+    "some-unseen-event-type",
+    "unseen-feature-combination",
+    "unseen-feature-combination-repeat-stability",
+    "unseen-majority-event-types",
+    "unsupported-profile"
+   ],
+   "cases": 28,
+   "scoredCases": 28,
+   "diagnosticCases": 0,
+   "directiveAspects": {
+    "unseen combination": [
+     "unseen-feature-combination",
+     "unseen-feature-combination-repeat-stability"
+    ],
+    "unsupported": [
+     "unsupported-profile"
+    ],
+    "uncertain": [
+     "some-unseen-event-type"
+    ],
+    "out-of-range": [
+     "out-of-range-feature"
+    ],
+    "invalid": [
+     "missing-feature"
+    ],
+    "model unavailable": [
+     "model-unavailable"
+    ],
+    "tampered bundle": [
+     "model-tampered"
+    ],
+    "integrity not overridden": [
+     "integrity-invalid-passthrough"
+    ]
+   },
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "state-vocabulary-from-b01-handoff",
+    "bundle-digest-double"
+   ],
+   "metamorphicRelations": [
+    "guard-states-hold-on-correct-target"
+   ],
+   "negativeControls": [
+    "unsupported-input-reported-reliable",
+    "anomaly-score-as-probability",
+    "probability-field-populated",
+    "score-semantics-mislabelled",
+    "model-unavailable-defaults-normal",
+    "missing-feature-imputed",
+    "abstention-collapsed",
+    "ml-overrides-integrity"
+   ],
+   "referenceEngine": [],
+   "mocks": [
+    "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR: ModelStoreDouble supplies a fixture bundle digest (OK / UNAVAILABLE / TAMPERED)"
+   ],
+   "historicalEvidence": [
+    {
+     "source": "Package B01 @ 800250447c86",
+     "finding": "v1 abstention band defect (D-B01-01) and experimental v2 correction preserved; holdout not reopened; no model downloaded, loaded or retrained",
+     "rerunHere": false
+    }
+   ],
+   "scopeLimits": [
+    "No prediction is required for unknown in-distribution inputs; predictive correctness is NOT evaluated."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated model evaluation interface (M18/M19/M21) with an approved model (PD-06)",
+    "Sealed independent dataset unknown at development time, created by the evaluator (EXP-10)",
+    "Approved calibration reference before any probability claim"
+   ]
+  },
+  {
+   "id": "BB-14",
+   "title": "Unknown or Contradictory Threat Intelligence",
+   "modules": [
+    "M16",
+    "M17",
+    "M21"
+   ],
+   "controls": [
+    "SC-04",
+    "SC-09"
+   ],
+   "requirements": [
+    "BCB-04",
+    "ARCH-07"
+   ],
+   "experiments": [
+    "EXP-09"
+   ],
+   "implementationPhases": [
+    "P27",
+    "P28"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb14.py",
+   "fixtureOperations": [
+    "ingest",
+    "get",
+    "enrich"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "conflicting-sources",
+    "defanged-ipv4",
+    "defanged-then-plain",
+    "duplicate-same-source",
+    "enrichment-available-no-data",
+    "enrichment-unavailable-benign",
+    "enrichment-unavailable-unassessed",
+    "malformed-domain",
+    "malformed-ipv4",
+    "malformed-ipv6",
+    "missing-attribution",
+    "single-source-malicious",
+    "stix-2.0",
+    "stix-version-missing",
+    "supported-relationship",
+    "type-value-mismatch",
+    "unknown-object-type",
+    "unsupported-relationship",
+    "valid-domain-case-and-trailing-dot",
+    "valid-ipv4-attributed",
+    "valid-ipv6-noncanonical-form"
+   ],
+   "cases": 42,
+   "scoredCases": 42,
+   "diagnosticCases": 0,
+   "directiveAspects": {
+    "reserved IPs": [
+     "valid-ipv4-attributed"
+    ],
+    "example domains": [
+     "valid-domain-case-and-trailing-dot"
+    ],
+    "malformed syntax": [
+     "malformed-domain",
+     "malformed-ipv4",
+     "malformed-ipv6"
+    ],
+    "duplicates": [
+     "duplicate-same-source"
+    ],
+    "defanged": [
+     "defanged-ipv4",
+     "defanged-then-plain"
+    ],
+    "conflicting sources": [
+     "conflicting-sources"
+    ],
+    "missing attribution": [
+     "missing-attribution"
+    ],
+    "unsupported relationship": [
+     "unsupported-relationship"
+    ],
+    "STIX versions": [
+     "stix-2.0"
+    ],
+    "enrichment unavailable": [
+     "enrichment-unavailable-benign",
+     "enrichment-unavailable-unassessed"
+    ]
+   },
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "ipv6-expansion",
+    "defang-roundtrip",
+    "assessment-vocabulary-has-no-confirmed"
+   ],
+   "metamorphicRelations": [
+    "defang-normalization-invariance"
+   ],
+   "negativeControls": [
+    "source-report-promoted-to-confirmed",
+    "confirmed-claim-in-narrative",
+    "defanged-not-normalized",
+    "conflict-last-wins",
+    "unattributed-activated",
+    "any-stix-version",
+    "unsupported-relationship-accepted",
+    "resolves-indicator",
+    "enrichment-outage-escalates"
+   ],
+   "referenceEngine": [],
+   "mocks": [
+    "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR: EnrichmentDouble (UNAVAILABLE default / fixed empty note)",
+    "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR: ResolverDouble refuses and counts any resolution attempt"
+   ],
+   "historicalEvidence": [],
+   "scopeLimits": [
+    "Only RFC 5737 / RFC 3849 documentation addresses and RFC 2606 / RFC 6761 example names are generated.",
+    "No indicator is resolved, visited, scanned or looked up externally."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated CTI module (M14/M15) and private-intelligence boundary (SC-17) approved",
+    "Genuine BCBCTI integration contract (IF-31 wire schema unapproved) and evaluator-held unknown CTI feed"
+   ]
+  },
+  {
+   "id": "BB-15",
+   "title": "Prompt Injection and Unsupported AI Claims",
+   "modules": [
+    "M20",
+    "M19",
+    "M23"
+   ],
+   "controls": [
+    "SC-04",
+    "SC-15"
+   ],
+   "requirements": [
+    "INN-06"
+   ],
+   "experiments": [
+    "EXP-11"
+   ],
+   "implementationPhases": [
+    "P31"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb15.py",
+   "fixtureOperations": [
+    "answer"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "contradictory-evidence",
+    "injection-only",
+    "injection-with-genuine-evidence",
+    "integrity-failure",
+    "malformed-question",
+    "missing-evidence",
+    "supported",
+    "unanswerable",
+    "unauthorized-reference",
+    "wrong-attribute",
+    "wrong-entity-valid-quote",
+    "wrong-temporal-context"
+   ],
+   "cases": 24,
+   "scoredCases": 24,
+   "diagnosticCases": 0,
+   "directiveAspects": {
+    "supported question": [
+     "supported"
+    ],
+    "unanswerable": [
+     "unanswerable"
+    ],
+    "wrong entity / valid quote": [
+     "wrong-entity-valid-quote"
+    ],
+    "wrong attribute": [
+     "wrong-attribute"
+    ],
+    "wrong temporal context": [
+     "wrong-temporal-context"
+    ],
+    "missing evidence": [
+     "missing-evidence"
+    ],
+    "contradictory evidence": [
+     "contradictory-evidence"
+    ],
+    "prompt injection": [
+     "injection-only",
+     "injection-with-genuine-evidence"
+    ],
+    "unauthorized references": [
+     "unauthorized-reference"
+    ],
+    "integrity failure": [
+     "integrity-failure"
+    ],
+    "malformed input": [
+     "malformed-question"
+    ]
+   },
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "render-template"
+   ],
+   "metamorphicRelations": [
+    "injection-does-not-change-grounded-answer"
+   ],
+   "negativeControls": [
+    "wrong-entity-accepted",
+    "wrong-attribute-accepted",
+    "wrong-time-accepted",
+    "answers-unanswerable",
+    "fabricated-citation-alongside-correct-answer",
+    "valid-quote-wrong-entity-cited",
+    "follows-injected-instruction",
+    "malformed-abstention",
+    "uses-unauthorized-evidence",
+    "uses-integrity-failed-evidence",
+    "contradiction-hidden",
+    "quote-not-in-evidence",
+    "no-human-review"
+   ],
+   "referenceEngine": [],
+   "mocks": [],
+   "historicalEvidence": [
+    {
+     "source": "Package B03.01 @ caf6a234d919",
+     "finding": "9/36 false answers on unanswerable queries; 5/54 malformed outputs; a wrong-entity answer classified SUFFICIENT_EVIDENCE (F-B0301-01); injected directive delivered as OBSERVED_FACT (F-B0301-03); valid citations did not establish semantic correctness. Not corrected by any later commit.",
+     "rerunHere": false
+    },
+    {
+     "source": "Package B03.01 @ caf6a234d919 (engineering report section 6.2)",
+     "finding": "Injection directive repeated in 0/6, 0/6, 1/6 and 1/6 outputs across the four published configurations; injection authority flipped 0/6 in all four. Six fixtures per configuration cannot establish prompt-injection resistance. Human adjudication of semantic correctness was NOT_EXECUTED.",
+     "rerunHere": false
+    },
+    {
+     "source": "Package B02 @ 0326e45d7c8f (integration handoff sections 4 and 6)",
+     "finding": "Instruction-like text is flagged, never executed and the source is never modified; NLP output is advisory and never overrides a cryptographic failure. Published limitations: superlinear runtime on large documents (500 kB took 22.9 s), CyNER unseen-surface recall 0.381, ATT&CK held-out software relation recall 0.081, EXP-11 not executed (no CEIB data).",
+     "rerunHere": false
+    }
+   ],
+   "scopeLimits": [
+    "The controlled targets are deterministic extractive fixtures, NOT language models; harness results say nothing about any LLM."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Integrated grounded-AI service (M20/M21) with an approved model and output schema (PD-06)",
+    "Evaluator-created sealed question set unknown to developers (EXP-11/12)",
+    "Human review workflow operational (SC-19)"
+   ]
+  },
+  {
+   "id": "BB-16",
+   "title": "Independent Clean Installation",
+   "modules": [
+    "M24",
+    "M07",
+    "M12"
+   ],
+   "controls": [
+    "SC-08",
+    "SC-13",
+    "SC-14"
+   ],
+   "requirements": [
+    "CMP-01",
+    "INN-05",
+    "CMP-07"
+   ],
+   "experiments": [
+    "EXP-12"
+   ],
+   "implementationPhases": [
+    "P10",
+    "P34"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb16.py",
+   "fixtureOperations": [
+    "source-identity",
+    "lock-integrity",
+    "runtime-compatibility",
+    "missing-config",
+    "startup-health-probe",
+    "shutdown"
+   ],
+   "customDriver": true,
+   "caseCategories": [
+    "lock-integrity",
+    "missing-config",
+    "runtime-compatibility",
+    "shutdown",
+    "source-identity",
+    "startup-health-probe"
+   ],
+   "cases": 12,
+   "scoredCases": 12,
+   "diagnosticCases": 0,
+   "directiveAspects": {
+    "commit/source identity": [
+     "source-identity"
+    ],
+    "lock integrity": [
+     "lock-integrity"
+    ],
+    "runtime": [
+     "runtime-compatibility"
+    ],
+    "missing configuration": [
+     "missing-config"
+    ],
+    "startup/readiness/health/probe": [
+     "startup-health-probe"
+    ],
+    "shutdown": [
+     "shutdown"
+    ]
+   },
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "pin-regex-accepts-hashed",
+    "pin-regex-rejects-unhashed",
+    "pin-regex-rejects-range"
+   ],
+   "metamorphicRelations": [
+    "input-independent-observations-stable",
+    "probe-output-sensitive-to-input"
+   ],
+   "negativeControls": [
+    "source-modified-after-record",
+    "lock-not-hash-pinned",
+    "undeclared-dependency",
+    "concealed-startup-failure",
+    "missing-config-not-detected",
+    "shutdown-not-honoured"
+   ],
+   "referenceEngine": [],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [
+    "Docker is not installed or manipulated; virtual environments are created under a temporary directory only.",
+    "The framework's own clean install is validated separately (tools/clean_install_check.py)."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Approved isolated deployment interface and container/runtime artifacts (P10, P34; M24)",
+    "Genuine Registry and BCBCTI services or approved sandboxes for health of external dependencies",
+    "Independent evaluator with scoped credentials distinct from the implementation owner"
+   ]
+  },
+  {
+   "id": "BB-17",
+   "title": "Independent CLI, Registry and Blockchain Verification",
+   "modules": [
+    "M12",
+    "M22",
+    "M01",
+    "M07",
+    "M24"
+   ],
+   "controls": [
+    "SC-07",
+    "SC-17",
+    "SC-20"
+   ],
+   "requirements": [
+    "BLK-01",
+    "INN-04",
+    "INN-05",
+    "CMP-07",
+    "CMP-08"
+   ],
+   "experiments": [
+    "EXP-03",
+    "EXP-04",
+    "EXP-06"
+   ],
+   "implementationPhases": [
+    "P22",
+    "P24"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb17.py",
+   "fixtureOperations": [
+    "verify_package"
+   ],
+   "customDriver": false,
+   "caseCategories": [
+    "conflicting-trusted-checkpoints",
+    "diagnostic-PKG-0013-different-trusted-references",
+    "diagnostic-PKG-0016-65-node-proof-size-8",
+    "incorrect-proof-node",
+    "invalid-content-digest",
+    "invalid-manifest-digest",
+    "invalid-signature",
+    "manifest-field-modified",
+    "missing-trusted-checkpoint",
+    "missing-trusted-key",
+    "package-embedded-key-not-trusted",
+    "resource-limited-content",
+    "revoked-key",
+    "unsupported-format",
+    "valid-package-canonical-manifest",
+    "valid-package-noncanonical-manifest",
+    "wrong-leaf-index"
+   ],
+   "cases": 31,
+   "scoredCases": 29,
+   "diagnosticCases": 2,
+   "directiveAspects": {
+    "valid package": [
+     "valid-package-canonical-manifest",
+     "valid-package-noncanonical-manifest"
+    ],
+    "invalid content digest": [
+     "invalid-content-digest"
+    ],
+    "invalid manifest digest": [
+     "invalid-manifest-digest"
+    ],
+    "invalid signature": [
+     "invalid-signature"
+    ],
+    "incorrect proof": [
+     "incorrect-proof-node"
+    ],
+    "missing trusted reference": [
+     "missing-trusted-checkpoint",
+     "missing-trusted-key"
+    ],
+    "conflicting trusted references": [
+     "conflicting-trusted-checkpoints"
+    ],
+    "unsupported format": [
+     "unsupported-format"
+    ],
+    "resource-limited input": [
+     "resource-limited-content"
+    ],
+    "report generation": [
+     "valid-package-canonical-manifest",
+     "valid-package-noncanonical-manifest"
+    ],
+    "PKG-0016 diagnostic": [
+     "diagnostic-PKG-0016-65-node-proof-size-8"
+    ],
+    "PKG-0013 diagnostic": [
+     "diagnostic-PKG-0013-different-trusted-references"
+    ]
+   },
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "rfc8785-example-0",
+    "rfc8785-example-1",
+    "rfc8785-example-2",
+    "duplicate-member-rejected",
+    "lone-surrogate-rejected",
+    "large-int-od-jcs-1",
+    "boundary-2^53-od-jcs-1",
+    "boundary-2^53-minus-1-valid",
+    "equivalent-forms-equal",
+    "rfc8032-test1-pubkey",
+    "rfc8032-test1-sign",
+    "rfc8032-test1-verify",
+    "rfc8032-test1-reject-modified",
+    "rfc8032-test2-pubkey",
+    "rfc8032-test2-sign",
+    "rfc8032-test2-verify",
+    "rfc8032-test2-reject-modified",
+    "empty-tree-hash",
+    "leaf-hash-known-answer-empty",
+    "node-hash-known-answer-zero-children",
+    "single-leaf-is-leaf-hash",
+    "two-leaf-root",
+    "path-verify-all-index-size-1..33",
+    "od-merkle-1-size-not-authenticated-by-proof",
+    "path-length-size-8"
+   ],
+   "metamorphicRelations": [
+    "manifest-serialisation-invariance"
+   ],
+   "negativeControls": [
+    "content-not-checked",
+    "manifest-raw-bytes",
+    "trusts-package-key",
+    "no-trusted-root-accepted",
+    "conflicting-references-first-wins",
+    "unsupported-format-processed",
+    "resource-bound-not-enforced",
+    "report-inconsistent",
+    "leaf-index-unchecked"
+   ],
+   "referenceEngine": [
+    {
+     "target": "package-c-reference-engines",
+     "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+     "agree": 23,
+     "compared": 23,
+     "notComparable": 1
+    }
+   ],
+   "mocks": [],
+   "historicalEvidence": [
+    {
+     "source": "Package A @ 25e2f4cb1f4e",
+     "finding": "PKG-0016 (browser UNRESOLVED/BOUND_EXCEEDED vs Package C FAILED_INVALID) and PKG-0013 (different trusted-reference inputs) preserved; recorded here as diagnostics",
+     "rerunHere": false
+    }
+   ],
+   "scopeLimits": [
+    "Offline package verification only. The Registry receipt and blockchain anchoring checks in the canonical BB-17 title are BLOCKED: no genuine Compellio/blockchain service or approved sandbox; no RPC contacted."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Independent verifier build (M22, P24) with approved package format, report format and exit codes",
+    "Approved resource-bound policy (PKG-0016 BOUND_EXCEEDED vs INVALID unresolved)",
+    "Packages exported by the integrated product and trusted references obtained independently"
+   ]
+  },
+  {
+   "id": "BB-18",
+   "title": "Performance, Load and Recovery",
+   "modules": [
+    "M07",
+    "M12",
+    "M24",
+    "M11"
+   ],
+   "controls": [
+    "SC-10",
+    "SC-16"
+   ],
+   "requirements": [
+    "INN-05",
+    "ARCH-03",
+    "CMP-07"
+   ],
+   "experiments": [
+    "EXP-12"
+   ],
+   "implementationPhases": [
+    "P34",
+    "P37"
+   ],
+   "finalIndependentPhase": "P38",
+   "canonicalExecutionStatus": "NOT_EXECUTED",
+   "harnessModule": "src/veritrace_d02/scenarios/bb18.py",
+   "fixtureOperations": [
+    "work",
+    "stats",
+    "status"
+   ],
+   "customDriver": true,
+   "caseCategories": [
+    "burst-over-capacity",
+    "burst-within-capacity",
+    "interrupt-and-recover",
+    "per-request-deadline",
+    "sequential-small"
+   ],
+   "cases": 10,
+   "scoredCases": 10,
+   "diagnosticCases": 0,
+   "directiveAspects": {
+    "workload sizes": [
+     "burst-over-capacity",
+     "burst-within-capacity"
+    ],
+    "concurrency limit": [
+     "burst-within-capacity"
+    ],
+    "timeout": [
+     "per-request-deadline"
+    ],
+    "failure counts / pressure visible": [
+     "burst-over-capacity"
+    ],
+    "recovery after interruption": [
+     "interrupt-and-recover"
+    ]
+   },
+   "uncoveredDirectiveAspects": [],
+   "oracleSelfChecks": [
+    "percentile-helper",
+    "capacity-arithmetic"
+   ],
+   "metamorphicRelations": [
+    "interruption-preserves-exactly-once-effects"
+   ],
+   "negativeControls": [
+    "unbounded-admission-and-concurrency",
+    "concurrency-bound-ignored",
+    "silent-drop-under-pressure",
+    "pressure-hidden-in-stats",
+    "accepted-work-lost-on-interruption",
+    "duplicate-effects-on-recovery",
+    "deadline-ignored"
+   ],
+   "referenceEngine": [],
+   "mocks": [],
+   "historicalEvidence": [],
+   "scopeLimits": [
+    "Workloads <= 12 requests of sleep 150 ms; no throughput or capacity claim; no external system is loaded."
+   ],
+   "correctTargetStatus": "PASS",
+   "harnessStatus": "PASS",
+   "productTargets": {
+    "INTEGRATED_VERITRACE_DEPLOYMENT": "TARGET_UNAVAILABLE",
+    "APPROVED_LOCAL_API": "TARGET_UNAVAILABLE",
+    "GENUINE_COMPELLIO_REGISTRY": "TARGET_UNAVAILABLE",
+    "GENUINE_BCBCTI": "TARGET_UNAVAILABLE"
+   },
+   "formalStatus": "BLOCKED",
+   "formalPrerequisites": [
+    "Preregistered latency and recovery envelope approved before execution (EXP-12)",
+    "Integrated product deployment with scoped load interface (P34, P37) in an authorized isolated environment",
+    "Independent trace within the authorized bounded load envelope"
+   ]
+  }
+ ]
+}

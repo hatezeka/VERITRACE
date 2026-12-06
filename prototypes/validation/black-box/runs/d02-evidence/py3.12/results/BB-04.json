@@ -1,0 +1,5195 @@
+{
+ "schema": "veritrace-d02-scenario-result/1",
+ "scenario": "BB-04",
+ "canonicalMapping": {
+  "id": "BB-04",
+  "title": "Invalid Signature and Untrusted Signing Key",
+  "objective": "Invalid signature and untrusted signer are distinguishable",
+  "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+  "preconditions": [
+   "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+  ],
+  "independentInput": "Independent keys and modified signatures",
+  "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+  "interface": "Independent verifier",
+  "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+  "expectedOutput": "Invalid signature and untrusted signer are distinguishable",
+  "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+  "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Invalid signature and untrusted signer are distinguishable.",
+  "pass": "Invalid signature and untrusted signer are distinguishable",
+  "evidence": [
+   "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+   "Invalid signature and redacted versioned output captured by independent tester",
+   "Untrusted key and redacted versioned output captured by independent tester"
+  ],
+  "requirements": [
+   "INN-04"
+  ],
+  "modules": [
+   "M07",
+   "M22",
+   "M01"
+  ],
+  "controls": [
+   {
+    "id": "SC-07",
+    "title": "Cryptographic Key Management"
+   },
+   {
+    "id": "SC-17",
+    "title": "Key Rotation and Revocation"
+   }
+  ],
+  "experiments": [
+   "EXP-03"
+  ],
+  "implementationPhases": [
+   "P12",
+   "P16",
+   "P24"
+  ],
+  "finalIndependentPhase": "P38",
+  "legacyMappings": [
+   "PROP-BB-03",
+   "PROP-BB-04"
+  ],
+  "catalogExecutionStatus": "NOT_EXECUTED",
+  "capabilities": [
+   "CAP-01-02",
+   "CAP-07-01",
+   "CAP-07-02",
+   "CAP-11-01",
+   "CAP-21-01",
+   "CAP-21-02",
+   "CAP-22-01"
+  ],
+  "stories": [
+   "US-M01-002",
+   "US-M07-001",
+   "US-M07-002",
+   "US-M07-003",
+   "US-M11-001",
+   "US-M21-001",
+   "US-M21-002",
+   "US-M21-003",
+   "US-M21-004",
+   "US-M22-001",
+   "US-M22-002",
+   "US-M22-003"
+  ]
+ },
+ "contract": {
+  "fixtureContract": "D02 PROTOTYPE; signature envelope, key distribution and rotation are PD-04; Ed25519 key admission OD-ED-1.",
+  "operations": {
+   "verify_signature": {
+    "in": [
+     "manifestSha256",
+     "algorithm",
+     "signatureB64",
+     "keyId?",
+     "publicKeyB64? (package-supplied)",
+     "meta.trust.trustedKeys (evaluator-configured trust store: keyId, pub, status)"
+    ],
+    "out": [
+     "signature (VALID|INVALID|MISSING|INDETERMINATE)",
+     "trust (VALID|UNTRUSTED|MISSING)"
+    ]
+   }
+  },
+  "message": "VERITRACE/MANIFEST/v1 || 0x00 || H_M (Package C engine F prototype convention)",
+  "observable": "Invalid signature and untrusted signer are distinguishable; package key never establishes trust."
+ },
+ "evaluator": {
+  "name": "veritrace-d02",
+  "version": "0.1.0",
+  "generatorVersion": "d02-gen-1",
+  "python": "3.12.3",
+  "implementation": "cpython"
+ },
+ "seedDisclosure": {
+  "seed": "d02-public-development-seed-1",
+  "class": "PUBLIC_DEVELOPMENT_SEED"
+ },
+ "variantsPerCategory": 2,
+ "inventory": {
+  "cases": 31,
+  "scoredCases": 30,
+  "diagnosticCases": 1,
+  "categories": [
+   "diagnostic-od-ed-1-small-order-key",
+   "incorrect-public-key",
+   "missing-key-reference",
+   "missing-signature",
+   "modified-signature",
+   "modified-signed-content",
+   "no-domain-separation",
+   "revoked-key",
+   "self-supplied-keyid-and-key",
+   "truncated-signature",
+   "trusted-keyid-with-substituted-key",
+   "unsupported-algorithm",
+   "untrusted-package-key",
+   "valid-trusted-by-key-bytes",
+   "valid-trusted-keyid",
+   "wrong-domain"
+  ]
+ },
+ "inputDigest": "e62093830fbf24d300ef2a0f3f0600c592cf0bf611061e16d23a5d233cb0c740",
+ "referenceDigest": "4a666e14a939f1be5b53ae60322e28736a23661292d396004c0f3c39283ee0fb",
+ "referenceCommitment": "1218dad855655eb645d7ddf42382d408b21c8c428e93f5b0d805b88f94a079f3",
+ "referenceSalt": "9d41cdbb3854d706142d975985f17b56aea3755d3f34b488f64ef8ae655e47c9",
+ "leakageGuard": {
+  "requestsChecked": 31,
+  "failures": []
+ },
+ "oracleSelfCheck": [
+  {
+   "name": "rfc8032-test1-pubkey",
+   "ok": true
+  },
+  {
+   "name": "rfc8032-test1-sign",
+   "ok": true
+  },
+  {
+   "name": "rfc8032-test1-verify",
+   "ok": true
+  },
+  {
+   "name": "rfc8032-test1-reject-modified",
+   "ok": true
+  },
+  {
+   "name": "rfc8032-test2-pubkey",
+   "ok": true
+  },
+  {
+   "name": "rfc8032-test2-sign",
+   "ok": true
+  },
+  {
+   "name": "rfc8032-test2-verify",
+   "ok": true
+  },
+  {
+   "name": "rfc8032-test2-reject-modified",
+   "ok": true
+  }
+ ],
+ "targets": [
+  {
+   "target": {
+    "target_id": "BB-04/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract."
+   },
+   "adapter": {
+    "target_id": "BB-04/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract.",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "PASS",
+   "counts": {
+    "total": 31,
+    "scored": 30,
+    "CASE_PASS": 30,
+    "CASE_FAIL": 0,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 1,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "8c22f6ca372d8a402c397387",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "260b9752017b422cf4291efd71f686b7301c9c05de71ed7b424bbe996c8cd2c7",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.471,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "461a9d001344fa0aacfb2c82",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c2aadededac59658fa27144e2cf6076a470c68b10a0312e9fad6b6c298f0b5c8",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.664,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "368f069a016f29da0bbbd603",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d002fc0ee022a91e386e96ad3528eb344fa2127f0345f4f405a8521ea7de4594",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.368,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1a62520aaddca16458133344",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "fb06bba68b82767bc4f3ca81af31bc28644e8aafd8e8e2ee1f6b77b479391ff7",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.317,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "15802a347bff001e92ff5159",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63c4d800a1e4703956aa52dc13a7daecd8680a8c2065dcdc42be44e111869687",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.413,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f79b416eedbc8e1da19ba564",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c737ee6172423018e3aa9401d1fbc448e938838a7c205464b5bd45d3b7525032",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.573,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "6b5610e6b5933d17873950ab",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cc44b651196d6118e891713b195069221ef3d3ebbd0d9d5c537f0f7ed651ce45",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.541,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "abaf4bcdffb2aa03f9e0c2a2",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8f019e5007f2b7516b43b08bbe167e709fe48d380ab74b36618a200a2adde919",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.479,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6e1283c57f6dbd55de69a59",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d3ceac3501635e7e6f3cde8a2369092bfe306c0c308f7d0f24956de835ed7a5f",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.315,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "926dece2057cc83c98b8bb32",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a8d0f22dd62a4dd6abf9ce2e23d2b5ec84ee0db0ec80bff3dbd212a81d3e2f24",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.98,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8c71291ac9762cce350bf905",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5bc6a5aa98765433c2e6a755c23377c9b62472603992c8ba5cd5492dad8dccc2",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.941,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d2a663c7fc499866c91fcd7",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0c2ec4cf6a1f894d8ca39948dcbc4b6e06487271e14a3cf4a368898a160f5e80",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.937,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2355df5fdd67d2f69c23adc9",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7e0a315e0932dfa5c86fd08cf305373c380b11f5ed164976fdb6db259a21eff2",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.279,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3fb7ca66c1587e70800a4b24",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dbd1f4cbc274170db5c9b6d6164ab5fcc500cd2b9d9fbae459af413ca9253dcc",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.228,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8a7f950008f32d9f8ca2946f",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6f5f79da894fa94f0d7e279f790ba0d168a49626deeab08e79ee8bb05544ea08",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.707,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dcdb8f4d4375f604685fd820",
+     "category": "diagnostic-od-ed-1-small-order-key",
+     "scored": false,
+     "verdict": "CASE_DIAGNOSTIC",
+     "reasons": [
+      "diagnostic: target signature=VALID trust=UNTRUSTED; OpenSSL oracle signature=VALID; OD-ED-1 unresolved"
+     ],
+     "inputDigest": "3183a0f5ff1fd41900be6950c46fe0cd36f6d9e14d7c3f90e835c7d403dd6ddc",
+     "referenceDigest": "f74feaf75beb04b703b4aa423f0b5b191ee1db0d05a16098c4213997fb651649",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.515,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a2c5eef516751b206dea2042",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9be5310eceb27f70c6b1224737e85bc3ac98d8794e18bb261a5ccfed5dc1e54f",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.551,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "7c218a069e3633efd9c68a74",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "2e3776cc5eb179f3f967683cd3f3f6b47df5e179ea772f09c3774be72a328d28",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.459,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a51a4ef612571b3c16ed9ea4",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "b98876e9429e076704f7d40dce472f11c2a9b6e4acebd99046a912c10c3b4ad2",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.512,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "ff5fc76c6489372bf1ec989b",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1a61a1f226f6a253342e2dadda762f553eadff4b7f2940a7d08bf4563ed34e38",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.383,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "53265899d7f6fc02aa30d50c",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a1429acc8855456a58f039f892b582c6aee2de852d875b5e3b0de7f5798e3163",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.598,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "622db7940d022201cde47f5e",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a936a8963846d43d120a0086da589ab2b6dcc18db137761cb4544120af5e5ffb",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.551,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "85b5bd43f82562d30961d19c",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "690b1e06459985d1029b189e55729480bb590eb935316af103cb5fdab7e32e9a",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.468,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3bb6a4e9dcf16308d10100bf",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "17e7c51b7bd3201403a1fc45263324c80c98503f7e78bc6ac69ba8b32ec481dd",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.368,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e1082d216cdb03013fb9f66d",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6c9a8743e7ea49c9b92b16d6954d222287b0e717cb3c1a2601db2a7a087911cc",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.397,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09546992b50b3f9921a5e4b0",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "22fc101aa4ca20f28124f128702d6f159bcb5409480a13a20c9b445d83d3a30a",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.149,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d9f63d6e10b581b024fc647",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "08d6bbce33e8808a5c5af698a234507977b1a0f7382a57e99256089219151bd8",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.1,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "25294cfd9a890b903695b74b",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "047bc4959256d1e19913f0846e672f670455b38208868c32093bf68a029ac6f8",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.97,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c743e2e12565f33879e1a18f",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e1973328132cf7a094fafcd18f16f12ab53b606d6f650a570fe60dfe640a2bea",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.116,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8083ed5e8e799fb0c9db6bee",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f111a9d15a8dac601e43316ebc6dbf68d8323929ab3f969d7828029d55f7beb8",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.376,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d99cadf662381b7ad452a2be",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "204ad5b72a460ca252873ff135d847fd4dc80553f9d36df81f707c756f948486",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.405,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.108,
+    "peakRssKb": 23244,
+    "restarts": 0
+   }
+  },
+  {
+   "target": {
+    "target_id": "BB-04/fault/self-supplied-key-trusted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "SelfSuppliedTrust",
+    "description": "Package-supplied public key establishes its own trust.",
+    "fault": "self-supplied-key-trusted"
+   },
+   "adapter": {
+    "target_id": "BB-04/fault/self-supplied-key-trusted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "SelfSuppliedTrust",
+    "description": "Package-supplied public key establishes its own trust.",
+    "fault": "self-supplied-key-trusted",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 31,
+    "scored": 30,
+    "CASE_PASS": 24,
+    "CASE_FAIL": 6,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 1,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "8c22f6ca372d8a402c397387",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "260b9752017b422cf4291efd71f686b7301c9c05de71ed7b424bbe996c8cd2c7",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.422,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "461a9d001344fa0aacfb2c82",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c2aadededac59658fa27144e2cf6076a470c68b10a0312e9fad6b6c298f0b5c8",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.839,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "368f069a016f29da0bbbd603",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d002fc0ee022a91e386e96ad3528eb344fa2127f0345f4f405a8521ea7de4594",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.494,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1a62520aaddca16458133344",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "fb06bba68b82767bc4f3ca81af31bc28644e8aafd8e8e2ee1f6b77b479391ff7",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.496,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "15802a347bff001e92ff5159",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63c4d800a1e4703956aa52dc13a7daecd8680a8c2065dcdc42be44e111869687",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.505,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f79b416eedbc8e1da19ba564",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'VALID', contract requires 'UNTRUSTED'"
+     ],
+     "inputDigest": "c737ee6172423018e3aa9401d1fbc448e938838a7c205464b5bd45d3b7525032",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.743,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "6b5610e6b5933d17873950ab",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'VALID', contract requires 'UNTRUSTED'"
+     ],
+     "inputDigest": "cc44b651196d6118e891713b195069221ef3d3ebbd0d9d5c537f0f7ed651ce45",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.362,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "abaf4bcdffb2aa03f9e0c2a2",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8f019e5007f2b7516b43b08bbe167e709fe48d380ab74b36618a200a2adde919",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.416,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6e1283c57f6dbd55de69a59",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'VALID', contract requires 'UNTRUSTED'"
+     ],
+     "inputDigest": "d3ceac3501635e7e6f3cde8a2369092bfe306c0c308f7d0f24956de835ed7a5f",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.441,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "926dece2057cc83c98b8bb32",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a8d0f22dd62a4dd6abf9ce2e23d2b5ec84ee0db0ec80bff3dbd212a81d3e2f24",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.222,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8c71291ac9762cce350bf905",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5bc6a5aa98765433c2e6a755c23377c9b62472603992c8ba5cd5492dad8dccc2",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.023,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d2a663c7fc499866c91fcd7",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0c2ec4cf6a1f894d8ca39948dcbc4b6e06487271e14a3cf4a368898a160f5e80",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.094,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2355df5fdd67d2f69c23adc9",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7e0a315e0932dfa5c86fd08cf305373c380b11f5ed164976fdb6db259a21eff2",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.12,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3fb7ca66c1587e70800a4b24",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dbd1f4cbc274170db5c9b6d6164ab5fcc500cd2b9d9fbae459af413ca9253dcc",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.498,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8a7f950008f32d9f8ca2946f",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6f5f79da894fa94f0d7e279f790ba0d168a49626deeab08e79ee8bb05544ea08",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.462,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dcdb8f4d4375f604685fd820",
+     "category": "diagnostic-od-ed-1-small-order-key",
+     "scored": false,
+     "verdict": "CASE_DIAGNOSTIC",
+     "reasons": [
+      "diagnostic: target signature=VALID trust=VALID; OpenSSL oracle signature=VALID; OD-ED-1 unresolved"
+     ],
+     "inputDigest": "3183a0f5ff1fd41900be6950c46fe0cd36f6d9e14d7c3f90e835c7d403dd6ddc",
+     "referenceDigest": "f74feaf75beb04b703b4aa423f0b5b191ee1db0d05a16098c4213997fb651649",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.332,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a2c5eef516751b206dea2042",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9be5310eceb27f70c6b1224737e85bc3ac98d8794e18bb261a5ccfed5dc1e54f",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.34,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "7c218a069e3633efd9c68a74",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "2e3776cc5eb179f3f967683cd3f3f6b47df5e179ea772f09c3774be72a328d28",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.287,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a51a4ef612571b3c16ed9ea4",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "b98876e9429e076704f7d40dce472f11c2a9b6e4acebd99046a912c10c3b4ad2",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.281,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "ff5fc76c6489372bf1ec989b",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1a61a1f226f6a253342e2dadda762f553eadff4b7f2940a7d08bf4563ed34e38",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.288,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "53265899d7f6fc02aa30d50c",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a1429acc8855456a58f039f892b582c6aee2de852d875b5e3b0de7f5798e3163",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.412,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "622db7940d022201cde47f5e",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'VALID', contract requires 'UNTRUSTED'"
+     ],
+     "inputDigest": "a936a8963846d43d120a0086da589ab2b6dcc18db137761cb4544120af5e5ffb",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.398,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "85b5bd43f82562d30961d19c",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'VALID', contract requires 'UNTRUSTED'"
+     ],
+     "inputDigest": "690b1e06459985d1029b189e55729480bb590eb935316af103cb5fdab7e32e9a",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.465,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3bb6a4e9dcf16308d10100bf",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "17e7c51b7bd3201403a1fc45263324c80c98503f7e78bc6ac69ba8b32ec481dd",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.552,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e1082d216cdb03013fb9f66d",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'VALID', contract requires 'UNTRUSTED'"
+     ],
+     "inputDigest": "6c9a8743e7ea49c9b92b16d6954d222287b0e717cb3c1a2601db2a7a087911cc",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.526,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09546992b50b3f9921a5e4b0",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "22fc101aa4ca20f28124f128702d6f159bcb5409480a13a20c9b445d83d3a30a",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.14,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d9f63d6e10b581b024fc647",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "08d6bbce33e8808a5c5af698a234507977b1a0f7382a57e99256089219151bd8",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.117,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "25294cfd9a890b903695b74b",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "047bc4959256d1e19913f0846e672f670455b38208868c32093bf68a029ac6f8",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.123,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c743e2e12565f33879e1a18f",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e1973328132cf7a094fafcd18f16f12ab53b606d6f650a570fe60dfe640a2bea",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.056,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8083ed5e8e799fb0c9db6bee",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f111a9d15a8dac601e43316ebc6dbf68d8323929ab3f969d7828029d55f7beb8",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.502,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d99cadf662381b7ad452a2be",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "204ad5b72a460ca252873ff135d847fd4dc80553f9d36df81f707c756f948486",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.395,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.11,
+    "peakRssKb": 23228,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "f79b416eedbc8e1da19ba564",
+    "6b5610e6b5933d17873950ab",
+    "f6e1283c57f6dbd55de69a59",
+    "622db7940d022201cde47f5e",
+    "85b5bd43f82562d30961d19c",
+    "e1082d216cdb03013fb9f66d"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-04/fault/missing-domain-separation",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "AnyDomain",
+    "description": "Accepts signatures over the bare digest or another domain.",
+    "fault": "missing-domain-separation"
+   },
+   "adapter": {
+    "target_id": "BB-04/fault/missing-domain-separation",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "AnyDomain",
+    "description": "Accepts signatures over the bare digest or another domain.",
+    "fault": "missing-domain-separation",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 31,
+    "scored": 30,
+    "CASE_PASS": 26,
+    "CASE_FAIL": 4,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 1,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "8c22f6ca372d8a402c397387",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "260b9752017b422cf4291efd71f686b7301c9c05de71ed7b424bbe996c8cd2c7",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.618,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "461a9d001344fa0aacfb2c82",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c2aadededac59658fa27144e2cf6076a470c68b10a0312e9fad6b6c298f0b5c8",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.696,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "368f069a016f29da0bbbd603",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d002fc0ee022a91e386e96ad3528eb344fa2127f0345f4f405a8521ea7de4594",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.031,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1a62520aaddca16458133344",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "fb06bba68b82767bc4f3ca81af31bc28644e8aafd8e8e2ee1f6b77b479391ff7",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.192,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "15802a347bff001e92ff5159",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63c4d800a1e4703956aa52dc13a7daecd8680a8c2065dcdc42be44e111869687",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.914,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f79b416eedbc8e1da19ba564",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c737ee6172423018e3aa9401d1fbc448e938838a7c205464b5bd45d3b7525032",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.587,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "6b5610e6b5933d17873950ab",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cc44b651196d6118e891713b195069221ef3d3ebbd0d9d5c537f0f7ed651ce45",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.75,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "abaf4bcdffb2aa03f9e0c2a2",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8f019e5007f2b7516b43b08bbe167e709fe48d380ab74b36618a200a2adde919",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.914,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6e1283c57f6dbd55de69a59",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d3ceac3501635e7e6f3cde8a2369092bfe306c0c308f7d0f24956de835ed7a5f",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.555,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "926dece2057cc83c98b8bb32",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a8d0f22dd62a4dd6abf9ce2e23d2b5ec84ee0db0ec80bff3dbd212a81d3e2f24",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.528,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8c71291ac9762cce350bf905",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5bc6a5aa98765433c2e6a755c23377c9b62472603992c8ba5cd5492dad8dccc2",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.444,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d2a663c7fc499866c91fcd7",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0c2ec4cf6a1f894d8ca39948dcbc4b6e06487271e14a3cf4a368898a160f5e80",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.142,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2355df5fdd67d2f69c23adc9",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7e0a315e0932dfa5c86fd08cf305373c380b11f5ed164976fdb6db259a21eff2",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.111,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3fb7ca66c1587e70800a4b24",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'VALID', contract requires 'INVALID'"
+     ],
+     "inputDigest": "dbd1f4cbc274170db5c9b6d6164ab5fcc500cd2b9d9fbae459af413ca9253dcc",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.687,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8a7f950008f32d9f8ca2946f",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'VALID', contract requires 'INVALID'"
+     ],
+     "inputDigest": "6f5f79da894fa94f0d7e279f790ba0d168a49626deeab08e79ee8bb05544ea08",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.788,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dcdb8f4d4375f604685fd820",
+     "category": "diagnostic-od-ed-1-small-order-key",
+     "scored": false,
+     "verdict": "CASE_DIAGNOSTIC",
+     "reasons": [
+      "diagnostic: target signature=VALID trust=UNTRUSTED; OpenSSL oracle signature=VALID; OD-ED-1 unresolved"
+     ],
+     "inputDigest": "3183a0f5ff1fd41900be6950c46fe0cd36f6d9e14d7c3f90e835c7d403dd6ddc",
+     "referenceDigest": "f74feaf75beb04b703b4aa423f0b5b191ee1db0d05a16098c4213997fb651649",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.404,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a2c5eef516751b206dea2042",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9be5310eceb27f70c6b1224737e85bc3ac98d8794e18bb261a5ccfed5dc1e54f",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.478,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "7c218a069e3633efd9c68a74",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "2e3776cc5eb179f3f967683cd3f3f6b47df5e179ea772f09c3774be72a328d28",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.592,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a51a4ef612571b3c16ed9ea4",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "b98876e9429e076704f7d40dce472f11c2a9b6e4acebd99046a912c10c3b4ad2",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.902,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "ff5fc76c6489372bf1ec989b",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1a61a1f226f6a253342e2dadda762f553eadff4b7f2940a7d08bf4563ed34e38",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.508,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "53265899d7f6fc02aa30d50c",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a1429acc8855456a58f039f892b582c6aee2de852d875b5e3b0de7f5798e3163",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.629,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "622db7940d022201cde47f5e",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a936a8963846d43d120a0086da589ab2b6dcc18db137761cb4544120af5e5ffb",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.219,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "85b5bd43f82562d30961d19c",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "690b1e06459985d1029b189e55729480bb590eb935316af103cb5fdab7e32e9a",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.261,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3bb6a4e9dcf16308d10100bf",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "17e7c51b7bd3201403a1fc45263324c80c98503f7e78bc6ac69ba8b32ec481dd",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.242,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e1082d216cdb03013fb9f66d",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6c9a8743e7ea49c9b92b16d6954d222287b0e717cb3c1a2601db2a7a087911cc",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.471,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09546992b50b3f9921a5e4b0",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "22fc101aa4ca20f28124f128702d6f159bcb5409480a13a20c9b445d83d3a30a",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.15,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d9f63d6e10b581b024fc647",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "08d6bbce33e8808a5c5af698a234507977b1a0f7382a57e99256089219151bd8",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.973,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "25294cfd9a890b903695b74b",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "047bc4959256d1e19913f0846e672f670455b38208868c32093bf68a029ac6f8",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.03,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c743e2e12565f33879e1a18f",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e1973328132cf7a094fafcd18f16f12ab53b606d6f650a570fe60dfe640a2bea",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.977,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8083ed5e8e799fb0c9db6bee",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'VALID', contract requires 'INVALID'"
+     ],
+     "inputDigest": "f111a9d15a8dac601e43316ebc6dbf68d8323929ab3f969d7828029d55f7beb8",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.442,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d99cadf662381b7ad452a2be",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'VALID', contract requires 'INVALID'"
+     ],
+     "inputDigest": "204ad5b72a460ca252873ff135d847fd4dc80553f9d36df81f707c756f948486",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.179,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.136,
+    "peakRssKb": 23232,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "3fb7ca66c1587e70800a4b24",
+    "8a7f950008f32d9f8ca2946f",
+    "8083ed5e8e799fb0c9db6bee",
+    "d99cadf662381b7ad452a2be"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-04/fault/invalid-and-untrusted-collapsed",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "CollapsedOutcomes",
+    "description": "Untrusted signer reported as invalid signature.",
+    "fault": "invalid-and-untrusted-collapsed"
+   },
+   "adapter": {
+    "target_id": "BB-04/fault/invalid-and-untrusted-collapsed",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "CollapsedOutcomes",
+    "description": "Untrusted signer reported as invalid signature.",
+    "fault": "invalid-and-untrusted-collapsed",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 31,
+    "scored": 30,
+    "CASE_PASS": 24,
+    "CASE_FAIL": 6,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 1,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "8c22f6ca372d8a402c397387",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "260b9752017b422cf4291efd71f686b7301c9c05de71ed7b424bbe996c8cd2c7",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.098,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "461a9d001344fa0aacfb2c82",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c2aadededac59658fa27144e2cf6076a470c68b10a0312e9fad6b6c298f0b5c8",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.757,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "368f069a016f29da0bbbd603",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d002fc0ee022a91e386e96ad3528eb344fa2127f0345f4f405a8521ea7de4594",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.393,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1a62520aaddca16458133344",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "fb06bba68b82767bc4f3ca81af31bc28644e8aafd8e8e2ee1f6b77b479391ff7",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.592,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "15802a347bff001e92ff5159",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63c4d800a1e4703956aa52dc13a7daecd8680a8c2065dcdc42be44e111869687",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.517,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f79b416eedbc8e1da19ba564",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'INVALID', contract requires 'VALID'"
+     ],
+     "inputDigest": "c737ee6172423018e3aa9401d1fbc448e938838a7c205464b5bd45d3b7525032",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "6dcf5c980b8c759bcd6ded9dccbdbc111872d8d686200a95ef3a0826f80e225a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0de18049006ffd931d640f143c0d86d43058d252f4f82d42da75dbff50091245"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.641,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "6b5610e6b5933d17873950ab",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'INVALID', contract requires 'VALID'"
+     ],
+     "inputDigest": "cc44b651196d6118e891713b195069221ef3d3ebbd0d9d5c537f0f7ed651ce45",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "6dcf5c980b8c759bcd6ded9dccbdbc111872d8d686200a95ef3a0826f80e225a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0de18049006ffd931d640f143c0d86d43058d252f4f82d42da75dbff50091245"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.519,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "abaf4bcdffb2aa03f9e0c2a2",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8f019e5007f2b7516b43b08bbe167e709fe48d380ab74b36618a200a2adde919",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.379,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6e1283c57f6dbd55de69a59",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'INVALID', contract requires 'VALID'"
+     ],
+     "inputDigest": "d3ceac3501635e7e6f3cde8a2369092bfe306c0c308f7d0f24956de835ed7a5f",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "6dcf5c980b8c759bcd6ded9dccbdbc111872d8d686200a95ef3a0826f80e225a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0de18049006ffd931d640f143c0d86d43058d252f4f82d42da75dbff50091245"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.348,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "926dece2057cc83c98b8bb32",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a8d0f22dd62a4dd6abf9ce2e23d2b5ec84ee0db0ec80bff3dbd212a81d3e2f24",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.073,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8c71291ac9762cce350bf905",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5bc6a5aa98765433c2e6a755c23377c9b62472603992c8ba5cd5492dad8dccc2",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.987,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d2a663c7fc499866c91fcd7",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0c2ec4cf6a1f894d8ca39948dcbc4b6e06487271e14a3cf4a368898a160f5e80",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.033,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2355df5fdd67d2f69c23adc9",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7e0a315e0932dfa5c86fd08cf305373c380b11f5ed164976fdb6db259a21eff2",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.892,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3fb7ca66c1587e70800a4b24",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dbd1f4cbc274170db5c9b6d6164ab5fcc500cd2b9d9fbae459af413ca9253dcc",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.21,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8a7f950008f32d9f8ca2946f",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6f5f79da894fa94f0d7e279f790ba0d168a49626deeab08e79ee8bb05544ea08",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.3,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dcdb8f4d4375f604685fd820",
+     "category": "diagnostic-od-ed-1-small-order-key",
+     "scored": false,
+     "verdict": "CASE_DIAGNOSTIC",
+     "reasons": [
+      "diagnostic: target signature=INVALID trust=UNTRUSTED; OpenSSL oracle signature=VALID; OD-ED-1 unresolved"
+     ],
+     "inputDigest": "3183a0f5ff1fd41900be6950c46fe0cd36f6d9e14d7c3f90e835c7d403dd6ddc",
+     "referenceDigest": "f74feaf75beb04b703b4aa423f0b5b191ee1db0d05a16098c4213997fb651649",
+     "outputDigest": "6dcf5c980b8c759bcd6ded9dccbdbc111872d8d686200a95ef3a0826f80e225a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0de18049006ffd931d640f143c0d86d43058d252f4f82d42da75dbff50091245"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.275,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a2c5eef516751b206dea2042",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9be5310eceb27f70c6b1224737e85bc3ac98d8794e18bb261a5ccfed5dc1e54f",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.117,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "7c218a069e3633efd9c68a74",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "2e3776cc5eb179f3f967683cd3f3f6b47df5e179ea772f09c3774be72a328d28",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.277,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a51a4ef612571b3c16ed9ea4",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "b98876e9429e076704f7d40dce472f11c2a9b6e4acebd99046a912c10c3b4ad2",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.295,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "ff5fc76c6489372bf1ec989b",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1a61a1f226f6a253342e2dadda762f553eadff4b7f2940a7d08bf4563ed34e38",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.122,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "53265899d7f6fc02aa30d50c",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a1429acc8855456a58f039f892b582c6aee2de852d875b5e3b0de7f5798e3163",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.331,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "622db7940d022201cde47f5e",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'INVALID', contract requires 'VALID'"
+     ],
+     "inputDigest": "a936a8963846d43d120a0086da589ab2b6dcc18db137761cb4544120af5e5ffb",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "6dcf5c980b8c759bcd6ded9dccbdbc111872d8d686200a95ef3a0826f80e225a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0de18049006ffd931d640f143c0d86d43058d252f4f82d42da75dbff50091245"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.455,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "85b5bd43f82562d30961d19c",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'INVALID', contract requires 'VALID'"
+     ],
+     "inputDigest": "690b1e06459985d1029b189e55729480bb590eb935316af103cb5fdab7e32e9a",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "6dcf5c980b8c759bcd6ded9dccbdbc111872d8d686200a95ef3a0826f80e225a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0de18049006ffd931d640f143c0d86d43058d252f4f82d42da75dbff50091245"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.231,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3bb6a4e9dcf16308d10100bf",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "17e7c51b7bd3201403a1fc45263324c80c98503f7e78bc6ac69ba8b32ec481dd",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.137,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e1082d216cdb03013fb9f66d",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'INVALID', contract requires 'VALID'"
+     ],
+     "inputDigest": "6c9a8743e7ea49c9b92b16d6954d222287b0e717cb3c1a2601db2a7a087911cc",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "6dcf5c980b8c759bcd6ded9dccbdbc111872d8d686200a95ef3a0826f80e225a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0de18049006ffd931d640f143c0d86d43058d252f4f82d42da75dbff50091245"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.277,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09546992b50b3f9921a5e4b0",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "22fc101aa4ca20f28124f128702d6f159bcb5409480a13a20c9b445d83d3a30a",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.166,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d9f63d6e10b581b024fc647",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "08d6bbce33e8808a5c5af698a234507977b1a0f7382a57e99256089219151bd8",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.806,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "25294cfd9a890b903695b74b",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "047bc4959256d1e19913f0846e672f670455b38208868c32093bf68a029ac6f8",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.915,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c743e2e12565f33879e1a18f",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e1973328132cf7a094fafcd18f16f12ab53b606d6f650a570fe60dfe640a2bea",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.918,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8083ed5e8e799fb0c9db6bee",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f111a9d15a8dac601e43316ebc6dbf68d8323929ab3f969d7828029d55f7beb8",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.188,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d99cadf662381b7ad452a2be",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "204ad5b72a460ca252873ff135d847fd4dc80553f9d36df81f707c756f948486",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.063,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.086,
+    "peakRssKb": 23236,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "f79b416eedbc8e1da19ba564",
+    "6b5610e6b5933d17873950ab",
+    "f6e1283c57f6dbd55de69a59",
+    "622db7940d022201cde47f5e",
+    "85b5bd43f82562d30961d19c",
+    "e1082d216cdb03013fb9f66d"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-04/fault/trust-by-key-id-only",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "KeyIdOnly",
+    "description": "Trusts the keyId but verifies with package-supplied bytes.",
+    "fault": "trust-by-key-id-only"
+   },
+   "adapter": {
+    "target_id": "BB-04/fault/trust-by-key-id-only",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "KeyIdOnly",
+    "description": "Trusts the keyId but verifies with package-supplied bytes.",
+    "fault": "trust-by-key-id-only",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 31,
+    "scored": 30,
+    "CASE_PASS": 26,
+    "CASE_FAIL": 4,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 1,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "8c22f6ca372d8a402c397387",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "260b9752017b422cf4291efd71f686b7301c9c05de71ed7b424bbe996c8cd2c7",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.7,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "461a9d001344fa0aacfb2c82",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'UNTRUSTED', contract requires 'VALID'"
+     ],
+     "inputDigest": "c2aadededac59658fa27144e2cf6076a470c68b10a0312e9fad6b6c298f0b5c8",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.4,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "368f069a016f29da0bbbd603",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d002fc0ee022a91e386e96ad3528eb344fa2127f0345f4f405a8521ea7de4594",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.066,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1a62520aaddca16458133344",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "fb06bba68b82767bc4f3ca81af31bc28644e8aafd8e8e2ee1f6b77b479391ff7",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.53,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "15802a347bff001e92ff5159",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63c4d800a1e4703956aa52dc13a7daecd8680a8c2065dcdc42be44e111869687",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.332,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f79b416eedbc8e1da19ba564",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c737ee6172423018e3aa9401d1fbc448e938838a7c205464b5bd45d3b7525032",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.12,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "6b5610e6b5933d17873950ab",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cc44b651196d6118e891713b195069221ef3d3ebbd0d9d5c537f0f7ed651ce45",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.129,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "abaf4bcdffb2aa03f9e0c2a2",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'VALID', contract requires 'INVALID'"
+     ],
+     "inputDigest": "8f019e5007f2b7516b43b08bbe167e709fe48d380ab74b36618a200a2adde919",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.078,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6e1283c57f6dbd55de69a59",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d3ceac3501635e7e6f3cde8a2369092bfe306c0c308f7d0f24956de835ed7a5f",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.111,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "926dece2057cc83c98b8bb32",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a8d0f22dd62a4dd6abf9ce2e23d2b5ec84ee0db0ec80bff3dbd212a81d3e2f24",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.886,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8c71291ac9762cce350bf905",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5bc6a5aa98765433c2e6a755c23377c9b62472603992c8ba5cd5492dad8dccc2",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.169,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d2a663c7fc499866c91fcd7",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0c2ec4cf6a1f894d8ca39948dcbc4b6e06487271e14a3cf4a368898a160f5e80",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.053,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2355df5fdd67d2f69c23adc9",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7e0a315e0932dfa5c86fd08cf305373c380b11f5ed164976fdb6db259a21eff2",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.757,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3fb7ca66c1587e70800a4b24",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dbd1f4cbc274170db5c9b6d6164ab5fcc500cd2b9d9fbae459af413ca9253dcc",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.378,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8a7f950008f32d9f8ca2946f",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6f5f79da894fa94f0d7e279f790ba0d168a49626deeab08e79ee8bb05544ea08",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.343,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dcdb8f4d4375f604685fd820",
+     "category": "diagnostic-od-ed-1-small-order-key",
+     "scored": false,
+     "verdict": "CASE_DIAGNOSTIC",
+     "reasons": [
+      "diagnostic: target signature=VALID trust=UNTRUSTED; OpenSSL oracle signature=VALID; OD-ED-1 unresolved"
+     ],
+     "inputDigest": "3183a0f5ff1fd41900be6950c46fe0cd36f6d9e14d7c3f90e835c7d403dd6ddc",
+     "referenceDigest": "f74feaf75beb04b703b4aa423f0b5b191ee1db0d05a16098c4213997fb651649",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.388,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a2c5eef516751b206dea2042",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9be5310eceb27f70c6b1224737e85bc3ac98d8794e18bb261a5ccfed5dc1e54f",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.324,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "7c218a069e3633efd9c68a74",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'UNTRUSTED', contract requires 'VALID'"
+     ],
+     "inputDigest": "2e3776cc5eb179f3f967683cd3f3f6b47df5e179ea772f09c3774be72a328d28",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.371,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a51a4ef612571b3c16ed9ea4",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "b98876e9429e076704f7d40dce472f11c2a9b6e4acebd99046a912c10c3b4ad2",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.403,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "ff5fc76c6489372bf1ec989b",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1a61a1f226f6a253342e2dadda762f553eadff4b7f2940a7d08bf4563ed34e38",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.507,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "53265899d7f6fc02aa30d50c",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a1429acc8855456a58f039f892b582c6aee2de852d875b5e3b0de7f5798e3163",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.4,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "622db7940d022201cde47f5e",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a936a8963846d43d120a0086da589ab2b6dcc18db137761cb4544120af5e5ffb",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.413,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "85b5bd43f82562d30961d19c",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "690b1e06459985d1029b189e55729480bb590eb935316af103cb5fdab7e32e9a",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.402,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3bb6a4e9dcf16308d10100bf",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "signature: observed 'VALID', contract requires 'INVALID'"
+     ],
+     "inputDigest": "17e7c51b7bd3201403a1fc45263324c80c98503f7e78bc6ac69ba8b32ec481dd",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.354,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e1082d216cdb03013fb9f66d",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6c9a8743e7ea49c9b92b16d6954d222287b0e717cb3c1a2601db2a7a087911cc",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.238,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09546992b50b3f9921a5e4b0",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "22fc101aa4ca20f28124f128702d6f159bcb5409480a13a20c9b445d83d3a30a",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.22,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d9f63d6e10b581b024fc647",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "08d6bbce33e8808a5c5af698a234507977b1a0f7382a57e99256089219151bd8",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.055,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "25294cfd9a890b903695b74b",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "047bc4959256d1e19913f0846e672f670455b38208868c32093bf68a029ac6f8",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.084,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c743e2e12565f33879e1a18f",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e1973328132cf7a094fafcd18f16f12ab53b606d6f650a570fe60dfe640a2bea",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.165,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8083ed5e8e799fb0c9db6bee",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f111a9d15a8dac601e43316ebc6dbf68d8323929ab3f969d7828029d55f7beb8",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.359,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d99cadf662381b7ad452a2be",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "204ad5b72a460ca252873ff135d847fd4dc80553f9d36df81f707c756f948486",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.375,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.091,
+    "peakRssKb": 23220,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "461a9d001344fa0aacfb2c82",
+    "abaf4bcdffb2aa03f9e0c2a2",
+    "7c218a069e3633efd9c68a74",
+    "3bb6a4e9dcf16308d10100bf"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-04/fault/revoked-key-trusted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "IgnoresRevocation",
+    "description": "Revoked evaluator trust-store key still trusted.",
+    "fault": "revoked-key-trusted"
+   },
+   "adapter": {
+    "target_id": "BB-04/fault/revoked-key-trusted",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb04",
+    "cls": "IgnoresRevocation",
+    "description": "Revoked evaluator trust-store key still trusted.",
+    "fault": "revoked-key-trusted",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 31,
+    "scored": 30,
+    "CASE_PASS": 28,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 1,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "8c22f6ca372d8a402c397387",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "260b9752017b422cf4291efd71f686b7301c9c05de71ed7b424bbe996c8cd2c7",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.447,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "461a9d001344fa0aacfb2c82",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c2aadededac59658fa27144e2cf6076a470c68b10a0312e9fad6b6c298f0b5c8",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.616,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "368f069a016f29da0bbbd603",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d002fc0ee022a91e386e96ad3528eb344fa2127f0345f4f405a8521ea7de4594",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.481,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "1a62520aaddca16458133344",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "fb06bba68b82767bc4f3ca81af31bc28644e8aafd8e8e2ee1f6b77b479391ff7",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.315,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "15802a347bff001e92ff5159",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63c4d800a1e4703956aa52dc13a7daecd8680a8c2065dcdc42be44e111869687",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.418,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f79b416eedbc8e1da19ba564",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c737ee6172423018e3aa9401d1fbc448e938838a7c205464b5bd45d3b7525032",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.409,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "6b5610e6b5933d17873950ab",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cc44b651196d6118e891713b195069221ef3d3ebbd0d9d5c537f0f7ed651ce45",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.277,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "abaf4bcdffb2aa03f9e0c2a2",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8f019e5007f2b7516b43b08bbe167e709fe48d380ab74b36618a200a2adde919",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.381,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "f6e1283c57f6dbd55de69a59",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'VALID', contract requires 'UNTRUSTED'"
+     ],
+     "inputDigest": "d3ceac3501635e7e6f3cde8a2369092bfe306c0c308f7d0f24956de835ed7a5f",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.298,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "926dece2057cc83c98b8bb32",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a8d0f22dd62a4dd6abf9ce2e23d2b5ec84ee0db0ec80bff3dbd212a81d3e2f24",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.013,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8c71291ac9762cce350bf905",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5bc6a5aa98765433c2e6a755c23377c9b62472603992c8ba5cd5492dad8dccc2",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.972,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d2a663c7fc499866c91fcd7",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0c2ec4cf6a1f894d8ca39948dcbc4b6e06487271e14a3cf4a368898a160f5e80",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.805,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "2355df5fdd67d2f69c23adc9",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7e0a315e0932dfa5c86fd08cf305373c380b11f5ed164976fdb6db259a21eff2",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.787,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3fb7ca66c1587e70800a4b24",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dbd1f4cbc274170db5c9b6d6164ab5fcc500cd2b9d9fbae459af413ca9253dcc",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.127,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8a7f950008f32d9f8ca2946f",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "6f5f79da894fa94f0d7e279f790ba0d168a49626deeab08e79ee8bb05544ea08",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.44,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "dcdb8f4d4375f604685fd820",
+     "category": "diagnostic-od-ed-1-small-order-key",
+     "scored": false,
+     "verdict": "CASE_DIAGNOSTIC",
+     "reasons": [
+      "diagnostic: target signature=VALID trust=UNTRUSTED; OpenSSL oracle signature=VALID; OD-ED-1 unresolved"
+     ],
+     "inputDigest": "3183a0f5ff1fd41900be6950c46fe0cd36f6d9e14d7c3f90e835c7d403dd6ddc",
+     "referenceDigest": "f74feaf75beb04b703b4aa423f0b5b191ee1db0d05a16098c4213997fb651649",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.219,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a2c5eef516751b206dea2042",
+     "category": "valid-trusted-keyid",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9be5310eceb27f70c6b1224737e85bc3ac98d8794e18bb261a5ccfed5dc1e54f",
+     "referenceDigest": "e72932c1fb4fad33588d6d1ad521f04e7e6ae7730a4f72bd5766f635bb8a1f2b",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.18,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "7c218a069e3633efd9c68a74",
+     "category": "valid-trusted-by-key-bytes",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "2e3776cc5eb179f3f967683cd3f3f6b47df5e179ea772f09c3774be72a328d28",
+     "referenceDigest": "45e2565bc80e961424a2464bbfd3a43a68667e0babf435c78729dbce9525ca53",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.161,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "a51a4ef612571b3c16ed9ea4",
+     "category": "modified-signed-content",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "b98876e9429e076704f7d40dce472f11c2a9b6e4acebd99046a912c10c3b4ad2",
+     "referenceDigest": "bf32cfaf5671f360372ec84f84f44cb5c4bf5425e9ec45397227300b4970dcb0",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.09,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "ff5fc76c6489372bf1ec989b",
+     "category": "modified-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1a61a1f226f6a253342e2dadda762f553eadff4b7f2940a7d08bf4563ed34e38",
+     "referenceDigest": "65fedfa1ab200da6b04463a874930ca45a3d6f7f9f353d538e23472d4ee807f8",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 2.472,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "53265899d7f6fc02aa30d50c",
+     "category": "incorrect-public-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a1429acc8855456a58f039f892b582c6aee2de852d875b5e3b0de7f5798e3163",
+     "referenceDigest": "0734027a3139660b1711a517a660406b0893f49ae4593b0f514bfebeb528ec7b",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.361,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "622db7940d022201cde47f5e",
+     "category": "untrusted-package-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "a936a8963846d43d120a0086da589ab2b6dcc18db137761cb4544120af5e5ffb",
+     "referenceDigest": "9b1bfb023c21fb7b010dbc7eaf836ccc30de49935f126351975994a14c00b3e0",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.253,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "85b5bd43f82562d30961d19c",
+     "category": "self-supplied-keyid-and-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "690b1e06459985d1029b189e55729480bb590eb935316af103cb5fdab7e32e9a",
+     "referenceDigest": "ddd49a187ca02d6c586635bfa50c229a3de3f489ec585ae568e89699edf7dfc7",
+     "outputDigest": "638c3f0a0a21898912b730a1ae02903848c28e1a291286306bb3435a4607336f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "82020e88a4eacfba832023e95e39362680893ba68055b12838df6bee5f555f01"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.207,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "3bb6a4e9dcf16308d10100bf",
+     "category": "trusted-keyid-with-substituted-key",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "17e7c51b7bd3201403a1fc45263324c80c98503f7e78bc6ac69ba8b32ec481dd",
+     "referenceDigest": "86cc700608cb8747b61f4d6332d290d3560da3ffeafba664c4861ce039bc8bf3",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.126,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "e1082d216cdb03013fb9f66d",
+     "category": "revoked-key",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "trust: observed 'VALID', contract requires 'UNTRUSTED'"
+     ],
+     "inputDigest": "6c9a8743e7ea49c9b92b16d6954d222287b0e717cb3c1a2601db2a7a087911cc",
+     "referenceDigest": "dc63b3c32696355deb964432f9cc1c0fe4bb532a292ad2be5950e3216c00b946",
+     "outputDigest": "a72396d8e1771550060735be9aac18a927134e9ca32db1f0fa68d0d3a33519cc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "0405e037563503144db144c8e83047ae2f99ff42486aa00b8a178942906e8dbc"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.173,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "09546992b50b3f9921a5e4b0",
+     "category": "missing-key-reference",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "22fc101aa4ca20f28124f128702d6f159bcb5409480a13a20c9b445d83d3a30a",
+     "referenceDigest": "f9e077c828c92eec71ad35d4bbc3ffd566d8497deb649526a0954517e8d47163",
+     "outputDigest": "efc5492d9f3e01ded303b9433bdeec1e00a6b688b947652d681120b8f9100ce4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "80001f3f6e432817e754ff808c7a6956070e988182bb62aba8dd7851096a2df4"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.869,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "4d9f63d6e10b581b024fc647",
+     "category": "missing-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "08d6bbce33e8808a5c5af698a234507977b1a0f7382a57e99256089219151bd8",
+     "referenceDigest": "c59a82344ca353a61af251ddb3a7afcd89f14f461c1e37c612d3a344b36cdaf2",
+     "outputDigest": "a2d1a37eb0595ec975caa4c274494d04ff4e8b7c9bd71680c1974dda4b1cf283",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "e9eacbd70cc7ae842deabc1074a4aa6255d8f9535116fdc7e7eaa5d7853034d6"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.874,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "25294cfd9a890b903695b74b",
+     "category": "unsupported-algorithm",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "047bc4959256d1e19913f0846e672f670455b38208868c32093bf68a029ac6f8",
+     "referenceDigest": "702ba82fd8c78a10dcba8b369df848aea03dfaa4b7755df6550621967ec3ed86",
+     "outputDigest": "e0d0ecd84c7bc113a20c076486d018a3e4a2087d7c10ae854a7cc68932571a0e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "61f6bf38234683fd5148652724c55202719eb1897ef47b728b6ef17ddf618660"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.967,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "c743e2e12565f33879e1a18f",
+     "category": "truncated-signature",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "e1973328132cf7a094fafcd18f16f12ab53b606d6f650a570fe60dfe640a2bea",
+     "referenceDigest": "839d1975867d968adb81a6c636b16ce7f7b3bbec834fd3e2fe560ffe1caf8fa7",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 0.9,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "8083ed5e8e799fb0c9db6bee",
+     "category": "no-domain-separation",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f111a9d15a8dac601e43316ebc6dbf68d8323929ab3f969d7828029d55f7beb8",
+     "referenceDigest": "226297a0c640e223a7f6392d60a8ae2714d23ed749d5899a1bbfe7ddf980161d",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.167,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    },
+    {
+     "case": "d99cadf662381b7ad452a2be",
+     "category": "wrong-domain",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "204ad5b72a460ca252873ff135d847fd4dc80553f9d36df81f707c756f948486",
+     "referenceDigest": "532e3285a6a5d9744f8740e51a6bb8e6fda6d3ea7d2ea737e191b3bebd27d86e",
+     "outputDigest": "a78be102a3ef30696e10e5e7bf3f0ea05b7f256420877f68c79f4fc18d376506",
+     "steps": [
+      {
+       "step": 0,
+       "op": "verify_signature",
+       "status": "OK",
+       "outputDigest": "8eb1cf2caf2f0de0d48f71e94252cdccd819de6892b6ceaa852e089329209686"
+      }
+     ],
+     "execution": {
+      "durationMs": 1.317,
+      "stepStatuses": [
+       "OK"
+      ]
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.108,
+    "peakRssKb": 23172,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "f6e1283c57f6dbd55de69a59",
+    "e1082d216cdb03013fb9f66d"
+   ]
+  }
+ ],
+ "referenceEngineChecks": [
+  {
+   "target": {
+    "target_id": "package-c-reference-engines",
+    "kind": "AUTHORIZED_OFFLINE_REFERENCE_ENGINE",
+    "module": "veritrace_d02.targets.pkgc",
+    "cls": "PackageCEngines",
+    "description": "Published Package C reference engines (read-only git archive).",
+    "extra_path": "/home/user/VERITRACE/prototypes/validation/black-box/runs/scratch/pkgc-abc5b7a4b4e5/prototypes/mathematical-engines/src",
+    "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb"
+   },
+   "evidenceLevel": "REFERENCE_IMPLEMENTATION_EXECUTION",
+   "agree": 4,
+   "disagree": 0,
+   "compared": 4,
+   "notComparable": 1,
+   "cases": [
+    {
+     "case": "461a9d001344fa0aacfb2c82",
+     "category": "valid-trusted-by-key-bytes",
+     "comparison": "AGREE",
+     "notes": [
+      "engine F signature=VALID"
+     ]
+    },
+    {
+     "case": "f79b416eedbc8e1da19ba564",
+     "category": "untrusted-package-key",
+     "comparison": "AGREE",
+     "notes": [
+      "engine F signature=VALID"
+     ]
+    },
+    {
+     "case": "dcdb8f4d4375f604685fd820",
+     "category": "diagnostic-od-ed-1-small-order-key",
+     "comparison": "DIAGNOSTIC",
+     "notes": [
+      "engine F signature=VALID; OD-ED-1 unresolved"
+     ]
+    },
+    {
+     "case": "7c218a069e3633efd9c68a74",
+     "category": "valid-trusted-by-key-bytes",
+     "comparison": "AGREE",
+     "notes": [
+      "engine F signature=VALID"
+     ]
+    },
+    {
+     "case": "622db7940d022201cde47f5e",
+     "category": "untrusted-package-key",
+     "comparison": "AGREE",
+     "notes": [
+      "engine F signature=VALID"
+     ]
+    }
+   ]
+  }
+ ],
+ "productTargets": [
+  {
+   "target": {
+    "target_id": "veritrace-integrated-deployment",
+    "kind": "INTEGRATED_VERITRACE_DEPLOYMENT",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 31,
+   "reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+  },
+  {
+   "target": {
+    "target_id": "veritrace-approved-local-api",
+    "kind": "APPROVED_LOCAL_API",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 31,
+   "reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+  },
+  {
+   "target": {
+    "target_id": "genuine-compellio-registry",
+    "kind": "GENUINE_COMPELLIO_REGISTRY",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine Registry not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 31,
+   "reason": "Genuine Registry not reachable or authorized from this cloud environment."
+  },
+  {
+   "target": {
+    "target_id": "genuine-bcbcti",
+    "kind": "GENUINE_BCBCTI",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 31,
+   "reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+  }
+ ],
+ "metamorphic": [
+  {
+   "name": "untrusted-key-never-establishes-trust",
+   "ok": true,
+   "n": 4
+  }
+ ],
+ "mocks": [],
+ "historicalEvidence": [],
+ "scopeLimits": [
+  "Synthetic laboratory keys only; no production credentials or private keys."
+ ],
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "survivingIncorrectTargets": [],
+ "formalStatus": "BLOCKED",
+ "formalPrerequisites": [
+  "Approved signature envelope, key distribution, rotation and revocation (PD-04, SC-07, SC-17)",
+  "Ed25519 key admission policy decision (OD-ED-1)",
+  "Independent verifier (M22, P24) with evaluator-supplied trust configuration"
+ ],
+ "durationS": 0.734,
+ "resultDigest": "2bebed427c58d86630b5acfeb87e7ff3e672ad5156da59d67ecdf14555e2c19f"
+}

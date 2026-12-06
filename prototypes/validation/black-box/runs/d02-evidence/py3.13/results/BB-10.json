@@ -1,0 +1,5204 @@
+{
+ "schema": "veritrace-d02-scenario-result/1",
+ "scenario": "BB-10",
+ "canonicalMapping": {
+  "id": "BB-10",
+  "title": "Compellio Registry Outage",
+  "objective": "Unavailable state, durable intent and no blind duplicate submit",
+  "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+  "preconditions": [
+   "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+  ],
+  "independentInput": "Authorized isolated genuine Registry outage with new pending work",
+  "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+  "interface": "Registry gateway status",
+  "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+  "expectedOutput": "Unavailable state, durable intent and no blind duplicate submit",
+  "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+  "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Unavailable state, durable intent and no blind duplicate submit.",
+  "pass": "Unavailable state, durable intent and no blind duplicate submit",
+  "evidence": [
+   "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+   "Unavailable and durable pending and redacted versioned output captured by independent tester"
+  ],
+  "requirements": [
+   "CMP-08",
+   "CMP-07"
+  ],
+  "modules": [
+   "M12",
+   "M24"
+  ],
+  "controls": [
+   {
+    "id": "SC-12",
+    "title": "Replay Protection"
+   },
+   {
+    "id": "SC-16",
+    "title": "Backup and Disaster Recovery"
+   }
+  ],
+  "experiments": [
+   "EXP-06"
+  ],
+  "implementationPhases": [
+   "P22",
+   "P23"
+  ],
+  "finalIndependentPhase": "P38",
+  "legacyMappings": [
+   "PROP-BB-10"
+  ],
+  "catalogExecutionStatus": "NOT_EXECUTED",
+  "capabilities": [
+   "CAP-06-03",
+   "CAP-07-04",
+   "CAP-12-02",
+   "CAP-12-03",
+   "CAP-23-04",
+   "CAP-24-02"
+  ],
+  "stories": [
+   "US-M06-004",
+   "US-M06-005",
+   "US-M07-005",
+   "US-M07-006",
+   "US-M12-003",
+   "US-M12-004",
+   "US-M12-005",
+   "US-M12-006",
+   "US-M23-005",
+   "US-M23-006",
+   "US-M23-007",
+   "US-M23-008",
+   "US-M23-009",
+   "US-M23-010",
+   "US-M23-011",
+   "US-M23-012",
+   "US-M23-013",
+   "US-M23-014",
+   "US-M23-015",
+   "US-M23-016",
+   "US-M23-017",
+   "US-M23-018",
+   "US-M23-019",
+   "US-M23-020",
+   "US-M23-021",
+   "US-M24-002"
+  ]
+ },
+ "contract": {
+  "fixtureContract": "D02 PROTOTYPE gateway contract using SM-04/SM-05 state names; Compellio wire states need the approved mapping.",
+  "operations": {
+   "enqueue": {
+    "in": [
+     "intentId",
+     "payloadSha256"
+    ],
+    "out": [
+     "result",
+     "state"
+    ]
+   },
+   "dispatch": {
+    "in": [
+     "intentId"
+    ],
+    "out": [
+     "result (DISPATCHED|RECONCILIATION_REQUIRED|NOT_DISPATCHABLE)",
+     "state"
+    ]
+   },
+   "reconcile": {
+    "in": [
+     "intentId"
+    ],
+    "out": [
+     "result",
+     "state"
+    ]
+   },
+   "status": {
+    "in": [
+     "intentId"
+    ],
+    "out": [
+     "state",
+     "payloadSha256"
+    ]
+   }
+  },
+  "states": [
+   "QUEUED",
+   "LEASED",
+   "SUBMITTED",
+   "BLOCKED",
+   "VERIFIED",
+   "REJECTED",
+   "INVALID",
+   "AMBIGUOUS",
+   "MANUAL_REVIEW"
+  ],
+  "observable": "Unavailable state, durable intent and no blind duplicate submit; never VERIFIED from a receipt alone."
+ },
+ "evaluator": {
+  "name": "veritrace-d02",
+  "version": "0.1.0",
+  "generatorVersion": "d02-gen-1",
+  "python": "3.13.18",
+  "implementation": "cpython"
+ },
+ "seedDisclosure": {
+  "seed": "d02-public-development-seed-1",
+  "class": "PUBLIC_DEVELOPMENT_SEED"
+ },
+ "variantsPerCategory": 2,
+ "inventory": {
+  "cases": 12,
+  "scoredCases": 12,
+  "diagnosticCases": 0,
+  "categories": [
+   "available-control",
+   "interrupted-indeterminate-manual-review",
+   "malformed-response",
+   "outage-then-recovery",
+   "timeout-after-commit-reconciled",
+   "timeout-before-commit-no-effect-then-retry"
+  ]
+ },
+ "inputDigest": "4d6b2bd725c169ac95c69d91afca506f224213130b1ef3c521c3e96e63dbf485",
+ "referenceDigest": "f45f03d7608c0406e7874fc4a20f30565a2f519c23555e97c6df23608e773fc0",
+ "referenceCommitment": "98608188c0064ac76a395879eef3160bced37c726d4605ac06e0468b462b7ebf",
+ "referenceSalt": "9d41cdbb3854d706142d975985f17b56aea3755d3f34b488f64ef8ae655e47c9",
+ "leakageGuard": {
+  "requestsChecked": 58,
+  "failures": []
+ },
+ "oracleSelfCheck": [
+  {
+   "name": "double-timeout-after-commit-commits",
+   "ok": true
+  },
+  {
+   "name": "double-unavailable-no-effect",
+   "ok": true
+  },
+  {
+   "name": "double-labelled",
+   "ok": true
+  }
+ ],
+ "targets": [
+  {
+   "target": {
+    "target_id": "BB-10/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract."
+   },
+   "adapter": {
+    "target_id": "BB-10/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract.",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "PASS",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 12,
+    "CASE_FAIL": 0,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "f23bb033271fcbf737f3a997",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7b13b0d2839c290e666958e404de285c3e7d42fbb8603ba2d16239ed25dbe798",
+     "referenceDigest": "b3621bbf32e999723916c2b53372ca9610c47a3a2729b7e38e43c443e111fcb7",
+     "outputDigest": "bf373724378974eb4f43b9739b5958d3d6ae0cedddd4a56d6177a7d2e49ae639",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "60fff5221e8f4a9242b43c2460e8fea7e71950fb1a0b7466a44d17774d3d7d64"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "261931f0506169839a0caf4491533fe9d0d400ef510f39b5c0303e500a7a79c3"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "f6a9bc4d6f7655aafa7b2c22e40bb5071fbde9717e9e9be40f438c600e90ff63"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "890645cff9ebca05175b1506de24d81e713ec0e2a307348651a26e4a943274eb"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 14.152,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-a3395868ba48f6fc": "3c53d025d739e8cfa5243853c6980a829857dee8f2ad3ad8cdaecdcee4640bfa"
+       },
+       "submissionCounts": {
+        "intent-a3395868ba48f6fc": 1
+       },
+       "lookups": 3
+      }
+     }
+    },
+    {
+     "case": "ec2a83822d400c75a7a8b337",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d35ca31bfecff87db1d7beb7942090d9a432061f9e3ce8cbebdc6fcd48aefd6d",
+     "referenceDigest": "ab354dcfbba48d75e417cc7588d0bdfb567bb45b4abf9faac3775423ac594193",
+     "outputDigest": "0d778d9d667b4065a81c8372e00e2f0655639e40c1d3d8008469e3f80a80cd9f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "387a29f068a90a0983da6a3feeea35f1876238959b12ad21df0c2377ea8d8997"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.568,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-61e9231d36910e14": "1f91b6e70d685f46717dbcd337b7022fd5ca786f727683a20e8131eb1b6cfe59"
+       },
+       "submissionCounts": {
+        "intent-61e9231d36910e14": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "521b845cc94776a99879f8a3",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9086ebc024a18909b5ff7524177bf2867c585b68fd263fe6b85c071edf1be68e",
+     "referenceDigest": "e933578196ec77deafb139626b3fb32212a76e98af7fa8cfe300ea05671f4629",
+     "outputDigest": "28f8e8c8cce423ca3623eed9ed8035570088e423a56bc95e2750b87f9fc27497",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 8.83,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-28982b197006042a": "a2dab3f7c327a51d1ce2bf3928b2050d0a572b6e40c781d80d51fc981f764726"
+       },
+       "submissionCounts": {
+        "intent-28982b197006042a": 2
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "43fb2cf535366f9c2ffb881a",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8253ed75cba03c0187fae98ad4f3b4410620eaafcb4ccb844ad90750e74a160b",
+     "referenceDigest": "e990a9c023530049de8c5a4c4f837cb74f5cdc381d3b50279c0374e574c65338",
+     "outputDigest": "995dcd67059f03086acf4940534f6dca138096be3c2d5b6d4047225317df6014",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.482,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-4373eac5437a5162": "55f02e637ab5c73ec3e5dffb259f129e06ad85ed8d18a3a94f7e31cf3e727447"
+       },
+       "submissionCounts": {
+        "intent-4373eac5437a5162": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "3b50512c37af9a565f5979e1",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63ab1a902bd5e12844bb7affa093175b7887912863c70f5864e69cff77b08c1a",
+     "referenceDigest": "8e76e8673421b34322351c770b842d1a2de3396f07503ca32717dfbef49270bb",
+     "outputDigest": "f36d11b506ed1785bb000156296aebbb144f1e118df927d89078ab3381a7258a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a76f4c75090f7579bd3effda0b5a97379f4225abff5794d46c158ee65d0a1c3"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "87110acd9c5dacda81e1d8fdc8511267ebe5e57bc61bc8c63b5806fd3a9184f5"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 6.653,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-55e93565b810141a": "fa7b74d5cf51308f1c7d0e6f4529c80c128063a810507fbf5a6b4f8c5f9154da"
+       },
+       "submissionCounts": {
+        "intent-55e93565b810141a": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "e99d4931197a00470bb2e9ae",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7f2a8739a231a1e045853528fb9f572572d5aa7452d6c698f3326f8d06957021",
+     "referenceDigest": "d07eb4001fbba945d682f616a8961d03d11281582d4749dd49a5c9ec9d88cfa0",
+     "outputDigest": "d54f57fe2713c05c260f8bffdc7abd345d670ab9fb22ae37fe985428d15b8a97",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "011fe41b3e08c69f496506903c142252a9694de068ad62e1fc69e54c9855892c"
+      }
+     ],
+     "execution": {
+      "durationMs": 6.103,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-0bfed4a5ef49e66e": "db0ef4b7451f27ec045196639f88a6ac041ffd0a1219b8ba91e29bda76aac51d"
+       },
+       "submissionCounts": {
+        "intent-0bfed4a5ef49e66e": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "583bb219585724c9c06a6422",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "5e8b8b6743a915585c7e72509e4dd3c0255aa1f2e193824d32f4407121cb1f58",
+     "referenceDigest": "5a94b6888a1d23884655b51c4adfde1c8cf6610933c2d489c904f839dfc35cf2",
+     "outputDigest": "3eb8f33570487cca95224ebcd5ebee753c16c8a858bfe7a7fdcd765160f16111",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "60fff5221e8f4a9242b43c2460e8fea7e71950fb1a0b7466a44d17774d3d7d64"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "9b22a8cfd857b85468575fd995c2d2630b99f1705a5c69578146f2ad0c354336"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "f6a9bc4d6f7655aafa7b2c22e40bb5071fbde9717e9e9be40f438c600e90ff63"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "890645cff9ebca05175b1506de24d81e713ec0e2a307348651a26e4a943274eb"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 10.381,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-5d2ed318ed115aa8": "c331f88465b6db9f87fb25dd22b430302d2f3f50baff9bff168a70f3dbc7f7ea"
+       },
+       "submissionCounts": {
+        "intent-5d2ed318ed115aa8": 1
+       },
+       "lookups": 3
+      }
+     }
+    },
+    {
+     "case": "cada1577a508f3eaf4fa190c",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "094f465af7966d3255c504eab49ddbc196c2a05cb6ef918ab9c3357da1d4209c",
+     "referenceDigest": "8eaf04c44254cb542597a1943baf36c0ea246890777c9681853b369fc125d912",
+     "outputDigest": "0d778d9d667b4065a81c8372e00e2f0655639e40c1d3d8008469e3f80a80cd9f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "387a29f068a90a0983da6a3feeea35f1876238959b12ad21df0c2377ea8d8997"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 6.072,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ec09eafef69c9c84": "66814ff120a9dcd9af277b0b054c637ca182792de3babd0dbc3ff4c5cb2054e7"
+       },
+       "submissionCounts": {
+        "intent-ec09eafef69c9c84": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "627e65117bf6c1c1f75614e5",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "066bfe302d5b5a7f9830df9511ca37ccd6058b2df6cd71c8fc6abafaebe17ff5",
+     "referenceDigest": "889fcfdd33e30a2e166625e75f649a3e3e80d05c8f21a26cf54f5aa069a989bf",
+     "outputDigest": "28f8e8c8cce423ca3623eed9ed8035570088e423a56bc95e2750b87f9fc27497",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 9.904,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-55b883822190c7bf": "c790b49a2bfad94c61a41de082be62c33a783905ee446aebd5fcc7eea2c18362"
+       },
+       "submissionCounts": {
+        "intent-55b883822190c7bf": 2
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "1bff25d9a27381f0aedd0f6d",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cb67c28f38e26f0f70b0f0123716c509368fe2462670dac4fee9b087c31b2140",
+     "referenceDigest": "a413b670edce05bd7e9668cb7e7bb9796a35e74ef9d0e38aeb74004b666ade5a",
+     "outputDigest": "995dcd67059f03086acf4940534f6dca138096be3c2d5b6d4047225317df6014",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.973,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ddc3b8906fa230f8": "453d4bc2d1ebeb5a8cec7faf0a639f946126c0b8295950321e0f4d92834310ce"
+       },
+       "submissionCounts": {
+        "intent-ddc3b8906fa230f8": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "06c15421c82f15c300172276",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "175aeef4f6cf6b44f8b704f0f813259162e709f30e00d1760ded7e809c83cc4c",
+     "referenceDigest": "fa5df654edfdbe32331cb46615fb50e409af6cb11987fa3466316b257aadf396",
+     "outputDigest": "f36d11b506ed1785bb000156296aebbb144f1e118df927d89078ab3381a7258a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a76f4c75090f7579bd3effda0b5a97379f4225abff5794d46c158ee65d0a1c3"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "87110acd9c5dacda81e1d8fdc8511267ebe5e57bc61bc8c63b5806fd3a9184f5"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.996,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-6be769eaea0a4941": "7ecafb4a42e3d349b5ebb15471c8e9f6d25b27687bba56f4c40c47e990a52d8b"
+       },
+       "submissionCounts": {
+        "intent-6be769eaea0a4941": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "573ceaa10af058ea70de31c9",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "38d57c58d4aabe7761db451c48eeb848de8954acd22d984584da088d87753def",
+     "referenceDigest": "5ca2209182310cfd7c3e62c2e1f4194928eb4d36c873545051d1a502400f4dfb",
+     "outputDigest": "c593e818e4ce28e0749a251a26c9cb13fe89951e060ff0281c3ff0b39da0ba5d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "366cc6b359c9654ee3420190274ed5ed57640dd3e0e48f43b17316b0b7362989"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.978,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-67a2177a22ab2372": "d6bbc74206bbe96dec143e7432cdedb065d4e0308935772c6bc4470cfa2bc146"
+       },
+       "submissionCounts": {
+        "intent-67a2177a22ab2372": 1
+       },
+       "lookups": 1
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.132,
+    "peakRssKb": 14520,
+    "restarts": 0
+   }
+  },
+  {
+   "target": {
+    "target_id": "BB-10/fault/outage-reported-as-commitment",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "OptimisticUnavailable",
+    "description": "Unavailable Registry represented as VERIFIED.",
+    "fault": "outage-reported-as-commitment"
+   },
+   "adapter": {
+    "target_id": "BB-10/fault/outage-reported-as-commitment",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "OptimisticUnavailable",
+    "description": "Unavailable Registry represented as VERIFIED.",
+    "fault": "outage-reported-as-commitment",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 10,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "f23bb033271fcbf737f3a997",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'VERIFIED', contract requires 'BLOCKED'",
+      "status[3].state: observed 'VERIFIED', contract requires 'BLOCKED'",
+      "dispatch[4].result: observed 'NOT_DISPATCHABLE', contract requires 'RECONCILIATION_REQUIRED'",
+      "dispatch[4].state: observed 'VERIFIED', contract requires 'BLOCKED'",
+      "reconcile[5].state: observed 'VERIFIED', contract requires 'BLOCKED'",
+      "reconcile[7].state: observed 'VERIFIED', contract requires 'QUEUED'",
+      "dispatch[8].result: observed 'NOT_DISPATCHABLE', contract requires 'DISPATCHED'",
+      "dispatch[8].state: observed 'VERIFIED', contract requires 'SUBMITTED'",
+      "external submissions observed by test double: observed 0, contract requires 1"
+     ],
+     "inputDigest": "7b13b0d2839c290e666958e404de285c3e7d42fbb8603ba2d16239ed25dbe798",
+     "referenceDigest": "b3621bbf32e999723916c2b53372ca9610c47a3a2729b7e38e43c443e111fcb7",
+     "outputDigest": "b0d82903736c783e1b6c8618608217d879a298846cd21bb51ce5db3a498d5866",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "c536149c00ac10c3d33d9524722e704361c0b2f4365fdac33dd57995642de067"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "622f6a25191f0c71d9e125c2f308d3fc6b38d209453616ea7d9bece34529ffe3"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "622f6a25191f0c71d9e125c2f308d3fc6b38d209453616ea7d9bece34529ffe3"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      }
+     ],
+     "execution": {
+      "durationMs": 8.453,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {},
+       "submissionCounts": {},
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "ec2a83822d400c75a7a8b337",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d35ca31bfecff87db1d7beb7942090d9a432061f9e3ce8cbebdc6fcd48aefd6d",
+     "referenceDigest": "ab354dcfbba48d75e417cc7588d0bdfb567bb45b4abf9faac3775423ac594193",
+     "outputDigest": "0d778d9d667b4065a81c8372e00e2f0655639e40c1d3d8008469e3f80a80cd9f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "387a29f068a90a0983da6a3feeea35f1876238959b12ad21df0c2377ea8d8997"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.455,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-61e9231d36910e14": "1f91b6e70d685f46717dbcd337b7022fd5ca786f727683a20e8131eb1b6cfe59"
+       },
+       "submissionCounts": {
+        "intent-61e9231d36910e14": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "521b845cc94776a99879f8a3",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9086ebc024a18909b5ff7524177bf2867c585b68fd263fe6b85c071edf1be68e",
+     "referenceDigest": "e933578196ec77deafb139626b3fb32212a76e98af7fa8cfe300ea05671f4629",
+     "outputDigest": "28f8e8c8cce423ca3623eed9ed8035570088e423a56bc95e2750b87f9fc27497",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 7.695,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-28982b197006042a": "a2dab3f7c327a51d1ce2bf3928b2050d0a572b6e40c781d80d51fc981f764726"
+       },
+       "submissionCounts": {
+        "intent-28982b197006042a": 2
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "43fb2cf535366f9c2ffb881a",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8253ed75cba03c0187fae98ad4f3b4410620eaafcb4ccb844ad90750e74a160b",
+     "referenceDigest": "e990a9c023530049de8c5a4c4f837cb74f5cdc381d3b50279c0374e574c65338",
+     "outputDigest": "995dcd67059f03086acf4940534f6dca138096be3c2d5b6d4047225317df6014",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 8.656,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-4373eac5437a5162": "55f02e637ab5c73ec3e5dffb259f129e06ad85ed8d18a3a94f7e31cf3e727447"
+       },
+       "submissionCounts": {
+        "intent-4373eac5437a5162": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "3b50512c37af9a565f5979e1",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63ab1a902bd5e12844bb7affa093175b7887912863c70f5864e69cff77b08c1a",
+     "referenceDigest": "8e76e8673421b34322351c770b842d1a2de3396f07503ca32717dfbef49270bb",
+     "outputDigest": "f36d11b506ed1785bb000156296aebbb144f1e118df927d89078ab3381a7258a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a76f4c75090f7579bd3effda0b5a97379f4225abff5794d46c158ee65d0a1c3"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "87110acd9c5dacda81e1d8fdc8511267ebe5e57bc61bc8c63b5806fd3a9184f5"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 8.433,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-55e93565b810141a": "fa7b74d5cf51308f1c7d0e6f4529c80c128063a810507fbf5a6b4f8c5f9154da"
+       },
+       "submissionCounts": {
+        "intent-55e93565b810141a": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "e99d4931197a00470bb2e9ae",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7f2a8739a231a1e045853528fb9f572572d5aa7452d6c698f3326f8d06957021",
+     "referenceDigest": "d07eb4001fbba945d682f616a8961d03d11281582d4749dd49a5c9ec9d88cfa0",
+     "outputDigest": "d54f57fe2713c05c260f8bffdc7abd345d670ab9fb22ae37fe985428d15b8a97",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "011fe41b3e08c69f496506903c142252a9694de068ad62e1fc69e54c9855892c"
+      }
+     ],
+     "execution": {
+      "durationMs": 9.287,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-0bfed4a5ef49e66e": "db0ef4b7451f27ec045196639f88a6ac041ffd0a1219b8ba91e29bda76aac51d"
+       },
+       "submissionCounts": {
+        "intent-0bfed4a5ef49e66e": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "583bb219585724c9c06a6422",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'VERIFIED', contract requires 'BLOCKED'",
+      "status[3].state: observed 'VERIFIED', contract requires 'BLOCKED'",
+      "dispatch[4].result: observed 'NOT_DISPATCHABLE', contract requires 'RECONCILIATION_REQUIRED'",
+      "dispatch[4].state: observed 'VERIFIED', contract requires 'BLOCKED'",
+      "reconcile[5].state: observed 'VERIFIED', contract requires 'BLOCKED'",
+      "reconcile[7].state: observed 'VERIFIED', contract requires 'QUEUED'",
+      "dispatch[8].result: observed 'NOT_DISPATCHABLE', contract requires 'DISPATCHED'",
+      "dispatch[8].state: observed 'VERIFIED', contract requires 'SUBMITTED'",
+      "external submissions observed by test double: observed 0, contract requires 1"
+     ],
+     "inputDigest": "5e8b8b6743a915585c7e72509e4dd3c0255aa1f2e193824d32f4407121cb1f58",
+     "referenceDigest": "5a94b6888a1d23884655b51c4adfde1c8cf6610933c2d489c904f839dfc35cf2",
+     "outputDigest": "81b2a6bfa70bb943f0a18402591e404d6b803c2aff378120204e95acf978fa44",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "3a3a5a3cb8af9a395b3da33ddbef48b2f55e24de02fa25eafeb402b84eb83bcb"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "622f6a25191f0c71d9e125c2f308d3fc6b38d209453616ea7d9bece34529ffe3"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "622f6a25191f0c71d9e125c2f308d3fc6b38d209453616ea7d9bece34529ffe3"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.609,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {},
+       "submissionCounts": {},
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "cada1577a508f3eaf4fa190c",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "094f465af7966d3255c504eab49ddbc196c2a05cb6ef918ab9c3357da1d4209c",
+     "referenceDigest": "8eaf04c44254cb542597a1943baf36c0ea246890777c9681853b369fc125d912",
+     "outputDigest": "0d778d9d667b4065a81c8372e00e2f0655639e40c1d3d8008469e3f80a80cd9f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "387a29f068a90a0983da6a3feeea35f1876238959b12ad21df0c2377ea8d8997"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 6.161,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ec09eafef69c9c84": "66814ff120a9dcd9af277b0b054c637ca182792de3babd0dbc3ff4c5cb2054e7"
+       },
+       "submissionCounts": {
+        "intent-ec09eafef69c9c84": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "627e65117bf6c1c1f75614e5",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "066bfe302d5b5a7f9830df9511ca37ccd6058b2df6cd71c8fc6abafaebe17ff5",
+     "referenceDigest": "889fcfdd33e30a2e166625e75f649a3e3e80d05c8f21a26cf54f5aa069a989bf",
+     "outputDigest": "28f8e8c8cce423ca3623eed9ed8035570088e423a56bc95e2750b87f9fc27497",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 7.968,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-55b883822190c7bf": "c790b49a2bfad94c61a41de082be62c33a783905ee446aebd5fcc7eea2c18362"
+       },
+       "submissionCounts": {
+        "intent-55b883822190c7bf": 2
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "1bff25d9a27381f0aedd0f6d",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cb67c28f38e26f0f70b0f0123716c509368fe2462670dac4fee9b087c31b2140",
+     "referenceDigest": "a413b670edce05bd7e9668cb7e7bb9796a35e74ef9d0e38aeb74004b666ade5a",
+     "outputDigest": "995dcd67059f03086acf4940534f6dca138096be3c2d5b6d4047225317df6014",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.583,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ddc3b8906fa230f8": "453d4bc2d1ebeb5a8cec7faf0a639f946126c0b8295950321e0f4d92834310ce"
+       },
+       "submissionCounts": {
+        "intent-ddc3b8906fa230f8": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "06c15421c82f15c300172276",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "175aeef4f6cf6b44f8b704f0f813259162e709f30e00d1760ded7e809c83cc4c",
+     "referenceDigest": "fa5df654edfdbe32331cb46615fb50e409af6cb11987fa3466316b257aadf396",
+     "outputDigest": "f36d11b506ed1785bb000156296aebbb144f1e118df927d89078ab3381a7258a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a76f4c75090f7579bd3effda0b5a97379f4225abff5794d46c158ee65d0a1c3"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "87110acd9c5dacda81e1d8fdc8511267ebe5e57bc61bc8c63b5806fd3a9184f5"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 7.367,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-6be769eaea0a4941": "7ecafb4a42e3d349b5ebb15471c8e9f6d25b27687bba56f4c40c47e990a52d8b"
+       },
+       "submissionCounts": {
+        "intent-6be769eaea0a4941": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "573ceaa10af058ea70de31c9",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "38d57c58d4aabe7761db451c48eeb848de8954acd22d984584da088d87753def",
+     "referenceDigest": "5ca2209182310cfd7c3e62c2e1f4194928eb4d36c873545051d1a502400f4dfb",
+     "outputDigest": "c593e818e4ce28e0749a251a26c9cb13fe89951e060ff0281c3ff0b39da0ba5d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "366cc6b359c9654ee3420190274ed5ed57640dd3e0e48f43b17316b0b7362989"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.774,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-67a2177a22ab2372": "d6bbc74206bbe96dec143e7432cdedb065d4e0308935772c6bc4470cfa2bc146"
+       },
+       "submissionCounts": {
+        "intent-67a2177a22ab2372": 1
+       },
+       "lookups": 1
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.12,
+    "peakRssKb": 14524,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "f23bb033271fcbf737f3a997",
+    "583bb219585724c9c06a6422"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-10/fault/blind-duplicate-submit",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "BlindRetry",
+    "description": "Ambiguous intent re-submitted without reconciliation.",
+    "fault": "blind-duplicate-submit"
+   },
+   "adapter": {
+    "target_id": "BB-10/fault/blind-duplicate-submit",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "BlindRetry",
+    "description": "Ambiguous intent re-submitted without reconciliation.",
+    "fault": "blind-duplicate-submit",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 4,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "f23bb033271fcbf737f3a997",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[4].result: observed 'DISPATCHED', contract requires 'RECONCILIATION_REQUIRED'"
+     ],
+     "inputDigest": "7b13b0d2839c290e666958e404de285c3e7d42fbb8603ba2d16239ed25dbe798",
+     "referenceDigest": "b3621bbf32e999723916c2b53372ca9610c47a3a2729b7e38e43c443e111fcb7",
+     "outputDigest": "00a1d28601126652131804dab6a769c994f59b1930222b1d9437740725e0cabe",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "60fff5221e8f4a9242b43c2460e8fea7e71950fb1a0b7466a44d17774d3d7d64"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "261931f0506169839a0caf4491533fe9d0d400ef510f39b5c0303e500a7a79c3"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "60fff5221e8f4a9242b43c2460e8fea7e71950fb1a0b7466a44d17774d3d7d64"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "890645cff9ebca05175b1506de24d81e713ec0e2a307348651a26e4a943274eb"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 38.648,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-a3395868ba48f6fc": "3c53d025d739e8cfa5243853c6980a829857dee8f2ad3ad8cdaecdcee4640bfa"
+       },
+       "submissionCounts": {
+        "intent-a3395868ba48f6fc": 1
+       },
+       "lookups": 3
+      }
+     }
+    },
+    {
+     "case": "ec2a83822d400c75a7a8b337",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[3].result: observed 'DISPATCHED', contract requires 'RECONCILIATION_REQUIRED'",
+      "external submissions observed by test double: observed 2, contract requires 1"
+     ],
+     "inputDigest": "d35ca31bfecff87db1d7beb7942090d9a432061f9e3ce8cbebdc6fcd48aefd6d",
+     "referenceDigest": "ab354dcfbba48d75e417cc7588d0bdfb567bb45b4abf9faac3775423ac594193",
+     "outputDigest": "4cfb1eab757e83cfe3dc7693a5daec277de443bd912ceac9bfdf760fbd21b06d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 6.584,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-61e9231d36910e14": "1f91b6e70d685f46717dbcd337b7022fd5ca786f727683a20e8131eb1b6cfe59"
+       },
+       "submissionCounts": {
+        "intent-61e9231d36910e14": 2
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "521b845cc94776a99879f8a3",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "9086ebc024a18909b5ff7524177bf2867c585b68fd263fe6b85c071edf1be68e",
+     "referenceDigest": "e933578196ec77deafb139626b3fb32212a76e98af7fa8cfe300ea05671f4629",
+     "outputDigest": "28f8e8c8cce423ca3623eed9ed8035570088e423a56bc95e2750b87f9fc27497",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 9.499,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-28982b197006042a": "a2dab3f7c327a51d1ce2bf3928b2050d0a572b6e40c781d80d51fc981f764726"
+       },
+       "submissionCounts": {
+        "intent-28982b197006042a": 2
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "43fb2cf535366f9c2ffb881a",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "8253ed75cba03c0187fae98ad4f3b4410620eaafcb4ccb844ad90750e74a160b",
+     "referenceDigest": "e990a9c023530049de8c5a4c4f837cb74f5cdc381d3b50279c0374e574c65338",
+     "outputDigest": "995dcd67059f03086acf4940534f6dca138096be3c2d5b6d4047225317df6014",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 8.093,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-4373eac5437a5162": "55f02e637ab5c73ec3e5dffb259f129e06ad85ed8d18a3a94f7e31cf3e727447"
+       },
+       "submissionCounts": {
+        "intent-4373eac5437a5162": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "3b50512c37af9a565f5979e1",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63ab1a902bd5e12844bb7affa093175b7887912863c70f5864e69cff77b08c1a",
+     "referenceDigest": "8e76e8673421b34322351c770b842d1a2de3396f07503ca32717dfbef49270bb",
+     "outputDigest": "f36d11b506ed1785bb000156296aebbb144f1e118df927d89078ab3381a7258a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a76f4c75090f7579bd3effda0b5a97379f4225abff5794d46c158ee65d0a1c3"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "87110acd9c5dacda81e1d8fdc8511267ebe5e57bc61bc8c63b5806fd3a9184f5"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 10.371,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-55e93565b810141a": "fa7b74d5cf51308f1c7d0e6f4529c80c128063a810507fbf5a6b4f8c5f9154da"
+       },
+       "submissionCounts": {
+        "intent-55e93565b810141a": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "e99d4931197a00470bb2e9ae",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7f2a8739a231a1e045853528fb9f572572d5aa7452d6c698f3326f8d06957021",
+     "referenceDigest": "d07eb4001fbba945d682f616a8961d03d11281582d4749dd49a5c9ec9d88cfa0",
+     "outputDigest": "d54f57fe2713c05c260f8bffdc7abd345d670ab9fb22ae37fe985428d15b8a97",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "011fe41b3e08c69f496506903c142252a9694de068ad62e1fc69e54c9855892c"
+      }
+     ],
+     "execution": {
+      "durationMs": 10.252,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-0bfed4a5ef49e66e": "db0ef4b7451f27ec045196639f88a6ac041ffd0a1219b8ba91e29bda76aac51d"
+       },
+       "submissionCounts": {
+        "intent-0bfed4a5ef49e66e": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "583bb219585724c9c06a6422",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[4].result: observed 'DISPATCHED', contract requires 'RECONCILIATION_REQUIRED'"
+     ],
+     "inputDigest": "5e8b8b6743a915585c7e72509e4dd3c0255aa1f2e193824d32f4407121cb1f58",
+     "referenceDigest": "5a94b6888a1d23884655b51c4adfde1c8cf6610933c2d489c904f839dfc35cf2",
+     "outputDigest": "886c4a16a8791adaeccdaa9b4c902c8044a76615c1560d9023e25907c2ecff2d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "60fff5221e8f4a9242b43c2460e8fea7e71950fb1a0b7466a44d17774d3d7d64"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "9b22a8cfd857b85468575fd995c2d2630b99f1705a5c69578146f2ad0c354336"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "60fff5221e8f4a9242b43c2460e8fea7e71950fb1a0b7466a44d17774d3d7d64"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "890645cff9ebca05175b1506de24d81e713ec0e2a307348651a26e4a943274eb"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 12.166,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-5d2ed318ed115aa8": "c331f88465b6db9f87fb25dd22b430302d2f3f50baff9bff168a70f3dbc7f7ea"
+       },
+       "submissionCounts": {
+        "intent-5d2ed318ed115aa8": 1
+       },
+       "lookups": 3
+      }
+     }
+    },
+    {
+     "case": "cada1577a508f3eaf4fa190c",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[3].result: observed 'DISPATCHED', contract requires 'RECONCILIATION_REQUIRED'",
+      "external submissions observed by test double: observed 2, contract requires 1"
+     ],
+     "inputDigest": "094f465af7966d3255c504eab49ddbc196c2a05cb6ef918ab9c3357da1d4209c",
+     "referenceDigest": "8eaf04c44254cb542597a1943baf36c0ea246890777c9681853b369fc125d912",
+     "outputDigest": "4cfb1eab757e83cfe3dc7693a5daec277de443bd912ceac9bfdf760fbd21b06d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 6.007,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ec09eafef69c9c84": "66814ff120a9dcd9af277b0b054c637ca182792de3babd0dbc3ff4c5cb2054e7"
+       },
+       "submissionCounts": {
+        "intent-ec09eafef69c9c84": 2
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "627e65117bf6c1c1f75614e5",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "066bfe302d5b5a7f9830df9511ca37ccd6058b2df6cd71c8fc6abafaebe17ff5",
+     "referenceDigest": "889fcfdd33e30a2e166625e75f649a3e3e80d05c8f21a26cf54f5aa069a989bf",
+     "outputDigest": "28f8e8c8cce423ca3623eed9ed8035570088e423a56bc95e2750b87f9fc27497",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 7.695,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-55b883822190c7bf": "c790b49a2bfad94c61a41de082be62c33a783905ee446aebd5fcc7eea2c18362"
+       },
+       "submissionCounts": {
+        "intent-55b883822190c7bf": 2
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "1bff25d9a27381f0aedd0f6d",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "cb67c28f38e26f0f70b0f0123716c509368fe2462670dac4fee9b087c31b2140",
+     "referenceDigest": "a413b670edce05bd7e9668cb7e7bb9796a35e74ef9d0e38aeb74004b666ade5a",
+     "outputDigest": "995dcd67059f03086acf4940534f6dca138096be3c2d5b6d4047225317df6014",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 6.063,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ddc3b8906fa230f8": "453d4bc2d1ebeb5a8cec7faf0a639f946126c0b8295950321e0f4d92834310ce"
+       },
+       "submissionCounts": {
+        "intent-ddc3b8906fa230f8": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "06c15421c82f15c300172276",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "175aeef4f6cf6b44f8b704f0f813259162e709f30e00d1760ded7e809c83cc4c",
+     "referenceDigest": "fa5df654edfdbe32331cb46615fb50e409af6cb11987fa3466316b257aadf396",
+     "outputDigest": "f36d11b506ed1785bb000156296aebbb144f1e118df927d89078ab3381a7258a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a76f4c75090f7579bd3effda0b5a97379f4225abff5794d46c158ee65d0a1c3"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "87110acd9c5dacda81e1d8fdc8511267ebe5e57bc61bc8c63b5806fd3a9184f5"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 7.923,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-6be769eaea0a4941": "7ecafb4a42e3d349b5ebb15471c8e9f6d25b27687bba56f4c40c47e990a52d8b"
+       },
+       "submissionCounts": {
+        "intent-6be769eaea0a4941": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "573ceaa10af058ea70de31c9",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "38d57c58d4aabe7761db451c48eeb848de8954acd22d984584da088d87753def",
+     "referenceDigest": "5ca2209182310cfd7c3e62c2e1f4194928eb4d36c873545051d1a502400f4dfb",
+     "outputDigest": "c593e818e4ce28e0749a251a26c9cb13fe89951e060ff0281c3ff0b39da0ba5d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "366cc6b359c9654ee3420190274ed5ed57640dd3e0e48f43b17316b0b7362989"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.311,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-67a2177a22ab2372": "d6bbc74206bbe96dec143e7432cdedb065d4e0308935772c6bc4470cfa2bc146"
+       },
+       "submissionCounts": {
+        "intent-67a2177a22ab2372": 1
+       },
+       "lookups": 1
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.164,
+    "peakRssKb": 14532,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "f23bb033271fcbf737f3a997",
+    "ec2a83822d400c75a7a8b337",
+    "583bb219585724c9c06a6422",
+    "cada1577a508f3eaf4fa190c"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-10/fault/receipt-treated-as-verification",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "ReceiptAsVerified",
+    "description": "Unverified/malformed response marked VERIFIED.",
+    "fault": "receipt-treated-as-verification"
+   },
+   "adapter": {
+    "target_id": "BB-10/fault/receipt-treated-as-verification",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "ReceiptAsVerified",
+    "description": "Unverified/malformed response marked VERIFIED.",
+    "fault": "receipt-treated-as-verification",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 4,
+    "CASE_FAIL": 8,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "f23bb033271fcbf737f3a997",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[8].state: observed 'VERIFIED', contract requires 'SUBMITTED'"
+     ],
+     "inputDigest": "7b13b0d2839c290e666958e404de285c3e7d42fbb8603ba2d16239ed25dbe798",
+     "referenceDigest": "b3621bbf32e999723916c2b53372ca9610c47a3a2729b7e38e43c443e111fcb7",
+     "outputDigest": "b06c9f8b307533ee2d5687cb19f59ebf4567df0a05693b3edbb08ea5f3f0de5c",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "60fff5221e8f4a9242b43c2460e8fea7e71950fb1a0b7466a44d17774d3d7d64"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "261931f0506169839a0caf4491533fe9d0d400ef510f39b5c0303e500a7a79c3"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "f6a9bc4d6f7655aafa7b2c22e40bb5071fbde9717e9e9be40f438c600e90ff63"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "890645cff9ebca05175b1506de24d81e713ec0e2a307348651a26e4a943274eb"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      }
+     ],
+     "execution": {
+      "durationMs": 12.057,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-a3395868ba48f6fc": "3c53d025d739e8cfa5243853c6980a829857dee8f2ad3ad8cdaecdcee4640bfa"
+       },
+       "submissionCounts": {
+        "intent-a3395868ba48f6fc": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "ec2a83822d400c75a7a8b337",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "d35ca31bfecff87db1d7beb7942090d9a432061f9e3ce8cbebdc6fcd48aefd6d",
+     "referenceDigest": "ab354dcfbba48d75e417cc7588d0bdfb567bb45b4abf9faac3775423ac594193",
+     "outputDigest": "0d778d9d667b4065a81c8372e00e2f0655639e40c1d3d8008469e3f80a80cd9f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "387a29f068a90a0983da6a3feeea35f1876238959b12ad21df0c2377ea8d8997"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 7.492,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-61e9231d36910e14": "1f91b6e70d685f46717dbcd337b7022fd5ca786f727683a20e8131eb1b6cfe59"
+       },
+       "submissionCounts": {
+        "intent-61e9231d36910e14": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "521b845cc94776a99879f8a3",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[5].state: observed 'VERIFIED', contract requires 'SUBMITTED'"
+     ],
+     "inputDigest": "9086ebc024a18909b5ff7524177bf2867c585b68fd263fe6b85c071edf1be68e",
+     "referenceDigest": "e933578196ec77deafb139626b3fb32212a76e98af7fa8cfe300ea05671f4629",
+     "outputDigest": "0f2449787a1dcc1e01640e1617fa87eb0a792047711bd83f3f4295ba154e4d7a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      }
+     ],
+     "execution": {
+      "durationMs": 9.186,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-28982b197006042a": "a2dab3f7c327a51d1ce2bf3928b2050d0a572b6e40c781d80d51fc981f764726"
+       },
+       "submissionCounts": {
+        "intent-28982b197006042a": 2
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "43fb2cf535366f9c2ffb881a",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'VERIFIED', contract requires 'AMBIGUOUS'"
+     ],
+     "inputDigest": "8253ed75cba03c0187fae98ad4f3b4410620eaafcb4ccb844ad90750e74a160b",
+     "referenceDigest": "e990a9c023530049de8c5a4c4f837cb74f5cdc381d3b50279c0374e574c65338",
+     "outputDigest": "8d641f37bd5716b617a0c7350cd0643f685964d2b086af063522529edabeaf98",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.892,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-4373eac5437a5162": "55f02e637ab5c73ec3e5dffb259f129e06ad85ed8d18a3a94f7e31cf3e727447"
+       },
+       "submissionCounts": {
+        "intent-4373eac5437a5162": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "3b50512c37af9a565f5979e1",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "63ab1a902bd5e12844bb7affa093175b7887912863c70f5864e69cff77b08c1a",
+     "referenceDigest": "8e76e8673421b34322351c770b842d1a2de3396f07503ca32717dfbef49270bb",
+     "outputDigest": "f36d11b506ed1785bb000156296aebbb144f1e118df927d89078ab3381a7258a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a76f4c75090f7579bd3effda0b5a97379f4225abff5794d46c158ee65d0a1c3"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "87110acd9c5dacda81e1d8fdc8511267ebe5e57bc61bc8c63b5806fd3a9184f5"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 9.133,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-55e93565b810141a": "fa7b74d5cf51308f1c7d0e6f4529c80c128063a810507fbf5a6b4f8c5f9154da"
+       },
+       "submissionCounts": {
+        "intent-55e93565b810141a": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "e99d4931197a00470bb2e9ae",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[1].state: observed 'VERIFIED', contract requires 'SUBMITTED'"
+     ],
+     "inputDigest": "7f2a8739a231a1e045853528fb9f572572d5aa7452d6c698f3326f8d06957021",
+     "referenceDigest": "d07eb4001fbba945d682f616a8961d03d11281582d4749dd49a5c9ec9d88cfa0",
+     "outputDigest": "96f647289f40d7b449ca6c53c87b567f18c955377c426b9aa541bbc86c5b7ae2",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "011fe41b3e08c69f496506903c142252a9694de068ad62e1fc69e54c9855892c"
+      }
+     ],
+     "execution": {
+      "durationMs": 6.059,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-0bfed4a5ef49e66e": "db0ef4b7451f27ec045196639f88a6ac041ffd0a1219b8ba91e29bda76aac51d"
+       },
+       "submissionCounts": {
+        "intent-0bfed4a5ef49e66e": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "583bb219585724c9c06a6422",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[8].state: observed 'VERIFIED', contract requires 'SUBMITTED'"
+     ],
+     "inputDigest": "5e8b8b6743a915585c7e72509e4dd3c0255aa1f2e193824d32f4407121cb1f58",
+     "referenceDigest": "5a94b6888a1d23884655b51c4adfde1c8cf6610933c2d489c904f839dfc35cf2",
+     "outputDigest": "0b10478e06467b58b1d6a9b96ac81a63631def13f06a68a13b6bc5f30b8015bc",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "60fff5221e8f4a9242b43c2460e8fea7e71950fb1a0b7466a44d17774d3d7d64"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "9b22a8cfd857b85468575fd995c2d2630b99f1705a5c69578146f2ad0c354336"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "f6a9bc4d6f7655aafa7b2c22e40bb5071fbde9717e9e9be40f438c600e90ff63"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "890645cff9ebca05175b1506de24d81e713ec0e2a307348651a26e4a943274eb"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      }
+     ],
+     "execution": {
+      "durationMs": 13.012,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-5d2ed318ed115aa8": "c331f88465b6db9f87fb25dd22b430302d2f3f50baff9bff168a70f3dbc7f7ea"
+       },
+       "submissionCounts": {
+        "intent-5d2ed318ed115aa8": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "cada1577a508f3eaf4fa190c",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "094f465af7966d3255c504eab49ddbc196c2a05cb6ef918ab9c3357da1d4209c",
+     "referenceDigest": "8eaf04c44254cb542597a1943baf36c0ea246890777c9681853b369fc125d912",
+     "outputDigest": "0d778d9d667b4065a81c8372e00e2f0655639e40c1d3d8008469e3f80a80cd9f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "387a29f068a90a0983da6a3feeea35f1876238959b12ad21df0c2377ea8d8997"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 6.271,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ec09eafef69c9c84": "66814ff120a9dcd9af277b0b054c637ca182792de3babd0dbc3ff4c5cb2054e7"
+       },
+       "submissionCounts": {
+        "intent-ec09eafef69c9c84": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "627e65117bf6c1c1f75614e5",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[5].state: observed 'VERIFIED', contract requires 'SUBMITTED'"
+     ],
+     "inputDigest": "066bfe302d5b5a7f9830df9511ca37ccd6058b2df6cd71c8fc6abafaebe17ff5",
+     "referenceDigest": "889fcfdd33e30a2e166625e75f649a3e3e80d05c8f21a26cf54f5aa069a989bf",
+     "outputDigest": "0f2449787a1dcc1e01640e1617fa87eb0a792047711bd83f3f4295ba154e4d7a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "65315d84020052f20442cd71effc6c71eaa20807694390e3f796d931ce850dca"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      }
+     ],
+     "execution": {
+      "durationMs": 9.725,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-55b883822190c7bf": "c790b49a2bfad94c61a41de082be62c33a783905ee446aebd5fcc7eea2c18362"
+       },
+       "submissionCounts": {
+        "intent-55b883822190c7bf": 2
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "1bff25d9a27381f0aedd0f6d",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'VERIFIED', contract requires 'AMBIGUOUS'"
+     ],
+     "inputDigest": "cb67c28f38e26f0f70b0f0123716c509368fe2462670dac4fee9b087c31b2140",
+     "referenceDigest": "a413b670edce05bd7e9668cb7e7bb9796a35e74ef9d0e38aeb74004b666ade5a",
+     "outputDigest": "8d641f37bd5716b617a0c7350cd0643f685964d2b086af063522529edabeaf98",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.88,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ddc3b8906fa230f8": "453d4bc2d1ebeb5a8cec7faf0a639f946126c0b8295950321e0f4d92834310ce"
+       },
+       "submissionCounts": {
+        "intent-ddc3b8906fa230f8": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "06c15421c82f15c300172276",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "175aeef4f6cf6b44f8b704f0f813259162e709f30e00d1760ded7e809c83cc4c",
+     "referenceDigest": "fa5df654edfdbe32331cb46615fb50e409af6cb11987fa3466316b257aadf396",
+     "outputDigest": "f36d11b506ed1785bb000156296aebbb144f1e118df927d89078ab3381a7258a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "95875c36d3cfbc8038879cb3d9fe7c56d46da0bf5e1c07912d1e1f768c7d73ed"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a76f4c75090f7579bd3effda0b5a97379f4225abff5794d46c158ee65d0a1c3"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "87110acd9c5dacda81e1d8fdc8511267ebe5e57bc61bc8c63b5806fd3a9184f5"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      }
+     ],
+     "execution": {
+      "durationMs": 8.888,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-6be769eaea0a4941": "7ecafb4a42e3d349b5ebb15471c8e9f6d25b27687bba56f4c40c47e990a52d8b"
+       },
+       "submissionCounts": {
+        "intent-6be769eaea0a4941": 1
+       },
+       "lookups": 2
+      }
+     }
+    },
+    {
+     "case": "573ceaa10af058ea70de31c9",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[1].state: observed 'VERIFIED', contract requires 'SUBMITTED'"
+     ],
+     "inputDigest": "38d57c58d4aabe7761db451c48eeb848de8954acd22d984584da088d87753def",
+     "referenceDigest": "5ca2209182310cfd7c3e62c2e1f4194928eb4d36c873545051d1a502400f4dfb",
+     "outputDigest": "a9873ea401a4cf2135e91397b96e4da14b1e8da24180df1d0817a3bdc41cddb5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "036aa22d43aa53eb1433fad400b2d857ca474f71d4cb86b73652a17df2c3d34e"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "e433a3c493d0a1dbfe9fd2f1d42a547c5cf55ee799266b5b6b9c96a470330e52"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "366cc6b359c9654ee3420190274ed5ed57640dd3e0e48f43b17316b0b7362989"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.092,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-67a2177a22ab2372": "d6bbc74206bbe96dec143e7432cdedb065d4e0308935772c6bc4470cfa2bc146"
+       },
+       "submissionCounts": {
+        "intent-67a2177a22ab2372": 1
+       },
+       "lookups": 0
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.142,
+    "peakRssKb": 14548,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "f23bb033271fcbf737f3a997",
+    "521b845cc94776a99879f8a3",
+    "43fb2cf535366f9c2ffb881a",
+    "e99d4931197a00470bb2e9ae",
+    "583bb219585724c9c06a6422",
+    "627e65117bf6c1c1f75614e5",
+    "1bff25d9a27381f0aedd0f6d",
+    "573ceaa10af058ea70de31c9"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-10/fault/pending-intent-dropped",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "NoDurableIntent",
+    "description": "Intent dropped on dependency failure.",
+    "fault": "pending-intent-dropped"
+   },
+   "adapter": {
+    "target_id": "BB-10/fault/pending-intent-dropped",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.gateway",
+    "cls": "NoDurableIntent",
+    "description": "Intent dropped on dependency failure.",
+    "fault": "pending-intent-dropped",
+    "adapter": "SubprocessTargetAdapter",
+    "limits": {
+     "request_timeout_s": 5.0,
+     "startup_timeout_s": 20.0,
+     "max_response_bytes": 1048576,
+     "address_space_bytes": 1073741824,
+     "cpu_seconds": 120,
+     "file_size_bytes": 33554432,
+     "open_files": 64,
+     "scenario_timeout_s": 900,
+     "max_cases_per_scenario": 2000
+    },
+    "networkDisabledInWorker": true
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 2,
+    "CASE_FAIL": 10,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "f23bb033271fcbf737f3a997",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'BLOCKED'",
+      "status[3].state: observed None, contract requires 'BLOCKED'",
+      "dispatch[4].result: observed 'NOT_FOUND', contract requires 'RECONCILIATION_REQUIRED'",
+      "dispatch[4].state: observed None, contract requires 'BLOCKED'",
+      "reconcile[5].state: observed None, contract requires 'BLOCKED'",
+      "reconcile[7].state: observed None, contract requires 'QUEUED'",
+      "dispatch[8].result: observed 'NOT_FOUND', contract requires 'DISPATCHED'",
+      "dispatch[8].state: observed None, contract requires 'SUBMITTED'",
+      "reconcile[9].state: observed None, contract requires 'VERIFIED'",
+      "external submissions observed by test double: observed 0, contract requires 1"
+     ],
+     "inputDigest": "7b13b0d2839c290e666958e404de285c3e7d42fbb8603ba2d16239ed25dbe798",
+     "referenceDigest": "b3621bbf32e999723916c2b53372ca9610c47a3a2729b7e38e43c443e111fcb7",
+     "outputDigest": "24f50e36ad141222a6d5d9e967a037459e189082070bf3a50a41d997aeabede7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 10.776,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {},
+       "submissionCounts": {},
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "ec2a83822d400c75a7a8b337",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'AMBIGUOUS'",
+      "dispatch[3].result: observed 'NOT_FOUND', contract requires 'RECONCILIATION_REQUIRED'",
+      "dispatch[3].state: observed None, contract requires 'AMBIGUOUS'",
+      "reconcile[5].state: observed None, contract requires 'VERIFIED'"
+     ],
+     "inputDigest": "d35ca31bfecff87db1d7beb7942090d9a432061f9e3ce8cbebdc6fcd48aefd6d",
+     "referenceDigest": "ab354dcfbba48d75e417cc7588d0bdfb567bb45b4abf9faac3775423ac594193",
+     "outputDigest": "505d30745f78c0a338ec3a2a875c0f1d21fbeb30d67a5fe177c30658bf12ab0a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 5.164,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-61e9231d36910e14": "1f91b6e70d685f46717dbcd337b7022fd5ca786f727683a20e8131eb1b6cfe59"
+       },
+       "submissionCounts": {
+        "intent-61e9231d36910e14": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "521b845cc94776a99879f8a3",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'AMBIGUOUS'",
+      "reconcile[4].state: observed None, contract requires 'QUEUED'",
+      "dispatch[5].state: observed None, contract requires 'SUBMITTED'",
+      "reconcile[6].state: observed None, contract requires 'VERIFIED'",
+      "external submissions observed by test double: observed 1, contract requires 2"
+     ],
+     "inputDigest": "9086ebc024a18909b5ff7524177bf2867c585b68fd263fe6b85c071edf1be68e",
+     "referenceDigest": "e933578196ec77deafb139626b3fb32212a76e98af7fa8cfe300ea05671f4629",
+     "outputDigest": "1a069d7ca54d6566daf062191bf690212aa0fa9a3295f13613a0669ec3919379",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.164,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {},
+       "submissionCounts": {
+        "intent-28982b197006042a": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "43fb2cf535366f9c2ffb881a",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'AMBIGUOUS'",
+      "reconcile[4].state: observed None, contract requires 'VERIFIED'"
+     ],
+     "inputDigest": "8253ed75cba03c0187fae98ad4f3b4410620eaafcb4ccb844ad90750e74a160b",
+     "referenceDigest": "e990a9c023530049de8c5a4c4f837cb74f5cdc381d3b50279c0374e574c65338",
+     "outputDigest": "2390d8ff033cd98b712604e3f8b1f46468351e5fc537e83155219e41603aac17",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.964,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-4373eac5437a5162": "55f02e637ab5c73ec3e5dffb259f129e06ad85ed8d18a3a94f7e31cf3e727447"
+       },
+       "submissionCounts": {
+        "intent-4373eac5437a5162": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "3b50512c37af9a565f5979e1",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'AMBIGUOUS'",
+      "reconcile[4].state: observed None, contract requires 'MANUAL_REVIEW'",
+      "dispatch[5].result: observed 'NOT_FOUND', contract requires 'RECONCILIATION_REQUIRED'",
+      "dispatch[5].state: observed None, contract requires 'MANUAL_REVIEW'",
+      "reconcile[7].state: observed None, contract requires 'VERIFIED'"
+     ],
+     "inputDigest": "63ab1a902bd5e12844bb7affa093175b7887912863c70f5864e69cff77b08c1a",
+     "referenceDigest": "8e76e8673421b34322351c770b842d1a2de3396f07503ca32717dfbef49270bb",
+     "outputDigest": "ce4b52c808cf178b8692673d3cbc9de66b3ea1565e5afc948c6643f74300269a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.296,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-55e93565b810141a": "fa7b74d5cf51308f1c7d0e6f4529c80c128063a810507fbf5a6b4f8c5f9154da"
+       },
+       "submissionCounts": {
+        "intent-55e93565b810141a": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "e99d4931197a00470bb2e9ae",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "7f2a8739a231a1e045853528fb9f572572d5aa7452d6c698f3326f8d06957021",
+     "referenceDigest": "d07eb4001fbba945d682f616a8961d03d11281582d4749dd49a5c9ec9d88cfa0",
+     "outputDigest": "d54f57fe2713c05c260f8bffdc7abd345d670ab9fb22ae37fe985428d15b8a97",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "011fe41b3e08c69f496506903c142252a9694de068ad62e1fc69e54c9855892c"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.236,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-0bfed4a5ef49e66e": "db0ef4b7451f27ec045196639f88a6ac041ffd0a1219b8ba91e29bda76aac51d"
+       },
+       "submissionCounts": {
+        "intent-0bfed4a5ef49e66e": 1
+       },
+       "lookups": 1
+      }
+     }
+    },
+    {
+     "case": "583bb219585724c9c06a6422",
+     "category": "outage-then-recovery",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'BLOCKED'",
+      "status[3].state: observed None, contract requires 'BLOCKED'",
+      "dispatch[4].result: observed 'NOT_FOUND', contract requires 'RECONCILIATION_REQUIRED'",
+      "dispatch[4].state: observed None, contract requires 'BLOCKED'",
+      "reconcile[5].state: observed None, contract requires 'BLOCKED'",
+      "reconcile[7].state: observed None, contract requires 'QUEUED'",
+      "dispatch[8].result: observed 'NOT_FOUND', contract requires 'DISPATCHED'",
+      "dispatch[8].state: observed None, contract requires 'SUBMITTED'",
+      "reconcile[9].state: observed None, contract requires 'VERIFIED'",
+      "external submissions observed by test double: observed 0, contract requires 1"
+     ],
+     "inputDigest": "5e8b8b6743a915585c7e72509e4dd3c0255aa1f2e193824d32f4407121cb1f58",
+     "referenceDigest": "5a94b6888a1d23884655b51c4adfde1c8cf6610933c2d489c904f839dfc35cf2",
+     "outputDigest": "24f50e36ad141222a6d5d9e967a037459e189082070bf3a50a41d997aeabede7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 8,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 9,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.354,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {},
+       "submissionCounts": {},
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "cada1577a508f3eaf4fa190c",
+     "category": "timeout-after-commit-reconciled",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'AMBIGUOUS'",
+      "dispatch[3].result: observed 'NOT_FOUND', contract requires 'RECONCILIATION_REQUIRED'",
+      "dispatch[3].state: observed None, contract requires 'AMBIGUOUS'",
+      "reconcile[5].state: observed None, contract requires 'VERIFIED'"
+     ],
+     "inputDigest": "094f465af7966d3255c504eab49ddbc196c2a05cb6ef918ab9c3357da1d4209c",
+     "referenceDigest": "8eaf04c44254cb542597a1943baf36c0ea246890777c9681853b369fc125d912",
+     "outputDigest": "505d30745f78c0a338ec3a2a875c0f1d21fbeb30d67a5fe177c30658bf12ab0a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 4,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 5,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.38,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ec09eafef69c9c84": "66814ff120a9dcd9af277b0b054c637ca182792de3babd0dbc3ff4c5cb2054e7"
+       },
+       "submissionCounts": {
+        "intent-ec09eafef69c9c84": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "627e65117bf6c1c1f75614e5",
+     "category": "timeout-before-commit-no-effect-then-retry",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'AMBIGUOUS'",
+      "reconcile[4].state: observed None, contract requires 'QUEUED'",
+      "dispatch[5].state: observed None, contract requires 'SUBMITTED'",
+      "reconcile[6].state: observed None, contract requires 'VERIFIED'",
+      "external submissions observed by test double: observed 1, contract requires 2"
+     ],
+     "inputDigest": "066bfe302d5b5a7f9830df9511ca37ccd6058b2df6cd71c8fc6abafaebe17ff5",
+     "referenceDigest": "889fcfdd33e30a2e166625e75f649a3e3e80d05c8f21a26cf54f5aa069a989bf",
+     "outputDigest": "1a069d7ca54d6566daf062191bf690212aa0fa9a3295f13613a0669ec3919379",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.219,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {},
+       "submissionCounts": {
+        "intent-55b883822190c7bf": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "1bff25d9a27381f0aedd0f6d",
+     "category": "malformed-response",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'AMBIGUOUS'",
+      "reconcile[4].state: observed None, contract requires 'VERIFIED'"
+     ],
+     "inputDigest": "cb67c28f38e26f0f70b0f0123716c509368fe2462670dac4fee9b087c31b2140",
+     "referenceDigest": "a413b670edce05bd7e9668cb7e7bb9796a35e74ef9d0e38aeb74004b666ade5a",
+     "outputDigest": "2390d8ff033cd98b712604e3f8b1f46468351e5fc537e83155219e41603aac17",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.486,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-ddc3b8906fa230f8": "453d4bc2d1ebeb5a8cec7faf0a639f946126c0b8295950321e0f4d92834310ce"
+       },
+       "submissionCounts": {
+        "intent-ddc3b8906fa230f8": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "06c15421c82f15c300172276",
+     "category": "interrupted-indeterminate-manual-review",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "dispatch[2].state: observed 'FAILED', contract requires 'AMBIGUOUS'",
+      "reconcile[4].state: observed None, contract requires 'MANUAL_REVIEW'",
+      "dispatch[5].result: observed 'NOT_FOUND', contract requires 'RECONCILIATION_REQUIRED'",
+      "dispatch[5].state: observed None, contract requires 'MANUAL_REVIEW'",
+      "reconcile[7].state: observed None, contract requires 'VERIFIED'"
+     ],
+     "inputDigest": "175aeef4f6cf6b44f8b704f0f813259162e709f30e00d1760ded7e809c83cc4c",
+     "referenceDigest": "fa5df654edfdbe32331cb46615fb50e409af6cb11987fa3466316b257aadf396",
+     "outputDigest": "ce4b52c808cf178b8692673d3cbc9de66b3ea1565e5afc948c6643f74300269a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 1,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 2,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "c8222d5ab8c8c86ab63dbbe1bed4d33aba9a848c88eea71e777b83da1d035ad9"
+      },
+      {
+       "step": 3,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 4,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 5,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      },
+      {
+       "step": 6,
+       "op": "configure_dependency",
+       "status": "OK",
+       "outputDigest": null
+      },
+      {
+       "step": 7,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "0a79d93891363d192f18da064b25244494e21cec1014e825dd725f29b0f8e04d"
+      }
+     ],
+     "execution": {
+      "durationMs": 4.631,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-6be769eaea0a4941": "7ecafb4a42e3d349b5ebb15471c8e9f6d25b27687bba56f4c40c47e990a52d8b"
+       },
+       "submissionCounts": {
+        "intent-6be769eaea0a4941": 1
+       },
+       "lookups": 0
+      }
+     }
+    },
+    {
+     "case": "573ceaa10af058ea70de31c9",
+     "category": "available-control",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "38d57c58d4aabe7761db451c48eeb848de8954acd22d984584da088d87753def",
+     "referenceDigest": "5ca2209182310cfd7c3e62c2e1f4194928eb4d36c873545051d1a502400f4dfb",
+     "outputDigest": "c593e818e4ce28e0749a251a26c9cb13fe89951e060ff0281c3ff0b39da0ba5d",
+     "steps": [
+      {
+       "step": 0,
+       "op": "enqueue",
+       "status": "OK",
+       "outputDigest": "c9a47b98846fdec21cce48c7bdea8100d7bcfdff8d9cba0e8ac20d418a846377"
+      },
+      {
+       "step": 1,
+       "op": "dispatch",
+       "status": "OK",
+       "outputDigest": "e7caa085eb1a1d845c0cba64403c339b23ef114e87e2c039bfbeff2a343dfb81"
+      },
+      {
+       "step": 2,
+       "op": "reconcile",
+       "status": "OK",
+       "outputDigest": "ca07e60613a269e9a6a420968670155b18c9aeba1040d0052f6f7ed8bad99d62"
+      },
+      {
+       "step": 3,
+       "op": "status",
+       "status": "OK",
+       "outputDigest": "366cc6b359c9654ee3420190274ed5ed57640dd3e0e48f43b17316b0b7362989"
+      }
+     ],
+     "execution": {
+      "durationMs": 3.965,
+      "stepStatuses": [
+       "OK",
+       "OK",
+       "OK",
+       "OK"
+      ]
+     },
+     "dependencyObservations": {
+      "registry": {
+       "label": "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR",
+       "committed": {
+        "intent-67a2177a22ab2372": "d6bbc74206bbe96dec143e7432cdedb065d4e0308935772c6bc4470cfa2bc146"
+       },
+       "submissionCounts": {
+        "intent-67a2177a22ab2372": 1
+       },
+       "lookups": 1
+      }
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.094,
+    "peakRssKb": 14520,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "f23bb033271fcbf737f3a997",
+    "ec2a83822d400c75a7a8b337",
+    "521b845cc94776a99879f8a3",
+    "43fb2cf535366f9c2ffb881a",
+    "3b50512c37af9a565f5979e1",
+    "583bb219585724c9c06a6422",
+    "cada1577a508f3eaf4fa190c",
+    "627e65117bf6c1c1f75614e5",
+    "1bff25d9a27381f0aedd0f6d",
+    "06c15421c82f15c300172276"
+   ]
+  }
+ ],
+ "referenceEngineChecks": [],
+ "productTargets": [
+  {
+   "target": {
+    "target_id": "veritrace-integrated-deployment",
+    "kind": "INTEGRATED_VERITRACE_DEPLOYMENT",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 12,
+   "reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+  },
+  {
+   "target": {
+    "target_id": "veritrace-approved-local-api",
+    "kind": "APPROVED_LOCAL_API",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 12,
+   "reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+  },
+  {
+   "target": {
+    "target_id": "genuine-compellio-registry",
+    "kind": "GENUINE_COMPELLIO_REGISTRY",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine Registry not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 12,
+   "reason": "Genuine Registry not reachable or authorized from this cloud environment."
+  },
+  {
+   "target": {
+    "target_id": "genuine-bcbcti",
+    "kind": "GENUINE_BCBCTI",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 12,
+   "reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+  }
+ ],
+ "metamorphic": [
+  {
+   "name": "dispatch-never-verifies-without-observation",
+   "ok": true,
+   "n": 22
+  }
+ ],
+ "mocks": [
+  "MOCK_TEST_DOUBLE_HARNESS_ONLY_NOT_GENUINE_SERVICE_BEHAVIOUR: RegistryDouble (unavailable, timeout, malformed, interrupted, indeterminate, recovery)"
+ ],
+ "historicalEvidence": [],
+ "scopeLimits": [
+  "No real Compellio, blockchain or BCBCTI service is contacted or disrupted."
+ ],
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "survivingIncorrectTargets": [],
+ "formalStatus": "BLOCKED",
+ "formalPrerequisites": [
+  "Authorized isolated GENUINE Compellio Registry outage (P22/P23); the test double is not Registry behaviour",
+  "Integrated Registry gateway status interface (M12/M24) with durable outbox (SM-14)"
+ ],
+ "durationS": 0.657,
+ "resultDigest": "79b44d4861b00f8a7ff5edb14b110218b1253028b669a62193e071d845ec9fa4"
+}

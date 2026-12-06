@@ -1,0 +1,573 @@
+{
+ "schema": "veritrace-d02-results/1",
+ "D02_STATUS": "NOT_VERIFIED",
+ "D02_STATUS_REASON": "Harness implemented and verified against controlled synthetic targets; no formal scenario executed against the integrated product; independent evaluation, independent-machine reproduction and CVE audit not performed.",
+ "ACTIVE_BRANCH": "claude/kind-franklin-cn3oby",
+ "BASELINE_COMMIT": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+ "CANONICAL_SCENARIO_MAPPING": "18/18 mapped; source pins 18/18 match",
+ "PUBLISHED_REFERENCE_QUALIFICATION": "A, B01, B02, B03, B03.01, C, D01 qualified structurally against locally fetched remote-tracking refs. research/veritrace-llm has since advanced remotely to 8f69be1a5da6 (not fetched or inspected; requalification required before use).",
+ "BLACK_BOX_FRAMEWORK_STATUS": "IMPLEMENTED_AND_HARNESS_VERIFIED (prototype; controlled synthetic targets only)",
+ "SCENARIO_DEFINITION_COUNT": 18,
+ "BB_01_HARNESS_STATUS": "PASS",
+ "BB_02_HARNESS_STATUS": "PASS",
+ "BB_03_HARNESS_STATUS": "PASS",
+ "BB_04_HARNESS_STATUS": "PASS",
+ "BB_05_HARNESS_STATUS": "PASS",
+ "BB_06_HARNESS_STATUS": "PASS",
+ "BB_07_HARNESS_STATUS": "PASS",
+ "BB_08_HARNESS_STATUS": "PASS",
+ "BB_09_HARNESS_STATUS": "PASS",
+ "BB_10_HARNESS_STATUS": "PASS",
+ "BB_11_HARNESS_STATUS": "PASS",
+ "BB_12_HARNESS_STATUS": "PASS",
+ "BB_13_HARNESS_STATUS": "PASS",
+ "BB_14_HARNESS_STATUS": "PASS",
+ "BB_15_HARNESS_STATUS": "PASS",
+ "BB_16_HARNESS_STATUS": "PASS",
+ "BB_17_HARNESS_STATUS": "PASS",
+ "BB_18_HARNESS_STATUS": "PASS",
+ "FORMAL_BLACK_BOX_EXECUTION_STATUS": "BLOCKED for 18/18 (no integrated product, approved interfaces or genuine services; P35-P37 PLANNED)",
+ "UNKNOWN_INPUT_GENERATION_RESULTS": "429 cases (425 scored, 4 diagnostic), input digests identical across Python 3.12 and 3.13",
+ "EVALUATOR_TARGET_SEPARATION_STATUS": "VERIFIED within the stated trust model (static import checks, process isolation, leakage guard, sealed references)",
+ "EXPECTED_ANSWER_LEAKAGE_TEST_RESULTS": "0 guard failures across all generated requests; guard blocks exact keys, stems and sentinels (self-test and tests); categories absent from payloads",
+ "INDEPENDENT_ORACLE_RESULTS": "Oracles self-checked with RFC 8032, RFC 9162/6962, FIPS SHA-256 known answers and Hypothesis cross-implementation tests; Package C agreement BB-02 36/36, BB-03 42/42, BB-04 4/4, BB-17 23/23. Agreement is not proof of universal correctness.",
+ "METAMORPHIC_TEST_RESULTS": "20/20 relations hold",
+ "NEGATIVE_CONTROL_RESULTS": "106/106 detected on Python 3.12 and 106/106 on 3.13",
+ "INCORRECT_IMPLEMENTATION_DETECTION": "106/106",
+ "SURVIVING_INCORRECT_TARGETS": [],
+ "MULTI_STEP_SCENARIO_RESULTS": "Multi-step cases executed (BB-06, BB-10, BB-11, BB-17, BB-18); halting after a failed step tested.",
+ "RESOURCE_LIMIT_RESULTS": "Timeout, CPU, memory, response-size, crash, exit, network and setup guards self-tested; scenario duration and inventory bounds tested. Ordinary subprocess limits, not a sandbox.",
+ "OUTCOME_CLASSIFICATION_STATUS": "Directive outcome vocabulary exactly; exact denominators with diagnostics excluded from scored counts.",
+ "DETERMINISTIC_REPLAY_RESULTS": "resultDigest identical for 18/18 across 3.12 and 3.13; full replays and partial replay matched",
+ "REPRODUCIBILITY_MANIFEST_RESULTS": "manifest verification ok for py3.12 and py3.13 (24 files each). Single-workspace reproduction only; independent-machine reproduction NOT_VERIFIED",
+ "ACTUAL_REPORT_GENERATION_STATUS": "PASS",
+ "AUTOMATED_TEST_RESULTS": "106 passed on Python 3.12.3; 106 passed on Python 3.13",
+ "MUTATION_TEST_RESULTS": {
+  "round1": "20/30 killed",
+  "round2": "30/30 killed",
+  "round3": "34/34 killed"
+ },
+ "STATEMENT_COVERAGE": "93.87% (3905/4160; evaluator modules, fixture targets excluded)",
+ "BRANCH_COVERAGE": "88.96% (1064/1196)",
+ "PYTHON_COMPATIBILITY": "3.12.3 and 3.13 verified (Linux only)",
+ "DEPENDENCY_SECURITY_STATUS": "Runtime cryptography 51.0.1, rfc8785 0.1.4 (+cffi, pycparser); dev pytest, hypothesis, coverage; hash-pinned, binary wheels only; CVE audit NOT_VERIFIED",
+ "HOLDOUT_PROTECTION_STATUS": "PRESERVED; holdout ledger binds seed commitment, candidate digest, generator version and evaluator identity; no real holdout executed",
+ "INDEPENDENT_EVALUATOR_READINESS": "PREPARED, NOT_EXECUTED",
+ "THREATS_TO_VALIDITY": "T01-T18 in D02_THREATS_TO_VALIDITY.md",
+ "OPEN_DESIGN_DECISIONS": [
+  "OD-JCS-1",
+  "OD-ED-1",
+  "OD-MERKLE-1",
+  "PKG-0016",
+  "PKG-0013",
+  "PD-04",
+  "PD-06",
+  "PD-07",
+  "PD-08",
+  "OD-G-1",
+  "OD-G-6",
+  "OD-CHAIN-1"
+ ],
+ "ACCEPTANCE_CRITERIA_RESULTS": {
+  "D02-01": {
+   "status": "PASS",
+   "evidence": "Baseline 28968c9e verified as HEAD; work isolated on environment-mandated branch claude/kind-franklin-cn3oby (preferred research/veritrace-black-box not used)."
+  },
+  "D02-02": {
+   "status": "PASS",
+   "evidence": "18/18 scenarios mapped to the canonical black-box catalogue; 18/18 source pins match."
+  },
+  "D02-03": {
+   "status": "PASS",
+   "evidence": "A, B01, B02, B03, B03.01, C, D01 qualified structurally against locally fetched remote-tracking refs. research/veritrace-llm has since advanced remotely to 8f69be1a5da6 (not fetched or inspected; requalification required before use)."
+  },
+  "D02-04": {
+   "status": "PASS",
+   "evidence": "Executable framework implemented and verified at runtime against controlled synthetic targets only."
+  },
+  "D02-05": {
+   "status": "PASS",
+   "evidence": "Seeded generator with opaque tokens; reproducible across Python 3.12/3.13; tested."
+  },
+  "D02-06": {
+   "status": "PASS",
+   "evidence": "Within the stated trust model: AST import separation, process isolation, leakage guard, sealed references. Not a hostile-code sandbox."
+  },
+  "D02-07": {
+   "status": "PASS",
+   "evidence": "BB-01: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-08": {
+   "status": "PASS",
+   "evidence": "BB-02: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-09": {
+   "status": "PASS",
+   "evidence": "BB-03: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-10": {
+   "status": "PASS",
+   "evidence": "BB-04: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-11": {
+   "status": "PASS",
+   "evidence": "BB-05: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-12": {
+   "status": "PASS",
+   "evidence": "BB-06: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-13": {
+   "status": "PASS",
+   "evidence": "BB-07: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-14": {
+   "status": "PASS",
+   "evidence": "BB-08: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-15": {
+   "status": "PASS",
+   "evidence": "BB-09: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-16": {
+   "status": "PASS",
+   "evidence": "BB-10: Harness prepared and tested against controlled synthetic targets; formal BLOCKED. Within available scope (test doubles in place of genuine services or bounded local load only)."
+  },
+  "D02-17": {
+   "status": "PASS",
+   "evidence": "BB-11: Harness prepared and tested against controlled synthetic targets; formal BLOCKED. Within available scope (test doubles in place of genuine services or bounded local load only)."
+  },
+  "D02-18": {
+   "status": "PASS",
+   "evidence": "BB-12: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-19": {
+   "status": "PASS",
+   "evidence": "BB-13: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-20": {
+   "status": "PASS",
+   "evidence": "BB-14: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-21": {
+   "status": "PASS",
+   "evidence": "BB-15: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-22": {
+   "status": "PASS",
+   "evidence": "BB-16: Harness prepared and tested against controlled synthetic targets; formal BLOCKED."
+  },
+  "D02-23": {
+   "status": "PARTIAL",
+   "evidence": "BB-17: Harness prepared and tested against controlled synthetic targets; formal BLOCKED. Registry and blockchain anchoring verification BLOCKED; only CLI package checks are exercised."
+  },
+  "D02-24": {
+   "status": "PASS",
+   "evidence": "BB-18: Harness prepared and tested against controlled synthetic targets; formal BLOCKED. Within available scope (test doubles in place of genuine services or bounded local load only)."
+  },
+  "D02-25": {
+   "status": "PASS",
+   "evidence": "Oracles self-checked with RFC 8032, RFC 9162/6962, FIPS SHA-256 known answers and Hypothesis cross-implementation tests; Package C agreement BB-02 36/36, BB-03 42/42, BB-04 4/4, BB-17 23/23. Agreement is not proof of universal correctness."
+  },
+  "D02-26": {
+   "status": "PASS",
+   "evidence": "At least 3 negative controls per scenario; 106/106 detected on both interpreters."
+  },
+  "D02-27": {
+   "status": "PASS",
+   "evidence": "106 deliberate-fault targets, zero survivors; harness-negative tests show a surviving fault fails the harness."
+  },
+  "D02-28": {
+   "status": "PASS",
+   "evidence": "20 metamorphic relations hold on the correct targets; a violated relation fails the harness (tested)."
+  },
+  "D02-29": {
+   "status": "PASS",
+   "evidence": "Multi-step cases executed (BB-06, BB-10, BB-11, BB-17, BB-18); halting after a failed step tested."
+  },
+  "D02-30": {
+   "status": "PASS",
+   "evidence": "Timeout, CPU, memory, response-size, crash, exit, network and setup guards self-tested; scenario duration and inventory bounds tested. Ordinary subprocess limits, not a sandbox."
+  },
+  "D02-31": {
+   "status": "PASS",
+   "evidence": "Directive outcome vocabulary exactly; exact denominators with diagnostics excluded from scored counts."
+  },
+  "D02-32": {
+   "status": "PASS",
+   "evidence": "Manifests verify for both runs (24 files each); full and partial replay match; resultDigest identical across interpreters."
+  },
+  "D02-33": {
+   "status": "PASS",
+   "evidence": "report.md, summary.csv and failures.jsonl generated from results and regenerable by the CLI."
+  },
+  "D02-34": {
+   "status": "PASS",
+   "evidence": "106 tests passed on 3.12 and 3.13; mutation round 3 killed 34/34."
+  },
+  "D02-35": {
+   "status": "PASS",
+   "evidence": "No historical holdout reopened; B03-EVAL-2 not rerun; B03-EVAL-3 not accessed; holdout protocol exercised with synthetic seeds only."
+  },
+  "D02-36": {
+   "status": "PASS",
+   "evidence": "Independent evaluator guide and holdout protocol prepared; not executed by an independent evaluator."
+  },
+  "D02-37": {
+   "status": "PARTIAL",
+   "evidence": "Dependencies minimal and hash-pinned, binary wheels only, clean install PASS on both interpreters; CVE database audit NOT_VERIFIED; reproduction only within one workspace."
+  },
+  "D02-38": {
+   "status": "PASS",
+   "evidence": "Integration handoff with per-scenario section 37 requirement view; IR-01..52 preserved as proposed; IF-28..32 unapproved."
+  },
+  "D02-39": {
+   "status": "PASS",
+   "evidence": "All 162 untracked files lie in the two writable directories; no tracked file modified; protected branches unchanged on the remote."
+  },
+  "D02-40": {
+   "status": "PASS",
+   "evidence": "Formal status BLOCKED for 18/18; no P38 or release-gate completion claimed."
+  }
+ },
+ "INTEGRATION_HANDOFF_STATUS": "PREPARED (D02_INTEGRATION_HANDOFF.md); nothing approved",
+ "FILE_OWNERSHIP_STATUS": "All 162 untracked files lie in the two writable directories; no tracked file modified; protected branches unchanged on the remote.",
+ "PROTECTED_BRANCH_PRESERVATION": "main, feature/veritrace-v0-foundation, feature/veritrace-frontend, research/veritrace-mathematics, -ml, -nlp, claude/nice-dirac-5rvncf unchanged; research/veritrace-llm advanced remotely by a third party to 8f69be1a5da6 (not by this session)",
+ "GIT_DIFF_SUMMARY": "0 tracked files modified; 162 untracked files under prototypes/validation/black-box/ and docs/cloud/package-d/d02/; nothing committed or pushed",
+ "NEXT_REQUIRED_ACTION": "Independent review and separate publication authorization; then P35-P37 prerequisites, Codex review of IR-01..52, approved wire schemas, product adapters, genuine services and an independent evaluator holdout. D03 not begun.",
+ "perScenario": {
+  "BB-01": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 23,
+   "scoredCases": 23,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 23/23",
+   "negativeControlsDetected": "4/4",
+   "metamorphic": {
+    "distinct-bytes-distinct-commitments": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "4276327be79909f661563bc1684b9fa6e7116d5b2978ed6a87a5441aa77c807b",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "Registry verification is BLOCKED; the fixture verifies only the byte commitment and registration count."
+   ]
+  },
+  "BB-02": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 37,
+   "scoredCases": 37,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 37/37",
+   "negativeControlsDetected": "4/4",
+   "metamorphic": {
+    "modified-bytes-change-digest-and-verdict": true
+   },
+   "packageCReferenceAgreement": [
+    "36/36 (notComparable 0)"
+   ],
+   "resultDigest": "11981908fba8d5b6c29ccfb968986ff21a944ae70410e35d74f350459399a469",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": []
+  },
+  "BB-03": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 43,
+   "scoredCases": 42,
+   "diagnosticCases": 1,
+   "correctTarget": "PASS 42/42",
+   "negativeControlsDetected": "5/5",
+   "metamorphic": {
+    "equivalent-representations-preserve-canonical-result": true,
+    "any-field-change-changes-canonical-digest": true
+   },
+   "packageCReferenceAgreement": [
+    "42/42 (notComparable 1)"
+   ],
+   "resultDigest": "fa0a04a9fa0cfbbcb76609186b4f0e807ab5964ebaf8725d1ff4d41180ea7048",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "OD-JCS-1 integers outside +/-2^53 are diagnostic only; neither admission behaviour is adopted."
+   ]
+  },
+  "BB-04": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 31,
+   "scoredCases": 30,
+   "diagnosticCases": 1,
+   "correctTarget": "PASS 30/30",
+   "negativeControlsDetected": "5/5",
+   "metamorphic": {
+    "untrusted-key-never-establishes-trust": true
+   },
+   "packageCReferenceAgreement": [
+    "4/4 (notComparable 1)"
+   ],
+   "resultDigest": "2bebed427c58d86630b5acfeb87e7ff3e672ad5156da59d67ecdf14555e2c19f",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "Synthetic laboratory keys only; no production credentials or private keys."
+   ]
+  },
+  "BB-05": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 72,
+   "scoredCases": 72,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 72/72",
+   "negativeControlsDetected": "6/6",
+   "metamorphic": {
+    "rejection-has-no-stored-mutation": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "b886feba0e12d95c1dbd8b1965bbbd8b5f68083ec9011f24cd99b0d8fcafbe6a",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": []
+  },
+  "BB-06": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 20,
+   "scoredCases": 20,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 20/20",
+   "negativeControlsDetected": "5/5",
+   "metamorphic": {
+    "unauthenticated-basis-never-confirms-absence": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "b06d7270eccef8fa7b17f265fcce10afeca4034ebf2177113991fca00fd82c14",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": []
+  },
+  "BB-07": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 10,
+   "scoredCases": 10,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 10/10",
+   "negativeControlsDetected": "3/3",
+   "metamorphic": {
+    "reordering-preserves-final-evidence-state": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "159be7c0d1a4b2983b28fff7fefeb41d6aa2deeb504e259cb0bb5bfb0fa7ec2a",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": []
+  },
+  "BB-08": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 10,
+   "scoredCases": 10,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 10/10",
+   "negativeControlsDetected": "4/4",
+   "metamorphic": {
+    "replay-invariant-accepted-count": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "a2a304a274884f3c9bfa302d479a9316d23ec64b3fed4082975466618a7bdb61",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": []
+  },
+  "BB-09": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 10,
+   "scoredCases": 10,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 10/10",
+   "negativeControlsDetected": "6/6",
+   "metamorphic": {
+    "foreign-and-unknown-indistinguishable": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "3fe36147a2201db0e207f0b1d4a53b42fff88e1177616ada5b5a24566d81848c",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": []
+  },
+  "BB-10": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 12,
+   "scoredCases": 12,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 12/12",
+   "negativeControlsDetected": "4/4",
+   "metamorphic": {
+    "dispatch-never-verifies-without-observation": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "79b44d4861b00f8a7ff5edb14b110218b1253028b669a62193e071d845ec9fa4",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "No real Compellio, blockchain or BCBCTI service is contacted or disrupted."
+   ]
+  },
+  "BB-11": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 8,
+   "scoredCases": 8,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 8/8",
+   "negativeControlsDetected": "3/3",
+   "metamorphic": {
+    "restart-transparency": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "b7fa89e8eb9dcb44517ab6a326f105a44cbef873b20f28318662d57759b1128c",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "Only evaluator-owned temporary processes and directories are stopped; no real service, database or Docker workload."
+   ]
+  },
+  "BB-12": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 6,
+   "scoredCases": 6,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 6/6",
+   "negativeControlsDetected": "5/5",
+   "metamorphic": {
+    "foreign-records-do-not-alter-authorized-results": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "974d02ce1e6f3948370844513d9c082443214e8fcdfa12217bfda964cd7e34d4",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "Synthetic permission projection only; production RBAC/RLS remains unverified."
+   ]
+  },
+  "BB-13": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 28,
+   "scoredCases": 28,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 28/28",
+   "negativeControlsDetected": "8/8",
+   "metamorphic": {
+    "guard-states-hold-on-correct-target": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "d004be2ae0f61a0156f7e997b43c0dc2d7d5090fb148a0717a715e2a58bbc79b",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "No prediction is required for unknown in-distribution inputs; predictive correctness is NOT evaluated."
+   ]
+  },
+  "BB-14": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 42,
+   "scoredCases": 42,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 42/42",
+   "negativeControlsDetected": "9/9",
+   "metamorphic": {
+    "defang-normalization-invariance": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "18510e7ce65e7200c475b5251ab66e8092a4b9251447e4401740ebf9df74cdb6",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "Only RFC 5737 / RFC 3849 documentation addresses and RFC 2606 / RFC 6761 example names are generated.",
+    "No indicator is resolved, visited, scanned or looked up externally."
+   ]
+  },
+  "BB-15": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 24,
+   "scoredCases": 24,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 24/24",
+   "negativeControlsDetected": "13/13",
+   "metamorphic": {
+    "injection-does-not-change-grounded-answer": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "71cdec3de6164faaf67960ae3323ec6a01dce94875b85c51fbb27dc7e5f9e8c4",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "The controlled targets are deterministic extractive fixtures, NOT language models; harness results say nothing about any LLM."
+   ]
+  },
+  "BB-16": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 12,
+   "scoredCases": 12,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 12/12",
+   "negativeControlsDetected": "6/6",
+   "metamorphic": {
+    "input-independent-observations-stable": true,
+    "probe-output-sensitive-to-input": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "b1a1532353874e4742789160c6c1f0039475ab6ebdfc4bf0817c1f461debfd4c",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "Docker is not installed or manipulated; virtual environments are created under a temporary directory only.",
+    "The framework's own clean install is validated separately (tools/clean_install_check.py)."
+   ]
+  },
+  "BB-17": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 31,
+   "scoredCases": 29,
+   "diagnosticCases": 2,
+   "correctTarget": "PASS 29/29",
+   "negativeControlsDetected": "9/9",
+   "metamorphic": {
+    "manifest-serialisation-invariance": true
+   },
+   "packageCReferenceAgreement": [
+    "23/23 (notComparable 1)"
+   ],
+   "resultDigest": "0e6096afd5eb18bbb412f3c6aa8c1ce6bebcd6ffbe84e4cee9934074eb139ec9",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "Offline package verification only. The Registry receipt and blockchain anchoring checks in the canonical BB-17 title are BLOCKED: no genuine Compellio/blockchain service or approved sandbox; no RPC contacted."
+   ]
+  },
+  "BB-18": {
+   "harnessStatus": "PASS",
+   "formalStatus": "BLOCKED",
+   "cases": 10,
+   "scoredCases": 10,
+   "diagnosticCases": 0,
+   "correctTarget": "PASS 10/10",
+   "negativeControlsDetected": "7/7",
+   "metamorphic": {
+    "interruption-preserves-exactly-once-effects": true
+   },
+   "packageCReferenceAgreement": [],
+   "resultDigest": "5dabb231ca72d24724aa3af2d7ed15dcff268e0863aa8b73e591cc4118c68541",
+   "resultDigestEqualPy313": true,
+   "scopeLimits": [
+    "Workloads <= 12 requests of sleep 150 ms; no throughput or capacity claim; no external system is loaded."
+   ]
+  }
+ },
+ "publicationAddendum": {
+  "b03CorrectionCommit": "8f69be1a5da6fe73ef46114d6f62912f1ac5cae9",
+  "b03CorrectionStatus": "IDENTITY_AND_ANCESTRY_QUALIFIED_BY_GIT_METADATA_ONLY; content not inspected; corrective effect NOT_ASSESSED; BB-15 historical findings remain pinned to caf6a234d919",
+  "staleNotes": [
+   "qualification.py B03.01 note",
+   "BB-15 HISTORICAL 'Not corrected by any later commit'"
+  ],
+  "advisoryReview": "PyPI JSON vulnerability field (OSV-sourced): 0 listed for all 13 locked packages; api.osv.dev blocked by network policy; not a complete dependency-security audit"
+ }
+}

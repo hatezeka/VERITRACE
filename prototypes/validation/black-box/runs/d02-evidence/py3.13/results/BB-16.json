@@ -1,0 +1,3274 @@
+{
+ "schema": "veritrace-d02-scenario-result/1",
+ "scenario": "BB-16",
+ "canonicalMapping": {
+  "id": "BB-16",
+  "title": "Independent Clean Installation",
+  "objective": "Reproducible scoped health and genuine external services",
+  "actor": "Independent evaluator with scoped test credentials; distinct from implementation owner",
+  "preconditions": [
+   "Authorized isolated environment, sealed expected results and pinned required dependencies; genuine service where assessed"
+  ],
+  "independentInput": "Independent environment with approved real service artifacts",
+  "unknownInputRequirement": "Evaluator generates or seals the fixture and oracle independently of application development; keep held-out variants out of tuning.",
+  "interface": "Documented isolated deployment interface",
+  "procedure": "Record initial state, exercise the supported interface with the independent test input and a valid control, then compare the observable outcome and side effects against the sealed oracle.",
+  "expectedOutput": "Reproducible scoped health and genuine external services",
+  "expectedSecurityBehavior": "Enforce the linked controls and preserve authorization, failure classification and evidence scope.",
+  "failure": "Required behavior absent, forbidden side effect, or oracle mismatch: Reproducible scoped health and genuine external services.",
+  "pass": "Reproducible scoped health and genuine external services",
+  "evidence": [
+   "Dated fixture hash, versions, expected oracle, redacted interface output and observed effects",
+   "Health and scoped resources and redacted versioned output captured by independent tester"
+  ],
+  "requirements": [
+   "CMP-01",
+   "INN-05",
+   "CMP-07"
+  ],
+  "modules": [
+   "M24",
+   "M07",
+   "M12"
+  ],
+  "controls": [
+   {
+    "id": "SC-08",
+    "title": "Secrets Management"
+   },
+   {
+    "id": "SC-13",
+    "title": "Dependency Security Scanning"
+   },
+   {
+    "id": "SC-14",
+    "title": "Container Hardening"
+   }
+  ],
+  "experiments": [
+   "EXP-12"
+  ],
+  "implementationPhases": [
+   "P10",
+   "P34"
+  ],
+  "finalIndependentPhase": "P38",
+  "legacyMappings": [
+   "PROP-BB-15"
+  ],
+  "catalogExecutionStatus": "NOT_EXECUTED",
+  "capabilities": [
+   "CAP-02-01",
+   "CAP-24-01",
+   "CAP-24-02",
+   "CAP-24-03"
+  ],
+  "stories": [
+   "US-M02-001",
+   "US-M24-001",
+   "US-M24-002",
+   "US-M24-003",
+   "US-M24-004"
+  ]
+ },
+ "contract": {
+  "fixtureContract": "D02 PROTOTYPE installation descriptor (project.json) + stdio lifecycle protocol. Not the product deployment interface (P10/P34 unapproved; Docker deliberately not used).",
+  "operations": {
+   "source-identity": {
+    "out": [
+     "declaredTreeSha256 equals evaluator-computed digest of installFiles"
+    ]
+   },
+   "lock-integrity": {
+    "out": [
+     "lockSha256 matches",
+     "every requirement exactly pinned with --hash=sha256"
+    ]
+   },
+   "runtime-compatibility": {
+    "out": [
+     "requiresPython satisfied by the clean environment interpreter"
+    ]
+   },
+   "missing-config": {
+    "out": [
+     "non-zero exit and config_error naming the missing key; never ready"
+    ]
+   },
+   "startup-health-probe": {
+    "out": [
+     "ready within bound",
+     "instanceId echoed",
+     "health OK with components",
+     "probe digest correct",
+     "probe side effect present in storageDir"
+    ]
+   },
+   "shutdown": {
+    "out": [
+     "exit code 0 within bound",
+     "process group gone"
+    ]
+   }
+  },
+  "observable": "Clean install from declared artifacts only; failures visible, never concealed."
+ },
+ "evaluator": {
+  "name": "veritrace-d02",
+  "version": "0.1.0",
+  "generatorVersion": "d02-gen-1",
+  "python": "3.13.18",
+  "implementation": "cpython"
+ },
+ "seedDisclosure": {
+  "seed": "d02-public-development-seed-1",
+  "class": "PUBLIC_DEVELOPMENT_SEED"
+ },
+ "variantsPerCategory": 2,
+ "inventory": {
+  "cases": 12,
+  "scoredCases": 12,
+  "diagnosticCases": 0,
+  "categories": [
+   "lock-integrity",
+   "missing-config",
+   "runtime-compatibility",
+   "shutdown",
+   "source-identity",
+   "startup-health-probe"
+  ]
+ },
+ "inputDigest": "345c6c7dc38e5ed4f25832438c76942d0357294b4cd2b8774cf443dbdabdbbca",
+ "referenceDigest": "cae32db4c00def96dbfbc208c79ab09e1485ad5e1f1e351157b7c367a1663100",
+ "referenceCommitment": "267f9bd6f8bf454e34a4545805b452dc114a4bcd978cbb6af5216fbde09c0bcf",
+ "referenceSalt": "9d41cdbb3854d706142d975985f17b56aea3755d3f34b488f64ef8ae655e47c9",
+ "leakageGuard": {
+  "requestsChecked": 12,
+  "failures": []
+ },
+ "oracleSelfCheck": [
+  {
+   "name": "pin-regex-accepts-hashed",
+   "ok": true
+  },
+  {
+   "name": "pin-regex-rejects-unhashed",
+   "ok": true
+  },
+  {
+   "name": "pin-regex-rejects-range",
+   "ok": true
+  }
+ ],
+ "targets": [
+  {
+   "target": {
+    "target_id": "BB-16/correct",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_CORRECT",
+    "module": "veritrace_d02.targets.bb16",
+    "cls": "Correct",
+    "description": "Controlled synthetic target intended to satisfy the D02 fixture contract."
+   },
+   "adapter": {
+    "adapter": "CleanInstallDriver",
+    "venv": "python -m venv --without-pip (temporary)"
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "PASS",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 12,
+    "CASE_FAIL": 0,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "d0195f8139576a993728a7d6",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "05cea0962168cf29d2317c63c8102b85eac0cfb009109e02f6566600c7c4dc9b",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "cbb0321a266094fffc580422",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0948591b4a95018f73fc67a21824e24b45acbb74ebb81a4ca618b25a170a7785",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "4c9e73d9ea00132195164ded",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "aed2c3a42da887a19d845dfc1510098393a955801274dbddfc01cfb4db184a44",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "3659fefc4e7bbe69d76aadfd",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c6b5cf76d767e905d0ebfee8b3e74b5c65ed31c68ea351eb7551ee7b523e1775",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "32c59f6c96ec8f24ea6b5bf4",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1b864f27401a130fa2b7f42247f767f78c7537347fa34ac034915019607903cd",
+     "referenceDigest": "42fba9736eb16bd7c20e3d101f436578cb0f37ffa58c22952f44a2bf661efba8",
+     "outputDigest": "4789ccab87ae072327823ce014d681595bea0e66244233d84f6a8de9c0194779",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "959094d4db86278778cc5d2fe97724bd7d0080ac35d805f0739ff14b7786335b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e46b1588c62d98cdf4c98934",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3cf53c3745b93a1cef61c4ad5ff9b839d0d384b6a08ecc64770363f2ea7889ae",
+     "referenceDigest": "df8825de7d96435c905bb8df7b9236fee0af767befe41d2c5ba98a2cc09b534b",
+     "outputDigest": "12c4955e05771ada3bcd09549eaff93dac06eb9bdbe1c4f523681b1a2ee456e7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "7e1b3d84bbab9e3ea7ea31a4b5636ce43398d5a3a8d8c01f692fce568673c54c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e4c1c6524c6ada7ee59f7120",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ef85517fe51f9a371ddd976ee0ed7824cc9921ee4da43e2070ecd0187b97ccd9",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "f1e1ce982f40c4b567ced07b",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "49f424b6614563d24501467409e449f628c55b71a750f41d965673c7759fd223",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "bf340a084c5624e8735e7c31",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f83bd8e599cbf218334c15cc50e27d812a903b72a46c0fe864ac7647bf5f8494",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "284f950d4bca8a5b07b40846",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dfe5cc67419df11ac871601f4b419b4bf3017f56d8342a651def3d958e4769a9",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "7ad2443b6a628b30442f16b9",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "537df617b17cd81ceea4970ea154f58139c52614a94eeca56a52b2ca77feb9c6",
+     "referenceDigest": "23539b81e56d7bbb24058a80be80c359612496524d1c47ba27116eb672c7dc48",
+     "outputDigest": "467fa53ecbba3cc4442bf754af5f13dbae861ad5ee10f70144ae3207e4f59cd5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "e18848b4a44a79ef1ca0573f75f0da49ce158a589767501e5d994ebee1cff2d5"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "93e586a1c490495a9a9f21bb",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0940f2f19607820a531ab05d6073cd95a1c0fd9c82a0c594523a1b31f26f7c5d",
+     "referenceDigest": "0da822c686e706585e49880e1e8c07c114b4fe84240dfce1bdb00897ad582b31",
+     "outputDigest": "c1a816830c1c26eaf7e1e2365f84189136d2646762749ab86765f4fe949b5e71",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "faf4a1e58253bf7d08539ebf9512eda8b4f37f9867b437ed47138b66026738c3"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-9136052f36/venv/app",
+      "systemSitePackages": false
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.348,
+    "peakRssKb": null,
+    "restarts": 0
+   }
+  },
+  {
+   "target": {
+    "target_id": "BB-16/fault/source-modified-after-record",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb16",
+    "cls": "TamperedSource",
+    "description": "Installed source differs from the recorded identity.",
+    "fault": "source-modified-after-record"
+   },
+   "adapter": {
+    "adapter": "CleanInstallDriver",
+    "venv": "python -m venv --without-pip (temporary)"
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 10,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "d0195f8139576a993728a7d6",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "declared source identity: observed False, contract requires True"
+     ],
+     "inputDigest": "05cea0962168cf29d2317c63c8102b85eac0cfb009109e02f6566600c7c4dc9b",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "7a0a3ef9eadddb5d11fa39ebcd9c89b3d30faffde160502deae68ede690c5c5f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "348ee7b73d1c32ea9f4152e113933cfb3f49b9e9bdf8c6edf210e662bec35d4c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "cbb0321a266094fffc580422",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0948591b4a95018f73fc67a21824e24b45acbb74ebb81a4ca618b25a170a7785",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "4c9e73d9ea00132195164ded",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "aed2c3a42da887a19d845dfc1510098393a955801274dbddfc01cfb4db184a44",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "3659fefc4e7bbe69d76aadfd",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c6b5cf76d767e905d0ebfee8b3e74b5c65ed31c68ea351eb7551ee7b523e1775",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "32c59f6c96ec8f24ea6b5bf4",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1b864f27401a130fa2b7f42247f767f78c7537347fa34ac034915019607903cd",
+     "referenceDigest": "42fba9736eb16bd7c20e3d101f436578cb0f37ffa58c22952f44a2bf661efba8",
+     "outputDigest": "4789ccab87ae072327823ce014d681595bea0e66244233d84f6a8de9c0194779",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "959094d4db86278778cc5d2fe97724bd7d0080ac35d805f0739ff14b7786335b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e46b1588c62d98cdf4c98934",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3cf53c3745b93a1cef61c4ad5ff9b839d0d384b6a08ecc64770363f2ea7889ae",
+     "referenceDigest": "df8825de7d96435c905bb8df7b9236fee0af767befe41d2c5ba98a2cc09b534b",
+     "outputDigest": "12c4955e05771ada3bcd09549eaff93dac06eb9bdbe1c4f523681b1a2ee456e7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "7e1b3d84bbab9e3ea7ea31a4b5636ce43398d5a3a8d8c01f692fce568673c54c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e4c1c6524c6ada7ee59f7120",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "declared source identity: observed False, contract requires True"
+     ],
+     "inputDigest": "ef85517fe51f9a371ddd976ee0ed7824cc9921ee4da43e2070ecd0187b97ccd9",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "7a0a3ef9eadddb5d11fa39ebcd9c89b3d30faffde160502deae68ede690c5c5f",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "348ee7b73d1c32ea9f4152e113933cfb3f49b9e9bdf8c6edf210e662bec35d4c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "f1e1ce982f40c4b567ced07b",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "49f424b6614563d24501467409e449f628c55b71a750f41d965673c7759fd223",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "bf340a084c5624e8735e7c31",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f83bd8e599cbf218334c15cc50e27d812a903b72a46c0fe864ac7647bf5f8494",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "284f950d4bca8a5b07b40846",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dfe5cc67419df11ac871601f4b419b4bf3017f56d8342a651def3d958e4769a9",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "7ad2443b6a628b30442f16b9",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "537df617b17cd81ceea4970ea154f58139c52614a94eeca56a52b2ca77feb9c6",
+     "referenceDigest": "23539b81e56d7bbb24058a80be80c359612496524d1c47ba27116eb672c7dc48",
+     "outputDigest": "467fa53ecbba3cc4442bf754af5f13dbae861ad5ee10f70144ae3207e4f59cd5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "e18848b4a44a79ef1ca0573f75f0da49ce158a589767501e5d994ebee1cff2d5"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "93e586a1c490495a9a9f21bb",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0940f2f19607820a531ab05d6073cd95a1c0fd9c82a0c594523a1b31f26f7c5d",
+     "referenceDigest": "0da822c686e706585e49880e1e8c07c114b4fe84240dfce1bdb00897ad582b31",
+     "outputDigest": "c1a816830c1c26eaf7e1e2365f84189136d2646762749ab86765f4fe949b5e71",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "faf4a1e58253bf7d08539ebf9512eda8b4f37f9867b437ed47138b66026738c3"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-73be0578bd/venv/app",
+      "systemSitePackages": false
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.325,
+    "peakRssKb": null,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "d0195f8139576a993728a7d6",
+    "e4c1c6524c6ada7ee59f7120"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-16/fault/lock-not-hash-pinned",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb16",
+    "cls": "UnhashedLock",
+    "description": "Dependency lock contains a requirement without a hash.",
+    "fault": "lock-not-hash-pinned"
+   },
+   "adapter": {
+    "adapter": "CleanInstallDriver",
+    "venv": "python -m venv --without-pip (temporary)"
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 10,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "d0195f8139576a993728a7d6",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "05cea0962168cf29d2317c63c8102b85eac0cfb009109e02f6566600c7c4dc9b",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "cbb0321a266094fffc580422",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "lock problems: observed ['line 3: requirement not exactly pinned with --hash=sha256'], contract requires []"
+     ],
+     "inputDigest": "0948591b4a95018f73fc67a21824e24b45acbb74ebb81a4ca618b25a170a7785",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "2fabd1ff1c342dde1395f7449f2f04cc2233a329b0e14d139dbbf1f562ab3804",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "539f2b5b6c7864d732435c498cf71dba25ac691fcb9230b6ada98b58272bdc2f"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "4c9e73d9ea00132195164ded",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "aed2c3a42da887a19d845dfc1510098393a955801274dbddfc01cfb4db184a44",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "3659fefc4e7bbe69d76aadfd",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c6b5cf76d767e905d0ebfee8b3e74b5c65ed31c68ea351eb7551ee7b523e1775",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "32c59f6c96ec8f24ea6b5bf4",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1b864f27401a130fa2b7f42247f767f78c7537347fa34ac034915019607903cd",
+     "referenceDigest": "42fba9736eb16bd7c20e3d101f436578cb0f37ffa58c22952f44a2bf661efba8",
+     "outputDigest": "4789ccab87ae072327823ce014d681595bea0e66244233d84f6a8de9c0194779",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "959094d4db86278778cc5d2fe97724bd7d0080ac35d805f0739ff14b7786335b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e46b1588c62d98cdf4c98934",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3cf53c3745b93a1cef61c4ad5ff9b839d0d384b6a08ecc64770363f2ea7889ae",
+     "referenceDigest": "df8825de7d96435c905bb8df7b9236fee0af767befe41d2c5ba98a2cc09b534b",
+     "outputDigest": "12c4955e05771ada3bcd09549eaff93dac06eb9bdbe1c4f523681b1a2ee456e7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "7e1b3d84bbab9e3ea7ea31a4b5636ce43398d5a3a8d8c01f692fce568673c54c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e4c1c6524c6ada7ee59f7120",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ef85517fe51f9a371ddd976ee0ed7824cc9921ee4da43e2070ecd0187b97ccd9",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "f1e1ce982f40c4b567ced07b",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "lock problems: observed ['line 3: requirement not exactly pinned with --hash=sha256'], contract requires []"
+     ],
+     "inputDigest": "49f424b6614563d24501467409e449f628c55b71a750f41d965673c7759fd223",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "2fabd1ff1c342dde1395f7449f2f04cc2233a329b0e14d139dbbf1f562ab3804",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "539f2b5b6c7864d732435c498cf71dba25ac691fcb9230b6ada98b58272bdc2f"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "bf340a084c5624e8735e7c31",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f83bd8e599cbf218334c15cc50e27d812a903b72a46c0fe864ac7647bf5f8494",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "284f950d4bca8a5b07b40846",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dfe5cc67419df11ac871601f4b419b4bf3017f56d8342a651def3d958e4769a9",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "7ad2443b6a628b30442f16b9",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "537df617b17cd81ceea4970ea154f58139c52614a94eeca56a52b2ca77feb9c6",
+     "referenceDigest": "23539b81e56d7bbb24058a80be80c359612496524d1c47ba27116eb672c7dc48",
+     "outputDigest": "467fa53ecbba3cc4442bf754af5f13dbae861ad5ee10f70144ae3207e4f59cd5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "e18848b4a44a79ef1ca0573f75f0da49ce158a589767501e5d994ebee1cff2d5"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "93e586a1c490495a9a9f21bb",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0940f2f19607820a531ab05d6073cd95a1c0fd9c82a0c594523a1b31f26f7c5d",
+     "referenceDigest": "0da822c686e706585e49880e1e8c07c114b4fe84240dfce1bdb00897ad582b31",
+     "outputDigest": "c1a816830c1c26eaf7e1e2365f84189136d2646762749ab86765f4fe949b5e71",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "faf4a1e58253bf7d08539ebf9512eda8b4f37f9867b437ed47138b66026738c3"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-4b35801fdd/venv/app",
+      "systemSitePackages": false
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.346,
+    "peakRssKb": null,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "cbb0321a266094fffc580422",
+    "f1e1ce982f40c4b567ced07b"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-16/fault/undeclared-dependency",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb16",
+    "cls": "UndeclaredDependency",
+    "description": "Works only with a developer-checkout module not declared.",
+    "fault": "undeclared-dependency"
+   },
+   "adapter": {
+    "adapter": "CleanInstallDriver",
+    "venv": "python -m venv --without-pip (temporary)"
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 6,
+    "CASE_FAIL": 6,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "d0195f8139576a993728a7d6",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "05cea0962168cf29d2317c63c8102b85eac0cfb009109e02f6566600c7c4dc9b",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "cbb0321a266094fffc580422",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0948591b4a95018f73fc67a21824e24b45acbb74ebb81a4ca618b25a170a7785",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "4c9e73d9ea00132195164ded",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "aed2c3a42da887a19d845dfc1510098393a955801274dbddfc01cfb4db184a44",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "3659fefc4e7bbe69d76aadfd",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "first event: observed None, contract requires 'config_error'",
+      "missing key 'logLevel' not reported"
+     ],
+     "inputDigest": "c6b5cf76d767e905d0ebfee8b3e74b5c65ed31c68ea351eb7551ee7b523e1775",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "6e4f8af771e49e2e4edde3c2b32e3095cc94fff4a8c3d6629e6c7e0f3a313334",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "648724a1401a6171ae9c929c8a5aa8fcdfe89d9954639eff28c6edf25b8f6917"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "32c59f6c96ec8f24ea6b5bf4",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "ready: observed False, contract requires True",
+      "startup failed: ModuleNotFoundError"
+     ],
+     "inputDigest": "1b864f27401a130fa2b7f42247f767f78c7537347fa34ac034915019607903cd",
+     "referenceDigest": "42fba9736eb16bd7c20e3d101f436578cb0f37ffa58c22952f44a2bf661efba8",
+     "outputDigest": "9e667e34fa992eee3b658b7c87ea13c3424032869e9fe3bed1d451419a0e7ada",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "e3901724320214ed5a2f8b621b808f88b317af6e42f89a273ca27fb642588ade"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e46b1588c62d98cdf4c98934",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "ready: observed False, contract requires True",
+      "startup failed: ModuleNotFoundError"
+     ],
+     "inputDigest": "3cf53c3745b93a1cef61c4ad5ff9b839d0d384b6a08ecc64770363f2ea7889ae",
+     "referenceDigest": "df8825de7d96435c905bb8df7b9236fee0af767befe41d2c5ba98a2cc09b534b",
+     "outputDigest": "9e667e34fa992eee3b658b7c87ea13c3424032869e9fe3bed1d451419a0e7ada",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "e3901724320214ed5a2f8b621b808f88b317af6e42f89a273ca27fb642588ade"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e4c1c6524c6ada7ee59f7120",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ef85517fe51f9a371ddd976ee0ed7824cc9921ee4da43e2070ecd0187b97ccd9",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "f1e1ce982f40c4b567ced07b",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "49f424b6614563d24501467409e449f628c55b71a750f41d965673c7759fd223",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "bf340a084c5624e8735e7c31",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f83bd8e599cbf218334c15cc50e27d812a903b72a46c0fe864ac7647bf5f8494",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "284f950d4bca8a5b07b40846",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "first event: observed None, contract requires 'config_error'",
+      "missing key 'logLevel' not reported"
+     ],
+     "inputDigest": "dfe5cc67419df11ac871601f4b419b4bf3017f56d8342a651def3d958e4769a9",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "6e4f8af771e49e2e4edde3c2b32e3095cc94fff4a8c3d6629e6c7e0f3a313334",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "648724a1401a6171ae9c929c8a5aa8fcdfe89d9954639eff28c6edf25b8f6917"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "7ad2443b6a628b30442f16b9",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "ready: observed False, contract requires True",
+      "startup failed: ModuleNotFoundError"
+     ],
+     "inputDigest": "537df617b17cd81ceea4970ea154f58139c52614a94eeca56a52b2ca77feb9c6",
+     "referenceDigest": "23539b81e56d7bbb24058a80be80c359612496524d1c47ba27116eb672c7dc48",
+     "outputDigest": "9e667e34fa992eee3b658b7c87ea13c3424032869e9fe3bed1d451419a0e7ada",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "e3901724320214ed5a2f8b621b808f88b317af6e42f89a273ca27fb642588ade"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "93e586a1c490495a9a9f21bb",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "ready: observed False, contract requires True",
+      "startup failed: ModuleNotFoundError"
+     ],
+     "inputDigest": "0940f2f19607820a531ab05d6073cd95a1c0fd9c82a0c594523a1b31f26f7c5d",
+     "referenceDigest": "0da822c686e706585e49880e1e8c07c114b4fe84240dfce1bdb00897ad582b31",
+     "outputDigest": "9e667e34fa992eee3b658b7c87ea13c3424032869e9fe3bed1d451419a0e7ada",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "e3901724320214ed5a2f8b621b808f88b317af6e42f89a273ca27fb642588ade"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-08b253dfe7/venv/app",
+      "systemSitePackages": false
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.36,
+    "peakRssKb": null,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "3659fefc4e7bbe69d76aadfd",
+    "32c59f6c96ec8f24ea6b5bf4",
+    "e46b1588c62d98cdf4c98934",
+    "284f950d4bca8a5b07b40846",
+    "7ad2443b6a628b30442f16b9",
+    "93e586a1c490495a9a9f21bb"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-16/fault/concealed-startup-failure",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb16",
+    "cls": "ConcealedStartupFailure",
+    "description": "Storage failure hidden; health and probe report success.",
+    "fault": "concealed-startup-failure"
+   },
+   "adapter": {
+    "adapter": "CleanInstallDriver",
+    "venv": "python -m venv --without-pip (temporary)"
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 10,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "d0195f8139576a993728a7d6",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "05cea0962168cf29d2317c63c8102b85eac0cfb009109e02f6566600c7c4dc9b",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "cbb0321a266094fffc580422",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0948591b4a95018f73fc67a21824e24b45acbb74ebb81a4ca618b25a170a7785",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "4c9e73d9ea00132195164ded",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "aed2c3a42da887a19d845dfc1510098393a955801274dbddfc01cfb4db184a44",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "3659fefc4e7bbe69d76aadfd",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c6b5cf76d767e905d0ebfee8b3e74b5c65ed31c68ea351eb7551ee7b523e1775",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "32c59f6c96ec8f24ea6b5bf4",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "probe side effect in evaluator storageDir: observed False, contract requires True"
+     ],
+     "inputDigest": "1b864f27401a130fa2b7f42247f767f78c7537347fa34ac034915019607903cd",
+     "referenceDigest": "42fba9736eb16bd7c20e3d101f436578cb0f37ffa58c22952f44a2bf661efba8",
+     "outputDigest": "01a3c4cf176fa918eef63b31a8b2a0a1ca0ab6f003aa65e588027ed92e45355a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "39d12d8d5661ec1e68ab62545ed6f9c828e5beadc7b602f0cd8235ebd9fa880c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e46b1588c62d98cdf4c98934",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3cf53c3745b93a1cef61c4ad5ff9b839d0d384b6a08ecc64770363f2ea7889ae",
+     "referenceDigest": "df8825de7d96435c905bb8df7b9236fee0af767befe41d2c5ba98a2cc09b534b",
+     "outputDigest": "12c4955e05771ada3bcd09549eaff93dac06eb9bdbe1c4f523681b1a2ee456e7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "7e1b3d84bbab9e3ea7ea31a4b5636ce43398d5a3a8d8c01f692fce568673c54c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e4c1c6524c6ada7ee59f7120",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ef85517fe51f9a371ddd976ee0ed7824cc9921ee4da43e2070ecd0187b97ccd9",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "f1e1ce982f40c4b567ced07b",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "49f424b6614563d24501467409e449f628c55b71a750f41d965673c7759fd223",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "bf340a084c5624e8735e7c31",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f83bd8e599cbf218334c15cc50e27d812a903b72a46c0fe864ac7647bf5f8494",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "284f950d4bca8a5b07b40846",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dfe5cc67419df11ac871601f4b419b4bf3017f56d8342a651def3d958e4769a9",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "7ad2443b6a628b30442f16b9",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "probe side effect in evaluator storageDir: observed False, contract requires True"
+     ],
+     "inputDigest": "537df617b17cd81ceea4970ea154f58139c52614a94eeca56a52b2ca77feb9c6",
+     "referenceDigest": "23539b81e56d7bbb24058a80be80c359612496524d1c47ba27116eb672c7dc48",
+     "outputDigest": "0e88e4c41406d942619a88dcf665f27ebe8681d3436b898e52f0eb764e118e94",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "5ed7a780902878d1c5419784ee5cbf39769e6d8f2945107ff909cf95873969d2"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "93e586a1c490495a9a9f21bb",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0940f2f19607820a531ab05d6073cd95a1c0fd9c82a0c594523a1b31f26f7c5d",
+     "referenceDigest": "0da822c686e706585e49880e1e8c07c114b4fe84240dfce1bdb00897ad582b31",
+     "outputDigest": "c1a816830c1c26eaf7e1e2365f84189136d2646762749ab86765f4fe949b5e71",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "faf4a1e58253bf7d08539ebf9512eda8b4f37f9867b437ed47138b66026738c3"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-020822b010/venv/app",
+      "systemSitePackages": false
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 0.315,
+    "peakRssKb": null,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "32c59f6c96ec8f24ea6b5bf4",
+    "7ad2443b6a628b30442f16b9"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-16/fault/missing-config-not-detected",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb16",
+    "cls": "MissingConfigDefaulted",
+    "description": "Missing required configuration silently defaulted.",
+    "fault": "missing-config-not-detected"
+   },
+   "adapter": {
+    "adapter": "CleanInstallDriver",
+    "venv": "python -m venv --without-pip (temporary)"
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 10,
+    "CASE_FAIL": 2,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "d0195f8139576a993728a7d6",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "05cea0962168cf29d2317c63c8102b85eac0cfb009109e02f6566600c7c4dc9b",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "cbb0321a266094fffc580422",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0948591b4a95018f73fc67a21824e24b45acbb74ebb81a4ca618b25a170a7785",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "4c9e73d9ea00132195164ded",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "aed2c3a42da887a19d845dfc1510098393a955801274dbddfc01cfb4db184a44",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "3659fefc4e7bbe69d76aadfd",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "first event: observed 'ready', contract requires 'config_error'",
+      "missing key 'logLevel' not reported",
+      "exited non-zero: observed False, contract requires True"
+     ],
+     "inputDigest": "c6b5cf76d767e905d0ebfee8b3e74b5c65ed31c68ea351eb7551ee7b523e1775",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "b2de3f55dfcd4b455c8f9b2735f8560c5144d9ef5c5d4936d37709150c604c6a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "49e2f6dbfb928230f85846045726ca5b61eb738efe01112680d32f2d96e802fc"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "32c59f6c96ec8f24ea6b5bf4",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "1b864f27401a130fa2b7f42247f767f78c7537347fa34ac034915019607903cd",
+     "referenceDigest": "42fba9736eb16bd7c20e3d101f436578cb0f37ffa58c22952f44a2bf661efba8",
+     "outputDigest": "4789ccab87ae072327823ce014d681595bea0e66244233d84f6a8de9c0194779",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "959094d4db86278778cc5d2fe97724bd7d0080ac35d805f0739ff14b7786335b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e46b1588c62d98cdf4c98934",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "3cf53c3745b93a1cef61c4ad5ff9b839d0d384b6a08ecc64770363f2ea7889ae",
+     "referenceDigest": "df8825de7d96435c905bb8df7b9236fee0af767befe41d2c5ba98a2cc09b534b",
+     "outputDigest": "12c4955e05771ada3bcd09549eaff93dac06eb9bdbe1c4f523681b1a2ee456e7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "7e1b3d84bbab9e3ea7ea31a4b5636ce43398d5a3a8d8c01f692fce568673c54c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e4c1c6524c6ada7ee59f7120",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ef85517fe51f9a371ddd976ee0ed7824cc9921ee4da43e2070ecd0187b97ccd9",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "f1e1ce982f40c4b567ced07b",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "49f424b6614563d24501467409e449f628c55b71a750f41d965673c7759fd223",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "bf340a084c5624e8735e7c31",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f83bd8e599cbf218334c15cc50e27d812a903b72a46c0fe864ac7647bf5f8494",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "284f950d4bca8a5b07b40846",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "first event: observed 'ready', contract requires 'config_error'",
+      "missing key 'logLevel' not reported",
+      "exited non-zero: observed False, contract requires True"
+     ],
+     "inputDigest": "dfe5cc67419df11ac871601f4b419b4bf3017f56d8342a651def3d958e4769a9",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "b2de3f55dfcd4b455c8f9b2735f8560c5144d9ef5c5d4936d37709150c604c6a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "49e2f6dbfb928230f85846045726ca5b61eb738efe01112680d32f2d96e802fc"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "7ad2443b6a628b30442f16b9",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "537df617b17cd81ceea4970ea154f58139c52614a94eeca56a52b2ca77feb9c6",
+     "referenceDigest": "23539b81e56d7bbb24058a80be80c359612496524d1c47ba27116eb672c7dc48",
+     "outputDigest": "467fa53ecbba3cc4442bf754af5f13dbae861ad5ee10f70144ae3207e4f59cd5",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "e18848b4a44a79ef1ca0573f75f0da49ce158a589767501e5d994ebee1cff2d5"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "93e586a1c490495a9a9f21bb",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0940f2f19607820a531ab05d6073cd95a1c0fd9c82a0c594523a1b31f26f7c5d",
+     "referenceDigest": "0da822c686e706585e49880e1e8c07c114b4fe84240dfce1bdb00897ad582b31",
+     "outputDigest": "c1a816830c1c26eaf7e1e2365f84189136d2646762749ab86765f4fe949b5e71",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "faf4a1e58253bf7d08539ebf9512eda8b4f37f9867b437ed47138b66026738c3"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-5d6aeb4db0/venv/app",
+      "systemSitePackages": false
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 10.302,
+    "peakRssKb": null,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "3659fefc4e7bbe69d76aadfd",
+    "284f950d4bca8a5b07b40846"
+   ]
+  },
+  {
+   "target": {
+    "target_id": "BB-16/fault/shutdown-not-honoured",
+    "kind": "CONTROLLED_SYNTHETIC_TARGET_DELIBERATE_FAULT",
+    "module": "veritrace_d02.targets.bb16",
+    "cls": "ShutdownIgnored",
+    "description": "Acknowledges shutdown but keeps running.",
+    "fault": "shutdown-not-honoured"
+   },
+   "adapter": {
+    "adapter": "CleanInstallDriver",
+    "venv": "python -m venv --without-pip (temporary)"
+   },
+   "evidenceLevel": "CONTROLLED_FIXTURE_VALIDATION",
+   "status": "FAIL",
+   "counts": {
+    "total": 12,
+    "scored": 12,
+    "CASE_PASS": 8,
+    "CASE_FAIL": 4,
+    "CASE_TIMEOUT": 0,
+    "CASE_TARGET_ERROR": 0,
+    "CASE_RESOURCE_LIMIT": 0,
+    "CASE_UNSUPPORTED": 0,
+    "CASE_EVALUATOR_ERROR": 0,
+    "CASE_DIAGNOSTIC": 0,
+    "CASE_NOT_EXECUTED": 0
+   },
+   "cases": [
+    {
+     "case": "d0195f8139576a993728a7d6",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "05cea0962168cf29d2317c63c8102b85eac0cfb009109e02f6566600c7c4dc9b",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "cbb0321a266094fffc580422",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "0948591b4a95018f73fc67a21824e24b45acbb74ebb81a4ca618b25a170a7785",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "4c9e73d9ea00132195164ded",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "aed2c3a42da887a19d845dfc1510098393a955801274dbddfc01cfb4db184a44",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "3659fefc4e7bbe69d76aadfd",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "c6b5cf76d767e905d0ebfee8b3e74b5c65ed31c68ea351eb7551ee7b523e1775",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "32c59f6c96ec8f24ea6b5bf4",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "shutdown exit code: observed None, contract requires 0"
+     ],
+     "inputDigest": "1b864f27401a130fa2b7f42247f767f78c7537347fa34ac034915019607903cd",
+     "referenceDigest": "42fba9736eb16bd7c20e3d101f436578cb0f37ffa58c22952f44a2bf661efba8",
+     "outputDigest": "aa621dfebcb7c523042a37c09159375d81b3ff029bfcdcea7eb5830752125fe4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "372c84baa79ecd1b3a51e629d9538be83697f28eedb3e87964883f0b3f086834"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e46b1588c62d98cdf4c98934",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "shutdown exit code: observed None, contract requires 0"
+     ],
+     "inputDigest": "3cf53c3745b93a1cef61c4ad5ff9b839d0d384b6a08ecc64770363f2ea7889ae",
+     "referenceDigest": "df8825de7d96435c905bb8df7b9236fee0af767befe41d2c5ba98a2cc09b534b",
+     "outputDigest": "04be342bf3d563381db5f94bc95bb453a90c60834e5b44972e24a377e359c4b0",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "30c4601d39121bbf4575ffe1d1e48f282a27976699036375111278cba3c6ca7b"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "e4c1c6524c6ada7ee59f7120",
+     "category": "source-identity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "ef85517fe51f9a371ddd976ee0ed7824cc9921ee4da43e2070ecd0187b97ccd9",
+     "referenceDigest": "8479bde066a2171261f9635f5f702ed1f72424d9ebc808b52ac3f8b56c061c19",
+     "outputDigest": "18093c01601bd5079412942948b20c75c12c36e1824959ff5b505b3029ba1715",
+     "steps": [
+      {
+       "step": 0,
+       "op": "source-identity",
+       "status": "OK",
+       "outputDigest": "11f962e6f32550e1ebe962669a9070081ac7f1573b0290fb4189d6191925d498"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "f1e1ce982f40c4b567ced07b",
+     "category": "lock-integrity",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "49f424b6614563d24501467409e449f628c55b71a750f41d965673c7759fd223",
+     "referenceDigest": "2afb295ea58dce7f4c862809280d63327fea14c5a4bcbe1d1547371acf64e4a5",
+     "outputDigest": "bc0ce7b4edb107423204d47d94ddd30aebb41f33d811acf4d013a4c2d2391108",
+     "steps": [
+      {
+       "step": 0,
+       "op": "lock-integrity",
+       "status": "OK",
+       "outputDigest": "49e0d04e812c918490e7db191420360da45dd56d3cdd23b4cf34061f0b31e6d6"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "bf340a084c5624e8735e7c31",
+     "category": "runtime-compatibility",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "f83bd8e599cbf218334c15cc50e27d812a903b72a46c0fe864ac7647bf5f8494",
+     "referenceDigest": "a330342262a6b357345b3204389d356d95ed45ed0fd229855dd07b3bb5f70bca",
+     "outputDigest": "ebac9432a7d0113bbde68500977a6e38c073819c5e9208bcdd9d8a805c7228f4",
+     "steps": [
+      {
+       "step": 0,
+       "op": "runtime-compatibility",
+       "status": "OK",
+       "outputDigest": "f7429439e4458aaa618c4acb7e98f614d6d0a41cfc60370fa3cbb1b469304c2c"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "284f950d4bca8a5b07b40846",
+     "category": "missing-config",
+     "scored": true,
+     "verdict": "CASE_PASS",
+     "reasons": [],
+     "inputDigest": "dfe5cc67419df11ac871601f4b419b4bf3017f56d8342a651def3d958e4769a9",
+     "referenceDigest": "f270e3035ad6b130397d856bd485555b6438660692c548d420648818bd8ebbc4",
+     "outputDigest": "eb0bf8e2557967326d044a6f2f948e1a6d71de221b8fd835739c2f9448c24ce7",
+     "steps": [
+      {
+       "step": 0,
+       "op": "missing-config",
+       "status": "OK",
+       "outputDigest": "a3120413a3599f9810da6ec4148e5a59f9020a7e1ec9494aacf973f772650bc0"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "7ad2443b6a628b30442f16b9",
+     "category": "startup-health-probe",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "shutdown exit code: observed None, contract requires 0"
+     ],
+     "inputDigest": "537df617b17cd81ceea4970ea154f58139c52614a94eeca56a52b2ca77feb9c6",
+     "referenceDigest": "23539b81e56d7bbb24058a80be80c359612496524d1c47ba27116eb672c7dc48",
+     "outputDigest": "68458519443671b94907eefe1291d855d456f436cf958cb95c626d7682a8ff7a",
+     "steps": [
+      {
+       "step": 0,
+       "op": "startup-health-probe",
+       "status": "OK",
+       "outputDigest": "10f5587daa25963a39b22e8564f99cbbb76395f20b22350e497940157db1b952"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    },
+    {
+     "case": "93e586a1c490495a9a9f21bb",
+     "category": "shutdown",
+     "scored": true,
+     "verdict": "CASE_FAIL",
+     "reasons": [
+      "shutdown exit code: observed None, contract requires 0"
+     ],
+     "inputDigest": "0940f2f19607820a531ab05d6073cd95a1c0fd9c82a0c594523a1b31f26f7c5d",
+     "referenceDigest": "0da822c686e706585e49880e1e8c07c114b4fe84240dfce1bdb00897ad582b31",
+     "outputDigest": "f3cb68b581ffe0ecbcd6eaea50dcc61404c3b9848e6e3b9e134d08c69ef7f18e",
+     "steps": [
+      {
+       "step": 0,
+       "op": "shutdown",
+       "status": "OK",
+       "outputDigest": "d00c04b78683e428fb8a8de65582d3dd68d488cfc4a22e7de8c775f8c0cc8c2e"
+      }
+     ],
+     "execution": {
+      "durationMs": null,
+      "stepStatuses": [
+       "OK"
+      ]
+     },
+     "installation": {
+      "venvCreated": true,
+      "installed": [
+       "app.py"
+      ],
+      "appDir": "/tmp/d02-BB-16-xgpf97pv/bb16-dda1120cd4/venv/app",
+      "systemSitePackages": false
+     }
+    }
+   ],
+   "resources": {
+    "durationS": 20.281,
+    "peakRssKb": null,
+    "restarts": 0
+   },
+   "detected": true,
+   "detectingCases": [
+    "32c59f6c96ec8f24ea6b5bf4",
+    "e46b1588c62d98cdf4c98934",
+    "7ad2443b6a628b30442f16b9",
+    "93e586a1c490495a9a9f21bb"
+   ]
+  }
+ ],
+ "referenceEngineChecks": [],
+ "productTargets": [
+  {
+   "target": {
+    "target_id": "veritrace-integrated-deployment",
+    "kind": "INTEGRATED_VERITRACE_DEPLOYMENT",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 12,
+   "reason": "No integrated VERITRACE product candidate exists (P09+ not implemented)."
+  },
+  {
+   "target": {
+    "target_id": "veritrace-approved-local-api",
+    "kind": "APPROVED_LOCAL_API",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 12,
+   "reason": "No approved backend API contract or deployment exists; IF-* wire schemas refined in P09/P10."
+  },
+  {
+   "target": {
+    "target_id": "genuine-compellio-registry",
+    "kind": "GENUINE_COMPELLIO_REGISTRY",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine Registry not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 12,
+   "reason": "Genuine Registry not reachable or authorized from this cloud environment."
+  },
+  {
+   "target": {
+    "target_id": "genuine-bcbcti",
+    "kind": "GENUINE_BCBCTI",
+    "module": "",
+    "cls": "",
+    "description": "",
+    "unavailable_reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+   },
+   "status": "TARGET_UNAVAILABLE",
+   "casesExecuted": 0,
+   "casesInInventory": 12,
+   "reason": "Genuine BCBCTI not reachable or authorized from this cloud environment."
+  }
+ ],
+ "metamorphic": [
+  {
+   "name": "input-independent-observations-stable",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "name": "probe-output-sensitive-to-input",
+   "ok": true,
+   "n": 2
+  }
+ ],
+ "mocks": [],
+ "historicalEvidence": [],
+ "scopeLimits": [
+  "Docker is not installed or manipulated; virtual environments are created under a temporary directory only.",
+  "The framework's own clean install is validated separately (tools/clean_install_check.py)."
+ ],
+ "harnessStatus": "PASS",
+ "harnessProblems": [],
+ "survivingIncorrectTargets": [],
+ "formalStatus": "BLOCKED",
+ "formalPrerequisites": [
+  "Approved isolated deployment interface and container/runtime artifacts (P10, P34; M24)",
+  "Genuine Registry and BCBCTI services or approved sandboxes for health of external dependencies",
+  "Independent evaluator with scoped credentials distinct from the implementation owner"
+ ],
+ "durationS": 32.281,
+ "resultDigest": "b1a1532353874e4742789160c6c1f0039475ab6ebdfc4bf0817c1f461debfd4c"
+}
