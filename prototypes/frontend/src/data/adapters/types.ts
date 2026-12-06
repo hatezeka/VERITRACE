@@ -1,7 +1,7 @@
 /**
  * Adapter boundary between presentation and data.
  *
- *   sections (presentation) ──► DataAdapter (this interface) ──► synthetic fixtures   [A01, A02]
+ *   sections (presentation) ──► DataAdapter (this interface) ──► synthetic fixtures   [A01, A02, A03]
  *                                                           └──► production adapter    [future, unapproved]
  *
  * The method set is a FRONTEND NEED STATEMENT, not an API contract. The future production
@@ -15,17 +15,19 @@ import type {
 import type {
   CustodyQuery, CustodySummaryVM, CustodyTimelineVM, EvidenceQuery, EvidenceVM, GraphProjectionVM, IncidentQuery, IncidentVM, ProjectionSummaryVM,
 } from '../../domain/forensicViewModels';
+import type { A03Methods } from './synthetic/syntheticA03';
 
 export interface SimulatedActionRequest {
   capabilityId: string;
-  operation: 'request' | 'approve' | 'manage' | 'prepare' | 'review';
+  operation: 'request' | 'approve' | 'manage' | 'prepare' | 'review' | 'adjudicate';
   targetId: string;
   purpose: string;
   expiresAt?: string;
   requesterId?: string;
 }
 
-export interface DataAdapter {
+/** A03 (DASH-06..09) methods are declared in `A03Methods` (synthetic/syntheticA03.ts): frontend need statements IR-25..IR-37, not contracts. */
+export interface DataAdapter extends A03Methods {
   readonly id: string;
   readonly mode: 'SYNTHETIC' | 'PRODUCTION_UNCONFIGURED';
   getCommandOverview(scope: SimulatedScope): Promise<ViewResult<CommandOverviewVM>>;

@@ -13,7 +13,7 @@ export interface SimulatedActionDialogProps {
   onClose: () => void;
   title: string;
   capabilityId: string;
-  operation: 'request' | 'approve' | 'manage' | 'prepare' | 'review';
+  operation: 'request' | 'approve' | 'manage' | 'prepare' | 'review' | 'adjudicate';
   targetId: string;
   requesterId?: string;
   askExpiry: boolean;

@@ -48,11 +48,14 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
       void Promise.all([
         adapter.listEvidence(scope, { text, evidenceType: '', kind: '', source: '', incident: '', classification: '', retention: '', integrity: '', version: 'latest', page: 1, pageSize: 4 }),
         adapter.listIncidents(scope, { text, state: '', severity: '', owner: '', rule: '', evidence: '', from: '', to: '' }),
-      ]).then(([ev, inc]) => {
+        // A03: threat intelligence objects, scope-aware like the rest (hidden objects never appear).
+        adapter.listCti(scope, { text, collection: '', type: '', state: '', quality: '', freshness: '', incident: '', sharing: '' }),
+      ]).then(([ev, inc, cti]) => {
         if (!live) return;
         const evs = ev.state === 'ready' || ev.state === 'partial' ? ev.data.items.map((e) => ({ key: `${e.id}@${e.version}`, label: e.title, hint: `${e.id} v${e.version} · synthetic evidence`, to: href('evidence-vault', e.id, { v: String(e.version) }) })) : [];
         const incs = inc.state === 'ready' || inc.state === 'partial' ? inc.data.slice(0, 4).map((i) => ({ key: i.id, label: i.title, hint: `${i.id} · synthetic incident`, to: href('incident-management', i.id) })) : [];
-        setRecords([...evs, ...incs]);
+        const ctis = cti.state === 'ready' || cti.state === 'partial' ? cti.data.slice(0, 4).map((c) => ({ key: `${c.id}@${c.version}`, label: `${c.observableType} indicator (inert)`, hint: `${c.id} v${c.version} · synthetic CTI`, to: href('threat-intelligence', c.id, { v: String(c.version) }) })) : [];
+        setRecords([...evs, ...incs, ...ctis]);
       });
     }, 150);
     return () => {

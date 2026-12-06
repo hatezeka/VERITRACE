@@ -1,0 +1,423 @@
+{
+  "A03_STATUS": "IMPLEMENTED_AND_ENGINEERING_REVIEWED_UNCOMMITTED (38 PASS / 2 PARTIAL); awaiting publication authorization",
+  "ACTIVE_BRANCH": "feature/veritrace-frontend",
+  "BASELINE_COMMIT": "864a1881dd25aa45545fc39a8d8ff329ea1a5cdd",
+  "CANONICAL_ARCHITECTURE_COMMIT": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "DATE": "2026-12-06",
+  "IMPLEMENTED_SECTIONS": [
+    "DASH-06 SOC",
+    "DASH-07 Threat Intelligence",
+    "DASH-08 Artificial Intelligence (views: ML, NLP, LLM/RAG)",
+    "DASH-09 Registry"
+  ],
+  "TOTAL_DEVELOPED_SECTIONS": "12 of 16 (DASH-01..09, DASH-13, 14, 15)",
+  "REMAINING_PLANNED_SECTIONS": [
+    "DASH-10 Independent Verification",
+    "DASH-11 Reports",
+    "DASH-12 Audit",
+    "DASH-16 System Health"
+  ],
+  "SOC_SIEM_STATUS": "PROTOTYPED_WITH_SYNTHETIC_FIXTURES — no SOC/SIEM processing engine connected; synthetic RULE-SYN-* rules; alerts are detection signals, not findings; coverage-qualified no-match.",
+  "CTI_STATUS": "PROTOTYPED_WITH_SYNTHETIC_FIXTURES — private versioned indicators, inert display, attributed claims, quality vector; BCBCTI NOT_CONFIGURED; no live MITRE/NVD/TAXII/BCBCTI.",
+  "ML_PRESENTATION_STATUS": "PROTOTYPED — B01 contract shape, research reference only; no model deployed or invoked; v1 policy = published prototype default with defect D-B01-01 (not approved for production); v2 experimental, independently unevaluated.",
+  "NLP_PRESENTATION_STATUS": "PROTOTYPED — B02 contract shape, span highlighting over validated offsets, extraction ≠ verification; B02 sentence-boundary limitation preserved; no model invoked.",
+  "LLM_RAG_PRESENTATION_STATUS": "PROTOTYPED — genuine LLM UNAVAILABLE (PD-06/PD-07, no newer verified B03.01 evidence); no generated response invented; extractive baseline and simulated validation fixtures labelled as not LLM; citations ≠ semantic support.",
+  "REGISTRY_BLOCKCHAIN_STATUS": "PROTOTYPED_WITH_SYNTHETIC_FIXTURES — no Registry, chain or Windows laboratory contacted; no writes; fixture VERIFIED/ANCHORED refused; external contract unresolved (INDETERMINATE).",
+  "HISTORICAL_VERSION_STATUS": "PASS — CTI id@version navigation and TAR version history preserved; historical values never overwritten.",
+  "CRYPTOGRAPHIC_REPRESENTATION_STATUS": "PASS — six representations kept distinct; P04.01 checksum discrepancy preserved (RFC 8785 2/17); stored-text match not presented as RFC 8785 proof.",
+  "MERKLE_BATCH_PRESENTATION": "PASS — RFC 9162 browser recomputation (MATCH/MISMATCH/NO_DECLARED_ROOT) and inclusion proof, oracle-tested; simulated values separate from actual (null, PD-08); no anchoring claimed.",
+  "TRUST_AND_RISK_SEPARATION": "PASS — six-dimension trust vector, noncompensatory proof gate, separate risk and severity; no aggregate trust score.",
+  "CROSS_SECTION_NAVIGATION": "PASS — SOC ↔ CTI ↔ AI ↔ Incident/Evidence/Asset; Registry → exact evidence version; back/forward and filter preservation tested.",
+  "MOCK_DATA_BOUNDARY_STATUS": "PASS — A03-FIX-v1 labelled; production adapter unconfigured (13/13 unavailable); no non-origin request; fixtures frozen; simulated actions change no state.",
+  "PERMISSION_PROJECTION_STATUS": "PASS (presentation only) — canonical CAP grants (ROLE_CAPABILITY_MATRIX 42fa308a…); uniform denial; frontend projection is not enforcement.",
+  "A01_REGRESSION_RESULTS": {
+    "vitest": "116/116 passed",
+    "playwright": "72 passed, 34 opt-in skipped, 0 failed"
+  },
+  "A02_REGRESSION_RESULTS": {
+    "vitest": "96/96 passed",
+    "playwright": "110 passed, 70 opt-in skipped, 0 failed"
+  },
+  "NEW_A03_VITEST_RESULTS": "91/91 passed (a03.domain 21, syntheticA03 27, sections.a03 43)",
+  "NEW_A03_PLAYWRIGHT_RESULTS": "142 passed, 0 failed, 86 skipped (81 opt-in screenshot captures, 1 opt-in perf, 4 desktop-only checks on tablet/mobile)",
+  "TOTAL_FUNCTIONAL_TEST_INVENTORY": "627 passing (Vitest 303 = A01 116 + A02 96 + A03 91; Playwright 324 = A01 72 + A02 110 + A03 142); 190 opt-in/skipped; 0 failed — all on the final build",
+  "EXISTING_ASSERTION_CHANGES": [
+    "src/app/app.test.tsx: planned-count test renamed; toHaveLength(8) → toHaveLength(4) (12 developed)",
+    "src/app/app.test.tsx: planned-section click moved from Registry (now developed) to System Health; asserted text unchanged",
+    "src/sections/sections.a02.test.tsx: developed list gains DASH-06..09; A02-stage assertion unchanged",
+    "e2e/navigation.spec.ts: developed set gains DASH-06..09",
+    "e2e/a02.spec.ts: planned nav count toHaveCount(8) → toHaveCount(4)"
+  ],
+  "TYPECHECK_STATUS": "PASS (tsc strict, --noEmit)",
+  "PRODUCTION_BUILD_STATUS": "PASS (npm run build; vite 8.4.1)",
+  "BROWSER_RUNTIME_STATUS": "PASS — Chromium 158 headless via vite preview; no console errors on A03 routes (asserted in e2e).",
+  "ACCESSIBILITY_RESULTS": "Automated only: axe WCAG 2.2 AA tag set 0 violations on 16 A03 pages × 2 themes × 3 viewports; keyboard and dialog focus checks pass. No manual/assistive-technology evidence; no WCAG conformance claimed.",
+  "RESPONSIVE_LAYOUT_STATUS": "PASS — 1440/834/390 px and 320 px reflow; one NLP mobile overflow and one desktop badge overflow found and fixed.",
+  "SCREENSHOT_PATHS": [
+    "docs/cloud/package-a/a03/screenshots/desktop-ai-llm-extractive-draft-light.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-ai-llm-unavailable.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-ai-llm-validation-fixture.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-ai-ml-integrity-precedence.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-ai-ml-v1-near-threshold.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-ai-nlp-sentence-limitation.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-ai-nlp-spans.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-ai-overview.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-cti-conflicting-claims.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-cti-indicator-v2.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-cti-indicators.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-cti-sharing.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-registry-batch-match.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-registry-batch-tamper-mismatch.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-registry-commitments.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-registry-indeterminate.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-registry-platform-redacted.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-registry-refused-verified.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-registry-representations.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-registry-tar-history.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-soc-alert-integrity-failure.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-soc-alerts.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-soc-denied-uniform.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-soc-events-light.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-soc-source-health.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-soc-state-partial.png",
+    "docs/cloud/package-a/a03/screenshots/desktop-soc-unparsed-event.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-ai-llm-validation-fixture.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-ai-nlp-spans.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-ai-overview.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-cti-indicator-v2.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-cti-indicators.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-registry-batch-match.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-registry-commitments.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-registry-tar-history.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-soc-alert-integrity-failure.png",
+    "docs/cloud/package-a/a03/screenshots/mobile-soc-alerts.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-ai-llm-validation-fixture.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-ai-nlp-spans.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-ai-overview.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-cti-indicator-v2.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-cti-indicators.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-registry-batch-match.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-registry-commitments.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-registry-tar-history.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-soc-alert-integrity-failure.png",
+    "docs/cloud/package-a/a03/screenshots/tablet-soc-alerts.png"
+  ],
+  "PERFORMANCE_RESULTS": "docs/cloud/package-a/a03/A03_PERFORMANCE_RESULTS.json (raw: A03_PERFORMANCE_RAW.json) — mock mode, same host, not extrapolated to production.",
+  "DEPENDENCY_SECURITY_STATUS": "No dependency added or changed; npm audit: 0 vulnerabilities (info 0, low 0, moderate 0, high 0, critical 0).",
+  "CANONICAL_SOURCE_HASHES": {
+    "docs/product/INTERNAL_INTERFACE_SPECIFICATION.md": "6cd196c6397e9f4bbde7a9304b10dbad95b4fa04de9b996acc89c8c5811e7e0d",
+    "docs/product/STATE_MACHINE_SPECIFICATION.md": "678e80f562d3e1fd30abde2383674687934abee60db8482959a308c00eb81624",
+    "docs/architecture/MASTER_ARCHITECTURE_V3.0.md": "0c57ea07951419000fd74bfb1c9d7e05ca4ad108fd12e6a3e08659ba72041b1e",
+    "docs/product/FRONTEND_FUNCTIONAL_SPECIFICATION.md": "bdadaf520f0ffedd682eb53e84b073c3691360c5d10be366ddbfd896129dc93e",
+    "docs/product/ROLE_CAPABILITY_MATRIX.csv": "42fa308abb062e8f30fdabb06d6e5bf5ce602eeaad2163bced9e968f9e931e9a",
+    "docs/product/PRODUCT_SPECIFICATION.md": "58fddfbc43d641f6b866339ef2d30744162b7d0256e544464f56e0bbe1d3fa1c",
+    "docs/evidence/P04.01/CHECKSUM_COMPARISON.json": "fc3900c32fda8d0ad92cd308ce262d0af56c5fc0c4d5bde9faa020415a7cced2",
+    "docs/research/SOC_SIEM_RESEARCH.md": "f231bad96611aac166bf6f44ba32a3544b3f9e9ef6fe49d5910172e1cb9c8236",
+    "docs/research/CTI_RESEARCH.md": "8fc8fb8106c70b96a752a7ffe33f7f62a2123fa6766c0b04c4035536c6790297",
+    "docs/research/TRUST_INTELLIGENCE_MATHEMATICAL_MODEL.md": "cdc7f8fdc3870b2bfd1e2a814b61246406655d52edaa9593e7141a2682a37244",
+    "docs/progress/BLOCKERS.md": "49bd23e30357caed04437e740064dfa372c7bf8c676b77b650e393519e6d0981",
+    "research refs (read-only, by commit)": {
+      "research/veritrace-ml": "800250447c86967e711d4b4567a7fdda19d49846",
+      "research/veritrace-nlp": "0326e45d7c8f8890481ac0e22102191027b1074c",
+      "research/veritrace-llm": "be676d6a07d8e78bfb733041643b4283e16acf7d"
+    }
+  },
+  "CANONICAL_SOURCE_HASH_CHECK": "git diff 28968c9..864a188 shows no change to docs/ outside docs/cloud; the sources above are the canonical-baseline versions. P04.01 CHECKSUM_COMPARISON counts recounted from the file.",
+  "SOURCE_DISAGREEMENTS": [
+    {
+      "id": "SD-A03-01",
+      "sources": "CLAUDE.A03 directive (LLM branch described as not visible) vs git ls-remote (research/veritrace-llm at be676d6a07d8e78bfb733041643b4283e16acf7d)",
+      "detail": "The LLM research branch is visible. The earlier 'no B03 branch' note referred to the absence of a B03.01 branch.",
+      "impact": "None on behavior: LLM availability stays UNAVAILABLE; B03 contract tokens taken read-only from the visible branch; no B03.01 success assumed.",
+      "resolution": "Visible branch used read-only for contract vocabularies; not copied or merged.",
+      "escalation": "Informational; developer confirmation of B03.01 status when evidence exists."
+    }
+  ],
+  "OPEN_DESIGN_DECISIONS": [
+    {
+      "id": "OD-A03-01",
+      "decision": "Synthetic rule identifiers RULE-SYN-* grouped under the canonical SOC_SIEM_RESEARCH detection families; no canonical rule IDs exist and none are invented.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A03-02",
+      "decision": "SOC sub-projections per capability: events CAP-13-01; alerts CAP-13-02/CAP-14-01; gaps and source health CAP-14-02. A role sees only the parts it holds.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A03-03",
+      "decision": "Section and view visibility use read-class grants (READ_OPS: read, observe, manage, approve, request, adjudicate, review, prepare, verify; execute excluded) on the section's projection capabilities, as OD-A02-02.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A03-04",
+      "decision": "SM-08 transitions are requestable with CAP-14-01 adjudicate (analyst) or manage (SOC manager); every request is simulated.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A03-05",
+      "decision": "Alert trust vector T(e,p) shown as six independent dimensions with the proof gate on I; operational risk in a separate panel; no aggregate score (IF-27).",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A03-06",
+      "decision": "Coverage vocabulary COMPLETE / PARSER_LAG / SOURCE_UNAVAILABLE / QUERY_ERROR with precedence SOURCE_UNAVAILABLE > PARSER_LAG > COMPLETE; QUERY_ERROR is the error view state.",
+      "status": "PROTOTYPE_VOCABULARY"
+    },
+    {
+      "id": "OD-A03-07",
+      "decision": "A03 sections are route-level lazy chunks and the A03 synthetic adapter/fixtures load on first use, keeping initial JS within +0.87 kB gzip of A02. Addresses OD-A02-09 for A03 only; A02 sections remain in the main chunk.",
+      "status": "EXPERIMENTAL_IMPLEMENTATION_DECISION"
+    },
+    {
+      "id": "OD-A03-08",
+      "decision": "CTI sharing is a separate view loaded with CAP-17-02; roles without it (e.g. SOC manager) do not see the view; bindings use EXTERNAL_BINDING tokens.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A03-09",
+      "decision": "Unpublished LLM drafts are visible only to the requester and to holders of CAP-20-02 approve or review.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A03-10",
+      "decision": "B02 PARTIAL extraction (deterministic fallback) shown as NLP status PARTIAL inside an SM-12 RESULT_READY job; B02→SM-12 mapping remains open (B02-PD-02).",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A03-11",
+      "decision": "Hand-authored claim sets that exercise the B03 validators are labelled generator SIMULATED_VALIDATION_FIXTURE and never presented as inference.",
+      "status": "PROTOTYPE_VOCABULARY"
+    },
+    {
+      "id": "OD-A03-12",
+      "decision": "Registry projections: platform administrator (CAP-12-03 observe) sees cross-tenant coordination with all representations redacted and a tenant filter; external verifier sees only externally disclosed evidence versions and no batches.",
+      "status": "INTERPRETATION"
+    },
+    {
+      "id": "OD-A03-13",
+      "decision": "GENUINE_ONLY_STATES (VERIFIED, ANCHORED, RESOLVED_MATCHED_EFFECT, APPROVED) require VALUE_BASIS GENUINE_OBSERVATION; fixture-declared success values exist only as guard canaries.",
+      "status": "PROTOTYPE_VOCABULARY"
+    },
+    {
+      "id": "OD-A03-14",
+      "decision": "Merkle recomputation and inclusion proof run client-side over synthetic leaves with leaf input H_M (Package C Engine E); OD-MERKLE-1 and PD-08 remain open.",
+      "status": "EXPERIMENTAL_IMPLEMENTATION_DECISION"
+    }
+  ],
+  "ACCEPTANCE_CRITERIA_RESULTS": {
+    "A03-01": {
+      "title": "Approved A02 baseline and branch verified",
+      "result": "PASS",
+      "evidence": "Local HEAD and origin/feature/veritrace-frontend both 864a1881dd25aa45545fc39a8d8ff329ea1a5cdd; read-only ls-remote (run at baseline and re-run twice at final review — more than the one verification requested; all read-only) shows no concurrent change on any protected or research ref."
+    },
+    "A03-02": {
+      "title": "Canonical section requirements mapped",
+      "result": "PASS",
+      "evidence": "DASH-06..09 → M13/M14, M16/M17, M18/M19/M20, M12; CAP-12-01..04, 13-01/02, 14-01/02, 16-01..03, 17-02, 18-02/03, 19-01/02, 20-01/02; IF-14/15/16/18/19/21/22/23/24/25/26/27/31; SM-03/04/05/08/10/11/12. Interpretations recorded as OD-A03-01..14."
+    },
+    "A03-03": {
+      "title": "Design system reused and extended",
+      "result": "PASS",
+      "evidence": "A01/A02 tokens and components reused (TokenBadge, TonePill, DataTable, Card, ViewStates, SimulatedActionDialog); 11 shared A03 components + domain guards catalogued in A03_COMPONENT_CATALOG.md."
+    },
+    "A03-04": {
+      "title": "SOC section operational",
+      "result": "PASS",
+      "evidence": "Views alerts/events/gaps/sources; detail routes for EVT/ALR/GAP; sections.a03 + e2e a03 tests."
+    },
+    "A03-05": {
+      "title": "Event and alert presentation",
+      "result": "PASS",
+      "evidence": "Event revision with stream/epoch/sequence, parse state, clock quality, raw payload as text, rule evaluations; alert with SM-08 state/history, synthetic rule + canonical detection family, inputs, 'An alert is not a finding', trust vector and separate risk."
+    },
+    "A03-06": {
+      "title": "SOC filtering and investigation navigation",
+      "result": "PASS",
+      "evidence": "Filters asset/rule/stream/status/gap/ingestion/time/text in URL; filters preserved in back links; coverage notice distinguishes TRUE_NO_MATCH from NOT_A_TRUE_NEGATIVE; links to incident, asset, evidence, CTI version and ML job."
+    },
+    "A03-07": {
+      "title": "Threat Intelligence section operational",
+      "result": "PASS",
+      "evidence": "Indicators view (latest version per object, filters collection/type/state/quality/freshness/incident/sharing) and separately loaded sharing view."
+    },
+    "A03-08": {
+      "title": "Indicator identity and normalization",
+      "result": "PASS",
+      "evidence": "Exact id@version with version navigation, supplied vs normalized value, normalization steps, quarantined invalid input, inert defanged display (never a link); reserved documentation ranges and names only (guard tested, incl. URL hosts)."
+    },
+    "A03-09": {
+      "title": "CTI provenance and uncertainty",
+      "result": "PASS",
+      "evidence": "Origin, collection, validity window, attributed disposition claims (conflicts kept separate), quality vector with missing/conflict flags and no combined score, uncertainty statement; not every indicator malicious (tested)."
+    },
+    "A03-10": {
+      "title": "STIX/TAXII/BCBCTI references",
+      "result": "PASS",
+      "evidence": "STIX-shaped synthetic IDs labelled synthetic; ATT&CK/CVE/CWE as textual references only (no link, no live lookup); BCBCTI integration NOT_CONFIGURED; fixture VERIFIED binding refused; P04.02.01/02 findings cited from BLOCKERS.md. No MITRE/NVD/TAXII/BCBCTI request made (e2e origin check)."
+    },
+    "A03-11": {
+      "title": "AI section operational with three distinct views",
+      "result": "PASS",
+      "evidence": "One DASH-08 section; ML, NLP and LLM/RAG as independently navigable ?view= routes with aria-current; per-kind projections (SOC manager sees no NLP view); separate availability cards; no extra top-level section."
+    },
+    "A03-12": {
+      "title": "ML assessment presentation",
+      "result": "PASS",
+      "evidence": "B01 contract fields: decision, model/version, dataset/cohort, score semantics, raw score, calibrated probability or 'not a probability', threshold, uncertainty, reason codes; 'ML confidence is not evidence integrity'; published B01 metrics labelled research reference; no deployed model claimed."
+    },
+    "A03-13": {
+      "title": "ML abstention and unavailable states",
+      "result": "PASS",
+      "evidence": "UNSUPPORTED (unseen event types), MODEL_UNAVAILABLE, INTEGRITY_FAILURE_TAKES_PRECEDENCE (ABSTAINED); v1 policy shown as published prototype default with defect D-B01-01, not an approved production policy; v2 experimental and independently unevaluated."
+    },
+    "A03-14": {
+      "title": "NLP entity and span presentation",
+      "result": "PASS",
+      "evidence": "SpanHighlighter over validated character offsets, keyboard-operable spans with type/offset labels, span detail, mentions table with method and confidence semantics."
+    },
+    "A03-15": {
+      "title": "NLP context and uncertainty",
+      "result": "PASS",
+      "evidence": "Assertion status TEXTUAL_ASSERTION_UNVERIFIED, 'Extraction is not verification', no invented severity/exploitability/existence, attributed relations, fallback reasons, instruction-like text inert; B02 sentence-boundary limitation preserved (NLP-0003)."
+    },
+    "A03-16": {
+      "title": "LLM/RAG presentation",
+      "result": "PASS",
+      "evidence": "Genuine LLM UNAVAILABLE (PD-06/07); generator class shown (NONE / EXTRACTIVE_BASELINE_NOT_LLM / SIMULATED_VALIDATION_FIXTURE); no generated response invented; outcome by B03 OUTCOME_PRECEDENCE with OUTCOME_TO_STATE mapping; retrieval index FIXTURE_ONLY; B03.01 not assumed."
+    },
+    "A03-17": {
+      "title": "Citations vs unsupported claims",
+      "result": "PASS",
+      "evidence": "Per-claim citations with status (VALID, QUOTE_MISMATCH, NOT_AUTHORIZED, SPAN_OUT_OF_RANGE…); unsupported claims flagged and counted; 'A valid citation is not proof of semantic claim support'."
+    },
+    "A03-18": {
+      "title": "Human review and model-unavailable states",
+      "result": "PASS",
+      "evidence": "Review requirement shown; simulated approve/withhold/review on CAP-20-02 with requester SoD; model has no execution authority; drafts private to requester and reviewers; INTEGRITY_FAILURE and INSUFFICIENT_EVIDENCE abstentions."
+    },
+    "A03-19": {
+      "title": "Registry section operational",
+      "result": "PASS",
+      "evidence": "Views commitments/batches/representations; commitment and batch detail; per-role projection (custodian, auditor, verifier slice, platform redacted)."
+    },
+    "A03-20": {
+      "title": "TAR historical versions",
+      "result": "PASS",
+      "evidence": "TAR versions listed with current marker; historical values preserved, not overwritten; a historical fixture VERIFIED is refused, current INVALID stays INVALID."
+    },
+    "A03-21": {
+      "title": "Cryptographic representations distinct",
+      "result": "PASS",
+      "evidence": "Six rows: original bytes, RFC 8785 canonical, Registry stored text, Merkle root, transaction ref, contract ref, each with input/authority/claim; external ones NOT_AVAILABLE; P04.01 counts (stored/text routes 17/17, pinned 17/17, exact request 16/17, response data 11/17, RFC 8785 2/17) with source hash; contract INDETERMINATE; stored-text match not presented as RFC 8785 proof."
+    },
+    "A03-22": {
+      "title": "Missing and indeterminate commitments",
+      "result": "PASS",
+      "evidence": "BLOCKED, QUEUED, AMBIGUOUS/INDETERMINATE reconciliation, REJECTED, MANUAL_REVIEW, malformed state shown distinctly; never shown as verified (guard + tests)."
+    },
+    "A03-23": {
+      "title": "Merkle batch presentation",
+      "result": "PASS",
+      "evidence": "RFC 9162 root recomputed in browser (WebCrypto) and labelled BROWSER_COMPUTED; MATCH / MISMATCH (tamper canary) / NO_DECLARED_ROOT; inclusion proof verified; independent node:crypto oracle 1–17 leaves; simulated values (arbitrary units) separate from actual cost/latency (null, PD-08); fixture ANCHORED refused; no anchoring claimed."
+    },
+    "A03-24": {
+      "title": "Cross-section navigation",
+      "result": "PASS",
+      "evidence": "Alert → CTI exact version → NLP job → back/forward; Registry → exact evidence version; filters preserved; e2e a03."
+    },
+    "A03-25": {
+      "title": "Mock and permission boundaries",
+      "result": "PASS",
+      "evidence": "Mock banner lists A03-FIX-v1; synthetic boundary per section; production adapter unconfigured (13/13 unavailable, tested); no non-origin request (e2e); permission projection labelled presentation-only; uniform denial for foreign/missing/malformed IDs; fixtures deep-frozen; simulated actions change no state (tested after reload)."
+    },
+    "A03-26": {
+      "title": "Deterministic failure precedence",
+      "result": "PASS",
+      "evidence": "proofGate/applyDeterministicPrecedence: INVALID/UNTRUSTED → FAILED suppresses ML/CTI/LLM; unavailable proof is not failure; shown on ALR-SYN-7001, ML-0004, LLM-0004 (tests)."
+    },
+    "A03-27": {
+      "title": "Empty, error and partial states",
+      "result": "PASS",
+      "evidence": "error/unavailable/empty scenarios for all four sections (e2e), partial SOC drops health/gaps with stated missing parts (Vitest), denial outranks empty."
+    },
+    "A03-28": {
+      "title": "Responsive layout",
+      "result": "PASS",
+      "evidence": "No page-level overflow on 10 A03 pages × 3 viewports; 320 CSS px reflow on one detail per section; a mobile NLP overflow found by the test was fixed (long hash wrapping)."
+    },
+    "A03-29": {
+      "title": "Accessibility checks executed",
+      "result": "PARTIAL",
+      "evidence": "axe WCAG 2.2 AA tag set on 16 A03 pages × dark/light × 3 viewports; keyboard view navigation and span selection; dialog focus trap/return; jsdom axe on 9 routes. PARTIAL: no manual screen-reader or assistive-technology validation; no WCAG conformance claimed."
+    },
+    "A03-30": {
+      "title": "New component and domain tests",
+      "result": "PASS",
+      "evidence": "91 new Vitest tests (a03.domain 21, syntheticA03 27, sections.a03 43), all passing."
+    },
+    "A03-31": {
+      "title": "New browser tests",
+      "result": "PASS",
+      "evidence": "142 new Playwright tests passing (a03 11, a03-a11y 98, a03-responsive 33); 86 opt-in/single-viewport skips (81 screenshot captures, 1 perf, 4 desktop-only keyboard/dialog)."
+    },
+    "A03-32": {
+      "title": "A01 and A02 regressions",
+      "result": "PASS",
+      "evidence": "A01 Vitest 116/116, A01 Playwright 72 passed (34 opt-in skipped); A02 Vitest 96/96, A02 Playwright 110 passed (70 opt-in skipped). Four existing assertions updated only for the 8→12 developed progression (recorded in the report)."
+    },
+    "A03-33": {
+      "title": "Typecheck and production build",
+      "result": "PASS",
+      "evidence": "tsc strict --noEmit clean; vite production build succeeds (npm run build)."
+    },
+    "A03-34": {
+      "title": "Screenshots",
+      "result": "PASS",
+      "evidence": "47 synthetic-only screenshots in docs/cloud/package-a/a03/screenshots (desktop 27, tablet 10, mobile 10)."
+    },
+    "A03-35": {
+      "title": "Performance measured",
+      "result": "PASS",
+      "evidence": "A03_PERFORMANCE_RESULTS.json: section navigation, detail render, WebCrypto Merkle cost, initial-load comparison, bundle sizes; initial JS +0.87 kB gzip over A02 after lazy-loading the A03 adapter; mock-mode only, not extrapolated."
+    },
+    "A03-36": {
+      "title": "Dependencies and reproducibility",
+      "result": "PARTIAL",
+      "evidence": "No dependency added or changed (package.json and lock file identical to 864a188); npm audit 0 advisories. PARTIAL: not reproduced on an independent host (same limitation as A01-24 / A02-31)."
+    },
+    "A03-37": {
+      "title": "Integration handoff",
+      "result": "PASS",
+      "evidence": "A03_INTEGRATION_HANDOFF.md: canonical IF dependencies, IR-25..IR-37 mapped to IF-14/15/16/18/19/21/22/23/24/25/26/27/31, preserved mappings, open decisions; nothing approved; canonical register unchanged."
+    },
+    "A03-38": {
+      "title": "File ownership",
+      "result": "PASS",
+      "evidence": "git status shows changes only under prototypes/frontend/ and docs/cloud/package-a/a03/."
+    },
+    "A03-39": {
+      "title": "Protected branches and evidence preserved",
+      "result": "PASS",
+      "evidence": "No commit, push, merge or PR; remote heads unchanged; A01/A02 evidence directories unmodified; research branches not copied or merged; no local developer evidence or Windows laboratory accessed."
+    },
+    "A03-40": {
+      "title": "No unauthorized claims",
+      "result": "PASS",
+      "evidence": "No genuine SOC/SIEM, CTI exchange, model, Registry, chain or BCBCTI integration claimed; fixture success states refused by guard; no WCAG conformance or production performance claimed; A04 not started."
+    }
+  },
+  "ACCEPTANCE_SUMMARY": {
+    "PASS": 38,
+    "PARTIAL": 2,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_VERIFIED": 0
+  },
+  "A01_A02_ACCEPTANCE_PRESERVED": "A01 and A02 test suites pass unchanged except the five recorded section-count/progression assertions; no A01/A02 evidence file modified.",
+  "INTEGRATION_HANDOFF_STATUS": "PROPOSED_NOT_APPROVED — A03_INTEGRATION_HANDOFF.md, IR-25..IR-37; IF-31 and every other shared interface unapproved; canonical interface register unchanged.",
+  "FILE_OWNERSHIP_STATUS": "PASS: only prototypes/frontend/ and docs/cloud/package-a/a03/ changed",
+  "PROTECTED_BRANCH_PRESERVATION": "PASS: no commit/push/merge/PR. Deviation noted: the directive asked for one read-only remote verification; git ls-remote (read-only) was run at baseline verification and twice more during final review. All runs show the same heads: main and feature/veritrace-v0-foundation 28968c9, feature/veritrace-frontend 864a188, research/veritrace-mathematics abc5b7a, -ml 8002504, -nlp 0326e45, -llm be676d6. No branch created, modified or deleted.",
+  "GIT_DIFF_SUMMARY": "Uncommitted. 13 modified files under prototypes/frontend (+81/−27: routing, navigation labels, adapter interface, lazy A03 adapter methods, production stubs, SimulatedActionDialog 'adjudicate', five recorded test-assertion updates); 20 added files under prototypes/frontend (domain, fixtures, adapter, components, four sections, 3 Vitest files, 5 Playwright specs); docs/cloud/package-a/a03/ (report, results, handoff, catalog, performance results/raw, 47 screenshots). Details in CLAUDE.A03_ENGINEERING_REPORT.md §9.",
+  "NEXT_REQUIRED_ACTION": "Developer/Codex review of A03 and separate publication authorization (commit/push of feature/veritrace-frontend). Do not begin A04 until authorized."
+}

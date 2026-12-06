@@ -3,6 +3,7 @@ import { useApp } from './AppContext';
 import { FIXTURE_SCENARIOS, type FixtureScenario } from '../data/adapters/types';
 import { FIXTURE_SET } from '../data/adapters/synthetic/fixtures';
 import { FORENSIC_FIXTURE_SET } from '../data/adapters/synthetic/forensicFixtures';
+import { A03_FIXTURE_SET } from '../data/adapters/synthetic/a03FixtureSet';
 
 const LABEL: Record<FixtureScenario, string> = {
   nominal: 'Nominal fixtures',
@@ -20,11 +21,11 @@ export function MockBanner() {
     <div role="region" aria-label="Prototype data mode" data-testid="mock-banner" className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-synthetic px-3 py-1.5 text-xs text-synthetic-ink sm:px-5">
       <p className="flex items-center gap-1.5 font-semibold">
         <FlaskConical aria-hidden="true" size={14} />
-        MOCK MODE — synthetic data only<span className="hidden sm:inline"> ({FIXTURE_SET} + {FORENSIC_FIXTURE_SET}, adapter: {adapter.id})</span>.
+        MOCK MODE — synthetic data only<span className="hidden sm:inline"> ({FIXTURE_SET} + {FORENSIC_FIXTURE_SET} + {A03_FIXTURE_SET}, adapter: {adapter.id})</span>.
       </p>
       <p className="w-full sm:w-auto sm:flex-1">
         <span className="md:hidden">Not connected to any backend or integration.</span>
-        <span className="hidden md:inline">Not connected to any VERITRACE backend, Registry, chain or BCBCTI. Nothing shown is a real incident, asset, identity or commitment.</span>
+        <span className="hidden md:inline">Not connected to any VERITRACE backend, SOC/SIEM engine, model, Registry, chain or BCBCTI. Nothing shown is a real incident, asset, identity, indicator, model result or commitment.</span>
       </p>
       <label className="flex items-center gap-1.5 font-semibold">
         Fixture scenario

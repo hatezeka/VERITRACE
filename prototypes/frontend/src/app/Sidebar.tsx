@@ -63,7 +63,7 @@ export function Sidebar({ activeSlug, actorId, onNavigate }: { activeSlug: strin
           </div>
         ))}
       </div>
-      <p className="border-t border-line px-4 py-2.5 text-[10.5px] text-ink-3">Master Architecture V3.0 · P33 prototype (A01–A02)</p>
+      <p className="border-t border-line px-4 py-2.5 text-[10.5px] text-ink-3">Master Architecture V3.0 · P33 prototype (A01–A03)</p>
     </nav>
   );
 }

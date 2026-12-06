@@ -1,0 +1,206 @@
+{
+  "conditions": {
+    "browser": "chromium 158.0.8127.88",
+    "viewport": "1440x900",
+    "server": "vite preview (production build, localhost)",
+    "runs": 5,
+    "simulatedAdapterLatencyMs": 250,
+    "cpuThrottling": "none",
+    "network": "loopback, no throttling",
+    "fixtureSet": "A03-FIX-v1",
+    "notes": "All values include the synthetic adapter latency of 250 ms per projection. Mock mode only; not extrapolable to production."
+  },
+  "sectionNavigationMs": {
+    "soc": {
+      "coldMedianMs": 309,
+      "warmMedianMs": 269,
+      "cold": [
+        328,
+        321,
+        301,
+        308,
+        309
+      ],
+      "warm": [
+        264,
+        269,
+        262,
+        279,
+        276
+      ]
+    },
+    "threat-intelligence": {
+      "coldMedianMs": 299,
+      "warmMedianMs": 269,
+      "cold": [
+        296,
+        299,
+        306,
+        307,
+        299
+      ],
+      "warm": [
+        263,
+        269,
+        269,
+        278,
+        270
+      ]
+    },
+    "artificial-intelligence": {
+      "coldMedianMs": 302,
+      "warmMedianMs": 273,
+      "cold": [
+        311,
+        299,
+        302,
+        298,
+        302
+      ],
+      "warm": [
+        266,
+        274,
+        273,
+        275,
+        262
+      ]
+    },
+    "registry": {
+      "coldMedianMs": 306,
+      "warmMedianMs": 269,
+      "cold": [
+        314,
+        316,
+        299,
+        306,
+        304
+      ],
+      "warm": [
+        273,
+        276,
+        263,
+        264,
+        269
+      ]
+    }
+  },
+  "detailRenderMs": {
+    "SOC alert list → ALR-SYN-7001": {
+      "medianMs": 312,
+      "samples": [
+        346,
+        314,
+        312,
+        309,
+        311
+      ]
+    },
+    "CTI list → CTI-SYN-0101": {
+      "medianMs": 318,
+      "samples": [
+        310,
+        308,
+        337,
+        318,
+        332
+      ]
+    },
+    "AI NLP job (span highlighter)": {
+      "medianMs": 311,
+      "samples": [
+        817,
+        310,
+        314,
+        310,
+        311
+      ]
+    },
+    "Registry batch → Merkle recompute done": {
+      "medianMs": 357,
+      "samples": [
+        358,
+        357,
+        364,
+        343,
+        338
+      ]
+    }
+  },
+  "merkleWebCryptoMs": {
+    "leaves_5": 0.3,
+    "leaves_64": 0.9,
+    "leaves_1024": 14.3,
+    "note": "Inline RFC 9162 MTH with the same construction as src/domain/merkle.ts; single run per size."
+  },
+  "a02Comparison": {
+    "a02Recorded": {
+      "medianFirstContentfulPaintMs": 120,
+      "medianGotoToCommandReadyMs": 496,
+      "samples": [
+        {
+          "fcp": 132,
+          "ready": 496
+        },
+        {
+          "fcp": 156,
+          "ready": 517
+        },
+        {
+          "fcp": 116,
+          "ready": 469
+        },
+        {
+          "fcp": 120,
+          "ready": 483
+        },
+        {
+          "fcp": 120,
+          "ready": 502
+        }
+      ]
+    },
+    "a03Measured": {
+      "medianFirstContentfulPaintMs": 164,
+      "medianGotoToCommandReadyMs": 531,
+      "samples": [
+        {
+          "fcp": 164,
+          "ready": 525
+        },
+        {
+          "fcp": 164,
+          "ready": 523
+        },
+        {
+          "fcp": 192,
+          "ready": 551
+        },
+        {
+          "fcp": 160,
+          "ready": 531
+        },
+        {
+          "fcp": 196,
+          "ready": 610
+        }
+      ]
+    },
+    "note": "A02 values were recorded in the A02 run on the same host class; same-host reproduction only."
+  },
+  "bundle": {
+    "A03.js": 7707,
+    "AiSection.js": 24110,
+    "GraphCanvas.js": 8310,
+    "RegistrySection.js": 23125,
+    "SocSection.js": 23807,
+    "ThreatIntelSection.js": 16908,
+    "a03.js": 26917,
+    "charts.js": 450298,
+    "cytoscape.esm.js": 440998,
+    "index.css": 36170,
+    "index.js": 396157,
+    "react.js": 206599,
+    "rolldown-runtime.js": 779,
+    "syntheticA03.js": 61935
+  }
+}

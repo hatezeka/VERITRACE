@@ -35,6 +35,20 @@ export function createUnconfiguredProductionAdapter(): DataAdapter {
     getCustodyTimeline: () => unavailable(),
     listIncidents: () => unavailable(),
     getIncident: () => unavailable(),
+    // A03 (DASH-06..09): no SOC/SIEM engine, CTI store, BCBCTI, model service, Registry or chain is configured.
+    getSocObservations: () => unavailable(),
+    getSocRecord: () => unavailable(),
+    listCti: () => unavailable(),
+    getCti: () => unavailable(),
+    getCtiSharing: () => unavailable(),
+    getAiAvailability: () => unavailable(),
+    listAiJobs: () => unavailable(),
+    getAiJob: () => unavailable(),
+    listRegistryCommitments: () => unavailable(),
+    getRegistryCommitment: () => unavailable(),
+    listMerkleBatches: () => unavailable(),
+    getMerkleBatch: () => unavailable(),
+    getChecksumEvidence: () => unavailable(),
     simulateAction: () => Promise.resolve({ outcome: 'DENIED', reason: 'Production adapter is not configured; no action can be performed.' }),
   };
 }

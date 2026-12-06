@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useApp } from './AppContext';
 import { useRoute, href } from './router';
@@ -19,6 +19,13 @@ import { ProvenanceSection } from '../sections/ProvenanceSection';
 import { CustodySection } from '../sections/CustodySection';
 import { IncidentsSection } from '../sections/IncidentsSection';
 import { SyntheticBadge } from '../components/ui/StatusBadge';
+import { Skeleton } from '../components/ui/States';
+
+// A03 sections are route-level lazy chunks (OD-A03-07), so A01/A02 initial JS does not grow with them.
+const SocSection = lazy(() => import('../sections/SocSection').then((m) => ({ default: m.SocSection })));
+const ThreatIntelSection = lazy(() => import('../sections/ThreatIntelSection').then((m) => ({ default: m.ThreatIntelSection })));
+const AiSection = lazy(() => import('../sections/AiSection').then((m) => ({ default: m.AiSection })));
+const RegistrySection = lazy(() => import('../sections/RegistrySection').then((m) => ({ default: m.RegistrySection })));
 import { DeniedState } from '../components/ui/States';
 
 export function AppShell() {
@@ -76,6 +83,10 @@ export function AppShell() {
   else if (section.slug === 'evidence-provenance') content = <ProvenanceSection route={route} />;
   else if (section.slug === 'chain-of-custody') content = <CustodySection route={route} />;
   else if (section.slug === 'incident-management') content = <IncidentsSection route={route} />;
+  else if (section.slug === 'soc') content = <SocSection route={route} />;
+  else if (section.slug === 'threat-intelligence') content = <ThreatIntelSection route={route} />;
+  else if (section.slug === 'artificial-intelligence') content = <AiSection route={route} />;
+  else if (section.slug === 'registry') content = <RegistrySection route={route} />;
   else content = <PlannedSection section={section} />;
 
   return (
@@ -125,12 +136,12 @@ export function AppShell() {
                 {section && <p className="max-w-2xl text-xs text-ink-3">{section.purpose}</p>}
               </div>
               <ErrorBoundary resetKey={`${route.slug}/${route.detail ?? ''}`} label={section?.name ?? 'Page'}>
-                {content}
+                <Suspense fallback={<Skeleton lines={6} label="Loading section" />}>{content}</Suspense>
               </ErrorBoundary>
             </div>
           </main>
           <footer className="border-t border-line px-5 py-2 text-[11px] text-ink-3">
-            VERITRACE A01–A02 frontend prototype · {SECTIONS.length} canonical sections ({developed} prototyped, {SECTIONS.length - developed} planned) · synthetic data · not a production system
+            VERITRACE A01–A03 frontend prototype · {SECTIONS.length} canonical sections ({developed} prototyped, {SECTIONS.length - developed} planned) · synthetic data · not a production system
           </footer>
         </div>
       </div>

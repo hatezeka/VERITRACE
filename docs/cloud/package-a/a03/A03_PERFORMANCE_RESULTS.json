@@ -1,0 +1,236 @@
+{
+  "status": "MEASURED_SAME_HOST_UNAUDITED",
+  "source": "A03_PERFORMANCE_RAW.json (e2e/a03-perf.spec.ts, MEASURE_PERF=1, desktop project)",
+  "reproduce": "cd prototypes/frontend && npm ci && npm run build && MEASURE_PERF=1 npx playwright test e2e/a03-perf.spec.ts --project=desktop --trace off",
+  "conditions": {
+    "browser": "chromium 158.0.8127.88",
+    "viewport": "1440x900",
+    "server": "vite preview (production build, localhost)",
+    "runs": 5,
+    "simulatedAdapterLatencyMs": 250,
+    "cpuThrottling": "none",
+    "network": "loopback, no throttling",
+    "fixtureSet": "A03-FIX-v1",
+    "notes": "All values include the synthetic adapter latency of 250 ms per projection. Mock mode only; not extrapolable to production."
+  },
+  "mock_mode_boundary": "All figures are synthetic-adapter, localhost, headless-Chromium measurements. They are not extrapolated to production, real SOC/SIEM volumes, model inference, Registry or chain latency.",
+  "section_navigation_ms": {
+    "soc": {
+      "cold_median": 309,
+      "warm_median": 269,
+      "cold_samples": [
+        328,
+        321,
+        301,
+        308,
+        309
+      ],
+      "warm_samples": [
+        264,
+        269,
+        262,
+        279,
+        276
+      ]
+    },
+    "threat-intelligence": {
+      "cold_median": 299,
+      "warm_median": 269,
+      "cold_samples": [
+        296,
+        299,
+        306,
+        307,
+        299
+      ],
+      "warm_samples": [
+        263,
+        269,
+        269,
+        278,
+        270
+      ]
+    },
+    "artificial-intelligence": {
+      "cold_median": 302,
+      "warm_median": 273,
+      "cold_samples": [
+        311,
+        299,
+        302,
+        298,
+        302
+      ],
+      "warm_samples": [
+        266,
+        274,
+        273,
+        275,
+        262
+      ]
+    },
+    "registry": {
+      "cold_median": 306,
+      "warm_median": 269,
+      "cold_samples": [
+        314,
+        316,
+        299,
+        306,
+        304
+      ],
+      "warm_samples": [
+        273,
+        276,
+        263,
+        264,
+        269
+      ]
+    }
+  },
+  "section_navigation_note": "Sidebar click from Command to section heading with no loading state. Cold = first visit in a fresh page (includes the lazy section chunk and the lazy A03 adapter chunk); warm = second visit. Each includes one 250 ms simulated adapter response.",
+  "detail_render_ms": {
+    "SOC alert list → ALR-SYN-7001": {
+      "median": 312,
+      "samples": [
+        346,
+        314,
+        312,
+        309,
+        311
+      ]
+    },
+    "CTI list → CTI-SYN-0101": {
+      "median": 318,
+      "samples": [
+        310,
+        308,
+        337,
+        318,
+        332
+      ]
+    },
+    "AI NLP job (span highlighter)": {
+      "median": 311,
+      "samples": [
+        817,
+        310,
+        314,
+        310,
+        311
+      ]
+    },
+    "Registry batch → Merkle recompute done": {
+      "median": 357,
+      "samples": [
+        358,
+        357,
+        364,
+        343,
+        338
+      ]
+    }
+  },
+  "merkle_webcrypto_ms": {
+    "leaves_5": 0.3,
+    "leaves_64": 0.9,
+    "leaves_1024": 14.3,
+    "note": "Inline RFC 9162 MTH with the same construction as src/domain/merkle.ts; single run per size."
+  },
+  "initial_load_comparison": {
+    "a02_recorded": {
+      "fcp_ms": 120,
+      "goto_to_ready_ms": 496,
+      "source": "../a02/A02_PERFORMANCE_RESULTS.json (a02_final_run)"
+    },
+    "a02_recorded_earlier_same_day": {
+      "fcp_ms": 192,
+      "goto_to_ready_ms": 571,
+      "note": "A02's own run-to-run variance record"
+    },
+    "a03_measured": {
+      "fcp_ms": 164,
+      "goto_to_ready_ms": 531,
+      "samples": [
+        {
+          "fcp": 164,
+          "ready": 525
+        },
+        {
+          "fcp": 164,
+          "ready": 523
+        },
+        {
+          "fcp": 192,
+          "ready": 551
+        },
+        {
+          "fcp": 160,
+          "ready": 531
+        },
+        {
+          "fcp": 196,
+          "ready": 610
+        }
+      ]
+    },
+    "a03_pre_fix_run": {
+      "fcp_ms": 212,
+      "goto_to_ready_ms": 668,
+      "note": "Earlier A03 run with A03 fixtures in the main chunk (index.js 484,697 bytes). Led to lazy-loading the A03 adapter (OD-A03-07). RAW file overwritten by the final run."
+    },
+    "interpretation": "A03 values lie between A02's two recorded runs. Five samples on a shared host (load average ~1.8–2.4 during the run) support no regression or improvement claim either way."
+  },
+  "bundle_gzip_kB": {
+    "a02": {
+      "react": 64.83,
+      "app_index": 92.26,
+      "charts": 126.74,
+      "runtime": 0.44,
+      "css": 7.58,
+      "initial_js_total": 284.27
+    },
+    "a03": {
+      "react": 64.83,
+      "app_index": 93.13,
+      "charts": 126.74,
+      "runtime": 0.44,
+      "css": 7.8,
+      "initial_js_total": 285.14,
+      "lazy_soc_section": 6.65,
+      "lazy_threat_intel_section": 4.99,
+      "lazy_ai_section": 7.41,
+      "lazy_registry_section": 6.77,
+      "lazy_shared_a03_components": 2.74,
+      "lazy_a03_domain": 9.72,
+      "lazy_a03_synthetic_adapter_and_fixtures": 18.79,
+      "lazy_cytoscape": 139.43,
+      "lazy_graph_canvas": 3.18
+    },
+    "source": "vite build output (npm run build), same build that was tested and measured",
+    "observation": "Initial JS grows by 0.87 kB gzip over A02 (index.js 393,510 → 396,157 bytes raw). A03 sections, domain logic and the A03 synthetic adapter/fixtures are lazy chunks loaded on first use."
+  },
+  "bundle_raw_bytes_a03": {
+    "A03.js": 7707,
+    "AiSection.js": 24110,
+    "GraphCanvas.js": 8310,
+    "RegistrySection.js": 23125,
+    "SocSection.js": 23807,
+    "ThreatIntelSection.js": 16908,
+    "a03.js": 26917,
+    "charts.js": 450298,
+    "cytoscape.esm.js": 440998,
+    "index.css": 36170,
+    "index.js": 396157,
+    "react.js": 206599,
+    "rolldown-runtime.js": 779,
+    "syntheticA03.js": 61935
+  },
+  "limitations": [
+    "One headless Chromium host; no low-end device, CPU throttling or network throttling.",
+    "Five runs per metric; medians only; no confidence intervals.",
+    "Merkle timings are single runs per size, in-page, without adapter latency.",
+    "Synthetic fixtures (A03-FIX-v1); no production data volume, SOC ingestion rate or model latency is represented.",
+    "Actual Registry, chain or BCBCTI costs and latencies are not measured (PD-08; no genuine integration)."
+  ]
+}

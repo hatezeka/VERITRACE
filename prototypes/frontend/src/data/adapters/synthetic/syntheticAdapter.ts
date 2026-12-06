@@ -13,8 +13,25 @@ import type {
 } from '../../../domain/viewModels';
 import { findGrant, projectAction, READ_OPS } from '../../../domain/permissions';
 import { createForensicMethods } from './syntheticForensics';
+import type { A03Methods } from './syntheticA03';
 import { parseLifecycle, parseOutcome } from '../../../domain/status';
 import { SECTIONS } from '../../../app/sections';
+
+/**
+ * A03 methods are loaded on first use (dynamic import), so A03 fixtures stay out of the initial
+ * bundle. The record type forces every A03Methods member to be listed.
+ */
+const A03_METHOD_NAMES: Record<keyof A03Methods, true> = {
+  getSocObservations: true, getSocRecord: true, listCti: true, getCti: true, getCtiSharing: true, getAiAvailability: true, listAiJobs: true,
+  getAiJob: true, listRegistryCommitments: true, getRegistryCommitment: true, listMerkleBatches: true, getMerkleBatch: true, getChecksumEvidence: true,
+};
+function lazyA03Methods(h: Parameters<typeof import('./syntheticA03').createA03Methods>[0]): A03Methods {
+  let loaded: Promise<A03Methods> | null = null;
+  const load = () => (loaded ??= import('./syntheticA03').then((m) => m.createA03Methods(h)));
+  return Object.fromEntries(
+    (Object.keys(A03_METHOD_NAMES) as (keyof A03Methods)[]).map((name) => [name, (...args: unknown[]) => load().then((m) => (m[name] as (...a: unknown[]) => unknown)(...args))]),
+  ) as unknown as A03Methods;
+}
 
 const PROVENANCE: Provenance = { mode: 'SYNTHETIC', fixtureSet: FIXTURE_SET, adapter: 'synthetic-adapter' };
 
@@ -91,6 +108,7 @@ export function createSyntheticAdapter(opts: SyntheticAdapterOptions = {}): Data
     mode: 'SYNTHETIC',
     simulatedLog: log,
     ...createForensicMethods({ respond, ready, denied }),
+    ...lazyA03Methods({ respond, ready, denied }),
 
     getCommandOverview(scope) {
       return respond<CommandOverviewVM>(

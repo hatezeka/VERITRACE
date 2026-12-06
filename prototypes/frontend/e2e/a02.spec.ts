@@ -40,7 +40,8 @@ test('A02 sections are developed, reachable from navigation and free of console 
     await expect(page.locator('[data-section-status="PLANNED"]')).toHaveCount(0);
     await expect(nav.locator(`[data-section="${id}"]`).getByText('Planned')).toHaveCount(0);
   }
-  await expect(nav.getByText('Planned', { exact: true })).toHaveCount(8);
+  // A03 (CLAUDE.A03): DASH-06..09 became developed, so 16 − 12 developed = 4 planned (A02 value: 8).
+  await expect(nav.getByText('Planned', { exact: true })).toHaveCount(4);
   expect(errors).toEqual([]);
 });
 

@@ -23,14 +23,15 @@ beforeEach(() => {
 });
 
 describe('application shell', () => {
-  it('exposes all sixteen canonical sections; eight are labelled planned (A02: was twelve in A01)', async () => {
+  it('exposes all sixteen canonical sections; four are labelled planned (A03: was eight in A02, twelve in A01)', async () => {
     renderAt('#/command');
     await settled();
     const nav = screen.getAllByRole('navigation', { name: 'Dashboard sections' })[0]!;
     const links = within(nav).getAllByRole('link').filter((l) => l.hasAttribute('data-section'));
     expect(links.map((l) => l.getAttribute('data-section'))).toEqual(SECTIONS.map((s) => s.id));
     // A02 (CLAUDE.A02): DASH-02..05 became developed sections, so 16 − 8 developed = 8 planned (A01 value: 12).
-    expect(within(nav).getAllByText('Planned')).toHaveLength(8);
+    // A03 (CLAUDE.A03): DASH-06..09 became developed sections, so 16 − 12 developed = 4 planned (A02 value: 8).
+    expect(within(nav).getAllByText('Planned')).toHaveLength(4);
     for (const s of SECTIONS) expect(within(nav).getByText(s.name)).toBeInTheDocument();
   });
 
@@ -50,8 +51,9 @@ describe('application shell', () => {
     const nav = screen.getByRole('navigation', { name: 'Dashboard sections' });
     await user.click(within(nav).getByRole('link', { name: /^Assets/ }));
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Assets' })).toHaveFocus());
-    await user.click(within(nav).getByRole('link', { name: /^Registry/ }));
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Registry' })).toBeInTheDocument());
+    // A03 (CLAUDE.A03): Registry (DASH-09) is now developed; the planned-section check uses System Health (DASH-16), still planned.
+    await user.click(within(nav).getByRole('link', { name: /^System Health/ }));
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'System Health' })).toBeInTheDocument());
     expect(screen.getByText('Planned section — not implemented in A01')).toBeInTheDocument();
   });
 

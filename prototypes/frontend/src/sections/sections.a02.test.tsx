@@ -38,9 +38,10 @@ beforeEach(() => {
 });
 
 describe('A02 navigation', () => {
-  it('has eight developed and eight planned sections, all sixteen canonical entries retained', () => {
+  // A03 (CLAUDE.A03): DASH-06..09 joined the developed set (A02 value: eight developed, eight planned).
+  it('has twelve developed and four planned sections, all sixteen canonical entries retained', () => {
     expect(SECTIONS).toHaveLength(16);
-    expect(SECTIONS.filter(isDeveloped).map((s) => s.id)).toEqual(['DASH-01', 'DASH-02', 'DASH-03', 'DASH-04', 'DASH-05', 'DASH-13', 'DASH-14', 'DASH-15']);
+    expect(SECTIONS.filter(isDeveloped).map((s) => s.id)).toEqual(['DASH-01', 'DASH-02', 'DASH-03', 'DASH-04', 'DASH-05', 'DASH-06', 'DASH-07', 'DASH-08', 'DASH-09', 'DASH-13', 'DASH-14', 'DASH-15']);
     expect(SECTIONS.filter((s) => s.stage === 'A02').map((s) => s.name)).toEqual(['Evidence Vault', 'Evidence Provenance', 'Chain of Custody', 'Incident Management']);
   });
   it('locks Vault, Provenance and Custody for the SOC manager in the sidebar, matching the canonical matrix', async () => {
