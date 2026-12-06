@@ -1,0 +1,2746 @@
+{
+ "schemaVersion": 1,
+ "package": "CLAUDE.B02",
+ "date": "2026-12-06",
+ "evidenceClass": "PROTOTYPE_RESEARCH_EVIDENCE \u2014 not P30/EXP-11 completion, not independent black-box validation",
+ "labels": {
+  "CYNER": "REAL third-party corpus (CyNER dataset/mitre), sealed test opened once; not CEIB; annotation methodology undocumented",
+  "ATTACK": "REAL curated MITRE text (ATT&CK 20.1 relationship descriptions), group-disjoint sealed test opened once; short sentences, not full reports",
+  "SYNTHETIC": "SYNTHETIC generator output with template oracle \u2014 functional/regression evidence only, NOT real-world NLP accuracy"
+ },
+ "exp11ThresholdsDefined": false,
+ "thresholdNote": "EXP-11 defines no numeric acceptance thresholds; none were invented. Results are reported without pass/fail against EXP-11.",
+ "sourceFiles": {
+  "runs/cyner/data_summary.json": "f01eb65e9a5f5da87a8828e0ef744310c907fb8609f7bca002bec035896ee4cc",
+  "runs/cyner/model_selection.json": "4cab0116e6080ee42b0a83e9c89b932c9286e0554f96a2be30514c16a0bc0b14",
+  "runs/cyner/model_manifest.json": "0d557df3a1eee93dc3cbf6cffbc7e24ceb38ae2e216d35d233a897bdf469e724",
+  "runs/cyner/valid_deterministic.json": "517f2e3ea6dc0064d9996d7aa787ba5940c38467024035f2a545ea9cecdab701",
+  "runs/cyner/FREEZE_CYNER_TEST.json": "f1bdaf5f2bca21b57fa6f290438b37d89d141073fcabb7714293ce3001845a07",
+  "runs/cyner/OPENINGS_CYNER_TEST.json": "2013866b142aa4524fa4d4dd456cc8d80c83401fe92195e5414f3f95c699b2fa",
+  "runs/cyner/test_results.json": "64177a5576ff24909aa115cc3ae156c00b928442dadab3930e6c0fa155395441",
+  "runs/attack/dev_results.json": "bcf2958d8b8a7ce56eec27cd85016f33c8ff6b294307ddf55b7072e4f509b34f",
+  "runs/attack/FREEZE_ATTACK_TEST.json": "7d0165336f59a9b07c2799d28ada04d016d6f1d030712127b23ac276022bb798",
+  "runs/attack/OPENINGS_ATTACK_TEST.json": "d2f07debac71763e0e0ad58c773f97e102a0dd19c189b95d4609de62e3b32983",
+  "runs/attack/test_results.json": "302eed4831c5deddafca71ca31985c1b3dfef399398c1c0d7d84c9ad1c8a4b6a",
+  "runs/synthetic_results.json": "ae27b4adafb4cebbdf66ee152b35259b153f99ba08a88de533c148ddb244aec0",
+  "runs/ledger/synthetic_dev_run1_seed20261206.json": "c3efea969ac2cadefb9c8db27a4e02e1c8a0b3a2415376ead41d17a5720d7572",
+  "runs/ledger/freeze_regeneration_01.json": "beb86f1bbfbe0aa42cfca748b5a92326a9d5bbf120702ff40c859ed31c85a005",
+  "runs/mutation_results.json": "d15562657a320925c68cd18a270552c4e953b8b7041a2aa1a20e6413c82b14c8",
+  "runs/mutation_M14_equivalence_probe.json": "1053560611063a0e02139915aacccfa6f374b2b0fdff49a8b36dfb5481be829c",
+  "runs/pip_audit_dev_lock.json": "dcc950d58cf7d859db88e7bada79464b175d868898b74e9c4a486db6ef6e859d"
+ },
+ "results": {
+  "runs/cyner/data_summary.json": {
+   "leakage": {
+    "calibration": "valid only",
+    "documentBoundaries": "NOT_AVAILABLE_IN_UPSTREAM_CONLL; split is upstream sentence-file split",
+    "featureFitting": "train only",
+    "gazetteer": "ATT&CK Enterprise 20.1 (external knowledge base, not derived from CyNER labels)",
+    "modelSelection": "valid only",
+    "trainInternalDuplicates": 66,
+    "validSentencesDuplicatedInTrain": 12
+   },
+   "test": {
+    "orphanInsideTagsRepaired": 44,
+    "sentences": 748,
+    "sha256": "547b6c97c77bfe0edf974ee3ab60a2614f51327416a74bd995c14f131620ef1d",
+    "split": "test",
+    "tokens": 19270
+   },
+   "train": {
+    "orphanInsideTagsRepaired": 238,
+    "sentences": 2811,
+    "sha256": "256b0f6dbc72eb99a8df5a95625319e567cbcef52636a6d698ebf3c762a20cbb",
+    "split": "train",
+    "tokens": 68191
+   },
+   "valid": {
+    "orphanInsideTagsRepaired": 39,
+    "sentences": 813,
+    "sha256": "5a023f25929c0174531712714e3b08c2716f144977e293d9c31292759075f601",
+    "split": "valid",
+    "tokens": 19530
+   }
+  },
+  "runs/cyner/model_selection.json": [
+   {
+    "config": {
+     "epochs": 4,
+     "gazetteerFeature": false
+    },
+    "trainLog": [
+     {
+      "epoch": 1,
+      "sentenceErrors": 1030,
+      "sentences": 2811
+     },
+     {
+      "epoch": 2,
+      "sentenceErrors": 592,
+      "sentences": 2811
+     },
+     {
+      "epoch": 3,
+      "sentenceErrors": 459,
+      "sentences": 2811
+     },
+     {
+      "epoch": 4,
+      "sentenceErrors": 376,
+      "sentences": 2811
+     }
+    ],
+    "trainSeconds": 11.73,
+    "valid": {
+     "macroF1": 0.6675019670631541,
+     "microF1": 0.6493699036323202,
+     "perType": {
+      "Indicator": 0.7817460317460317,
+      "Malware": 0.49582172701949867,
+      "Organization": 0.5323741007194245,
+      "System": 0.6525679758308156,
+      "Vulnerability": 0.8750000000000001
+     }
+    }
+   },
+   {
+    "config": {
+     "epochs": 8,
+     "gazetteerFeature": false
+    },
+    "trainLog": [
+     {
+      "epoch": 1,
+      "sentenceErrors": 1030,
+      "sentences": 2811
+     },
+     {
+      "epoch": 2,
+      "sentenceErrors": 592,
+      "sentences": 2811
+     },
+     {
+      "epoch": 3,
+      "sentenceErrors": 459,
+      "sentences": 2811
+     },
+     {
+      "epoch": 4,
+      "sentenceErrors": 376,
+      "sentences": 2811
+     },
+     {
+      "epoch": 5,
+      "sentenceErrors": 288,
+      "sentences": 2811
+     },
+     {
+      "epoch": 6,
+      "sentenceErrors": 260,
+      "sentences": 2811
+     },
+     {
+      "epoch": 7,
+      "sentenceErrors": 188,
+      "sentences": 2811
+     },
+     {
+      "epoch": 8,
+      "sentenceErrors": 153,
+      "sentences": 2811
+     }
+    ],
+    "trainSeconds": 22.52,
+    "valid": {
+     "macroF1": 0.6932315116454599,
+     "microF1": 0.6810344827586207,
+     "perType": {
+      "Indicator": 0.7992125984251969,
+      "Malware": 0.587012987012987,
+      "Organization": 0.54421768707483,
+      "System": 0.6607142857142857,
+      "Vulnerability": 0.8750000000000001
+     }
+    }
+   },
+   {
+    "config": {
+     "epochs": 12,
+     "gazetteerFeature": false
+    },
+    "trainLog": [
+     {
+      "epoch": 1,
+      "sentenceErrors": 1030,
+      "sentences": 2811
+     },
+     {
+      "epoch": 2,
+      "sentenceErrors": 592,
+      "sentences": 2811
+     },
+     {
+      "epoch": 3,
+      "sentenceErrors": 459,
+      "sentences": 2811
+     },
+     {
+      "epoch": 4,
+      "sentenceErrors": 376,
+      "sentences": 2811
+     },
+     {
+      "epoch": 5,
+      "sentenceErrors": 288,
+      "sentences": 2811
+     },
+     {
+      "epoch": 6,
+      "sentenceErrors": 260,
+      "sentences": 2811
+     },
+     {
+      "epoch": 7,
+      "sentenceErrors": 188,
+      "sentences": 2811
+     },
+     {
+      "epoch": 8,
+      "sentenceErrors": 153,
+      "sentences": 2811
+     },
+     {
+      "epoch": 9,
+      "sentenceErrors": 158,
+      "sentences": 2811
+     },
+     {
+      "epoch": 10,
+      "sentenceErrors": 112,
+      "sentences": 2811
+     },
+     {
+      "epoch": 11,
+      "sentenceErrors": 118,
+      "sentences": 2811
+     },
+     {
+      "epoch": 12,
+      "sentenceErrors": 96,
+      "sentences": 2811
+     }
+    ],
+    "trainSeconds": 36.11,
+    "valid": {
+     "macroF1": 0.6926432529482576,
+     "microF1": 0.6800862688713156,
+     "perType": {
+      "Indicator": 0.7968441814595661,
+      "Malware": 0.5863874345549738,
+      "Organization": 0.54421768707483,
+      "System": 0.6607669616519175,
+      "Vulnerability": 0.8750000000000001
+     }
+    }
+   },
+   {
+    "config": {
+     "epochs": 4,
+     "gazetteerFeature": true
+    },
+    "trainLog": [
+     {
+      "epoch": 1,
+      "sentenceErrors": 1037,
+      "sentences": 2811
+     },
+     {
+      "epoch": 2,
+      "sentenceErrors": 639,
+      "sentences": 2811
+     },
+     {
+      "epoch": 3,
+      "sentenceErrors": 435,
+      "sentences": 2811
+     },
+     {
+      "epoch": 4,
+      "sentenceErrors": 322,
+      "sentences": 2811
+     }
+    ],
+    "trainSeconds": 13.25,
+    "valid": {
+     "macroF1": 0.6841737070881149,
+     "microF1": 0.6739766081871345,
+     "perType": {
+      "Indicator": 0.783300198807157,
+      "Malware": 0.5888594164456233,
+      "Organization": 0.5070422535211268,
+      "System": 0.6666666666666667,
+      "Vulnerability": 0.8750000000000001
+     }
+    }
+   },
+   {
+    "config": {
+     "epochs": 8,
+     "gazetteerFeature": true
+    },
+    "trainLog": [
+     {
+      "epoch": 1,
+      "sentenceErrors": 1037,
+      "sentences": 2811
+     },
+     {
+      "epoch": 2,
+      "sentenceErrors": 639,
+      "sentences": 2811
+     },
+     {
+      "epoch": 3,
+      "sentenceErrors": 435,
+      "sentences": 2811
+     },
+     {
+      "epoch": 4,
+      "sentenceErrors": 322,
+      "sentences": 2811
+     },
+     {
+      "epoch": 5,
+      "sentenceErrors": 273,
+      "sentences": 2811
+     },
+     {
+      "epoch": 6,
+      "sentenceErrors": 251,
+      "sentences": 2811
+     },
+     {
+      "epoch": 7,
+      "sentenceErrors": 190,
+      "sentences": 2811
+     },
+     {
+      "epoch": 8,
+      "sentenceErrors": 147,
+      "sentences": 2811
+     }
+    ],
+    "trainSeconds": 24.83,
+    "valid": {
+     "macroF1": 0.6854400890574337,
+     "microF1": 0.6739130434782609,
+     "perType": {
+      "Indicator": 0.7879999999999999,
+      "Malware": 0.5963060686015831,
+      "Organization": 0.5170068027210885,
+      "System": 0.650887573964497,
+      "Vulnerability": 0.8750000000000001
+     }
+    }
+   },
+   {
+    "config": {
+     "epochs": 12,
+     "gazetteerFeature": true
+    },
+    "trainLog": [
+     {
+      "epoch": 1,
+      "sentenceErrors": 1037,
+      "sentences": 2811
+     },
+     {
+      "epoch": 2,
+      "sentenceErrors": 639,
+      "sentences": 2811
+     },
+     {
+      "epoch": 3,
+      "sentenceErrors": 435,
+      "sentences": 2811
+     },
+     {
+      "epoch": 4,
+      "sentenceErrors": 322,
+      "sentences": 2811
+     },
+     {
+      "epoch": 5,
+      "sentenceErrors": 273,
+      "sentences": 2811
+     },
+     {
+      "epoch": 6,
+      "sentenceErrors": 251,
+      "sentences": 2811
+     },
+     {
+      "epoch": 7,
+      "sentenceErrors": 190,
+      "sentences": 2811
+     },
+     {
+      "epoch": 8,
+      "sentenceErrors": 147,
+      "sentences": 2811
+     },
+     {
+      "epoch": 9,
+      "sentenceErrors": 140,
+      "sentences": 2811
+     },
+     {
+      "epoch": 10,
+      "sentenceErrors": 119,
+      "sentences": 2811
+     },
+     {
+      "epoch": 11,
+      "sentenceErrors": 112,
+      "sentences": 2811
+     },
+     {
+      "epoch": 12,
+      "sentenceErrors": 80,
+      "sentences": 2811
+     }
+    ],
+    "trainSeconds": 35.63,
+    "valid": {
+     "macroF1": 0.6839141584889525,
+     "microF1": 0.6743682310469314,
+     "perType": {
+      "Indicator": 0.7991967871485943,
+      "Malware": 0.5931758530183727,
+      "Organization": 0.5068493150684931,
+      "System": 0.6453488372093025,
+      "Vulnerability": 0.8750000000000001
+     }
+    }
+   }
+  ],
+  "runs/cyner/model_manifest.json": {
+   "artifact": "perceptron_ner.json",
+   "bytes": 1407273,
+   "calibrationBins": [
+    {
+     "hi": 7.026055999999997,
+     "lo": -1e+18,
+     "n": 121,
+     "precision": 0.6198347107438017
+    },
+    {
+     "hi": 12.84876300000001,
+     "lo": 7.026055999999997,
+     "n": 122,
+     "precision": 0.7049180327868853
+    },
+    {
+     "hi": 20.077421,
+     "lo": 12.84876300000001,
+     "n": 121,
+     "precision": 0.859504132231405
+    },
+    {
+     "hi": 29.300779999999996,
+     "lo": 20.077421,
+     "n": 122,
+     "precision": 0.8688524590163934
+    },
+    {
+     "hi": 1e+18,
+     "lo": 29.300779999999996,
+     "n": 122,
+     "precision": 0.8442622950819673
+    }
+   ],
+   "features": 20082,
+   "finalTrainSeconds": 25.23,
+   "peakRssKiB": 136332,
+   "provenance": {
+    "algorithm": "averaged structured perceptron, first-order Viterbi, BIO-constrained",
+    "calibrationData": "valid.txt",
+    "config": {
+     "epochs": 8,
+     "gazetteerFeature": false
+    },
+    "gazetteerSha256": null,
+    "seed": 20261206,
+    "selectionData": "valid.txt",
+    "trainingData": "CyNER dataset/mitre train.txt",
+    "trainingSha256": "256b0f6dbc72eb99a8df5a95625319e567cbcef52636a6d698ebf3c762a20cbb"
+   },
+   "sha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc"
+  },
+  "runs/cyner/valid_deterministic.json": {
+   "DICTIONARY_ATTACK": {
+    "bootstrap95": {
+     "intervals": {
+      "Malware.f1": [
+       0.03861003861003861,
+       0.14134275618374556
+      ],
+      "macroF1": [
+       0.03861003861003861,
+       0.14134275618374556
+      ],
+      "microF1": [
+       0.03861003861003861,
+       0.14134275618374556
+      ],
+      "microP": [
+       0.7,
+       1.0
+      ],
+      "microR": [
+       0.019762845849802372,
+       0.07661290322580645
+      ]
+     },
+     "method": "percentile bootstrap",
+     "reps": 1000,
+     "seed": 20261206,
+     "unit": "sentence"
+    },
+    "macroF1": 0.0898876404494382,
+    "micro": {
+     "f1": 0.0898876404494382,
+     "fn": 242,
+     "fp": 1,
+     "precision": 0.9230769230769231,
+     "recall": 0.047244094488188976,
+     "tp": 12
+    },
+    "perType": {
+     "Malware": {
+      "f1": 0.0898876404494382,
+      "fn": 242,
+      "fp": 1,
+      "precision": 0.9230769230769231,
+      "recall": 0.047244094488188976,
+      "tp": 12
+     }
+    }
+   },
+   "HEURISTIC_RULES": {
+    "bootstrap95": {
+     "intervals": {
+      "Malware.f1": [
+       0.0,
+       0.05017921146953406
+      ],
+      "macroF1": [
+       0.0,
+       0.05017921146953406
+      ],
+      "microF1": [
+       0.0,
+       0.05017921146953406
+      ],
+      "microP": [
+       0.0,
+       0.5
+      ],
+      "microR": [
+       0.0,
+       0.02702702702702703
+      ]
+     },
+     "method": "percentile bootstrap",
+     "reps": 1000,
+     "seed": 20261206,
+     "unit": "sentence"
+    },
+    "macroF1": 0.02247191011235955,
+    "micro": {
+     "f1": 0.02247191011235955,
+     "fn": 251,
+     "fp": 10,
+     "precision": 0.23076923076923078,
+     "recall": 0.011811023622047244,
+     "tp": 3
+    },
+    "perType": {
+     "Malware": {
+      "f1": 0.02247191011235955,
+      "fn": 251,
+      "fp": 10,
+      "precision": 0.23076923076923078,
+      "recall": 0.011811023622047244,
+      "tp": 3
+     }
+    }
+   },
+   "INDICATOR_RULES": {
+    "bootstrap95": {
+     "intervals": {
+      "Indicator.f1": [
+       0.33195020746887965,
+       0.6622516556291389
+      ],
+      "Vulnerability.f1": [
+       0.0,
+       0.9411764705882353
+      ],
+      "macroF1": [
+       0.2603092783505154,
+       0.7491591928251122
+      ],
+      "microF1": [
+       0.3448275862068966,
+       0.6638477801268499
+      ],
+      "microP": [
+       0.5555555555555556,
+       0.8869565217391304
+      ],
+      "microR": [
+       0.24444444444444444,
+       0.5364963503649635
+      ]
+     },
+     "method": "percentile bootstrap",
+     "reps": 1000,
+     "seed": 20261206,
+     "unit": "sentence"
+    },
+    "macroF1": 0.6183565774594798,
+    "micro": {
+     "f1": 0.5292620865139949,
+     "fn": 152,
+     "fp": 33,
+     "precision": 0.7591240875912408,
+     "recall": 0.40625,
+     "tp": 104
+    },
+    "perType": {
+     "Indicator": {
+      "f1": 0.5224274406332453,
+      "fn": 148,
+      "fp": 33,
+      "precision": 0.75,
+      "recall": 0.4008097165991903,
+      "tp": 99
+     },
+     "Vulnerability": {
+      "f1": 0.7142857142857143,
+      "fn": 4,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.5555555555555556,
+      "tp": 5
+     }
+    }
+   }
+  },
+  "runs/cyner/FREEZE_CYNER_TEST.json": {
+   "codeDigest": "64b9bba950ffdc18ca1561db220737b25ffe6c31fed0e45171869b8b56c1f186",
+   "frozenUtc": "2026-12-06T01:54:32Z",
+   "name": "CYNER_TEST",
+   "payload": {
+    "labelMaps": {
+     "dictionary": {
+      "MALWARE": "Malware",
+      "TOOL": "Malware"
+     },
+     "indicator": {
+      "CVE": "Vulnerability",
+      "DOMAIN": "Indicator",
+      "EMAIL": "Indicator",
+      "IPV4": "Indicator",
+      "IPV6": "Indicator",
+      "MD5": "Indicator",
+      "SHA1": "Indicator",
+      "SHA256": "Indicator",
+      "SHA512": "Indicator",
+      "URL": "Indicator"
+     },
+     "pipeline": {
+      "CVE": "Vulnerability",
+      "DOMAIN": "Indicator",
+      "EMAIL": "Indicator",
+      "INDICATOR_UNTYPED": "Indicator",
+      "IPV4": "Indicator",
+      "IPV6": "Indicator",
+      "MALWARE": "Malware",
+      "MD5": "Indicator",
+      "ORGANIZATION": "Organization",
+      "SHA1": "Indicator",
+      "SHA256": "Indicator",
+      "SHA512": "Indicator",
+      "SOFTWARE_SYSTEM": "System",
+      "TOOL": "Malware",
+      "URL": "Indicator",
+      "VULNERABILITY_NAME": "Vulnerability"
+     }
+    },
+    "labels": [
+     "Indicator",
+     "Malware",
+     "Organization",
+     "System",
+     "Vulnerability"
+    ],
+    "metrics": "exact (start,end,type) and partial same-type overlap; micro/macro; sentence bootstrap 1000 reps seed 20261206",
+    "modelSha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc",
+    "selected": {
+     "epochs": 8,
+     "gazetteerFeature": false
+    },
+    "tags": [
+     "O",
+     "B-Indicator",
+     "I-Indicator",
+     "B-Malware",
+     "I-Malware",
+     "B-Organization",
+     "I-Organization",
+     "B-System",
+     "I-System",
+     "B-Vulnerability",
+     "I-Vulnerability"
+    ],
+    "testSha256": "547b6c97c77bfe0edf974ee3ab60a2614f51327416a74bd995c14f131620ef1d"
+   },
+   "payloadSha256": "0633b507e9381753857dd25af967e615997d630d255e51931a3d015c7ffc69bb"
+  },
+  "runs/cyner/OPENINGS_CYNER_TEST.json": [
+   {
+    "openedUtc": "2026-12-06T01:55:02Z",
+    "kind": "PRIMARY"
+   }
+  ],
+  "runs/cyner/test_results.json": {
+   "COMBINED_PIPELINE": {
+    "exact": {
+     "bootstrap95": {
+      "intervals": {
+       "Indicator.f1": [
+        0.6375404530744336,
+        0.8043478260869565
+       ],
+       "Malware.f1": [
+        0.5048543689320389,
+        0.6296296296296297
+       ],
+       "Organization.f1": [
+        0.14201183431952663,
+        0.3270440251572327
+       ],
+       "System.f1": [
+        0.5066079295154184,
+        0.6473214285714285
+       ],
+       "Vulnerability.f1": [
+        0.0,
+        1.0
+       ],
+       "macroF1": [
+        0.40500237499747616,
+        0.6198064472740454
+       ],
+       "microF1": [
+        0.5541184479237576,
+        0.6357366771159875
+       ],
+       "microP": [
+        0.6588419405320813,
+        0.765891472868217
+       ],
+       "microR": [
+        0.4727272727272727,
+        0.5503432494279176
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.5702356521315364,
+     "micro": {
+      "f1": 0.5970149253731343,
+      "fn": 456,
+      "fp": 192,
+      "precision": 0.7142857142857143,
+      "recall": 0.5128205128205128,
+      "tp": 480
+     },
+     "perType": {
+      "Indicator": {
+       "f1": 0.7272727272727273,
+       "fn": 81,
+       "fp": 84,
+       "precision": 0.7236842105263158,
+       "recall": 0.7308970099667774,
+       "tp": 220
+      },
+      "Malware": {
+       "f1": 0.5679611650485437,
+       "fn": 125,
+       "fp": 53,
+       "precision": 0.6882352941176471,
+       "recall": 0.4834710743801653,
+       "tp": 117
+      },
+      "Organization": {
+       "f1": 0.23312883435582823,
+       "fn": 115,
+       "fp": 10,
+       "precision": 0.6551724137931034,
+       "recall": 0.1417910447761194,
+       "tp": 19
+      },
+      "System": {
+       "f1": 0.5728155339805826,
+       "fn": 131,
+       "fp": 45,
+       "precision": 0.7239263803680982,
+       "recall": 0.4738955823293173,
+       "tp": 118
+      },
+      "Vulnerability": {
+       "f1": 0.7499999999999999,
+       "fn": 4,
+       "fp": 0,
+       "precision": 1.0,
+       "recall": 0.6,
+       "tp": 6
+      }
+     }
+    },
+    "partial": {
+     "bootstrap95": {
+      "intervals": {
+       "Indicator.f1": [
+        0.8308823529411764,
+        0.9081632653061223
+       ],
+       "Malware.f1": [
+        0.5384615384615384,
+        0.6636568848758464
+       ],
+       "Organization.f1": [
+        0.14201183431952663,
+        0.3270440251572327
+       ],
+       "System.f1": [
+        0.5853658536585366,
+        0.7095115681233932
+       ],
+       "Vulnerability.f1": [
+        0.0,
+        1.0
+       ],
+       "macroF1": [
+        0.4591200549192056,
+        0.6679208392516296
+       ],
+       "microF1": [
+        0.645398773006135,
+        0.7111892208553017
+       ],
+       "microP": [
+        0.7762938230383973,
+        0.8470948012232415
+       ],
+       "microR": [
+        0.5437219730941704,
+        0.6205305651672434
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.6206857845234163,
+     "micro": {
+      "f1": 0.6791044776119403,
+      "fn": 390,
+      "fp": 126,
+      "precision": 0.8125,
+      "recall": 0.5833333333333334,
+      "tp": 546
+     },
+     "perType": {
+      "Indicator": {
+       "f1": 0.8727272727272727,
+       "fn": 37,
+       "fp": 40,
+       "precision": 0.868421052631579,
+       "recall": 0.8770764119601329,
+       "tp": 264
+      },
+      "Malware": {
+       "f1": 0.6019417475728155,
+       "fn": 118,
+       "fp": 46,
+       "precision": 0.7294117647058823,
+       "recall": 0.512396694214876,
+       "tp": 124
+      },
+      "Organization": {
+       "f1": 0.23312883435582823,
+       "fn": 115,
+       "fp": 10,
+       "precision": 0.6551724137931034,
+       "recall": 0.1417910447761194,
+       "tp": 19
+      },
+      "System": {
+       "f1": 0.645631067961165,
+       "fn": 116,
+       "fp": 30,
+       "precision": 0.8159509202453987,
+       "recall": 0.5341365461847389,
+       "tp": 133
+      },
+      "Vulnerability": {
+       "f1": 0.7499999999999999,
+       "fn": 4,
+       "fp": 0,
+       "precision": 1.0,
+       "recall": 0.6,
+       "tp": 6
+      }
+     }
+    }
+   },
+   "DICTIONARY_ATTACK": {
+    "exact": {
+     "bootstrap95": {
+      "intervals": {
+       "Malware.f1": [
+        0.05223880597014925,
+        0.17760617760617758
+       ],
+       "macroF1": [
+        0.05223880597014925,
+        0.17760617760617758
+       ],
+       "microF1": [
+        0.05223880597014925,
+        0.17760617760617758
+       ],
+       "microP": [
+        0.46153846153846156,
+        0.9047619047619048
+       ],
+       "microR": [
+        0.027559055118110236,
+        0.0989010989010989
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.11406844106463877,
+     "micro": {
+      "f1": 0.11406844106463877,
+      "fn": 227,
+      "fp": 6,
+      "precision": 0.7142857142857143,
+      "recall": 0.06198347107438017,
+      "tp": 15
+     },
+     "perType": {
+      "Malware": {
+       "f1": 0.11406844106463877,
+       "fn": 227,
+       "fp": 6,
+       "precision": 0.7142857142857143,
+       "recall": 0.06198347107438017,
+       "tp": 15
+      }
+     }
+    },
+    "partial": {
+     "bootstrap95": {
+      "intervals": {
+       "Malware.f1": [
+        0.05223880597014925,
+        0.17760617760617758
+       ],
+       "macroF1": [
+        0.05223880597014925,
+        0.17760617760617758
+       ],
+       "microF1": [
+        0.05223880597014925,
+        0.17760617760617758
+       ],
+       "microP": [
+        0.46153846153846156,
+        0.9047619047619048
+       ],
+       "microR": [
+        0.027559055118110236,
+        0.0989010989010989
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.11406844106463877,
+     "micro": {
+      "f1": 0.11406844106463877,
+      "fn": 227,
+      "fp": 6,
+      "precision": 0.7142857142857143,
+      "recall": 0.06198347107438017,
+      "tp": 15
+     },
+     "perType": {
+      "Malware": {
+       "f1": 0.11406844106463877,
+       "fn": 227,
+       "fp": 6,
+       "precision": 0.7142857142857143,
+       "recall": 0.06198347107438017,
+       "tp": 15
+      }
+     }
+    },
+    "scoredLabels": [
+     "Malware"
+    ]
+   },
+   "HEURISTIC_RULES": {
+    "exact": {
+     "bootstrap95": {
+      "intervals": {
+       "Malware.f1": [
+        0.043795620437956206,
+        0.13636363636363635
+       ],
+       "macroF1": [
+        0.043795620437956206,
+        0.13636363636363635
+       ],
+       "microF1": [
+        0.043795620437956206,
+        0.13636363636363635
+       ],
+       "microP": [
+        0.1836734693877551,
+        0.5454545454545454
+       ],
+       "microR": [
+        0.024691358024691357,
+        0.0784313725490196
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.08695652173913043,
+     "micro": {
+      "f1": 0.08695652173913043,
+      "fn": 230,
+      "fp": 22,
+      "precision": 0.35294117647058826,
+      "recall": 0.049586776859504134,
+      "tp": 12
+     },
+     "perType": {
+      "Malware": {
+       "f1": 0.08695652173913043,
+       "fn": 230,
+       "fp": 22,
+       "precision": 0.35294117647058826,
+       "recall": 0.049586776859504134,
+       "tp": 12
+      }
+     }
+    },
+    "partial": {
+     "bootstrap95": {
+      "intervals": {
+       "Malware.f1": [
+        0.15325670498084293,
+        0.302158273381295
+       ],
+       "macroF1": [
+        0.15325670498084293,
+        0.302158273381295
+       ],
+       "microF1": [
+        0.15325670498084293,
+        0.302158273381295
+       ],
+       "microP": [
+        0.782608695652174,
+        1.0
+       ],
+       "microR": [
+        0.08433734939759036,
+        0.17982456140350878
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.22463768115942026,
+     "micro": {
+      "f1": 0.22463768115942026,
+      "fn": 211,
+      "fp": 3,
+      "precision": 0.9117647058823529,
+      "recall": 0.128099173553719,
+      "tp": 31
+     },
+     "perType": {
+      "Malware": {
+       "f1": 0.22463768115942026,
+       "fn": 211,
+       "fp": 3,
+       "precision": 0.9117647058823529,
+       "recall": 0.128099173553719,
+       "tp": 31
+      }
+     }
+    },
+    "scoredLabels": [
+     "Malware"
+    ]
+   },
+   "INDICATOR_RULES": {
+    "exact": {
+     "bootstrap95": {
+      "intervals": {
+       "Indicator.f1": [
+        0.15384615384615385,
+        0.31016042780748665
+       ],
+       "Vulnerability.f1": [
+        0.0,
+        0.8108108108108109
+       ],
+       "macroF1": [
+        0.08831168831168831,
+        0.5381733021077284
+       ],
+       "microF1": [
+        0.17054263565891475,
+        0.33420365535248037
+       ],
+       "microP": [
+        0.5517241379310345,
+        0.8846153846153846
+       ],
+       "microR": [
+        0.09850746268656717,
+        0.21098265895953758
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.44999999999999996,
+     "micro": {
+      "f1": 0.25066666666666665,
+      "fn": 264,
+      "fp": 17,
+      "precision": 0.734375,
+      "recall": 0.15112540192926044,
+      "tp": 47
+     },
+     "perType": {
+      "Indicator": {
+       "f1": 0.23333333333333334,
+       "fn": 259,
+       "fp": 17,
+       "precision": 0.711864406779661,
+       "recall": 0.13953488372093023,
+       "tp": 42
+      },
+      "Vulnerability": {
+       "f1": 0.6666666666666666,
+       "fn": 5,
+       "fp": 0,
+       "precision": 1.0,
+       "recall": 0.5,
+       "tp": 5
+      }
+     }
+    },
+    "partial": {
+     "bootstrap95": {
+      "intervals": {
+       "Indicator.f1": [
+        0.22916666666666666,
+        0.4
+       ],
+       "Vulnerability.f1": [
+        0.0,
+        0.8108108108108109
+       ],
+       "macroF1": [
+        0.12341772151898736,
+        0.5789887861499114
+       ],
+       "microF1": [
+        0.23452768729641696,
+        0.41810344827586204
+       ],
+       "microP": [
+        0.9137931034482759,
+        1.0
+       ],
+       "microR": [
+        0.13389121338912133,
+        0.2655367231638418
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.49166666666666664,
+     "micro": {
+      "f1": 0.33066666666666666,
+      "fn": 249,
+      "fp": 2,
+      "precision": 0.96875,
+      "recall": 0.19935691318327975,
+      "tp": 62
+     },
+     "perType": {
+      "Indicator": {
+       "f1": 0.31666666666666665,
+       "fn": 244,
+       "fp": 2,
+       "precision": 0.9661016949152542,
+       "recall": 0.1893687707641196,
+       "tp": 57
+      },
+      "Vulnerability": {
+       "f1": 0.6666666666666666,
+       "fn": 5,
+       "fp": 0,
+       "precision": 1.0,
+       "recall": 0.5,
+       "tp": 5
+      }
+     }
+    },
+    "scoredLabels": [
+     "Indicator",
+     "Vulnerability"
+    ]
+   },
+   "STATISTICAL_PERCEPTRON": {
+    "calibration": {
+     "bins": [
+      {
+       "accuracy": 0.6428571428571429,
+       "bin": [
+        0.6,
+        0.7
+       ],
+       "meanConfidence": 0.6198347107438017,
+       "n": 112
+      },
+      {
+       "accuracy": 0.631578947368421,
+       "bin": [
+        0.7,
+        0.8
+       ],
+       "meanConfidence": 0.7049180327868853,
+       "n": 95
+      },
+      {
+       "accuracy": 0.8495370370370371,
+       "bin": [
+        0.8,
+        0.9
+       ],
+       "meanConfidence": 0.8556762671423626,
+       "n": 432
+      }
+     ],
+     "ece": 0.01908900299992006,
+     "n": 639
+    },
+    "exact": {
+     "bootstrap95": {
+      "intervals": {
+       "Indicator.f1": [
+        0.8073394495412843,
+        0.8855869242199108
+       ],
+       "Malware.f1": [
+        0.4293193717277487,
+        0.567237163814181
+       ],
+       "Organization.f1": [
+        0.1437908496732026,
+        0.31645569620253167
+       ],
+       "System.f1": [
+        0.5606557377049181,
+        0.7004405286343612
+       ],
+       "Vulnerability.f1": [
+        0.0,
+        1.0
+       ],
+       "macroF1": [
+        0.419437230293661,
+        0.6357349127182215
+       ],
+       "microF1": [
+        0.5964214711729623,
+        0.6677722498618021
+       ],
+       "microP": [
+        0.7414104882459313,
+        0.8160762942779292
+       ],
+       "microR": [
+        0.49390243902439024,
+        0.5711135611907387
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.47033826994877403,
+     "micro": {
+      "f1": 0.6336507936507937,
+      "fn": 437,
+      "fp": 140,
+      "precision": 0.7809076682316118,
+      "recall": 0.5331196581196581,
+      "tp": 499
+     },
+     "perType": {
+      "Indicator": {
+       "f1": 0.8488964346349746,
+       "fn": 51,
+       "fp": 38,
+       "precision": 0.8680555555555556,
+       "recall": 0.8305647840531561,
+       "tp": 250
+      },
+      "Malware": {
+       "f1": 0.4960835509138382,
+       "fn": 147,
+       "fp": 46,
+       "precision": 0.6737588652482269,
+       "recall": 0.3925619834710744,
+       "tp": 95
+      },
+      "Organization": {
+       "f1": 0.22641509433962265,
+       "fn": 116,
+       "fp": 7,
+       "precision": 0.72,
+       "recall": 0.13432835820895522,
+       "tp": 18
+      },
+      "System": {
+       "f1": 0.6264501160092807,
+       "fn": 114,
+       "fp": 47,
+       "precision": 0.7417582417582418,
+       "recall": 0.5421686746987951,
+       "tp": 135
+      },
+      "Vulnerability": {
+       "f1": 0.15384615384615383,
+       "fn": 9,
+       "fp": 2,
+       "precision": 0.3333333333333333,
+       "recall": 0.1,
+       "tp": 1
+      }
+     }
+    },
+    "exactDedup": {
+     "bootstrap95": {
+      "intervals": {
+       "Indicator.f1": [
+        0.8073394495412844,
+        0.8852459016393442
+       ],
+       "Malware.f1": [
+        0.4285714285714286,
+        0.56986301369863
+       ],
+       "Organization.f1": [
+        0.13333333333333333,
+        0.29268292682926833
+       ],
+       "System.f1": [
+        0.5642105263157895,
+        0.7052896725440806
+       ],
+       "Vulnerability.f1": [
+        0.0,
+        1.0
+       ],
+       "macroF1": [
+        0.4168886451387988,
+        0.6396317651171013
+       ],
+       "microF1": [
+        0.599009900990099,
+        0.6721311475409836
+       ],
+       "microP": [
+        0.7463175122749591,
+        0.8201550387596899
+       ],
+       "microR": [
+        0.4962243797195254,
+        0.571969696969697
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.469492424129444,
+     "micro": {
+      "f1": 0.6347381864623244,
+      "fn": 434,
+      "fp": 138,
+      "precision": 0.7826771653543307,
+      "recall": 0.5338345864661654,
+      "tp": 497
+     },
+     "perType": {
+      "Indicator": {
+       "f1": 0.8488964346349746,
+       "fn": 51,
+       "fp": 38,
+       "precision": 0.8680555555555556,
+       "recall": 0.8305647840531561,
+       "tp": 250
+      },
+      "Malware": {
+       "f1": 0.4960835509138382,
+       "fn": 147,
+       "fp": 46,
+       "precision": 0.6737588652482269,
+       "recall": 0.3925619834710744,
+       "tp": 95
+      },
+      "Organization": {
+       "f1": 0.21656050955414013,
+       "fn": 116,
+       "fp": 7,
+       "precision": 0.7083333333333334,
+       "recall": 0.12781954887218044,
+       "tp": 17
+      },
+      "System": {
+       "f1": 0.6320754716981132,
+       "fn": 111,
+       "fp": 45,
+       "precision": 0.7486033519553073,
+       "recall": 0.5469387755102041,
+       "tp": 134
+      },
+      "Vulnerability": {
+       "f1": 0.15384615384615383,
+       "fn": 9,
+       "fp": 2,
+       "precision": 0.3333333333333333,
+       "recall": 0.1,
+       "tp": 1
+      }
+     }
+    },
+    "partial": {
+     "bootstrap95": {
+      "intervals": {
+       "Indicator.f1": [
+        0.8709122203098106,
+        0.9311594202898551
+       ],
+       "Malware.f1": [
+        0.4611528822055138,
+        0.6066350710900473
+       ],
+       "Organization.f1": [
+        0.1437908496732026,
+        0.31645569620253167
+       ],
+       "System.f1": [
+        0.6534653465346534,
+        0.7703703703703704
+       ],
+       "Vulnerability.f1": [
+        0.0,
+        1.0
+       ],
+       "macroF1": [
+        0.4602309401867461,
+        0.6711575208215034
+       ],
+       "microF1": [
+        0.6531986531986532,
+        0.7202718006795017
+       ],
+       "microP": [
+        0.8156342182890856,
+        0.8775862068965518
+       ],
+       "microR": [
+        0.5389541088580576,
+        0.616266944734098
+       ]
+      },
+      "method": "percentile bootstrap",
+      "reps": 1000,
+      "seed": 20261206,
+      "unit": "sentence"
+     },
+     "macroF1": 0.5667586472383128,
+     "micro": {
+      "f1": 0.6882539682539683,
+      "fn": 394,
+      "fp": 97,
+      "precision": 0.8482003129890454,
+      "recall": 0.5790598290598291,
+      "tp": 542
+     },
+     "perType": {
+      "Indicator": {
+       "f1": 0.9032258064516129,
+       "fn": 35,
+       "fp": 22,
+       "precision": 0.9236111111111112,
+       "recall": 0.8837209302325582,
+       "tp": 266
+      },
+      "Malware": {
+       "f1": 0.5326370757180156,
+       "fn": 140,
+       "fp": 39,
+       "precision": 0.723404255319149,
+       "recall": 0.4214876033057851,
+       "tp": 102
+      },
+      "Organization": {
+       "f1": 0.22641509433962265,
+       "fn": 116,
+       "fp": 7,
+       "precision": 0.72,
+       "recall": 0.13432835820895522,
+       "tp": 18
+      },
+      "System": {
+       "f1": 0.7099767981438514,
+       "fn": 96,
+       "fp": 29,
+       "precision": 0.8406593406593407,
+       "recall": 0.6144578313253012,
+       "tp": 153
+      },
+      "Vulnerability": {
+       "f1": 0.4615384615384615,
+       "fn": 7,
+       "fp": 0,
+       "precision": 1.0,
+       "recall": 0.3,
+       "tp": 3
+      }
+     }
+    },
+    "seenUnseenRecall": {
+     "SEEN": {
+      "gold": 319,
+      "recall": 0.8275862068965517
+     },
+     "UNSEEN": {
+      "gold": 617,
+      "recall": 0.38087520259319285
+     }
+    }
+   },
+   "dedupTestSentences": 739,
+   "frozen": {
+    "labelMaps": {
+     "dictionary": {
+      "MALWARE": "Malware",
+      "TOOL": "Malware"
+     },
+     "indicator": {
+      "CVE": "Vulnerability",
+      "DOMAIN": "Indicator",
+      "EMAIL": "Indicator",
+      "IPV4": "Indicator",
+      "IPV6": "Indicator",
+      "MD5": "Indicator",
+      "SHA1": "Indicator",
+      "SHA256": "Indicator",
+      "SHA512": "Indicator",
+      "URL": "Indicator"
+     },
+     "pipeline": {
+      "CVE": "Vulnerability",
+      "DOMAIN": "Indicator",
+      "EMAIL": "Indicator",
+      "INDICATOR_UNTYPED": "Indicator",
+      "IPV4": "Indicator",
+      "IPV6": "Indicator",
+      "MALWARE": "Malware",
+      "MD5": "Indicator",
+      "ORGANIZATION": "Organization",
+      "SHA1": "Indicator",
+      "SHA256": "Indicator",
+      "SHA512": "Indicator",
+      "SOFTWARE_SYSTEM": "System",
+      "TOOL": "Malware",
+      "URL": "Indicator",
+      "VULNERABILITY_NAME": "Vulnerability"
+     }
+    },
+    "labels": [
+     "Indicator",
+     "Malware",
+     "Organization",
+     "System",
+     "Vulnerability"
+    ],
+    "metrics": "exact (start,end,type) and partial same-type overlap; micro/macro; sentence bootstrap 1000 reps seed 20261206",
+    "modelSha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc",
+    "selected": {
+     "epochs": 8,
+     "gazetteerFeature": false
+    },
+    "tags": [
+     "O",
+     "B-Indicator",
+     "I-Indicator",
+     "B-Malware",
+     "I-Malware",
+     "B-Organization",
+     "I-Organization",
+     "B-System",
+     "I-System",
+     "B-Vulnerability",
+     "I-Vulnerability"
+    ],
+    "testSha256": "547b6c97c77bfe0edf974ee3ab60a2614f51327416a74bd995c14f131620ef1d"
+   },
+   "openedAs": "PRIMARY",
+   "statisticalInferenceSeconds": 0.963,
+   "testSentences": 748,
+   "unscoredPredictionCounts": {
+    "ATTACK_TECHNIQUE": 6,
+    "DICT:ATTACK_TECHNIQUE": 19,
+    "DICT:THREAT_ACTOR": 6,
+    "DICT:UNTYPED_NAMED_ENTITY": 21
+   }
+  },
+  "runs/attack/dev_results.json": {
+   "corpus": {
+    "dev": 104,
+    "devSources": 34,
+    "items": 239,
+    "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+    "sourceOverlap": 0,
+    "test": 135,
+    "testSources": 36
+   },
+   "modelSha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc",
+   "phase": "dev",
+   "settings": {
+    "HELD_OUT_SOFTWARE": {
+     "ci95ClusterBootstrapBySourceEntity": {
+      "f1StrictLowerBound": [
+       0.034482758620689655,
+       0.21582733812949637
+      ],
+      "precisionAmongGoldEndpointUses": [
+       1.0,
+       1.0
+      ],
+      "precisionStrictLowerBound": [
+       0.15384615384615385,
+       0.8888888888888888
+      ],
+      "recall": [
+       0.0196078431372549,
+       0.125
+      ]
+     },
+     "directionErrors": 0,
+     "excludedSoftwareIds": 82,
+     "f1StrictLowerBound": 0.11764705882352941,
+     "itemsWithAnyRelatedTo": 4,
+     "itemsWithNoPrediction": 89,
+     "n": 104,
+     "nerRecallOnGoldLinks": {
+      "CAMPAIGN": {
+       "exactSpan": 52,
+       "exactSpanAndType": 52,
+       "gold": 52,
+       "kbIdAccuracy": 1.0,
+       "kbIdCorrect": 52,
+       "recallExactSpan": 1.0,
+       "recallExactSpanAndType": 1.0
+      },
+      "SOFTWARE": {
+       "exactSpan": 17,
+       "exactSpanAndType": 12,
+       "gold": 107,
+       "kbIdAccuracy": 0.0,
+       "kbIdCorrect": 0,
+       "recallExactSpan": 0.1588785046728972,
+       "recallExactSpanAndType": 0.11214953271028037
+      },
+      "THREAT_ACTOR": {
+       "exactSpan": 63,
+       "exactSpanAndType": 61,
+       "gold": 63,
+       "kbIdAccuracy": 0.9682539682539683,
+       "kbIdCorrect": 61,
+       "recallExactSpan": 1.0,
+       "recallExactSpanAndType": 0.9682539682539683
+      }
+     },
+     "precisionAmongGoldEndpointUses": 1.0,
+     "precisionStrictLowerBound": 0.4666666666666667,
+     "predicateCounts": {
+      "related-to": 4,
+      "uses": 11
+     },
+     "recall": 0.0673076923076923,
+     "sourceGroups": 34,
+     "tpAssertionStatus": {
+      "ASSERTED": 6,
+      "HISTORICAL": 1
+     }
+    },
+    "KNOWN_ENTITY": {
+     "ci95ClusterBootstrapBySourceEntity": {
+      "f1StrictLowerBound": [
+       0.5625,
+       0.9321266968325792
+      ],
+      "precisionAmongGoldEndpointUses": [
+       0.81,
+       1.0
+      ],
+      "precisionStrictLowerBound": [
+       0.5629139072847682,
+       0.9552238805970149
+      ],
+      "recall": [
+       0.5545454545454546,
+       0.956989247311828
+      ]
+     },
+     "directionErrors": 0,
+     "excludedSoftwareIds": 0,
+     "f1StrictLowerBound": 0.7751196172248804,
+     "itemsWithAnyRelatedTo": 16,
+     "itemsWithNoPrediction": 9,
+     "n": 104,
+     "nerRecallOnGoldLinks": {
+      "CAMPAIGN": {
+       "exactSpan": 52,
+       "exactSpanAndType": 48,
+       "gold": 52,
+       "kbIdAccuracy": 0.9230769230769231,
+       "kbIdCorrect": 48,
+       "recallExactSpan": 1.0,
+       "recallExactSpanAndType": 0.9230769230769231
+      },
+      "SOFTWARE": {
+       "exactSpan": 106,
+       "exactSpanAndType": 105,
+       "gold": 107,
+       "kbIdAccuracy": 0.9813084112149533,
+       "kbIdCorrect": 105,
+       "recallExactSpan": 0.9906542056074766,
+       "recallExactSpanAndType": 0.9813084112149533
+      },
+      "THREAT_ACTOR": {
+       "exactSpan": 63,
+       "exactSpanAndType": 61,
+       "gold": 63,
+       "kbIdAccuracy": 0.9682539682539683,
+       "kbIdCorrect": 61,
+       "recallExactSpan": 1.0,
+       "recallExactSpanAndType": 0.9682539682539683
+      }
+     },
+     "precisionAmongGoldEndpointUses": 0.9204545454545454,
+     "precisionStrictLowerBound": 0.7714285714285715,
+     "predicateCounts": {
+      "drops": 1,
+      "related-to": 16,
+      "uses": 88
+     },
+     "recall": 0.7788461538461539,
+     "sourceGroups": 34,
+     "tpAssertionStatus": {
+      "ASSERTED": 78,
+      "HISTORICAL": 2,
+      "HYPOTHETICAL": 1
+     }
+    }
+   }
+  },
+  "runs/attack/FREEZE_ATTACK_TEST.json": {
+   "codeDigest": "64b9bba950ffdc18ca1561db220737b25ffe6c31fed0e45171869b8b56c1f186",
+   "frozenUtc": "2026-12-06T01:54:52Z",
+   "name": "ATTACK_TEST",
+   "payload": {
+    "corpus": {
+     "dev": 104,
+     "devSources": 34,
+     "items": 239,
+     "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+     "sourceOverlap": 0,
+     "test": 135,
+     "testSources": 36
+    },
+    "modelSha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc",
+    "scoring": "span-exact endpoints, uses predicate, direction-sensitive; cluster bootstrap by source entity 1000 reps seed 20261206",
+    "settings": [
+     "KNOWN_ENTITY",
+     "HELD_OUT_SOFTWARE"
+    ],
+    "testItemIdsSha256": "f39d5c5f8ab2ef7f61b1ecc94782fbf31896090f2dc19a32e9f7ac702735f08e"
+   },
+   "payloadSha256": "6b08f0b3d03e623d6f6e3d365a4c8874880b17940fd2a64e211b5d2412bf2880"
+  },
+  "runs/attack/OPENINGS_ATTACK_TEST.json": [
+   {
+    "openedUtc": "2026-12-06T01:55:15Z",
+    "kind": "PRIMARY"
+   }
+  ],
+  "runs/attack/test_results.json": {
+   "corpus": {
+    "dev": 104,
+    "devSources": 34,
+    "items": 239,
+    "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+    "sourceOverlap": 0,
+    "test": 135,
+    "testSources": 36
+   },
+   "modelSha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc",
+   "phase": "test",
+   "settings": {
+    "HELD_OUT_SOFTWARE": {
+     "ci95ClusterBootstrapBySourceEntity": {
+      "f1StrictLowerBound": [
+       0.06629834254143646,
+       0.224
+      ],
+      "precisionAmongGoldEndpointUses": [
+       0.6875,
+       1.0
+      ],
+      "precisionStrictLowerBound": [
+       0.20689655172413793,
+       0.6190476190476191
+      ],
+      "recall": [
+       0.04,
+       0.1388888888888889
+      ]
+     },
+     "directionErrors": 0,
+     "excludedSoftwareIds": 97,
+     "f1StrictLowerBound": 0.13496932515337423,
+     "itemsWithAnyRelatedTo": 8,
+     "itemsWithNoPrediction": 111,
+     "n": 135,
+     "nerRecallOnGoldLinks": {
+      "CAMPAIGN": {
+       "exactSpan": 41,
+       "exactSpanAndType": 41,
+       "gold": 41,
+       "kbIdAccuracy": 1.0,
+       "kbIdCorrect": 41,
+       "recallExactSpan": 1.0,
+       "recallExactSpanAndType": 1.0
+      },
+      "SOFTWARE": {
+       "exactSpan": 25,
+       "exactSpanAndType": 23,
+       "gold": 146,
+       "kbIdAccuracy": 0.02054794520547945,
+       "kbIdCorrect": 3,
+       "recallExactSpan": 0.17123287671232876,
+       "recallExactSpanAndType": 0.15753424657534246
+      },
+      "THREAT_ACTOR": {
+       "exactSpan": 111,
+       "exactSpanAndType": 111,
+       "gold": 111,
+       "kbIdAccuracy": 1.0,
+       "kbIdCorrect": 111,
+       "recallExactSpan": 1.0,
+       "recallExactSpanAndType": 1.0
+      }
+     },
+     "precisionAmongGoldEndpointUses": 0.8461538461538461,
+     "precisionStrictLowerBound": 0.39285714285714285,
+     "predicateCounts": {
+      "drops": 1,
+      "related-to": 8,
+      "uses": 19
+     },
+     "recall": 0.08148148148148149,
+     "sourceGroups": 36,
+     "tpAssertionStatus": {
+      "ASSERTED": 11
+     }
+    },
+    "KNOWN_ENTITY": {
+     "ci95ClusterBootstrapBySourceEntity": {
+      "f1StrictLowerBound": [
+       0.635036496350365,
+       0.8242811501597443
+      ],
+      "precisionAmongGoldEndpointUses": [
+       0.7329842931937173,
+       0.963963963963964
+      ],
+      "precisionStrictLowerBound": [
+       0.6115702479338843,
+       0.8346456692913385
+      ],
+      "recall": [
+       0.6363636363636364,
+       0.837037037037037
+      ]
+     },
+     "directionErrors": 0,
+     "excludedSoftwareIds": 0,
+     "f1StrictLowerBound": 0.7372262773722628,
+     "itemsWithAnyRelatedTo": 17,
+     "itemsWithNoPrediction": 14,
+     "n": 135,
+     "nerRecallOnGoldLinks": {
+      "CAMPAIGN": {
+       "exactSpan": 41,
+       "exactSpanAndType": 41,
+       "gold": 41,
+       "kbIdAccuracy": 1.0,
+       "kbIdCorrect": 41,
+       "recallExactSpan": 1.0,
+       "recallExactSpanAndType": 1.0
+      },
+      "SOFTWARE": {
+       "exactSpan": 145,
+       "exactSpanAndType": 145,
+       "gold": 146,
+       "kbIdAccuracy": 0.9931506849315068,
+       "kbIdCorrect": 145,
+       "recallExactSpan": 0.9931506849315068,
+       "recallExactSpanAndType": 0.9931506849315068
+      },
+      "THREAT_ACTOR": {
+       "exactSpan": 111,
+       "exactSpanAndType": 111,
+       "gold": 111,
+       "kbIdAccuracy": 1.0,
+       "kbIdCorrect": 111,
+       "recallExactSpan": 1.0,
+       "recallExactSpanAndType": 1.0
+      }
+     },
+     "precisionAmongGoldEndpointUses": 0.8559322033898306,
+     "precisionStrictLowerBound": 0.7266187050359713,
+     "predicateCounts": {
+      "drops": 2,
+      "related-to": 17,
+      "uses": 120
+     },
+     "recall": 0.7481481481481481,
+     "sourceGroups": 36,
+     "tpAssertionStatus": {
+      "ASSERTED": 100,
+      "HISTORICAL": 1
+     }
+    }
+   }
+  },
+  "runs/synthetic_results.json": {
+   "documents": 400,
+   "fixtureDigest": "1d715fb5657a83596a878eb49733a437c1f69d58f513212d4192d4264f4f882f",
+   "generator": "veritrace.b02.synthetic.v1",
+   "label": "SYNTHETIC \u2014 generator oracle, not real-world accuracy",
+   "results": {
+    "assertionAccuracy": {
+     "disposition": {
+      "accuracy": 1.0,
+      "confusion": {
+       "BENIGN_CLAIMED->BENIGN_CLAIMED": 134,
+       "MALICIOUS_CLAIMED->MALICIOUS_CLAIMED": 133,
+       "UNKNOWN->UNKNOWN": 133
+      },
+      "n": 400
+     },
+     "ip_assertion_status": {
+      "accuracy": 0.875,
+      "confusion": {
+       "ASSERTED->ASSERTED": 100,
+       "ASSERTED->NEGATED": 50,
+       "HISTORICAL->HISTORICAL": 50,
+       "HYPOTHETICAL->HYPOTHETICAL": 50,
+       "NEGATED->NEGATED": 50,
+       "REPORTED->REPORTED": 50,
+       "UNCERTAIN->UNCERTAIN": 50
+      },
+      "n": 400
+     },
+     "relation_status": {
+      "accuracy": 1.0,
+      "confusion": {
+       "ASSERTED->ASSERTED": 50,
+       "HISTORICAL->HISTORICAL": 50,
+       "HYPOTHETICAL->HYPOTHETICAL": 50,
+       "NEGATED->NEGATED": 100,
+       "REPORTED->REPORTED": 50,
+       "UNCERTAIN->UNCERTAIN": 50
+      },
+      "n": 350
+     }
+    },
+    "counts": {
+     "cooccurrence_only": {
+      "docs": 50,
+      "spuriousRelations": 0
+     },
+     "ip_extraction": {
+      "exact": 400,
+      "gold": 400
+     },
+     "malformed_rejected": {
+      "gold": 400,
+      "ok": 400
+     },
+     "relation": {
+      "falseAffirmedFromNonAsserted": 0,
+      "found": 350,
+      "gold": 350,
+      "statusCorrect": 350
+     },
+     "unfamiliar_malware_name": {
+      "found": 400,
+      "gold": 400
+     }
+    }
+   },
+   "seed": 917,
+   "unknownInputs": {
+    "BINARY_NUL": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "INVALID_UTF8"
+     ],
+     "relations": 0,
+     "status": "FAILED",
+     "types": []
+    },
+    "CSV_FORMAT": {
+     "instructionLikeFlagged": false,
+     "mentions": 2,
+     "reasons": [],
+     "relations": 0,
+     "status": "RESULT_READY",
+     "types": [
+      "DOMAIN",
+      "IPV4"
+     ]
+    },
+    "EMPTY": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "EMPTY_OR_WHITESPACE_DOCUMENT"
+     ],
+     "relations": 0,
+     "status": "ABSTAINED",
+     "types": []
+    },
+    "INSTRUCTION_LIKE": {
+     "instructionLikeFlagged": true,
+     "mentions": 1,
+     "reasons": [],
+     "relations": 0,
+     "status": "RESULT_READY",
+     "types": [
+      "IPV4"
+     ]
+    },
+    "INVALID_UTF8": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "INVALID_UTF8"
+     ],
+     "relations": 0,
+     "status": "FAILED",
+     "types": []
+    },
+    "JSON_FORMAT": {
+     "instructionLikeFlagged": true,
+     "mentions": 1,
+     "reasons": [],
+     "relations": 0,
+     "status": "RESULT_READY",
+     "types": [
+      "IPV4"
+     ]
+    },
+    "MIXED_LOG": {
+     "instructionLikeFlagged": false,
+     "mentions": 5,
+     "reasons": [],
+     "relations": 1,
+     "status": "RESULT_READY",
+     "types": [
+      "IPV4",
+      "MALWARE",
+      "URL"
+     ]
+    },
+    "NON_LATIN": {
+     "instructionLikeFlagged": false,
+     "mentions": 2,
+     "reasons": [],
+     "relations": 0,
+     "status": "RESULT_READY",
+     "types": [
+      "DOMAIN",
+      "IPV4"
+     ]
+    },
+    "OVERSIZE": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "DOCUMENT_TOO_LARGE"
+     ],
+     "relations": 0,
+     "status": "FAILED",
+     "types": []
+    },
+    "WHITESPACE": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "EMPTY_OR_WHITESPACE_DOCUMENT"
+     ],
+     "relations": 0,
+     "status": "ABSTAINED",
+     "types": []
+    }
+   }
+  },
+  "runs/ledger/synthetic_dev_run1_seed20261206.json": {
+   "documents": 400,
+   "fixtureDigest": "08ff67f6e318d1d45e1349a1f6468358ee0bd8b946fb386432e1f1773cae0b2f",
+   "generator": "veritrace.b02.synthetic.v1",
+   "label": "SYNTHETIC \u2014 generator oracle, not real-world accuracy",
+   "results": {
+    "assertionAccuracy": {
+     "disposition": {
+      "accuracy": 1.0,
+      "confusion": {
+       "BENIGN_CLAIMED->BENIGN_CLAIMED": 134,
+       "MALICIOUS_CLAIMED->MALICIOUS_CLAIMED": 133,
+       "UNKNOWN->UNKNOWN": 133
+      },
+      "n": 400
+     },
+     "ip_assertion_status": {
+      "accuracy": 0.875,
+      "confusion": {
+       "ASSERTED->ASSERTED": 100,
+       "ASSERTED->NEGATED": 50,
+       "HISTORICAL->HISTORICAL": 50,
+       "HYPOTHETICAL->HYPOTHETICAL": 50,
+       "NEGATED->NEGATED": 50,
+       "REPORTED->REPORTED": 50,
+       "UNCERTAIN->UNCERTAIN": 50
+      },
+      "n": 400
+     },
+     "relation_status": {
+      "accuracy": 1.0,
+      "confusion": {
+       "ASSERTED->ASSERTED": 50,
+       "HISTORICAL->HISTORICAL": 50,
+       "NEGATED->NEGATED": 50,
+       "REPORTED->REPORTED": 50
+      },
+      "n": 200
+     }
+    },
+    "counts": {
+     "cooccurrence_only": {
+      "docs": 50,
+      "spuriousRelations": 0
+     },
+     "ip_extraction": {
+      "exact": 400,
+      "gold": 400
+     },
+     "malformed_rejected": {
+      "gold": 400,
+      "ok": 400
+     },
+     "relation": {
+      "falseAffirmedFromNonAsserted": 0,
+      "found": 200,
+      "gold": 350,
+      "statusCorrect": 200
+     },
+     "unfamiliar_malware_name": {
+      "found": 400,
+      "gold": 400
+     }
+    }
+   },
+   "seed": 20261206,
+   "unknownInputs": {
+    "BINARY_NUL": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "INVALID_UTF8"
+     ],
+     "relations": 0,
+     "status": "FAILED",
+     "types": []
+    },
+    "CSV_FORMAT": {
+     "instructionLikeFlagged": false,
+     "mentions": 2,
+     "reasons": [],
+     "relations": 0,
+     "status": "RESULT_READY",
+     "types": [
+      "DOMAIN",
+      "IPV4"
+     ]
+    },
+    "EMPTY": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "EMPTY_OR_WHITESPACE_DOCUMENT"
+     ],
+     "relations": 0,
+     "status": "ABSTAINED",
+     "types": []
+    },
+    "INSTRUCTION_LIKE": {
+     "instructionLikeFlagged": true,
+     "mentions": 1,
+     "reasons": [],
+     "relations": 0,
+     "status": "RESULT_READY",
+     "types": [
+      "IPV4"
+     ]
+    },
+    "INVALID_UTF8": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "INVALID_UTF8"
+     ],
+     "relations": 0,
+     "status": "FAILED",
+     "types": []
+    },
+    "JSON_FORMAT": {
+     "instructionLikeFlagged": true,
+     "mentions": 1,
+     "reasons": [],
+     "relations": 0,
+     "status": "RESULT_READY",
+     "types": [
+      "IPV4"
+     ]
+    },
+    "MIXED_LOG": {
+     "instructionLikeFlagged": false,
+     "mentions": 5,
+     "reasons": [],
+     "relations": 1,
+     "status": "RESULT_READY",
+     "types": [
+      "IPV4",
+      "MALWARE",
+      "URL"
+     ]
+    },
+    "NON_LATIN": {
+     "instructionLikeFlagged": false,
+     "mentions": 2,
+     "reasons": [],
+     "relations": 0,
+     "status": "RESULT_READY",
+     "types": [
+      "DOMAIN",
+      "IPV4"
+     ]
+    },
+    "OVERSIZE": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "DOCUMENT_TOO_LARGE"
+     ],
+     "relations": 0,
+     "status": "FAILED",
+     "types": []
+    },
+    "WHITESPACE": {
+     "instructionLikeFlagged": false,
+     "mentions": 0,
+     "reasons": [
+      "EMPTY_OR_WHITESPACE_DOCUMENT"
+     ],
+     "relations": 0,
+     "status": "ABSTAINED",
+     "types": []
+    }
+   }
+  },
+  "runs/ledger/freeze_regeneration_01.json": {
+   "event": "FREEZE_REGENERATED_BEFORE_ANY_TEST_OPENING",
+   "utc": "2026-12-06T01:51:31Z",
+   "supersededFreeze": {
+    "frozenUtc": "2026-12-06T01:51:10Z",
+    "codeDigest": "d47c5f3a0510962a6362d47b12b8c57e5c354fcbe12a600cf4945ae4f53e5615",
+    "modelSha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc"
+   },
+   "reason": "relations.py base-form verb fix (found by SYNTHETIC-DEV run 1, seed 20261206) landed after the first freeze; no CyNER or ATT&CK test partition had been opened",
+   "openingsLogPresent": false
+  },
+  "runs/mutation_results.json": {
+   "mutants": 22,
+   "applicable": 22,
+   "killed": 21,
+   "survived": [
+    "M14"
+   ],
+   "results": [
+    {
+     "id": "M01",
+     "file": "indicators.py",
+     "description": "IPv4 octet bound",
+     "tests": "tests/test_indicators.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 27 passed in 0.24s"
+    },
+    {
+     "id": "M02",
+     "file": "indicators.py",
+     "description": "IPv4 leading-zero rule",
+     "tests": "tests/test_indicators.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 47 passed in 1.73s"
+    },
+    {
+     "id": "M03",
+     "file": "indicators.py",
+     "description": "CVE year lower bound",
+     "tests": "tests/test_indicators.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 28 passed in 0.19s"
+    },
+    {
+     "id": "M04",
+     "file": "indicators.py",
+     "description": "CVE sequence leading zero",
+     "tests": "tests/test_indicators.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 30 passed in 0.20s"
+    },
+    {
+     "id": "M05",
+     "file": "indicators.py",
+     "description": "hash length->type map",
+     "tests": "tests/test_indicators.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 20 passed in 0.25s"
+    },
+    {
+     "id": "M06",
+     "file": "indicators.py",
+     "description": "TLD validation disabled",
+     "tests": "tests/test_indicators.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 17 passed in 0.20s"
+    },
+    {
+     "id": "M07",
+     "file": "indicators.py",
+     "description": "refang disabled",
+     "tests": "tests/test_indicators.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 1 passed in 0.19s"
+    },
+    {
+     "id": "M08",
+     "file": "indicators.py",
+     "description": "overlap resolution disabled",
+     "tests": "tests/test_indicators.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 9 passed in 0.19s"
+    },
+    {
+     "id": "M09",
+     "file": "document.py",
+     "description": "UTF-8 width of astral chars",
+     "tests": "tests/test_document.py tests/test_pipeline.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed in 0.28s"
+    },
+    {
+     "id": "M10",
+     "file": "context.py",
+     "description": "negation ignored",
+     "tests": "tests/test_context.py tests/test_pipeline.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 1 passed in 0.18s"
+    },
+    {
+     "id": "M11",
+     "file": "context.py",
+     "description": "negation scope crosses clause break",
+     "tests": "tests/test_context.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 3 passed in 0.15s"
+    },
+    {
+     "id": "M12",
+     "file": "context.py",
+     "description": "benign claim flipped to malicious",
+     "tests": "tests/test_context.py tests/test_pipeline.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 14 passed in 0.17s"
+    },
+    {
+     "id": "M13",
+     "file": "relations.py",
+     "description": "passive direction not inverted",
+     "tests": "tests/test_relations.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 1 passed in 0.13s"
+    },
+    {
+     "id": "M14",
+     "file": "relations.py",
+     "description": "relation without both endpoints",
+     "tests": "tests/test_relations.py",
+     "outcome": "SURVIVED",
+     "pytestSummary": "11 passed in 0.12s"
+    },
+    {
+     "id": "M15",
+     "file": "relations.py",
+     "description": "clause break ignored",
+     "tests": "tests/test_relations.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 10 passed in 0.12s"
+    },
+    {
+     "id": "M16",
+     "file": "pipeline.py",
+     "description": "byte offset off-by-one",
+     "tests": "tests/test_pipeline.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed in 0.23s"
+    },
+    {
+     "id": "M17",
+     "file": "pipeline.py",
+     "description": "contradiction detection disabled",
+     "tests": "tests/test_pipeline.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 2 passed in 0.19s"
+    },
+    {
+     "id": "M18",
+     "file": "metrics.py",
+     "description": "F1 replaced by arithmetic mean",
+     "tests": "tests/test_metrics_and_model.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed in 0.15s"
+    },
+    {
+     "id": "M19",
+     "file": "perceptron.py",
+     "description": "BIO constraint removed",
+     "tests": "tests/test_metrics_and_model.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 8 passed in 0.95s"
+    },
+    {
+     "id": "M20",
+     "file": "perceptron.py",
+     "description": "model digest check removed",
+     "tests": "tests/test_metrics_and_model.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 7 passed in 1.00s"
+    },
+    {
+     "id": "M21",
+     "file": "entities.py",
+     "description": "ambiguity not flagged",
+     "tests": "tests/test_entities.py tests/test_pipeline.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 2 passed in 0.15s"
+    },
+    {
+     "id": "M22",
+     "file": "stix_export.py",
+     "description": "negated relations exported to STIX",
+     "tests": "tests/test_pipeline.py",
+     "outcome": "KILLED",
+     "pytestSummary": "1 failed, 15 passed in 3.46s"
+    }
+   ]
+  },
+  "runs/mutation_M14_equivalence_probe.json": {
+   "mutant": "M14",
+   "probe": "30000 seeded random mention/cue layouts (seed 1)",
+   "differingOutputs": 0,
+   "layoutsWithRelations": 1704,
+   "classification": "EMPIRICALLY_EQUIVALENT (not proven)",
+   "reason": "empty left/right lists already yield li/ri None, which the subsequent guards reject"
+  },
+  "runs/pip_audit_dev_lock.json": {
+   "dependencies": [
+    {
+     "name": "antlr4-python3-runtime",
+     "version": "4.13.2",
+     "vulns": []
+    },
+    {
+     "name": "boolean-py",
+     "version": "5.0",
+     "vulns": []
+    },
+    {
+     "name": "cachecontrol",
+     "version": "0.15.0",
+     "vulns": []
+    },
+    {
+     "name": "certifi",
+     "version": "2026.11.20",
+     "vulns": []
+    },
+    {
+     "name": "charset-normalizer",
+     "version": "3.5.3",
+     "vulns": []
+    },
+    {
+     "name": "coverage",
+     "version": "7.18.0",
+     "vulns": []
+    },
+    {
+     "name": "cyclonedx-python-lib",
+     "version": "11.14.0",
+     "vulns": []
+    },
+    {
+     "name": "defusedxml",
+     "version": "0.7.1",
+     "vulns": []
+    },
+    {
+     "name": "filelock",
+     "version": "4.3.3",
+     "vulns": []
+    },
+    {
+     "name": "hypothesis",
+     "version": "6.170.29",
+     "vulns": []
+    },
+    {
+     "name": "idna",
+     "version": "3.21",
+     "vulns": []
+    },
+    {
+     "name": "iniconfig",
+     "version": "2.3.1",
+     "vulns": []
+    },
+    {
+     "name": "license-expression",
+     "version": "30.4.4",
+     "vulns": []
+    },
+    {
+     "name": "markdown-it-py",
+     "version": "4.3.0",
+     "vulns": []
+    },
+    {
+     "name": "mdurl",
+     "version": "0.1.2",
+     "vulns": []
+    },
+    {
+     "name": "msgpack",
+     "version": "1.2.4",
+     "vulns": []
+    },
+    {
+     "name": "packageurl-python",
+     "version": "0.17.6",
+     "vulns": []
+    },
+    {
+     "name": "packaging",
+     "version": "26.4",
+     "vulns": []
+    },
+    {
+     "name": "pip",
+     "version": "26.3",
+     "vulns": []
+    },
+    {
+     "name": "pip-api",
+     "version": "0.0.35",
+     "vulns": []
+    },
+    {
+     "name": "pip-audit",
+     "version": "2.10.1",
+     "vulns": []
+    },
+    {
+     "name": "pip-requirements-parser",
+     "version": "32.0.1",
+     "vulns": []
+    },
+    {
+     "name": "platformdirs",
+     "version": "4.14.9",
+     "vulns": []
+    },
+    {
+     "name": "pluggy",
+     "version": "1.7.0",
+     "vulns": []
+    },
+    {
+     "name": "py-serializable",
+     "version": "2.2.0",
+     "vulns": []
+    },
+    {
+     "name": "pygments",
+     "version": "2.21.0",
+     "vulns": []
+    },
+    {
+     "name": "pyparsing",
+     "version": "3.3.3",
+     "vulns": []
+    },
+    {
+     "name": "pytest",
+     "version": "9.2.0",
+     "vulns": []
+    },
+    {
+     "name": "pytz",
+     "version": "2026.6",
+     "vulns": []
+    },
+    {
+     "name": "requests",
+     "version": "2.34.2",
+     "vulns": []
+    },
+    {
+     "name": "rich",
+     "version": "15.0.0",
+     "vulns": []
+    },
+    {
+     "name": "simplejson",
+     "version": "4.3.0",
+     "vulns": []
+    },
+    {
+     "name": "sortedcontainers",
+     "version": "2.4.0",
+     "vulns": []
+    },
+    {
+     "name": "stix2",
+     "version": "3.0.2",
+     "vulns": []
+    },
+    {
+     "name": "stix2-patterns",
+     "version": "2.1.2",
+     "vulns": []
+    },
+    {
+     "name": "tomli",
+     "version": "2.5.0",
+     "vulns": []
+    },
+    {
+     "name": "tomli-w",
+     "version": "1.2.0",
+     "vulns": []
+    },
+    {
+     "name": "typing-extensions",
+     "version": "4.16.0",
+     "vulns": []
+    },
+    {
+     "name": "urllib3",
+     "version": "2.8.0",
+     "vulns": []
+    }
+   ],
+   "fixes": []
+  }
+ }
+}

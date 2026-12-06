@@ -1,0 +1,19 @@
+[project]
+name = "veritrace-b02"
+version = "0.1.0"
+description = "VERITRACE CLAUDE.B02 research reference: cybersecurity NLP extraction, evaluation and standalone inference (not a production component)"
+requires-python = ">=3.12"
+dependencies = []  # runtime is Python standard library only
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"
+
+[tool.coverage.run]
+branch = true
+source = ["veritrace_b02"]
+omit = ["*/experiment_cyner.py", "*/experiment_attack.py", "*/bench.py", "*/acquire.py", "*/build_resources.py", "*/synthetic_eval.py", "*/mutation.py"]
+
+[tool.coverage.report]
+show_missing = true

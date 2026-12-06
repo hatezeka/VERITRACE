@@ -1,0 +1,60 @@
+{
+ "schemaVersion": 1,
+ "package": "CLAUDE.B02",
+ "artifacts": [
+  {
+   "name": "perceptron_ner.json",
+   "kind": "STATISTICAL_NER_WEIGHTS",
+   "tracked": false,
+   "path": "prototypes/artificial-intelligence/b02-nlp/artifacts/perceptron_ner.json",
+   "sha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc",
+   "bytes": 1407273,
+   "format": "JSON (no executable deserialisation)",
+   "builtBy": "python -m veritrace_b02.experiment_cyner develop",
+   "inputs": {
+    "cyner_train": "256b0f6dbc72eb99a8df5a95625319e567cbcef52636a6d698ebf3c762a20cbb",
+    "cyner_valid": "5a023f25929c0174531712714e3b08c2716f144977e293d9c31292759075f601"
+   },
+   "seed": 20261206,
+   "reproducibility": "Retraining reproduced an identical digest (develop run 1 and run 2)",
+   "licenceOfInputs": "CyNER repository MIT; third-party text rights NOT_VERIFIED",
+   "redistribution": "NOT_AUTHORISED"
+  },
+  {
+   "name": "attack_gazetteer.json",
+   "kind": "DICTIONARY_DERIVED_FROM_ATTACK",
+   "tracked": false,
+   "path": "prototypes/artificial-intelligence/b02-nlp/data/derived/attack_gazetteer.json",
+   "sha256": "e814eb09341d99419b98b42103ea2cf48ba47dea8f447a923de3ce9af478a437",
+   "entries": 1977,
+   "builtBy": "python -m veritrace_b02.build_resources",
+   "inputs": {
+    "enterprise-attack-20.1.json": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5"
+   },
+   "fields": [
+    "id",
+    "stixId",
+    "type",
+    "name",
+    "names",
+    "status"
+   ],
+   "licence": "MITRE ATT&CK royalty-free licence; the MITRE notice must accompany any copy",
+   "redistribution": "Permitted with notice; not tracked by B02 decision"
+  },
+  {
+   "name": "icann_tlds.json",
+   "kind": "REFERENCE_LIST",
+   "tracked": true,
+   "path": "prototypes/artificial-intelligence/b02-nlp/src/veritrace_b02/resources/icann_tlds.json",
+   "sha256": "55d958a5ab6932bbdb92156d06f20f90e3da814475c44a27db04693d0ee2ed67",
+   "entries": 1446,
+   "builtBy": "python -m veritrace_b02.build_resources",
+   "inputs": {
+    "publicsuffixlist-1.1.2.20261205 wheel": "b5e41050f73c517c5d15eefc154696e206dfcd865983295398e6c1f3e24e98b9"
+   },
+   "licence": "MPL-2.0 (Public Suffix List data); ICANN-section TLD labels only",
+   "note": "Included in the frozen code digest"
+  }
+ ]
+}

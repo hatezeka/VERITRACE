@@ -1,0 +1,191 @@
+{
+ "schemaVersion": 1,
+ "package": "CLAUDE.B02",
+ "sourceFile": "prototypes/artificial-intelligence/b02-nlp/runs/benchmark_results.json",
+ "sourceSha256": "0254661458b32eb81b8b1d779aa3e968edc1beb2a18918833e789a49d321fae8",
+ "command": "PYTHONPATH=src venv312/bin/python -m veritrace_b02.bench --reps 5",
+ "competingWorkload": "none (no tests or experiments ran during the benchmark)",
+ "scope": "Prototype library timings in one CPython process on a 4-vCPU cloud container. Not extrapolable to the integrated production system.",
+ "inputs": {
+  "SYNTHETIC_200_DOCS": "synthetic generator seed 7 (SYNTHETIC label)",
+  "CYNER_TEST_748_SENTENCES": "CyNER test sentences, each processed as one document",
+  "scaling": "first synthetic doc repeated to the target length (mention-dense; worst case for the scaling defect below)"
+ },
+ "findings": [
+  {
+   "id": "PERF-B02-01",
+   "severity": "MEDIUM",
+   "finding": "Full-pipeline runtime is superlinear (about quadratic) in document length: 1k 0.012 s, 10k 0.113 s, 100k 1.53 s, 500k 22.9 s, 1M 82.4 s",
+   "diagnosis": "cProfile on a 200k-char input: per-mention linear scans over sentences (pipeline.py:164 sentence assignment), per-sentence filtering over all mentions (pipeline.py:352 _relations) and the propagation overlap check over all mentions (pipeline.py:292)",
+   "remediation": "Use an interval index or bisect for sentence assignment and propagation overlap, and bucket mentions by sentence once. NOT applied: the code is frozen under the sealed-test code digest, so the change needs a new development cycle",
+   "interimMitigation": "Cap or chunk service inputs at about 100k characters; the library input limit is 2 MiB"
+  }
+ ],
+ "measurements": {
+  "batch": {
+   "DETERMINISTIC_ONLY": {
+    "CYNER_TEST_748_SENTENCES": {
+     "chars": 112569,
+     "charsPerSecondMean": 584957.2248533472,
+     "docsPerSecondMean": 3886.9316080830754,
+     "documents": 748,
+     "maxS": 0.20092832199998156,
+     "meanS": 0.19243971219984815,
+     "minS": 0.18959951899978478,
+     "p50S": 0.19054240400009803,
+     "p95S": 0.19891013399992516,
+     "reps": 5,
+     "stdevS": 0.004767276003686124
+    },
+    "SYNTHETIC_200_DOCS": {
+     "chars": 35015,
+     "charsPerSecondMean": 222662.24014337544,
+     "docsPerSecondMean": 1271.8105962780262,
+     "documents": 200,
+     "maxS": 0.16122908100032873,
+     "meanS": 0.15725612020005428,
+     "minS": 0.14805983500036746,
+     "p50S": 0.15877716199975112,
+     "p95S": 0.16087977680026597,
+     "reps": 5,
+     "stdevS": 0.005239389117620453
+    }
+   },
+   "FULL_PIPELINE": {
+    "CYNER_TEST_748_SENTENCES": {
+     "chars": 112569,
+     "charsPerSecondMean": 68508.43157706276,
+     "docsPerSecondMean": 455.22574438471463,
+     "documents": 748,
+     "maxS": 1.7086699420001423,
+     "meanS": 1.6431408136000756,
+     "minS": 1.5642242539997824,
+     "p50S": 1.6604607500003112,
+     "p95S": 1.7083292638001695,
+     "reps": 5,
+     "stdevS": 0.06979751865194783
+    },
+    "SYNTHETIC_200_DOCS": {
+     "chars": 35015,
+     "charsPerSecondMean": 73573.22575126143,
+     "docsPerSecondMean": 420.2383307226128,
+     "documents": 200,
+     "maxS": 0.5115843009998571,
+     "meanS": 0.47592041320003775,
+     "minS": 0.4473832220000986,
+     "p50S": 0.4738301320001028,
+     "p95S": 0.5069207433999509,
+     "reps": 5,
+     "stdevS": 0.025225143532990168
+    }
+   }
+  },
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "gpu": "none detected",
+   "implementation": "CPython",
+   "logicalCpus": 4,
+   "memTotalBytes": 16868786176,
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "python": "3.12.3",
+   "utc": "2026-12-06T01:58:36Z"
+  },
+  "gazetteerLoadS": 0.010831814000084705,
+  "indicatorExtractionOnly": {
+   "chars": 35214,
+   "maxS": 0.019606487000146444,
+   "meanS": 0.019128603800072596,
+   "minS": 0.01877402099989922,
+   "p50S": 0.019159881000177847,
+   "p95S": 0.019519218200093745,
+   "reps": 5,
+   "stdevS": 0.00031435126953339266
+  },
+  "memory": {
+   "processPeakRssKiB": 164568,
+   "tracemallocPeakBytes1MChars": 37839068
+  },
+  "model": {
+   "artifactBytes": 1407273,
+   "features": 20082,
+   "finalTrainSeconds": 25.23,
+   "loadS": 0.04346145600015916,
+   "trainingPeakRssKiB": 136332
+  },
+  "notes": "wall-clock perf_counter; single process; CPU only",
+  "reps": 5,
+  "scaling": [
+   {
+    "chars": 1000,
+    "charsPerSecond": 86323.48534720708,
+    "maxS": 0.011740494000150647,
+    "meanS": 0.011584333000200786,
+    "minS": 0.011428172000250925,
+    "p50S": 0.011584333000200786,
+    "p95S": 0.011724877900155662,
+    "reps": 2,
+    "stdevS": 0.00022084500404283825
+   },
+   {
+    "chars": 10000,
+    "charsPerSecond": 88476.68075186752,
+    "maxS": 0.11400710099997013,
+    "meanS": 0.11302413150019675,
+    "minS": 0.11204116200042336,
+    "p50S": 0.11302413150019675,
+    "p95S": 0.11390880404999279,
+    "reps": 2,
+    "stdevS": 0.0013901287979786244
+   },
+   {
+    "chars": 100000,
+    "charsPerSecond": 65431.67222887564,
+    "maxS": 1.6317566709999483,
+    "meanS": 1.5283118495001418,
+    "minS": 1.4248670280003353,
+    "p50S": 1.5283118495001418,
+    "p95S": 1.6214121888499675,
+    "reps": 2,
+    "stdevS": 0.14629306952229026
+   },
+   {
+    "chars": 500000,
+    "charsPerSecond": 21840.526597904824,
+    "maxS": 23.133236520000082,
+    "meanS": 22.89322090099995,
+    "minS": 22.653205281999817,
+    "p50S": 22.89322090099995,
+    "p95S": 23.109234958100068,
+    "reps": 2,
+    "stdevS": 0.339433343571361
+   },
+   {
+    "chars": 1000000,
+    "charsPerSecond": 12142.75804017977,
+    "maxS": 84.12272171299992,
+    "meanS": 82.35361329699981,
+    "minS": 80.5845048809997,
+    "p50S": 82.35361329699981,
+    "p95S": 83.94581087139991,
+    "reps": 2,
+    "stdevS": 2.5018971152157365
+   }
+  ],
+  "singleDocLatency": {
+   "DETERMINISTIC_ONLY": {
+    "maxS": 0.0009980249997170176,
+    "meanChars": 175.07,
+    "n": 100,
+    "p50S": 0.0007131014999686158,
+    "p95S": 0.0007946917499793926
+   },
+   "FULL_PIPELINE": {
+    "maxS": 0.0052666050000880205,
+    "meanChars": 175.07,
+    "n": 100,
+    "p50S": 0.002540633000080561,
+    "p95S": 0.004395701700354948
+   }
+  }
+ }
+}

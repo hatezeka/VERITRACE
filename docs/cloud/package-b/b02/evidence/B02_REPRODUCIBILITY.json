@@ -1,0 +1,114 @@
+{
+ "schemaVersion": 1,
+ "package": "CLAUDE.B02",
+ "utc": "2026-12-06T02:04:23Z",
+ "freshInstall": {
+  "interpreter": "CPython 3.12.3 (/usr/bin/python3.12)",
+  "venv": "new, empty",
+  "install": "pip install --no-deps --require-hashes -r requirements-dev.lock",
+  "exit": 0,
+  "log": "runs/ledger/repro_fresh_install.log"
+ },
+ "tests": {
+  "py3.12_fresh": "134 passed",
+  "py3.13.18": "134 passed"
+ },
+ "sealedReproduction": {
+  "CYNER_TEST": {
+   "openings": [
+    "PRIMARY 2026-12-06T01:55:02Z",
+    "REPRODUCTION 2026-12-06T02:04:06Z"
+   ],
+   "identicalExcludingTimingAndOpenedAs": true
+  },
+  "ATTACK_TEST": {
+   "openings": [
+    "PRIMARY 2026-12-06T01:55:15Z",
+    "REPRODUCTION 2026-12-06T02:04:16Z"
+   ],
+   "identical": true
+  }
+ },
+ "frozenCodeDigest": {
+  "value": "64b9bba950ffdc18ca1561db220737b25ffe6c31fed0e45171869b8b56c1f186",
+  "matchesCurrentSource": true
+ },
+ "modelRetraining": {
+  "runs": 2,
+  "sha256": "d74e014d888456536400a36488c86a8624233c59a389a9d7271c414036683cdc",
+  "identical": true
+ },
+ "demo": {
+  "command": "python -m veritrace_b02 demo --model-sha256 <manifest sha> --stix-created 2026-12-06T00:00:00Z",
+  "py3.12_fresh": "RESULT_READY, 21 mentions, 7 relations",
+  "py3.13": "RESULT_READY, 21 mentions, 7 relations",
+  "resultDigest_both": "972724f1a83ed4fb5f0fc926559df7b9e8905e0d9db958ac66a64b576316bb34",
+  "outputDiff": "only job.elapsedSeconds (excluded from digest by design)",
+  "stixStructuralErrors": []
+ },
+ "coverage": {
+  "py3.12": {
+   "statements": "1527/1622 (94.14%)",
+   "branches": "600/694 (86.46%)"
+  },
+  "py3.13": {
+   "statements": "1527/1622 (94.14%)",
+   "branches": "601/694 (86.60%)"
+  },
+  "omittedFromMeasurement": [
+   "experiment_cyner",
+   "experiment_attack",
+   "bench",
+   "acquire",
+   "build_resources",
+   "synthetic_eval",
+   "mutation"
+  ]
+ },
+ "notVerified": [
+  "Reproduction on a different host or by an independent party",
+  "Re-acquisition from upstream in a clean workspace (ledger digests verified locally only)"
+ ],
+ "sourceInventorySha256": {
+  ".gitignore": "bdb3bee765c8d561dce00209b99635884889dec86594831dfa7bf1cffcd33c9c",
+  "README.md": "64bab12bc41eb072aaa2be71067aa6821d48d74bcebaf389c6821ceb57b1e33f",
+  "pyproject.toml": "c2b070db33b92ba05e7eeb3e3ebed3ab22410cfc0d67d0de62805a113783b639",
+  "requirements-dev.in": "a416b324a1ead4bc22226719c87a30beaac99cc03a21006fa07ead1e80097016",
+  "requirements-dev.lock": "57da2b4914a837726759737275a4e7ab294421dd774a6dfc67e8524321bb9f2e",
+  "requirements.in": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/veritrace_b02/__init__.py": "87cc5ba57e12836e2a45b16a13f6759a38169596100b93609fbb8b838281ae84",
+  "src/veritrace_b02/__main__.py": "552acc480f2bf47e840a569cadceffc0814c41281336ffd74779caa8335ee8ad",
+  "src/veritrace_b02/acquire.py": "00d6b2ea4ae06c413017aa413f4cd9c885d3f267157e7f3052d8228726750ca5",
+  "src/veritrace_b02/bench.py": "c01689607ea6ae0ff17deec29fc7a64218afc7490cda1d1169b51c826a46570b",
+  "src/veritrace_b02/build_resources.py": "b1ee04594b511116eb2f3e3e02ea5f9cd5828aac6e2baee5413dde1c1d4d666a",
+  "src/veritrace_b02/context.py": "31186df970186be14c6f3ebe7362b15bf1bada1aba826ff0e828978e0546747d",
+  "src/veritrace_b02/corpora.py": "85574e5f4726d3e2e46dd128ad2fa85de1a0446e8d3510367ce74e0ebd731166",
+  "src/veritrace_b02/document.py": "1fde6d421812dd32a740242a90c00c5da0e274e4c87b85a660689fc4593ed0b8",
+  "src/veritrace_b02/entities.py": "213df5e47a665edb71ef7cfd1d368db2dc57ed4105a3d5e8bc496fd0f9acabfe",
+  "src/veritrace_b02/experiment_attack.py": "f5643e888a1a0c9c3ff752bb2b07252c352c67dc60d56c75bf15e77a2033a627",
+  "src/veritrace_b02/experiment_cyner.py": "0913247c5663c53217479c480fbdc0ff2d8339f8d4adf2ba822143bbabee86fd",
+  "src/veritrace_b02/indicators.py": "19e5a6ddfa99552a40811364a6e2bbecb88b9b9d30eeb86f68e71aea8a08ae12",
+  "src/veritrace_b02/metrics.py": "02d3c29cb5c429b1ef0c237bbc1b2c3fe9ce771b570368f17c6478d91c2ba46f",
+  "src/veritrace_b02/mutation.py": "b56ac85f69b658903a132841118cd87fdc98b05af770eed079c201dadb9a0faf",
+  "src/veritrace_b02/perceptron.py": "6d14a7fb627238703d21764f81d2da550dcf55f7314ace6f6166de32735190d2",
+  "src/veritrace_b02/pipeline.py": "7cd4a999fccbed94a05e750a87804ec398ed148d491bd0453a66d63718fc522a",
+  "src/veritrace_b02/relations.py": "20492549f376ea6a6e5cc1f22f3b3f2feee96e7400f06be394d98963f879356a",
+  "src/veritrace_b02/resources/demo_report.txt": "325e449b4e5c903a9d8139ed970482ced334644e83782c3416e786219a0c1681",
+  "src/veritrace_b02/resources/icann_tlds.json": "55d958a5ab6932bbdb92156d06f20f90e3da814475c44a27db04693d0ee2ed67",
+  "src/veritrace_b02/sealing.py": "26ddd56930d2031d62b323b0b89735fc6c8494958e7239774a66d63dac2855e6",
+  "src/veritrace_b02/sources.py": "e81f8a73405313c6d59b43e021119ee36ed7f6679d7c66cf12885ef2b6aab75b",
+  "src/veritrace_b02/stix_export.py": "e0ed07b2795ed7988c568d63f2c6e073269cec622cddc29f3505e35833abf6ab",
+  "src/veritrace_b02/synthetic_eval.py": "33f8be97847fd576397d7cc52e772f8354523de55ac3360b3123fb8db3e2c1d9",
+  "tests/conftest.py": "b65c1aa18c3529859a115f0162ef28dc40690f5eea1b6d51ab8ab9e342b7bb12",
+  "tests/oracles.py": "6e91cdca8f4e9e6de342d2a90c5367850d604a94a541f0cf34b94a8eaf759068",
+  "tests/test_cli_and_model_path.py": "ff98f646032d6c84794e46a3151ec872bb0e0db3ee8688745c2b878239f94bc5",
+  "tests/test_context.py": "46eccff34e4e9c2ed3dd786f555d8f9a9042b350e33689efb55d9c69a75a8c2b",
+  "tests/test_document.py": "f22154f612c6d9b9fa5c69e78597c5d654e105decd4112237c55a2aa3bb0e447",
+  "tests/test_entities.py": "d6076319299006099e37579d17465df7c5c960c6136ee9310b080a2a5d61d51a",
+  "tests/test_indicators.py": "351ba54995d6cd4fabc5558efabe971e0fcd7961cac5cf16f69692f95f56c4e1",
+  "tests/test_metrics_and_model.py": "cde660be34e05fb83ba4c2f181076b6cad305c2fbcb3559d64c8be221c3654ae",
+  "tests/test_pipeline.py": "13c9986d10fab2702b4698052752c8c7b531b86ef7f119fff200cf961678337b",
+  "tests/test_relations.py": "d10073ec8bd3b7100c268ec38579707fc1b6d1f370ac997008a6cebcbdc88fc7",
+  "tests/test_sealing_and_corpora.py": "9ba70f3e32eca020a385c4847c129c8a3d0268615684185b44064948be175c41"
+ }
+}
