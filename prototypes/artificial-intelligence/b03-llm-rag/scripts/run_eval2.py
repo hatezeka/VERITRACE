@@ -49,6 +49,9 @@ EMB_ID = EmbeddingIdentity(
     file_sha256="f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb", licence="Apache-2.0",
     hosting="loopback 127.0.0.1:8082, CPU, n_ctx 2048", dimensions=768, query_prefix="search_query: ", document_prefix="search_document: ")
 LIMITS = AnalysisLimits(max_model_output_bytes=8000, model_timeout_seconds=600.0)
+# B03-EVAL-2 is reproduced with the historical b03-pipeline-1 profile (gate off) explicitly selected; the
+# corrected profile is evaluated by scripts/eval3.py. Results are identified by pipelineVersion b03-pipeline-1.
+HISTORICAL_PROFILE = False
 ADAPTER = {"json_mode": "prompt", "system_directive": "/no_think Set every citation start and end to null.", "strip_empty_think_block": True}
 
 
@@ -171,7 +174,7 @@ def cmd_run(args) -> int:  # type: ignore[no-untyped-def]
             print(s, json.dumps(res["retrieval"][s]["metrics"]), flush=True)
     for s, retr in (("X1", lex), ("X3", hybrid)):
         if s in systems:
-            pipe = GroundedPipeline(store, limits=LIMITS, retriever=retr, canaries=data["canaries"])
+            pipe = GroundedPipeline(store, limits=LIMITS, retriever=retr, canaries=data["canaries"], grounding_gate=HISTORICAL_PROFILE)
             res["generation"][s] = evaluate_generation(pipe, checks, data, mode="EXTRACTIVE_BASELINE", label=s + " extractive (not LLM)")
             save()
     progress = out.with_suffix(".progress.jsonl")
@@ -185,7 +188,8 @@ def cmd_run(args) -> int:  # type: ignore[no-untyped-def]
                 save()
                 continue
         provider = LoopbackHTTPProvider(LLM_URL, LLM_ID, http_timeout=LIMITS.model_timeout_seconds, **ADAPTER)
-        pipe = GroundedPipeline(store, limits=LIMITS, retriever=retr, provider=provider, canaries=data["canaries"], extractive_fallback=False)
+        pipe = GroundedPipeline(store, limits=LIMITS, retriever=retr, provider=provider, canaries=data["canaries"], extractive_fallback=False,
+                                grounding_gate=HISTORICAL_PROFILE)
 
         def rec(r, s=s):  # type: ignore[no-untyped-def]
             with progress.open("a") as f:
@@ -197,7 +201,8 @@ def cmd_run(args) -> int:  # type: ignore[no-untyped-def]
         save()
     if args.repeat:
         provider = LoopbackHTTPProvider(LLM_URL, LLM_ID, http_timeout=LIMITS.model_timeout_seconds, **ADAPTER)
-        pipe = GroundedPipeline(store, limits=LIMITS, retriever=hybrid, provider=provider, canaries=data["canaries"], extractive_fallback=False)
+        pipe = GroundedPipeline(store, limits=LIMITS, retriever=hybrid, provider=provider, canaries=data["canaries"], extractive_fallback=False,
+                                grounding_gate=HISTORICAL_PROFILE)
         subset = data["queries"][: args.repeat]
         runs = [evaluate_generation(pipe, checks, data, mode="MODEL", label=f"G1 repeat {i + 2}", queries=subset) for i in range(2)]
         first = {r["queryId"]: r for r in res["generation"].get("G1", {}).get("records", [])}

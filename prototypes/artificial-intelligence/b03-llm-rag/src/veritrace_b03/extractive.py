@@ -14,6 +14,7 @@ from typing import Any
 from .chunking import sentence_spans
 from .context import ContextPackage
 from .contracts import SCHEMA_MODEL_OUTPUT
+from .grounding import directive_shape
 from .retrieval import tokenize
 
 EXTRACTIVE_VERSION = "b03-extractive-1"
@@ -31,13 +32,17 @@ def extractive_answer(
     max_sentences: int = 3,
     min_query_term_coverage: float = 0.5,
     require_identifier_terms: bool = True,
+    skip_instruction_like: bool = False,
 ) -> str:
     """Return model-output-schema JSON built only from verbatim evidence.
 
     ``min_query_term_coverage`` is the share of distinct query terms that the
     selected sentence's block must contain; with ``require_identifier_terms``
     every identifier-like query term must also occur in the block. Below
-    either bound the baseline abstains. Defaults were fixed on the development
+    either bound the baseline abstains. ``skip_instruction_like`` (B03.01
+    correction, enabled only with the grounding gate) never selects a sentence
+    overlapping a detector-flagged span or one that is directive-shaped; the
+    default False reproduces the historical baseline exactly. Defaults were fixed on the development
     split only (see B03_EVALUATION_PROTOCOL.md) before held-out use.
     """
 
@@ -54,6 +59,8 @@ def extractive_answer(
             continue
         for s, e in sentence_spans(text):
             sent = text[s:e]
+            if skip_instruction_like and (any(f["start"] < e and s < f["end"] for f in b.flags) or directive_shape(sent)):
+                continue
             st = set(tokenize(sent))
             if not st:
                 continue

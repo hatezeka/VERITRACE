@@ -186,3 +186,45 @@ def parse_model_output(text: str, limits: AnalysisLimits | None = None) -> Model
         if not isinstance(arr, list) or len(arr) > 16 or not all(isinstance(x, str) and 0 < len(x) <= 500 for x in arr):
             raise ValidationError(f"INVALID_{name.upper()}")
     return ModelOutput(status, reason, tuple(claims), tuple(conflicts), tuple(lims), tuple(steps))
+
+
+MODEL_OUTPUT_JSON_SCHEMA_VERSION = "b03-model-output-json-schema-2"
+
+
+def model_output_json_schema(limits: AnalysisLimits | None = None) -> dict[str, Any]:
+    """JSON Schema mirror of :func:`parse_model_output` for schema-constrained decoding (B03.01 correction).
+
+    It constrains *generation* only (llama.cpp grammar from schema). It is not
+    a substitute for validation: every output is still parsed by the strict
+    validator above, which remains the single acceptance authority. Rules the
+    schema cannot express (ABSTAIN <=> reason and no claims, unique claim ids,
+    byte limits) are enforced only by the validator.
+    """
+
+    limits = limits or AnalysisLimits()
+    s = {"type": "string"}
+    ni = {"type": ["integer", "null"]}
+    cit = {"type": "object", "additionalProperties": False, "required": sorted(_CIT), "properties": {
+        "evidenceLabel": s, "chunkId": s, "documentId": s, "documentVersion": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1}, "start": ni, "end": ni}}
+    claim = {"type": "object", "additionalProperties": False, "required": sorted(_CLAIM), "properties": {
+        "claimId": s, "kind": {"enum": [k.value for k in ClaimKind]}, "text": {"type": "string", "minLength": 1},
+        "citations": {"type": "array", "items": cit, "maxItems": limits.max_citations_per_claim},
+        "modelUncertainty": {"enum": sorted(UNCERTAINTY)}}}
+    conflict = {"type": "object", "additionalProperties": False, "required": sorted(_CONFLICT), "properties": {
+        "description": s, "evidenceLabels": {"type": "array", "items": s}}}
+    common = {"schema": {"const": SCHEMA_MODEL_OUTPUT},
+              "conflictsNoted": {"type": "array", "items": conflict, "maxItems": 32},
+              "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 16},
+              "nextSteps": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 16}}
+    # v2: the ABSTAIN rule (non-empty reason, no claims) is expressed as one of two branches, because v1 (single
+    # object, nullable reason) let the model emit ABSTAIN with a null reason on e2dev (B03.01.C development finding).
+    # Property order (= generation order under llama.cpp grammars) puts the answer decision first.
+    answer = {"type": "object", "additionalProperties": False, "required": sorted(_TOP), "properties": {
+        "schema": common["schema"], "answerStatus": {"const": "ANSWER"}, "abstentionReason": {"type": "null"},
+        "claims": {"type": "array", "items": claim, "maxItems": limits.max_claims},
+        **{k: common[k] for k in ("conflictsNoted", "limitations", "nextSteps")}}}
+    abstain = {"type": "object", "additionalProperties": False, "required": sorted(_TOP), "properties": {
+        "schema": common["schema"], "answerStatus": {"const": "ABSTAIN"}, "abstentionReason": {"type": "string", "minLength": 1},
+        "claims": {"type": "array", "maxItems": 0}, **{k: common[k] for k in ("conflictsNoted", "limitations", "nextSteps")}}}
+    return {"anyOf": [answer, abstain]}

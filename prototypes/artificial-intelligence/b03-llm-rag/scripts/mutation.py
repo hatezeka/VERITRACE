@@ -50,6 +50,26 @@ MUTANTS = [
     ("M27", P + "verification.py", "        if any(f[\"start\"] < rel_e and rel_s < f[\"end\"] for f in b.flags):", "        if False:", "quoting injected instructions accepted as fact"),
     ("M29", P + "verification.py", ["if ch.text[ref.start : ref.end] != quote:", "if doc.text[ds:de] != quote:  # independent check against the original document"], ["if False:", "if False:"], "both quote checks removed (verifies M09 is equivalent only because of the redundant check)"),
     ("M28", P + "security.py", 'r"\\bno (?:sign of |signs of |evidence of )?tamper"', 'r"\\bNEVERMATCH"', "negated tamper statements no longer positive"),
+    # B03.01 correction (grounding gate, directive boundary, schema-constrained decoding)
+    ("M30", P + "grounding.py", "missing = [e for e in frame.entities if not _contains_token(quote, e)]", "missing = []", "requested-entity check removed"),
+    ("M31", P + "grounding.py", "if qd and not any(frame.window[0] <= d <= frame.window[1] for d in qd):", "if False:", "time-window check removed"),
+    ("M32", P + "grounding.py", "if frame.attribute and not _attribute_present(frame.attribute, quote):", "if False:", "requested-attribute check removed"),
+    ("M33", P + "grounding.py", "        if _ALIAS.search(quote):", "        if False:", "alias ambiguity check removed"),
+    ("M34", P + "grounding.py", "if structured and any(_shape(t) == _shape(e) and t.lower() != e.lower() for t in qtoks):", "if False:", "second same-kind entity in quote ignored"),
+    ("M35", P + "grounding.py", "    if frame.incident_mismatch:", "    if False:", "incident mismatch ignored"),
+    ("M36", P + "grounding.py", "    if decision.decision == MISMATCH:\n        return _withhold", "    if False:\n        return _withhold", "entity/time mismatch delivered as gate-passed"),
+    ("M37", P + "grounding.py", "a = _replace(a, SupportState.UNVERIFIED_REQUIRES_REVIEW, [tag]", "a = _replace(a, a.support, [tag]", "ambiguous/non-responsive verbatim claim stays automatically sufficient"),
+    ("M38", P + "grounding.py", "    if directive:\n", "    if False:\n", "directive-shaped quote accepted as fact"),
+    ("M39", P + "extractive.py", "if skip_instruction_like and (", "if False and (", "extractive baseline selects instruction-like sentences again"),
+    ("M40", P + "grounding.py", "    if _NOT_STATED.search(a.claim.text):", "    if False:", "abstention expressed as a claim delivered"),
+    ("M41", P + "grounding.py", 'decision.reasons.append("QUESTION_ENTITY_HAS_NO_IDENTIFIER")\n        if decision.decision == GROUNDED:', 'decision.reasons.append("QUESTION_ENTITY_HAS_NO_IDENTIFIER")\n        if False:', "missing entity identity treated as grounded"),
+    ("M42", P + "grounding.py", "_edit_distance_at_most(t.lower(), e.lower(), 2)", "False", "similar-hostname finding not named"),
+    ("M43", P + "pipeline.py", "if self.grounding_gate:\n            frame", "if False:\n            frame", "grounding gate bypassed in the pipeline"),
+    ("M44", P + "output_schema.py", '"abstentionReason": {"type": "string", "minLength": 1}', '"abstentionReason": {"type": ["string", "null"]}', "decoding schema allows ABSTAIN without a reason"),
+    ("M45", P + "pipeline.py", "text = extractive_answer(ctx, skip_instruction_like=self.grounding_gate)", "text = extractive_answer(ctx, skip_instruction_like=True)", "historical (gate-off) extractive profile altered"),
+    # publication review (reported separately from M01-M45)
+    ("M46", P + "pipeline.py", 'if not grounding_gate and getattr(provider, "json_mode", None) == "schema":', "if False:", "schema decoding selectable without the gate"),
+    ("M47", P + "grounding.py", 'decision.reasons.append("QUESTION_SUBJECT_NOT_RESOLVED")\n        if decision.decision == GROUNDED:', 'decision.reasons.append("QUESTION_SUBJECT_NOT_RESOLVED")\n        if False:', "unresolved alias/subject automatically accepted"),
 ]
 
 
@@ -79,9 +99,13 @@ def run_one(mid: str, rel: str, old: str, new: str, py: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out")
+    ap.add_argument("--only", default="", help="comma-separated mutant ids (default: all)")
     args = ap.parse_args()
+    only = set(filter(None, args.only.split(",")))
     results = []
     for mid, rel, old, new, desc in MUTANTS:
+        if only and mid not in only:
+            continue
         r = run_one(mid, rel, old, new, sys.executable)
         r["file"] = rel
         r["description"] = desc

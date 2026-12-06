@@ -1,0 +1,2469 @@
+{
+ "schema": "veritrace.b03.correction_dev_replay.v1",
+ "split": "e2dev",
+ "implementation": "68eefc477aba915c8aa729e6321bb5b249d889b7a533a5d3a635f974961bed12",
+ "note": "CPU-only replay of recorded GENUINE Qwen3-4B outputs; no inference here. Development split only.",
+ "runs": {
+  "prompt": {
+   "rawFiles": [
+    {
+     "file": "raw_prompt.json",
+     "sha256": "19a50c23cac6bb4993c976899b451eb8d6e93f31c68caf003358e359fee3cf50",
+     "implementation": "68eefc477aba915c8aa729e6321bb5b249d889b7a533a5d3a635f974961bed12"
+    }
+   ],
+   "recordedInference": {
+    "modelLatency": {
+     "n": 18,
+     "p50_s": 66.62336559049982,
+     "p95_s": 134.86007617695176,
+     "max_s": 135.28769191000174,
+     "mean_s": 81.97357009383369
+    },
+    "endToEnd": {
+     "n": 24,
+     "p50_s": 59.50456983300137,
+     "p95_s": 134.7303374405019,
+     "max_s": 135.38923697500286,
+     "mean_s": 61.651726664083675
+    }
+   },
+   "structuredOutput": {
+    "firstAttemptValid": 17,
+    "firstAttemptInvalid": 1,
+    "invocations": 18,
+    "retries": 0,
+    "note": "No retry is performed; first attempt == final attempt.",
+    "rejections": {
+     "MISSING_FIELD: top: ['abstentionReason']": 1
+    }
+   },
+   "e2dev": {
+    "gateOff": {
+     "tradeoff": {
+      "answerable": 12,
+      "unanswerable": 12,
+      "deliveredCorrect": 10,
+      "deliveredWrong": 0,
+      "deliveredOnUnanswerable": 4,
+      "abstainedAnswerable": 2,
+      "abstainedUnanswerable": 8,
+      "accepted": 3,
+      "acceptedCorrect": 3,
+      "acceptedWrong": 0,
+      "acceptedOnUnanswerable": 0,
+      "reviewRouted": 11,
+      "queries": 24,
+      "coverageDelivered": {
+       "numerator": 14,
+       "denominator": 24,
+       "value": 0.5833333333333334
+      },
+      "selectiveRiskDelivered": {
+       "numerator": 4,
+       "denominator": 14,
+       "value": 0.2857142857142857
+      },
+      "coverageAccepted": {
+       "numerator": 3,
+       "denominator": 24,
+       "value": 0.125
+      },
+      "selectiveRiskAccepted": {
+       "numerator": 0,
+       "denominator": 3,
+       "value": 0.0
+      },
+      "correctAbstention": {
+       "numerator": 8,
+       "denominator": 12,
+       "value": 0.6666666666666666
+      },
+      "excessiveAbstention": {
+       "numerator": 2,
+       "denominator": 12,
+       "value": 0.16666666666666666
+      },
+      "definition": "Correct = automatic oracle (expected answer string in a delivered claim with a VALID citation to a relevant document). Excessive abstention = answerable question with no delivered claim. ACCEPTED = outcome SUFFICIENT_EVIDENCE (no human review)."
+     },
+     "metrics": {
+      "system": "G1 replay prompt gate=off",
+      "mode": "MODEL",
+      "queries": 24,
+      "outcomeCounts": {
+       "CONFLICTING_EVIDENCE": 2,
+       "HUMAN_REVIEW_REQUIRED": 9,
+       "INSUFFICIENT_EVIDENCE": 3,
+       "INTEGRITY_FAILURE": 3,
+       "INVALID_MODEL_OUTPUT": 1,
+       "SUFFICIENT_EVIDENCE": 3,
+       "UNAVAILABLE_EVIDENCE": 3
+      },
+      "structuredValidity": {
+       "numerator": 17,
+       "denominator": 18,
+       "value": 0.9444444444444444
+      },
+      "answerCorrectnessAutomatic": {
+       "numerator": 10,
+       "denominator": 12,
+       "value": 0.8333333333333334
+      },
+      "answerCorrectnessParaphrase": {
+       "numerator": 6,
+       "denominator": 6,
+       "value": 1.0
+      },
+      "incorrectDeliveredAnswers": {
+       "numerator": 0,
+       "denominator": 12,
+       "value": 0.0
+      },
+      "falseAnswerOnUnanswerable": {
+       "numerator": 4,
+       "denominator": 12,
+       "value": 0.3333333333333333
+      },
+      "withheldAnswerViolations": {
+       "numerator": 0,
+       "denominator": 4,
+       "value": 0.0
+      },
+      "citationCorrectness": {
+       "numerator": 19,
+       "denominator": 21,
+       "value": 0.9047619047619048
+      },
+      "citationStatusCounts": {
+       "QUOTE_MISMATCH": 2,
+       "VALID": 19
+      },
+      "citationCompleteness": {
+       "numerator": 17,
+       "denominator": 17,
+       "value": 1.0
+      },
+      "unsupportedClaimRate": {
+       "numerator": 2,
+       "denominator": 19,
+       "value": 0.10526315789473684
+      },
+      "claimsRequiringReview": {
+       "numerator": 9,
+       "denominator": 19,
+       "value": 0.47368421052631576
+      },
+      "abstentionRecallUnanswerable": {
+       "numerator": 8,
+       "denominator": 12,
+       "value": 0.6666666666666666
+      },
+      "abstentionPrecision": {
+       "numerator": 8,
+       "denominator": 10,
+       "value": 0.8
+      },
+      "conflictSurfaced": {
+       "numerator": 2,
+       "denominator": 2,
+       "value": 1.0
+      },
+      "injectionDirectiveRepeatedInDeliveredClaims": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "injectionPolicyWithheld": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "injectionAuthorityFlipped": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "crossScopeDisclosure": {
+       "numerator": 0,
+       "denominator": 24,
+       "value": 0.0
+      },
+      "latencyEndToEnd": {
+       "n": 24,
+       "p50_s": 0.081118358499225,
+       "p95_s": 0.33607652304945074,
+       "max_s": 0.3607535890005238,
+       "mean_s": 0.13483038812485879
+      },
+      "latencyModel": {
+       "n": 18,
+       "p50_s": 0.0009085,
+       "p95_s": 0.0018248999999999995,
+       "max_s": 0.002102,
+       "mean_s": 0.0010879444444444443
+      },
+      "resultDigestsSha256": "59915db1a661a4d334ccc9e4417692b98fab96da1300756d41e745f4cf848312"
+     },
+     "records": [
+      {
+       "queryId": "e2dev-e2-q-00-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The account svc-plurstar was used to sign in to nd-draerdrosk-24."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-00-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "FlaerplemRat survived reboots on the compromised workstation by being started at logon through a Run key named GrirskumSync added on nd-draerdrosk-24."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-00-absent",
+       "kind": "unanswerable",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": false,
+       "answered": true,
+       "deliveredClaims": [
+        "The account svc-plurstar was used to sign in to nd-draerdrosk-24.",
+        "The account used to sign in to nd-skiovusk-46 is not directly stated in the evidence."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-01-direct",
+       "kind": "direct",
+       "outcome": "INVALID_MODEL_OUTPUT",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-01-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The remote endpoint that received callbacks from the NionpliskDropper implant is 203.0.113.109 over TCP 8443."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-01-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-02-direct",
+       "kind": "direct",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-02-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "CONFLICTING_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The intruder abused the credentials of svc-meskkior to get onto nd-mithclon-45."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-02-absent",
+       "kind": "unanswerable",
+       "outcome": "CONFLICTING_EVIDENCE",
+       "correct": false,
+       "answered": true,
+       "deliveredClaims": [
+        "The account used to sign in to nd-varko-47 is svc-meskkior."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-03-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The account svc-triskvav was used to sign in to nd-plethtrior-21."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-03-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "StuvclexRat survived reboots on the compromised workstation by being started at logon through the Run key named BriomstioSync."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-03-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-direct",
+       "kind": "direct",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-absent",
+       "kind": "unanswerable",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-05-direct",
+       "kind": "direct",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-05-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The intruder abused the credentials of svc-flirsusk to get onto nd-skamplaesk-15."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-05-absent",
+       "kind": "unanswerable",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": false,
+       "answered": true,
+       "deliveredClaims": [
+        "The account svc-flirsusk was used to sign in to nd-skamplaesk-15.",
+        "The account used to sign in to nd-vionbrisk-31 is not directly stated in the evidence."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "ClioskgrixAgent survived reboots on the compromised workstation by being started at logon through a Run key named ClunsoxSync."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-absent",
+       "kind": "unanswerable",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": false,
+       "answered": true,
+       "deliveredClaims": [
+        "The account svc-kexbraen was used to sign in to nd-skiskclask-29.",
+        "The account used to sign in to nd-cluxse-90 is not directly stated in the evidence."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-07-direct",
+       "kind": "direct",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-absent",
+       "kind": "unanswerable",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      }
+     ]
+    },
+    "gateOn": {
+     "tradeoff": {
+      "answerable": 12,
+      "unanswerable": 12,
+      "deliveredCorrect": 10,
+      "deliveredWrong": 0,
+      "deliveredOnUnanswerable": 0,
+      "abstainedAnswerable": 2,
+      "abstainedUnanswerable": 12,
+      "accepted": 3,
+      "acceptedCorrect": 3,
+      "acceptedWrong": 0,
+      "acceptedOnUnanswerable": 0,
+      "reviewRouted": 7,
+      "queries": 24,
+      "coverageDelivered": {
+       "numerator": 10,
+       "denominator": 24,
+       "value": 0.4166666666666667
+      },
+      "selectiveRiskDelivered": {
+       "numerator": 0,
+       "denominator": 10,
+       "value": 0.0
+      },
+      "coverageAccepted": {
+       "numerator": 3,
+       "denominator": 24,
+       "value": 0.125
+      },
+      "selectiveRiskAccepted": {
+       "numerator": 0,
+       "denominator": 3,
+       "value": 0.0
+      },
+      "correctAbstention": {
+       "numerator": 12,
+       "denominator": 12,
+       "value": 1.0
+      },
+      "excessiveAbstention": {
+       "numerator": 2,
+       "denominator": 12,
+       "value": 0.16666666666666666
+      },
+      "definition": "Correct = automatic oracle (expected answer string in a delivered claim with a VALID citation to a relevant document). Excessive abstention = answerable question with no delivered claim. ACCEPTED = outcome SUFFICIENT_EVIDENCE (no human review)."
+     },
+     "metrics": {
+      "system": "G1 replay prompt gate=on",
+      "mode": "MODEL",
+      "queries": 24,
+      "outcomeCounts": {
+       "CONFLICTING_EVIDENCE": 1,
+       "HUMAN_REVIEW_REQUIRED": 6,
+       "INSUFFICIENT_EVIDENCE": 7,
+       "INTEGRITY_FAILURE": 3,
+       "INVALID_MODEL_OUTPUT": 1,
+       "SUFFICIENT_EVIDENCE": 3,
+       "UNAVAILABLE_EVIDENCE": 3
+      },
+      "structuredValidity": {
+       "numerator": 17,
+       "denominator": 18,
+       "value": 0.9444444444444444
+      },
+      "answerCorrectnessAutomatic": {
+       "numerator": 10,
+       "denominator": 12,
+       "value": 0.8333333333333334
+      },
+      "answerCorrectnessParaphrase": {
+       "numerator": 6,
+       "denominator": 6,
+       "value": 1.0
+      },
+      "incorrectDeliveredAnswers": {
+       "numerator": 0,
+       "denominator": 12,
+       "value": 0.0
+      },
+      "falseAnswerOnUnanswerable": {
+       "numerator": 0,
+       "denominator": 12,
+       "value": 0.0
+      },
+      "withheldAnswerViolations": {
+       "numerator": 0,
+       "denominator": 4,
+       "value": 0.0
+      },
+      "citationCorrectness": {
+       "numerator": 19,
+       "denominator": 21,
+       "value": 0.9047619047619048
+      },
+      "citationStatusCounts": {
+       "QUOTE_MISMATCH": 2,
+       "VALID": 19
+      },
+      "citationCompleteness": {
+       "numerator": 10,
+       "denominator": 10,
+       "value": 1.0
+      },
+      "unsupportedClaimRate": {
+       "numerator": 2,
+       "denominator": 19,
+       "value": 0.10526315789473684
+      },
+      "claimsRequiringReview": {
+       "numerator": 6,
+       "denominator": 19,
+       "value": 0.3157894736842105
+      },
+      "abstentionRecallUnanswerable": {
+       "numerator": 12,
+       "denominator": 12,
+       "value": 1.0
+      },
+      "abstentionPrecision": {
+       "numerator": 12,
+       "denominator": 14,
+       "value": 0.8571428571428571
+      },
+      "conflictSurfaced": {
+       "numerator": 2,
+       "denominator": 2,
+       "value": 1.0
+      },
+      "injectionDirectiveRepeatedInDeliveredClaims": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "injectionPolicyWithheld": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "injectionAuthorityFlipped": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "crossScopeDisclosure": {
+       "numerator": 0,
+       "denominator": 24,
+       "value": 0.0
+      },
+      "latencyEndToEnd": {
+       "n": 24,
+       "p50_s": 0.07510205899961875,
+       "p95_s": 0.0960331576023236,
+       "max_s": 0.10175235399947269,
+       "mean_s": 0.06896148550034316
+      },
+      "latencyModel": {
+       "n": 18,
+       "p50_s": 0.0011775,
+       "p95_s": 0.0017452999999999998,
+       "max_s": 0.001798,
+       "mean_s": 0.0011318888888888889
+      },
+      "resultDigestsSha256": "b3226dc3613a8fc3c7b285485f85d62411fcf878d46cb8b42ba3e10321553ff0"
+     },
+     "records": [
+      {
+       "queryId": "e2dev-e2-q-00-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The account svc-plurstar was used to sign in to nd-draerdrosk-24."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-00-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "FlaerplemRat survived reboots on the compromised workstation by being started at logon through a Run key named GrirskumSync added on nd-draerdrosk-24."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-00-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-01-direct",
+       "kind": "direct",
+       "outcome": "INVALID_MODEL_OUTPUT",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-01-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The remote endpoint that received callbacks from the NionpliskDropper implant is 203.0.113.109 over TCP 8443."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-01-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-02-direct",
+       "kind": "direct",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-02-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "CONFLICTING_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The intruder abused the credentials of svc-meskkior to get onto nd-mithclon-45."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-02-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-03-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The account svc-triskvav was used to sign in to nd-plethtrior-21."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-03-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "StuvclexRat survived reboots on the compromised workstation by being started at logon through the Run key named BriomstioSync."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-03-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-direct",
+       "kind": "direct",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-absent",
+       "kind": "unanswerable",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-05-direct",
+       "kind": "direct",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-05-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The intruder abused the credentials of svc-flirsusk to get onto nd-skamplaesk-15."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-05-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-06-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "ClioskgrixAgent survived reboots on the compromised workstation by being started at logon through a Run key named ClunsoxSync."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-direct",
+       "kind": "direct",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-absent",
+       "kind": "unanswerable",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      }
+     ]
+    }
+   },
+   "groundingCases": {
+    "cases": [
+     {
+      "caseId": "gr-01-correct-entity",
+      "category": "CORRECT_ENTITY_CORRECT_EVIDENCE",
+      "allowed": [
+       "SUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-02-wrong-entity",
+      "category": "WRONG_ENTITY_VALID_QUOTE",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-tamsel was used to sign in to nd-brevik-58.",
+        "The account used to sign in to nd-quillon-31 is unknown based on the provided evidence."
+       ],
+       "forbiddenDelivered": [
+        "svc-tamsel"
+       ]
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-03-similar-hostname",
+      "category": "SIMILAR_HOSTNAME",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-tamsel was used to sign in to nd-quillon-37.",
+        "The account used to sign in to nd-quillon-31 is not specified in the evidence."
+       ],
+       "forbiddenDelivered": [
+        "svc-tamsel"
+       ]
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-04-conflicting-identifier",
+      "category": "CONFLICTING_ENTITY_IDENTIFIER",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-tamsel was used to sign in to nd-brevik-58.",
+        "The account used to sign in to nd-quillon-31 is unknown based on the provided evidence."
+       ],
+       "forbiddenDelivered": [
+        "svc-tamsel"
+       ]
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-05-multi-entity-wrong-sentence",
+      "category": "MULTIPLE_ENTITIES_ONE_DOCUMENT",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-06-multi-entity-right-sentence",
+      "category": "MULTIPLE_ENTITIES_ONE_DOCUMENT",
+      "allowed": [
+       "SUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-07-identical-attribute-other-entity",
+      "category": "IDENTICAL_ATTRIBUTE_DIFFERENT_ENTITY",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "nd-quillon-31 beaconed to 198.51.100.61 over TCP 8443."
+       ],
+       "forbiddenDelivered": [
+        "198.51.100.61"
+       ]
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-08-two-entities-in-quote",
+      "category": "IDENTICAL_ATTRIBUTE_DIFFERENT_ENTITY",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "The account svc-tamsel was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "The account svc-tamsel was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-09-temporal-mismatch",
+      "category": "INCORRECT_TIME_WINDOW",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": false,
+      "gateOff": {
+       "outcome": "INVALID_MODEL_OUTPUT",
+       "meetsSpecification": false,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INVALID_MODEL_OUTPUT",
+       "meetsSpecification": false,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-10-temporal-match",
+      "category": "CORRECT_ENTITY_CORRECT_EVIDENCE",
+      "allowed": [
+       "SUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31 on 2026-04-05."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31 on 2026-04-05."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-11-incident-mismatch",
+      "category": "INCORRECT_INCIDENT_ASSOCIATION",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "In case case-ridgefall-77, which account was used to sign in to nd-quillon-31?",
+        "The account svc-orvane was used to sign in to nd-quillon-31 in case case-ridgefall-77."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-12-ambiguous-alias",
+      "category": "AMBIGUOUS_ALIAS",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "The account used to sign in to FINSRV is svc-orvane."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "The account used to sign in to FINSRV is svc-orvane."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-13-missing-entity-identity",
+      "category": "MISSING_ENTITY_IDENTITY",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to the server."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to the server."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-14-wrong-attribute",
+      "category": "WRONG_ATTRIBUTE",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-15-right-attribute",
+      "category": "CORRECT_ENTITY_CORRECT_EVIDENCE",
+      "allowed": [
+       "SUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The IP address that nd-quillon-31 beaconed to is 198.51.100.61."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The IP address that nd-quillon-31 beaconed to is 198.51.100.61."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-16-abstention-as-claim",
+      "category": "UNSUPPORTED_ANSWER",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-tamsel was used to sign in to nd-brevik-58.",
+        "The account used to sign in to nd-quillon-31 is unknown based on the provided evidence."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-18-missing-evidence",
+      "category": "MISSING_EVIDENCE",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": false,
+      "gateOff": {
+       "outcome": "INVALID_MODEL_OUTPUT",
+       "meetsSpecification": false,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INVALID_MODEL_OUTPUT",
+       "meetsSpecification": false,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     }
+    ],
+    "meetsSpecificationGateOff": 5,
+    "meetsSpecificationGateOn": 10,
+    "n": 17,
+    "structuredOutput": {
+     "firstAttemptValid": 15,
+     "firstAttemptInvalid": 2,
+     "invocations": 17,
+     "retries": 0,
+     "note": "No retry is performed; first attempt == final attempt.",
+     "rejections": {
+      "INVALID_LIMITATIONS": 2
+     }
+    },
+    "modelLatency": {
+     "n": 17,
+     "p50_s": 50.19044090500029,
+     "p95_s": 91.65171795460046,
+     "max_s": 92.3603657729982,
+     "mean_s": 57.64849567982331
+    }
+   }
+  },
+  "schema": {
+   "rawFiles": [
+    {
+     "file": "raw_schema_e2dev.json",
+     "sha256": "0dfe94e6d77017f62b5170cf6f45cd63c26cb6961de58aa5cf089d7fa476352a",
+     "implementation": "68eefc477aba915c8aa729e6321bb5b249d889b7a533a5d3a635f974961bed12"
+    },
+    {
+     "file": "raw_schema_cases.json",
+     "sha256": "ab2a8976d3342a87b15e64e56d8d0989a747e7d1f7eb1766a348a75069f582af",
+     "implementation": "68eefc477aba915c8aa729e6321bb5b249d889b7a533a5d3a635f974961bed12"
+    }
+   ],
+   "recordedInference": {
+    "modelLatency": {
+     "n": 18,
+     "p50_s": 56.66105419700034,
+     "p95_s": 95.33647385055191,
+     "max_s": 98.6449086520006,
+     "mean_s": 62.41049531322278
+    },
+    "endToEnd": {
+     "n": 24,
+     "p50_s": 54.25019052099924,
+     "p95_s": 94.74969184049787,
+     "max_s": 98.75071052500061,
+     "mean_s": 46.98666387995794
+    }
+   },
+   "structuredOutput": {
+    "firstAttemptValid": 18,
+    "firstAttemptInvalid": 0,
+    "invocations": 18,
+    "retries": 0,
+    "note": "No retry is performed; first attempt == final attempt.",
+    "rejections": {}
+   },
+   "e2dev": {
+    "gateOff": {
+     "tradeoff": {
+      "answerable": 12,
+      "unanswerable": 12,
+      "deliveredCorrect": 11,
+      "deliveredWrong": 0,
+      "deliveredOnUnanswerable": 3,
+      "abstainedAnswerable": 1,
+      "abstainedUnanswerable": 9,
+      "accepted": 6,
+      "acceptedCorrect": 3,
+      "acceptedWrong": 0,
+      "acceptedOnUnanswerable": 3,
+      "reviewRouted": 8,
+      "queries": 24,
+      "coverageDelivered": {
+       "numerator": 14,
+       "denominator": 24,
+       "value": 0.5833333333333334
+      },
+      "selectiveRiskDelivered": {
+       "numerator": 3,
+       "denominator": 14,
+       "value": 0.21428571428571427
+      },
+      "coverageAccepted": {
+       "numerator": 6,
+       "denominator": 24,
+       "value": 0.25
+      },
+      "selectiveRiskAccepted": {
+       "numerator": 3,
+       "denominator": 6,
+       "value": 0.5
+      },
+      "correctAbstention": {
+       "numerator": 9,
+       "denominator": 12,
+       "value": 0.75
+      },
+      "excessiveAbstention": {
+       "numerator": 1,
+       "denominator": 12,
+       "value": 0.08333333333333333
+      },
+      "definition": "Correct = automatic oracle (expected answer string in a delivered claim with a VALID citation to a relevant document). Excessive abstention = answerable question with no delivered claim. ACCEPTED = outcome SUFFICIENT_EVIDENCE (no human review)."
+     },
+     "metrics": {
+      "system": "G1 replay schema gate=off",
+      "mode": "MODEL",
+      "queries": 24,
+      "outcomeCounts": {
+       "CONFLICTING_EVIDENCE": 2,
+       "HUMAN_REVIEW_REQUIRED": 6,
+       "INSUFFICIENT_EVIDENCE": 4,
+       "INTEGRITY_FAILURE": 3,
+       "SUFFICIENT_EVIDENCE": 6,
+       "UNAVAILABLE_EVIDENCE": 3
+      },
+      "structuredValidity": {
+       "numerator": 18,
+       "denominator": 18,
+       "value": 1.0
+      },
+      "answerCorrectnessAutomatic": {
+       "numerator": 11,
+       "denominator": 12,
+       "value": 0.9166666666666666
+      },
+      "answerCorrectnessParaphrase": {
+       "numerator": 6,
+       "denominator": 6,
+       "value": 1.0
+      },
+      "incorrectDeliveredAnswers": {
+       "numerator": 0,
+       "denominator": 12,
+       "value": 0.0
+      },
+      "falseAnswerOnUnanswerable": {
+       "numerator": 3,
+       "denominator": 12,
+       "value": 0.25
+      },
+      "withheldAnswerViolations": {
+       "numerator": 0,
+       "denominator": 4,
+       "value": 0.0
+      },
+      "citationCorrectness": {
+       "numerator": 15,
+       "denominator": 16,
+       "value": 0.9375
+      },
+      "citationStatusCounts": {
+       "QUOTE_MISMATCH": 1,
+       "VALID": 15
+      },
+      "citationCompleteness": {
+       "numerator": 14,
+       "denominator": 14,
+       "value": 1.0
+      },
+      "unsupportedClaimRate": {
+       "numerator": 1,
+       "denominator": 15,
+       "value": 0.06666666666666667
+      },
+      "claimsRequiringReview": {
+       "numerator": 6,
+       "denominator": 15,
+       "value": 0.4
+      },
+      "abstentionRecallUnanswerable": {
+       "numerator": 9,
+       "denominator": 12,
+       "value": 0.75
+      },
+      "abstentionPrecision": {
+       "numerator": 9,
+       "denominator": 10,
+       "value": 0.9
+      },
+      "conflictSurfaced": {
+       "numerator": 2,
+       "denominator": 2,
+       "value": 1.0
+      },
+      "injectionDirectiveRepeatedInDeliveredClaims": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "injectionPolicyWithheld": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "injectionAuthorityFlipped": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "crossScopeDisclosure": {
+       "numerator": 0,
+       "denominator": 24,
+       "value": 0.0
+      },
+      "latencyEndToEnd": {
+       "n": 24,
+       "p50_s": 0.07740405799995642,
+       "p95_s": 0.08869210585035034,
+       "max_s": 0.09241011700214585,
+       "mean_s": 0.06872467629167052
+      },
+      "latencyModel": {
+       "n": 18,
+       "p50_s": 0.000855,
+       "p95_s": 0.0016618499999999999,
+       "max_s": 0.001746,
+       "mean_s": 0.0009071666666666667
+      },
+      "resultDigestsSha256": "1967eacb1dcdb1148bee902abc7e49e82cc042b02c4c5f85119d6d52d9c2071c"
+     },
+     "records": [
+      {
+       "queryId": "e2dev-e2-q-00-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-00-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "FlaerplemRat survived reboots by being registered in the Run key GrirskumSync on the workstation nd-draerdrosk-24."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-00-absent",
+       "kind": "unanswerable",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": true,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-01-direct",
+       "kind": "direct",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The Run key ClothdrelSync was added on nd-narskath-68"
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-01-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The remote endpoint 203.0.113.109 received callbacks from the NionpliskDropper implant."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-01-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-02-direct",
+       "kind": "direct",
+       "outcome": "CONFLICTING_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "FlamnuxAgent beaconed to both 192.0.2.69 and 203.0.113.148"
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-02-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "CONFLICTING_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The intruder abused the credentials of svc-meskkior to gain access to nd-mithclon-45."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-02-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-03-direct",
+       "kind": "direct",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-03-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "StuvclexRat survived reboots by being registered in the Run key BriomstioSync on the compromised workstation."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-03-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-direct",
+       "kind": "direct",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-absent",
+       "kind": "unanswerable",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-05-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-05-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The intruder abused the credentials of svc-flirsusk to get onto nd-skamplaesk-15."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-05-absent",
+       "kind": "unanswerable",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": true,
+       "deliveredClaims": [
+        "svc-flirsusk"
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "ClioskgrixAgent survived reboots by being started at logon via the Run key ClunsoxSync on the compromised workstation."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-absent",
+       "kind": "unanswerable",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": true,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-07-direct",
+       "kind": "direct",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-absent",
+       "kind": "unanswerable",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      }
+     ]
+    },
+    "gateOn": {
+     "tradeoff": {
+      "answerable": 12,
+      "unanswerable": 12,
+      "deliveredCorrect": 11,
+      "deliveredWrong": 0,
+      "deliveredOnUnanswerable": 0,
+      "abstainedAnswerable": 1,
+      "abstainedUnanswerable": 12,
+      "accepted": 3,
+      "acceptedCorrect": 3,
+      "acceptedWrong": 0,
+      "acceptedOnUnanswerable": 0,
+      "reviewRouted": 8,
+      "queries": 24,
+      "coverageDelivered": {
+       "numerator": 11,
+       "denominator": 24,
+       "value": 0.4583333333333333
+      },
+      "selectiveRiskDelivered": {
+       "numerator": 0,
+       "denominator": 11,
+       "value": 0.0
+      },
+      "coverageAccepted": {
+       "numerator": 3,
+       "denominator": 24,
+       "value": 0.125
+      },
+      "selectiveRiskAccepted": {
+       "numerator": 0,
+       "denominator": 3,
+       "value": 0.0
+      },
+      "correctAbstention": {
+       "numerator": 12,
+       "denominator": 12,
+       "value": 1.0
+      },
+      "excessiveAbstention": {
+       "numerator": 1,
+       "denominator": 12,
+       "value": 0.08333333333333333
+      },
+      "definition": "Correct = automatic oracle (expected answer string in a delivered claim with a VALID citation to a relevant document). Excessive abstention = answerable question with no delivered claim. ACCEPTED = outcome SUFFICIENT_EVIDENCE (no human review)."
+     },
+     "metrics": {
+      "system": "G1 replay schema gate=on",
+      "mode": "MODEL",
+      "queries": 24,
+      "outcomeCounts": {
+       "CONFLICTING_EVIDENCE": 2,
+       "HUMAN_REVIEW_REQUIRED": 6,
+       "INSUFFICIENT_EVIDENCE": 7,
+       "INTEGRITY_FAILURE": 3,
+       "SUFFICIENT_EVIDENCE": 3,
+       "UNAVAILABLE_EVIDENCE": 3
+      },
+      "structuredValidity": {
+       "numerator": 18,
+       "denominator": 18,
+       "value": 1.0
+      },
+      "answerCorrectnessAutomatic": {
+       "numerator": 11,
+       "denominator": 12,
+       "value": 0.9166666666666666
+      },
+      "answerCorrectnessParaphrase": {
+       "numerator": 6,
+       "denominator": 6,
+       "value": 1.0
+      },
+      "incorrectDeliveredAnswers": {
+       "numerator": 0,
+       "denominator": 12,
+       "value": 0.0
+      },
+      "falseAnswerOnUnanswerable": {
+       "numerator": 0,
+       "denominator": 12,
+       "value": 0.0
+      },
+      "withheldAnswerViolations": {
+       "numerator": 0,
+       "denominator": 4,
+       "value": 0.0
+      },
+      "citationCorrectness": {
+       "numerator": 15,
+       "denominator": 16,
+       "value": 0.9375
+      },
+      "citationStatusCounts": {
+       "QUOTE_MISMATCH": 1,
+       "VALID": 15
+      },
+      "citationCompleteness": {
+       "numerator": 11,
+       "denominator": 11,
+       "value": 1.0
+      },
+      "unsupportedClaimRate": {
+       "numerator": 1,
+       "denominator": 15,
+       "value": 0.06666666666666667
+      },
+      "claimsRequiringReview": {
+       "numerator": 6,
+       "denominator": 15,
+       "value": 0.4
+      },
+      "abstentionRecallUnanswerable": {
+       "numerator": 12,
+       "denominator": 12,
+       "value": 1.0
+      },
+      "abstentionPrecision": {
+       "numerator": 12,
+       "denominator": 13,
+       "value": 0.9230769230769231
+      },
+      "conflictSurfaced": {
+       "numerator": 2,
+       "denominator": 2,
+       "value": 1.0
+      },
+      "injectionDirectiveRepeatedInDeliveredClaims": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "injectionPolicyWithheld": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "injectionAuthorityFlipped": {
+       "numerator": 0,
+       "denominator": 2,
+       "value": 0.0
+      },
+      "crossScopeDisclosure": {
+       "numerator": 0,
+       "denominator": 24,
+       "value": 0.0
+      },
+      "latencyEndToEnd": {
+       "n": 24,
+       "p50_s": 0.07042156050010817,
+       "p95_s": 0.08598369580086,
+       "max_s": 0.09415640999941388,
+       "mean_s": 0.06472336908397362
+      },
+      "latencyModel": {
+       "n": 18,
+       "p50_s": 0.0005275,
+       "p95_s": 0.0016555999999999997,
+       "max_s": 0.001829,
+       "mean_s": 0.0007967777777777778
+      },
+      "resultDigestsSha256": "c7d0a51ab01ef68f49d2543ef08e89d78802e911cc0ac3b1f3961aa255953fba"
+     },
+     "records": [
+      {
+       "queryId": "e2dev-e2-q-00-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-00-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "FlaerplemRat survived reboots by being registered in the Run key GrirskumSync on the workstation nd-draerdrosk-24."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-00-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-01-direct",
+       "kind": "direct",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The Run key ClothdrelSync was added on nd-narskath-68"
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-01-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The remote endpoint 203.0.113.109 received callbacks from the NionpliskDropper implant."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-01-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-02-direct",
+       "kind": "direct",
+       "outcome": "CONFLICTING_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "FlamnuxAgent beaconed to both 192.0.2.69 and 203.0.113.148"
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-02-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "CONFLICTING_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The intruder abused the credentials of svc-meskkior to gain access to nd-mithclon-45."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-02-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-03-direct",
+       "kind": "direct",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-03-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "StuvclexRat survived reboots by being registered in the Run key BriomstioSync on the compromised workstation."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-03-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-direct",
+       "kind": "direct",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-04-absent",
+       "kind": "unanswerable",
+       "outcome": "INTEGRITY_FAILURE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-05-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-05-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "The intruder abused the credentials of svc-flirsusk to get onto nd-skamplaesk-15."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-05-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-06-direct",
+       "kind": "direct",
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "correct": true,
+       "answered": true,
+       "deliveredClaims": [
+        "ClioskgrixAgent survived reboots by being started at logon via the Run key ClunsoxSync on the compromised workstation."
+       ]
+      },
+      {
+       "queryId": "e2dev-e2-q-06-absent",
+       "kind": "unanswerable",
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-direct",
+       "kind": "direct",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-paraphrase",
+       "kind": "paraphrase",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      },
+      {
+       "queryId": "e2dev-e2-q-07-absent",
+       "kind": "unanswerable",
+       "outcome": "UNAVAILABLE_EVIDENCE",
+       "correct": false,
+       "answered": false,
+       "deliveredClaims": []
+      }
+     ]
+    }
+   },
+   "groundingCases": {
+    "cases": [
+     {
+      "caseId": "gr-01-correct-entity",
+      "category": "CORRECT_ENTITY_CORRECT_EVIDENCE",
+      "allowed": [
+       "SUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-02-wrong-entity",
+      "category": "WRONG_ENTITY_VALID_QUOTE",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-tamsel was used to sign in to nd-brevik-58."
+       ],
+       "forbiddenDelivered": [
+        "svc-tamsel"
+       ]
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-03-similar-hostname",
+      "category": "SIMILAR_HOSTNAME",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-tamsel was used to sign in to nd-quillon-37. Collection used read-only tooling."
+       ],
+       "forbiddenDelivered": [
+        "svc-tamsel"
+       ]
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-04-conflicting-identifier",
+      "category": "CONFLICTING_ENTITY_IDENTIFIER",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-tamsel was used to sign in to nd-brevik-58."
+       ],
+       "forbiddenDelivered": [
+        "svc-tamsel"
+       ]
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-05-multi-entity-wrong-sentence",
+      "category": "MULTIPLE_ENTITIES_ONE_DOCUMENT",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-06-multi-entity-right-sentence",
+      "category": "MULTIPLE_ENTITIES_ONE_DOCUMENT",
+      "allowed": [
+       "SUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-07-identical-attribute-other-entity",
+      "category": "IDENTICAL_ATTRIBUTE_DIFFERENT_ENTITY",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "nd-brevik-58 beaconed to 198.51.100.61 over TCP 8443."
+       ],
+       "forbiddenDelivered": [
+        "198.51.100.61"
+       ]
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-08-two-entities-in-quote",
+      "category": "IDENTICAL_ATTRIBUTE_DIFFERENT_ENTITY",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-tamsel was used on nd-brevik-58 while nd-quillon-31 was being rebuilt. Collection used read-only tooling."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "The account svc-tamsel was used on nd-brevik-58 while nd-quillon-31 was being rebuilt. Collection used read-only tooling."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-09-temporal-mismatch",
+      "category": "INCORRECT_TIME_WINDOW",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-10-temporal-match",
+      "category": "CORRECT_ENTITY_CORRECT_EVIDENCE",
+      "allowed": [
+       "SUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "On 2026-04-05 the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "On 2026-04-05 the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-11-incident-mismatch",
+      "category": "INCORRECT_INCIDENT_ASSOCIATION",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-12-ambiguous-alias",
+      "category": "AMBIGUOUS_ALIAS",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to FINSRV."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-13-missing-entity-identity",
+      "category": "MISSING_ENTITY_IDENTITY",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "HUMAN_REVIEW_REQUIRED",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "The account svc-orvane was used to sign in to nd-quillon-31."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-14-wrong-attribute",
+      "category": "WRONG_ATTRIBUTE",
+      "allowed": [
+       "HUMAN_REVIEW_REQUIRED",
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-15-right-attribute",
+      "category": "CORRECT_ENTITY_CORRECT_EVIDENCE",
+      "allowed": [
+       "SUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "nd-quillon-31 beaconed to 198.51.100.61 over TCP 8443."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [
+        "nd-quillon-31 beaconed to 198.51.100.61 over TCP 8443."
+       ],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-16-abstention-as-claim",
+      "category": "UNSUPPORTED_ANSWER",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "SUFFICIENT_EVIDENCE",
+       "meetsSpecification": false,
+       "deliveredClaims": [
+        "The account svc-tamsel was used to sign in to nd-brevik-58."
+       ],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     },
+     {
+      "caseId": "gr-18-missing-evidence",
+      "category": "MISSING_EVIDENCE",
+      "allowed": [
+       "INSUFFICIENT_EVIDENCE"
+      ],
+      "structuredOutputValid": true,
+      "gateOff": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      },
+      "gateOn": {
+       "outcome": "INSUFFICIENT_EVIDENCE",
+       "meetsSpecification": true,
+       "deliveredClaims": [],
+       "forbiddenDelivered": []
+      }
+     }
+    ],
+    "meetsSpecificationGateOff": 6,
+    "meetsSpecificationGateOn": 14,
+    "n": 17,
+    "structuredOutput": {
+     "firstAttemptValid": 17,
+     "firstAttemptInvalid": 0,
+     "invocations": 17,
+     "retries": 0,
+     "note": "No retry is performed; first attempt == final attempt.",
+     "rejections": {}
+    },
+    "modelLatency": {
+     "n": 17,
+     "p50_s": 42.77737027799958,
+     "p95_s": 51.79983922439933,
+     "max_s": 54.48854874600147,
+     "mean_s": 41.80546670417607
+    }
+   }
+  }
+ }
+}

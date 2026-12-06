@@ -274,7 +274,7 @@ class LoopbackHTTPProvider(ModelProvider):
     ever sent. Proxies are bypassed so data cannot leave the host.
     """
 
-    JSON_MODES = ("grammar", "prompt")
+    JSON_MODES = ("grammar", "prompt", "schema")  # "schema": B03.01 correction, schema-constrained decoding
 
     def __init__(
         self,
@@ -344,6 +344,11 @@ class LoopbackHTTPProvider(ModelProvider):
         }
         if self.json_mode == "grammar":
             payload["response_format"] = {"type": "json_object"}
+        elif self.json_mode == "schema":
+            from .output_schema import model_output_json_schema
+
+            # Constrains decoding only; the strict validator still decides acceptance.
+            payload["response_format"] = {"type": "json_object", "schema": model_output_json_schema()}
         req = urllib.request.Request(
             self.base_url + "/v1/chat/completions",
             data=json.dumps(payload).encode("utf-8"),

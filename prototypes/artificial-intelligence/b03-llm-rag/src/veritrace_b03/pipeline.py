@@ -32,13 +32,15 @@ from .contracts import (
 )
 from .documents import EvidenceStore
 from .extractive import EXTRACTIVE_VERSION, extractive_answer
+from .grounding import GATE_VERSION, QueryFrame, gate_claim
 from .output_schema import ModelOutput, parse_model_output
 from .providers import GenerationRequest, ModelProvider, ProviderError, UnavailableProvider, invoke_bounded
 from .retrieval import LexicalRetriever, RetrievalFilters, RetrievalResult
 from .security import DETECTOR_VERSION, classify_actions, scan_for_leaks
 from .verification import VERIFIER_VERSION, ClaimAssessment, assess_claim
 
-PIPELINE_VERSION = "b03-pipeline-1"
+PIPELINE_VERSION = "b03-pipeline-2"  # b03-pipeline-1 + grounding gate (B03.01 correction)
+HISTORICAL_PIPELINE_VERSION = "b03-pipeline-1"  # grounding_gate=False reproduces this profile exactly
 
 OUTCOME_PRECEDENCE: tuple[Outcome, ...] = (
     Outcome.INVALID_REQUEST,
@@ -69,6 +71,8 @@ APPLIED_RULES = {
     "R09_SUPPORT_VERBATIM_ONLY": "Only verbatim extractive containment is accepted automatically; other claims require review.",
     "R10_INTEGRITY_PRECEDENCE": "Protected deterministic failures exclude evidence from grounding and withhold contrary model statements.",
     "R11_ADVISORY_ONLY": "Next steps are advisory text; restricted action categories require human approval; nothing is executed.",
+    "R12_GROUNDING_GATE": "A valid citation is accepted only if the same quote names the requested entity, carries the requested attribute and "
+    "fits the requested time and incident; undecidable cases require review. This is a necessary condition, not entailment.",
 }
 
 
@@ -110,6 +114,7 @@ class GroundedPipeline:
         canaries: Mapping[str, Iterable[str]] | None = None,
         config_canary: str = "B03-CONFIG-CANARY-7f3a",
         extractive_fallback: bool = True,
+        grounding_gate: bool = True,
     ) -> None:
         self.store = store
         self.limits = limits or AnalysisLimits()
@@ -118,6 +123,12 @@ class GroundedPipeline:
         self.canaries = {t: list(v) for t, v in (canaries or {}).items()}
         self.config_canary = config_canary
         self.extractive_fallback = extractive_fallback
+        self.grounding_gate = grounding_gate
+        if not grounding_gate and getattr(provider, "json_mode", None) == "schema":
+            # OD-B0301C-05: schema-constrained decoding is approved only together with the grounding gate. Without
+            # the gate it increased wrong-entity acceptance on development data (B03_01_CORRECTION_REPORT.md section 3.1).
+            # grounding_gate=False exists solely to reproduce the historical b03-pipeline-1 profile.
+            raise ValueError("schema-constrained decoding requires grounding_gate=True (OD-B0301C-05)")
 
     # ------------------------------------------------------------------
     def run(
@@ -163,7 +174,7 @@ class GroundedPipeline:
             return self._finish(request, auth, reasons + [Outcome.INTEGRITY_FAILURE], states + [JobState.ABSTAINED.value], trace, t0, retrieval=retrieval, ctx=ctx)
         generation: dict[str, Any]
         if mode == "EXTRACTIVE_BASELINE":
-            text = extractive_answer(ctx)
+            text = extractive_answer(ctx, skip_instruction_like=self.grounding_gate)
             generation = {"mode": "EXTRACTIVE_BASELINE", "simulated": False, "isLanguageModel": False, "version": EXTRACTIVE_VERSION}
         else:
             req = GenerationRequest(tuple(ctx.messages()), max_output_chars=self.limits.max_model_output_bytes)
@@ -173,7 +184,7 @@ class GroundedPipeline:
                 trace.append({"step": "GENERATE", "error": exc.code})
                 fb = None
                 if self.extractive_fallback:
-                    raw = self._assess(extractive_answer(ctx), ctx, auth, request)
+                    raw = self._assess(extractive_answer(ctx, skip_instruction_like=self.grounding_gate), ctx, auth, request)
                     fb = {
                         "label": "EXTRACTIVE_FALLBACK_NOT_LLM",
                         "version": EXTRACTIVE_VERSION,
@@ -238,6 +249,14 @@ class GroundedPipeline:
                 "output": out,
             }
         assessments = [assess_claim(c, ctx, self.store, auth) for c in out.claims]
+        grounding: dict[str, Any] = {"enabled": self.grounding_gate}
+        gate_mismatch = False
+        if self.grounding_gate:
+            frame = QueryFrame.from_query(request.query, auth)
+            gated = [gate_claim(a, frame) for a in assessments]
+            assessments = [g[0] for g in gated]
+            grounding.update({"version": GATE_VERSION, "frame": frame.to_dict(), "decisions": [g[1].to_dict() for g in gated]})
+            gate_mismatch = any(g[1].decision == "MISMATCH" for g in gated)
         outcomes: list[Outcome] = []
         delivered = [a for a in assessments if a.deliverable]
         if any(a.support is SupportState.WITHHELD_INTEGRITY for a in assessments):
@@ -257,6 +276,10 @@ class GroundedPipeline:
             outcomes.append(Outcome.UNTRUSTED_REFERENCE)
         if any(a.support is SupportState.UNVERIFIED_REQUIRES_REVIEW for a in delivered):
             outcomes.append(Outcome.HUMAN_REVIEW_REQUIRED)
+        if gate_mismatch and delivered:
+            # Some claims were withheld because their evidence is about another entity, time or incident:
+            # the remaining answer is delivered only with human review.
+            outcomes.append(Outcome.HUMAN_REVIEW_REQUIRED)
         if not delivered:
             outcomes.append(Outcome.INSUFFICIENT_EVIDENCE)
             state = JobState.ABSTAINED.value
@@ -264,7 +287,7 @@ class GroundedPipeline:
             if not outcomes:
                 outcomes.append(Outcome.SUFFICIENT_EVIDENCE)
             state = JobState.RESULT_READY.value
-        return {"status": "ASSESSED", "outcomes": outcomes, "state": state, "assessments": assessments, "output": out}
+        return {"status": "ASSESSED", "outcomes": outcomes, "state": state, "assessments": assessments, "output": out, "grounding": grounding}
 
     # ------------------------------------------------------------------
     def _finish(
@@ -340,7 +363,7 @@ class GroundedPipeline:
             }
         result = {
             "schema": SCHEMA_RESULT,
-            "pipelineVersion": PIPELINE_VERSION,
+            "pipelineVersion": PIPELINE_VERSION if self.grounding_gate else HISTORICAL_PIPELINE_VERSION,
             "verifierVersion": VERIFIER_VERSION,
             "injectionDetectorVersion": DETECTOR_VERSION,
             "queryId": request.query_id,
@@ -393,18 +416,19 @@ class GroundedPipeline:
             "elapsedSeconds": round(time.perf_counter() - t0, 6),
             "trace": trace,
         }
+        if self.grounding_gate:
+            result["groundingGate"] = (assessed or {}).get("grounding") or {"enabled": True, "version": GATE_VERSION, "evaluated": False}
         result["resultDigest"] = result_digest(result)
         return result
 
-    @staticmethod
-    def _explanation(primary, outcomes, ctx, assessments, missing, review, abstention) -> dict[str, Any]:  # type: ignore[no-untyped-def]
+    def _explanation(self, primary, outcomes, ctx, assessments, missing, review, abstention) -> dict[str, Any]:  # type: ignore[no-untyped-def]
         return {
             "summary": f"Outcome {primary.value}; " + ", ".join(o.value for o in outcomes),
             "evidenceReferences": [
                 {"label": b.label, "chunkId": b.hit.chunk.chunk_id, "documentId": b.hit.chunk.document_id, "documentVersion": b.hit.chunk.document_version}
                 for b in (ctx.blocks if ctx else [])
             ],
-            "appliedRules": APPLIED_RULES,
+            "appliedRules": APPLIED_RULES if self.grounding_gate else {k: v for k, v in APPLIED_RULES.items() if k != "R12_GROUNDING_GATE"},
             "detectedContradictions": len(ctx.conflicts) if ctx else 0,
             "unverifiedAssumptions": [a.claim.claim_id for a in assessments if a.support is SupportState.UNVERIFIED_REQUIRES_REVIEW],
             "missingInformation": missing,

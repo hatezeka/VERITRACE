@@ -38,7 +38,8 @@ def test_s1_dev_metrics_reproduce():
 
 def test_x1_dev_result_digest_reproduces_and_counts_are_consistent():
     data, store, checks, lex = _build()
-    pipe = GroundedPipeline(store, limits=LIMITS, retriever=lex, canaries=data["canaries"])
+    # B03.01 correction: the historical profile (gate disabled) must still reproduce the published digest exactly.
+    pipe = GroundedPipeline(store, limits=LIMITS, retriever=lex, canaries=data["canaries"], grounding_gate=False)
     seen = []
     g = evaluate_generation(pipe, checks, data, mode="EXTRACTIVE_BASELINE", label="X1", on_record=seen.append)
     assert g["resultDigestsSha256"] == RECORDED_X1_DEV_DIGEST

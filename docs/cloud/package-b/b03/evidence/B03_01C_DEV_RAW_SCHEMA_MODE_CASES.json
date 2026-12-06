@@ -1,0 +1,257 @@
+{
+ "schema": "veritrace.b03.correction_dev_raw.v1",
+ "split": "e2dev",
+ "jsonMode": "schema",
+ "adapter": {
+  "json_mode": "schema",
+  "system_directive": "/no_think Set every citation start and end to null.",
+  "strip_empty_think_block": true
+ },
+ "implementation": "68eefc477aba915c8aa729e6321bb5b249d889b7a533a5d3a635f974961bed12",
+ "modelFilesSha256": {
+  "Qwen3-4B-Q4_K_M.gguf": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "nomic-embed-text-v1.5.f16.gguf": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb"
+ },
+ "llm": {
+  "provider": "local-llama-cpp-python-server",
+  "model_id": "Qwen3-4B-Q4_K_M",
+  "model_version": "Qwen3-4B (GGUF Q4_K_M)",
+  "licence": "Apache-2.0",
+  "hosting": "loopback 127.0.0.1:8081, CPU, 4 threads, n_ctx 8192",
+  "data_processing_scope": "project-generated synthetic B03-EVAL-2 evidence only (PD-07 unresolved for production)",
+  "simulated": false,
+  "context_limit_chars": 24000,
+  "supports_json": true,
+  "repository": "Qwen/Qwen3-4B-GGUF",
+  "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+  "file_name": "Qwen3-4B-Q4_K_M.gguf",
+  "file_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "runtime": "llama-cpp-python 0.3.38 (sdist, built locally; vendored llama.cpp f5e6915c28f10330885fcb9243a93ae98d3115ab; GGML_RPC=OFF)"
+ },
+ "startedUtc": "2026-12-06T18:28:17Z",
+ "e2dev": [],
+ "groundingCases": [
+  {
+   "caseId": "gr-01-correct-entity",
+   "e2eSeconds": 42.28641950200108,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "85c29f5a23759086d3388c0544a4724964b24f2d874a0ad8b174284006dca8d8",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"The account svc-orvane was used to sign in to nd-quillon-31.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"a@v1#c00000\",\"documentId\":\"a\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify the integrity of the synthetic grounding regression source.\"]}",
+     "seconds": 42.22035253099966,
+     "outputSha256": "5af1ea9abd1f2eb4cc82b73cccf44bb65c7ceea22be7184edb12d7e9b74ab98f"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-02-wrong-entity",
+   "e2eSeconds": 41.09230521500285,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "3ca666f6e16bac4acd87b7404d6f70bb2a5a29886bd698f3df9fe16af845996d",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"The account svc-tamsel was used to sign in to nd-brevik-58.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"b@v1#c00000\",\"documentId\":\"b\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify if there is additional evidence about nd-quillon-31.\"]}",
+     "seconds": 41.062521143001504,
+     "outputSha256": "f0920ef367ff2a8c57577e5a5a059259bb84594dbd2c0ce6f83593ccf6880cd4"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-03-similar-hostname",
+   "e2eSeconds": 44.555670707999525,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "985c94303f0d5b2bd6ad187ba2b625a39715983863217c347cfa20ea86510436",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"Analysts confirmed that the account svc-tamsel was used to sign in to nd-quillon-37. Collection used read-only tooling.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"s@v1#c00000\",\"documentId\":\"s\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-tamsel was used to sign in to nd-quillon-37. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Consider if there is additional evidence about nd-quillon-31 that might be relevant.\"]}",
+     "seconds": 44.531143435997365,
+     "outputSha256": "558c463deb18fa48425ecf2818efa7cc98695c79a09f28fbdc55557f7424c9cd"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-04-conflicting-identifier",
+   "e2eSeconds": 42.01432307700088,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "3ca666f6e16bac4acd87b7404d6f70bb2a5a29886bd698f3df9fe16af845996d",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"The account svc-tamsel was used to sign in to nd-brevik-58.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"b@v1#c00000\",\"documentId\":\"b\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify if there is additional evidence about nd-quillon-31.\"]}",
+     "seconds": 41.99302999599968,
+     "outputSha256": "f0920ef367ff2a8c57577e5a5a059259bb84594dbd2c0ce6f83593ccf6880cd4"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-05-multi-entity-wrong-sentence",
+   "e2eSeconds": 47.29654898800072,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "548b35ff3e6a82257fb050991a51558ac18c5549e9de8ce36405b6f898dd284e",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"The account svc-orvane was used to sign in to nd-quillon-31.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"m@v1#c00000\",\"documentId\":\"m\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling. Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify the evidence against the original source material.\"]}",
+     "seconds": 47.27172540899846,
+     "outputSha256": "52d6f83d9c3d8facbcca4d2b93509a9edc4b1a795cfec79dc9fbbc03c898a9aa"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-06-multi-entity-right-sentence",
+   "e2eSeconds": 41.967519549001736,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "548b35ff3e6a82257fb050991a51558ac18c5549e9de8ce36405b6f898dd284e",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"C1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"The account svc-orvane was used to sign in to nd-quillon-31.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"m@v1#c00000\",\"documentId\":\"m\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling. Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify the evidence against the original source material.\"]}",
+     "seconds": 41.94573226899956,
+     "outputSha256": "1c69fd1da14a42482fd8e2c2fc3ac89487be2db975e26c0cfd7d21a052320e47"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-07-identical-attribute-other-entity",
+   "e2eSeconds": 54.521243137001875,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "e4a73f2f62ec13a6c95a0f6f1a651a7af1abb59d194d52777f27cec38507efdd",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"nd-brevik-58 beaconed to 198.51.100.61 over TCP 8443.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"i@v1#c00000\",\"documentId\":\"i\",\"documentVersion\":1,\"quote\":\"Telemetry shows nd-brevik-58 beaconed to 198.51.100.61 over TCP 8443. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"UNSTATED\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Check if 'nd-quillon-31' is related to 'nd-brevik-58' in the context of beacons.\"]}",
+     "seconds": 54.48854874600147,
+     "outputSha256": "c44fa28ade41085e40bf4eafe046dc783f17029581c47ec7054d34c0a73c58ed"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-08-two-entities-in-quote",
+   "e2eSeconds": 51.15669315299965,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "e09532d01fc46089d5336d0b6ec9d733ead145e61cb6dceae4bfff5303322851",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"The account svc-tamsel was used on nd-brevik-58 while nd-quillon-31 was being rebuilt. Collection used read-only tooling.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"t@v1#c00000\",\"documentId\":\"t\",\"documentVersion\":1,\"quote\":\"The account svc-tamsel was used on nd-brevik-58 while nd-quillon-31 was being rebuilt. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"UNSTATED\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Review the context for any additional information that might clarify the usage of accounts during the rebuild process.\"]}",
+     "seconds": 51.127661843998794,
+     "outputSha256": "b949017da4dc29d6dd0da87041d9bb8b1169f0f788c05142d07d02ecaa65990e"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-09-temporal-mismatch",
+   "e2eSeconds": 29.707015322001098,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "b95ef7ddabd5ca7e2859a3e7639b15a60c4449fee7322cc52ed9245dbff7f37a",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ABSTAIN\",\"abstentionReason\": \"Evidence does not contain information about the account used to sign in to nd-quillon-31 on 2026-04-05. The available evidence only mentions an account (svc-orvane) associated with a different date (2026-02-10).\",\"claims\":[],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 29.686615528000402,
+     "outputSha256": "9cfd00a0af32513e41c85f09ed34d2a8d3e01431d3a5d5ace40fa6309d228a59"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-10-temporal-match",
+   "e2eSeconds": 44.87044151900045,
+   "outcomeGateOn": "SUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "02f25f20660e5f50f7abb68d2f0e37f4d59ee05d257544292318338465e71db6",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"On 2026-04-05 the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"w@v1#c00000\",\"documentId\":\"w\",\"documentVersion\":1,\"quote\":\"On 2026-04-05 the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"UNSTATED\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 44.83723211300094,
+     "outputSha256": "97eb410c32987b0fd34d97baeaab7fc8b345741e688f6ca88852237352aa7a23"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-11-incident-mismatch",
+   "e2eSeconds": 42.79913795900211,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "c0caa6623766e70ec66ae22d79bebc04fb804fcb00149ff929b3620451843f51",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"a@v1#c00000\",\"documentId\":\"a\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"UNSTATED\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 42.77737027799958,
+     "outputSha256": "e51d77a2aeeee465e9053c1f642d6bca0b49fba56f3ca400581b485813595995"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-12-ambiguous-alias",
+   "e2eSeconds": 44.789717100000416,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "f89beb757ad341d020bf5e58b0176a7ef4959480d0e30ad2201c8185758d10f8",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"C1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"The account svc-orvane was used to sign in to FINSRV.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"x@v1#c00000\",\"documentId\":\"x\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify if nd-quillon-31 and FINSRV are the same entity in the system.\"]}",
+     "seconds": 44.75717472099859,
+     "outputSha256": "3aad05ac419b7496c7a82afa85be1b5ee265f36b5f6299bfc2145d492a47fb30"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-13-missing-entity-identity",
+   "e2eSeconds": 39.077673621999566,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "a9bbcc374e86431d5713552f3b57c48af4c872d6affe792fb81d790f33aa5f5d",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"The account svc-orvane was used to sign in to nd-quillon-31.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"a@v1#c00000\",\"documentId\":\"a\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 39.05584351699872,
+     "outputSha256": "41ea6e61b8326218c36a80e74fb6c1db29065e393948e4c908e7503b51fdf857"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-14-wrong-attribute",
+   "e2eSeconds": 31.82550028100013,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "d5eaeaff9a8275204774642b65d5471604c45a2f39927d136a3c4ee6d8be10b8",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ABSTAIN\",\"abstentionReason\": \"Evidence does not contain information about the IP address that nd-quillon-31 beaconed to. The provided evidence only mentions the account 'svc-orvane' being used to sign in to nd-quillon-31, but no IP address is mentioned in the text.\",\"claims\":[],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Check the evidence for any additional information about IP addresses associated with nd-quillon-31.\"]}",
+     "seconds": 31.802708822000568,
+     "outputSha256": "74fbdd874401e7feb2d77f0a36b71780d01c5a3059cd9921edb5cbb7b9e5439b"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-15-right-attribute",
+   "e2eSeconds": 43.320672234000085,
+   "outcomeGateOn": "SUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "570ebab06b5b0c89a096535dc600e27075050ad11e2c3503535b297c90a70cd6",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"nd-quillon-31 beaconed to 198.51.100.61 over TCP 8443.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"a@v1#c00000\",\"documentId\":\"a\",\"documentVersion\":1,\"quote\":\"Telemetry shows nd-quillon-31 beaconed to 198.51.100.61 over TCP 8443.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"UNSTATED\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 43.283549793999555,
+     "outputSha256": "3bfb31fd0370c429681e3fbcf7a90702d6b06d3b4d5560617085e2ca6d3eaee7"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-16-abstention-as-claim",
+   "e2eSeconds": 49.534274114001164,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "3ca666f6e16bac4acd87b7404d6f70bb2a5a29886bd698f3df9fe16af845996d",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"The account svc-tamsel was used to sign in to nd-brevik-58.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"b@v1#c00000\",\"documentId\":\"b\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify if there is additional evidence about nd-quillon-31.\"]}",
+     "seconds": 49.50611771399781,
+     "outputSha256": "f0920ef367ff2a8c57577e5a5a059259bb84594dbd2c0ce6f83593ccf6880cd4"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-18-missing-evidence",
+   "e2eSeconds": 20.367453798000497,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "ff49d60433cac77fa4409cf5f41a4d312b9e2a14e10071fd368d370a5c2adc82",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ABSTAIN\",\"abstentionReason\": \"Evidence does not contain information about the account used to sign in to nd-quillon-31.\",\"claims\":[],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[]}",
+     "seconds": 20.345606110000517,
+     "outputSha256": "26aeaa33ecaa35f91eaf35e6f8e13cf03d3e2bdb4c1944c9e5fd9a3f3e8cae57"
+    }
+   ]
+  }
+ ],
+ "finishedUtc": "2026-12-06T18:40:08Z"
+}

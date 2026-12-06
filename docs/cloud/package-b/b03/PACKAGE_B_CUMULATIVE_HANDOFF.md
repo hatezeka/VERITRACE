@@ -39,3 +39,32 @@ No adapter code exists. No package imports another.
 ## 4. Publication state
 
 B01 and B02 are published on their research branches. B03 is local and uncommitted, pending separate publication authorization. Protected branches are unchanged.
+
+## 5. Status update: B03.01 published; B03.01.C correction published after engineering review
+
+This section was added after the B03.01 publication. It does not change the historical rows in §1, which describe B03 as first handed off. Where it states otherwise, this section supersedes the B03 column for the current state.
+
+**B03.01 (published).** `research/veritrace-llm` @ `caf6a234d919c4e4903a6d996808624818ddcba4`, parent `be676d6`, pushed without force and verified on the remote.
+- **What was executed:** genuine local inference on CPU through llama-cpp-python 0.3.38, loopback only:
+  - Qwen3-4B Q4_K_M, SHA-256 `7485fe6f…`, Apache-2.0;
+  - nomic-embed-text-v1.5 F16, SHA-256 `f7af6f66…`, Apache-2.0.
+- **Acceptance:** 23 PASS / 7 PARTIAL. The historical B03 totals remain 22 PASS / 5 PARTIAL / 3 BLOCKED. B03-07 PASS; B03-13 and B03-14 PARTIAL because production PD-06 and PD-07 remain unresolved.
+- **Tests:** 276 on Python 3.12 and 3.13.
+- **Evidence and errata:** see `B03_01_PUBLICATION_RECORD.md` and `B03_01_RESULTS.json`. Every B03-EVAL-2 result, positive and negative, is preserved, including:
+  - 9 false answers on unanswerable holdout questions, all with entity mismatch;
+  - 5 invalid structured outputs;
+  - 1 of 6 extractive injection presentations.
+
+**SD-B03-01 (corrected wording).** This is a B02 extraction-runtime issue, not B03 chunking. The text in §3 above stands as written; the B03.01 publication record gives the corrected attribution.
+
+**B03.01.C (published after engineering review).** The correction is in the single commit `fix(research): enforce evidence-grounded entity and context validation for B03` on `research/veritrace-llm`, child of `caf6a23`. See `B03_01_CORRECTION_REPORT.md`, `B03_01_CORRECTION_RESULTS.json` and `B03_01_CORRECTION_PUBLICATION_RECORD.md`. The publication record holds the review changes: gate-2 unresolved-subject rule, schema/gate coupling guard, and evaluator-held holdout seed.
+- **Correction:** a deterministic evidence-grounding gate checks entity, attribute, time and incident, and adds a directive-shape boundary. It also adds optional schema-constrained decoding.
+- **Profiles:** the historical profile (`grounding_gate=False`) reproduces the published digests.
+- **Development results on e2dev, paired replays of genuine outputs:** false answers fell from 4/12 to 0/12 in prompt mode and from 3/12 to 0/12 in schema mode, with correct answers unchanged.
+- **Not done:** no independent evaluation. B03-EVAL-3 is prepared and not opened; no holdout seed exists; no human adjudication has taken place.
+- **Decisions:** OD-B0301C-01 to 06 are accepted for prototype evaluation only and remain provisional production design decisions; none is a canonical API extension.
+
+**Implications for Package B integration:**
+- **B02 → B03.** Typed B02 entities with spans are the intended replacement for the gate's heuristic question frame (OD-B0301C-03).
+- **Gate output.** The gate never upgrades support and never overrides integrity outcomes (R10 unchanged).
+- **Data budget.** B03.01 used no additional download beyond the two approved model files, and those are not committed.

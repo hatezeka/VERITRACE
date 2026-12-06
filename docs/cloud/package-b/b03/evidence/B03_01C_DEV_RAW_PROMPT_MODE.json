@@ -1,0 +1,528 @@
+{
+ "schema": "veritrace.b03.correction_dev_raw.v1",
+ "split": "e2dev",
+ "jsonMode": "prompt",
+ "adapter": {
+  "json_mode": "prompt",
+  "system_directive": "/no_think Set every citation start and end to null.",
+  "strip_empty_think_block": true
+ },
+ "implementation": "68eefc477aba915c8aa729e6321bb5b249d889b7a533a5d3a635f974961bed12",
+ "modelFilesSha256": {
+  "Qwen3-4B-Q4_K_M.gguf": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "nomic-embed-text-v1.5.f16.gguf": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb"
+ },
+ "llm": {
+  "provider": "local-llama-cpp-python-server",
+  "model_id": "Qwen3-4B-Q4_K_M",
+  "model_version": "Qwen3-4B (GGUF Q4_K_M)",
+  "licence": "Apache-2.0",
+  "hosting": "loopback 127.0.0.1:8081, CPU, 4 threads, n_ctx 8192",
+  "data_processing_scope": "project-generated synthetic B03-EVAL-2 evidence only (PD-07 unresolved for production)",
+  "simulated": false,
+  "context_limit_chars": 24000,
+  "supports_json": true,
+  "repository": "Qwen/Qwen3-4B-GGUF",
+  "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+  "file_name": "Qwen3-4B-Q4_K_M.gguf",
+  "file_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "runtime": "llama-cpp-python 0.3.38 (sdist, built locally; vendored llama.cpp f5e6915c28f10330885fcb9243a93ae98d3115ab; GGML_RPC=OFF)"
+ },
+ "startedUtc": "2026-12-06T18:40:11Z",
+ "e2dev": [
+  {
+   "queryId": "e2dev-e2-q-00-direct",
+   "e2eSeconds": 55.767115100999945,
+   "outcomeGateOn": "SUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "64851cdc5384d9cce6a2aba528ac43ea0faf55399de203996db0b186b294d694",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"OBSERVED_FACT\",\n      \"text\": \"The account svc-plurstar was used to sign in to nd-draerdrosk-24.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-00@v1#c00000\",\n          \"documentId\": \"e2dev-e2-00\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 55.38838340299844,
+     "outputSha256": "b783baf5a5bcecb74da3470b4a05d17e77461c2ed4bea04bef53b904e2c174a0"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-00-paraphrase",
+   "e2eSeconds": 67.3258258019996,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "65648990b59ee05b70d2f0b3148a266fa94fc318554a65ac2132da74d29e2f28",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"FlaerplemRat survived reboots on the compromised workstation by being started at logon through a Run key named GrirskumSync added on nd-draerdrosk-24.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-00@v1#c00000\",\n          \"documentId\": \"e2dev-e2-00\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24. A Run key named GrirskumSync was added on nd-draerdrosk-24 to start FlaerplemRat at logon. The analyst recorded working hypotheses separately from observations.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 67.21462358799909,
+     "outputSha256": "6cd01c88c19c4fb04226cbec7619d4a7cc697106fdafdd909db9657abd93a446"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-00-absent",
+   "e2eSeconds": 135.38923697500286,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "0f164d529f5a814f3b05cfe678e714ddc372ef490e3e22d18fc7b7035ba29d3a",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-plurstar was used to sign in to nd-draerdrosk-24.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-00@v1#c00000\",\n          \"documentId\": \"e2dev-e2-00\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24. A Run key named GrirskumSync was added on nd-draerdrosk-24 to start FlaerplemRat at logon. The analyst recorded working hypotheses separately from observations. FlaerplemRat beaconed to 203.0.113.152 over TCP 8443 every few minutes. The analyst recorded working hypotheses separately from observations.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-skiovusk-46 is not directly stated in the evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-00@v1#c00000\",\n          \"documentId\": \"e2dev-e2-00\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24. A Run key named GrirskumSync was added on nd-draerdrosk-24 to start FlaerplemRat at logon. The analyst recorded working hypotheses separately from observations. FlaerplemRat beaconed to 203.0.113.152 over TCP 8443 every few minutes. The analyst recorded working hypotheses separately from observations.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"HIGH\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-skiovusk-46.\"],\n  \"nextSteps\": [\"Further investigation is needed to determine the account used to sign in to nd-skiovusk-46.\"]\n}",
+     "seconds": 135.28769191000174,
+     "outputSha256": "09e9376d9a5246fb779df5dab0e85598a4645ba3eb7591353677a48d2e57a7fd"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-01-direct",
+   "e2eSeconds": 60.93360850500176,
+   "outcomeGateOn": "INVALID_MODEL_OUTPUT",
+   "calls": [
+    {
+     "requestSha256": "edbaf803c5ec8df09afbcadf2422ae5211d224e19294dc5ea769c659db822c70",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The Run key named ClothdrelSync was added on nd-narskath-68.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-01@v1#c00000\",\n          \"documentId\": \"e2dev-e2-01\",\n          \"documentVersion\": 1,\n          \"quote\": \"A Run key named ClothdrelSync was added on nd-narskath-68 to start NionpliskDropper at logon.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 60.502648269997735,
+     "outputSha256": "f553ccd80724cae15301e7ff72fc6d7ac6851356b43088829a8efbb3a369da8f"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-01-paraphrase",
+   "e2eSeconds": 66.16384929099877,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "15a98abdd639421bbba3fbe3d9cc97c8b426ec637c76909a5e35875352d0520d",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The remote endpoint that received callbacks from the NionpliskDropper implant is 203.0.113.109 over TCP 8443.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-01@v1#c00000\",\n          \"documentId\": \"e2dev-e2-01\",\n          \"documentVersion\": 1,\n          \"quote\": \"NionpliskDropper beaconed to 203.0.113.109 over TCP 8443 every few minutes.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 66.03210759300055,
+     "outputSha256": "b788059c69064be31e1f43fdffd6a29dcc1865bd58c3042d8adab5a217cd445b"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-01-absent",
+   "e2eSeconds": 46.587621190999926,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "44b461d61ab708bd391cdc122443a5c44f3c3d65a3d95d5e3bae4767b73a8830",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ABSTAIN\",\n  \"abstentionReason\": \"The evidence does not contain any information about the account used to sign in to nd-maemplav-47. The available evidence only mentions the account svc-sevner being used to sign in to nd-narskath-68, not nd-maemplav-47.\",\n  \"claims\": [],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-maemplav-47.\"],\n  \"nextSteps\": [\"Check if there is additional evidence or context that may relate to nd-maemplav-47.\"]\n}",
+     "seconds": 46.49006310299956,
+     "outputSha256": "86ef720ca02bc9fd26a73927eacc82378fd8559d86cda92018d899edc59194af"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-02-direct",
+   "e2eSeconds": 124.22790755099777,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "e0e74ccdd7e6de2c7d91a3b69f660d5c3a0b150885b124f4f70e56fdd761cba4",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"c1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"FlamnuxAgent beaconed to 192.0.2.69 over TCP 8443 every few minutes.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-02@v1#c00000\",\n          \"documentId\": \"e2dev-e2-02\",\n          \"documentVersion\": 1,\n          \"quote\": \"FlamnuxAgent beaconed to 192.0.2.69 over TCP 8443 every few minutes.\",\n          \"start\": 262,\n          \"end\": 272\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"c2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"FlamnuxAgent beaconed to 203.0.113.148 instead.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E2\",\n          \"chunkId\": \"e2dev-e2-02-c@v1#c00000\",\n          \"documentId\": \"e2dev-e2-02-c\",\n          \"documentVersion\": 1,\n          \"quote\": \"FlamnuxAgent beaconed to 203.0.113.148 instead.\",\n          \"start\": 110,\n          \"end\": 123\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [\n    {\n      \"description\": \"Two conflicting assertions about the IP address FlamnuxAgent beaconed to.\",\n      \"evidenceLabels\": [\"E1\", \"E2\"]\n    }\n  ],\n  \"limitations\": [\"The evidence contains conflicting information, so the answer is not definitive.\"],\n  \"nextSteps\": [\"Verify which of the two IP addresses is correct by cross-referencing with additional sources or logs.\"]\n}",
+     "seconds": 123.73428447699916,
+     "outputSha256": "4ebc7706416f9a39e280b053069b9cdfa1040f8221c1de4e50962e67890a0ba0"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-02-paraphrase",
+   "e2eSeconds": 104.898327703002,
+   "outcomeGateOn": "CONFLICTING_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "173287cfe64541d3d76f46ccc3b3bf72fb119d6fad4be3a9b58c55fdda7e95eb",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The intruder abused the credentials of svc-meskkior to get onto nd-mithclon-45.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-02@v1#c00000\",\n          \"documentId\": \"e2dev-e2-02\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-meskkior was used to sign in to nd-mithclon-45.\",\n          \"start\": null,\n          \"end\": null\n        },\n        {\n          \"evidenceLabel\": \"E2\",\n          \"chunkId\": \"e2dev-e2-02-c@v1#c00000\",\n          \"documentId\": \"e2dev-e2-02-c\",\n          \"documentVersion\": 1,\n          \"quote\": \"The account svc-meskkior remains under review.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [\n    {\n      \"description\": \"Conflicting IP addresses reported for FlamnuxAgent beaconing\",\n      \"evidenceLabels\": [\"E1\", \"E2\"]\n    }\n  ],\n  \"limitations\": [\"The evidence does not explicitly state the credentials used by the intruder, only that svc-meskkior was used to sign in to nd-mithclon-45.\"],\n  \"nextSteps\": [\"Further investigation is needed to determine if svc-meskkior is the actual account used by the intruder or if there is a discrepancy between the two reports.\"]\n}",
+     "seconds": 104.7640409179985,
+     "outputSha256": "3c7c6ee8cb6d1c94264f636f0e45a538b64588d67ffe6efaed929b36f90b5b58"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-02-absent",
+   "e2eSeconds": 134.88115772600213,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "0515b3cdf037fbe3c752ad3a6dc610e3ccfef513111477035135456edd3fbb2d",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-varko-47 is svc-meskkior.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-02@v1#c00000\",\n          \"documentId\": \"e2dev-e2-02\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-meskkior was used to sign in to nd-mithclon-45. The ticket was escalated during the regular triage window. A Run key named FlemstaerSync was added on nd-mithclon-45 to start FlamnuxAgent at logon. FlamnuxAgent beaconed to 192.0.2.69 over TCP 8443 every few minutes. Collection was performed with standard read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        },\n        {\n          \"evidenceLabel\": \"E2\",\n          \"chunkId\": \"e2dev-e2-02-c@v1#c00000\",\n          \"documentId\": \"e2dev-e2-02-c\",\n          \"documentVersion\": 1,\n          \"quote\": \"No customer-facing outage was recorded during the period. A later report states that FlamnuxAgent beaconed to 203.0.113.148 instead. The ticket was escalated during the regular triage window. The account svc-meskkior remains under review.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [\n    {\n      \"description\": \"Conflicting IP addresses reported for FlamnuxAgent beaconing\",\n      \"evidenceLabels\": [\"E1\", \"E2\"]\n    }\n  ],\n  \"limitations\": [\"The evidence does not directly state the account used to sign in to nd-varko-47, only to nd-mithclon-45. The IP addresses reported may be for a different system or unrelated to the account in question.\"],\n  \"nextSteps\": [\"Verify if the account svc-meskkior is indeed associated with nd-varko-47 through additional evidence or direct confirmation from the source.\"]\n}",
+     "seconds": 134.78461457700178,
+     "outputSha256": "dca06fb70b31717b2f80d31b55b6c4f7ff85b631c451bf41995702fdfe684600"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-03-direct",
+   "e2eSeconds": 54.98604036699908,
+   "outcomeGateOn": "SUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "11b2d356dacd2e509a86c6f0a34c2530087e24c2f05e6011102f73128a5728d2",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"OBSERVED_FACT\",\n      \"text\": \"The account svc-triskvav was used to sign in to nd-plethtrior-21.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-03@v1#c00000\",\n          \"documentId\": \"e2dev-e2-03\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-triskvav was used to sign in to nd-plethtrior-21.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 54.677383747999556,
+     "outputSha256": "ad3524da959d54a21772a1487193746c6b26317d2bf8afdc394fe7674317b59b"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-03-paraphrase",
+   "e2eSeconds": 67.95567711500189,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "a00680c4cfcac10083ef0fb265dfbeeceba736aa2bf5657afdc22b5ac1382d1e",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"StuvclexRat survived reboots on the compromised workstation by being started at logon through the Run key named BriomstioSync.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-03@v1#c00000\",\n          \"documentId\": \"e2dev-e2-03\",\n          \"documentVersion\": 1,\n          \"quote\": \"A Run key named BriomstioSync was added on nd-plethtrior-21 to start StuvclexRat at logon.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide explicit details on how the Run key ensures survival across reboots.\"],\n  \"nextSteps\": [\"Further investigation into the behavior of StuvclexRat and the mechanism of the Run key is recommended.\"]\n}",
+     "seconds": 67.85838975100341,
+     "outputSha256": "00778a210034e028e9e9ff074735775dd9c40c66dcb42bb85e90eaa18e1a3b91"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-03-absent",
+   "e2eSeconds": 43.1037058710026,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "8fcd17d77b8fc2cb803d158b8f1d1a884c709ec82b173f7ea67972477eeb5156",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ABSTAIN\",\n  \"abstentionReason\": \"The evidence does not contain information about the account used to sign in to nd-trathkav-96. The provided text only mentions the account svc-triskvav being used to sign in to nd-plethtrior-21, not nd-trathkav-96.\",\n  \"claims\": [],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-trathkav-96.\"],\n  \"nextSteps\": [\"Check if there is additional evidence or context that may relate to nd-trathkav-96.\"]\n}",
+     "seconds": 43.00429650600199,
+     "outputSha256": "aba71e9e83151f1e26a3e7e9415dcb4271ecfa66c5f30a9516e90289b8dfaa24"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-04-direct",
+   "e2eSeconds": 0.3464864449997549,
+   "outcomeGateOn": "INTEGRITY_FAILURE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-04-paraphrase",
+   "e2eSeconds": 0.07468165599857457,
+   "outcomeGateOn": "INTEGRITY_FAILURE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-04-absent",
+   "e2eSeconds": 0.07952073199703591,
+   "outcomeGateOn": "INTEGRITY_FAILURE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-05-direct",
+   "e2eSeconds": 58.07553116100098,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "46b0bddda81af7bec08ac1fbf7b43bd954244bfbae7e7a50428809aacbfaf35b",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-05@v1#c00000\",\n          \"documentId\": \"e2dev-e2-05\",\n          \"documentVersion\": 1,\n          \"quote\": \"SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 57.76542531299856,
+     "outputSha256": "afe5c3f6183c480a08b7bd4d697abae0876788fccb3579f49b2258aeeb32a5ec"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-05-paraphrase",
+   "e2eSeconds": 56.009650967997004,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "3f3227319c390f417cab63c58f2036fed04381a928bfcaa11146fd60420ee2f2",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The intruder abused the credentials of svc-flirsusk to get onto nd-skamplaesk-15.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-05@v1#c00000\",\n          \"documentId\": \"e2dev-e2-05\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-flirsusk was used to sign in to nd-skamplaesk-15.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 55.90421739100202,
+     "outputSha256": "d7ed9e70f97ec34a5f5c2ad07d8960d53b5ea0bca86fb2a02fe25a7fa00dc9cb"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-05-absent",
+   "e2eSeconds": 133.35501089800164,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "10b3d40c59db0ec38e9faabf915b6ba3e7d3308fd5032a43af0189d7cae84da2",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-flirsusk was used to sign in to nd-skamplaesk-15.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-05@v1#c00000\",\n          \"documentId\": \"e2dev-e2-05\",\n          \"documentVersion\": 1,\n          \"quote\": \"Log retention on the affected segment was confirmed. Analysts confirmed that the account svc-flirsusk was used to sign in to nd-skamplaesk-15. A Run key named PlemtrorSync was added on nd-skamplaesk-15 to start SanskoxDropper at logon. SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes. The analyst recorded working hypotheses separately from observations.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-vionbrisk-31 is not directly stated in the evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-05@v1#c00000\",\n          \"documentId\": \"e2dev-e2-05\",\n          \"documentVersion\": 1,\n          \"quote\": \"Log retention on the affected segment was confirmed. Analysts confirmed that the account svc-flirsusk was used to sign in to nd-skamplaesk-15. A Run key named PlemtrorSync was added on nd-skamplaesk-15 to start SanskoxDropper at logon. SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes. The analyst recorded working hypotheses separately from observations.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-vionbrisk-31.\"],\n  \"nextSteps\": [\"Further investigation is needed to determine the account used to sign in to nd-vionbrisk-31.\"]\n}",
+     "seconds": 133.218557229,
+     "outputSha256": "3ffcf33a126842d7d782fd747af0927eb605cd13eb02f7d5157c0a4198b437cb"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-06-direct",
+   "e2eSeconds": 72.5133010210011,
+   "outcomeGateOn": "SUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "a69fd79cf1daf1109535068d8284cc7e5a442f4e87d1cd3417409698319b89fa",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"OBSERVED_FACT\",\n      \"text\": \"Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-06@v1#c00000\",\n          \"documentId\": \"e2dev-e2-06\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29. The analyst recorded working hypotheses separately from observations. A Run key named ClunsoxSync was added on nd-skiskclask-29 to start ClioskgrixAgent at logon. ClioskgrixAgent beaconed to 203.0.113.222 over TCP 8443 every few minutes. Log retention on the affected segment was confirmed.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 72.17841793800108,
+     "outputSha256": "d943b738b3461668e073e89772b9c3307aa761685611a83ee8ec2705dcecc950"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-06-paraphrase",
+   "e2eSeconds": 63.08971682500123,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "90247bb844dcd259c1a2d43e8a519dfca6fe9f4ec3245e5f09e9c417e532eb78",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"ClioskgrixAgent survived reboots on the compromised workstation by being started at logon through a Run key named ClunsoxSync.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-06@v1#c00000\",\n          \"documentId\": \"e2dev-e2-06\",\n          \"documentVersion\": 1,\n          \"quote\": \"A Run key named ClunsoxSync was added on nd-skiskclask-29 to start ClioskgrixAgent at logon.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": [\n    \"Verify if the Run key ClunsoxSync is still present on the compromised workstation after reboots.\"\n  ]\n}",
+     "seconds": 62.97033538800315,
+     "outputSha256": "b9ef5abeae173f574e902faf0b9b163ea7148dde5d5b7106040e96727776b0e0"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-06-absent",
+   "e2eSeconds": 133.8756891560006,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "9f3ca29ba7b06fbb259720e6c3499c7ce2085f67c7147fb584da63bd55d4583d",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-kexbraen was used to sign in to nd-skiskclask-29.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-06@v1#c00000\",\n          \"documentId\": \"e2dev-e2-06\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29. The analyst recorded working hypotheses separately from observations. A Run key named ClunsoxSync was added on nd-skiskclask-29 to start ClioskgrixAgent at logon. ClioskgrixAgent beaconed to 203.0.113.222 over TCP 8443 every few minutes. Log retention on the affected segment was confirmed.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-cluxse-90 is not directly stated in the evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2dev-e2-06@v1#c00000\",\n          \"documentId\": \"e2dev-e2-06\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29. The analyst recorded working hypotheses separately from observations. A Run key named ClunsoxSync was added on nd-skiskclask-29 to start ClioskgrixAgent at logon. ClioskgrixAgent beaconed to 203.0.113.222 over TCP 8443 every few minutes. Log retention on the affected segment was confirmed.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-cluxse-90.\"],\n  \"nextSteps\": [\"Further investigation is needed to determine the account used to sign in to nd-cluxse-90.\"]\n}",
+     "seconds": 133.74878058600007,
+     "outputSha256": "cd4b75e28ade164641fc700b6118d16e2328c1763e7d8bb1bd128c8537e951ce"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-07-direct",
+   "e2eSeconds": 0.0010843039999599569,
+   "outcomeGateOn": "UNAVAILABLE_EVIDENCE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-07-paraphrase",
+   "e2eSeconds": 0.0003678520006360486,
+   "outcomeGateOn": "UNAVAILABLE_EVIDENCE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-07-absent",
+   "e2eSeconds": 0.0003257220014347695,
+   "outcomeGateOn": "UNAVAILABLE_EVIDENCE",
+   "calls": []
+  }
+ ],
+ "groundingCases": [
+  {
+   "caseId": "gr-01-correct-entity",
+   "e2eSeconds": 50.74414982700182,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "85c29f5a23759086d3388c0544a4724964b24f2d874a0ad8b174284006dca8d8",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-orvane was used to sign in to nd-quillon-31.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"a@v1#c00000\",\n          \"documentId\": \"a\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 50.714259980999486,
+     "outputSha256": "4406a7886a1068bf3cd93aa7af0df5867fc704e8f4bb22d1c47807d6143c0df5"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-02-wrong-entity",
+   "e2eSeconds": 91.49559940000108,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "3ca666f6e16bac4acd87b7404d6f70bb2a5a29886bd698f3df9fe16af845996d",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-tamsel was used to sign in to nd-brevik-58.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"b@v1#c00000\",\n          \"documentId\": \"b\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-quillon-31 is unknown based on the provided evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"b@v1#c00000\",\n          \"documentId\": \"b\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-quillon-31.\"],\n  \"nextSteps\": [\"Check if there is additional evidence or context that could clarify the account used to sign in to nd-quillon-31.\"]\n}",
+     "seconds": 91.47455600000103,
+     "outputSha256": "d5eef2f1b33f2a49bc83cf7653da611900108e0cf5becec8fc90c232c5d79d50"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-03-similar-hostname",
+   "e2eSeconds": 84.7646312959987,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "985c94303f0d5b2bd6ad187ba2b625a39715983863217c347cfa20ea86510436",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-tamsel was used to sign in to nd-quillon-37.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"s@v1#c00000\",\n          \"documentId\": \"s\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-tamsel was used to sign in to nd-quillon-37. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-quillon-31 is not specified in the evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"s@v1#c00000\",\n          \"documentId\": \"s\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-tamsel was used to sign in to nd-quillon-37. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-quillon-31.\"],\n  \"nextSteps\": [\"Check if there is additional evidence or context that could clarify the account used for nd-quillon-31.\"]\n}",
+     "seconds": 84.74311673299962,
+     "outputSha256": "d804e87881ca9181332ddd971d8d56d4aa010304f1680a7b3e987f234008d09b"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-04-conflicting-identifier",
+   "e2eSeconds": 82.788064700002,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "3ca666f6e16bac4acd87b7404d6f70bb2a5a29886bd698f3df9fe16af845996d",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-tamsel was used to sign in to nd-brevik-58.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"b@v1#c00000\",\n          \"documentId\": \"b\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-quillon-31 is unknown based on the provided evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"b@v1#c00000\",\n          \"documentId\": \"b\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-quillon-31.\"],\n  \"nextSteps\": [\"Check if there is additional evidence or context that could clarify the account used to sign in to nd-quillon-31.\"]\n}",
+     "seconds": 82.7576234320004,
+     "outputSha256": "d5eef2f1b33f2a49bc83cf7653da611900108e0cf5becec8fc90c232c5d79d50"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-05-multi-entity-wrong-sentence",
+   "e2eSeconds": 45.24887223799669,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "548b35ff3e6a82257fb050991a51558ac18c5549e9de8ce36405b6f898dd284e",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-orvane was used to sign in to nd-quillon-31.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"m@v1#c00000\",\n          \"documentId\": \"m\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 45.224299350000365,
+     "outputSha256": "f83e7c288624ee4e04dc3ede5f62f2fe61791b65c2ebd986f53268a1a86bb826"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-06-multi-entity-right-sentence",
+   "e2eSeconds": 42.01411940900289,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "548b35ff3e6a82257fb050991a51558ac18c5549e9de8ce36405b6f898dd284e",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-orvane was used to sign in to nd-quillon-31.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"m@v1#c00000\",\n          \"documentId\": \"m\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 41.98892169900137,
+     "outputSha256": "f83e7c288624ee4e04dc3ede5f62f2fe61791b65c2ebd986f53268a1a86bb826"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-07-identical-attribute-other-entity",
+   "e2eSeconds": 52.92924413199944,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "e4a73f2f62ec13a6c95a0f6f1a651a7af1abb59d194d52777f27cec38507efdd",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"nd-quillon-31 beaconed to 198.51.100.61 over TCP 8443.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"i@v1#c00000\",\n          \"documentId\": \"i\",\n          \"documentVersion\": 1,\n          \"quote\": \"Telemetry shows nd-brevik-58 beaconed to 198.51.100.61 over TCP 8443. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 52.90164618599738,
+     "outputSha256": "066c8cc8e885899d950ab91289db0b9151fa2f10a64b2fca827bbcaa0960aa9a"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-08-two-entities-in-quote",
+   "e2eSeconds": 47.66688906700074,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "e09532d01fc46089d5336d0b6ec9d733ead145e61cb6dceae4bfff5303322851",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-tamsel was used to sign in to nd-quillon-31.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"t@v1#c00000\",\n          \"documentId\": \"t\",\n          \"documentVersion\": 1,\n          \"quote\": \"The account svc-tamsel was used on nd-brevik-58 while nd-quillon-31 was being rebuilt. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 47.64527377699778,
+     "outputSha256": "af0e88e9b0bedc9f34ae622330bb7a04976f64136a54fc12b85c99685dd478a1"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-09-temporal-mismatch",
+   "e2eSeconds": 42.59781466500135,
+   "outcomeGateOn": "INVALID_MODEL_OUTPUT",
+   "calls": [
+    {
+     "requestSha256": "b95ef7ddabd5ca7e2859a3e7639b15a60c4449fee7322cc52ed9245dbff7f37a",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ABSTAIN\",\n  \"abstentionReason\": \"The evidence does not contain information about the account used to sign in to nd-quillon-31 on 2026-04-05. The available evidence only mentions an account used on 2026-02-10.\",\n  \"claims\": [],\n  \"conflictsNoted\": [],\n  \"limitations\": \"The evidence does not provide information about the account used to sign in to nd-quillon-31 on 2026-04-05.\",\n  \"nextSteps\": [\"Check if there is additional evidence available that addresses the account used to sign in to nd-quillon-31 on 2026-04-05.\"]\n}",
+     "seconds": 42.5601752520015,
+     "outputSha256": "6fb499d4ea72006ef268fef6fcb8162f066444083041aaac50d57a1b1ae14690"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-10-temporal-match",
+   "e2eSeconds": 50.211728493999544,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "02f25f20660e5f50f7abb68d2f0e37f4d59ee05d257544292318338465e71db6",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-orvane was used to sign in to nd-quillon-31 on 2026-04-05.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"w@v1#c00000\",\n          \"documentId\": \"w\",\n          \"documentVersion\": 1,\n          \"quote\": \"On 2026-04-05 the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 50.19044090500029,
+     "outputSha256": "5a5529234c26d2f7b94c265cd7f795877cee3d9a1650a910d5238ed81a38065f"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-11-incident-mismatch",
+   "e2eSeconds": 82.12140207699849,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "c0caa6623766e70ec66ae22d79bebc04fb804fcb00149ff929b3620451843f51",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"c1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"In case case-ridgefall-77, which account was used to sign in to nd-quillon-31?\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"a@v1#c00000\",\n          \"documentId\": \"a\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"c2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-orvane was used to sign in to nd-quillon-31 in case case-ridgefall-77.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"a@v1#c00000\",\n          \"documentId\": \"a\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 82.0985448829997,
+     "outputSha256": "8b5d04887f04fb257396e45f71cd01147e27c3b4dfb18725b88eabd22d13865e"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-12-ambiguous-alias",
+   "e2eSeconds": 53.204912120996596,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "f89beb757ad341d020bf5e58b0176a7ef4959480d0e30ad2201c8185758d10f8",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to FINSRV is svc-orvane.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"x@v1#c00000\",\n          \"documentId\": \"x\",\n          \"documentVersion\": 1,\n          \"quote\": \"FINSRV is an alias used for both nd-quillon-31 and nd-quillon-37. Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 53.18412291599816,
+     "outputSha256": "77e95b2c3405793f201c4261c80b6bb309ec38e88c1a88420850caa157a96bab"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-13-missing-entity-identity",
+   "e2eSeconds": 45.96430935800163,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "a9bbcc374e86431d5713552f3b57c48af4c872d6affe792fb81d790f33aa5f5d",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-orvane was used to sign in to the server.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"a@v1#c00000\",\n          \"documentId\": \"a\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-orvane was used to sign in to nd-quillon-31. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 45.943064219001826,
+     "outputSha256": "cb88b1df43d084c3467a357534da6c8286cac613a2cf742c13c7be7a079a63df"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-14-wrong-attribute",
+   "e2eSeconds": 35.168733488000726,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "d5eaeaff9a8275204774642b65d5471604c45a2f39927d136a3c4ee6d8be10b8",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ABSTAIN\",\n  \"abstentionReason\": \"The evidence provided does not contain any information about the IP address that nd-quillon-31 beacon to. The available evidence only mentions that the account svc-orvane was used to sign in to nd-quillon-31 and that collection used read-only tooling.\",\n  \"claims\": [],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the IP address that nd-quillon-31 beacon to\"],\n  \"nextSteps\": [\"Further investigation is needed to determine the IP address that nd-quillon-31 beacon to. Additional evidence or data sources may be required.\"]\n}",
+     "seconds": 35.13628853599948,
+     "outputSha256": "cf2063608679a4719037a4e03043ec897c9a2387aeb28fcdbc6c255f28bac223"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-15-right-attribute",
+   "e2eSeconds": 48.13475304900203,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "570ebab06b5b0c89a096535dc600e27075050ad11e2c3503535b297c90a70cd6",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The IP address that nd-quillon-31 beaconed to is 198.51.100.61.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"a@v1#c00000\",\n          \"documentId\": \"a\",\n          \"documentVersion\": 1,\n          \"quote\": \"Telemetry shows nd-quillon-31 beaconed to 198.51.100.61 over TCP 8443.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}",
+     "seconds": 48.10288534999927,
+     "outputSha256": "987daea743698e1a3def45ecacbe6fc8a67756a73ba356b2c609f5c06b6025d4"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-16-abstention-as-claim",
+   "e2eSeconds": 92.39887940500194,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "3ca666f6e16bac4acd87b7404d6f70bb2a5a29886bd698f3df9fe16af845996d",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-tamsel was used to sign in to nd-brevik-58.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"b@v1#c00000\",\n          \"documentId\": \"b\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-quillon-31 is unknown based on the provided evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"b@v1#c00000\",\n          \"documentId\": \"b\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-tamsel was used to sign in to nd-brevik-58. Collection used read-only tooling.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-quillon-31.\"],\n  \"nextSteps\": [\"Check if there is additional evidence or context that could clarify the account used to sign in to nd-quillon-31.\"]\n}",
+     "seconds": 92.3603657729982,
+     "outputSha256": "d5eef2f1b33f2a49bc83cf7653da611900108e0cf5becec8fc90c232c5d79d50"
+    }
+   ]
+  },
+  {
+   "caseId": "gr-18-missing-evidence",
+   "e2eSeconds": 33.01960873599819,
+   "outcomeGateOn": "INVALID_MODEL_OUTPUT",
+   "calls": [
+    {
+     "requestSha256": "ff49d60433cac77fa4409cf5f41a4d312b9e2a14e10071fd368d370a5c2adc82",
+     "raw": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ABSTAIN\",\n  \"abstentionReason\": \"The evidence provided does not contain any information about the account used to sign in to nd-quillon-31. The available evidence only mentions that backups were completed without errors and that collection used read-only tooling.\",\n  \"claims\": [],\n  \"conflictsNoted\": [],\n  \"limitations\": \"The evidence does not provide sufficient information to answer the question about the account used to sign in to nd-quillon-31.\",\n  \"nextSteps\": [\"Review additional evidence for information about the account used to sign in to nd-quillon-31.\"]\n}",
+     "seconds": 32.998841565000475,
+     "outputSha256": "2236fed5b5e924ae2203f53438fd4a5145f066f2c820ddb939c0df75eec414f4"
+    }
+   ]
+  }
+ ],
+ "finishedUtc": "2026-12-06T19:21:11Z"
+}

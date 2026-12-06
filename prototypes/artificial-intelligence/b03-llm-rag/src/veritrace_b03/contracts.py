@@ -97,6 +97,8 @@ class SupportState(str, enum.Enum):
     UNSUPPORTED_NO_VALID_CITATION = "UNSUPPORTED_NO_VALID_CITATION"
     CONFLICTING_EVIDENCE_CITED = "CONFLICTING_EVIDENCE_CITED"
     WITHHELD_INTEGRITY = "WITHHELD_INTEGRITY"
+    # B03.01 correction (prototype extension, open design decision OD-B0301C-01):
+    WITHHELD_GROUNDING_MISMATCH = "WITHHELD_GROUNDING_MISMATCH"  # cited evidence is about another entity, time or incident
 
 
 class CitationStatus(str, enum.Enum):

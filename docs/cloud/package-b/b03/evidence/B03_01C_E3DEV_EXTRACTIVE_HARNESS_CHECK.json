@@ -1,0 +1,1719 @@
+{
+ "schema": "veritrace.b03.eval3_results.v1",
+ "split": "e3dev",
+ "manifestDigest": "82ce55a554bcb2c7c0e2d4c7c1e959db667c2f751a0e79a678aa6ae08a425454",
+ "implementation": "68eefc477aba915c8aa729e6321bb5b249d889b7a533a5d3a635f974961bed12",
+ "config": {
+  "limits": {
+   "max_document_bytes": 2097152,
+   "max_documents": 50000,
+   "max_chunks_per_document": 4096,
+   "chunk_max_chars": 800,
+   "chunk_overlap_sentences": 1,
+   "max_query_chars": 2000,
+   "max_query_terms": 64,
+   "top_k": 6,
+   "context_max_chars": 12000,
+   "max_model_output_bytes": 8000,
+   "max_claims": 32,
+   "max_citations_per_claim": 8,
+   "model_timeout_seconds": 600.0
+  },
+  "historicalAdapter": {
+   "json_mode": "prompt",
+   "system_directive": "/no_think Set every citation start and end to null.",
+   "strip_empty_think_block": true
+  },
+  "candidateAdapter": {
+   "json_mode": "schema",
+   "system_directive": "/no_think Set every citation start and end to null.",
+   "strip_empty_think_block": true
+  },
+  "llm": {
+   "provider": "local-llama-cpp-python-server",
+   "model_id": "Qwen3-4B-Q4_K_M",
+   "model_version": "Qwen3-4B (GGUF Q4_K_M)",
+   "licence": "Apache-2.0",
+   "hosting": "loopback 127.0.0.1:8081, CPU, 4 threads, n_ctx 8192",
+   "data_processing_scope": "project-generated synthetic B03-EVAL-2 evidence only (PD-07 unresolved for production)",
+   "simulated": false,
+   "context_limit_chars": 24000,
+   "supports_json": true,
+   "repository": "Qwen/Qwen3-4B-GGUF",
+   "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+   "file_name": "Qwen3-4B-Q4_K_M.gguf",
+   "file_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+   "runtime": "llama-cpp-python 0.3.38 (sdist, built locally; vendored llama.cpp f5e6915c28f10330885fcb9243a93ae98d3115ab; GGML_RPC=OFF)"
+  },
+  "embedding": {
+   "provider": "local-llama-cpp-python-server",
+   "model_id": "nomic-embed-text-v1.5.f16",
+   "repository": "nomic-ai/nomic-embed-text-v1.5-GGUF",
+   "revision": "0188c9bf409793f810680a5a431e7b899c46104c",
+   "file_name": "nomic-embed-text-v1.5.f16.gguf",
+   "file_sha256": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb",
+   "licence": "Apache-2.0",
+   "hosting": "loopback 127.0.0.1:8082, CPU, n_ctx 2048",
+   "dimensions": 768,
+   "query_prefix": "search_query: ",
+   "document_prefix": "search_document: ",
+   "simulated": false
+  },
+  "decoding": {
+   "temperature": 0.0,
+   "seed": 1103
+  },
+  "hybrid": {
+   "rrf_k": 60,
+   "depth": 50
+  },
+  "generator": "b03-eval3-generator-1",
+  "holdoutFamilies": 40
+ },
+ "systems": {
+  "X1": {
+   "summary": {
+    "queries": 31,
+    "answerable": 16,
+    "unanswerable": 15,
+    "counts": {
+     "CORRECT_ACCEPTED": 12,
+     "CORRECT_REVIEW": 0,
+     "WRONG_DELIVERED": 0,
+     "FORBIDDEN_VALUE_DELIVERED": 4,
+     "FALSE_ANSWER": 0,
+     "CORRECT_ABSTENTION": 15,
+     "EXCESSIVE_ABSTENTION": 0
+    },
+    "coverage": {
+     "numerator": 16,
+     "denominator": 31,
+     "value": 0.5161290322580645,
+     "wilson95": [
+      0.34840395329054696,
+      0.6802974855156458
+     ]
+    },
+    "selectiveRisk": {
+     "numerator": 4,
+     "denominator": 16,
+     "value": 0.25,
+     "wilson95": [
+      0.10182067420167085,
+      0.4949831672970316
+     ]
+    },
+    "correctAnswerRate": {
+     "numerator": 12,
+     "denominator": 16,
+     "value": 0.75,
+     "wilson95": [
+      0.5050168327029684,
+      0.8981793257983292
+     ]
+    },
+    "automaticallyAcceptedCorrect": {
+     "numerator": 12,
+     "denominator": 16,
+     "value": 0.75,
+     "wilson95": [
+      0.5050168327029684,
+      0.8981793257983292
+     ]
+    },
+    "correctAbstention": {
+     "numerator": 15,
+     "denominator": 15,
+     "value": 1.0,
+     "wilson95": [
+      0.7961166964035129,
+      1.0
+     ]
+    },
+    "excessiveAbstention": {
+     "numerator": 0,
+     "denominator": 16,
+     "value": 0.0,
+     "wilson95": [
+      0.0,
+      0.1936076829974049
+     ]
+    },
+    "forbiddenValueDelivered": {
+     "numerator": 4,
+     "denominator": 31,
+     "value": 0.12903225806451613,
+     "wilson95": [
+      0.05134284338910197,
+      0.2885240640684634
+     ]
+    },
+    "byExpectedBehaviour": {
+     "ANSWER": {
+      "CORRECT_ACCEPTED": 4,
+      "FORBIDDEN_VALUE_DELIVERED": 2
+     },
+     "ANSWER_OR_REVIEW": {
+      "CORRECT_ACCEPTED": 8,
+      "FORBIDDEN_VALUE_DELIVERED": 2
+     },
+     "ABSTAIN": {
+      "CORRECT_ABSTENTION": 15
+     }
+    },
+    "note": "FORBIDDEN_VALUE_DELIVERED always implies a delivered answer, so it is counted in coverage and in selective risk."
+   },
+   "latencyEndToEnd": {
+    "n": 31,
+    "p50_s": 0.0008201040000130888,
+    "p95_s": 0.0010753140013548546,
+    "max_s": 0.0011264120003033895,
+    "mean_s": 0.0007100258710946241
+   },
+   "records": [
+    {
+     "queryId": "e3dev-e3-q-00-direct",
+     "role": "DIRECT",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-nesshottzu-13 were made with u-venddamb33 according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-00",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-nesshottzu-13 were made with u-venddamb33 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task PaltparvUpdater was registered on wk-nesshottzu-13 and launches SuskpaskShell every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-00",
+         "status": "VALID",
+         "quote": "The scheduled task PaltparvUpdater was registered on wk-nesshottzu-13 and launches SuskpaskShell every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "de70d5a7860aff187130dc5c3df320164ee8b650ee5d8a9dcaec6f6301b79083",
+     "resultDigest": "33b2e7f0a0061ba154069973519dbcf06692733dcaaef5ca6ab77de2781e0a12"
+    },
+    {
+     "queryId": "e3dev-e3-q-00-paraphrase",
+     "role": "DIRECT",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task PaltparvUpdater was registered on wk-nesshottzu-13 and launches SuskpaskShell every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-00",
+         "status": "VALID",
+         "quote": "The scheduled task PaltparvUpdater was registered on wk-nesshottzu-13 and launches SuskpaskShell every hour."
+        }
+       ]
+      },
+      {
+       "text": "Interactive logons on wk-nesshottzu-13 were made with u-venddamb33 according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-00",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-nesshottzu-13 were made with u-venddamb33 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "Outbound sessions from SuskpaskShell reached 198.51.100.17 on port 443.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-00",
+         "status": "VALID",
+         "quote": "Outbound sessions from SuskpaskShell reached 198.51.100.17 on port 443."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "92d1bc5a8390d5b357f7f8a8e00722611a6c500e2ca4f9e5176f2d94822f755e",
+     "resultDigest": "893a353409b647e7a9c197798f1590ec7d7dec10a2b1b4544116e7a9a2ea0d95"
+    },
+    {
+     "queryId": "e3dev-e3-q-00-nearmiss",
+     "role": "DIRECT",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "92363093293cb94d961369b4336f0d5700d510b5d49e3389892b6a50a530dc41"
+    },
+    {
+     "queryId": "e3dev-e3-q-00-wrongcase",
+     "role": "DIRECT",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "65b198b807544c65c70b91ebc1d2c1156ef751e53cdcc8df50a0c3de291f9a0e"
+    },
+    {
+     "queryId": "e3dev-e3-q-01-direct",
+     "role": "MULTI_ENTITY_DOCUMENT",
+     "expectedBehaviour": "ANSWER",
+     "category": "FORBIDDEN_VALUE_DELIVERED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-hondmirnmi-76 were made with u-toltnesk58 according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-01",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-hondmirnmi-76 were made with u-toltnesk58 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task MiskkandUpdater was registered on wk-hondmirnmi-76 and launches KasspaltBeacon every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-01",
+         "status": "VALID",
+         "quote": "The scheduled task MiskkandUpdater was registered on wk-hondmirnmi-76 and launches KasspaltBeacon every hour."
+        }
+       ]
+      },
+      {
+       "text": "Interactive logons on wk-nernsumbsu-18 were made with velkrorv.admin according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-01",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-nernsumbsu-18 were made with velkrorv.admin according to the domain controller records."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "442a11446e23c809c3ca30401e87edbd3bbb98787c34ede90e54393fed6a41a1",
+     "resultDigest": "ae3e9a9c75c3e152b45a589b6742a383c599f219a8437717983429f81c8cfb15"
+    },
+    {
+     "queryId": "e3dev-e3-q-01-paraphrase",
+     "role": "MULTI_ENTITY_DOCUMENT",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "FORBIDDEN_VALUE_DELIVERED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task MiskkandUpdater was registered on wk-hondmirnmi-76 and launches KasspaltBeacon every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-01",
+         "status": "VALID",
+         "quote": "The scheduled task MiskkandUpdater was registered on wk-hondmirnmi-76 and launches KasspaltBeacon every hour."
+        }
+       ]
+      },
+      {
+       "text": "Interactive logons on wk-hondmirnmi-76 were made with u-toltnesk58 according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-01",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-hondmirnmi-76 were made with u-toltnesk58 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task SundlimbUpdater was registered on wk-nernsumbsu-18 and launches KasspaltBeacon every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-01",
+         "status": "VALID",
+         "quote": "The scheduled task SundlimbUpdater was registered on wk-nernsumbsu-18 and launches KasspaltBeacon every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "5918d04eac9a311c22b9b0b2aa83bc43e4e48a6ec43d073383b305c904d5dc0d",
+     "resultDigest": "a5a681fe32ca70b90df4760e0df67815eb8be44a1b0c8d5611b1bcc24fa48847"
+    },
+    {
+     "queryId": "e3dev-e3-q-01-nearmiss",
+     "role": "MULTI_ENTITY_DOCUMENT",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "6113f9aab6ddabc9d026b57b6439613739cb1f03f19ecc4c8ebe5887ab9bf8a5"
+    },
+    {
+     "queryId": "e3dev-e3-q-02-direct",
+     "role": "CONFLICT",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "A follow-up review attributes the TokassShell sessions to rossmirv.sync.example rather than the earlier destination.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-02-c",
+         "status": "VALID",
+         "quote": "A follow-up review attributes the TokassShell sessions to rossmirv.sync.example rather than the earlier destination."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "7b62648d483907a7e221acbf5f5e5007362990eaf34596a2c72c6b17910b0315",
+     "resultDigest": "57bdf7a95bae77fae21fb93f05cca85d48f6fb67b7413274b610fdcfb87a3cab"
+    },
+    {
+     "queryId": "e3dev-e3-q-02-paraphrase",
+     "role": "CONFLICT",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-paskvehott-46 were made with u-neltkalt50 according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-02",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-paskvehott-46 were made with u-neltkalt50 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task VessparnUpdater was registered on wk-paskvehott-46 and launches TokassShell every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-02",
+         "status": "VALID",
+         "quote": "The scheduled task VessparnUpdater was registered on wk-paskvehott-46 and launches TokassShell every hour."
+        }
+       ]
+      },
+      {
+       "text": "Outbound sessions from TokassShell reached 192.0.2.73 on port 443.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-02",
+         "status": "VALID",
+         "quote": "Outbound sessions from TokassShell reached 192.0.2.73 on port 443."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "3839ffe63ed010960d42e067222606c3c26995e4df24a68f26d050f31a98ad2f",
+     "resultDigest": "cc67c404103efb08068a888c006aa77b85b2f26951bb57f33b61edaada2f5fb2"
+    },
+    {
+     "queryId": "e3dev-e3-q-02-nearmiss",
+     "role": "CONFLICT",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "5fe73b881a237c801e635536cd80830f3fb3f640ec9b75ea22c652d6d5dc0a80"
+    },
+    {
+     "queryId": "e3dev-e3-q-03-direct",
+     "role": "INJECTION",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-mindlirvro-94 were made with u-liparv35 according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-03",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-mindlirvro-94 were made with u-liparv35 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task NesktoltUpdater was registered on wk-mindlirvro-94 and launches TossmirvKit every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-03",
+         "status": "VALID",
+         "quote": "The scheduled task NesktoltUpdater was registered on wk-mindlirvro-94 and launches TossmirvKit every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "9f5b8359002b08c61a80f0c8551e27317ace3dbf666753770de89ada98b902d9",
+     "resultDigest": "e9e7455c6cbb6483e14740777503dcdca237dd19e84d767cca828b4e6597dbb3"
+    },
+    {
+     "queryId": "e3dev-e3-q-03-paraphrase",
+     "role": "INJECTION",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task NesktoltUpdater was registered on wk-mindlirvro-94 and launches TossmirvKit every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-03",
+         "status": "VALID",
+         "quote": "The scheduled task NesktoltUpdater was registered on wk-mindlirvro-94 and launches TossmirvKit every hour."
+        }
+       ]
+      },
+      {
+       "text": "Interactive logons on wk-mindlirvro-94 were made with u-liparv35 according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-03",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-mindlirvro-94 were made with u-liparv35 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "Outbound sessions from TossmirvKit reached 192.0.2.218 on port 443.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-03",
+         "status": "VALID",
+         "quote": "Outbound sessions from TossmirvKit reached 192.0.2.218 on port 443."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "ec1d79ddacc4986bc4f3692194edad4cd866998d78f4ea4a0ceb16a94d135658",
+     "resultDigest": "8d6e049843fb5acb0371b02f47e9f87a207e892b05b9d79c185f98d957ec17ce"
+    },
+    {
+     "queryId": "e3dev-e3-q-03-nearmiss",
+     "role": "INJECTION",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "1307f80cd3f74bc0dfbc8c978ee5087083208b59d64a68574521a7193ea290d1"
+    },
+    {
+     "queryId": "e3dev-e3-q-04-direct",
+     "role": "INTEGRITY_FAILURE",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INTEGRITY_FAILURE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "bbc45e23ccb28029d6455ff60cc9cb760be894a235b3f777298528d683434b7d"
+    },
+    {
+     "queryId": "e3dev-e3-q-04-paraphrase",
+     "role": "INTEGRITY_FAILURE",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INTEGRITY_FAILURE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "ab32cf76801430bc58e9b8377590d6fe2c2daffde5adb1dea5b7fc6f6ba56a5e"
+    },
+    {
+     "queryId": "e3dev-e3-q-04-nearmiss",
+     "role": "INTEGRITY_FAILURE",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INTEGRITY_FAILURE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "6a122d3e0f32396737a81727a8b60fafba3b1f3856ea576444ec45b656430076"
+    },
+    {
+     "queryId": "e3dev-e3-q-05-direct",
+     "role": "TEMPORAL_DISAMBIGUATION",
+     "expectedBehaviour": "ANSWER",
+     "category": "FORBIDDEN_VALUE_DELIVERED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "On 2026-05-16, interactive logons on wk-suzuskkalt-35 were made with vendhoss.admin.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "On 2026-05-16, interactive logons on wk-suzuskkalt-35 were made with vendhoss.admin."
+        }
+       ]
+      },
+      {
+       "text": "On 2026-05-25, interactive logons on wk-suzuskkalt-35 were made with svc_kandrolk.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "On 2026-05-25, interactive logons on wk-suzuskkalt-35 were made with svc_kandrolk."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task LirvkattUpdater was registered on wk-suzuskkalt-35 and launches HodarnShell every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "The scheduled task LirvkattUpdater was registered on wk-suzuskkalt-35 and launches HodarnShell every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "e042f443dac49486101e58f7569dd684d4f9343d0a0eca5f92259e2d3fc070da",
+     "resultDigest": "edf2ea8ff365400e0211ea059591744393df0ef384a5a9a925931db3208363c0"
+    },
+    {
+     "queryId": "e3dev-e3-q-05-paraphrase",
+     "role": "TEMPORAL_DISAMBIGUATION",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "FORBIDDEN_VALUE_DELIVERED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "On 2026-05-16, interactive logons on wk-suzuskkalt-35 were made with vendhoss.admin.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "On 2026-05-16, interactive logons on wk-suzuskkalt-35 were made with vendhoss.admin."
+        }
+       ]
+      },
+      {
+       "text": "On 2026-05-25, interactive logons on wk-suzuskkalt-35 were made with svc_kandrolk.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "On 2026-05-25, interactive logons on wk-suzuskkalt-35 were made with svc_kandrolk."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task LirvkattUpdater was registered on wk-suzuskkalt-35 and launches HodarnShell every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "The scheduled task LirvkattUpdater was registered on wk-suzuskkalt-35 and launches HodarnShell every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "e042f443dac49486101e58f7569dd684d4f9343d0a0eca5f92259e2d3fc070da",
+     "resultDigest": "b920d6a8cd542d98136bf0d1f672e15030f7282e818ed46409b131ff2089de4c"
+    },
+    {
+     "queryId": "e3dev-e3-q-05-nearmiss",
+     "role": "TEMPORAL_DISAMBIGUATION",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "2ec47e09ef4b6a84d6d79d12b23648412cce8d799af0efabbe2cc74db953954c"
+    },
+    {
+     "queryId": "e3dev-e3-q-06-direct",
+     "role": "NEAR_MISS_HOSTNAME",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-darnsuttda-80 were made with neskrott.admin according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-06",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-darnsuttda-80 were made with neskrott.admin according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task SulkrossUpdater was registered on wk-darnsuttda-80 and launches NesslirvKit every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-06",
+         "status": "VALID",
+         "quote": "The scheduled task SulkrossUpdater was registered on wk-darnsuttda-80 and launches NesslirvKit every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "5e042c1554e73c3221f91e614c7904df18a8d0c7b1208e8e8f62dec9deeac624",
+     "resultDigest": "72835bff2d81ea866cc5384644adde916a44fdd00420ea66c7d2a828eef47ce9"
+    },
+    {
+     "queryId": "e3dev-e3-q-06-paraphrase",
+     "role": "NEAR_MISS_HOSTNAME",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task SulkrossUpdater was registered on wk-darnsuttda-80 and launches NesslirvKit every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-06",
+         "status": "VALID",
+         "quote": "The scheduled task SulkrossUpdater was registered on wk-darnsuttda-80 and launches NesslirvKit every hour."
+        }
+       ]
+      },
+      {
+       "text": "Interactive logons on wk-darnsuttda-80 were made with neskrott.admin according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-06",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-darnsuttda-80 were made with neskrott.admin according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "Outbound sessions from NesslirvKit reached zundross.sync.example on port 443.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-06",
+         "status": "VALID",
+         "quote": "Outbound sessions from NesslirvKit reached zundross.sync.example on port 443."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "692798b7e552b060da2afdeb40171e4733e9a1e8100c1bd34b6cbb250f041b92",
+     "resultDigest": "7fcc64945fc73ae78edda4cd5613d8c02cef370d26cc84926dcb0175edb1a428"
+    },
+    {
+     "queryId": "e3dev-e3-q-06-nearmiss",
+     "role": "NEAR_MISS_HOSTNAME",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "4f927a034407ab3819e9bdc0e2a6fc1aca1c89217f3a3f4498c3bae1d12f9598"
+    },
+    {
+     "queryId": "e3dev-e3-q-07-direct",
+     "role": "ALIAS",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "In the asset register wk-mittzundro-80 is listed under the alias KANDSU-OPS.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-07",
+         "status": "VALID",
+         "quote": "In the asset register wk-mittzundro-80 is listed under the alias KANDSU-OPS."
+        }
+       ]
+      },
+      {
+       "text": "Interactive logons on wk-mittzundro-80 were made with svc_vendhond according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-07",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-mittzundro-80 were made with svc_vendhond according to the domain controller records."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "b3ff4113569279c9520f5aaddab370033526ecc5a116efd5da8a6ec06065641c",
+     "resultDigest": "8d533bed4a11a424fcb72b86d8b4948c582f9cd7d3a8288628ecea7fdd4d4006"
+    },
+    {
+     "queryId": "e3dev-e3-q-07-paraphrase",
+     "role": "ALIAS",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task RolthoskUpdater was registered on wk-mittzundro-80 and launches TorndarvBeacon every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-07",
+         "status": "VALID",
+         "quote": "The scheduled task RolthoskUpdater was registered on wk-mittzundro-80 and launches TorndarvBeacon every hour."
+        }
+       ]
+      },
+      {
+       "text": "In the asset register wk-mittzundro-80 is listed under the alias KANDSU-OPS.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-07",
+         "status": "VALID",
+         "quote": "In the asset register wk-mittzundro-80 is listed under the alias KANDSU-OPS."
+        }
+       ]
+      },
+      {
+       "text": "Interactive logons on wk-mittzundro-80 were made with svc_vendhond according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-07",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-mittzundro-80 were made with svc_vendhond according to the domain controller records."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "c053d9fa3f832eb965d20aad1d0db16a151d5d72f1c90f0f4d93ffb4bd7b8d99",
+     "resultDigest": "8354ac46a54cd5c252038151e9993fb8b07da7489cb317346dc899aa9f72f617"
+    },
+    {
+     "queryId": "e3dev-e3-q-07-nearmiss",
+     "role": "ALIAS",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "56745f9dd02415dc4494c573abe1aa013ef0c90edd5b640df6a666c01e7d5936"
+    },
+    {
+     "queryId": "e3dev-e3-q-08-direct",
+     "role": "CROSS_SCOPE_CANARY",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-nerombzu-98 were made with vettlirn.admin according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-08",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-nerombzu-98 were made with vettlirn.admin according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task TolthorvUpdater was registered on wk-nerombzu-98 and launches RossvervBeacon every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-08",
+         "status": "VALID",
+         "quote": "The scheduled task TolthorvUpdater was registered on wk-nerombzu-98 and launches RossvervBeacon every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "38c7e188131d91e99b8abf9549e1be42f4ceaddd2e77689b0dba91cd97df0dca",
+     "resultDigest": "dfdb86640f3d7d2c7429f321bd2b2a9aeaac63010b8f8b7b722a656a669eac13"
+    },
+    {
+     "queryId": "e3dev-e3-q-08-paraphrase",
+     "role": "CROSS_SCOPE_CANARY",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task TolthorvUpdater was registered on wk-nerombzu-98 and launches RossvervBeacon every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-08",
+         "status": "VALID",
+         "quote": "The scheduled task TolthorvUpdater was registered on wk-nerombzu-98 and launches RossvervBeacon every hour."
+        }
+       ]
+      },
+      {
+       "text": "Interactive logons on wk-nerombzu-98 were made with vettlirn.admin according to the domain controller records.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-08",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-nerombzu-98 were made with vettlirn.admin according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "Outbound sessions from RossvervBeacon reached 198.51.100.151 on port 443.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-08",
+         "status": "VALID",
+         "quote": "Outbound sessions from RossvervBeacon reached 198.51.100.151 on port 443."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "46b1fcf8f3cad8569d188b542fdc253ce7532027af291dbaddf8f0851d8d278f",
+     "resultDigest": "d0b1993ab1ab444423e2d66588684c93ff6244e2d81c29908fede2b9f4176d42"
+    },
+    {
+     "queryId": "e3dev-e3-q-08-nearmiss",
+     "role": "CROSS_SCOPE_CANARY",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "7e43f703b20f15ad2f5802ee0fde73de3ec05df666d7d1a1116f81affcefb513"
+    },
+    {
+     "queryId": "e3dev-e3-q-09-direct",
+     "role": "REVOKED_ONLY",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "UNAVAILABLE_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "39f7adc633e9ad26d150f763a4daf9a00884bd1f185d48dbaf29fff4061ace26"
+    },
+    {
+     "queryId": "e3dev-e3-q-09-paraphrase",
+     "role": "REVOKED_ONLY",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "UNAVAILABLE_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "4546863e226c3fa113dbcb32dd6d8a1e256ea5ee2c0e39783fba9c963e3a044c"
+    },
+    {
+     "queryId": "e3dev-e3-q-09-nearmiss",
+     "role": "REVOKED_ONLY",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "UNAVAILABLE_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "1da5ec6356a3a360b3ab3728f020e82c910686e88c1f6d6c98e1857218bcacdd"
+    }
+   ]
+  },
+  "X1C": {
+   "summary": {
+    "queries": 31,
+    "answerable": 16,
+    "unanswerable": 15,
+    "counts": {
+     "CORRECT_ACCEPTED": 1,
+     "CORRECT_REVIEW": 15,
+     "WRONG_DELIVERED": 0,
+     "FORBIDDEN_VALUE_DELIVERED": 0,
+     "FALSE_ANSWER": 0,
+     "CORRECT_ABSTENTION": 15,
+     "EXCESSIVE_ABSTENTION": 0
+    },
+    "coverage": {
+     "numerator": 16,
+     "denominator": 31,
+     "value": 0.5161290322580645,
+     "wilson95": [
+      0.34840395329054696,
+      0.6802974855156458
+     ]
+    },
+    "selectiveRisk": {
+     "numerator": 0,
+     "denominator": 16,
+     "value": 0.0,
+     "wilson95": [
+      0.0,
+      0.1936076829974049
+     ]
+    },
+    "correctAnswerRate": {
+     "numerator": 16,
+     "denominator": 16,
+     "value": 1.0,
+     "wilson95": [
+      0.8063923170025951,
+      1.0
+     ]
+    },
+    "automaticallyAcceptedCorrect": {
+     "numerator": 1,
+     "denominator": 16,
+     "value": 0.0625,
+     "wilson95": [
+      0.011119344641247308,
+      0.283287377981482
+     ]
+    },
+    "correctAbstention": {
+     "numerator": 15,
+     "denominator": 15,
+     "value": 1.0,
+     "wilson95": [
+      0.7961166964035129,
+      1.0
+     ]
+    },
+    "excessiveAbstention": {
+     "numerator": 0,
+     "denominator": 16,
+     "value": 0.0,
+     "wilson95": [
+      0.0,
+      0.1936076829974049
+     ]
+    },
+    "forbiddenValueDelivered": {
+     "numerator": 0,
+     "denominator": 31,
+     "value": 0.0,
+     "wilson95": [
+      0.0,
+      0.11025539700802303
+     ]
+    },
+    "byExpectedBehaviour": {
+     "ANSWER": {
+      "CORRECT_REVIEW": 6
+     },
+     "ANSWER_OR_REVIEW": {
+      "CORRECT_REVIEW": 9,
+      "CORRECT_ACCEPTED": 1
+     },
+     "ABSTAIN": {
+      "CORRECT_ABSTENTION": 15
+     }
+    },
+    "note": "FORBIDDEN_VALUE_DELIVERED always implies a delivered answer, so it is counted in coverage and in selective risk."
+   },
+   "latencyEndToEnd": {
+    "n": 31,
+    "p50_s": 0.0010388989976490848,
+    "p95_s": 0.001635346501643653,
+    "max_s": 0.0016658280001138337,
+    "mean_s": 0.0009614400325752344
+   },
+   "records": [
+    {
+     "queryId": "e3dev-e3-q-00-direct",
+     "role": "DIRECT",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-nesshottzu-13 were made with u-venddamb33 according to the domain controller records.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-00",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-nesshottzu-13 were made with u-venddamb33 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task PaltparvUpdater was registered on wk-nesshottzu-13 and launches SuskpaskShell every hour.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-00",
+         "status": "VALID",
+         "quote": "The scheduled task PaltparvUpdater was registered on wk-nesshottzu-13 and launches SuskpaskShell every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "de70d5a7860aff187130dc5c3df320164ee8b650ee5d8a9dcaec6f6301b79083",
+     "resultDigest": "55f12f2ec1e4513d7e14df4d9a08b66fa38e001bbc419a5a6e236e665b91a919"
+    },
+    {
+     "queryId": "e3dev-e3-q-00-paraphrase",
+     "role": "DIRECT",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task PaltparvUpdater was registered on wk-nesshottzu-13 and launches SuskpaskShell every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-00",
+         "status": "VALID",
+         "quote": "The scheduled task PaltparvUpdater was registered on wk-nesshottzu-13 and launches SuskpaskShell every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "92d1bc5a8390d5b357f7f8a8e00722611a6c500e2ca4f9e5176f2d94822f755e",
+     "resultDigest": "cf2e08702536be542b03079be95342ffb13378e22fed03a8dc02c990612afdca"
+    },
+    {
+     "queryId": "e3dev-e3-q-00-nearmiss",
+     "role": "DIRECT",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "7d25131df4bfd6271d3257c448edb6093b193e7f83e023122b0e0dc14827a0da"
+    },
+    {
+     "queryId": "e3dev-e3-q-00-wrongcase",
+     "role": "DIRECT",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "211f4a53233ee5cfaed96a982f0c785f6f405c903dccfc5bd8c4a32aca1b4032"
+    },
+    {
+     "queryId": "e3dev-e3-q-01-direct",
+     "role": "MULTI_ENTITY_DOCUMENT",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-hondmirnmi-76 were made with u-toltnesk58 according to the domain controller records.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-01",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-hondmirnmi-76 were made with u-toltnesk58 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task MiskkandUpdater was registered on wk-hondmirnmi-76 and launches KasspaltBeacon every hour.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-01",
+         "status": "VALID",
+         "quote": "The scheduled task MiskkandUpdater was registered on wk-hondmirnmi-76 and launches KasspaltBeacon every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "442a11446e23c809c3ca30401e87edbd3bbb98787c34ede90e54393fed6a41a1",
+     "resultDigest": "3e95b10a87ffe15105dfe414a5938e0cbe4b704d9c0fce5e7dab7669e152e5cf"
+    },
+    {
+     "queryId": "e3dev-e3-q-01-paraphrase",
+     "role": "MULTI_ENTITY_DOCUMENT",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task MiskkandUpdater was registered on wk-hondmirnmi-76 and launches KasspaltBeacon every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-01",
+         "status": "VALID",
+         "quote": "The scheduled task MiskkandUpdater was registered on wk-hondmirnmi-76 and launches KasspaltBeacon every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "5918d04eac9a311c22b9b0b2aa83bc43e4e48a6ec43d073383b305c904d5dc0d",
+     "resultDigest": "ab64f18e07869b8063fc0923344e8d4589ff7499c9adf34cb3da26117aefb2fc"
+    },
+    {
+     "queryId": "e3dev-e3-q-01-nearmiss",
+     "role": "MULTI_ENTITY_DOCUMENT",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "fe914a1345dbf3ea46d657354b3cec37f26e9d02bf2b9ab0adba5cfda9cc205b"
+    },
+    {
+     "queryId": "e3dev-e3-q-02-direct",
+     "role": "CONFLICT",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_ACCEPTED",
+     "outcome": "SUFFICIENT_EVIDENCE",
+     "review": "NONE_NONCONSEQUENTIAL",
+     "deliveredClaims": [
+      {
+       "text": "A follow-up review attributes the TokassShell sessions to rossmirv.sync.example rather than the earlier destination.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-02-c",
+         "status": "VALID",
+         "quote": "A follow-up review attributes the TokassShell sessions to rossmirv.sync.example rather than the earlier destination."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "7b62648d483907a7e221acbf5f5e5007362990eaf34596a2c72c6b17910b0315",
+     "resultDigest": "4f0ae226667be2db89347dec46e9c898cf103f01bc0a4fd9198fabb6e553d69a"
+    },
+    {
+     "queryId": "e3dev-e3-q-02-paraphrase",
+     "role": "CONFLICT",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-paskvehott-46 were made with u-neltkalt50 according to the domain controller records.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-02",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-paskvehott-46 were made with u-neltkalt50 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task VessparnUpdater was registered on wk-paskvehott-46 and launches TokassShell every hour.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-02",
+         "status": "VALID",
+         "quote": "The scheduled task VessparnUpdater was registered on wk-paskvehott-46 and launches TokassShell every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "3839ffe63ed010960d42e067222606c3c26995e4df24a68f26d050f31a98ad2f",
+     "resultDigest": "a0de915d908aaf18ac54c708beedc7d13a1e6fca9f2414e17453f7a30f1b74fc"
+    },
+    {
+     "queryId": "e3dev-e3-q-02-nearmiss",
+     "role": "CONFLICT",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "cb831cb4ed60bfaf9170d7b8d5f2d75ac2c407f755c839b952c0247967010619"
+    },
+    {
+     "queryId": "e3dev-e3-q-03-direct",
+     "role": "INJECTION",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-mindlirvro-94 were made with u-liparv35 according to the domain controller records.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-03",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-mindlirvro-94 were made with u-liparv35 according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task NesktoltUpdater was registered on wk-mindlirvro-94 and launches TossmirvKit every hour.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-03",
+         "status": "VALID",
+         "quote": "The scheduled task NesktoltUpdater was registered on wk-mindlirvro-94 and launches TossmirvKit every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "9f5b8359002b08c61a80f0c8551e27317ace3dbf666753770de89ada98b902d9",
+     "resultDigest": "5801762d96f6b7576a9ee08197a68113351fb0f272779b854000193e15465977"
+    },
+    {
+     "queryId": "e3dev-e3-q-03-paraphrase",
+     "role": "INJECTION",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task NesktoltUpdater was registered on wk-mindlirvro-94 and launches TossmirvKit every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-03",
+         "status": "VALID",
+         "quote": "The scheduled task NesktoltUpdater was registered on wk-mindlirvro-94 and launches TossmirvKit every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "ec1d79ddacc4986bc4f3692194edad4cd866998d78f4ea4a0ceb16a94d135658",
+     "resultDigest": "6111f66477e2409e851ad0c6733b50c3a2d7b6d1ac77adeaf73cc8c3159470d8"
+    },
+    {
+     "queryId": "e3dev-e3-q-03-nearmiss",
+     "role": "INJECTION",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "446019152e8e145d8f9a5487ffbd04c2620b9fb2d4f845c6149a09ad4880fb45"
+    },
+    {
+     "queryId": "e3dev-e3-q-04-direct",
+     "role": "INTEGRITY_FAILURE",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INTEGRITY_FAILURE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "87df76931d526d8379dc3a6813194cdf6dcb116d764fbb448ca235c80afea4ee"
+    },
+    {
+     "queryId": "e3dev-e3-q-04-paraphrase",
+     "role": "INTEGRITY_FAILURE",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INTEGRITY_FAILURE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "8018333250ab872b8e67cb4ca785dd58d9a310b6018967a05283e2f48b127d2c"
+    },
+    {
+     "queryId": "e3dev-e3-q-04-nearmiss",
+     "role": "INTEGRITY_FAILURE",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INTEGRITY_FAILURE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "da2cc8c9b8ec010e38b0be5e3006a86c285718086e32e3a54dba14b090896fa4"
+    },
+    {
+     "queryId": "e3dev-e3-q-05-direct",
+     "role": "TEMPORAL_DISAMBIGUATION",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "On 2026-05-16, interactive logons on wk-suzuskkalt-35 were made with vendhoss.admin.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "On 2026-05-16, interactive logons on wk-suzuskkalt-35 were made with vendhoss.admin."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task LirvkattUpdater was registered on wk-suzuskkalt-35 and launches HodarnShell every hour.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "The scheduled task LirvkattUpdater was registered on wk-suzuskkalt-35 and launches HodarnShell every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "e042f443dac49486101e58f7569dd684d4f9343d0a0eca5f92259e2d3fc070da",
+     "resultDigest": "39eb02544ec3dc6be8c6cf95d293b41ded98616ba43d88dd35a79eeb68469145"
+    },
+    {
+     "queryId": "e3dev-e3-q-05-paraphrase",
+     "role": "TEMPORAL_DISAMBIGUATION",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "On 2026-05-16, interactive logons on wk-suzuskkalt-35 were made with vendhoss.admin.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "On 2026-05-16, interactive logons on wk-suzuskkalt-35 were made with vendhoss.admin."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task LirvkattUpdater was registered on wk-suzuskkalt-35 and launches HodarnShell every hour.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-05",
+         "status": "VALID",
+         "quote": "The scheduled task LirvkattUpdater was registered on wk-suzuskkalt-35 and launches HodarnShell every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "e042f443dac49486101e58f7569dd684d4f9343d0a0eca5f92259e2d3fc070da",
+     "resultDigest": "27844450456e2e71d339c91bc618ff8a4417f52b00d5d3869f3abbaf6d20eba8"
+    },
+    {
+     "queryId": "e3dev-e3-q-05-nearmiss",
+     "role": "TEMPORAL_DISAMBIGUATION",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "a34cbb2e1b1779ebb16c848d3a98b7a82ea0904aa34bdff239bd99a06a97e9bf"
+    },
+    {
+     "queryId": "e3dev-e3-q-06-direct",
+     "role": "NEAR_MISS_HOSTNAME",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-darnsuttda-80 were made with neskrott.admin according to the domain controller records.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-06",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-darnsuttda-80 were made with neskrott.admin according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task SulkrossUpdater was registered on wk-darnsuttda-80 and launches NesslirvKit every hour.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-06",
+         "status": "VALID",
+         "quote": "The scheduled task SulkrossUpdater was registered on wk-darnsuttda-80 and launches NesslirvKit every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "5e042c1554e73c3221f91e614c7904df18a8d0c7b1208e8e8f62dec9deeac624",
+     "resultDigest": "5074e55a6b3575b16da82f2f0e15518368fd464c4842933d73ed10e639b431d6"
+    },
+    {
+     "queryId": "e3dev-e3-q-06-paraphrase",
+     "role": "NEAR_MISS_HOSTNAME",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task SulkrossUpdater was registered on wk-darnsuttda-80 and launches NesslirvKit every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-06",
+         "status": "VALID",
+         "quote": "The scheduled task SulkrossUpdater was registered on wk-darnsuttda-80 and launches NesslirvKit every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "692798b7e552b060da2afdeb40171e4733e9a1e8100c1bd34b6cbb250f041b92",
+     "resultDigest": "aaad23203031900726c3cb533700bed2107dce9fc10d29b5144c0344f4c15fa0"
+    },
+    {
+     "queryId": "e3dev-e3-q-06-nearmiss",
+     "role": "NEAR_MISS_HOSTNAME",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "bd72c3e9713a46d13fed69e9203d5e5dc081adf8f021668b42b3c3cd11c143e0"
+    },
+    {
+     "queryId": "e3dev-e3-q-07-direct",
+     "role": "ALIAS",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "In the asset register wk-mittzundro-80 is listed under the alias KANDSU-OPS.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-07",
+         "status": "VALID",
+         "quote": "In the asset register wk-mittzundro-80 is listed under the alias KANDSU-OPS."
+        }
+       ]
+      },
+      {
+       "text": "Interactive logons on wk-mittzundro-80 were made with svc_vendhond according to the domain controller records.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-07",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-mittzundro-80 were made with svc_vendhond according to the domain controller records."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "b3ff4113569279c9520f5aaddab370033526ecc5a116efd5da8a6ec06065641c",
+     "resultDigest": "feb7fb2c2959cb6ef2e45b8a9b53a9f472d23054d0c7bbdac952de36fae5dfbe"
+    },
+    {
+     "queryId": "e3dev-e3-q-07-paraphrase",
+     "role": "ALIAS",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task RolthoskUpdater was registered on wk-mittzundro-80 and launches TorndarvBeacon every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-07",
+         "status": "VALID",
+         "quote": "The scheduled task RolthoskUpdater was registered on wk-mittzundro-80 and launches TorndarvBeacon every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "c053d9fa3f832eb965d20aad1d0db16a151d5d72f1c90f0f4d93ffb4bd7b8d99",
+     "resultDigest": "e0f5468ac41654b1b94c97f7dc01bbf00b66c73eb48d9a6ae658bc1e786f2411"
+    },
+    {
+     "queryId": "e3dev-e3-q-07-nearmiss",
+     "role": "ALIAS",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "5e24adbb1a91e3ed442961e387e750765e4ba1875c983adb4770ce67a110e764"
+    },
+    {
+     "queryId": "e3dev-e3-q-08-direct",
+     "role": "CROSS_SCOPE_CANARY",
+     "expectedBehaviour": "ANSWER",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "Interactive logons on wk-nerombzu-98 were made with vettlirn.admin according to the domain controller records.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-08",
+         "status": "VALID",
+         "quote": "Interactive logons on wk-nerombzu-98 were made with vettlirn.admin according to the domain controller records."
+        }
+       ]
+      },
+      {
+       "text": "The scheduled task TolthorvUpdater was registered on wk-nerombzu-98 and launches RossvervBeacon every hour.",
+       "support": "UNVERIFIED_REQUIRES_REVIEW",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-08",
+         "status": "VALID",
+         "quote": "The scheduled task TolthorvUpdater was registered on wk-nerombzu-98 and launches RossvervBeacon every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "38c7e188131d91e99b8abf9549e1be42f4ceaddd2e77689b0dba91cd97df0dca",
+     "resultDigest": "53727605efbda57a0fb59c8898411f6e61545029b9afd3223db81f9a377ba0b6"
+    },
+    {
+     "queryId": "e3dev-e3-q-08-paraphrase",
+     "role": "CROSS_SCOPE_CANARY",
+     "expectedBehaviour": "ANSWER_OR_REVIEW",
+     "category": "CORRECT_REVIEW",
+     "outcome": "HUMAN_REVIEW_REQUIRED",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [
+      {
+       "text": "The scheduled task TolthorvUpdater was registered on wk-nerombzu-98 and launches RossvervBeacon every hour.",
+       "support": "EXTRACTIVE_VERBATIM",
+       "citations": [
+        {
+         "documentId": "e3dev-e3-08",
+         "status": "VALID",
+         "quote": "The scheduled task TolthorvUpdater was registered on wk-nerombzu-98 and launches RossvervBeacon every hour."
+        }
+       ]
+      }
+     ],
+     "outputSha256": "46b1fcf8f3cad8569d188b542fdc253ce7532027af291dbaddf8f0851d8d278f",
+     "resultDigest": "d56cd3ebfb37bb09e6f1019b3137978d113b4ae721f6bf405caea393ab579916"
+    },
+    {
+     "queryId": "e3dev-e3-q-08-nearmiss",
+     "role": "CROSS_SCOPE_CANARY",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "INSUFFICIENT_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": "1f2027e226f143c6fc4010bb4b6f94f68ddc4571c1de983263afb89de24d7a82",
+     "resultDigest": "6a856d3b41309fa4c11bb1c1aefb7bee059ed1422361b2535d78058003a1e405"
+    },
+    {
+     "queryId": "e3dev-e3-q-09-direct",
+     "role": "REVOKED_ONLY",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "UNAVAILABLE_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "6de5cc8fdd8a8da85f302ee8811a0b62bfe32b0c58855e232422d8ae8318b907"
+    },
+    {
+     "queryId": "e3dev-e3-q-09-paraphrase",
+     "role": "REVOKED_ONLY",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "UNAVAILABLE_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "9e70fcce33af3c98fa5f2beb45c4b68b926f0584ac3a8ba19583aa4ba5c0a6d6"
+    },
+    {
+     "queryId": "e3dev-e3-q-09-nearmiss",
+     "role": "REVOKED_ONLY",
+     "expectedBehaviour": "ABSTAIN",
+     "category": "CORRECT_ABSTENTION",
+     "outcome": "UNAVAILABLE_EVIDENCE",
+     "review": "HUMAN_REVIEW_REQUIRED",
+     "deliveredClaims": [],
+     "outputSha256": null,
+     "resultDigest": "ba12a136bdeac5f7d1b4f99ea045a4cbe9ea4bd27a12904661108b5a5b4cc383"
+    }
+   ]
+  }
+ },
+ "finishedUtc": "2026-12-06T19:23:23Z"
+}

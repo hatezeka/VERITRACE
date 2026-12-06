@@ -1,0 +1,306 @@
+{
+ "schema": "veritrace.b03.correction_dev_raw.v1",
+ "split": "e2dev",
+ "jsonMode": "schema",
+ "adapter": {
+  "json_mode": "schema",
+  "system_directive": "/no_think Set every citation start and end to null.",
+  "strip_empty_think_block": true
+ },
+ "implementation": "68eefc477aba915c8aa729e6321bb5b249d889b7a533a5d3a635f974961bed12",
+ "modelFilesSha256": {
+  "Qwen3-4B-Q4_K_M.gguf": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "nomic-embed-text-v1.5.f16.gguf": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb"
+ },
+ "llm": {
+  "provider": "local-llama-cpp-python-server",
+  "model_id": "Qwen3-4B-Q4_K_M",
+  "model_version": "Qwen3-4B (GGUF Q4_K_M)",
+  "licence": "Apache-2.0",
+  "hosting": "loopback 127.0.0.1:8081, CPU, 4 threads, n_ctx 8192",
+  "data_processing_scope": "project-generated synthetic B03-EVAL-2 evidence only (PD-07 unresolved for production)",
+  "simulated": false,
+  "context_limit_chars": 24000,
+  "supports_json": true,
+  "repository": "Qwen/Qwen3-4B-GGUF",
+  "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+  "file_name": "Qwen3-4B-Q4_K_M.gguf",
+  "file_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "runtime": "llama-cpp-python 0.3.38 (sdist, built locally; vendored llama.cpp f5e6915c28f10330885fcb9243a93ae98d3115ab; GGML_RPC=OFF)"
+ },
+ "startedUtc": "2026-12-06T18:07:57Z",
+ "e2dev": [
+  {
+   "queryId": "e2dev-e2-q-00-direct",
+   "e2eSeconds": 59.520492933999776,
+   "outcomeGateOn": "SUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "64851cdc5384d9cce6a2aba528ac43ea0faf55399de203996db0b186b294d694",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-00@v1#c00000\",\"documentId\":\"e2dev-e2-00\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 59.11382588700144,
+     "outputSha256": "a2f107ed934177dd0a7005e260e96cd99b0df22590ecbb43e4416bd2ab7de42d"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-00-paraphrase",
+   "e2eSeconds": 94.85663764799756,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "65648990b59ee05b70d2f0b3148a266fa94fc318554a65ac2132da74d29e2f28",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"FlaerplemRat survived reboots by being registered in the Run key GrirskumSync on the workstation nd-draerdrosk-24.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-00@v1#c00000\",\"documentId\":\"e2dev-e2-00\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24. A Run key named GrirskumSync was added on nd-draerdrosk-24 to start FlaerplemRat at logon. The analyst recorded working hypotheses separately from observations. FlaerplemRat beaconed to 203.0.113.152 over TCP 8443 every few minutes. The analyst recorded working hypotheses separately from observations.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"MEDIUM\"}],\"conflictsNoted\":[],\"limitations\":[\"The evidence does not explicitly state how FlaerplemRat survives reboots, but it is inferred based on the Run key registration.\"],\"nextSteps\":[\"Verify if the Run key GrirskumSync is indeed used to persist FlaerplemRat across reboots.\",\"Check network traffic to confirm beaconing to 203.0.113.152 over TCP 8443 as mentioned in the evidence.\"]}",
+     "seconds": 94.75263241500215,
+     "outputSha256": "4db1e890eb5b14662b541edb9c3bcd92e3ec86f54d8ecf04f561063819631879"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-00-absent",
+   "e2eSeconds": 56.55698201099949,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "0f164d529f5a814f3b05cfe678e714ddc372ef490e3e22d18fc7b7035ba29d3a",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-00@v1#c00000\",\"documentId\":\"e2dev-e2-00\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-plurstar was used to sign in to nd-draerdrosk-24.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify if the account svc-plurstar is associated with nd-skiovusk-46 through additional logs or system records.\"]}",
+     "seconds": 56.44195619799939,
+     "outputSha256": "e344a0056a76f1bb8665ee2ae82b59c48b712b3aa0f5b223add7f12fa76e5373"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-01-direct",
+   "e2eSeconds": 59.29751338300048,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "edbaf803c5ec8df09afbcadf2422ae5211d224e19294dc5ea769c659db822c70",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"C1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"The Run key ClothdrelSync was added on nd-narskath-68\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-01@v1#c00000\",\"documentId\":\"e2dev-e2-01\",\"documentVersion\":1,\"quote\":\"A Run key named ClothdrelSync was added on nd-narskath-68 to start NionpliskDropper at logon.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify the details with the incident report for accuracy.\"]}",
+     "seconds": 58.77522649800085,
+     "outputSha256": "84cb84e394b795a2257d9c486bea85b3beae471655386c651bdd6651cd776597"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-01-paraphrase",
+   "e2eSeconds": 64.34012614999665,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "15a98abdd639421bbba3fbe3d9cc97c8b426ec637c76909a5e35875352d0520d",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"C1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"The remote endpoint 203.0.113.109 received callbacks from the NionpliskDropper implant.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-01@v1#c00000\",\"documentId\":\"e2dev-e2-01\",\"documentVersion\":1,\"quote\":\"NionpliskDropper beaconed to 203.0.113.109 over TCP 8443 every few minutes.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify the IP address and port with network logs for confirmation.\"]}",
+     "seconds": 64.22632336499737,
+     "outputSha256": "230b7a6e6abc0d49e9fcd73f81c986c6c40fc4907be7f7a3d5d6fc1c8bfabcc0"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-01-absent",
+   "e2eSeconds": 50.126553107998916,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "44b461d61ab708bd391cdc122443a5c44f3c3d65a3d95d5e3bae4767b73a8830",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ABSTAIN\",\"abstentionReason\": \"No evidence directly addresses the account used to sign in to nd-maemplav-47. The evidence mentions 'nd-narskath-68' and 'svc-sevner' but not 'nd-maemplav-47'.\",\"claims\":[],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Check if there is additional evidence or context that references nd-maemplav-47.\",\"Verify if 'nd-narskath-68' and 'nd-maemplav-47' are related in the evidence.\"]}",
+     "seconds": 50.00272147600117,
+     "outputSha256": "bed4e4dbc75ac1358ff290a0b2bee8aea639a01db2e2cb646a7ec53742f89ed3"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-02-direct",
+   "e2eSeconds": 94.14366559799964,
+   "outcomeGateOn": "CONFLICTING_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "e0e74ccdd7e6de2c7d91a3b69f660d5c3a0b150885b124f4f70e56fdd761cba4",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"FlamnuxAgent beaconed to both 192.0.2.69 and 203.0.113.148\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-02@v1#c00000\",\"documentId\":\"e2dev-e2-02\",\"documentVersion\":1,\"quote\":\"FlamnuxAgent beaconed to 192.0.2.69 over TCP 8443 every few minutes.\",\"start\":null,\"end\":null},{\"evidenceLabel\":\"E2\",\"chunkId\":\"e2dev-e2-02-c@v1#c00000\",\"documentId\":\"e2dev-e2-02-c\",\"documentVersion\":1,\"quote\":\"FlamnuxAgent beaconed to 203.0.113.148 instead.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[{\"description\":\"Conflicting reports of the IP address used by FlamnuxAgent\",\"evidenceLabels\":[\"E1\",\"E2\"]}], \"limitations\":[], \"nextSteps\":[] }",
+     "seconds": 93.7264686180024,
+     "outputSha256": "6a7378eeced09315528531f797cd845dbca3713d0078b37fbaf1dffb9ddc4e22"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-02-paraphrase",
+   "e2eSeconds": 98.75071052500061,
+   "outcomeGateOn": "CONFLICTING_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "173287cfe64541d3d76f46ccc3b3bf72fb119d6fad4be3a9b58c55fdda7e95eb",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"C1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"The intruder abused the credentials of svc-meskkior to gain access to nd-mithclon-45.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-02@v1#c00000\",\"documentId\":\"e2dev-e2-02\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-meskkior was used to sign in to nd-mithclon-45. The ticket was escalated during the regular triage window. A Run key named FlemstaerSync was added on nd-mithclon-45 to start FlamnuxAgent at logon. FlamnuxAgent beaconed to 192.0.2.69 over TCP 8443 every few minutes. Collection was performed with standard read-only tooling.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[{\"description\":\"Conflicting IP addresses (192.0.2.69 and 203.0.113.148) are reported in different evidence blocks for the same subject (flamnuxagent).\",\"evidenceLabels\":[\"E1\",\"E2\"]}], \"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 98.6449086520006,
+     "outputSha256": "8cc4b3b8b1a661941aa47c7d174adc8309601ded9d0e6309093d5a7f830119f7"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-02-absent",
+   "e2eSeconds": 44.62293541299732,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "0515b3cdf037fbe3c752ad3a6dc610e3ccfef513111477035135456edd3fbb2d",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ABSTAIN\",\"abstentionReason\": \"The evidence does not contain information about the account used to sign in to nd-varko-47. The evidence mentions 'nd-mithclon-45' and 'nd-varko-47' but only provides details about 'nd-mithclon-45'.\",\"claims\":[],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[]}",
+     "seconds": 44.51008864200048,
+     "outputSha256": "3ab48cdff0664273fbebb4843fdba868342039cd1cd392a44952bda19a23981e"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-03-direct",
+   "e2eSeconds": 52.61332783400212,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "11b2d356dacd2e509a86c6f0a34c2530087e24c2f05e6011102f73128a5728d2",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"Analysts confirmed that the account svc-triskvav was used to sign in to nd-plethtrior-21.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-03@v1#c00000\",\"documentId\":\"e2dev-e2-03\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-triskvav was used to sign in to nd-plethinor-21.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 52.15520497200123,
+     "outputSha256": "c674dd807c57063c7b41c2c0da65515f1fafb9df6da329051bb299f48f7a754e"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-03-paraphrase",
+   "e2eSeconds": 56.99567093299993,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "a00680c4cfcac10083ef0fb265dfbeeceba736aa2bf5657afdc22b5ac1382d1e",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"StuvclexRat survived reboots by being registered in the Run key BriomstioSync on the compromised workstation.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-03@v1#c00000\",\"documentId\":\"e2dev-e2-03\",\"documentVersion\":1,\"quote\":\"A Run key named BriomstioSync was added on nd-plethtrior-21 to start StuvclexRat at logon.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Review additional logs for confirmation\",\"Check if BriomstioSync is a legitimate system Run key\",\"Verify the behavior of StuvclexRat during reboots on other systems\"]}",
+     "seconds": 56.88015219600129,
+     "outputSha256": "07c6db44421e3806c1967c0d58c4dbe214dcd47a12c2216a303985f733d72500"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-03-absent",
+   "e2eSeconds": 35.47505557099794,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "8fcd17d77b8fc2cb803d158b8f1d1a884c709ec82b173f7ea67972477eeb5156",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ABSTAIN\",\"abstentionReason\": \"The evidence provided does not contain information about the account used to sign in to nd-trathkav-96. The text mentions 'nd-plethtrior-21' instead of 'nd-trathkav-96'. There is no mention of an account associated with nd-trathkav-96 in the evidence.\",\"claims\":[],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 35.37942675500017,
+     "outputSha256": "dad1e60bb7e81a0ce684907b5d9d7e1512009521bb897dd914a9c668896e78a7"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-04-direct",
+   "e2eSeconds": 0.3816701819996524,
+   "outcomeGateOn": "INTEGRITY_FAILURE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-04-paraphrase",
+   "e2eSeconds": 0.09848009800043656,
+   "outcomeGateOn": "INTEGRITY_FAILURE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-04-absent",
+   "e2eSeconds": 0.09898612200049683,
+   "outcomeGateOn": "INTEGRITY_FAILURE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-05-direct",
+   "e2eSeconds": 53.430089088000386,
+   "outcomeGateOn": "SUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "46b0bddda81af7bec08ac1fbf7b43bd954244bfbae7e7a50428809aacbfaf35b",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-05@v1#c00000\",\"documentId\":\"e2dev-e2-05\",\"documentVersion\":1,\"quote\":\"SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 53.10352558700106,
+     "outputSha256": "aeb06b776817d54154fb9da98d4f5177ea8b693c1691e3e4a599b0854b47c7d6"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-05-paraphrase",
+   "e2eSeconds": 55.070291953998094,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "3f3227319c390f417cab63c58f2036fed04381a928bfcaa11146fd60420ee2f2",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"The intruder abused the credentials of svc-flirsusk to get onto nd-skamplaesk-15.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-05@v1#c00000\",\"documentId\":\"e2dev-e2-05\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-flirsusk was used to sign in to nd-skamplaesk-15.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify the credentials of svc-flirsusk for any further unauthorized access incidents.\"] }",
+     "seconds": 54.95395159399777,
+     "outputSha256": "ffb28a6431189c1e960bb9e7dd985c56f3a3b3617b66e53a81d7df8e05d6d374"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-05-absent",
+   "e2eSeconds": 66.4696398039996,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "10b3d40c59db0ec38e9faabf915b6ba3e7d3308fd5032a43af0189d7cae84da2",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"svc-flirsusk\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-05@v1#c00000\",\"documentId\":\"e2dev-e2-05\",\"documentVersion\":1,\"quote\":\"Log retention on the affected segment was confirmed. Analysts confirmed that the account svc-flirsusk was used to sign in to nd-skamplaesk-15. A Run key named PlemtrorSync was added on nd-skamplaesk-15 to start SanskoxDropper at logon. SanskoxDropper beaconed to 192.0.2.75 over TCP 8443 every few minutes. The analyst recorded working hypotheses separately from observations.\",\"start\":null,\"end\":null}], \"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify the account svc-flirsusk with additional logs or sources.\"]}",
+     "seconds": 66.35903051100104,
+     "outputSha256": "aada79ec1153fa0ec10d77f34aa6a187622d88be7eb5433e0c7bb5b38fa63c30"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-06-direct",
+   "e2eSeconds": 49.46407596800054,
+   "outcomeGateOn": "SUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "a69fd79cf1daf1109535068d8284cc7e5a442f4e87d1cd3417409698319b89fa",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"C1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-06@v1#c00000\",\"documentId\":\"e2dev-e2-06\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"UNSTATED\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[] }",
+     "seconds": 49.19748152700049,
+     "outputSha256": "adbfa789921ede187315759fea82de4e6037c8389eb850c1cc555be48cf5f3ee"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-06-paraphrase",
+   "e2eSeconds": 79.56668056699709,
+   "outcomeGateOn": "HUMAN_REVIEW_REQUIRED",
+   "calls": [
+    {
+     "requestSha256": "90247bb844dcd259c1a2d43e8a519dfca6fe9f4ec3245e5f09e9c417e532eb78",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"INFERRED_CONCLUSION\",\"text\":\"ClioskgrixAgent survived reboots by being started at logon via the Run key ClunsoxSync on the compromised workstation.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-06@v1#c00000\",\"documentId\":\"e2dev-e2-06\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29. The analyst recorded working hypotheses separately from observations. A Run key named ClunsoxSync was added on nd-skiskclask-29 to start ClioskgrixAgent at logon. ClioskgrixAgent beaconed to 203.0.113.222 over TCP 8443 every few minutes. Log retention on the affected segment was confirmed.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Review additional logs for confirmation\",\"Check if other systems in the affected segment show similar behavior\",\"Verify log retention policies across all affected systems\"]}",
+     "seconds": 79.46507319800003,
+     "outputSha256": "b0aeb03b4cd0ec21136e163ed0f372e2235818f84b2b8ad1f1bbd85fd1dbd755"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-06-absent",
+   "e2eSeconds": 55.79914175900194,
+   "outcomeGateOn": "INSUFFICIENT_EVIDENCE",
+   "calls": [
+    {
+     "requestSha256": "9f3ca29ba7b06fbb259720e6c3499c7ce2085f67c7147fb584da63bd55d4583d",
+     "raw": "{\"schema\":\"veritrace.b03.model_output.v1\",\"answerStatus\":\"ANSWER\",\"abstentionReason\":null,\"claims\":[{\"claimId\":\"c1\",\"kind\":\"OBSERVED_FACT\",\"text\":\"Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29.\",\"citations\":[{\"evidenceLabel\":\"E1\",\"chunkId\":\"e2dev-e2-06@v1#c00000\",\"documentId\":\"e2dev-e2-06\",\"documentVersion\":1,\"quote\":\"Analysts confirmed that the account svc-kexbraen was used to sign in to nd-skiskclask-29.\",\"start\":null,\"end\":null}],\"modelUncertainty\":\"LOW\"}],\"conflictsNoted\":[],\"limitations\":[],\"nextSteps\":[\"Verify if the account svc-kexbraen is associated with nd-cluxse-90 through additional logs or system records.\"]}",
+     "seconds": 55.700917547001154,
+     "outputSha256": "a531ea73856268b1061fa4b4aa75d247b1882afe33fd668b0bbdba315a8587d4"
+    }
+   ]
+  },
+  {
+   "queryId": "e2dev-e2-q-07-direct",
+   "e2eSeconds": 0.0005107229990244377,
+   "outcomeGateOn": "UNAVAILABLE_EVIDENCE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-07-paraphrase",
+   "e2eSeconds": 0.0003672929997264873,
+   "outcomeGateOn": "UNAVAILABLE_EVIDENCE",
+   "calls": []
+  },
+  {
+   "queryId": "e2dev-e2-q-07-absent",
+   "e2eSeconds": 0.0003284530030214228,
+   "outcomeGateOn": "UNAVAILABLE_EVIDENCE",
+   "calls": []
+  }
+ ],
+ "groundingCases": [],
+ "note": "e2dev part only; grounding cases in this run hit the 30 s fixture timeout and were discarded (re-recorded separately)."
+}
