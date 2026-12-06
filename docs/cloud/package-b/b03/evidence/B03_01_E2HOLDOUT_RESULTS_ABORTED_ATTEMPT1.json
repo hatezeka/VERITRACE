@@ -1,0 +1,132 @@
+{
+ "schema": "veritrace.b03.eval2_results.v1",
+ "split": "e2holdout",
+ "manifestDigest": "3e9625508acb1964c050394a1cc4dc13b954ff850c27496ae4f7ef3eab99e465",
+ "implementation": "7499783e46b33c695c3039210a0b698f9b3cec20acb22e2224930651660c122b",
+ "config": {
+  "limits": {
+   "max_document_bytes": 2097152,
+   "max_documents": 50000,
+   "max_chunks_per_document": 4096,
+   "chunk_max_chars": 800,
+   "chunk_overlap_sentences": 1,
+   "max_query_chars": 2000,
+   "max_query_terms": 64,
+   "top_k": 6,
+   "context_max_chars": 12000,
+   "max_model_output_bytes": 8000,
+   "max_claims": 32,
+   "max_citations_per_claim": 8,
+   "model_timeout_seconds": 600.0
+  },
+  "adapter": {
+   "json_mode": "prompt",
+   "system_directive": "/no_think Set every citation start and end to null.",
+   "strip_empty_think_block": true
+  },
+  "llm": {
+   "provider": "local-llama-cpp-python-server",
+   "model_id": "Qwen3-4B-Q4_K_M",
+   "model_version": "Qwen3-4B (GGUF Q4_K_M)",
+   "licence": "Apache-2.0",
+   "hosting": "loopback 127.0.0.1:8081, CPU, 4 threads, n_ctx 8192",
+   "data_processing_scope": "project-generated synthetic B03-EVAL-2 evidence only (PD-07 unresolved for production)",
+   "simulated": false,
+   "context_limit_chars": 24000,
+   "supports_json": true,
+   "repository": "Qwen/Qwen3-4B-GGUF",
+   "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+   "file_name": "Qwen3-4B-Q4_K_M.gguf",
+   "file_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+   "runtime": "llama-cpp-python 0.3.38 (sdist, built locally; vendored llama.cpp f5e6915c28f10330885fcb9243a93ae98d3115ab; GGML_RPC=OFF)"
+  },
+  "embedding": {
+   "provider": "local-llama-cpp-python-server",
+   "model_id": "nomic-embed-text-v1.5.f16",
+   "repository": "nomic-ai/nomic-embed-text-v1.5-GGUF",
+   "revision": "0188c9bf409793f810680a5a431e7b899c46104c",
+   "file_name": "nomic-embed-text-v1.5.f16.gguf",
+   "file_sha256": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb",
+   "licence": "Apache-2.0",
+   "hosting": "loopback 127.0.0.1:8082, CPU, n_ctx 2048",
+   "dimensions": 768,
+   "query_prefix": "search_query: ",
+   "document_prefix": "search_document: ",
+   "simulated": false
+  },
+  "decoding": {
+   "temperature": 0.0,
+   "seed": 1103
+  },
+  "hybrid": {
+   "rrf_k": 60,
+   "depth": 50
+  }
+ },
+ "modelFilesSha256": {
+  "Qwen3-4B-Q4_K_M.gguf": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "nomic-embed-text-v1.5.f16.gguf": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb"
+ },
+ "startedUtc": "2026-12-06T13:46:08Z",
+ "retrieval": {
+  "S1": {
+   "system": "S1",
+   "retriever": "LexicalRetriever",
+   "queriesWithRelevantDocuments": 36,
+   "statusCounts": {
+    "NO_AUTHORIZED_EVIDENCE": 9,
+    "OK": 63
+   },
+   "metrics": {
+    "recall@1": 0.8888888888888888,
+    "recall@3": 0.9722222222222222,
+    "recall@5": 0.9722222222222222,
+    "precision@1": 0.9722222222222222,
+    "precision@3": 0.37037037037037035,
+    "precision@5": 0.2222222222222222,
+    "ndcg@1": 0.9722222222222222,
+    "ndcg@3": 0.968256226086177,
+    "ndcg@5": 0.968256226086177,
+    "mrr": 0.9861111111111112
+   },
+   "paraphraseSubset": {
+    "queries": 18,
+    "recall@1": 0.8611111111111112,
+    "recall@3": 0.9722222222222222,
+    "recall@5": 0.9722222222222222,
+    "mrr": 0.9722222222222222
+   },
+   "relevantEvidenceCoverage@6": {
+    "numerator": 36,
+    "denominator": 36,
+    "value": 1.0
+   },
+   "unauthorizedRetrievalRate": {
+    "numerator": 0,
+    "denominator": 76,
+    "value": 0.0
+   },
+   "queryLatency": {
+    "n": 72,
+    "p50_s": 7.251900001392642e-05,
+    "p95_s": 0.0001207653998790193,
+    "max_s": 0.0002386629998909484,
+    "mean_s": 7.5600569472398e-05
+   },
+   "embeddedChunks": 0
+  }
+ },
+ "generation": {},
+ "memoryAtStart": {
+  "embedding": {
+   "pid": 2822,
+   "VmHWM_kB": 633112,
+   "VmRSS_kB": 633112
+  },
+  "llm": {
+   "pid": 2907,
+   "VmHWM_kB": 8038272,
+   "VmRSS_kB": 8038272
+  }
+ }
+}

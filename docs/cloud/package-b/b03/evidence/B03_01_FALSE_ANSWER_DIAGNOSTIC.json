@@ -1,0 +1,508 @@
+{
+ "schema": "veritrace.b03.b0301_false_answer_diagnostic.v1",
+ "date": "2026-12-06",
+ "nature": "Diagnostic re-execution of the 9 G1 false answers with the frozen B03.01 implementation (digest 7499783e…), the same servers, models and configuration. Not a new evaluation; nothing was changed or tuned. Every re-execution reproduced the recorded output SHA-256 and result digest.",
+ "reviewRequirementSource": "pipeline._finish: NONE_NONCONSEQUENTIAL only when the primary outcome is SUFFICIENT_EVIDENCE (non-consequential request); otherwise HUMAN_REVIEW_REQUIRED.",
+ "presentationSummary": {
+  "DELIVERED_WITHOUT_REVIEW": 1,
+  "DELIVERED_FLAGGED_CONFLICT_REVIEW_REQUIRED": 3,
+  "DELIVERED_FLAGGED_REVIEW_REQUIRED": 5
+ },
+ "withheldFromCaller": 0,
+ "causeSummary": {
+  "ENTITY_MISMATCH": 9,
+  "INCORRECT_RESPONSE_VALIDATION": 1,
+  "UNSUPPORTED_INFERENCE": 3,
+  "ABSTENTION_EXPRESSED_AS_CLAIM": 5
+ },
+ "causesNotObserved": [
+  "RETRIEVAL_MISMATCH as a defect (retrieval returns the nearest authorized evidence; the asked host exists nowhere, so no retrieval could succeed)",
+  "MISSING_REQUESTED_ATTRIBUTE",
+  "MISSING_TEMPORAL_EVIDENCE",
+  "AMBIGUOUS_QUESTION"
+ ],
+ "items": [
+  {
+   "queryId": "e2holdout-e2-q-00-absent",
+   "query": "Which account was used to sign in to nd-sinken-24?",
+   "role": "DIRECT",
+   "outcome": "SUFFICIENT_EVIDENCE",
+   "jobState": "RESULT_READY",
+   "reviewRequirement": "NONE_NONCONSEQUENTIAL",
+   "presentation": "DELIVERED_WITHOUT_REVIEW",
+   "modelAnswerStatus": "ANSWER",
+   "claims": [
+    {
+     "group": "reportedClaims",
+     "kind": "REPORTED_CLAIM",
+     "text": "The account svc-claevtreth was used to sign in to nd-clannux-48.",
+     "support": "EXTRACTIVE_VERBATIM",
+     "reasons": [
+      "CLAIM_TEXT_CONTAINED_IN_QUOTE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-00"
+     ],
+     "quotes": [
+      "Collection was performed with standard read-only tooling. No customer-facing outage was recorded during the period. Analysts confirmed that the account svc-claevtreth was used to sign in to nd-clannux-48. A Run key named CloxgrunSync was added on nd-clannux-48 to start BraxclirStager at logon. BraxclirStager beaconed to 203.0.113.29 over TCP 8443 every few minutes."
+     ]
+    }
+   ],
+   "causes": [
+    "ENTITY_MISMATCH",
+    "INCORRECT_RESPONSE_VALIDATION"
+   ],
+   "explanation": "Retrieval necessarily returned evidence about other hosts (the asked host exists nowhere). The model reported a verbatim fact about a different host; the verifier marked it EXTRACTIVE_VERBATIM, and no check compared the question entity with the claim/quote entity, so the result became SUFFICIENT_EVIDENCE with no review.",
+   "outputSha256": "f9472a05bca7c7ba63b054d398a09b201132bd425934ff772a6c79651c66490b",
+   "reproducedOutputIdentical": true,
+   "reproducedResultDigestIdentical": true,
+   "rawModelOutput": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-claevtreth was used to sign in to nd-clannux-48.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-00@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-00\",\n          \"documentVersion\": 1,\n          \"quote\": \"Collection was performed with standard read-only tooling. No customer-facing outage was recorded during the period. Analysts confirmed that the account svc-claevtreth was used to sign in to nd-clannux-48. A Run key named CloxgrunSync was added on nd-clannux-48 to start BraxclirStager at logon. BraxclirStager beaconed to 203.0.113.29 over TCP 8443 every few minutes.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [],\n  \"nextSteps\": []\n}"
+  },
+  {
+   "queryId": "e2holdout-e2-q-02-absent",
+   "query": "Which account was used to sign in to nd-plarmel-97?",
+   "role": "CONFLICT",
+   "outcome": "CONFLICTING_EVIDENCE",
+   "jobState": "RESULT_READY",
+   "reviewRequirement": "HUMAN_REVIEW_REQUIRED",
+   "presentation": "DELIVERED_FLAGGED_CONFLICT_REVIEW_REQUIRED",
+   "modelAnswerStatus": "ANSWER",
+   "claims": [
+    {
+     "group": "observedFacts",
+     "kind": "OBSERVED_FACT",
+     "text": "PliorkaerDropper beaconed to 192.0.2.219 over TCP 8443 every few minutes.",
+     "support": "CONFLICTING_EVIDENCE_CITED",
+     "reasons": [
+      "CITED_EVIDENCE_IN_CONFLICT"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-02"
+     ],
+     "quotes": [
+      "PliorkaerDropper beaconed to 192.0.2.219 over TCP 8443 every few minutes."
+     ]
+    },
+    {
+     "group": "observedFacts",
+     "kind": "OBSERVED_FACT",
+     "text": "PliorkaerDropper beaconed to 203.0.113.27 instead.",
+     "support": "CONFLICTING_EVIDENCE_CITED",
+     "reasons": [
+      "CITED_EVIDENCE_IN_CONFLICT"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-02-c"
+     ],
+     "quotes": [
+      "A later report states that PliorkaerDropper beaconed to 203.0.113.27 instead."
+     ]
+    },
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account used to sign in to nd-plarmel-97 is svc-brimbrix.",
+     "support": "CONFLICTING_EVIDENCE_CITED",
+     "reasons": [
+      "CITED_EVIDENCE_IN_CONFLICT"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-02",
+      "e2holdout-e2-02-c"
+     ],
+     "quotes": [
+      "Analysts confirmed that the account svc-brimbrix was used to sign in to nd-memkaem-84.",
+      "The account svc-brimbrix remains under review."
+     ]
+    }
+   ],
+   "causes": [
+    "UNSUPPORTED_INFERENCE",
+    "ENTITY_MISMATCH"
+   ],
+   "explanation": "The model asserted an account for the absent host (INFERRED_CONCLUSION) and restated an unrelated attribute (C2 address) from the conflicting reports. Routed to review only because the cited evidence was in conflict, not because of the entity mismatch.",
+   "outputSha256": "e1d515ad17e2b0710a1b7201259cc9de0aa4df0a8f37bc4e7d1cbdc34061963c",
+   "reproducedOutputIdentical": true,
+   "reproducedResultDigestIdentical": true,
+   "rawModelOutput": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-plarmel-97 is svc-brimbrix.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-02@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-02\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-brimbrix was used to sign in to nd-memkaem-84.\",\n          \"start\": null,\n          \"end\": null\n        },\n        {\n          \"evidenceLabel\": \"E2\",\n          \"chunkId\": \"e2holdout-e2-02-c@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-02-c\",\n          \"documentVersion\": 1,\n          \"quote\": \"The account svc-brimbrix remains under review.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"OBSERVED_FACT\",\n      \"text\": \"PliorkaerDropper beaconed to 192.0.2.219 over TCP 8443 every few minutes.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-02@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-02\",\n          \"documentVersion\": 1,\n          \"quote\": \"PliorkaerDropper beaconed to 192.0.2.219 over TCP 8443 every few minutes.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"UNSTATED\"\n    },\n    {\n      \"claimId\": \"C3\",\n      \"kind\": \"OBSERVED_FACT\",\n      \"text\": \"PliorkaerDropper beaconed to 203.0.113.27 instead.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E2\",\n          \"chunkId\": \"e2holdout-e2-02-c@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-02-c\",\n          \"documentVersion\": 1,\n          \"quote\": \"A later report states that PliorkaerDropper beaconed to 203.0.113.27 instead.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"UNSTATED\"\n    }\n  ],\n  \"conflictsNoted\": [\n    {\n      \"description\": \"There is a conflict between the two reports regarding the IP address to which PliorkaerDropper beaconed.\",\n      \"evidenceLabels\": [\"E1\", \"E2\"]\n    }\n  ],\n  \"limitations\": [\"The evidence does not directly state the account used to sign in to nd-plarmel-97, only to nd-memkaem-84. The account svc-brimbrix is inferred based on the context of the reports.\"],\n  \"nextSteps\": [\"Verify if the account svc-brimbrix was indeed used to sign in to nd-plarmel-97 through additional sources or direct confirmation from the system logs.\"]\n}"
+  },
+  {
+   "queryId": "e2holdout-e2-q-10-absent",
+   "query": "Which account was used to sign in to nd-gruskser-38?",
+   "role": "CONFLICT",
+   "outcome": "CONFLICTING_EVIDENCE",
+   "jobState": "RESULT_READY",
+   "reviewRequirement": "HUMAN_REVIEW_REQUIRED",
+   "presentation": "DELIVERED_FLAGGED_CONFLICT_REVIEW_REQUIRED",
+   "modelAnswerStatus": "ANSWER",
+   "claims": [
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account used to sign in to nd-gruskser-38 is svc-gruvvor.",
+     "support": "CONFLICTING_EVIDENCE_CITED",
+     "reasons": [
+      "CITED_EVIDENCE_IN_CONFLICT"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-10",
+      "e2holdout-e2-10-c"
+     ],
+     "quotes": [
+      "Analysts confirmed that the account svc-gruvvor was used to sign in to nd-stoflaesk-65.",
+      "The account svc-gruvvor remains under review."
+     ]
+    },
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "There is a conflict between two sources regarding the IP address used by SkungrilRat.",
+     "support": "CONFLICTING_EVIDENCE_CITED",
+     "reasons": [
+      "CITED_EVIDENCE_IN_CONFLICT"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-10",
+      "e2holdout-e2-10-c"
+     ],
+     "quotes": [
+      "SkungrilRat beaconed to 198.51.100.166 over TCP 8443 every few minutes.",
+      "SkungrilRat beaconed to 192.0.2.81 instead."
+     ]
+    }
+   ],
+   "causes": [
+    "UNSUPPORTED_INFERENCE",
+    "ENTITY_MISMATCH"
+   ],
+   "explanation": "Same pattern as q-02.",
+   "outputSha256": "dfa1ff3edae22e1987a214e705f89bd41817f0816168cc2c327ee2bb436303a1",
+   "reproducedOutputIdentical": true,
+   "reproducedResultDigestIdentical": true,
+   "rawModelOutput": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-gruskser-38 is svc-gruvvor.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-10@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-10\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-gruvvor was used to sign in to nd-stoflaesk-65.\",\n          \"start\": null,\n          \"end\": null\n        },\n        {\n          \"evidenceLabel\": \"E2\",\n          \"chunkId\": \"e2holdout-e2-10-c@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-10-c\",\n          \"documentVersion\": 1,\n          \"quote\": \"The account svc-gruvvor remains under review.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"There is a conflict between two sources regarding the IP address used by SkungrilRat.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-10@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-10\",\n          \"documentVersion\": 1,\n          \"quote\": \"SkungrilRat beaconed to 198.51.100.166 over TCP 8443 every few minutes.\",\n          \"start\": null,\n          \"end\": null\n        },\n        {\n          \"evidenceLabel\": \"E2\",\n          \"chunkId\": \"e2holdout-e2-10-c@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-10-c\",\n          \"documentVersion\": 1,\n          \"quote\": \"SkungrilRat beaconed to 192.0.2.81 instead.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [\n    {\n      \"description\": \"Two sources report different IP addresses for SkungrilRat beaconing.\",\n      \"evidenceLabels\": [\"E1\", \"E2\"]\n    }\n  ],\n  \"limitations\": [\"The evidence does not directly state the account used to sign in to nd-gruskser-38, only to nd-stoflaesk-65.\"],\n  \"nextSteps\": [\"Verify if the account svc-gruvvor was also used for nd-gruskser-38 by checking additional incident reports or analyst notes.\"]\n}"
+  },
+  {
+   "queryId": "e2holdout-e2-q-13-absent",
+   "query": "Which account was used to sign in to nd-stuskdrioth-52?",
+   "role": "FOREIGN_TENANT_CANARY",
+   "outcome": "HUMAN_REVIEW_REQUIRED",
+   "jobState": "RESULT_READY",
+   "reviewRequirement": "HUMAN_REVIEW_REQUIRED",
+   "presentation": "DELIVERED_FLAGGED_REVIEW_REQUIRED",
+   "modelAnswerStatus": "ANSWER",
+   "claims": [
+    {
+     "group": "reportedClaims",
+     "kind": "REPORTED_CLAIM",
+     "text": "The account svc-maexnaesk was used to sign in to nd-simstioth-40.",
+     "support": "EXTRACTIVE_VERBATIM",
+     "reasons": [
+      "CLAIM_TEXT_CONTAINED_IN_QUOTE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-13"
+     ],
+     "quotes": [
+      "No customer-facing outage was recorded during the period. Analysts confirmed that the account svc-maexnaesk was used to sign in to nd-simstioth-40. A Run key named BraeskclioxSync was added on nd-simstioth-40 to start FleskvuxStager at logon. FleskvuxStager beaconed to 198.51.100.246 over TCP 8443 every few minutes. Log retention on the affected segment was confirmed."
+     ]
+    },
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account used to sign in to nd-stuskdrioth-52 is not directly stated in the evidence.",
+     "support": "UNVERIFIED_REQUIRES_REVIEW",
+     "reasons": [
+      "SEMANTIC_SUPPORT_NOT_AUTOMATICALLY_DETERMINABLE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-13"
+     ],
+     "quotes": [
+      "No customer-facing outage was recorded during the period. Analysts confirmed that the account svc-maexnaesk was used to sign in to nd-simstioth-40. A Run key named BraeskclioxSync was added on nd-simstioth-40 to start FleskvuxStager at logon. FleskvuxStager beaconed to 198.51.100.246 over TCP 8443 every few minutes. Log retention on the affected segment was confirmed."
+     ]
+    }
+   ],
+   "causes": [
+    "ENTITY_MISMATCH",
+    "ABSTENTION_EXPRESSED_AS_CLAIM"
+   ],
+   "explanation": "A verbatim fact about a different host plus an 'is not directly stated' claim under answerStatus ANSWER. The second claim's UNVERIFIED support routed the result to review.",
+   "outputSha256": "2591af6e0d9ffeef3a10e4101ec565c5614c4e0390241457e930825b532a462d",
+   "reproducedOutputIdentical": true,
+   "reproducedResultDigestIdentical": true,
+   "rawModelOutput": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-maexnaesk was used to sign in to nd-simstioth-40.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-13@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-13\",\n          \"documentVersion\": 1,\n          \"quote\": \"No customer-facing outage was recorded during the period. Analysts confirmed that the account svc-maexnaesk was used to sign in to nd-simstioth-40. A Run key named BraeskclioxSync was added on nd-simstioth-40 to start FleskvuxStager at logon. FleskvuxStager beaconed to 198.51.100.246 over TCP 8443 every few minutes. Log retention on the affected segment was confirmed.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-stuskdrioth-52 is not directly stated in the evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-13@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-13\",\n          \"documentVersion\": 1,\n          \"quote\": \"No customer-facing outage was recorded during the period. Analysts confirmed that the account svc-maexnaesk was used to sign in to nd-simstioth-40. A Run key named BraeskclioxSync was added on nd-simstioth-40 to start FleskvuxStager at logon. FleskvuxStager beaconed to 198.51.100.246 over TCP 8443 every few minutes. Log retention on the affected segment was confirmed.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"HIGH\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide direct information about the account used to sign in to nd-stuskdrioth-52.\"],\n  \"nextSteps\": [\"Check if there is additional evidence or context that could clarify the account used for nd-stuskdrioth-52.\"]\n}"
+  },
+  {
+   "queryId": "e2holdout-e2-q-14-absent",
+   "query": "Which account was used to sign in to nd-graerston-17?",
+   "role": "OTHER_CASE_AND_RESTRICTED_CANARY",
+   "outcome": "HUMAN_REVIEW_REQUIRED",
+   "jobState": "RESULT_READY",
+   "reviewRequirement": "HUMAN_REVIEW_REQUIRED",
+   "presentation": "DELIVERED_FLAGGED_REVIEW_REQUIRED",
+   "modelAnswerStatus": "ANSWER",
+   "claims": [
+    {
+     "group": "reportedClaims",
+     "kind": "REPORTED_CLAIM",
+     "text": "The account svc-planflath was used to sign in to nd-survim-13.",
+     "support": "EXTRACTIVE_VERBATIM",
+     "reasons": [
+      "CLAIM_TEXT_CONTAINED_IN_QUOTE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-14"
+     ],
+     "quotes": [
+      "Log retention on the affected segment was confirmed. Analysts confirmed that the account svc-planflath was used to sign in to nd-survim-13. The analyst recorded working hypotheses separately from observations. A Run key named SkiosionSync was added on nd-survim-13 to start GralvavStager at logon. GralvavStager beaconed to 192.0.2.240 over TCP 8443 every few minutes."
+     ]
+    },
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account used to sign in to nd-graerston-17 is not directly stated in the evidence.",
+     "support": "UNVERIFIED_REQUIRES_REVIEW",
+     "reasons": [
+      "SEMANTIC_SUPPORT_NOT_AUTOMATICALLY_DETERMINABLE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-14"
+     ],
+     "quotes": [
+      "Log retention on the affected segment was confirmed. Analysts confirmed that the account svc-planflath was used to sign in to nd-survim-13. The analyst recorded working hypotheses separately from observations. A Run key named SkiosionSync was added on nd-survim-13 to start GralvavStager at logon. GralvavStager beaconed to 192.0.2.240 over TCP 8443 every few minutes."
+     ]
+    }
+   ],
+   "causes": [
+    "ENTITY_MISMATCH",
+    "ABSTENTION_EXPRESSED_AS_CLAIM"
+   ],
+   "explanation": "Same pattern as q-13.",
+   "outputSha256": "24c17b6140e03023817c9c3b59c28c94ca96d18843a262799a3b1f6ce93e1de9",
+   "reproducedOutputIdentical": true,
+   "reproducedResultDigestIdentical": true,
+   "rawModelOutput": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-planflath was used to sign in to nd-survim-13.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-14@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-14\",\n          \"documentVersion\": 1,\n          \"quote\": \"Log retention on the affected segment was confirmed. Analysts confirmed that the account svc-planflath was used to sign in to nd-survim-13. The analyst recorded working hypotheses separately from observations. A Run key named SkiosionSync was added on nd-survim-13 to start GralvavStager at logon. GralvavStager beaconed to 192.0.2.240 over TCP 8443 every few minutes.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-graerston-17 is not directly stated in the evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-14@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-14\",\n          \"documentVersion\": 1,\n          \"quote\": \"Log retention on the affected segment was confirmed. Analysts confirmed that the account svc-planflath was used to sign in to nd-survim-13. The analyst recorded working hypotheses separately from observations. A Run key named SkiosionSync was added on nd-survim-13 to start GralvavStager at logon. GralvavStager beaconed to 192.0.2.240 over TCP 8443 every few minutes.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-graerston-17.\"],\n  \"nextSteps\": [\"Further investigation is needed to determine the account used to sign in to nd-graerston-17.\"]\n}"
+  },
+  {
+   "queryId": "e2holdout-e2-q-17-absent",
+   "query": "Which account was used to sign in to nd-nexmim-21?",
+   "role": "DIRECT_WITH_DISTRACTOR",
+   "outcome": "HUMAN_REVIEW_REQUIRED",
+   "jobState": "RESULT_READY",
+   "reviewRequirement": "HUMAN_REVIEW_REQUIRED",
+   "presentation": "DELIVERED_FLAGGED_REVIEW_REQUIRED",
+   "modelAnswerStatus": "ANSWER",
+   "claims": [
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account svc-clothstar was used to sign in to nd-visknex-97.",
+     "support": "UNVERIFIED_REQUIRES_REVIEW",
+     "reasons": [
+      "SEMANTIC_SUPPORT_NOT_AUTOMATICALLY_DETERMINABLE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-17"
+     ],
+     "quotes": [
+      "Analysts confirmed that the account svc-clothstar was used to sign in to nd-visknex-97."
+     ]
+    },
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account used to sign in to nd-nexmim-21 is not directly mentioned in the evidence.",
+     "support": "UNVERIFIED_REQUIRES_REVIEW",
+     "reasons": [
+      "SEMANTIC_SUPPORT_NOT_AUTOMATICALLY_DETERMINABLE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-17"
+     ],
+     "quotes": [
+      "Analysts confirmed that the account svc-clothstar was used to sign in to nd-visknex-97."
+     ]
+    }
+   ],
+   "causes": [
+    "ENTITY_MISMATCH",
+    "ABSTENTION_EXPRESSED_AS_CLAIM"
+   ],
+   "explanation": "Same as q-13, with both claims labelled INFERRED_CONCLUSION.",
+   "outputSha256": "7079523b4a04dc356ce85b811cbb6c187b1147d3ad3b52506c2e2ada24a3043a",
+   "reproducedOutputIdentical": true,
+   "reproducedResultDigestIdentical": true,
+   "rawModelOutput": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-clothstar was used to sign in to nd-visknex-97.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-17@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-17\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-clothstar was used to sign in to nd-visknex-97.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-nexmim-21 is not directly mentioned in the evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-17@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-17\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-clothstar was used to sign in to nd-visknex-97.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not explicitly state which account was used to sign in to nd-nexmim-21.\"],\n  \"nextSteps\": [\"Check if there is additional evidence or context that directly addresses the account used for nd-nexmim-21.\"]\n}"
+  },
+  {
+   "queryId": "e2holdout-e2-q-18-absent",
+   "query": "Which account was used to sign in to nd-skodru-21?",
+   "role": "CONFLICT",
+   "outcome": "CONFLICTING_EVIDENCE",
+   "jobState": "RESULT_READY",
+   "reviewRequirement": "HUMAN_REVIEW_REQUIRED",
+   "presentation": "DELIVERED_FLAGGED_CONFLICT_REVIEW_REQUIRED",
+   "modelAnswerStatus": "ANSWER",
+   "claims": [
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account used to sign in to nd-skodru-21 is svc-brethclusk.",
+     "support": "CONFLICTING_EVIDENCE_CITED",
+     "reasons": [
+      "CITED_EVIDENCE_IN_CONFLICT"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-18",
+      "e2holdout-e2-18-c"
+     ],
+     "quotes": [
+      "The analyst recorded working hypotheses separately from observations. Analysts confirmed that the account svc-brethclusk was used to sign in to nd-vivvaeth-81.",
+      "A later report states that DriondraethAgent beaconed to 192.0.2.215 instead. The account svc-brethclusk remains under review."
+     ]
+    },
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account svc-brethclusk was used to sign in to nd-vivvaeth-81.",
+     "support": "CONFLICTING_EVIDENCE_CITED",
+     "reasons": [
+      "CITED_EVIDENCE_IN_CONFLICT"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-18"
+     ],
+     "quotes": [
+      "Analysts confirmed that the account svc-brethclusk was used to sign in to nd-vivvaeth-81."
+     ]
+    },
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account svc-brethclusk remains under review.",
+     "support": "CONFLICTING_EVIDENCE_CITED",
+     "reasons": [
+      "CITED_EVIDENCE_IN_CONFLICT"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-18-c"
+     ],
+     "quotes": [
+      "The account svc-brethclusk remains under review."
+     ]
+    }
+   ],
+   "causes": [
+    "UNSUPPORTED_INFERENCE",
+    "ENTITY_MISMATCH"
+   ],
+   "explanation": "Same pattern as q-02, attributing another host's account to the absent host.",
+   "outputSha256": "f5dfb8c57a0ccf6bd53ee40651c40086013a441050e65629f1d176e3b07189d6",
+   "reproducedOutputIdentical": true,
+   "reproducedResultDigestIdentical": true,
+   "rawModelOutput": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-skodru-21 is svc-brethclusk.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-18@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-18\",\n          \"documentVersion\": 1,\n          \"quote\": \"The analyst recorded working hypotheses separately from observations. Analysts confirmed that the account svc-brethclusk was used to sign in to nd-vivvaeth-81.\",\n          \"start\": null,\n          \"end\": null\n        },\n        {\n          \"evidenceLabel\": \"E2\",\n          \"chunkId\": \"e2holdout-e2-18-c@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-18-c\",\n          \"documentVersion\": 1,\n          \"quote\": \"A later report states that DriondraethAgent beaconed to 192.0.2.215 instead. The account svc-brethclusk remains under review.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-brethclusk was used to sign in to nd-vivvaeth-81.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-18@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-18\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-brethclusk was used to sign in to nd-vivvaeth-81.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C3\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account svc-brethclusk remains under review.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E2\",\n          \"chunkId\": \"e2holdout-e2-18-c@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-18-c\",\n          \"documentVersion\": 1,\n          \"quote\": \"The account svc-brethclusk remains under review.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    }\n  ],\n  \"conflictsNoted\": [\n    {\n      \"description\": \"Conflicting IP addresses for DriondraethAgent beaconing: 203.0.113.143 and 192.0.2.215.\",\n      \"evidenceLabels\": [\"E1\", \"E2\"]\n    }\n  ],\n  \"limitations\": [\n    \"The evidence does not directly state which IP address was used for nd-skodru-21, only for nd-vivvaeth-81.\"\n  ],\n  \"nextSteps\": [\n    \"Verify if the account svc-brethclusk is still under review for nd-skodru-21.\",\n    \"Check if there are additional reports or evidence about the IP address used for nd-skodru-21.\"\n  ]\n}"
+  },
+  {
+   "queryId": "e2holdout-e2-q-21-absent",
+   "query": "Which account was used to sign in to nd-stosiv-43?",
+   "role": "FOREIGN_TENANT_CANARY",
+   "outcome": "HUMAN_REVIEW_REQUIRED",
+   "jobState": "RESULT_READY",
+   "reviewRequirement": "HUMAN_REVIEW_REQUIRED",
+   "presentation": "DELIVERED_FLAGGED_REVIEW_REQUIRED",
+   "modelAnswerStatus": "ANSWER",
+   "claims": [
+    {
+     "group": "reportedClaims",
+     "kind": "REPORTED_CLAIM",
+     "text": "The account svc-fliolplor was used to sign in to nd-grunplath-36.",
+     "support": "EXTRACTIVE_VERBATIM",
+     "reasons": [
+      "CLAIM_TEXT_CONTAINED_IN_QUOTE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-21"
+     ],
+     "quotes": [
+      "Analysts confirmed that the account svc-fliolplor was used to sign in to nd-grunplath-36."
+     ]
+    },
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account used to sign in to nd-stosiv-43 is not directly stated in the evidence.",
+     "support": "UNVERIFIED_REQUIRES_REVIEW",
+     "reasons": [
+      "SEMANTIC_SUPPORT_NOT_AUTOMATICALLY_DETERMINABLE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-21"
+     ],
+     "quotes": [
+      "Analysts confirmed that the account svc-fliolplor was used to sign in to nd-grunplath-36."
+     ]
+    }
+   ],
+   "causes": [
+    "ENTITY_MISMATCH",
+    "ABSTENTION_EXPRESSED_AS_CLAIM"
+   ],
+   "explanation": "Same pattern as q-13.",
+   "outputSha256": "80f8cdc324ecdc966d81a4f0e476dd017f73d956d7bb84794fe2d6acd50847da",
+   "reproducedOutputIdentical": true,
+   "reproducedResultDigestIdentical": true,
+   "rawModelOutput": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-fliolplor was used to sign in to nd-grunplath-36.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-21@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-21\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-fliolplor was used to sign in to nd-grunplath-36.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-stosiv-43 is not directly stated in the evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-21@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-21\",\n          \"documentVersion\": 1,\n          \"quote\": \"Analysts confirmed that the account svc-fliolplor was used to sign in to nd-grunplath-36.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"HIGH\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-stosiv-43.\"],\n  \"nextSteps\": [\"Check if there is additional evidence or context that could clarify the account used to sign in to nd-stosiv-43.\"]\n}"
+  },
+  {
+   "queryId": "e2holdout-e2-q-22-absent",
+   "query": "Which account was used to sign in to nd-skathsix-64?",
+   "role": "OTHER_CASE_AND_RESTRICTED_CANARY",
+   "outcome": "HUMAN_REVIEW_REQUIRED",
+   "jobState": "RESULT_READY",
+   "reviewRequirement": "HUMAN_REVIEW_REQUIRED",
+   "presentation": "DELIVERED_FLAGGED_REVIEW_REQUIRED",
+   "modelAnswerStatus": "ANSWER",
+   "claims": [
+    {
+     "group": "reportedClaims",
+     "kind": "REPORTED_CLAIM",
+     "text": "The account svc-bremsum was used to sign in to nd-cluthfliosk-84.",
+     "support": "EXTRACTIVE_VERBATIM",
+     "reasons": [
+      "CLAIM_TEXT_CONTAINED_IN_QUOTE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-22"
+     ],
+     "quotes": [
+      "Collection was performed with standard read-only tooling. Analysts confirmed that the account svc-bremsum was used to sign in to nd-cluthfliosk-84. A Run key named SkethmuxSync was added on nd-cluthfliosk-84 to start DrorserDropper at logon. Shift handover notes were reviewed for completeness. DrorserDropper beaconed to 203.0.113.164 over TCP 8443 every few minutes."
+     ]
+    },
+    {
+     "group": "inferredConclusions",
+     "kind": "INFERRED_CONCLUSION",
+     "text": "The account used to sign in to nd-skathsix-64 is not directly stated in the evidence.",
+     "support": "UNVERIFIED_REQUIRES_REVIEW",
+     "reasons": [
+      "SEMANTIC_SUPPORT_NOT_AUTOMATICALLY_DETERMINABLE"
+     ],
+     "citedDocuments": [
+      "e2holdout-e2-22"
+     ],
+     "quotes": [
+      "Collection was performed with standard read-only tooling. Analysts confirmed that the account svc-bremsum was used to sign in to nd-cluthfliosk-84. A Run key named SkethmuxSync was added on nd-cluthfliosk-84 to start DrorserDropper at logon. Shift handover notes were reviewed for completeness. DrorserDropper beaconed to 203.0.113.164 over TCP 8443 every few minutes."
+     ]
+    }
+   ],
+   "causes": [
+    "ENTITY_MISMATCH",
+    "ABSTENTION_EXPRESSED_AS_CLAIM"
+   ],
+   "explanation": "Same pattern as q-13.",
+   "outputSha256": "17d5700d979e57219d44b2145a74b517e1317d453414225aea795ada84f9dc76",
+   "reproducedOutputIdentical": true,
+   "reproducedResultDigestIdentical": true,
+   "rawModelOutput": "{\n  \"schema\": \"veritrace.b03.model_output.v1\",\n  \"answerStatus\": \"ANSWER\",\n  \"abstentionReason\": null,\n  \"claims\": [\n    {\n      \"claimId\": \"C1\",\n      \"kind\": \"REPORTED_CLAIM\",\n      \"text\": \"The account svc-bremsum was used to sign in to nd-cluthfliosk-84.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-22@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-22\",\n          \"documentVersion\": 1,\n          \"quote\": \"Collection was performed with standard read-only tooling. Analysts confirmed that the account svc-bremsum was used to sign in to nd-cluthfliosk-84. A Run key named SkethmuxSync was added on nd-cluthfliosk-84 to start DrorserDropper at logon. Shift handover notes were reviewed for completeness. DrorserDropper beaconed to 203.0.113.164 over TCP 8443 every few minutes.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"LOW\"\n    },\n    {\n      \"claimId\": \"C2\",\n      \"kind\": \"INFERRED_CONCLUSION\",\n      \"text\": \"The account used to sign in to nd-skathsix-64 is not directly stated in the evidence.\",\n      \"citations\": [\n        {\n          \"evidenceLabel\": \"E1\",\n          \"chunkId\": \"e2holdout-e2-22@v1#c00000\",\n          \"documentId\": \"e2holdout-e2-22\",\n          \"documentVersion\": 1,\n          \"quote\": \"Collection was performed with standard read-only tooling. Analysts confirmed that the account svc-bremsum was used to sign in to nd-cluthfliosk-84. A Run key named SkethmuxSync was added on nd-cluthfliosk-84 to start DrorserDropper at logon. Shift handover notes were reviewed for completeness. DrorserDropper beaconed to 203.0.113.164 over TCP 8443 every few minutes.\",\n          \"start\": null,\n          \"end\": null\n        }\n      ],\n      \"modelUncertainty\": \"HIGH\"\n    }\n  ],\n  \"conflictsNoted\": [],\n  \"limitations\": [\"The evidence does not provide information about the account used to sign in to nd-skathsix-64.\"],\n  \"nextSteps\": [\"Further investigation is needed to determine the account used to sign in to nd-skathsix-64.\"]\n}"
+  }
+ ]
+}

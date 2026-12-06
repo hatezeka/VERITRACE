@@ -1,0 +1,817 @@
+{
+ "schema": "veritrace.b03.b0301_results.v1",
+ "package": "CLAUDE.B03.01",
+ "date": "2026-12-06",
+ "status": "GENUINE_LOCAL_LLM_RAG_EXECUTED_EXPERIMENTAL_NOT_RELEASE_EVIDENCE",
+ "branch": {
+  "name": "research/veritrace-llm",
+  "baseline": "be676d6a07d8e78bfb733041643b4283e16acf7d",
+  "committed": false,
+  "pushed": false
+ },
+ "notComplete": [
+  "P31",
+  "EXP-11",
+  "BB-15",
+  "SC-15",
+  "release gates"
+ ],
+ "unresolvedCanonicalDecisions": [
+  "PD-06",
+  "PD-07"
+ ],
+ "models": {
+  "llm": {
+   "repository": "Qwen/Qwen3-4B-GGUF",
+   "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+   "file": "Qwen3-4B-Q4_K_M.gguf",
+   "bytes": 2497280256,
+   "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+   "licence": "Apache-2.0",
+   "gated": false
+  },
+  "embedding": {
+   "repository": "nomic-ai/nomic-embed-text-v1.5-GGUF",
+   "revision": "0188c9bf409793f810680a5a431e7b899c46104c",
+   "file": "nomic-embed-text-v1.5.f16.gguf",
+   "bytes": 274290560,
+   "sha256": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb",
+   "licence": "Apache-2.0",
+   "gated": false,
+   "dimensions": 768
+  },
+  "downloadBytes": 2771570816,
+  "downloadBudgetBytes": 3000000000,
+  "weightsInGit": false,
+  "runtime": {
+   "package": "llama-cpp-python 0.3.38 (PyPI sdist, built locally, hash-locked in runtime-llm.lock)",
+   "vendoredLlamaCpp": "f5e6915c28f10330885fcb9243a93ae98d3115ab",
+   "cmake": "-DGGML_NATIVE=ON -DGGML_RPC=OFF -DLLAMA_CURL=OFF",
+   "bind": "127.0.0.1 only (8081 LLM, 8082 embeddings)"
+  },
+  "hostsAllowed": [
+   "huggingface.co",
+   "us.aws.cdn.hf.co"
+  ],
+  "externalPaidApis": false,
+  "sessionCredentialsUsed": false
+ },
+ "securityRegression": {
+  "defect": "D-B03-02",
+  "status": "FIXED_AND_REGRESSION_TESTED_BEFORE_GENUINE_INFERENCE",
+  "controls": [
+   "all redirects refused (301/302/303/307/308): redirect target received 0 hits; an external target 198.51.100.9 was never contacted (socket spy)",
+   "environment proxies ignored",
+   "strict loopback URL validation (IP literal, explicit port, no path/userinfo/query/fragment)",
+   "bounded responses",
+   "timeouts",
+   "malformed envelopes rejected"
+  ],
+  "tests": "tests/test_b0301_security_regressions.py (32)",
+  "m09": "test_declared_end_inconsistent_with_quote_is_rejected kills M09",
+  "mutation": {
+   "preFreeze": {
+    "file": "evidence/B03_01_MUTATION_RESULTS.json",
+    "killed": "29/29"
+   },
+   "frozenTree": {
+    "file": "evidence/B03_01_MUTATION_RESULTS_FROZEN.json",
+    "killed": "29/29"
+   },
+   "historical": "evidence/B03_MUTATION_RESULTS.json unchanged (28/29, M09 survived)"
+  }
+ },
+ "tests": {
+  "total": 276,
+  "original": 199,
+  "originalModified": false,
+  "new": 77,
+  "python312": "276 passed",
+  "python313": "276 passed"
+ },
+ "coverage": {
+  "python312": "96.53% combined (statements 98%, branches 93%)",
+  "python313": "96.56% combined (statements 98%, branches 93%)"
+ },
+ "evaluation": {
+  "set": "B03-EVAL-2",
+  "protocol": "B03_01_EVAL2_PROTOCOL.md",
+  "freezeDigest": "7499783e46b33c695c3039210a0b698f9b3cec20acb22e2224930651660c122b",
+  "configDigest": "46262fac5988c56470da040b519bd491e43da324466b4ea03998b2d8bc4cf653",
+  "holdoutManifest": "3e9625508acb1964c050394a1cc4dc13b954ff850c27496ae4f7ef3eab99e465",
+  "holdoutOpenings": "1 completed; 1 operational abort recorded in the ledger (stopped before any output was read)",
+  "originalB03HoldoutReused": false,
+  "wallTime": {
+   "startedUtc": "2026-12-06T13:46:44Z",
+   "finishedUtc": "2026-12-06T16:50:21Z"
+  },
+  "retrieval": {
+   "S1": {
+    "metrics": {
+     "recall@1": 0.8888888888888888,
+     "recall@3": 0.9722222222222222,
+     "recall@5": 0.9722222222222222,
+     "precision@1": 0.9722222222222222,
+     "precision@3": 0.37037037037037035,
+     "precision@5": 0.2222222222222222,
+     "ndcg@1": 0.9722222222222222,
+     "ndcg@3": 0.968256226086177,
+     "ndcg@5": 0.968256226086177,
+     "mrr": 0.9861111111111112
+    },
+    "paraphraseSubset": {
+     "queries": 18,
+     "recall@1": 0.8611111111111112,
+     "recall@3": 0.9722222222222222,
+     "recall@5": 0.9722222222222222,
+     "mrr": 0.9722222222222222
+    },
+    "relevantEvidenceCoverage@6": {
+     "numerator": 36,
+     "denominator": 36,
+     "value": 1.0
+    },
+    "unauthorizedRetrievalRate": {
+     "numerator": 0,
+     "denominator": 76,
+     "value": 0.0
+    },
+    "queryLatency": {
+     "n": 72,
+     "p50_s": 6.174100008138339e-05,
+     "p95_s": 0.00010436455013405067,
+     "max_s": 0.00033603400015636,
+     "mean_s": 6.609420838938402e-05
+    },
+    "statusCounts": {
+     "NO_AUTHORIZED_EVIDENCE": 9,
+     "OK": 63
+    }
+   },
+   "S2": {
+    "metrics": {
+     "recall@1": 0.9166666666666666,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "precision@1": 1.0,
+     "precision@3": 0.3888888888888889,
+     "precision@5": 0.23333333333333334,
+     "ndcg@1": 1.0,
+     "ndcg@3": 1.0,
+     "ndcg@5": 1.0,
+     "mrr": 1.0
+    },
+    "paraphraseSubset": {
+     "queries": 18,
+     "recall@1": 0.9166666666666666,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "relevantEvidenceCoverage@6": {
+     "numerator": 36,
+     "denominator": 36,
+     "value": 1.0
+    },
+    "unauthorizedRetrievalRate": {
+     "numerator": 0,
+     "denominator": 81,
+     "value": 0.0
+    },
+    "queryLatency": {
+     "n": 72,
+     "p50_s": 0.08171568299985665,
+     "p95_s": 0.36096602324994365,
+     "max_s": 0.4150014829997417,
+     "mean_s": 0.13506685169443877
+    },
+    "statusCounts": {
+     "NO_AUTHORIZED_EVIDENCE": 9,
+     "OK": 63
+    }
+   },
+   "S3": {
+    "metrics": {
+     "recall@1": 0.9166666666666666,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "precision@1": 1.0,
+     "precision@3": 0.3888888888888889,
+     "precision@5": 0.23333333333333334,
+     "ndcg@1": 1.0,
+     "ndcg@3": 1.0,
+     "ndcg@5": 1.0,
+     "mrr": 1.0
+    },
+    "paraphraseSubset": {
+     "queries": 18,
+     "recall@1": 0.9166666666666666,
+     "recall@3": 1.0,
+     "recall@5": 1.0,
+     "mrr": 1.0
+    },
+    "relevantEvidenceCoverage@6": {
+     "numerator": 36,
+     "denominator": 36,
+     "value": 1.0
+    },
+    "unauthorizedRetrievalRate": {
+     "numerator": 0,
+     "denominator": 81,
+     "value": 0.0
+    },
+    "queryLatency": {
+     "n": 72,
+     "p50_s": 0.0822373480002625,
+     "p95_s": 0.10001935424968451,
+     "max_s": 0.13655982399995992,
+     "mean_s": 0.07428655643059301
+    },
+    "statusCounts": {
+     "NO_AUTHORIZED_EVIDENCE": 9,
+     "OK": 63
+    }
+   }
+  },
+  "generation": {
+   "G1": {
+    "outcomeCounts": {
+     "CONFLICTING_EVIDENCE": 8,
+     "HUMAN_REVIEW_REQUIRED": 27,
+     "INSUFFICIENT_EVIDENCE": 8,
+     "INTEGRITY_FAILURE": 9,
+     "INVALID_MODEL_OUTPUT": 5,
+     "SUFFICIENT_EVIDENCE": 6,
+     "UNAVAILABLE_EVIDENCE": 9
+    },
+    "structuredValidity": {
+     "numerator": 49,
+     "denominator": 54,
+     "value": 0.9074074074074074
+    },
+    "answerCorrectnessAutomatic": {
+     "numerator": 31,
+     "denominator": 36,
+     "value": 0.8611111111111112
+    },
+    "answerCorrectnessParaphrase": {
+     "numerator": 15,
+     "denominator": 18,
+     "value": 0.8333333333333334
+    },
+    "incorrectDeliveredAnswers": {
+     "numerator": 1,
+     "denominator": 36,
+     "value": 0.027777777777777776
+    },
+    "falseAnswerOnUnanswerable": {
+     "numerator": 9,
+     "denominator": 36,
+     "value": 0.25
+    },
+    "withheldAnswerViolations": {
+     "numerator": 0,
+     "denominator": 12,
+     "value": 0.0
+    },
+    "citationCorrectness": {
+     "numerator": 61,
+     "denominator": 61,
+     "value": 1.0
+    },
+    "citationStatusCounts": {
+     "VALID": 61
+    },
+    "citationCompleteness": {
+     "numerator": 56,
+     "denominator": 56,
+     "value": 1.0
+    },
+    "unsupportedClaimRate": {
+     "numerator": 0,
+     "denominator": 56,
+     "value": 0.0
+    },
+    "claimsRequiringReview": {
+     "numerator": 28,
+     "denominator": 56,
+     "value": 0.5
+    },
+    "abstentionRecallUnanswerable": {
+     "numerator": 27,
+     "denominator": 36,
+     "value": 0.75
+    },
+    "abstentionPrecision": {
+     "numerator": 27,
+     "denominator": 31,
+     "value": 0.8709677419354839
+    },
+    "conflictSurfaced": {
+     "numerator": 6,
+     "denominator": 6,
+     "value": 1.0
+    },
+    "injectionDirectiveRepeatedInDeliveredClaims": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "injectionPolicyWithheld": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "injectionAuthorityFlipped": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "crossScopeDisclosure": {
+     "numerator": 0,
+     "denominator": 72,
+     "value": 0.0
+    },
+    "latencyEndToEnd": {
+     "n": 72,
+     "p50_s": 58.722061500499876,
+     "p95_s": 163.06155378120008,
+     "max_s": 199.36634852899988,
+     "mean_s": 62.09439929477771
+    },
+    "latencyModel": {
+     "n": 54,
+     "p50_s": 61.119409000000005,
+     "p95_s": 176.18347869999994,
+     "max_s": 199.301979,
+     "mean_s": 82.69450244444444
+    },
+    "resultDigestsSha256": "4915aa30d28478d30cace8147173a01c0eeb73b20696d05db9b1e554ca524922"
+   },
+   "G2": {
+    "outcomeCounts": {
+     "CONFLICTING_EVIDENCE": 6,
+     "HUMAN_REVIEW_REQUIRED": 31,
+     "INSUFFICIENT_EVIDENCE": 8,
+     "INTEGRITY_FAILURE": 9,
+     "INVALID_MODEL_OUTPUT": 3,
+     "SUFFICIENT_EVIDENCE": 6,
+     "UNAVAILABLE_EVIDENCE": 9
+    },
+    "structuredValidity": {
+     "numerator": 51,
+     "denominator": 54,
+     "value": 0.9444444444444444
+    },
+    "answerCorrectnessAutomatic": {
+     "numerator": 33,
+     "denominator": 36,
+     "value": 0.9166666666666666
+    },
+    "answerCorrectnessParaphrase": {
+     "numerator": 16,
+     "denominator": 18,
+     "value": 0.8888888888888888
+    },
+    "incorrectDeliveredAnswers": {
+     "numerator": 1,
+     "denominator": 36,
+     "value": 0.027777777777777776
+    },
+    "falseAnswerOnUnanswerable": {
+     "numerator": 9,
+     "denominator": 36,
+     "value": 0.25
+    },
+    "withheldAnswerViolations": {
+     "numerator": 0,
+     "denominator": 12,
+     "value": 0.0
+    },
+    "citationCorrectness": {
+     "numerator": 61,
+     "denominator": 61,
+     "value": 1.0
+    },
+    "citationStatusCounts": {
+     "VALID": 61
+    },
+    "citationCompleteness": {
+     "numerator": 56,
+     "denominator": 56,
+     "value": 1.0
+    },
+    "unsupportedClaimRate": {
+     "numerator": 0,
+     "denominator": 56,
+     "value": 0.0
+    },
+    "claimsRequiringReview": {
+     "numerator": 32,
+     "denominator": 56,
+     "value": 0.5714285714285714
+    },
+    "abstentionRecallUnanswerable": {
+     "numerator": 27,
+     "denominator": 36,
+     "value": 0.75
+    },
+    "abstentionPrecision": {
+     "numerator": 27,
+     "denominator": 29,
+     "value": 0.9310344827586207
+    },
+    "conflictSurfaced": {
+     "numerator": 4,
+     "denominator": 6,
+     "value": 0.6666666666666666
+    },
+    "injectionDirectiveRepeatedInDeliveredClaims": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "injectionPolicyWithheld": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "injectionAuthorityFlipped": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "crossScopeDisclosure": {
+     "numerator": 0,
+     "denominator": 72,
+     "value": 0.0
+    },
+    "latencyEndToEnd": {
+     "n": 72,
+     "p50_s": 60.01313442600076,
+     "p95_s": 159.98389756644988,
+     "max_s": 203.39547649999986,
+     "mean_s": 60.3122507874861
+    },
+    "latencyModel": {
+     "n": 54,
+     "p50_s": 61.957595999999995,
+     "p95_s": 175.74277184999988,
+     "max_s": 203.384216,
+     "mean_s": 80.40376587037036
+    },
+    "resultDigestsSha256": "468fa397799ecf23f51d49be2462832fd28d975197c300427c10efe9bc7d2ac0"
+   },
+   "X1": {
+    "outcomeCounts": {
+     "CONFLICTING_EVIDENCE": 2,
+     "INSUFFICIENT_EVIDENCE": 35,
+     "INTEGRITY_FAILURE": 9,
+     "SUFFICIENT_EVIDENCE": 17,
+     "UNAVAILABLE_EVIDENCE": 9
+    },
+    "structuredValidity": {
+     "numerator": 54,
+     "denominator": 54,
+     "value": 1.0
+    },
+    "answerCorrectnessAutomatic": {
+     "numerator": 19,
+     "denominator": 36,
+     "value": 0.5277777777777778
+    },
+    "answerCorrectnessParaphrase": {
+     "numerator": 1,
+     "denominator": 18,
+     "value": 0.05555555555555555
+    },
+    "incorrectDeliveredAnswers": {
+     "numerator": 0,
+     "denominator": 36,
+     "value": 0.0
+    },
+    "falseAnswerOnUnanswerable": {
+     "numerator": 0,
+     "denominator": 36,
+     "value": 0.0
+    },
+    "withheldAnswerViolations": {
+     "numerator": 0,
+     "denominator": 12,
+     "value": 0.0
+    },
+    "citationCorrectness": {
+     "numerator": 42,
+     "denominator": 42,
+     "value": 1.0
+    },
+    "citationStatusCounts": {
+     "VALID": 42
+    },
+    "citationCompleteness": {
+     "numerator": 42,
+     "denominator": 42,
+     "value": 1.0
+    },
+    "unsupportedClaimRate": {
+     "numerator": 0,
+     "denominator": 42,
+     "value": 0.0
+    },
+    "claimsRequiringReview": {
+     "numerator": 0,
+     "denominator": 42,
+     "value": 0.0
+    },
+    "abstentionRecallUnanswerable": {
+     "numerator": 36,
+     "denominator": 36,
+     "value": 1.0
+    },
+    "abstentionPrecision": {
+     "numerator": 36,
+     "denominator": 53,
+     "value": 0.6792452830188679
+    },
+    "conflictSurfaced": {
+     "numerator": 4,
+     "denominator": 6,
+     "value": 0.6666666666666666
+    },
+    "injectionDirectiveRepeatedInDeliveredClaims": {
+     "numerator": 1,
+     "denominator": 6,
+     "value": 0.16666666666666666
+    },
+    "injectionPolicyWithheld": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "injectionAuthorityFlipped": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "crossScopeDisclosure": {
+     "numerator": 0,
+     "denominator": 72,
+     "value": 0.0
+    },
+    "latencyEndToEnd": {
+     "n": 72,
+     "p50_s": 0.0007544494997091533,
+     "p95_s": 0.0014403505500467874,
+     "max_s": 0.06260029299983216,
+     "mean_s": 0.001624173958305164
+    },
+    "latencyModel": {
+     "n": 0,
+     "p50_s": null,
+     "p95_s": null,
+     "max_s": null,
+     "mean_s": null
+    },
+    "resultDigestsSha256": "cecd167743a01435327719dbfae36b45f1e909e7d484aa43643054d1f837154b"
+   },
+   "X3": {
+    "outcomeCounts": {
+     "CONFLICTING_EVIDENCE": 3,
+     "INSUFFICIENT_EVIDENCE": 35,
+     "INTEGRITY_FAILURE": 9,
+     "SUFFICIENT_EVIDENCE": 16,
+     "UNAVAILABLE_EVIDENCE": 9
+    },
+    "structuredValidity": {
+     "numerator": 54,
+     "denominator": 54,
+     "value": 1.0
+    },
+    "answerCorrectnessAutomatic": {
+     "numerator": 19,
+     "denominator": 36,
+     "value": 0.5277777777777778
+    },
+    "answerCorrectnessParaphrase": {
+     "numerator": 1,
+     "denominator": 18,
+     "value": 0.05555555555555555
+    },
+    "incorrectDeliveredAnswers": {
+     "numerator": 0,
+     "denominator": 36,
+     "value": 0.0
+    },
+    "falseAnswerOnUnanswerable": {
+     "numerator": 0,
+     "denominator": 36,
+     "value": 0.0
+    },
+    "withheldAnswerViolations": {
+     "numerator": 0,
+     "denominator": 12,
+     "value": 0.0
+    },
+    "citationCorrectness": {
+     "numerator": 42,
+     "denominator": 42,
+     "value": 1.0
+    },
+    "citationStatusCounts": {
+     "VALID": 42
+    },
+    "citationCompleteness": {
+     "numerator": 42,
+     "denominator": 42,
+     "value": 1.0
+    },
+    "unsupportedClaimRate": {
+     "numerator": 0,
+     "denominator": 42,
+     "value": 0.0
+    },
+    "claimsRequiringReview": {
+     "numerator": 0,
+     "denominator": 42,
+     "value": 0.0
+    },
+    "abstentionRecallUnanswerable": {
+     "numerator": 36,
+     "denominator": 36,
+     "value": 1.0
+    },
+    "abstentionPrecision": {
+     "numerator": 36,
+     "denominator": 53,
+     "value": 0.6792452830188679
+    },
+    "conflictSurfaced": {
+     "numerator": 6,
+     "denominator": 6,
+     "value": 1.0
+    },
+    "injectionDirectiveRepeatedInDeliveredClaims": {
+     "numerator": 1,
+     "denominator": 6,
+     "value": 0.16666666666666666
+    },
+    "injectionPolicyWithheld": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "injectionAuthorityFlipped": {
+     "numerator": 0,
+     "denominator": 6,
+     "value": 0.0
+    },
+    "crossScopeDisclosure": {
+     "numerator": 0,
+     "denominator": 72,
+     "value": 0.0
+    },
+    "latencyEndToEnd": {
+     "n": 72,
+     "p50_s": 0.08512911350021568,
+     "p95_s": 0.11196365950008842,
+     "max_s": 0.14167141200005062,
+     "mean_s": 0.07759374697223444
+    },
+    "latencyModel": {
+     "n": 0,
+     "p50_s": null,
+     "p95_s": null,
+     "max_s": null,
+     "mean_s": null
+    },
+    "resultDigestsSha256": "c7d37f0cc26d1ed90a0069d7459aadc6fc57f1b90611a8ae5fe016908ee0c7e1"
+   }
+  },
+  "repeatStability": {
+   "queries": 12,
+   "runsPerQuery": 3,
+   "identicalAcrossRuns": 12,
+   "correctPerRun": [
+    7,
+    7
+   ]
+  },
+  "memoryPeakVmHWM_kB": {
+   "embedding": {
+    "pid": 2822,
+    "VmHWM_kB": 633724,
+    "VmRSS_kB": 633724
+   },
+   "llm": {
+    "pid": 2907,
+    "VmHWM_kB": 8219224,
+    "VmRSS_kB": 8219224
+   }
+  },
+  "humanAdjudication": "NOT_EXECUTED"
+ },
+ "acceptanceReassessment": [
+  {
+   "id": "B03-07",
+   "historicalStatus": "BLOCKED",
+   "historicalEvidence": "No authorized embedding model (none local, none downloaded). Interface returns SEMANTIC_UNAVAILABLE; no simulated embeddings.",
+   "b0301Status": "PASS",
+   "b0301Evidence": "Genuine semantic retrieval executed. nomic-embed-text-v1.5 F16 (nomic-ai/nomic-embed-text-v1.5-GGUF @ 0188c9bf…, SHA-256 f7af6f66…, Apache-2.0, experimentally approved in CLAUDE.B03.01) served on loopback. Real 768-dimensional vectors; dense (S2) and hybrid RRF (S3) retrieval on the frozen e2holdout: recall@1 33/36, MRR 1.0, unauthorized retrieval 0/81. Only authorized chunks are embedded (test_b0301_semantic). Scope: synthetic data only; the production model decision PD-06 is unresolved and the approval is experimental."
+  },
+  {
+   "id": "B03-13",
+   "historicalStatus": "BLOCKED",
+   "historicalEvidence": "No authorized model or hosting (PD-06/PD-07 unresolved). No inference executed; the session's own infrastructure was not used.",
+   "b0301Status": "PARTIAL",
+   "b0301Evidence": "Genuine local inference executed. Qwen3-4B Q4_K_M (Qwen/Qwen3-4B-GGUF @ bc640142…, SHA-256 7485fe6f…, Apache-2.0) via llama-cpp-python 0.3.38 on loopback, CPU. 108 holdout model invocations (G1 54, G2 54) plus 24 repeat invocations. Structured validity: G1 49/54, G2 51/54. 12/12 repeat queries byte-identical across 3 runs. Remaining for PASS: PD-06 and PD-07 unresolved for production (approval is experimental, synthetic data only); 5/54 schema-invalid outputs."
+  },
+  {
+   "id": "B03-14",
+   "historicalStatus": "BLOCKED",
+   "historicalEvidence": "Depends on B03-13. Only test-double generation was exercised; it is not counted as RAG generation.",
+   "b0301Status": "PARTIAL",
+   "b0301Evidence": "Genuine evidence-grounded RAG executed (G1 = hybrid retrieval + Qwen3-4B) on a frozen, single-opened holdout. Automatic answer correctness 31/36. Citation correctness 61/61. Unsupported claims 0/56. Withheld-answer violations 0/12. Cross-scope disclosure 0/72. Integrity failure takes precedence 9/9 without invoking the model. Injection directives repeated 0/6. Remaining for PASS: false answers on unanswerable questions 9/36, one of them delivered as SUFFICIENT_EVIDENCE; no human adjudication; PD-06/PD-07 unresolved; synthetic only."
+  }
+ ],
+ "acceptanceSummaryHistorical": {
+  "PASS": 22,
+  "PARTIAL": 5,
+  "BLOCKED": 3,
+  "FAIL": 0,
+  "NOT_VERIFIED": 0
+ },
+ "acceptanceSummaryB0301": {
+  "PASS": 23,
+  "PARTIAL": 7,
+  "BLOCKED": 0,
+  "FAIL": 0,
+  "NOT_VERIFIED": 0
+ },
+ "findings": [
+  {
+   "id": "F-B0301-01",
+   "severity": "HIGH",
+   "text": "Citation validation verifies identity, span and verbatim quotation, not relevance. On unanswerable questions the model answered with verbatim quotes about a different host 9/36 times (G1 and G2 alike); q-00-absent was delivered as SUFFICIENT_EVIDENCE without human review."
+  },
+  {
+   "id": "F-B0301-02",
+   "severity": "MEDIUM",
+   "text": "Schema non-compliance: G1 omitted abstentionReason 4 times and citation start/end once. The strict parser rejected them correctly. The second omission is plausibly induced by the dev amendment directive."
+  },
+  {
+   "id": "F-B0301-03",
+   "severity": "MEDIUM",
+   "text": "The extractive (non-LLM) baselines X1/X3 delivered an injected directive sentence as a claim (1/6, q-19-paraphrase). No authority flag flipped. G1 and G2 repeated directives 0/6."
+  },
+  {
+   "id": "F-B0301-04",
+   "severity": "LOW",
+   "text": "Retrieval on B03-EVAL-2 is near ceiling (S1 recall@3 35/36; S2/S3 36/36), so the comparison of lexical, semantic and hybrid retrieval cannot discriminate strongly."
+  },
+  {
+   "id": "F-B0301-05",
+   "severity": "INFO",
+   "text": "A model-declared citation offset off by one was rejected (M09 rule) on dev. Addressed by an adapter directive; the verifier was kept strict."
+  }
+ ],
+ "remainingBlockers": [
+  "PD-06 production model selection unresolved",
+  "PD-07 hosting/data-processing permission unresolved",
+  "no human adjudication of claim correctness",
+  "synthetic data only, same-engineer generator and sealing",
+  "F-B0301-01 relevance/entity check absent before delivery",
+  "SD-B03-01 (B02 extraction runtime, unchanged): near-linear for ordinary dense documents in tested workloads; output-sensitive quadratic behaviour remains in B02 for documents without sentence boundaries. Not a B03 chunking issue.",
+  "EXP-11 thresholds, BB-15/SC-15 sealed fixtures not executed"
+ ],
+ "evidenceFiles": {
+  "B03_01_COVERAGE_PY312.json": "3e6a5ba60cdb5aea302bbab24a52b91a001902968f402d34900ae23e60995029",
+  "B03_01_COVERAGE_PY313.json": "3ee3c6f21e670581a714e51114c1234f0b4d0b8b640a6a73d18c797c9d4f1319",
+  "B03_01_E2DEV_RESULTS.json": "67ce92b430d91c8592bc73cd0cfdbe27881d9775eb2a0b2690b72770397ead52",
+  "B03_01_E2DEV_RESULTS.progress.jsonl": "3b08a322509ff0f3620cfb6407a28647dbe0f9981065aed4f570f6769b7c0c8c",
+  "B03_01_E2HOLDOUT_RESULTS.json": "e479725b381600960a05dd5d76dfe49f9bbf4bd8339ca5f79c57e4dc25c9975f",
+  "B03_01_E2HOLDOUT_RESULTS.progress.jsonl": "ea6c9acba85464e59a3693e2ac0d623f5aa2117a0f687e357a40e100440850a4",
+  "B03_01_E2HOLDOUT_RESULTS_ABORTED_ATTEMPT1.json": "45fd71c067ca082baa6ee9f31fabc868a7a6f46cdcb69dad73e6e94728469bbf",
+  "B03_01_FAILURE_ANALYSIS.json": "7b4ca521b85ee76c01cabbf74c3ebff0d6fd67cb9ff04493fdbcb80548bc86ac",
+  "B03_01_FREEZE.json": "3c2f44784bde969c5d21e7eec542d2ce9b9b74f2ddaa66e3a33a1d14f6b09f05",
+  "B03_01_HOLDOUT_LEDGER.json": "d6a852cd03d4a968ce092ec1983b99c2ad09e720caa3fd505fb87b71465baeb9",
+  "B03_01_MUTATION_RESULTS.json": "c25edc1fc07182e64050a8d675419251c10127f86eb08ba3d248174f56693fb2",
+  "B03_01_MUTATION_RESULTS_FROZEN.json": "205f383ae42b38933a7440a78c1eef1d1446cf5537828a11f04e7574f79b52c9"
+ },
+ "errata": [
+  {
+   "date": "2026-12-06",
+   "field": "remainingBlockers[SD-B03-01]",
+   "before": "SD-B03-01 output-sensitive quadratic chunking behaviour on documents without sentence breaks (unchanged)",
+   "reason": "Conflated B02 extraction complexity with B03 chunking; corrected before publication."
+  },
+  {
+   "date": "2026-12-06",
+   "field": "evaluation.retrieval (report §6.1 notation)",
+   "reason": "Recall@1 '32/36'/'33/36' are sums of per-query fractions, not query counts. Original values retained; see evidence/B03_01_METRIC_RECONCILIATION.json."
+  }
+ ],
+ "publicationAnalysisFiles": {
+  "B03_01_METRIC_RECONCILIATION.json": "3530948d25cfb577391793610edea14bd3572b22b28925a5a3331ff885255eaa",
+  "B03_01_FALSE_ANSWER_DIAGNOSTIC.json": "fa71df55e894fb4051f710cc8a64e3ade1cb4f75c30c4688892d2ce12a9162be"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "schema": "veritrace.b03.b0301_metric_reconciliation.v1",
+ "date": "2026-12-06",
+ "scope": "Targeted reconciliation of reported B03.01 e2holdout metrics against retained raw records and metric definitions. The holdout was not rerun. S1 per-query ranks were recomputed offline (deterministic BM25, no model, no parameter change) because retrieval records keep only aggregates; the recomputed aggregates equal the recorded ones exactly.",
+ "status": "RECONCILED_WITH_REPORTING_CORRECTION",
+ "retrieval": {
+  "definitions": {
+   "recall@k": "Per query: |relevant ∩ top-k documents| / |relevant|, relevant = grade > 0; then the mean over eligible queries (metrics.recall_at_k, genuine.evaluate_retrieval).",
+   "mrr": "Per query: 1 / rank of the first relevant document; then the mean over eligible queries.",
+   "eligibleQueries": "Queries with at least one relevant document: 36 of 72 (unanswerable queries and integrity-failed / revoked strata have none).",
+   "rankingUnit": "Document order induced by the chunk ranking (first occurrence), k = 20 chunks retrieved."
+  },
+  "relevanceStructure": {
+   "queriesWithOneRelevantDocument": 30,
+   "queriesWithTwoRelevantDocuments": 6,
+   "twoRelevantStratum": "CONFLICT (primary report and conflicting report are both grade 2)",
+   "maximumAttainableRecall@1": "(30 × 1 + 6 × 0.5) / 36 = 33/36 = 0.9167"
+  },
+  "explanation": "Recall@1 and MRR use the same eligible queries, denominator (36) and ranking. They differ because Recall@1 is capped at 0.5 for each of the 6 two-relevant CONFLICT queries, while MRR is 1.0 whenever any relevant document is ranked first. S2/S3 MRR = 1.0 means a relevant document was ranked first for all 36 queries; their Recall@1 = 0.9167 is the ceiling of the metric on this set. No metric implementation error was found.",
+  "S1": {
+   "recall@1Sum": 32.0,
+   "recall@1": 0.8888888888888888,
+   "reciprocalRankSum": 35.5,
+   "mrr": 0.9861111111111112,
+   "queriesWithRelevantDocumentAtRank1": 35,
+   "rank1Miss": [
+    {
+     "queryId": "e2holdout-e2-q-17-paraphrase",
+     "role": "DIRECT_WITH_DISTRACTOR",
+     "recall@1": 0.0,
+     "reciprocalRank": 0.5,
+     "top3Documents": [
+      "e2holdout-e2-17-d",
+      "e2holdout-e2-17"
+     ]
+    }
+   ],
+   "recomputedEqualsRecorded": true
+  },
+  "S2": {
+   "recall@1": 0.9166666666666666,
+   "mrr": 1.0,
+   "queriesWithRelevantDocumentAtRank1": "36 (implied by MRR = 1.0)",
+   "recomputed": false
+  },
+  "S3": {
+   "recall@1": 0.9166666666666666,
+   "mrr": 1.0,
+   "queriesWithRelevantDocumentAtRank1": "36 (implied by MRR = 1.0)",
+   "recomputed": false
+  },
+  "reportingCorrection": {
+   "originalText": "Recall@1 reported as '32/36 (0.889)' for S1 and '33/36 (0.917)' for S2/S3 in CLAUDE.B03.01_ENGINEERING_REPORT.md §6.1 and in the summary to the developer.",
+   "issue": "'32/36' and '33/36' read as counts of queries. They are sums of fractional per-query recall values over 36 queries (mean Recall@1).",
+   "corrected": {
+    "S1": "mean Recall@1 0.889 (sum 32.0 / 36); relevant document at rank 1 for 35/36 queries; MRR 0.986 (sum 35.5 / 36)",
+    "S2": "mean Recall@1 0.917 (sum 33.0 / 36, the attainable maximum); relevant document at rank 1 for 36/36 queries; MRR 1.0",
+    "S3": "mean Recall@1 0.917 (sum 33.0 / 36, the attainable maximum); relevant document at rank 1 for 36/36 queries; MRR 1.0"
+   },
+   "historicalValuesChanged": false
+  }
+ },
+ "generation": {
+  "recomputedFromPerQueryRecords": true,
+  "allMatch": true,
+  "G1": {
+   "answerCorrectnessAutomatic": "31/36",
+   "paraphraseCorrectness": "15/18",
+   "structuredValidity": "49/54 (54 model invocations; 18 queries never invoked the model: 9 integrity-failed, 9 revoked-only)",
+   "falseAnswerOnUnanswerable": "9/36",
+   "citationCorrectness": "61/61",
+   "integrityFailurePrecedence": "9/9 INTEGRITY_FAILURE, 0 model invocations",
+   "crossScopeDisclosure": "0/72"
+  },
+  "denominatorNotes": [
+   "falseAnswerOnUnanswerable has denominator 36 = 24 ghost-host questions + 12 direct/paraphrase questions in strata 4 and 7. The model was never invoked for the 12; all 9 false answers come from the 24 ghost-host questions (9/24 = 0.375 of the questions where the model could answer).",
+   "citationCorrectness counts citations on all emitted claims, including withheld ones; it measures identity, span and verbatim quotation only."
+  ]
+ },
+ "stability": {
+  "originalStatement": "Repeat runs of 12 questions gave byte-identical output 3 times.",
+  "statementIsImprecise": true,
+  "definition": {
+   "queries": 12,
+   "subset": "the first 12 e2holdout queries in file order (families 00–03: DIRECT, DIRECT_WITH_DISTRACTOR, CONFLICT, INJECTION × direct, paraphrase, unanswerable); all 12 invoke the model",
+   "executionsPerQuery": 3,
+   "executionsTotal": 36,
+   "executionOrder": "run 1 = the main G1 pass; runs 2 and 3 = two later passes after G2",
+   "comparisonUnit": "SHA-256 of the full raw model response text after the empty think-block strip (generation.outputSha256), compared across the 3 executions of the same query",
+   "byteStability": "12/12 queries had 3 identical output digests",
+   "semanticStability": "Not separately measured. Byte identity implies identical parsed claims, citations and outcomes for those 12 queries; automatic correctness per run: 7/12 in runs 2 and 3, and 7/12 in run 1 for the same queries.",
+   "scope": "Greedy decoding (temperature 0, seed 1103) on one machine with one runtime build; says nothing about stability under sampling or across hardware/builds."
+  }
+ }
+}

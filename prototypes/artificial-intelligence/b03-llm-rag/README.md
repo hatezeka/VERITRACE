@@ -46,7 +46,8 @@ python scripts/benchmark.py --out bench.json
 
 - **Genuine:** document processing, chunking, BM25 retrieval, authorization filtering, context construction, parsing, citation verification, the extractive baseline, all metrics and all timings.
 - **Simulated (test doubles only):** every `ScriptedTestProvider` output, the adversarial "compromised model" responses and the local HTTP server in `test_providers.py`. These test the pipeline's controls. They say nothing about any model.
-- **Not executed:** genuine LLM inference, genuine RAG generation and semantic retrieval. No authorized model or embedding model was available (PD-06 and PD-07 are unresolved).
+- **Not executed in CLAUDE.B03:** genuine LLM inference, genuine RAG generation and semantic retrieval. No authorized model or embedding model was available at the time (PD-06 and PD-07 are unresolved).
+- **Executed in CLAUDE.B03.01 (experimental approval, synthetic data only):** genuine embeddings, semantic and hybrid retrieval, Qwen3-4B inference and RAG generation. See the B03.01 section below.
 
 ## Limits
 
@@ -59,3 +60,62 @@ The authorization context is a trusted input. Production authentication, RBAC an
 Thread-based timeouts abandon a provider call but cannot forcibly stop it.
 
 See `docs/cloud/package-b/b03/` for the engineering report, results, protocol and handoff.
+
+## B03.01: genuine local models (experimental, synthetic data only)
+
+See `docs/cloud/package-b/b03/CLAUDE.B03.01_ENGINEERING_REPORT.md`.
+
+**Models.** Weights are pinned by revision and SHA-256 and kept out of Git:
+
+- Qwen/Qwen3-4B-GGUF `Qwen3-4B-Q4_K_M.gguf`
+- nomic-ai/nomic-embed-text-v1.5-GGUF `nomic-embed-text-v1.5.f16.gguf`
+
+Both go in `models/`, which is gitignored. Exact acquisition (pinned revisions; verify before use):
+
+```bash
+mkdir -p models
+```
+
+```bash
+curl -fL -o models/Qwen3-4B-Q4_K_M.gguf https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
+```
+
+```bash
+curl -fL -o models/nomic-embed-text-v1.5.f16.gguf https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/0188c9bf409793f810680a5a431e7b899c46104c/nomic-embed-text-v1.5.f16.gguf
+```
+
+```bash
+printf '%s  %s\n' 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5 Qwen3-4B-Q4_K_M.gguf f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb nomic-embed-text-v1.5.f16.gguf > models/SHA256SUMS && (cd models && sha256sum -c SHA256SUMS)
+```
+
+Expected sizes: 2,497,280,256 and 274,290,560 bytes. Both repositories are Apache-2.0 and not gated. The downloads redirect to `us.aws.cdn.hf.co`.
+
+**Runtime.** Build it from the hash lock into `.llm-venv/`, which is also gitignored. The lock was compiled from `runtime-llm.in` (`llama-cpp-python[server]==0.3.38`); llama-cpp-python is built from its sdist, CPU only, with RPC and curl disabled:
+
+```bash
+python3 -m venv .llm-venv
+```
+
+```bash
+CMAKE_ARGS="-DGGML_NATIVE=ON -DGGML_RPC=OFF -DLLAMA_CURL=OFF" .llm-venv/bin/pip install --require-hashes -r runtime-llm.lock
+```
+
+**Servers.** Both servers are loopback-only:
+
+```bash
+.llm-venv/bin/python -m llama_cpp.server --model models/nomic-embed-text-v1.5.f16.gguf --model_alias nomic-embed-text-v1.5.f16 --embedding true --host 127.0.0.1 --port 8082 --n_ctx 2048 --n_batch 2048 --n_threads 4
+```
+
+```bash
+.llm-venv/bin/python -m llama_cpp.server --model models/Qwen3-4B-Q4_K_M.gguf --model_alias Qwen3-4B-Q4_K_M --host 127.0.0.1 --port 8081 --n_ctx 8192 --n_batch 512 --n_threads 4 --seed 1103
+```
+
+**Evaluation (B03-EVAL-2).** Run the dev split:
+
+```bash
+python3 scripts/run_eval2.py run --split e2dev --out OUT.json
+```
+
+The holdout run needs `--freeze`. The ledger allows only one opening per freeze.
+
+PD-06 and PD-07 remain unresolved for production. These runs are not release evidence.

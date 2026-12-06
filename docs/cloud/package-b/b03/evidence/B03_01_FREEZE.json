@@ -1,0 +1,100 @@
+{
+ "frozenAtUtc": "2026-12-06T13:46:00Z",
+ "implementation": {
+  "files": {
+   "__init__.py": "b2df41282a0248dfa3510ecc5f3bf8dafb2fbfdabd4254ecd9dca20ce2ff9ec8",
+   "__main__.py": "8a1cbd3a713c780297c17e1b525404105239a33f84f220b59213e64ae6c035da",
+   "chunking.py": "7685f0736cff5ea058abb7703aa491e35fa0c8e496936512232140fa8ffe25e1",
+   "context.py": "bb6c16eeceace635a20771c0ebd1d372bcfe1365369dd97276c0a0c440df463a",
+   "contracts.py": "24160be143024231999eaef730caec2b50b32837a004411f0d2684e2d7a4f840",
+   "corpus.py": "f8cc69d25a6171f8afa75666c4dd063aa51172e3a4cce9294f415ff522253552",
+   "documents.py": "ec02c36a3a3f72bde4ccfac8f7785f8d910cb108b972860b12580c0c8629125e",
+   "evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "evaluation/adversarial.py": "dea7b175c94d8092429e16a17bb0e7ec6198a095259d9d0664c25f19b831a1f2",
+   "evaluation/eval2.py": "30122492b9b943667a3a158c0ebe78f470f9a5c818b821914a75271b80eabe52",
+   "evaluation/genuine.py": "5a9427a4df59ba435ce0ddc49d439b1d8b93699149f5995b66a11817fbffd59a",
+   "evaluation/metrics.py": "df7af0a2c69550de42e5b653d7d6289ec4798565ed17d6abd42e97d5cbfe6a9a",
+   "evaluation/runner.py": "2336cd9f7729146b773979f82ccb1823fbbf22bdc31818170093671764c5bb8f",
+   "extractive.py": "2605f47eb0ebb0a1fe3e86bf616555bf36856db81c737c69ea12ae84eaaeb595",
+   "output_schema.py": "e1d2097815c51cdfa8c04cc585954496b2a12852e4e69ec78558144be9ae81e2",
+   "pipeline.py": "cef749164d5ad24eac0aa5648886c40b5f21ba13cb57b6e1a83025b5f5780a53",
+   "providers.py": "f2da040a35a3fda5676043af505ea51e09fd7ab842eea7a6f8f0c5da855391c6",
+   "retrieval.py": "c1470f52ceacd83df12a13ea743197f5e27962441ffb87e6a9ee943e56b00c9f",
+   "review.py": "86af9d9074ee0e4b97ee3e0cc509db6e67fa29bfc32c0cb2d830703fa54f195f",
+   "security.py": "e786cc3a125b70ab1ca0ccf6f2cf4832d93c5879cbffe08ecea164f02b918ed6",
+   "semantic.py": "64b9c849e2116c36a277b4516e932eb631171ef098e6c8c2495ded3173e42919",
+   "verification.py": "bcf72ae5900202af2a43fc328dc76c9580374b051f0b5beb50d16e54a1513072"
+  },
+  "digest": "7499783e46b33c695c3039210a0b698f9b3cec20acb22e2224930651660c122b"
+ },
+ "eval2Manifests": {
+  "e2dev": "f06569340222ae21bea21397d7a41064a6f98154e221da0fee89379eb3192c38",
+  "e2holdout": "3e9625508acb1964c050394a1cc4dc13b954ff850c27496ae4f7ef3eab99e465"
+ },
+ "modelFilesSha256": {
+  "Qwen3-4B-Q4_K_M.gguf": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "nomic-embed-text-v1.5.f16.gguf": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb"
+ },
+ "config": {
+  "limits": {
+   "max_document_bytes": 2097152,
+   "max_documents": 50000,
+   "max_chunks_per_document": 4096,
+   "chunk_max_chars": 800,
+   "chunk_overlap_sentences": 1,
+   "max_query_chars": 2000,
+   "max_query_terms": 64,
+   "top_k": 6,
+   "context_max_chars": 12000,
+   "max_model_output_bytes": 8000,
+   "max_claims": 32,
+   "max_citations_per_claim": 8,
+   "model_timeout_seconds": 600.0
+  },
+  "adapter": {
+   "json_mode": "prompt",
+   "system_directive": "/no_think Set every citation start and end to null.",
+   "strip_empty_think_block": true
+  },
+  "llm": {
+   "provider": "local-llama-cpp-python-server",
+   "model_id": "Qwen3-4B-Q4_K_M",
+   "model_version": "Qwen3-4B (GGUF Q4_K_M)",
+   "licence": "Apache-2.0",
+   "hosting": "loopback 127.0.0.1:8081, CPU, 4 threads, n_ctx 8192",
+   "data_processing_scope": "project-generated synthetic B03-EVAL-2 evidence only (PD-07 unresolved for production)",
+   "simulated": false,
+   "context_limit_chars": 24000,
+   "supports_json": true,
+   "repository": "Qwen/Qwen3-4B-GGUF",
+   "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+   "file_name": "Qwen3-4B-Q4_K_M.gguf",
+   "file_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+   "runtime": "llama-cpp-python 0.3.38 (sdist, built locally; vendored llama.cpp f5e6915c28f10330885fcb9243a93ae98d3115ab; GGML_RPC=OFF)"
+  },
+  "embedding": {
+   "provider": "local-llama-cpp-python-server",
+   "model_id": "nomic-embed-text-v1.5.f16",
+   "repository": "nomic-ai/nomic-embed-text-v1.5-GGUF",
+   "revision": "0188c9bf409793f810680a5a431e7b899c46104c",
+   "file_name": "nomic-embed-text-v1.5.f16.gguf",
+   "file_sha256": "f7af6f66802f4df86eda10fe9bbcfc75c39562bed48ef6ace719a251cf1c2fdb",
+   "licence": "Apache-2.0",
+   "hosting": "loopback 127.0.0.1:8082, CPU, n_ctx 2048",
+   "dimensions": 768,
+   "query_prefix": "search_query: ",
+   "document_prefix": "search_document: ",
+   "simulated": false
+  },
+  "decoding": {
+   "temperature": 0.0,
+   "seed": 1103
+  },
+  "hybrid": {
+   "rrf_k": 60,
+   "depth": 50
+  }
+ },
+ "configDigest": "46262fac5988c56470da040b519bd491e43da324466b4ea03998b2d8bc4cf653",
+ "note": "Recorded before opening e2holdout."
+}

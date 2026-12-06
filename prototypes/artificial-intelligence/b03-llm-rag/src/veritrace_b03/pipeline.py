@@ -200,6 +200,7 @@ class GroundedPipeline:
                 "isLanguageModel": not resp.identity.simulated,
                 "modelIdentity": resp.identity.to_dict(),
                 "parameters": req.parameters(),
+                "adapterOptions": getattr(self.provider, "adapter_options", dict)(),
                 "latencySeconds": round(resp.latency_seconds, 6),
             }
         generation["promptVersion"] = PROMPT_VERSION

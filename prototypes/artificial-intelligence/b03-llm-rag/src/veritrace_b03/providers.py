@@ -9,8 +9,8 @@ PD-07 unresolved). Three providers exist:
   must never be reported as model performance.
 * ``LoopbackHTTPProvider`` - an adapter for an OpenAI-compatible chat
   completion server on the loopback interface (e.g. a future locally hosted,
-  licence-verified model). It refuses non-loopback hosts and sends no
-  credentials. It was exercised only against a local test double in B03.
+  licence-verified model). It refuses non-loopback hosts, never follows
+  HTTP redirects (D-B03-02) and sends no credentials.
 
 The model never receives tools, credentials or an executor.
 """
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import re
 import threading
 import time
 import urllib.parse
@@ -53,6 +54,12 @@ class ModelIdentity:
     simulated: bool
     context_limit_chars: int
     supports_json: bool = True
+    # B03.01 pinned-artifact fields (empty for test doubles and the unavailable provider)
+    repository: str = ""
+    revision: str = ""
+    file_name: str = ""
+    file_sha256: str = ""
+    runtime: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
@@ -216,16 +223,47 @@ class ScriptedTestProvider(ModelProvider):
 
 
 def _is_loopback(url: str) -> bool:
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != "http" or parsed.username or parsed.password:
-        return False
-    host = parsed.hostname or ""
-    if host == "localhost":
-        return True
+    """Strict endpoint check: ``http://<loopback IP literal>:<port>`` with no path tricks.
+
+    Host names (including ``localhost``) are refused so that name resolution
+    cannot redirect traffic; user info, query strings and fragments are refused.
+    """
     try:
-        return ipaddress.ip_address(host).is_loopback
+        parsed = urllib.parse.urlsplit(url)
+        port = parsed.port
     except ValueError:
         return False
+    if parsed.scheme != "http" or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        return False
+    if port is None or parsed.path not in ("", "/"):
+        return False
+    try:
+        return ipaddress.ip_address(parsed.hostname or "").is_loopback
+    except ValueError:
+        return False
+
+
+class RedirectRefused(Exception):
+    """Raised instead of following any HTTP redirect (D-B03-02)."""
+
+    def __init__(self, code: int) -> None:
+        super().__init__(f"HTTP {code} redirect refused")
+        self.code = code
+
+
+def loopback_opener():  # type: ignore[no-untyped-def]
+    """urllib opener with proxies disabled and every redirect refused.
+
+    ``redirect_request`` is consulted for 301, 302, 303, 307 and 308 before any
+    request to the new location is built, so the destination is never contacted.
+    """
+    import urllib.request
+
+    class _RefuseRedirects(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+            raise RedirectRefused(code)
+
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _RefuseRedirects())
 
 
 class LoopbackHTTPProvider(ModelProvider):
@@ -236,22 +274,39 @@ class LoopbackHTTPProvider(ModelProvider):
     ever sent. Proxies are bypassed so data cannot leave the host.
     """
 
-    def __init__(self, base_url: str, identity: ModelIdentity, *, http_timeout: float = 60.0) -> None:
+    JSON_MODES = ("grammar", "prompt")
+
+    def __init__(
+        self,
+        base_url: str,
+        identity: ModelIdentity,
+        *,
+        http_timeout: float = 60.0,
+        json_mode: str = "grammar",
+        system_directive: str = "",
+        strip_empty_think_block: bool = False,
+    ) -> None:
         if not _is_loopback(base_url):
             raise ProviderError(ProviderErrorCode.REQUEST_INVALID, "only http loopback endpoints are permitted")
         if identity.simulated:
             raise ProviderError(ProviderErrorCode.REQUEST_INVALID, "identity must describe a genuine model")
+        if json_mode not in self.JSON_MODES or len(system_directive) > 64 or "\n" in system_directive:
+            raise ProviderError(ProviderErrorCode.REQUEST_INVALID, "adapter options")
         self.base_url = base_url.rstrip("/")
         self._identity = identity
         self.http_timeout = http_timeout
+        self.json_mode = json_mode
+        self.system_directive = system_directive
+        self.strip_empty_think_block = strip_empty_think_block
+
+    def adapter_options(self) -> dict[str, Any]:
+        return {"jsonMode": self.json_mode, "systemDirective": self.system_directive, "stripEmptyThinkBlock": self.strip_empty_think_block}
 
     def identity(self) -> ModelIdentity:
         return self._identity
 
     def _opener(self):  # type: ignore[no-untyped-def]
-        import urllib.request
-
-        return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        return loopback_opener()
 
     def available(self) -> tuple[bool, str]:
         import urllib.error
@@ -259,9 +314,14 @@ class LoopbackHTTPProvider(ModelProvider):
         try:
             with self._opener().open(self.base_url + "/v1/models", timeout=2.0) as resp:
                 body = json.loads(resp.read(65536).decode("utf-8"))
+        except RedirectRefused:
+            return False, "REDIRECT_REFUSED"
         except (urllib.error.URLError, OSError, ValueError) as exc:
             return False, f"ENDPOINT_UNREACHABLE:{type(exc).__name__}"
-        ids = {m.get("id") for m in body.get("data", []) if isinstance(m, dict)}
+        data = body.get("data") if isinstance(body, dict) else None
+        if not isinstance(data, list):
+            return False, "MALFORMED_MODEL_LIST"
+        ids = {m.get("id") for m in data if isinstance(m, dict)}
         if self._identity.model_id not in ids:
             return False, "DECLARED_MODEL_NOT_SERVED"
         return True, "LOOPBACK_ENDPOINT"
@@ -270,14 +330,20 @@ class LoopbackHTTPProvider(ModelProvider):
         import urllib.error
         import urllib.request
 
-        payload = {
+        messages = [dict(m) for m in request.messages]
+        if self.system_directive:
+            # Model-control directive appended to the fixed system text (e.g. Qwen3 "/no_think");
+            # it is recorded in adapter_options() and never derived from evidence.
+            messages[0]["content"] = messages[0]["content"] + "\n" + self.system_directive
+        payload: dict[str, Any] = {
             "model": self._identity.model_id,
-            "messages": list(request.messages),
+            "messages": messages,
             "temperature": request.temperature,
             "seed": request.seed,
             "max_tokens": max(1, request.max_output_chars // 3),
-            "response_format": {"type": "json_object"},
         }
+        if self.json_mode == "grammar":
+            payload["response_format"] = {"type": "json_object"}
         req = urllib.request.Request(
             self.base_url + "/v1/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
@@ -287,6 +353,8 @@ class LoopbackHTTPProvider(ModelProvider):
         try:
             with self._opener().open(req, timeout=self.http_timeout) as resp:
                 raw = resp.read(request.max_output_chars * 4 + 65536)
+        except RedirectRefused as exc:
+            raise ProviderError(ProviderErrorCode.PROVIDER_ERROR, f"REDIRECT_REFUSED {exc.code}") from None
         except urllib.error.HTTPError as exc:
             raise ProviderError(ProviderErrorCode.PROVIDER_ERROR, f"HTTP {exc.code}") from None
         except (urllib.error.URLError, OSError) as exc:
@@ -294,8 +362,27 @@ class LoopbackHTTPProvider(ModelProvider):
         try:
             body = json.loads(raw.decode("utf-8"))
             content = body["choices"][0]["message"]["content"]
-        except (ValueError, KeyError, IndexError, TypeError):
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
             raise ProviderError(ProviderErrorCode.PROVIDER_ERROR, "unexpected response envelope") from None
         if not isinstance(content, str):
             raise ProviderError(ProviderErrorCode.PROVIDER_ERROR, "content not text")
+        if self.strip_empty_think_block:
+            content = strip_empty_think(content)
         return content
+
+
+_EMPTY_THINK = re.compile(r"\A\s*<think>\s*</think>\s*")
+
+
+def strip_empty_think(content: str) -> str:
+    """Remove a leading *empty* reasoning block; a non-empty one is refused.
+
+    B03 neither requires nor exposes model reasoning. A non-empty block is a
+    provider error rather than something to parse around.
+    """
+    m = _EMPTY_THINK.match(content)
+    if m:
+        return content[m.end() :]
+    if "<think>" in content or "</think>" in content:
+        raise ProviderError(ProviderErrorCode.PROVIDER_ERROR, "NON_EMPTY_REASONING_BLOCK_REFUSED")
+    return content
