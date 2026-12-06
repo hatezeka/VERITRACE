@@ -1,0 +1,3645 @@
+{
+ "schemaVersion": 1,
+ "package": "CLAUDE.B01 correction of D-B01-01",
+ "date": "2026-12-06",
+ "status": {
+  "implementation": "IMPLEMENTATION_CORRECTED",
+  "validation": "VALIDATION_REGRESSION_PASSED",
+  "independentEvaluation": "INDEPENDENT_EVALUATION_PENDING"
+ },
+ "originalPolicy": {
+  "version": "b01-abstention-v1",
+  "definition": "UNCERTAIN iff |p - t| < 0.10 (probability units) for LR/RF; |s - t| < 0.025*(p95-p5 of validation scores) for IF",
+  "preserved": "bundle decision.json files unchanged; InferenceEngine default remains v1",
+  "originalEvidenceUnchanged": [
+   "B01_RESULTS.json",
+   "CLAUDE.B01_ENGINEERING_REPORT.md",
+   "model-cards/*",
+   "manifests/*"
+  ]
+ },
+ "correctedPolicy": {
+  "version": "b01-abstention-v2",
+  "definitionModule": "veritrace_b01/policy.py",
+  "selectionRule": "largest grid margin with per-class margin-induced abstention <= 0.05 on VALIDATION and both regions reachable",
+  "budget": 0.05
+ },
+ "testSplitsUsed": false,
+ "rootCause": {
+  "statement": "v1 used a fixed absolute band in a bounded probability domain: ANOMALOUS unreachable when t+0.10>1, NORMAL unreachable when t-0.10<0.",
+  "instances": {
+   "HDFS_v1/LOGISTIC_REGRESSION": "t=0.9661, ANOMALOUS unreachable",
+   "HDFS_v1/RANDOM_FOREST": "t=0.9646, ANOMALOUS unreachable",
+   "BGL/LOGISTIC_REGRESSION": "t=0.0725, NORMAL unreachable (not identified in the original report)"
+  },
+  "contributingFactor": "best_f1_threshold returns the highest of tied max-F1 thresholds; with near-separable HDFS validation data this places t close to 1 (preserved; not changed)"
+ },
+ "datasets": {
+  "HDFS_v1": {
+   "dataset": "HDFS_v1",
+   "dataRoles": {
+    "validation": "defect reproduction + margin selection",
+    "calibration": "Platt fit (original) + v1/v2 reporting only",
+    "test": "NOT USED (already unsealed once in the original run)"
+   },
+   "models": {
+    "ISOLATION_FOREST": {
+     "v1": {
+      "policyVersion": "b01-abstention-v1",
+      "threshold": 0.7338998282526332,
+      "band": 0.006765068068129602,
+      "bandSpace": "score",
+      "analyticReachability": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      }
+     },
+     "v2": {
+      "policyVersion": "b01-abstention-v2",
+      "policyId": "b01-hdfs_v1-isolation_forest:b01-abstention-v2:13f74f443baa",
+      "policySha256": "13f74f443baa36300143390ae29ba58631289c260e96ac8fdc83c56a4a6a6d5a",
+      "policyFile": "HDFS_v1_ISOLATION_FOREST.policy.json",
+      "marginSpace": "score",
+      "margin": 0.013530136136259203,
+      "selectionTable": [
+       {
+        "margin": 0.0,
+        "marginAbstentionAnomaly": 0.0,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.0006765068068129601,
+        "marginAbstentionAnomaly": 0.011335012594458438,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.0013530136136259202,
+        "marginAbstentionAnomaly": 0.015113350125944584,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.0027060272272518403,
+        "marginAbstentionAnomaly": 0.015113350125944584,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.006765068068129602,
+        "marginAbstentionAnomaly": 0.017632241813602016,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.013530136136259203,
+        "marginAbstentionAnomaly": 0.017632241813602016,
+        "marginAbstentionNormal": 7.0298769771529e-05,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.027060272272518407,
+        "marginAbstentionAnomaly": 0.9130982367758187,
+        "marginAbstentionNormal": 7.0298769771529e-05,
+        "reachable": true,
+        "withinBudget": false
+       }
+      ]
+     },
+     "splits": {
+      "validation": {
+       "v1": {
+        "units": 15019,
+        "anomalies": 794,
+        "normals": 14225,
+        "counts": {
+         "NORMAL": 14291,
+         "ANOMALOUS": 713,
+         "UNCERTAIN": 15,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9990012650642519,
+        "abstentionRate": 0.0009987349357480524,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.018891687657430732,
+         "normal": 0.0
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.018891687657430732,
+         "normal": 0.0
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 712,
+         "fp": 1,
+         "fn": 67,
+         "tn": 14224
+        },
+        "selectiveRisk": 0.0045321247667288725,
+        "decidedPrecision": 0.9985974754558204,
+        "decidedRecall": 0.9139922978177151,
+        "endToEndRecall": 0.8967254408060453,
+        "endToEndFpr": 7.0298769771529e-05,
+        "endToEndFnr": 0.10327455919395467,
+        "anomaliesMissedAsNormal": 67,
+        "anomaliesNotDecided": 15
+       },
+       "v2": {
+        "units": 15019,
+        "anomalies": 794,
+        "normals": 14225,
+        "counts": {
+         "NORMAL": 14291,
+         "ANOMALOUS": 712,
+         "UNCERTAIN": 16,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.998934682735202,
+        "abstentionRate": 0.0010653172647979226,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.018891687657430732,
+         "normal": 7.0298769771529e-05
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.018891687657430732,
+         "normal": 7.0298769771529e-05
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 712,
+         "fp": 0,
+         "fn": 67,
+         "tn": 14224
+        },
+        "selectiveRisk": 0.004465773511964274,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 0.9139922978177151,
+        "endToEndRecall": 0.8967254408060453,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.10327455919395467,
+        "anomaliesMissedAsNormal": 67,
+        "anomaliesNotDecided": 15
+       },
+       "calibration": {
+        "brier": null,
+        "ece15": null,
+        "note": "Isolation Forest score is not a probability; no calibration metric"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 0.9999334176709501,
+         "selectiveRisk": 0.004527899853509122,
+         "endToEndRecall": 0.9143576826196473,
+         "endToEndFpr": 7.0298769771529e-05,
+         "anomalyNotDecided": 0.0012594458438287153
+        },
+        {
+         "margin": 0.0006765068068129601,
+         "coverage": 0.9993341767095013,
+         "selectiveRisk": 0.004530614964354721,
+         "endToEndRecall": 0.9030226700251889,
+         "endToEndFpr": 7.0298769771529e-05,
+         "anomalyNotDecided": 0.012594458438287154
+        },
+        {
+         "margin": 0.0013530136136259202,
+         "coverage": 0.9991344297223517,
+         "selectiveRisk": 0.004531520725043316,
+         "endToEndRecall": 0.8992443324937027,
+         "endToEndFpr": 7.0298769771529e-05,
+         "anomalyNotDecided": 0.0163727959697733
+        },
+        {
+         "margin": 0.0027060272272518403,
+         "coverage": 0.9991344297223517,
+         "selectiveRisk": 0.004531520725043316,
+         "endToEndRecall": 0.8992443324937027,
+         "endToEndFpr": 7.0298769771529e-05,
+         "anomalyNotDecided": 0.0163727959697733
+        },
+        {
+         "margin": 0.006765068068129602,
+         "coverage": 0.9990012650642519,
+         "selectiveRisk": 0.0045321247667288725,
+         "endToEndRecall": 0.8967254408060453,
+         "endToEndFpr": 7.0298769771529e-05,
+         "anomalyNotDecided": 0.018891687657430732
+        },
+        {
+         "margin": 0.013530136136259203,
+         "coverage": 0.998934682735202,
+         "selectiveRisk": 0.004465773511964274,
+         "endToEndRecall": 0.8967254408060453,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.018891687657430732
+        },
+        {
+         "margin": 0.027060272272518407,
+         "coverage": 0.9515946467807443,
+         "selectiveRisk": 0.004687937307584663,
+         "endToEndRecall": 0.0012594458438287153,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.9143576826196473
+        },
+        {
+         "margin": 0.054120544545036814,
+         "coverage": 0.9513283174645449,
+         "selectiveRisk": 0.004689249720044793,
+         "endToEndRecall": 0.0,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.9156171284634761
+        },
+        {
+         "margin": 0.08118081681755521,
+         "coverage": 0.9453359078500566,
+         "selectiveRisk": 0.0046485420481758,
+         "endToEndRecall": 0.0,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.9168765743073047
+        }
+       ]
+      },
+      "calibration": {
+       "v1": {
+        "units": 22170,
+        "anomalies": 544,
+        "normals": 21626,
+        "counts": {
+         "NORMAL": 21700,
+         "ANOMALOUS": 467,
+         "UNCERTAIN": 3,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9998646820027064,
+        "abstentionRate": 0.00013531799729364006,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.0055147058823529415,
+         "normal": 0.0
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.0055147058823529415,
+         "normal": 0.0
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 467,
+         "fp": 0,
+         "fn": 74,
+         "tn": 21626
+        },
+        "selectiveRisk": 0.0033382956647268463,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 0.8632162661737524,
+        "endToEndRecall": 0.8584558823529411,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.14154411764705888,
+        "anomaliesMissedAsNormal": 74,
+        "anomaliesNotDecided": 3
+       },
+       "v2": {
+        "units": 22170,
+        "anomalies": 544,
+        "normals": 21626,
+        "counts": {
+         "NORMAL": 21700,
+         "ANOMALOUS": 467,
+         "UNCERTAIN": 3,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9998646820027064,
+        "abstentionRate": 0.00013531799729364006,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.0055147058823529415,
+         "normal": 0.0
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.0055147058823529415,
+         "normal": 0.0
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 467,
+         "fp": 0,
+         "fn": 74,
+         "tn": 21626
+        },
+        "selectiveRisk": 0.0033382956647268463,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 0.8632162661737524,
+        "endToEndRecall": 0.8584558823529411,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.14154411764705888,
+        "anomaliesMissedAsNormal": 74,
+        "anomaliesNotDecided": 3
+       },
+       "calibration": {
+        "brier": null,
+        "ece15": null,
+        "note": "Isolation Forest score is not a probability; no calibration metric"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 1.0,
+         "selectiveRisk": 0.0033378439332431213,
+         "endToEndRecall": 0.8639705882352942,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0
+        },
+        {
+         "margin": 0.0006765068068129601,
+         "coverage": 0.9999097880018042,
+         "selectiveRisk": 0.0033381450739805125,
+         "endToEndRecall": 0.8602941176470589,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.003676470588235294
+        },
+        {
+         "margin": 0.0013530136136259202,
+         "coverage": 0.9998646820027064,
+         "selectiveRisk": 0.0033382956647268463,
+         "endToEndRecall": 0.8584558823529411,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0055147058823529415
+        },
+        {
+         "margin": 0.0027060272272518403,
+         "coverage": 0.9998646820027064,
+         "selectiveRisk": 0.0033382956647268463,
+         "endToEndRecall": 0.8584558823529411,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0055147058823529415
+        },
+        {
+         "margin": 0.006765068068129602,
+         "coverage": 0.9998646820027064,
+         "selectiveRisk": 0.0033382956647268463,
+         "endToEndRecall": 0.8584558823529411,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0055147058823529415
+        },
+        {
+         "margin": 0.013530136136259203,
+         "coverage": 0.9998646820027064,
+         "selectiveRisk": 0.0033382956647268463,
+         "endToEndRecall": 0.8584558823529411,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0055147058823529415
+        },
+        {
+         "margin": 0.027060272272518407,
+         "coverage": 0.9788452864230943,
+         "selectiveRisk": 0.003409981106861435,
+         "endToEndRecall": 0.001838235294117647,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.8621323529411765
+        },
+        {
+         "margin": 0.054120544545036814,
+         "coverage": 0.9788001804239964,
+         "selectiveRisk": 0.0034101382488479263,
+         "endToEndRecall": 0.0,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.8639705882352942
+        },
+        {
+         "margin": 0.08118081681755521,
+         "coverage": 0.9781686964366261,
+         "selectiveRisk": 0.0033662270589320297,
+         "endToEndRecall": 0.0,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.8658088235294118
+        }
+       ]
+      }
+     }
+    },
+    "LOGISTIC_REGRESSION": {
+     "v1": {
+      "policyVersion": "b01-abstention-v1",
+      "threshold": 0.9661084230605488,
+      "band": 0.1,
+      "bandSpace": "probability",
+      "analyticReachability": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      }
+     },
+     "v2": {
+      "policyVersion": "b01-abstention-v2",
+      "policyId": "b01-hdfs_v1-logistic_regression:b01-abstention-v2:4856902b75a7",
+      "policySha256": "4856902b75a7e48f7319b55c6d6e76a64229e71dcd1cebdeb8e8f6c7288b8631",
+      "policyFile": "HDFS_v1_LOGISTIC_REGRESSION.policy.json",
+      "marginSpace": "logit",
+      "margin": 3.0,
+      "selectionTable": [
+       {
+        "margin": 0.0,
+        "marginAbstentionAnomaly": 0.0,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.1,
+        "marginAbstentionAnomaly": 0.0012594458438287153,
+        "marginAbstentionNormal": 0.00021089630931458699,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.25,
+        "marginAbstentionAnomaly": 0.0012594458438287153,
+        "marginAbstentionNormal": 0.003304042179261863,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.5,
+        "marginAbstentionAnomaly": 0.005037783375314861,
+        "marginAbstentionNormal": 0.005483304042179262,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.75,
+        "marginAbstentionAnomaly": 0.010075566750629723,
+        "marginAbstentionNormal": 0.005553602811950791,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 1.0,
+        "marginAbstentionAnomaly": 0.015113350125944584,
+        "marginAbstentionNormal": 0.005553602811950791,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 1.5,
+        "marginAbstentionAnomaly": 0.015113350125944584,
+        "marginAbstentionNormal": 0.005553602811950791,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 2.0,
+        "marginAbstentionAnomaly": 0.015113350125944584,
+        "marginAbstentionNormal": 0.005553602811950791,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 2.5,
+        "marginAbstentionAnomaly": 0.0163727959697733,
+        "marginAbstentionNormal": 0.005553602811950791,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 3.0,
+        "marginAbstentionAnomaly": 0.02644836272040302,
+        "marginAbstentionNormal": 0.005553602811950791,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 4.0,
+        "marginAbstentionAnomaly": 0.0654911838790932,
+        "marginAbstentionNormal": 0.006397188049209139,
+        "reachable": true,
+        "withinBudget": false
+       }
+      ]
+     },
+     "splits": {
+      "validation": {
+       "v1": {
+        "units": 15019,
+        "anomalies": 794,
+        "normals": 14225,
+        "counts": {
+         "NORMAL": 14146,
+         "ANOMALOUS": 0,
+         "UNCERTAIN": 873,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9418736267394634,
+        "abstentionRate": 0.05812637326053666,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 1.0,
+         "normal": 0.005553602811950791
+        },
+        "classConditionalAbstention": {
+         "anomaly": 1.0,
+         "normal": 0.005553602811950791
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 0,
+         "fp": 0,
+         "fn": 0,
+         "tn": 14146
+        },
+        "selectiveRisk": 0.0,
+        "decidedPrecision": null,
+        "decidedRecall": null,
+        "endToEndRecall": 0.0,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 1.0,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 794
+       },
+       "v2": {
+        "units": 15019,
+        "anomalies": 794,
+        "normals": 14225,
+        "counts": {
+         "NORMAL": 14146,
+         "ANOMALOUS": 772,
+         "UNCERTAIN": 101,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9932751847659631,
+        "abstentionRate": 0.0067248152340368865,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.027707808564231738,
+         "normal": 0.005553602811950791
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.027707808564231738,
+         "normal": 0.005553602811950791
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 772,
+         "fp": 0,
+         "fn": 0,
+         "tn": 14146
+        },
+        "selectiveRisk": 0.0,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.9722921914357683,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.027707808564231717,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 22
+       },
+       "calibration": {
+        "brier": 0.005010058827320368,
+        "ece15": 0.00549909990554308,
+        "note": "unchanged by the policy (same model, threshold, calibrator)"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 0.9999334176709501,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9987405541561712,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0012594458438287153
+        },
+        {
+         "margin": 0.25,
+         "coverage": 0.9967374658765563,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9974811083123426,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0025188916876574307
+        },
+        {
+         "margin": 0.5,
+         "coverage": 0.9944736666888607,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9937027707808564,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.006297229219143577
+        },
+        {
+         "margin": 0.75,
+         "coverage": 0.9941407550436114,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9886649874055415,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.011335012594458438
+        },
+        {
+         "margin": 1.0,
+         "coverage": 0.9938744257274119,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9836272040302267,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0163727959697733
+        },
+        {
+         "margin": 1.25,
+         "coverage": 0.9938744257274119,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9836272040302267,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0163727959697733
+        },
+        {
+         "margin": 1.5,
+         "coverage": 0.9938744257274119,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9836272040302267,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0163727959697733
+        },
+        {
+         "margin": 1.75,
+         "coverage": 0.9938744257274119,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9836272040302267,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0163727959697733
+        },
+        {
+         "margin": 2.0,
+         "coverage": 0.9938744257274119,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9836272040302267,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0163727959697733
+        },
+        {
+         "margin": 2.25,
+         "coverage": 0.9938744257274119,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9836272040302267,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0163727959697733
+        },
+        {
+         "margin": 2.5,
+         "coverage": 0.993807843398362,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.982367758186398,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.017632241813602016
+        },
+        {
+         "margin": 2.75,
+         "coverage": 0.9936080964112125,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9785894206549118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.021410579345088162
+        },
+        {
+         "margin": 3.0,
+         "coverage": 0.9932751847659631,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9722921914357683,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.027707808564231738
+        },
+        {
+         "margin": 3.25,
+         "coverage": 0.9916106265397163,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9433249370277078,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05667506297229219
+        },
+        {
+         "margin": 3.5,
+         "coverage": 0.9912111325654172,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9370277078085643,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06297229219143577
+        },
+        {
+         "margin": 3.75,
+         "coverage": 0.9908116385911179,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9332493702770781,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06675062972292191
+        },
+        {
+         "margin": 4.0,
+         "coverage": 0.9904121446168187,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9332493702770781,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06675062972292191
+        },
+        {
+         "margin": 4.25,
+         "coverage": 0.9902123976296691,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9332493702770781,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06675062972292191
+        },
+        {
+         "margin": 4.5,
+         "coverage": 0.9900126506425194,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9319899244332494,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06801007556675064
+        },
+        {
+         "margin": 4.75,
+         "coverage": 0.9898794859844198,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9319899244332494,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06801007556675064
+        },
+        {
+         "margin": 5.0,
+         "coverage": 0.9898129036553699,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9319899244332494,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06801007556675064
+        },
+        {
+         "margin": 5.25,
+         "coverage": 0.9898129036553699,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9319899244332494,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06801007556675064
+        },
+        {
+         "margin": 5.5,
+         "coverage": 0.9898129036553699,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9319899244332494,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06801007556675064
+        },
+        {
+         "margin": 5.75,
+         "coverage": 0.9898129036553699,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9319899244332494,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06801007556675064
+        },
+        {
+         "margin": 6.0,
+         "coverage": 0.9898129036553699,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9319899244332494,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06801007556675064
+        }
+       ]
+      },
+      "calibration": {
+       "v1": {
+        "units": 22170,
+        "anomalies": 544,
+        "normals": 21626,
+        "counts": {
+         "NORMAL": 21628,
+         "ANOMALOUS": 0,
+         "UNCERTAIN": 542,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.975552548488949,
+        "abstentionRate": 0.02444745151105097,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.9963235294117647,
+         "normal": 0.0
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.9963235294117647,
+         "normal": 0.0
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 0,
+         "fp": 0,
+         "fn": 2,
+         "tn": 21626
+        },
+        "selectiveRisk": 9.24727205474385e-05,
+        "decidedPrecision": null,
+        "decidedRecall": 0.0,
+        "endToEndRecall": 0.0,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 1.0,
+        "anomaliesMissedAsNormal": 2,
+        "anomaliesNotDecided": 542
+       },
+       "v2": {
+        "units": 22170,
+        "anomalies": 544,
+        "normals": 21626,
+        "counts": {
+         "NORMAL": 21627,
+         "ANOMALOUS": 511,
+         "UNCERTAIN": 32,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9985566080288678,
+        "abstentionRate": 0.0014433919711321606,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.05698529411764706,
+         "normal": 4.624063627115509e-05
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.05698529411764706,
+         "normal": 4.624063627115509e-05
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 511,
+         "fp": 0,
+         "fn": 2,
+         "tn": 21625
+        },
+        "selectiveRisk": 9.034239768723462e-05,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 0.9961013645224172,
+        "endToEndRecall": 0.9393382352941176,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.06066176470588236,
+        "anomaliesMissedAsNormal": 2,
+        "anomaliesNotDecided": 31
+       },
+       "calibration": {
+        "brier": 9.24794532603132e-05,
+        "ece15": 0.00020520830183491157,
+        "note": "unchanged by the policy (same model, threshold, calibrator)"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 1.0,
+         "selectiveRisk": 0.00013531799729364006,
+         "endToEndRecall": 0.9944852941176471,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0
+        },
+        {
+         "margin": 0.25,
+         "coverage": 0.9997293640054127,
+         "selectiveRisk": 9.023641941887746e-05,
+         "endToEndRecall": 0.9852941176470589,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.011029411764705883
+        },
+        {
+         "margin": 0.5,
+         "coverage": 0.9994136220117276,
+         "selectiveRisk": 9.026492756239563e-05,
+         "endToEndRecall": 0.9724264705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.02389705882352941
+        },
+        {
+         "margin": 0.75,
+         "coverage": 0.9989625620207487,
+         "selectiveRisk": 9.030568474285456e-05,
+         "endToEndRecall": 0.9540441176470589,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.042279411764705885
+        },
+        {
+         "margin": 1.0,
+         "coverage": 0.9987370320252593,
+         "selectiveRisk": 9.032607713846988e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.051470588235294115
+        },
+        {
+         "margin": 1.25,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 9.033015672282192e-05,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 1.5,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 9.033015672282192e-05,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 1.75,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 9.033015672282192e-05,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 2.0,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 9.033015672282192e-05,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 2.25,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 9.033015672282192e-05,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 2.5,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 9.033015672282192e-05,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 2.75,
+         "coverage": 0.9986468200270636,
+         "selectiveRisk": 9.03342366757001e-05,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 3.0,
+         "coverage": 0.9985566080288678,
+         "selectiveRisk": 9.034239768723462e-05,
+         "endToEndRecall": 0.9393382352941176,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05698529411764706
+        },
+        {
+         "margin": 3.25,
+         "coverage": 0.9983761840324763,
+         "selectiveRisk": 9.035872413481521e-05,
+         "endToEndRecall": 0.9319852941176471,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06433823529411764
+        },
+        {
+         "margin": 3.5,
+         "coverage": 0.9982859720342806,
+         "selectiveRisk": 9.036688957166094e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06801470588235294
+        },
+        {
+         "margin": 3.75,
+         "coverage": 0.9982408660351827,
+         "selectiveRisk": 4.518548642176133e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        },
+        {
+         "margin": 4.0,
+         "coverage": 0.9982408660351827,
+         "selectiveRisk": 4.518548642176133e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        },
+        {
+         "margin": 4.25,
+         "coverage": 0.9982408660351827,
+         "selectiveRisk": 4.518548642176133e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        },
+        {
+         "margin": 4.5,
+         "coverage": 0.9982408660351827,
+         "selectiveRisk": 4.518548642176133e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        },
+        {
+         "margin": 4.75,
+         "coverage": 0.9981957600360848,
+         "selectiveRisk": 4.518752824220515e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        },
+        {
+         "margin": 5.0,
+         "coverage": 0.9979702300405954,
+         "selectiveRisk": 4.519774011299435e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        },
+        {
+         "margin": 5.25,
+         "coverage": 0.9979251240414975,
+         "selectiveRisk": 4.51997830410414e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        },
+        {
+         "margin": 5.5,
+         "coverage": 0.9978349120433018,
+         "selectiveRisk": 4.5203869451225027e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        },
+        {
+         "margin": 5.75,
+         "coverage": 0.997744700045106,
+         "selectiveRisk": 4.5207956600361664e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        },
+        {
+         "margin": 6.0,
+         "coverage": 0.9976995940460082,
+         "selectiveRisk": 4.52100004521e-05,
+         "endToEndRecall": 0.9283088235294118,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.06985294117647059
+        }
+       ]
+      }
+     }
+    },
+    "RANDOM_FOREST": {
+     "v1": {
+      "policyVersion": "b01-abstention-v1",
+      "threshold": 0.964623072583242,
+      "band": 0.1,
+      "bandSpace": "probability",
+      "analyticReachability": {
+       "ANOMALOUS": false,
+       "NORMAL": true
+      }
+     },
+     "v2": {
+      "policyVersion": "b01-abstention-v2",
+      "policyId": "b01-hdfs_v1-random_forest:b01-abstention-v2:875beca69d92",
+      "policySha256": "875beca69d926dc63246e187b859c0337f0c2a80c4bcc1acad3ada5855152096",
+      "policyFile": "HDFS_v1_RANDOM_FOREST.policy.json",
+      "marginSpace": "logit",
+      "margin": 4.0,
+      "selectionTable": [
+       {
+        "margin": 0.0,
+        "marginAbstentionAnomaly": 0.0,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.1,
+        "marginAbstentionAnomaly": 0.0012594458438287153,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.25,
+        "marginAbstentionAnomaly": 0.0012594458438287153,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.5,
+        "marginAbstentionAnomaly": 0.0012594458438287153,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.75,
+        "marginAbstentionAnomaly": 0.0012594458438287153,
+        "marginAbstentionNormal": 0.000351493848857645,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 1.0,
+        "marginAbstentionAnomaly": 0.0025188916876574307,
+        "marginAbstentionNormal": 0.000351493848857645,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 1.5,
+        "marginAbstentionAnomaly": 0.003778337531486146,
+        "marginAbstentionNormal": 0.000351493848857645,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 2.0,
+        "marginAbstentionAnomaly": 0.005037783375314861,
+        "marginAbstentionNormal": 0.000351493848857645,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 2.5,
+        "marginAbstentionAnomaly": 0.005037783375314861,
+        "marginAbstentionNormal": 0.000351493848857645,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 3.0,
+        "marginAbstentionAnomaly": 0.005037783375314861,
+        "marginAbstentionNormal": 0.000351493848857645,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 4.0,
+        "marginAbstentionAnomaly": 0.007556675062972292,
+        "marginAbstentionNormal": 0.005553602811950791,
+        "reachable": true,
+        "withinBudget": true
+       }
+      ]
+     },
+     "splits": {
+      "validation": {
+       "v1": {
+        "units": 15019,
+        "anomalies": 794,
+        "normals": 14225,
+        "counts": {
+         "NORMAL": 14223,
+         "ANOMALOUS": 0,
+         "UNCERTAIN": 796,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9470004660763034,
+        "abstentionRate": 0.05299953392369665,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.9962216624685138,
+         "normal": 0.000351493848857645
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.9962216624685138,
+         "normal": 0.000351493848857645
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 0,
+         "fp": 0,
+         "fn": 3,
+         "tn": 14220
+        },
+        "selectiveRisk": 0.0002109259649862898,
+        "decidedPrecision": null,
+        "decidedRecall": 0.0,
+        "endToEndRecall": 0.0,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 1.0,
+        "anomaliesMissedAsNormal": 3,
+        "anomaliesNotDecided": 791
+       },
+       "v2": {
+        "units": 15019,
+        "anomalies": 794,
+        "normals": 14225,
+        "counts": {
+         "NORMAL": 14146,
+         "ANOMALOUS": 787,
+         "UNCERTAIN": 86,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9942739197017112,
+        "abstentionRate": 0.005726080298288834,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.008816120906801008,
+         "normal": 0.005553602811950791
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.008816120906801008,
+         "normal": 0.005553602811950791
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 787,
+         "fp": 0,
+         "fn": 0,
+         "tn": 14146
+        },
+        "selectiveRisk": 0.0,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.9911838790931989,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.008816120906801062,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 7
+       },
+       "calibration": {
+        "brier": 0.0015124049841636897,
+        "ece15": 0.0028126320444115302,
+        "note": "unchanged by the policy (same model, threshold, calibrator)"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 0.9999334176709501,
+         "selectiveRisk": 0.00026634705020641894,
+         "endToEndRecall": 0.9937027707808564,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0012594458438287153
+        },
+        {
+         "margin": 0.25,
+         "coverage": 0.9998668353419002,
+         "selectiveRisk": 0.00026636478657521474,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0025188916876574307
+        },
+        {
+         "margin": 0.5,
+         "coverage": 0.9998668353419002,
+         "selectiveRisk": 0.00026636478657521474,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0025188916876574307
+        },
+        {
+         "margin": 0.75,
+         "coverage": 0.999533923696651,
+         "selectiveRisk": 0.0002664535038635758,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0025188916876574307
+        },
+        {
+         "margin": 1.0,
+         "coverage": 0.9994673413676011,
+         "selectiveRisk": 0.0001998534408100726,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.003778337531486146
+        },
+        {
+         "margin": 1.25,
+         "coverage": 0.9994673413676011,
+         "selectiveRisk": 0.0001998534408100726,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.003778337531486146
+        },
+        {
+         "margin": 1.5,
+         "coverage": 0.9994007590385512,
+         "selectiveRisk": 0.00013324450366422385,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.005037783375314861
+        },
+        {
+         "margin": 1.75,
+         "coverage": 0.9993341767095013,
+         "selectiveRisk": 6.66266906522753e-05,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.006297229219143577
+        },
+        {
+         "margin": 2.0,
+         "coverage": 0.9993341767095013,
+         "selectiveRisk": 6.66266906522753e-05,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.006297229219143577
+        },
+        {
+         "margin": 2.25,
+         "coverage": 0.9993341767095013,
+         "selectiveRisk": 6.66266906522753e-05,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.006297229219143577
+        },
+        {
+         "margin": 2.5,
+         "coverage": 0.9993341767095013,
+         "selectiveRisk": 6.66266906522753e-05,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.006297229219143577
+        },
+        {
+         "margin": 2.75,
+         "coverage": 0.9993341767095013,
+         "selectiveRisk": 6.66266906522753e-05,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.006297229219143577
+        },
+        {
+         "margin": 3.0,
+         "coverage": 0.9993341767095013,
+         "selectiveRisk": 6.66266906522753e-05,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.006297229219143577
+        },
+        {
+         "margin": 3.25,
+         "coverage": 0.9993341767095013,
+         "selectiveRisk": 6.66266906522753e-05,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.006297229219143577
+        },
+        {
+         "margin": 3.5,
+         "coverage": 0.994407084359811,
+         "selectiveRisk": 6.695681285570806e-05,
+         "endToEndRecall": 0.9924433249370277,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.006297229219143577
+        },
+        {
+         "margin": 3.75,
+         "coverage": 0.9942739197017112,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9911838790931989,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.008816120906801008
+        },
+        {
+         "margin": 4.0,
+         "coverage": 0.9942739197017112,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9911838790931989,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.008816120906801008
+        },
+        {
+         "margin": 4.25,
+         "coverage": 0.9941407550436114,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9886649874055415,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.011335012594458438
+        },
+        {
+         "margin": 4.5,
+         "coverage": 0.9941407550436114,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9886649874055415,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.011335012594458438
+        },
+        {
+         "margin": 4.75,
+         "coverage": 0.9941407550436114,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9886649874055415,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.011335012594458438
+        },
+        {
+         "margin": 5.0,
+         "coverage": 0.9941407550436114,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9886649874055415,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.011335012594458438
+        },
+        {
+         "margin": 5.25,
+         "coverage": 0.9941407550436114,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9886649874055415,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.011335012594458438
+        },
+        {
+         "margin": 5.5,
+         "coverage": 0.9939410080564618,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9848866498740554,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.015113350125944584
+        },
+        {
+         "margin": 5.75,
+         "coverage": 0.9939410080564618,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9848866498740554,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.015113350125944584
+        },
+        {
+         "margin": 6.0,
+         "coverage": 0.9939410080564618,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9848866498740554,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.015113350125944584
+        }
+       ]
+      },
+      "calibration": {
+       "v1": {
+        "units": 22170,
+        "anomalies": 544,
+        "normals": 21626,
+        "counts": {
+         "NORMAL": 21627,
+         "ANOMALOUS": 0,
+         "UNCERTAIN": 543,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9755074424898511,
+        "abstentionRate": 0.02449255751014885,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.9981617647058824,
+         "normal": 0.0
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.9981617647058824,
+         "normal": 0.0
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 0,
+         "fp": 0,
+         "fn": 1,
+         "tn": 21626
+        },
+        "selectiveRisk": 4.623849817357932e-05,
+        "decidedPrecision": null,
+        "decidedRecall": 0.0,
+        "endToEndRecall": 0.0,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 1.0,
+        "anomaliesMissedAsNormal": 1,
+        "anomaliesNotDecided": 543
+       },
+       "v2": {
+        "units": 22170,
+        "anomalies": 544,
+        "normals": 21626,
+        "counts": {
+         "NORMAL": 21627,
+         "ANOMALOUS": 513,
+         "UNCERTAIN": 30,
+         "UNSUPPORTED": 0,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9986468200270636,
+        "abstentionRate": 0.0013531799729364006,
+        "unsupportedRate": 0.0,
+        "classConditionalNotDecided": {
+         "anomaly": 0.05514705882352941,
+         "normal": 0.0
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.05514705882352941,
+         "normal": 0.0
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0,
+         "normal": 0.0
+        },
+        "decidedConfusion": {
+         "tp": 513,
+         "fp": 0,
+         "fn": 1,
+         "tn": 21626
+        },
+        "selectiveRisk": 4.516711833785005e-05,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 0.9980544747081712,
+        "endToEndRecall": 0.9430147058823529,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.05698529411764708,
+        "anomaliesMissedAsNormal": 1,
+        "anomaliesNotDecided": 30
+       },
+       "calibration": {
+        "brier": 2.3571118177428135e-05,
+        "ece15": 5.9483103058698714e-05,
+        "note": "unchanged by the policy (same model, threshold, calibrator)"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 1.0,
+         "selectiveRisk": 4.510599909788002e-05,
+         "endToEndRecall": 0.9981617647058824,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.0
+        },
+        {
+         "margin": 0.25,
+         "coverage": 0.9999548940009021,
+         "selectiveRisk": 4.5108033740809235e-05,
+         "endToEndRecall": 0.9963235294117647,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.001838235294117647
+        },
+        {
+         "margin": 0.5,
+         "coverage": 0.9999548940009021,
+         "selectiveRisk": 4.5108033740809235e-05,
+         "endToEndRecall": 0.9963235294117647,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.001838235294117647
+        },
+        {
+         "margin": 0.75,
+         "coverage": 0.9999548940009021,
+         "selectiveRisk": 4.5108033740809235e-05,
+         "endToEndRecall": 0.9963235294117647,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.001838235294117647
+        },
+        {
+         "margin": 1.0,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 1.25,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 1.5,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 1.75,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 2.0,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 2.25,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 2.5,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 2.75,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 3.0,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 3.25,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 3.5,
+         "coverage": 0.9986919260261615,
+         "selectiveRisk": 4.516507836141096e-05,
+         "endToEndRecall": 0.9448529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05330882352941176
+        },
+        {
+         "margin": 3.75,
+         "coverage": 0.9986468200270636,
+         "selectiveRisk": 4.516711833785005e-05,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05514705882352941
+        },
+        {
+         "margin": 4.0,
+         "coverage": 0.9986468200270636,
+         "selectiveRisk": 4.516711833785005e-05,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05514705882352941
+        },
+        {
+         "margin": 4.25,
+         "coverage": 0.9986017140279657,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05698529411764706
+        },
+        {
+         "margin": 4.5,
+         "coverage": 0.9986017140279657,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05698529411764706
+        },
+        {
+         "margin": 4.75,
+         "coverage": 0.9986017140279657,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05698529411764706
+        },
+        {
+         "margin": 5.0,
+         "coverage": 0.9986017140279657,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05698529411764706
+        },
+        {
+         "margin": 5.25,
+         "coverage": 0.9986017140279657,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9430147058823529,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.05698529411764706
+        },
+        {
+         "margin": 5.5,
+         "coverage": 0.9985566080288678,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.058823529411764705
+        },
+        {
+         "margin": 5.75,
+         "coverage": 0.9985566080288678,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.058823529411764705
+        },
+        {
+         "margin": 6.0,
+         "coverage": 0.9985566080288678,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.9411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.058823529411764705
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "BGL": {
+   "dataset": "BGL",
+   "dataRoles": {
+    "validation": "defect reproduction + margin selection",
+    "calibration": "Platt fit (original) + v1/v2 reporting only",
+    "test": "NOT USED (already unsealed once in the original run)"
+   },
+   "models": {
+    "ISOLATION_FOREST": {
+     "v1": {
+      "policyVersion": "b01-abstention-v1",
+      "threshold": 0.3748002628066143,
+      "band": 0.0009722659555618449,
+      "bandSpace": "score",
+      "analyticReachability": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      }
+     },
+     "v2": {
+      "policyVersion": "b01-abstention-v2",
+      "policyId": "b01-bgl-isolation_forest:b01-abstention-v2:7079b955d73d",
+      "policySha256": "7079b955d73d0411dc88788f51476ec3e146407e74aeb2f81118223f0d526e91",
+      "policyFile": "BGL_ISOLATION_FOREST.policy.json",
+      "marginSpace": "score",
+      "margin": 0.0038890638222473795,
+      "selectionTable": [
+       {
+        "margin": 0.0,
+        "marginAbstentionAnomaly": 0.0,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 9.72265955561845e-05,
+        "marginAbstentionAnomaly": 0.0136986301369863,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.000194453191112369,
+        "marginAbstentionAnomaly": 0.0136986301369863,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.000388906382224738,
+        "marginAbstentionAnomaly": 0.0136986301369863,
+        "marginAbstentionNormal": 0.0004761904761904762,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.0009722659555618449,
+        "marginAbstentionAnomaly": 0.0136986301369863,
+        "marginAbstentionNormal": 0.0009523809523809524,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.0019445319111236897,
+        "marginAbstentionAnomaly": 0.0136986301369863,
+        "marginAbstentionNormal": 0.0014285714285714286,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.0038890638222473795,
+        "marginAbstentionAnomaly": 0.0410958904109589,
+        "marginAbstentionNormal": 0.0033333333333333335,
+        "reachable": true,
+        "withinBudget": true
+       }
+      ]
+     },
+     "splits": {
+      "validation": {
+       "v1": {
+        "units": 2173,
+        "anomalies": 73,
+        "normals": 2100,
+        "counts": {
+         "NORMAL": 1973,
+         "ANOMALOUS": 42,
+         "UNCERTAIN": 85,
+         "UNSUPPORTED": 73,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.927289461573861,
+        "abstentionRate": 0.039116428900138056,
+        "unsupportedRate": 0.03359410952600092,
+        "classConditionalNotDecided": {
+         "anomaly": 0.273972602739726,
+         "normal": 0.06571428571428571
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2328767123287671,
+         "normal": 0.03238095238095238
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0410958904109589,
+         "normal": 0.03333333333333333
+        },
+        "decidedConfusion": {
+         "tp": 33,
+         "fp": 9,
+         "fn": 20,
+         "tn": 1953
+        },
+        "selectiveRisk": 0.014392059553349877,
+        "decidedPrecision": 0.7857142857142857,
+        "decidedRecall": 0.6226415094339622,
+        "endToEndRecall": 0.4520547945205479,
+        "endToEndFpr": 0.004285714285714286,
+        "endToEndFnr": 0.547945205479452,
+        "anomaliesMissedAsNormal": 20,
+        "anomaliesNotDecided": 20
+       },
+       "v2": {
+        "units": 2173,
+        "anomalies": 73,
+        "normals": 2100,
+        "counts": {
+         "NORMAL": 1969,
+         "ANOMALOUS": 39,
+         "UNCERTAIN": 92,
+         "UNSUPPORTED": 73,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9240681086056144,
+        "abstentionRate": 0.04233778186838472,
+        "unsupportedRate": 0.03359410952600092,
+        "classConditionalNotDecided": {
+         "anomaly": 0.3013698630136986,
+         "normal": 0.0680952380952381
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2602739726027397,
+         "normal": 0.034761904761904765
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0410958904109589,
+         "normal": 0.03333333333333333
+        },
+        "decidedConfusion": {
+         "tp": 31,
+         "fp": 8,
+         "fn": 20,
+         "tn": 1949
+        },
+        "selectiveRisk": 0.013944223107569721,
+        "decidedPrecision": 0.7948717948717948,
+        "decidedRecall": 0.6078431372549019,
+        "endToEndRecall": 0.4246575342465753,
+        "endToEndFpr": 0.0038095238095238095,
+        "endToEndFnr": 0.5753424657534247,
+        "anomaliesMissedAsNormal": 20,
+        "anomaliesNotDecided": 22
+       },
+       "calibration": {
+        "brier": null,
+        "ece15": null,
+        "note": "Isolation Forest score is not a probability; no calibration metric"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 0.9286700414173953,
+         "selectiveRisk": 0.014370664023785926,
+         "endToEndRecall": 0.4657534246575342,
+         "endToEndFpr": 0.004285714285714286,
+         "anomalyNotDecided": 0.2602739726027397
+        },
+        {
+         "margin": 9.72265955561845e-05,
+         "coverage": 0.9282098481362172,
+         "selectiveRisk": 0.014377788795240456,
+         "endToEndRecall": 0.4520547945205479,
+         "endToEndFpr": 0.004285714285714286,
+         "anomalyNotDecided": 0.273972602739726
+        },
+        {
+         "margin": 0.000194453191112369,
+         "coverage": 0.9282098481362172,
+         "selectiveRisk": 0.014377788795240456,
+         "endToEndRecall": 0.4520547945205479,
+         "endToEndFpr": 0.004285714285714286,
+         "anomalyNotDecided": 0.273972602739726
+        },
+        {
+         "margin": 0.000388906382224738,
+         "coverage": 0.9277496548550391,
+         "selectiveRisk": 0.014384920634920634,
+         "endToEndRecall": 0.4520547945205479,
+         "endToEndFpr": 0.004285714285714286,
+         "anomalyNotDecided": 0.273972602739726
+        },
+        {
+         "margin": 0.0009722659555618449,
+         "coverage": 0.927289461573861,
+         "selectiveRisk": 0.014392059553349877,
+         "endToEndRecall": 0.4520547945205479,
+         "endToEndFpr": 0.004285714285714286,
+         "anomalyNotDecided": 0.273972602739726
+        },
+        {
+         "margin": 0.0019445319111236897,
+         "coverage": 0.926829268292683,
+         "selectiveRisk": 0.013902681231380337,
+         "endToEndRecall": 0.4520547945205479,
+         "endToEndFpr": 0.0038095238095238095,
+         "anomalyNotDecided": 0.273972602739726
+        },
+        {
+         "margin": 0.0038890638222473795,
+         "coverage": 0.9240681086056144,
+         "selectiveRisk": 0.013944223107569721,
+         "endToEndRecall": 0.4246575342465753,
+         "endToEndFpr": 0.0038095238095238095,
+         "anomalyNotDecided": 0.3013698630136986
+        },
+        {
+         "margin": 0.007778127644494759,
+         "coverage": 0.9208467556373677,
+         "selectiveRisk": 0.013493253373313344,
+         "endToEndRecall": 0.3698630136986301,
+         "endToEndFpr": 0.0033333333333333335,
+         "anomalyNotDecided": 0.3561643835616438
+        },
+        {
+         "margin": 0.011667191466742138,
+         "coverage": 0.9190059825126553,
+         "selectiveRisk": 0.013019529293940912,
+         "endToEndRecall": 0.3698630136986301,
+         "endToEndFpr": 0.0033333333333333335,
+         "anomalyNotDecided": 0.3698630136986301
+        }
+       ]
+      },
+      "calibration": {
+       "v1": {
+        "units": 1440,
+        "anomalies": 85,
+        "normals": 1355,
+        "counts": {
+         "NORMAL": 972,
+         "ANOMALOUS": 25,
+         "UNCERTAIN": 151,
+         "UNSUPPORTED": 292,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.6923611111111111,
+        "abstentionRate": 0.10486111111111111,
+        "unsupportedRate": 0.20277777777777778,
+        "classConditionalNotDecided": {
+         "anomaly": 0.6588235294117647,
+         "normal": 0.2856088560885609
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2235294117647059,
+         "normal": 0.0974169741697417
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.43529411764705883,
+         "normal": 0.1881918819188192
+        },
+        "decidedConfusion": {
+         "tp": 20,
+         "fp": 5,
+         "fn": 9,
+         "tn": 963
+        },
+        "selectiveRisk": 0.014042126379137413,
+        "decidedPrecision": 0.8,
+        "decidedRecall": 0.6896551724137931,
+        "endToEndRecall": 0.23529411764705882,
+        "endToEndFpr": 0.0036900369003690036,
+        "endToEndFnr": 0.7647058823529411,
+        "anomaliesMissedAsNormal": 9,
+        "anomaliesNotDecided": 56
+       },
+       "v2": {
+        "units": 1440,
+        "anomalies": 85,
+        "normals": 1355,
+        "counts": {
+         "NORMAL": 972,
+         "ANOMALOUS": 25,
+         "UNCERTAIN": 151,
+         "UNSUPPORTED": 292,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.6923611111111111,
+        "abstentionRate": 0.10486111111111111,
+        "unsupportedRate": 0.20277777777777778,
+        "classConditionalNotDecided": {
+         "anomaly": 0.6588235294117647,
+         "normal": 0.2856088560885609
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2235294117647059,
+         "normal": 0.0974169741697417
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.43529411764705883,
+         "normal": 0.1881918819188192
+        },
+        "decidedConfusion": {
+         "tp": 20,
+         "fp": 5,
+         "fn": 9,
+         "tn": 963
+        },
+        "selectiveRisk": 0.014042126379137413,
+        "decidedPrecision": 0.8,
+        "decidedRecall": 0.6896551724137931,
+        "endToEndRecall": 0.23529411764705882,
+        "endToEndFpr": 0.0036900369003690036,
+        "endToEndFnr": 0.7647058823529411,
+        "anomaliesMissedAsNormal": 9,
+        "anomaliesNotDecided": 56
+       },
+       "calibration": {
+        "brier": null,
+        "ece15": null,
+        "note": "Isolation Forest score is not a probability; no calibration metric"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 0.6930555555555555,
+         "selectiveRisk": 0.014028056112224449,
+         "endToEndRecall": 0.24705882352941178,
+         "endToEndFpr": 0.0036900369003690036,
+         "anomalyNotDecided": 0.6470588235294118
+        },
+        {
+         "margin": 9.72265955561845e-05,
+         "coverage": 0.6930555555555555,
+         "selectiveRisk": 0.014028056112224449,
+         "endToEndRecall": 0.24705882352941178,
+         "endToEndFpr": 0.0036900369003690036,
+         "anomalyNotDecided": 0.6470588235294118
+        },
+        {
+         "margin": 0.000194453191112369,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.014042126379137413,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0036900369003690036,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 0.000388906382224738,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.014042126379137413,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0036900369003690036,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 0.0009722659555618449,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.014042126379137413,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0036900369003690036,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 0.0019445319111236897,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.014042126379137413,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0036900369003690036,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 0.0038890638222473795,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.014042126379137413,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0036900369003690036,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 0.007778127644494759,
+         "coverage": 0.6881944444444444,
+         "selectiveRisk": 0.012108980827447022,
+         "endToEndRecall": 0.21176470588235294,
+         "endToEndFpr": 0.002952029520295203,
+         "anomalyNotDecided": 0.6941176470588235
+        },
+        {
+         "margin": 0.011667191466742138,
+         "coverage": 0.6840277777777778,
+         "selectiveRisk": 0.01015228426395939,
+         "endToEndRecall": 0.2,
+         "endToEndFpr": 0.002214022140221402,
+         "anomalyNotDecided": 0.7176470588235294
+        }
+       ]
+      }
+     }
+    },
+    "LOGISTIC_REGRESSION": {
+     "v1": {
+      "policyVersion": "b01-abstention-v1",
+      "threshold": 0.07246949248046704,
+      "band": 0.1,
+      "bandSpace": "probability",
+      "analyticReachability": {
+       "ANOMALOUS": true,
+       "NORMAL": false
+      }
+     },
+     "v2": {
+      "policyVersion": "b01-abstention-v2",
+      "policyId": "b01-bgl-logistic_regression:b01-abstention-v2:b042452da093",
+      "policySha256": "b042452da09348f2f4f67dc6be7864c170f75396fae7c5667e6cd9e8834b2dba",
+      "policyFile": "BGL_LOGISTIC_REGRESSION.policy.json",
+      "marginSpace": "logit",
+      "margin": 1.0,
+      "selectionTable": [
+       {
+        "margin": 0.0,
+        "marginAbstentionAnomaly": 0.0,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.1,
+        "marginAbstentionAnomaly": 0.0273972602739726,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.25,
+        "marginAbstentionAnomaly": 0.0273972602739726,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.5,
+        "marginAbstentionAnomaly": 0.0410958904109589,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.75,
+        "marginAbstentionAnomaly": 0.0410958904109589,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 1.0,
+        "marginAbstentionAnomaly": 0.0410958904109589,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 1.5,
+        "marginAbstentionAnomaly": 0.0821917808219178,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": false
+       },
+       {
+        "margin": 2.0,
+        "marginAbstentionAnomaly": 0.0821917808219178,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": false
+       },
+       {
+        "margin": 2.5,
+        "marginAbstentionAnomaly": 0.1095890410958904,
+        "marginAbstentionNormal": 0.023333333333333334,
+        "reachable": true,
+        "withinBudget": false
+       },
+       {
+        "margin": 3.0,
+        "marginAbstentionAnomaly": 0.1780821917808219,
+        "marginAbstentionNormal": 0.11238095238095239,
+        "reachable": true,
+        "withinBudget": false
+       },
+       {
+        "margin": 4.0,
+        "marginAbstentionAnomaly": 0.3013698630136986,
+        "marginAbstentionNormal": 0.67,
+        "reachable": true,
+        "withinBudget": false
+       }
+      ]
+     },
+     "splits": {
+      "validation": {
+       "v1": {
+        "units": 2173,
+        "anomalies": 73,
+        "normals": 2100,
+        "counts": {
+         "NORMAL": 0,
+         "ANOMALOUS": 51,
+         "UNCERTAIN": 2049,
+         "UNSUPPORTED": 73,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.023469857340082834,
+        "abstentionRate": 0.9429360331339163,
+        "unsupportedRate": 0.03359410952600092,
+        "classConditionalNotDecided": {
+         "anomaly": 0.3013698630136986,
+         "normal": 1.0
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2602739726027397,
+         "normal": 0.9666666666666667
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0410958904109589,
+         "normal": 0.03333333333333333
+        },
+        "decidedConfusion": {
+         "tp": 51,
+         "fp": 0,
+         "fn": 0,
+         "tn": 0
+        },
+        "selectiveRisk": 0.0,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.6986301369863014,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.3013698630136986,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 22
+       },
+       "v2": {
+        "units": 2173,
+        "anomalies": 73,
+        "normals": 2100,
+        "counts": {
+         "NORMAL": 1964,
+         "ANOMALOUS": 51,
+         "UNCERTAIN": 85,
+         "UNSUPPORTED": 73,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.927289461573861,
+        "abstentionRate": 0.039116428900138056,
+        "unsupportedRate": 0.03359410952600092,
+        "classConditionalNotDecided": {
+         "anomaly": 0.3013698630136986,
+         "normal": 0.06476190476190476
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2602739726027397,
+         "normal": 0.03142857142857143
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0410958904109589,
+         "normal": 0.03333333333333333
+        },
+        "decidedConfusion": {
+         "tp": 51,
+         "fp": 0,
+         "fn": 0,
+         "tn": 1964
+        },
+        "selectiveRisk": 0.0,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.6986301369863014,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.3013698630136986,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 22
+       },
+       "calibration": {
+        "brier": 0.006965515841028003,
+        "ece15": 0.010887316734120018,
+        "note": "unchanged by the policy (same model, threshold, calibrator)"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 0.9286700414173953,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.7397260273972602,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.2602739726027397
+        },
+        {
+         "margin": 0.25,
+         "coverage": 0.9277496548550391,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.7123287671232876,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.2876712328767123
+        },
+        {
+         "margin": 0.5,
+         "coverage": 0.927289461573861,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6986301369863014,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3013698630136986
+        },
+        {
+         "margin": 0.75,
+         "coverage": 0.927289461573861,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6986301369863014,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3013698630136986
+        },
+        {
+         "margin": 1.0,
+         "coverage": 0.927289461573861,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6986301369863014,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3013698630136986
+        },
+        {
+         "margin": 1.25,
+         "coverage": 0.9263690750115048,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6712328767123288,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3287671232876712
+        },
+        {
+         "margin": 1.5,
+         "coverage": 0.9259088817303267,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6575342465753424,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3424657534246575
+        },
+        {
+         "margin": 1.75,
+         "coverage": 0.9259088817303267,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6575342465753424,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3424657534246575
+        },
+        {
+         "margin": 2.0,
+         "coverage": 0.9259088817303267,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6575342465753424,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3424657534246575
+        },
+        {
+         "margin": 2.25,
+         "coverage": 0.9240681086056144,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6575342465753424,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3424657534246575
+        },
+        {
+         "margin": 2.5,
+         "coverage": 0.9024390243902439,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6301369863013698,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3698630136986301
+        },
+        {
+         "margin": 2.75,
+         "coverage": 0.8913943856419696,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6164383561643836,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3835616438356164
+        },
+        {
+         "margin": 3.0,
+         "coverage": 0.8140819144040498,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.5616438356164384,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4383561643835616
+        },
+        {
+         "margin": 3.25,
+         "coverage": 0.6438104003681546,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.5616438356164384,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4383561643835616
+        },
+        {
+         "margin": 3.5,
+         "coverage": 0.5296824666359871,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.547945205479452,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4520547945205479
+        },
+        {
+         "margin": 3.75,
+         "coverage": 0.3704555913483663,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.5068493150684932,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4931506849315068
+        },
+        {
+         "margin": 4.0,
+         "coverage": 0.2710538426138978,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.4383561643835616,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.5616438356164384
+        },
+        {
+         "margin": 4.25,
+         "coverage": 0.20892774965485503,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.410958904109589,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.589041095890411
+        },
+        {
+         "margin": 4.5,
+         "coverage": 0.15370455591348367,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3972602739726027,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6027397260273972
+        },
+        {
+         "margin": 4.75,
+         "coverage": 0.1058444546709618,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3835616438356164,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6164383561643836
+        },
+        {
+         "margin": 5.0,
+         "coverage": 0.07593189139438564,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3835616438356164,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6164383561643836
+        },
+        {
+         "margin": 5.25,
+         "coverage": 0.06074551311550851,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3698630136986301,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6301369863013698
+        },
+        {
+         "margin": 5.5,
+         "coverage": 0.04786010124252186,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3561643835616438,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6438356164383562
+        },
+        {
+         "margin": 5.75,
+         "coverage": 0.027151403589507593,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.0,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 1.0
+        },
+        {
+         "margin": 6.0,
+         "coverage": 0.019788311090658078,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.0,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 1.0
+        }
+       ]
+      },
+      "calibration": {
+       "v1": {
+        "units": 1440,
+        "anomalies": 85,
+        "normals": 1355,
+        "counts": {
+         "NORMAL": 0,
+         "ANOMALOUS": 29,
+         "UNCERTAIN": 1119,
+         "UNSUPPORTED": 292,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.02013888888888889,
+        "abstentionRate": 0.7770833333333333,
+        "unsupportedRate": 0.20277777777777778,
+        "classConditionalNotDecided": {
+         "anomaly": 0.6588235294117647,
+         "normal": 1.0
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2235294117647059,
+         "normal": 0.8118081180811808
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.43529411764705883,
+         "normal": 0.1881918819188192
+        },
+        "decidedConfusion": {
+         "tp": 29,
+         "fp": 0,
+         "fn": 0,
+         "tn": 0
+        },
+        "selectiveRisk": 0.0,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.3411764705882353,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.6588235294117647,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 56
+       },
+       "v2": {
+        "units": 1440,
+        "anomalies": 85,
+        "normals": 1355,
+        "counts": {
+         "NORMAL": 968,
+         "ANOMALOUS": 29,
+         "UNCERTAIN": 151,
+         "UNSUPPORTED": 292,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.6923611111111111,
+        "abstentionRate": 0.10486111111111111,
+        "unsupportedRate": 0.20277777777777778,
+        "classConditionalNotDecided": {
+         "anomaly": 0.6588235294117647,
+         "normal": 0.2856088560885609
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2235294117647059,
+         "normal": 0.0974169741697417
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.43529411764705883,
+         "normal": 0.1881918819188192
+        },
+        "decidedConfusion": {
+         "tp": 29,
+         "fp": 0,
+         "fn": 0,
+         "tn": 968
+        },
+        "selectiveRisk": 0.0,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.3411764705882353,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.6588235294117647,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 56
+       },
+       "calibration": {
+        "brier": 0.02464653155995202,
+        "ece15": 0.014275333385786827,
+        "note": "unchanged by the policy (same model, threshold, calibrator)"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 0.6930555555555555,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.35294117647058826,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6470588235294118
+        },
+        {
+         "margin": 0.25,
+         "coverage": 0.6930555555555555,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.35294117647058826,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6470588235294118
+        },
+        {
+         "margin": 0.5,
+         "coverage": 0.6930555555555555,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.35294117647058826,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6470588235294118
+        },
+        {
+         "margin": 0.75,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 1.0,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 1.25,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 1.5,
+         "coverage": 0.6916666666666667,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 1.75,
+         "coverage": 0.6895833333333333,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 2.0,
+         "coverage": 0.6854166666666667,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 2.25,
+         "coverage": 0.6833333333333333,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 2.5,
+         "coverage": 0.6680555555555555,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 2.75,
+         "coverage": 0.6590277777777778,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.32941176470588235,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6705882352941176
+        },
+        {
+         "margin": 3.0,
+         "coverage": 0.5534722222222223,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3058823529411765,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6941176470588235
+        },
+        {
+         "margin": 3.25,
+         "coverage": 0.35,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3058823529411765,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6941176470588235
+        },
+        {
+         "margin": 3.5,
+         "coverage": 0.28680555555555554,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3058823529411765,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6941176470588235
+        },
+        {
+         "margin": 3.75,
+         "coverage": 0.19652777777777777,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.25882352941176473,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7411764705882353
+        },
+        {
+         "margin": 4.0,
+         "coverage": 0.13472222222222222,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7647058823529411
+        },
+        {
+         "margin": 4.25,
+         "coverage": 0.11736111111111111,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7647058823529411
+        },
+        {
+         "margin": 4.5,
+         "coverage": 0.09861111111111111,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7647058823529411
+        },
+        {
+         "margin": 4.75,
+         "coverage": 0.07708333333333334,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7647058823529411
+        },
+        {
+         "margin": 5.0,
+         "coverage": 0.059722222222222225,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7647058823529411
+        },
+        {
+         "margin": 5.25,
+         "coverage": 0.04513888888888889,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.23529411764705882,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7647058823529411
+        },
+        {
+         "margin": 5.5,
+         "coverage": 0.03680555555555556,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.2235294117647059,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7764705882352941
+        },
+        {
+         "margin": 5.75,
+         "coverage": 0.018055555555555554,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.0,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 1.0
+        },
+        {
+         "margin": 6.0,
+         "coverage": 0.013888888888888888,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.0,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 1.0
+        }
+       ]
+      }
+     }
+    },
+    "RANDOM_FOREST": {
+     "v1": {
+      "policyVersion": "b01-abstention-v1",
+      "threshold": 0.2336871297805164,
+      "band": 0.1,
+      "bandSpace": "probability",
+      "analyticReachability": {
+       "ANOMALOUS": true,
+       "NORMAL": true
+      }
+     },
+     "v2": {
+      "policyVersion": "b01-abstention-v2",
+      "policyId": "b01-bgl-random_forest:b01-abstention-v2:4302c758ae08",
+      "policySha256": "4302c758ae08c4e89e10984ee643cab27bc32bac1dcb9ad9b4c651311646a416",
+      "policyFile": "BGL_RANDOM_FOREST.policy.json",
+      "marginSpace": "logit",
+      "margin": 0.75,
+      "selectionTable": [
+       {
+        "margin": 0.0,
+        "marginAbstentionAnomaly": 0.0,
+        "marginAbstentionNormal": 0.0,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.1,
+        "marginAbstentionAnomaly": 0.0,
+        "marginAbstentionNormal": 0.0004761904761904762,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.25,
+        "marginAbstentionAnomaly": 0.0,
+        "marginAbstentionNormal": 0.0004761904761904762,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.5,
+        "marginAbstentionAnomaly": 0.0136986301369863,
+        "marginAbstentionNormal": 0.0004761904761904762,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 0.75,
+        "marginAbstentionAnomaly": 0.0273972602739726,
+        "marginAbstentionNormal": 0.0004761904761904762,
+        "reachable": true,
+        "withinBudget": true
+       },
+       {
+        "margin": 1.0,
+        "marginAbstentionAnomaly": 0.0821917808219178,
+        "marginAbstentionNormal": 0.0009523809523809524,
+        "reachable": true,
+        "withinBudget": false
+       },
+       {
+        "margin": 1.5,
+        "marginAbstentionAnomaly": 0.0821917808219178,
+        "marginAbstentionNormal": 0.0033333333333333335,
+        "reachable": true,
+        "withinBudget": false
+       },
+       {
+        "margin": 2.0,
+        "marginAbstentionAnomaly": 0.1232876712328767,
+        "marginAbstentionNormal": 0.008095238095238095,
+        "reachable": true,
+        "withinBudget": false
+       },
+       {
+        "margin": 2.5,
+        "marginAbstentionAnomaly": 0.1780821917808219,
+        "marginAbstentionNormal": 0.015714285714285715,
+        "reachable": true,
+        "withinBudget": false
+       },
+       {
+        "margin": 3.0,
+        "marginAbstentionAnomaly": 0.1917808219178082,
+        "marginAbstentionNormal": 0.04285714285714286,
+        "reachable": true,
+        "withinBudget": false
+       },
+       {
+        "margin": 4.0,
+        "marginAbstentionAnomaly": 0.2191780821917808,
+        "marginAbstentionNormal": 0.09904761904761905,
+        "reachable": true,
+        "withinBudget": false
+       }
+      ]
+     },
+     "splits": {
+      "validation": {
+       "v1": {
+        "units": 2173,
+        "anomalies": 73,
+        "normals": 2100,
+        "counts": {
+         "NORMAL": 1962,
+         "ANOMALOUS": 54,
+         "UNCERTAIN": 84,
+         "UNSUPPORTED": 73,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.9277496548550391,
+        "abstentionRate": 0.038656235618959964,
+        "unsupportedRate": 0.03359410952600092,
+        "classConditionalNotDecided": {
+         "anomaly": 0.273972602739726,
+         "normal": 0.06523809523809523
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2328767123287671,
+         "normal": 0.03190476190476191
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0410958904109589,
+         "normal": 0.03333333333333333
+        },
+        "decidedConfusion": {
+         "tp": 53,
+         "fp": 1,
+         "fn": 0,
+         "tn": 1962
+        },
+        "selectiveRisk": 0.000496031746031746,
+        "decidedPrecision": 0.9814814814814815,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.726027397260274,
+        "endToEndFpr": 0.0004761904761904762,
+        "endToEndFnr": 0.273972602739726,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 20
+       },
+       "v2": {
+        "units": 2173,
+        "anomalies": 73,
+        "normals": 2100,
+        "counts": {
+         "NORMAL": 1962,
+         "ANOMALOUS": 53,
+         "UNCERTAIN": 85,
+         "UNSUPPORTED": 73,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.927289461573861,
+        "abstentionRate": 0.039116428900138056,
+        "unsupportedRate": 0.03359410952600092,
+        "classConditionalNotDecided": {
+         "anomaly": 0.2876712328767123,
+         "normal": 0.06523809523809523
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2465753424657534,
+         "normal": 0.03190476190476191
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.0410958904109589,
+         "normal": 0.03333333333333333
+        },
+        "decidedConfusion": {
+         "tp": 52,
+         "fp": 1,
+         "fn": 0,
+         "tn": 1962
+        },
+        "selectiveRisk": 0.0004962779156327543,
+        "decidedPrecision": 0.9811320754716981,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.7123287671232876,
+        "endToEndFpr": 0.0004761904761904762,
+        "endToEndFnr": 0.28767123287671237,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 21
+       },
+       "calibration": {
+        "brier": 0.005392277834310103,
+        "ece15": 0.010720105292283875,
+        "note": "unchanged by the policy (same model, threshold, calibrator)"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 0.9286700414173953,
+         "selectiveRisk": 0.0004955401387512388,
+         "endToEndRecall": 0.7397260273972602,
+         "endToEndFpr": 0.0004761904761904762,
+         "anomalyNotDecided": 0.2602739726027397
+        },
+        {
+         "margin": 0.25,
+         "coverage": 0.9282098481362172,
+         "selectiveRisk": 0.0004957858205255329,
+         "endToEndRecall": 0.7397260273972602,
+         "endToEndFpr": 0.0004761904761904762,
+         "anomalyNotDecided": 0.2602739726027397
+        },
+        {
+         "margin": 0.5,
+         "coverage": 0.9277496548550391,
+         "selectiveRisk": 0.000496031746031746,
+         "endToEndRecall": 0.726027397260274,
+         "endToEndFpr": 0.0004761904761904762,
+         "anomalyNotDecided": 0.273972602739726
+        },
+        {
+         "margin": 0.75,
+         "coverage": 0.927289461573861,
+         "selectiveRisk": 0.0004962779156327543,
+         "endToEndRecall": 0.7123287671232876,
+         "endToEndFpr": 0.0004761904761904762,
+         "anomalyNotDecided": 0.2876712328767123
+        },
+        {
+         "margin": 1.0,
+         "coverage": 0.9249884951679705,
+         "selectiveRisk": 0.0004975124378109452,
+         "endToEndRecall": 0.6575342465753424,
+         "endToEndFpr": 0.0004761904761904762,
+         "anomalyNotDecided": 0.3424657534246575
+        },
+        {
+         "margin": 1.25,
+         "coverage": 0.9240681086056144,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6575342465753424,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3424657534246575
+        },
+        {
+         "margin": 1.5,
+         "coverage": 0.92268752876208,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6575342465753424,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3424657534246575
+        },
+        {
+         "margin": 1.75,
+         "coverage": 0.9208467556373677,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6438356164383562,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3561643835616438
+        },
+        {
+         "margin": 2.0,
+         "coverage": 0.9167050161067648,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.6164383561643836,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.3835616438356164
+        },
+        {
+         "margin": 2.25,
+         "coverage": 0.9121030832949839,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.589041095890411,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.410958904109589
+        },
+        {
+         "margin": 2.5,
+         "coverage": 0.9075011504832029,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.5616438356164384,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4383561643835616
+        },
+        {
+         "margin": 2.75,
+         "coverage": 0.8992176714219973,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.547945205479452,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4520547945205479
+        },
+        {
+         "margin": 3.0,
+         "coverage": 0.8808099401748735,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.547945205479452,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4520547945205479
+        },
+        {
+         "margin": 3.25,
+         "coverage": 0.868844914864243,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.547945205479452,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4520547945205479
+        },
+        {
+         "margin": 3.5,
+         "coverage": 0.8522779567418316,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.5205479452054794,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4794520547945205
+        },
+        {
+         "margin": 3.75,
+         "coverage": 0.8522779567418316,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.5205479452054794,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4794520547945205
+        },
+        {
+         "margin": 4.0,
+         "coverage": 0.825586746433502,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.5205479452054794,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.4794520547945205
+        },
+        {
+         "margin": 4.25,
+         "coverage": 0.8242061665899678,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.4794520547945205,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.5205479452054794
+        },
+        {
+         "margin": 4.5,
+         "coverage": 0.781868384721583,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.4794520547945205,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.5205479452054794
+        },
+        {
+         "margin": 4.75,
+         "coverage": 0.781408191440405,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.4657534246575342,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.5342465753424658
+        },
+        {
+         "margin": 5.0,
+         "coverage": 0.781408191440405,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.4657534246575342,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.5342465753424658
+        },
+        {
+         "margin": 5.25,
+         "coverage": 0.781408191440405,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.4657534246575342,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.5342465753424658
+        },
+        {
+         "margin": 5.5,
+         "coverage": 0.7781868384721583,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3698630136986301,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6301369863013698
+        },
+        {
+         "margin": 5.75,
+         "coverage": 0.7781868384721583,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3698630136986301,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6301369863013698
+        },
+        {
+         "margin": 6.0,
+         "coverage": 0.7781868384721583,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3698630136986301,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6301369863013698
+        }
+       ]
+      },
+      "calibration": {
+       "v1": {
+        "units": 1440,
+        "anomalies": 85,
+        "normals": 1355,
+        "counts": {
+         "NORMAL": 968,
+         "ANOMALOUS": 29,
+         "UNCERTAIN": 151,
+         "UNSUPPORTED": 292,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.6923611111111111,
+        "abstentionRate": 0.10486111111111111,
+        "unsupportedRate": 0.20277777777777778,
+        "classConditionalNotDecided": {
+         "anomaly": 0.6588235294117647,
+         "normal": 0.2856088560885609
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2235294117647059,
+         "normal": 0.0974169741697417
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.43529411764705883,
+         "normal": 0.1881918819188192
+        },
+        "decidedConfusion": {
+         "tp": 29,
+         "fp": 0,
+         "fn": 0,
+         "tn": 968
+        },
+        "selectiveRisk": 0.0,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.3411764705882353,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.6588235294117647,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 56
+       },
+       "v2": {
+        "units": 1440,
+        "anomalies": 85,
+        "normals": 1355,
+        "counts": {
+         "NORMAL": 968,
+         "ANOMALOUS": 29,
+         "UNCERTAIN": 151,
+         "UNSUPPORTED": 292,
+         "INVALID": 0,
+         "MODEL_UNAVAILABLE": 0
+        },
+        "coverage": 0.6923611111111111,
+        "abstentionRate": 0.10486111111111111,
+        "unsupportedRate": 0.20277777777777778,
+        "classConditionalNotDecided": {
+         "anomaly": 0.6588235294117647,
+         "normal": 0.2856088560885609
+        },
+        "classConditionalAbstention": {
+         "anomaly": 0.2235294117647059,
+         "normal": 0.0974169741697417
+        },
+        "classConditionalUnsupported": {
+         "anomaly": 0.43529411764705883,
+         "normal": 0.1881918819188192
+        },
+        "decidedConfusion": {
+         "tp": 29,
+         "fp": 0,
+         "fn": 0,
+         "tn": 968
+        },
+        "selectiveRisk": 0.0,
+        "decidedPrecision": 1.0,
+        "decidedRecall": 1.0,
+        "endToEndRecall": 0.3411764705882353,
+        "endToEndFpr": 0.0,
+        "endToEndFnr": 0.6588235294117647,
+        "anomaliesMissedAsNormal": 0,
+        "anomaliesNotDecided": 56
+       },
+       "calibration": {
+        "brier": 0.02543258482649177,
+        "ece15": 0.011047548102771101,
+        "note": "unchanged by the policy (same model, threshold, calibrator)"
+       },
+       "riskCoverageCurve": [
+        {
+         "margin": 0.0,
+         "coverage": 0.6930555555555555,
+         "selectiveRisk": 0.001002004008016032,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6470588235294118
+        },
+        {
+         "margin": 0.25,
+         "coverage": 0.6930555555555555,
+         "selectiveRisk": 0.001002004008016032,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6470588235294118
+        },
+        {
+         "margin": 0.5,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 0.75,
+         "coverage": 0.6923611111111111,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3411764705882353,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6588235294117647
+        },
+        {
+         "margin": 1.0,
+         "coverage": 0.6916666666666667,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.32941176470588235,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6705882352941176
+        },
+        {
+         "margin": 1.25,
+         "coverage": 0.6909722222222222,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.32941176470588235,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6705882352941176
+        },
+        {
+         "margin": 1.5,
+         "coverage": 0.6895833333333333,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3058823529411765,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6941176470588235
+        },
+        {
+         "margin": 1.75,
+         "coverage": 0.6875,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.3058823529411765,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.6941176470588235
+        },
+        {
+         "margin": 2.0,
+         "coverage": 0.6833333333333333,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.2823529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7176470588235294
+        },
+        {
+         "margin": 2.25,
+         "coverage": 0.6798611111111111,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.2823529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7176470588235294
+        },
+        {
+         "margin": 2.5,
+         "coverage": 0.6715277777777777,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.2823529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7176470588235294
+        },
+        {
+         "margin": 2.75,
+         "coverage": 0.6569444444444444,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.2823529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7176470588235294
+        },
+        {
+         "margin": 3.0,
+         "coverage": 0.6458333333333334,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.2823529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7176470588235294
+        },
+        {
+         "margin": 3.25,
+         "coverage": 0.6375,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.2823529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7176470588235294
+        },
+        {
+         "margin": 3.5,
+         "coverage": 0.6138888888888889,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.2823529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7176470588235294
+        },
+        {
+         "margin": 3.75,
+         "coverage": 0.6138888888888889,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.2823529411764706,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7176470588235294
+        },
+        {
+         "margin": 4.0,
+         "coverage": 0.5916666666666667,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.27058823529411763,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7294117647058823
+        },
+        {
+         "margin": 4.25,
+         "coverage": 0.5909722222222222,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.25882352941176473,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7411764705882353
+        },
+        {
+         "margin": 4.5,
+         "coverage": 0.5618055555555556,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.25882352941176473,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7411764705882353
+        },
+        {
+         "margin": 4.75,
+         "coverage": 0.5618055555555556,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.25882352941176473,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7411764705882353
+        },
+        {
+         "margin": 5.0,
+         "coverage": 0.5618055555555556,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.25882352941176473,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7411764705882353
+        },
+        {
+         "margin": 5.25,
+         "coverage": 0.5618055555555556,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.25882352941176473,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.7411764705882353
+        },
+        {
+         "margin": 5.5,
+         "coverage": 0.5590277777777778,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.21176470588235294,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.788235294117647
+        },
+        {
+         "margin": 5.75,
+         "coverage": 0.5590277777777778,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.21176470588235294,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.788235294117647
+        },
+        {
+         "margin": 6.0,
+         "coverage": 0.5590277777777778,
+         "selectiveRisk": 0.0,
+         "endToEndRecall": 0.21176470588235294,
+         "endToEndFpr": 0.0,
+         "anomalyNotDecided": 0.788235294117647
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "policyFiles": {
+  "BGL_ISOLATION_FOREST.policy.json": "7079b955d73d0411dc88788f51476ec3e146407e74aeb2f81118223f0d526e91",
+  "BGL_LOGISTIC_REGRESSION.policy.json": "b042452da09348f2f4f67dc6be7864c170f75396fae7c5667e6cd9e8834b2dba",
+  "BGL_RANDOM_FOREST.policy.json": "4302c758ae08c4e89e10984ee643cab27bc32bac1dcb9ad9b4c651311646a416",
+  "HDFS_v1_ISOLATION_FOREST.policy.json": "13f74f443baa36300143390ae29ba58631289c260e96ac8fdc83c56a4a6a6d5a",
+  "HDFS_v1_LOGISTIC_REGRESSION.policy.json": "4856902b75a7e48f7319b55c6d6e76a64229e71dcd1cebdeb8e8f6c7288b8631",
+  "HDFS_v1_RANDOM_FOREST.policy.json": "875beca69d926dc63246e187b859c0337f0c2a80c4bcc1acad3ada5855152096"
+ },
+ "regressionTests": {
+  "original": 93,
+  "added": 19,
+  "total": 112,
+  "file": "tests/test_abstention_v2.py",
+  "python3.12": {
+   "passed": 112,
+   "failed": 0,
+   "statementCoverage": 0.9549,
+   "branchCoverage": 0.8968
+  },
+  "python3.13": {
+   "passed": 112,
+   "failed": 0
+  },
+  "v1DefectDetected": true,
+  "note": "Counts from the working-tree run; the clean-commit rerun is recorded in the final report of the directive."
+ },
+ "acceptance": {
+  "B01-16": "PARTIAL",
+  "B01-26": "PARTIAL",
+  "PD-06": "UNRESOLVED",
+  "PD-07": "UNRESOLVED"
+ }
+}

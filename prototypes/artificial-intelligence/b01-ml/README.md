@@ -86,6 +86,31 @@ The engine returns one of these states: `NORMAL`, `ANOMALOUS`, `UNCERTAIN`, `UNS
 `MODEL_UNAVAILABLE`. Every result also carries the model identity, score semantics, raw score, the
 calibrated probability (classifiers only), the threshold, reason codes and descriptive feature context.
 
+### Abstention policy versions (D-B01-01)
+
+Without a policy file the engine applies the original frozen rule `b01-abstention-v1` (unchanged, so the
+published v1 results stay reproducible). v1 has defect D-B01-01: its fixed ±0.10 probability band makes
+ANOMALOUS unreachable when the threshold is near 1, and NORMAL unreachable when it is near 0.
+
+The corrected rule `b01-abstention-v2` keeps the threshold and measures the uncertainty margin in log-odds
+(classifiers) or score units (Isolation Forest). The margin is selected on the validation split only, and
+the test split is never loaded:
+
+```bash
+for d in BGL HDFS_v1; do PYTHONPATH=src .venv3.12/bin/python -m veritrace_b01.correct --dataset $d; done
+```
+
+```python
+eng = InferenceEngine.load(bundle_dir, "<trusted manifest sha256>",
+                           policy_path=Path("runs/policies/BGL_RANDOM_FOREST.policy.json"),
+                           expected_policy_sha256="<trusted policy sha256>")
+```
+
+A v2 policy is loaded only if its SHA-256 matches the trusted value and it is bound to the same bundle
+manifest; otherwise the engine is `MODEL_UNAVAILABLE`. Outputs carry `policy_version` and, for v2,
+`policy_id`. v2 is a prototype research policy: its independent evaluation is pending (see
+`docs/cloud/package-b/b01/B01_ABSTENTION_CORRECTION_REPORT.md`).
+
 ## Secure artifact loading
 
 1. Get the expected `manifest.json` SHA-256 from a trusted record, such as `FREEZE_RECORD.json` or the B01

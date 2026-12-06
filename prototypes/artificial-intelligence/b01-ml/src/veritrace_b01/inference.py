@@ -25,6 +25,7 @@ from .artifacts import ArtifactIntegrityError, load_verified
 from .calibration import PlattCalibrator
 from .features import FIXED, FeaturePipeline
 from .models import model_score
+from .policy import AbstentionPolicyV2, PolicyIntegrityError, load_policy
 from .templating import MAX_MESSAGE_CHARS, event_key
 
 SCHEMA = "veritrace.b01.unit.v1"
@@ -100,19 +101,34 @@ class DecisionPolicy:
 
 
 class InferenceEngine:
-    def __init__(self, manifest=None, model=None, pipeline=None, policy=None, unavailable_reason=None):
+    def __init__(self, manifest=None, model=None, pipeline=None, policy=None, unavailable_reason=None,
+                 abstention: AbstentionPolicyV2 | None = None):
         self.manifest, self.model, self.pipeline, self.policy = manifest, model, pipeline, policy
         self.unavailable_reason = unavailable_reason
+        self.abstention = abstention  # None -> original frozen policy b01-abstention-v1 (bundle decision.json)
 
     @classmethod
-    def load(cls, bundle_dir: Path, expected_manifest_sha256: str) -> "InferenceEngine":
+    def load(cls, bundle_dir: Path, expected_manifest_sha256: str, policy_path: Path | None = None,
+             expected_policy_sha256: str | None = None) -> "InferenceEngine":
+        """Load a verified bundle. Without ``policy_path`` the original frozen v1 abstention policy is
+        used unchanged. With it, a b01-abstention-v2 policy is loaded only if its SHA-256 matches the
+        trusted value, it is bound to this bundle's manifest, and it keeps the frozen threshold."""
         try:
             manifest, model, fp_json, decision = load_verified(Path(bundle_dir), expected_manifest_sha256)
             pipeline = FeaturePipeline.from_json(fp_json)
             if pipeline.digest() != manifest["featurePipelineSha256"]:
                 raise ArtifactIntegrityError("feature pipeline digest mismatch")
-            return cls(manifest, model, pipeline, DecisionPolicy.from_dict(decision))
-        except (ArtifactIntegrityError, OSError, ValueError, KeyError) as exc:
+            dp = DecisionPolicy.from_dict(decision)
+            abst = None
+            if policy_path is not None:
+                if expected_policy_sha256 is None:
+                    raise PolicyIntegrityError("a trusted policy digest is required")
+                abst = load_policy(Path(policy_path), expected_policy_sha256, expected_manifest_sha256)
+                if abst.threshold != dp.threshold or abst.kind != dp.kind:
+                    raise PolicyIntegrityError("policy does not match the frozen decision threshold/kind")
+            manifest = {**manifest, "manifestSha256Trusted": expected_manifest_sha256}
+            return cls(manifest, model, pipeline, dp, abstention=abst)
+        except (ArtifactIntegrityError, PolicyIntegrityError, OSError, ValueError, KeyError, TypeError) as exc:
             return cls(unavailable_reason=f"{type(exc).__name__}: {exc}")
 
     @property
@@ -199,7 +215,11 @@ class InferenceEngine:
             if extrap.size:
                 state = "UNCERTAIN"
                 reasons.append("OUTSIDE_TRAINING_RANGE")
-            if abs(value - pol.threshold) < pol.band:
+            if self.abstention is not None:
+                near = bool(self.abstention.near_threshold(value)[0])
+            else:  # original v1 rule, preserved for reproducibility of the frozen evidence (D-B01-01)
+                near = abs(value - pol.threshold) < pol.band
+            if near:
                 state = "UNCERTAIN"
                 reasons.append("NEAR_DECISION_THRESHOLD")
         if state in ("NORMAL", "ANOMALOUS"):
@@ -222,8 +242,11 @@ class InferenceEngine:
             "raw_score": raw,
             "calibrated_probability": prob,
             "threshold": pol.threshold,
+            "policy_version": self.abstention.version if self.abstention else "b01-abstention-v1",
+            "policy_id": self.abstention.policy_id if self.abstention else None,
             "uncertainty": {"unseen_event_share": oov_share, "extrapolated_features": [names[j] for j in extrap[:10]],
-                            "near_threshold_band": pol.band},
+                            "near_threshold_band": pol.band if self.abstention is None else
+                            {"space": self.abstention.margin_space, "margin": self.abstention.margin}},
             "reason_codes": reasons,
             "feature_context": context,
             "feature_context_note": "Deviation from training medians; descriptive context, not causal attribution.",
