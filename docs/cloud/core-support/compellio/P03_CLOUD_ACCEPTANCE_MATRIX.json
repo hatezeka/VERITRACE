@@ -1,0 +1,127 @@
+{
+  "record": "P03_CLOUD_ACCEPTANCE_MATRIX",
+  "task": "CLAUDE.CORE.COMPELLIO.01",
+  "date": "2026-12-07",
+  "status": "recommendation only; docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md unchanged; Codex owns acceptance",
+  "baseline": "25 PASS / 11 PARTIAL (AC-P03-05, 06, 07, 12, 14, 15, 16, 23, 24, 29, 30)",
+  "unchangedPass": "The 25 PASS criteria are not reassessed. AC-P03-27 (BCBCTI Registry connectivity) is corroborated by genuine BCBCTI-originated Registry writes and bindings 9/9 on the selected image.",
+  "scopeQuestionForCodex": "Is a session-local Docker Engine (linux/amd64, 29.9.3) running the exact locked images an acceptable Engine-backed scope for non-Windows-specific P03 criteria?",
+  "criteria": [
+    {
+      "id": "AC-P03-05",
+      "title": "Docker Engine",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Restore approved storage and validate the Engine execution path.",
+      "cloudEvidence": "A session-local Docker Engine 29.9.3 executes containers, enforces limits and builds images.",
+      "windowsSpecific": true,
+      "recommendation": "REMAIN PARTIAL",
+      "reason": "The approved Engine is the Windows laboratory host, whose storage recovery was not addressed (and must not be, under this brief). Cloud Engine evidence is supporting only."
+    },
+    {
+      "id": "AC-P03-06",
+      "title": "Engine-backed Compose",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Verify both approved Engine-backed profiles after recovery.",
+      "cloudEvidence": "Standalone (Anvil + Registry) and integrated (+ BCBCTI) Compose profiles ran with the selected digests. Same-state restart passed. A separate-project re-run on the same cloud host matched 28/28.",
+      "windowsSpecific": true,
+      "recommendation": "REMAIN PARTIAL",
+      "reason": "The profiles exercised here are the C01 cloud profiles, not the canonical profiles on the approved host after recovery. The canonical compose publication pattern does not work on this Engine (C01-PORT)."
+    },
+    {
+      "id": "AC-P03-07",
+      "title": "WSL runtime",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Verify healthy backend operation after approved recovery.",
+      "cloudEvidence": "None (not applicable to a Linux VM).",
+      "windowsSpecific": true,
+      "recommendation": "REMAIN PARTIAL",
+      "reason": "Windows-specific; not waived."
+    },
+    {
+      "id": "AC-P03-12",
+      "title": "Container image identities",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Record matching identities for the BCBCTI image and a genuine, security-patched Explorer container.",
+      "cloudEvidence": "BCBCTI 8c486b99: the pulled digest matches the lock, the SLSA subject matches, a rebuild from rc.3 is byte-identical 16/16, and the build is code-identical to the P02 pin. The Registry is also 65/65.",
+      "windowsSpecific": false,
+      "recommendation": "REMAIN PARTIAL (BCBCTI half satisfied)",
+      "reason": "No official Asset Explorer image exists. A local build would be a substitute, so none was made."
+    },
+    {
+      "id": "AC-P03-14",
+      "title": "Effective port contracts",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Verify approved Windows-to-container host publication and exact port isolation.",
+      "cloudEvidence": "C01 lab: zero host-published ports by design. Internal ports 8545 and 8080 were reachable only on the internal network. C01-PORT: the canonical pattern (internal-only network + 127.0.0.1 publish) is silently not published on Engine 29.9.3, while the bridge-network control publishes.",
+      "windowsSpecific": true,
+      "recommendation": "REMAIN PARTIAL; new blocking observation",
+      "reason": "Host publication on the approved Windows host is unverified, and the canonical design may be unable to publish (SD-C01-03)."
+    },
+    {
+      "id": "AC-P03-15",
+      "title": "Project-specific networks",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Verify the integrated Engine-backed network.",
+      "cloudEvidence": "vt-cloudlab-c01_lab: bridge, internal: true, exactly the three lab services attached (evaluator attached transiently). Name resolution works between services. Public DNS and TCP egress fail. Project-scoped naming confirmed with a second project.",
+      "windowsSpecific": false,
+      "recommendation": "PASS_CANDIDATE, conditional on Codex accepting the cloud Engine as qualifying scope",
+      "reason": "The integrated Engine-backed network was verified with selected images. Otherwise REMAIN PARTIAL."
+    },
+    {
+      "id": "AC-P03-16",
+      "title": "Dedicated persistent volumes",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Verify persistent integrated container mounts and state.",
+      "cloudEvidence": "Three project-labelled named volumes mounted rw at /state, /data and /data. After containers and network were removed and recreated, the block hash, state root, Registry index digest, historical raw read, BCBCTI manifest digest and status body were all unchanged (C01-RST PASS).",
+      "windowsSpecific": false,
+      "recommendation": "PASS_CANDIDATE, conditional on cloud scope acceptance",
+      "reason": "Persistent integrated mounts and state verified."
+    },
+    {
+      "id": "AC-P03-23",
+      "title": "Runtime and source API comparison",
+      "canonical": "PARTIAL",
+      "canonicalGap": "CTI status, pagination, limits, fault and selected-image evidence remain pending.",
+      "cloudEvidence": "On the selected images: CTI status (C01-CTI-STATUS), pagination (C01-CTI-PAGE), limits (C01-R09 limit, MaxUploadCount, MaxLimit), faults (C01-R11 chain outage, the CTI 500 matrix in both environments) and source-to-runtime mapping (NotImplemented routes, the disabled exception handler, lexical hashing).",
+      "windowsSpecific": false,
+      "recommendation": "PASS_CANDIDATE for Codex review",
+      "reason": "Every item the canonical gap names now has selected-image runtime evidence compared against source. The comparison criterion does not require conformance; the defects are recorded."
+    },
+    {
+      "id": "AC-P03-24",
+      "title": "Standalone-to-integrated transition",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Complete the Engine-backed transition with approved protection and verified service bindings.",
+      "cloudEvidence": "Standalone lab operated and was written first (67 Registry TAR versions across C01-R01 to C01-R11; with the 9 BCBCTI-originated versions the index holds 76, matching 76 blocks). BCBCTI was then added to the same project, and BCBCTI-originated writes bound 9/9 to Registry TARs and chain commitments. Protection: internal network, no host ports, cap_drop ALL, no-new-privileges, limits, ephemeral signer.",
+      "windowsSpecific": false,
+      "recommendation": "PASS_CANDIDATE, conditional on cloud scope acceptance and on the BCBCTI integrated-exception decision",
+      "reason": "The transition and its bindings were verified. 'Approved protection' is a Codex judgment."
+    },
+    {
+      "id": "AC-P03-29",
+      "title": "Effective network bindings",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Verify the container bind, forwarding and topology.",
+      "cloudEvidence": "Container binds (0.0.0.0:8080 and 0.0.0.0:8545 inside containers) and the topology are recorded (C01_TOPOLOGY.json). No forwarding exists by design. The canonical forwarding design is not created on this Engine (C01-PORT).",
+      "windowsSpecific": true,
+      "recommendation": "REMAIN PARTIAL",
+      "reason": "Forwarding on the approved host is unverified, and the design defect is open."
+    },
+    {
+      "id": "AC-P03-30",
+      "title": "Persistence and restart readiness",
+      "canonical": "PARTIAL",
+      "canonicalGap": "Exercise approved same-state restart and integrated recovery.",
+      "cloudEvidence": "C01-RST same-state restart PASS (12/12 properties). Integrated recovery after a chain outage: chain state persisted and the next write bound (C01-R11). A second, separate-project instance on the same cloud host repeated it.",
+      "windowsSpecific": false,
+      "recommendation": "PASS_CANDIDATE, conditional on cloud scope acceptance",
+      "reason": "Same-state restart and recovery exercised on selected images. Interrupted-write recovery remains under T02 (not executed)."
+    }
+  ],
+  "recommendedCounts": {
+    "ifCloudScopeAccepted": "30 PASS / 6 PARTIAL (15, 16, 23, 24, 30 promoted; 05, 06, 07, 12, 14, 29 remain)",
+    "ifOnlyScopeIndependentPromotion": "26 PASS / 10 PARTIAL (AC-P03-23 only)",
+    "ifCloudScopeRejected": "25 PASS / 11 PARTIAL (unchanged)",
+    "claim": "P03 is NOT claimed complete in any case; Windows-specific obligations are not waived"
+  }
+}

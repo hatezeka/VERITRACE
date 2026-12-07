@@ -1,0 +1,360 @@
+{
+  "record": "P02_CONTRACT_EVIDENCE_REASSESSMENT",
+  "task": "CLAUDE.CORE.COMPELLIO.01",
+  "date": "2026-12-07",
+  "status": "recommendation only; canonical ledger docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md unchanged; Codex owns dispositions",
+  "baseline": {
+    "P02": "28 PASS / 2 PARTIAL",
+    "occurrences": "19 = 10 RESOLVED_NATIVE + 9 OPEN"
+  },
+  "selectedImages": {
+    "registry": "ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+    "bcbcti": "ghcr.io/compellio/bcbcti@sha256:8c486b99d43bd9d27e0ee69d47a02c1eb8b9a6c72e05387f488ae5fb5d00e03d (unpatched upstream rc.3)"
+  },
+  "layerVocabulary": {
+    "documented": "publisher documentation, OpenAPI annotations or the governing standard",
+    "pinnedSource": "source at the pinned commit",
+    "native": "canonical Windows native evidence (P04.01/P04.02.0x; BCBCTI there is a locally patched build)",
+    "selectedImage": "the exact locked OCI image",
+    "cloudLab": "observed in this isolated cloud lab (selected image, linux/amd64, Engine 29.9.3)"
+  },
+  "unresolvedOccurrences": [
+    {
+      "id": "REG01.1",
+      "topic": "wire errors and limits",
+      "originalCase": "R09",
+      "canonicalDisposition": "OPEN",
+      "layers": {
+        "documented": "Controller response annotations: POST 201/400/401/403; find 200/404/400; GET 200/404; version routes 400 TARVersionError; PUT 201/400/401/403/409 (404 returned in code, not annotated); DELETE 204.",
+        "pinnedSource": "No authentication; JsonDocument binding; Kestrel default 30,000,000-byte body limit; DELETE is a no-op (ArchiveAsync empty).",
+        "native": "R09: malformed JSON 400 Problem Details with zero transactions (P04.01). Wider matrix not run.",
+        "selectedImage": "22-case matrix plus declared-length probe on image 3784b77c.",
+        "cloudLab": "400 Problem Details: malformed, empty, NaN, depth 65, trailing data, find with an array or non-string value, PUT malformed. 415 Problem Details: text/plain and missing Content-Type. 404 Problem Details: absent TAR, receipt or version, PUT to an absent id, find with no match or an empty filter. Empty-body 404: receipt route length mismatch, unknown API version. Empty-body 405: PATCH. 400 with a bare JSON string (not Problem Details): NoSemicolonInId, VersionIsNotANumber. 413 text/plain with a .NET stack trace (Development) for a declared body over 30,000,000 bytes. DELETE 204, but the TAR is still served (200). No 401/403 exists. Zero blocks for every rejected case."
+      },
+      "newEvidence": [
+        "evidence/C01/C01_REGISTRY_RESULTS.json#R09",
+        "evidence/C01/C01_R09_LIMIT.json",
+        "evidence/C01/C01_REGISTRY_RESULTS.json#R01"
+      ],
+      "contractFindings": [
+        "inconsistent error media: Problem Details, bare JSON string, empty body, and a text/plain stack trace",
+        "DELETE reports 204 without archiving",
+        "no authentication or authorization on any route",
+        "Development environment exposes stack traces"
+      ],
+      "recommendedDisposition": "RESOLVED_SELECTED_IMAGE_CLOUD (recommended to Codex)",
+      "rationale": "The ledger's remaining scope was the absence of direct Registry negative-wire and limit coverage. That coverage now exists under the exact locked image, and no rejected request had side effects. The findings are contract facts for the adapter, not missing evidence.",
+      "remainingScope": "Adapter must normalize the four error shapes. Production-environment 413 body not measured (Registry kept in Development, as the canonical lab is)."
+    },
+    {
+      "id": "REG01.2",
+      "topic": "image provenance",
+      "originalCase": "R01",
+      "canonicalDisposition": "OPEN",
+      "layers": {
+        "documented": "OCI labels: revision 341ddd7a, v0.0.9. SLSA v1 provenance published (unsigned).",
+        "pinnedSource": "DCAP.Web 341ddd7a. Upstream Dockerfile defaults to the Debug configuration.",
+        "native": "Native Windows build re-identified. OCI source-to-image proof open.",
+        "selectedImage": "Pulled digest equals the lock. SLSA subject equals the digest. Resolved base images named.",
+        "cloudLab": "Independent rebuild from a clean 341ddd7a checkout with the SLSA-named base digests: 65/65 /app files byte-identical, main assembly 796422c0\u2026, reproduced twice."
+      },
+      "newEvidence": [
+        "COMPELLIO_ARTIFACT_PROVENANCE.json",
+        "evidence/C01/provenance/REBUILD_COMPARISON_SUMMARY.json"
+      ],
+      "contractFindings": [
+        "no publisher signature, cosign attestation or OCI referrer",
+        "the image is a Debug build (upstream default)"
+      ],
+      "recommendedDisposition": "RESOLVED_SELECTED_IMAGE_CLOUD by reproducible source-to-image equivalence (recommended), conditional on Codex accepting reproducibility in place of a publisher signature",
+      "rationale": "Content identity with the pinned commit is established independently of the unsigned provenance. The base layers are pinned by MCR digest.",
+      "remainingScope": "If Codex requires cryptographic publisher authentication, keep OPEN pending a signed attestation from Compellio."
+    },
+    {
+      "id": "REG03.1",
+      "topic": "chain failure wire mapping",
+      "originalCase": "R11",
+      "canonicalDisposition": "OPEN",
+      "layers": {
+        "documented": "No chain-failure response is documented.",
+        "pinnedSource": "The deployment exception is rethrown with a funds message. The JSON file is written before the chain call.",
+        "native": "All ten observed transactions reconciled. No failure injected.",
+        "selectedImage": "Pre-request chain outage on image 3784b77c.",
+        "cloudLab": "Lab chain stopped before the request: 500 text/plain with a stack trace after about 2 s, and the message 'Contract deployment failed, please check that there are enough funds\u2026' (misleading for an outage). One orphan payload file was written and the index was unchanged (66 rows). [qualification: the orphan file was observed by a read-only inspection of the retained registry-data volume during the C01 session (1 file containing the R11 marker; index 66 rows). That observation is not captured in a manifested evidence file; R11_DURING records indexedBefore=0/indexedAfter=0 for the marker only] A PUT to an absent id still returned 404. After the chain restart, height and state were preserved and the next create bound correctly."
+      },
+      "newEvidence": [
+        "evidence/C01/C01_R11_DURING.json",
+        "evidence/C01/C01_R11_AFTER.json"
+      ],
+      "contractFindings": [
+        "chain outage mapped to a generic 500 with a misleading cause",
+        "orphan payload file on failure (no cleanup)"
+      ],
+      "recommendedDisposition": "OPEN (narrowed)",
+      "rationale": "Only the dependency-unavailable-before-request case was exercised. In-flight interruption and ambiguous outcomes need the T02/W01 protocol, which is not executed.",
+      "remainingScope": "C02-T02I/T02K per P04_INTERRUPTION_AND_WRITER_PROPOSED_PROTOCOL.md, if authorized."
+    },
+    {
+      "id": "REG06.1",
+      "topic": "result size and performance bounds",
+      "originalCase": "R04",
+      "canonicalDisposition": "OPEN",
+      "layers": {
+        "documented": "find returns the matching TARs. No limit is documented.",
+        "pinnedSource": "FindAsync is a substring match over every stored root text. Every request reads the whole index and every payload file.",
+        "native": "No Registry find sizing.",
+        "selectedImage": "Bounded sizing on image 3784b77c, sequential only.",
+        "cloudLab": "1 KiB, 64 KiB and 1 MiB payloads: 201, about 4.0 s each (dominated by the fixed 2+2 s sleeps), GET 1.7\u20136.0 ms. find with a one-character filter returned every TAR (41, 51, 66 records; about 1.13 MB) in 7\u201319 ms. There is no limit or paging parameter. The Kestrel body cap is 30,000,000 bytes."
+      },
+      "newEvidence": [
+        "evidence/C01/C01_REGISTRY_RESULTS.json#R04",
+        "evidence/C01/C01_R09_LIMIT.json"
+      ],
+      "contractFindings": [
+        "unbounded find result size",
+        "full index and file read per request (O(n) per call)",
+        "create latency floor of about 4 s per write"
+      ],
+      "recommendedDisposition": "RESOLVED_SELECTED_IMAGE_CLOUD (recommended)",
+      "rationale": "The bounded sizing and response limits the ledger required are characterized without overload. The absence of a server bound is itself the recorded contract.",
+      "remainingScope": "Behaviour at production-scale record counts was not tested (out of bounded scope). The adapter must avoid broad find filters."
+    },
+    {
+      "id": "CTI01.1",
+      "topic": "error envelope",
+      "originalCase": "T02",
+      "canonicalDisposition": "OPEN",
+      "layers": {
+        "documented": "TAXII 2.1 \u00a73.6 error message resource. Upstream TaxiiExceptionHandler maps CollectionNotFound to 404 and others to 500.",
+        "pinnedSource": "app.UseExceptionHandler() is commented out in rc.3 and in the 0670c345 pin, so TaxiiExceptionHandler never runs. Development enables UseDeveloperExceptionPage.",
+        "native": "Patched build (exception handler enabled): 400, 415, TAXII 404 for an absent collection, and sanitized TAXII 500.",
+        "selectedImage": "Unpatched image 8c486b99, Production and Development.",
+        "cloudLab": "400: ASP.NET Problem Details served as application/taxii+json. 415: empty body. Absent collection: 500 with an empty body (CollectionsManager.Find throws InvalidOperationException) instead of 404. Invalid timestamp, unsupported filter, negative limit, unimplemented object GET and absent status: 500 with an empty body (Production) or a text/plain stack trace exposing internal paths (Development). No TAXII error resource is emitted in any case."
+      },
+      "newEvidence": [
+        "evidence/C01/C01_BCBCTI_RESULTS.json#NEG",
+        "evidence/C01/C01_CTI_ENV_Production.json",
+        "evidence/C01/C01_CTI_ENV_Development.json"
+      ],
+      "contractFindings": [
+        "no TAXII 2.1 error resource on the selected image",
+        "absent collection returns 500, not 404",
+        "Development leaks stack traces and storage paths"
+      ],
+      "recommendedDisposition": "OPEN (selected-image evidence complete; closure requires an upstream correction or an approved contract disposition)",
+      "rationale": "Consistent with the ledger's treatment of client-visible contract gaps. The native patch behaviour does not transfer to the selected image.",
+      "remainingScope": "Codex decision: upstream issue, approved patch, or adapter-side normalization."
+    },
+    {
+      "id": "CTI01.2",
+      "topic": "complete STIX validation semantics",
+      "originalCase": "T02",
+      "canonicalDisposition": "OPEN",
+      "layers": {
+        "documented": "STIX 2.1 requires a pattern for indicators, a UUID-based id and a type matching the id prefix. Custom types are allowed only under defined rules.",
+        "pinnedSource": "A TODO in CreateObjects notes that STIX validation is not implemented.",
+        "native": "N04, N05, N07 and N08 accepted and committed. Same-timestamp conflict and older version admitted (patched build).",
+        "selectedImage": "Same fixture shapes on unpatched image 8c486b99.",
+        "cloudLab": "N04 missing pattern, N05 invalid id, N07 type/id mismatch and N08 unknown type: 202, terminal success, one block each, TARs bound and verified. N06 invalid timestamp: 500, no write. N10 empty objects and N11 26 objects: 400 (MaxUploadCount 25). Version admission: exact and reordered duplicates reported as 'duplicate object' with no write. Same-timestamp conflicting content committed (TAR v3). An older out-of-order revision committed (TAR v5)."
+      },
+      "newEvidence": [
+        "evidence/C01/C01_BCBCTI_RESULTS.json#NEG",
+        "evidence/C01/C01_BCBCTI_RESULTS.json#VER",
+        "evidence/C01/C01_BCBCTI_BIND.json",
+        "evidence/C01/C01_CTI_ARTIFACT.json"
+      ],
+      "contractFindings": [
+        "four invalid STIX objects accepted and committed on chain",
+        "conflicting content at an existing version committed",
+        "out-of-order older version committed"
+      ],
+      "recommendedDisposition": "OPEN (selected-image evidence complete; defects reproduce on the unpatched image)",
+      "rationale": "Native defects reproduced on the exact locked image.",
+      "remainingScope": "Upstream correction or a VERITRACE pre-validation disposition."
+    },
+    {
+      "id": "CTI02.1",
+      "topic": "missing status wire behaviour",
+      "originalCase": "B03",
+      "canonicalDisposition": "OPEN",
+      "layers": {
+        "documented": "TAXII 2.1 \u00a74.3: an unknown status returns 404 with an error resource.",
+        "pinnedSource": "A TODO notes ObjectNotFoundException should become a TAXII 404, which is not implemented.",
+        "native": "Valid absent UUID: sanitized TAXII 500. Malformed id: empty 404 (patched build).",
+        "selectedImage": "Unpatched image 8c486b99.",
+        "cloudLab": "Valid absent UUID, lower or upper case: 500 with an empty body (Production), or a text/plain stack trace naming /data/journal/<id>.json (Development). Malformed id: empty-body 404 (route constraint). Completed statuses are durable and byte-identical across a same-state restart."
+      },
+      "newEvidence": [
+        "evidence/C01/C01_BCBCTI_RESULTS.json#STATUS",
+        "evidence/C01/C01_CTI_ENV_Development.json",
+        "evidence/C01/C01_RESTART_RESULT.json"
+      ],
+      "contractFindings": [
+        "absent status returns 500, not 404"
+      ],
+      "recommendedDisposition": "OPEN (selected-image evidence complete; defect)",
+      "rationale": "Behaviour measured on the exact image. It differs from native, which emitted a sanitized envelope only because of the patch.",
+      "remainingScope": "Upstream correction or adapter disposition."
+    },
+    {
+      "id": "CTI03.1",
+      "topic": "page boundary and error wire formatting (manifest)",
+      "originalCase": "T01",
+      "canonicalDisposition": "OPEN",
+      "layers": {
+        "documented": "TAXII 2.1 \u00a73.4: date-added ordering, the more/next pagination contract and X-TAXII-Date-Added headers.",
+        "pinnedSource": "Next is parsed but unused. DefaultLimit is 25 and MaxLimit is 50. match is rejected through UnsupportedFilteringException.",
+        "native": "Boundary repeats. A zero limit returned 200 with more=true. Version filtering failed (patched build with ManifestRepository changes).",
+        "selectedImage": "Unpatched image 8c486b99.",
+        "cloudLab": "9 entries. date_added order is neither ascending nor descending (storage-key order), so X-TAXII-Date-Added-First is later than -Last. No next cursor is ever issued, and next=abc is ignored. limit=0: 200, more=true. limit=-1: 500. limit=abc: 400. limit=51 and 1000: 200 with all 9 entries (the source clamps to MaxLimit 50; clamping itself is not observable at 9 entries). added_after in the future: empty 200. Invalid added_after: 400. match[id] and match[version]: 500. An added_after walk at limit=2 did not terminate within 40 pages and saw 2 of 9 unique entries."
+      },
+      "newEvidence": [
+        "evidence/C01/C01_BCBCTI_RESULTS.json#PAGE",
+        "evidence/C01/C01_BCBCTI_BIND.json#manifest"
+      ],
+      "contractFindings": [
+        "pagination cannot enumerate a collection",
+        "ordering not by date_added",
+        "filter errors return 500"
+      ],
+      "recommendedDisposition": "OPEN (selected-image evidence complete; defect is more severe than native)",
+      "rationale": "The selected image cannot traverse beyond the first page with the documented mechanism.",
+      "remainingScope": "Upstream correction or a disposition (for example, limit=50 single-page reads in bounded collections only)."
+    },
+    {
+      "id": "CTI04.1",
+      "topic": "page boundary and error wire formatting (objects and object routes)",
+      "originalCase": "T01",
+      "canonicalDisposition": "OPEN",
+      "layers": {
+        "documented": "TAXII 2.1 \u00a75.4\u20135.8: Get Objects, Get an Object, Get Object Versions.",
+        "pinnedSource": "ObjectController.Get and ListVersions throw NotImplementedException in rc.3 and in the pin.",
+        "native": "Direct object reads returned objects only through the compatibility patch.",
+        "selectedImage": "Unpatched image 8c486b99.",
+        "cloudLab": "The objects listing behaves like the manifest (same 9 entries and the same paging defects). GET object (existing, absent or malformed) and GET versions: 500 with an empty body (NotImplementedException). Artifact URLs in TAR payloads (http://bcbcti:8080/objects/<key>.json) return 404 because upstream has no artifact route. Stored artifact bytes, verified through a read-only volume copy, match the TAR digests 9/9."
+      },
+      "newEvidence": [
+        "evidence/C01/C01_BCBCTI_RESULTS.json#OBJ",
+        "evidence/C01/C01_BCBCTI_RESULTS.json#PAGE",
+        "evidence/C01/C01_CTI_ARTIFACT.json"
+      ],
+      "contractFindings": [
+        "Get Object and Get Object Versions unimplemented",
+        "committed artifact URLs not served by the selected image"
+      ],
+      "recommendedDisposition": "OPEN (selected-image evidence complete; defect)",
+      "rationale": "Native read success depended on the patch.",
+      "remainingScope": "Upstream implementation, an approved patch, or a verifier disposition that retrieves artifacts outside BCBCTI."
+    }
+  ],
+  "preservedNativeResolutions": [
+    {
+      "id": "REG01.3",
+      "canonical": "RESOLVED_NATIVE",
+      "selectedImage": "CORROBORATED: lexical root commitment for 17 replayed fixtures, 15 vector inputs and 9 CTI TARs. The RFC 8785 interpretation stays open (SD-C01-01)."
+    },
+    {
+      "id": "REG02.1",
+      "canonical": "RESOLVED_NATIVE",
+      "selectedImage": "CORROBORATED (literal form): GET /api/v1/TAR/{urn:tar:eip155.31337:0x\u2026} returned 200. Encoded forms not re-tested."
+    },
+    {
+      "id": "REG03.2",
+      "canonical": "RESOLVED_NATIVE",
+      "selectedImage": "CORROBORATED in part: STIX-originated updates v2\u2013v5 have raw-route hashes equal to the on-chain checksums. Calldata not decoded."
+    },
+    {
+      "id": "REG04.1",
+      "canonical": "RESOLVED_NATIVE",
+      "selectedImage": "CORROBORATED: TAR version v maps to contract index v\u22121 for R01 (v1, v2), the J17 updates (v1\u2013v3) and the CTI TAR (v1\u2013v5)."
+    },
+    {
+      "id": "REG05.1",
+      "canonical": "RESOLVED_NATIVE",
+      "selectedImage": "NOT EXERCISED: no official Asset Explorer image."
+    },
+    {
+      "id": "REG07.1",
+      "canonical": "RESOLVED_NATIVE",
+      "selectedImage": "CORROBORATED: version/raw bytes equal the contract checksum for all measured TARs."
+    },
+    {
+      "id": "REG08.1",
+      "canonical": "RESOLVED_NATIVE",
+      "selectedImage": "CORROBORATED: version/canonicalized equals raw, 17/17."
+    },
+    {
+      "id": "REG10.1",
+      "canonical": "RESOLVED_NATIVE",
+      "selectedImage": "CORROBORATED in part: receipt/raw returned 200 for the R01 TAR."
+    },
+    {
+      "id": "REG11.1",
+      "canonical": "RESOLVED_NATIVE",
+      "selectedImage": "NOT RE-MEASURED on the receipt route (only the version route)."
+    },
+    {
+      "id": "CTI08.1",
+      "canonical": "RESOLVED_NATIVE (patched compatibility build)",
+      "selectedImage": "DIFFERS: the unpatched selected image returns 500 with an empty body for an absent collection on read and submission (InvalidOperationException in CollectionsManager.Find). The native resolution stays scoped to the patched build, as the ledger states. Upstream and selected-image closure remain open."
+    }
+  ],
+  "p02Criteria": [
+    {
+      "id": "AC-P02-18",
+      "title": "BCBCTI API contracts and exact wire semantics",
+      "canonical": "PARTIAL",
+      "pendingPerCanonical": "response errors and page boundaries",
+      "newEvidence": "Errors, status, paging, limits, filters, object routes and environment modes measured on the exact locked image (CTI01.1, CTI01.2, CTI02.1, CTI03.1, CTI04.1 above).",
+      "recommendation": "PASS_CANDIDATE for Codex review. The analysis evidence is complete; the conformance defects carry forward as P04/P09 blockers, not as P02 analysis gaps."
+    },
+    {
+      "id": "AC-P02-23",
+      "title": "Compose and image provenance",
+      "canonical": "PARTIAL",
+      "pendingPerCanonical": "exact digest/architecture unresolved",
+      "newEvidence": "Exact digests and linux/amd64 confirmed by pull. Reproducible source-to-image equivalence for Registry and BCBCTI. BCBCTI rc.3 is code-identical to the P02 pin.",
+      "newFinding": "The canonical registry-lab and bcbcti-lab compose files place services only on internal networks with 127.0.0.1 publications. On Docker Engine 29.9.3 such publications are silently not created (C01-PORT). The BCBCTI integrated exception is still pending, and the Asset Explorer has no official image.",
+      "recommendation": "REMAIN PARTIAL (narrowed to the compose publication design, the integrated-exception decision and the Explorer image)."
+    }
+  ],
+  "summary": {
+    "recommendedResolvedSelectedImage": [
+      "REG01.1",
+      "REG01.2",
+      "REG06.1"
+    ],
+    "remainOpenNarrowed": [
+      "REG03.1"
+    ],
+    "remainOpenEvidenceCompleteDefect": [
+      "CTI01.1",
+      "CTI01.2",
+      "CTI02.1",
+      "CTI03.1",
+      "CTI04.1"
+    ],
+    "occurrenceCountsIfAccepted": "13 resolved (10 native + 3 selected-image) / 6 open",
+    "p02CountsIfAccepted": "29 PASS / 1 PARTIAL (AC-P02-23). P02 is NOT claimed complete.",
+    "p02CountsUnchangedUntilCodexDecides": "28 PASS / 2 PARTIAL"
+  },
+  "disagreements": [
+    {
+      "id": "SD-C01-01",
+      "summary": "Guide v1.1 p.1 (RFC 8785) vs DCAP.Web 341ddd7a and image 3784b77c (lexical root hash)",
+      "detail": "REGISTRY_CHECKSUM_REPRESENTATION_REPORT.md \u00a76"
+    },
+    {
+      "id": "SD-C01-02",
+      "summary": "Native CTI behaviour (patched 0670c345) vs selected unpatched image 8c486b99",
+      "impact": "Native CTI wire resolutions, including CTI08.1, do not transfer to the selected image",
+      "escalation": "Codex: choose the authoritative runtime for CTI acceptance (selected image, approved patch, or upstream fix)"
+    },
+    {
+      "id": "SD-C01-03",
+      "summary": "Canonical compose loopback publication on internal-only networks vs Docker Engine behaviour",
+      "impact": "AC-P03-14/29 host publication cannot work as designed on Engine 29.9.3; Windows Docker Desktop behaviour unverified",
+      "escalation": "Codex: verify on the approved Windows host or revise the canonical compose (not changed here)"
+    }
+  ]
+}

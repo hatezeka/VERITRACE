@@ -1,0 +1,148 @@
+{
+  "record": "COMPELLIO_ARTIFACT_PROVENANCE",
+  "task": "CLAUDE.CORE.COMPELLIO.01",
+  "date": "2026-12-07",
+  "status": "support record, non-canonical; canonical image-lock.json unchanged",
+  "platform": "linux/amd64",
+  "engine": "Docker Engine 29.9.3 (cloud session VM), Compose 5.7.1",
+  "canonicalLock": {
+    "path": "infrastructure/compellio/config/image-lock.json",
+    "sha256": "e9146842eed2e26262fad45f95853ca8ab97452ba60cb601ead9fc232b11802c"
+  },
+  "artifacts": [
+    {
+      "service": "registry-api",
+      "image": "ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+      "pulledDigestMatchesLock": true,
+      "ociLabels": {
+        "revision": "341ddd7a9b171c89b0411ce63199cb0b41623379",
+        "version": "v0.0.9",
+        "licenses": "GPL-3.0",
+        "created": "2026-12-01T10:08:44.396Z"
+      },
+      "runtime": {
+        "dotnet": "8.0.34 (aspnet 8.0-alpine)",
+        "user": "root (image default)",
+        "layers": 8
+      },
+      "p02Pin": "341ddd7a9b171c89b0411ce63199cb0b41623379",
+      "labelMatchesPin": true,
+      "slsaProvenance": {
+        "type": "https://slsa.dev/provenance/v1",
+        "blobSha256": "9704b63bd1e27365b5831e169dc896094497023df7aed47f0cd7377a119b5f6f",
+        "matchesLockRecordedDigest": true,
+        "builder": "https://github.com/compellio/DCAP.Web/actions/runs/46623561586/attempts/1",
+        "resolvedBaseImages": {
+          "sdk": "mcr.microsoft.com/dotnet/sdk:8.0-alpine@sha256:4f4992f8f302150e4adb5e78c324731e968493a30c0638985ba29cb42a858cd6",
+          "runtime": "mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244"
+        },
+        "signed": false,
+        "cosignSignatureOrAttestationTags": "none found (404)",
+        "ociReferrers": "none found (404)",
+        "attestationManifestBlob": "sha256:c27e430913d0c0c7e6d1993e46fe730fd830fb1b024a6841ce41ce40ec4f5f2d (attestation descriptor) returned BLOB_UNKNOWN when fetched as a blob; SLSA and SPDX layer blobs were retrievable"
+      },
+      "independentRebuild": {
+        "dockerfile": "infrastructure/cloud-compellio-lab/rebuild/registry.Dockerfile",
+        "source": "github.com/compellio/DCAP.Web@341ddd7a (clean checkout)",
+        "configuration": "Debug (upstream Dockerfile default ARG)",
+        "result": "65/65 /app files byte-identical",
+        "mainAssemblySha256": "796422c04e81f3b7734afa2f0ee8b748be9c3012f463bf7ad6e051c0c2af06ea",
+        "layerComparison": "base layers 0-5 identical diff IDs; layers 6-7 differ only in tar metadata (timestamps/ownership); file contents identical",
+        "fileLists": [
+          "evidence/C01/provenance/dcap-web.official-app.sha256",
+          "evidence/C01/provenance/dcap-web.rebuild-341ddd7a-app.sha256"
+        ],
+        "reproducedTwice": true,
+        "script": "infrastructure/cloud-compellio-lab/scripts/rebuild_compare.sh"
+      },
+      "notComparable": "P03.08 native Windows assembly sha256 4d8f43525cda421e2e38f10e93ef502d4b2829f39ba20341723a0c669d76955f is a different platform build and is not compared",
+      "assessment": "REPRODUCIBLE_SOURCE_TO_IMAGE_EQUIVALENCE; publisher signature absent"
+    },
+    {
+      "service": "bcbcti",
+      "image": "ghcr.io/compellio/bcbcti@sha256:8c486b99d43bd9d27e0ee69d47a02c1eb8b9a6c72e05387f488ae5fb5d00e03d",
+      "pulledDigestMatchesLock": true,
+      "ociLabels": {
+        "revision": "44f6ecc767deba471d34d3a71d273debb033c4b2",
+        "version": "v1.0.0-rc.3",
+        "licenses": "Apache-2.0",
+        "created": "2026-10-09T13:55:18.278Z"
+      },
+      "runtime": {
+        "dotnet": "10.0.12 (aspnet 10.0)",
+        "user": "1654",
+        "layers": 10
+      },
+      "p02Pin": "0670c345a2ebb01cdeb5ce041bb587f8a0d63871",
+      "labelMatchesPin": false,
+      "pinRelationship": {
+        "44f6ecc_isAncestorOf_0670c345": true,
+        "commitsBetween": 15,
+        "changedPaths": "README, appsettings.json (removes \"MaxConcurrentIngestions\": 1), compose.yaml (becomes a symlink), docs, LICENSE -> LICENSE.txt",
+        "csOrCsprojChanges": 0
+      },
+      "slsaProvenance": {
+        "type": "https://slsa.dev/provenance/v1",
+        "blobSha256": "ea5dae34a53687b91ca1958d19af2dd9b7fa804f219942af8142798d862e68cf",
+        "matchesLockRecordedDigest": true,
+        "builder": "https://github.com/compellio/bcbcti/actions/runs/37940266111/attempts/1",
+        "resolvedBaseImages": {
+          "sdk": "mcr.microsoft.com/dotnet/sdk:10.0@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317",
+          "runtime": "mcr.microsoft.com/dotnet/aspnet:10.0@sha256:222759b391a1aaf241166672c8f99b2d4ada452e7b5319f3c6e8f265a37b5ad4"
+        },
+        "signed": false
+      },
+      "independentRebuild": {
+        "dockerfile": "infrastructure/cloud-compellio-lab/rebuild/bcbcti.Dockerfile (mirrors the upstream Dockerfile; Release; /p:UseAppHost=false)",
+        "fromRc3_44f6ecc": "16/16 /app files byte-identical to the locked image",
+        "fromP02Pin_0670c345": "15/16 identical; only appsettings.json differs",
+        "mainAssemblySha256": "09e7e7a362c79434036889655672bf361141cacc954451c348673250f28cec94 (identical in official, rc.3 rebuild and pin rebuild)",
+        "appsettingsSha256": {
+          "official_and_rc3": "344c5361b8070976c7e2c16006c63e36341c143d598e0fe347aa65b4745888d2",
+          "pin": "37b83adf8189a25b77cfb98f182fa609cfc6d940f838f4fdaa7720f0b30f3d15"
+        },
+        "effectiveConfigurationEquivalence": "the lab sets BCBCTI__Ingestion__MaxConcurrentIngestions=1 explicitly, the value the pin removed from appsettings.json",
+        "fileLists": [
+          "evidence/C01/provenance/bcbcti.official-app.sha256",
+          "evidence/C01/provenance/bcbcti.rebuild-44f6ecc7-app.sha256",
+          "evidence/C01/provenance/bcbcti.rebuild-0670c345-app.sha256"
+        ],
+        "reproducedTwice": true
+      },
+      "nativeComparison": "Native P04.02.0x ran a locally PATCHED build of 0670c345 (928-line compatibility patch: exception handler enabled, artifact route added, Windows-portable object paths, status mapper, ingestion changes; assembly 964a78c1\u2026). The selected image is UNPATCHED upstream; native CTI wire results do not transfer to it.",
+      "lockApprovalState": "integrated exception pending (lock: OCI_LABEL_DIFFERS_FROM_P02_PIN, deploymentApproved false). Run in this isolated lab under the CLAUDE.CORE.COMPELLIO.01 brief only; the exception decision remains with Codex.",
+      "assessment": "REPRODUCIBLE_SOURCE_TO_IMAGE_EQUIVALENCE with rc.3; code-identical to the P02 pin; publisher signature absent"
+    },
+    {
+      "service": "ethereum",
+      "image": "ghcr.io/foundry-rs/foundry@sha256:aff5d1fa078d4b90f5b91f22f9476f3766da5e7a398abeefe35c0951b8bde067",
+      "pulledDigestMatchesLock": true,
+      "ociLabels": {
+        "revision": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+        "version": "stable"
+      },
+      "anvilVersion": "1.5.1-stable",
+      "assessment": "digest identity only (lock: OCI_LABEL_ONLY); no rebuild attempted"
+    },
+    {
+      "service": "evaluator",
+      "image": "python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+      "tag": "python:3.13-alpine (3.13.18)",
+      "role": "evaluator tooling only, not a Compellio component, not a substitute for any service"
+    },
+    {
+      "service": "asset-explorer",
+      "image": null,
+      "status": "BLOCKED: no official image (ghcr anonymous token 403 per lock); source 02bebaa65129338f59dc2b3f29464188606c0636 only. Not built here: a local build would be a substitute, not a selected artifact."
+    }
+  ],
+  "networkHostsUsed": [
+    "ghcr.io",
+    "pkg-containers.githubusercontent.com (added to the environment allowlist with user approval)",
+    "mcr.microsoft.com",
+    "api.nuget.org",
+    "github.com (git, public repositories)",
+    "docker.io (python base)"
+  ],
+  "rebuildSummaryEvidence": "evidence/C01/provenance/REBUILD_COMPARISON_SUMMARY.json"
+}

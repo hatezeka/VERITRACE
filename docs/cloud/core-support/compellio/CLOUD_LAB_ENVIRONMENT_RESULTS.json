@@ -1,0 +1,235 @@
+{
+  "record": "CLOUD_LAB_ENVIRONMENT_RESULTS",
+  "task": "CLAUDE.CORE.COMPELLIO.01",
+  "date": "2026-12-07",
+  "status": "support record, non-canonical",
+  "cloudLabStatus": "OPERATIONAL: genuine digest-locked Registry, Anvil and BCBCTI ran integrated on an isolated internal network; validated and reproduced",
+  "resources": {
+    "cpu": "4 vCPU (Intel Xeon 2.3 GHz)",
+    "memTotalKiB": 16473404,
+    "memAvailableKiBAtPreflight": 15686400,
+    "dockerStorageFreeBytesAtPreflight": 60407656448,
+    "user": "root inside the session VM",
+    "labLimits": {
+      "ethereum": "1 GiB / 1 CPU / 256 pids",
+      "registry-api": "768 MiB / 1 CPU / 256 pids",
+      "bcbcti": "768 MiB / 1 CPU / 256 pids",
+      "evaluator": "256 MiB / 0.5 CPU / 64 pids"
+    }
+  },
+  "dockerDaemon": {
+    "status": "RUNNING (session-local dockerd started for this task; was not running at session start)",
+    "server": "29.9.3",
+    "compose": "5.7.1",
+    "storageDriver": "overlayfs",
+    "cgroupVersion": "1",
+    "verified": [
+      "container execution (hello-world, runtime-deps)",
+      "memory limit enforcement (256m)",
+      "internal network create/remove",
+      "BuildKit secret mounts"
+    ],
+    "note": "No host Docker storage repair, no prune, no other workloads; Windows laboratory not accessed"
+  },
+  "containerExecution": {
+    "status": "VERIFIED",
+    "projects": [
+      "vt-cloudlab-c01 (evidence instance)",
+      "vt-cloudlab-c01r (separate-project re-run on the same cloud host; stopped)",
+      "vt-cloudlab-c01-porttest (throwaway, removed)"
+    ],
+    "imagesPulledByDigest": {
+      "dcap-web": "[\"ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7\"]",
+      "bcbcti": "[\"ghcr.io/compellio/bcbcti@sha256:8c486b99d43bd9d27e0ee69d47a02c1eb8b9a6c72e05387f488ae5fb5d00e03d\"]",
+      "foundry": "[\"ghcr.io/foundry-rs/foundry@sha256:aff5d1fa078d4b90f5b91f22f9476f3766da5e7a398abeefe35c0951b8bde067\"]",
+      "evaluator-python": "[\"python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e\"]"
+    }
+  },
+  "networkPermissions": {
+    "environmentAllowlistAddedThisTask": [
+      "pkg-containers.githubusercontent.com (GHCR blob host; approved by the user via the environment approval prompt)"
+    ],
+    "alreadyReachable": [
+      "ghcr.io",
+      "docker.io",
+      "mcr.microsoft.com",
+      "api.nuget.org",
+      "github.com (git proxy, public repos)"
+    ],
+    "notRequested": "no other host; no production blockchain; no external scans",
+    "labEgress": {
+      "publicDns": {
+        "github.com": "gaierror: [Errno -3] Try again",
+        "ghcr.io": "gaierror: [Errno -3] Try again"
+      },
+      "publicTcp": {
+        "1.1.1.1:443": "OSError: [Errno 101] Network unreachable",
+        "8.8.8.8:53": "OSError: [Errno 101] Network unreachable"
+      },
+      "egressBlocked": true
+    },
+    "labInternalReachability": {
+      "ethereum": "connected",
+      "registry-api": "connected",
+      "bcbcti": "connected"
+    }
+  },
+  "topology": {
+    "network": [
+      {
+        "name": "vt-cloudlab-c01_lab",
+        "driver": "bridge",
+        "internal": true,
+        "attachable": false,
+        "ipam": [
+          {
+            "Subnet": "172.18.0.0/16",
+            "Gateway": "172.18.0.1"
+          }
+        ],
+        "attached": [
+          "vt-cloudlab-c01-bcbcti-1",
+          "vt-cloudlab-c01-ethereum-1",
+          "vt-cloudlab-c01-registry-api-1"
+        ]
+      }
+    ],
+    "hostPublishedPortCount": 0,
+    "volumes": [
+      "vt-cloudlab-c01_bcbcti-data",
+      "vt-cloudlab-c01_chain-data",
+      "vt-cloudlab-c01_registry-data"
+    ],
+    "containers": [
+      {
+        "service": "bcbcti",
+        "user": "1654",
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memoryBytes": 805306368,
+        "pidsLimit": 256,
+        "restartPolicy": "no",
+        "privileged": false,
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "vt-cloudlab-c01_bcbcti-data",
+            "destination": "/data",
+            "rw": true
+          }
+        ],
+        "exposedPorts": [
+          "8080/tcp",
+          "8081/tcp"
+        ],
+        "publishedPorts": {}
+      },
+      {
+        "service": "ethereum",
+        "user": "root",
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memoryBytes": 1073741824,
+        "pidsLimit": 256,
+        "restartPolicy": "no",
+        "privileged": false,
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "vt-cloudlab-c01_chain-data",
+            "destination": "/state",
+            "rw": true
+          }
+        ],
+        "exposedPorts": [],
+        "publishedPorts": {}
+      },
+      {
+        "service": "registry-api",
+        "user": "(image default)",
+        "capDrop": [
+          "ALL"
+        ],
+        "securityOpt": [
+          "no-new-privileges:true"
+        ],
+        "memoryBytes": 805306368,
+        "pidsLimit": 256,
+        "restartPolicy": "no",
+        "privileged": false,
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "vt-cloudlab-c01_registry-data",
+            "destination": "/data",
+            "rw": true
+          }
+        ],
+        "exposedPorts": [],
+        "publishedPorts": {}
+      }
+    ],
+    "environmentRecording": "container environments deliberately not recorded (signer key)"
+  },
+  "canonicalPortPatternProbe": {
+    "experiment": "C01-PORT",
+    "at": "2026-12-07T09:12:18+00:00",
+    "engine": "29.9.3",
+    "internalNetworkLoopbackPublish": {
+      "requested": "127.0.0.1:18999:8000",
+      "dockerPort": "(none)",
+      "hostProbe": "refused"
+    },
+    "bridgeNetworkLoopbackPublish": {
+      "requested": "127.0.0.1:18998:8000",
+      "dockerPort": "8000/tcp -> 127.0.0.1:18998",
+      "hostProbe": "200"
+    },
+    "internalPublicationCreated": false
+  },
+  "sameStateRestart": {
+    "result": "PASS",
+    "unchanged": {
+      "height": true,
+      "blockHash": true,
+      "stateRoot": true,
+      "registryTars": true,
+      "registryIndexDigest": true,
+      "historicalRawStatus": true,
+      "historicalRawSha256": true,
+      "historicalRawMatchesCommitment": true,
+      "manifestEntries": true,
+      "manifestDigest": true,
+      "statusHttp": true,
+      "statusBodySha256": true
+    },
+    "method": "lab.sh down (containers+network removed, volumes kept) -> up -> integrated; read-only comparison"
+  },
+  "reproducibility": {
+    "independentInstance": "vt-cloudlab-c01r with a fresh signer, chain and volumes; full run_c01.sh including the Development comparison",
+    "metricsCompared": 28,
+    "identical": 28,
+    "different": {},
+    "provenanceRebuildRepeated": "rebuild_compare.sh from fresh clones reproduced 65/65, 16/16, 15/16"
+  },
+  "secretHandling": {
+    "signer": "ephemeral, generated offline (--network none), stored outside the repository (mode 600), funded only on chain 31337",
+    "leakScan": "PASS on both evidence directories and on the committed evidence copy"
+  },
+  "shutdownState": {
+    "procedure": "scripts/lab.sh leak-scan; scripts/lab.sh down (both instances)",
+    "containers": "none running or stopped",
+    "networks": "lab networks removed",
+    "volumes": "six project-labelled volumes kept (vt-cloudlab-c01_*, vt-cloudlab-c01r_*); remove only with lab.sh destroy --yes per project",
+    "images": "kept; nothing pruned",
+    "dockerd": "left running in the session VM (session-local)"
+  }
+}

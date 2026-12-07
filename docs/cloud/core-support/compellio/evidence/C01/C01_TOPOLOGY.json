@@ -1,0 +1,202 @@
+{
+  "project": "vt-cloudlab-c01",
+  "network": [
+    {
+      "name": "vt-cloudlab-c01_lab",
+      "driver": "bridge",
+      "internal": true,
+      "attachable": false,
+      "ipam": [
+        {
+          "Subnet": "172.18.0.0/16",
+          "Gateway": "172.18.0.1"
+        }
+      ],
+      "attached": [
+        "vt-cloudlab-c01-bcbcti-1",
+        "vt-cloudlab-c01-ethereum-1",
+        "vt-cloudlab-c01-registry-api-1"
+      ]
+    }
+  ],
+  "volumes": [
+    {
+      "name": "vt-cloudlab-c01_bcbcti-data",
+      "driver": "local",
+      "labels": {
+        "com.docker.compose.config-hash": "d9eec41aaf7542e179db89914f05f28f8fea88a7aa2aad801fdf63dcadd0b2ce",
+        "com.docker.compose.project": "vt-cloudlab-c01",
+        "com.docker.compose.version": "5.7.1",
+        "com.docker.compose.volume": "bcbcti-data"
+      }
+    },
+    {
+      "name": "vt-cloudlab-c01_chain-data",
+      "driver": "local",
+      "labels": {
+        "com.docker.compose.config-hash": "3b86ac5382b3c6b13ea5e86230b65b1f93570e80fc441dd1d2c7f3315f44a799",
+        "com.docker.compose.project": "vt-cloudlab-c01",
+        "com.docker.compose.version": "5.7.1",
+        "com.docker.compose.volume": "chain-data"
+      }
+    },
+    {
+      "name": "vt-cloudlab-c01_registry-data",
+      "driver": "local",
+      "labels": {
+        "com.docker.compose.config-hash": "948b8ca9d22e3eb7167e2db9e8a20c66d187318625139725d5f9017d9b95090a",
+        "com.docker.compose.project": "vt-cloudlab-c01",
+        "com.docker.compose.version": "5.7.1",
+        "com.docker.compose.volume": "registry-data"
+      }
+    }
+  ],
+  "containers": [
+    {
+      "service": "bcbcti",
+      "state": "running",
+      "image": "ghcr.io/compellio/bcbcti@sha256:8c486b99d43bd9d27e0ee69d47a02c1eb8b9a6c72e05387f488ae5fb5d00e03d",
+      "imageId": "sha256:8c486b99d43bd9d27e0ee69d47a02c1eb8b9a6c72e05387f488ae5fb5d00e03d",
+      "user": "1654",
+      "entrypoint": [
+        "dotnet",
+        "BCBCTI.dll"
+      ],
+      "cmd": null,
+      "exposedPorts": [
+        "8080/tcp",
+        "8081/tcp"
+      ],
+      "publishedPorts": {},
+      "portBindingsRequested": {},
+      "networks": {
+        "vt-cloudlab-c01_lab": {
+          "aliases": [
+            "vt-cloudlab-c01-bcbcti-1",
+            "bcbcti"
+          ],
+          "ipAddress": "172.18.0.4"
+        }
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "vt-cloudlab-c01_bcbcti-data",
+          "destination": "/data",
+          "rw": true
+        }
+      ],
+      "capDrop": [
+        "ALL"
+      ],
+      "capAdd": null,
+      "securityOpt": [
+        "no-new-privileges:true"
+      ],
+      "memoryBytes": 805306368,
+      "nanoCpus": 1000000000,
+      "pidsLimit": 256,
+      "restartPolicy": "no",
+      "privileged": false,
+      "environment": "not recorded (contains the per-instance lab signer key)"
+    },
+    {
+      "service": "ethereum",
+      "state": "running",
+      "image": "ghcr.io/foundry-rs/foundry@sha256:aff5d1fa078d4b90f5b91f22f9476f3766da5e7a398abeefe35c0951b8bde067",
+      "imageId": "sha256:aff5d1fa078d4b90f5b91f22f9476f3766da5e7a398abeefe35c0951b8bde067",
+      "user": "root",
+      "entrypoint": [
+        "anvil"
+      ],
+      "cmd": [
+        "--host",
+        "0.0.0.0",
+        "--chain-id",
+        "31337",
+        "--state",
+        "/state/anvil.json",
+        "--preserve-historical-states"
+      ],
+      "exposedPorts": [],
+      "publishedPorts": {},
+      "portBindingsRequested": {},
+      "networks": {
+        "vt-cloudlab-c01_lab": {
+          "aliases": [
+            "vt-cloudlab-c01-ethereum-1",
+            "ethereum"
+          ],
+          "ipAddress": "172.18.0.2"
+        }
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "vt-cloudlab-c01_chain-data",
+          "destination": "/state",
+          "rw": true
+        }
+      ],
+      "capDrop": [
+        "ALL"
+      ],
+      "capAdd": null,
+      "securityOpt": [
+        "no-new-privileges:true"
+      ],
+      "memoryBytes": 1073741824,
+      "nanoCpus": 1000000000,
+      "pidsLimit": 256,
+      "restartPolicy": "no",
+      "privileged": false,
+      "environment": "not recorded (contains the per-instance lab signer key)"
+    },
+    {
+      "service": "registry-api",
+      "state": "running",
+      "image": "ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+      "imageId": "sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+      "user": "(image default)",
+      "entrypoint": [
+        "dotnet",
+        "Compellio.DCAP.Web.dll"
+      ],
+      "cmd": null,
+      "exposedPorts": [],
+      "publishedPorts": {},
+      "portBindingsRequested": {},
+      "networks": {
+        "vt-cloudlab-c01_lab": {
+          "aliases": [
+            "vt-cloudlab-c01-registry-api-1",
+            "registry-api"
+          ],
+          "ipAddress": "172.18.0.3"
+        }
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "vt-cloudlab-c01_registry-data",
+          "destination": "/data",
+          "rw": true
+        }
+      ],
+      "capDrop": [
+        "ALL"
+      ],
+      "capAdd": null,
+      "securityOpt": [
+        "no-new-privileges:true"
+      ],
+      "memoryBytes": 805306368,
+      "nanoCpus": 1000000000,
+      "pidsLimit": 256,
+      "restartPolicy": "no",
+      "privileged": false,
+      "environment": "not recorded (contains the per-instance lab signer key)"
+    }
+  ],
+  "hostPublishedPortCount": 0
+}

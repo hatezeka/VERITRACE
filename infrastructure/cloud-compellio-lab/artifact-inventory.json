@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "lab": "vt-cloudlab-c01",
+  "task": "CLAUDE.CORE.COMPELLIO.01",
+  "platform": "linux/amd64",
+  "policy": "Every runtime image is referenced by immutable digest with pull_policy: never. Pull explicitly by digest before first use; never substitute a newer tag.",
+  "runtimeImages": [
+    {
+      "service": "ethereum",
+      "ref": "ghcr.io/foundry-rs/foundry@sha256:aff5d1fa078d4b90f5b91f22f9476f3766da5e7a398abeefe35c0951b8bde067",
+      "source": "foundry-rs/foundry@b0a9dd9c",
+      "anvil": "1.5.1-stable",
+      "lockClassification": "OCI_LABEL_ONLY"
+    },
+    {
+      "service": "registry-api",
+      "ref": "ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+      "source": "compellio/DCAP.Web@341ddd7a9b171c89b0411ce63199cb0b41623379 (v0.0.9)",
+      "license": "GPL-3.0",
+      "lockClassification": "OCI_LABEL_MATCH_ATTESTATION_UNVERIFIED"
+    },
+    {
+      "service": "bcbcti",
+      "ref": "ghcr.io/compellio/bcbcti@sha256:8c486b99d43bd9d27e0ee69d47a02c1eb8b9a6c72e05387f488ae5fb5d00e03d",
+      "source": "compellio/bcbcti@44f6ecc767deba471d34d3a71d273debb033c4b2 (v1.0.0-rc.3); P02 pin 0670c345 is code-identical",
+      "license": "Apache-2.0",
+      "lockClassification": "OCI_LABEL_DIFFERS_FROM_P02_PIN (integrated exception pending)"
+    },
+    {
+      "service": "evaluator",
+      "ref": "python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+      "source": "docker.io library python:3.13-alpine (3.13.18)",
+      "role": "evaluator only"
+    }
+  ],
+  "rebuildInputs": [
+    {
+      "for": "registry-api",
+      "sdk": "mcr.microsoft.com/dotnet/sdk:8.0-alpine@sha256:4f4992f8f302150e4adb5e78c324731e968493a30c0638985ba29cb42a858cd6",
+      "runtime": "mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244",
+      "frontend": "docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183"
+    },
+    {
+      "for": "bcbcti",
+      "sdk": "mcr.microsoft.com/dotnet/sdk:10.0@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317",
+      "runtime": "mcr.microsoft.com/dotnet/aspnet:10.0@sha256:222759b391a1aaf241166672c8f99b2d4ada452e7b5319f3c6e8f265a37b5ad4"
+    }
+  ],
+  "sources": [
+    {
+      "repo": "https://github.com/compellio/DCAP.Web",
+      "commit": "341ddd7a9b171c89b0411ce63199cb0b41623379"
+    },
+    {
+      "repo": "https://github.com/compellio/bcbcti",
+      "commit": "44f6ecc767deba471d34d3a71d273debb033c4b2",
+      "note": "selected image revision"
+    },
+    {
+      "repo": "https://github.com/compellio/bcbcti",
+      "commit": "0670c345a2ebb01cdeb5ce041bb587f8a0d63871",
+      "note": "P02 pin"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "fixtures/P04_JCS_VECTORS.json",
+      "copyOf": "docs/integrations/runtime/P04_JCS_VECTORS.json",
+      "sha256": "7356e2af4834168378e9521a1676eba7da6ae534ae4b9cfcf7cca0201177f8e4"
+    },
+    {
+      "path": "fixtures/P04_01_CHECKSUM_REPLAY.json",
+      "derivedFrom": "docs/evidence/P04.01/RESULTS.json",
+      "sourceSha256": "b4d20e69fe6588f770df1ddc88a7717e340de543d7ce078124a046ec5b09db19"
+    }
+  ],
+  "notIncluded": {
+    "asset-explorer": "no official image; not substituted"
+  }
+}

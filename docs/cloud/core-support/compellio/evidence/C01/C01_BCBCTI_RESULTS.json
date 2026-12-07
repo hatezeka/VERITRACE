@@ -1,0 +1,1098 @@
+{
+  "run": "fb1b2f7a-511d-4881-b7f9-512669b7a0ae",
+  "startedAt": "2026-12-07T09:04:25.240+00:00",
+  "image": "ghcr.io/compellio/bcbcti@sha256:8c486b99d43bd9d27e0ee69d47a02c1eb8b9a6c72e05387f488ae5fb5d00e03d",
+  "DISC": {
+    "experiment": "C01-CTI-DISC",
+    "rows": {
+      "discovery": {
+        "status": 200,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "body": {
+          "title": "BCBCTI TAXII Server",
+          "default": "/api/",
+          "api_roots": [
+            "/api/"
+          ]
+        }
+      },
+      "apiRoot": {
+        "status": 200,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "body": {
+          "title": "Registry API STIX Registration Proxy",
+          "description": "Passthrough TAXII service to forward STIX objects to the Compellio Gateway Registry API",
+          "versions": [
+            "application/taxii+json;version=2.1"
+          ],
+          "max_content_length": 10485760
+        }
+      },
+      "collections": {
+        "status": 200,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "body": {
+          "collections": [
+            {
+              "id": "1e9a75e0-0a6b-412f-a445-fb050f3523b7",
+              "title": "Default",
+              "alias": "default",
+              "can_read": true,
+              "can_write": true,
+              "media_types": [
+                "application/stix+json;version=2.1"
+              ]
+            }
+          ]
+        }
+      },
+      "collection": {
+        "status": 200,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "body": {
+          "id": "1e9a75e0-0a6b-412f-a445-fb050f3523b7",
+          "title": "Default",
+          "alias": "default",
+          "can_read": true,
+          "can_write": true,
+          "media_types": [
+            "application/stix+json;version=2.1"
+          ]
+        }
+      },
+      "discoveryJsonAccept": {
+        "status": 200,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "body": {
+          "title": "BCBCTI TAXII Server",
+          "default": "/api/",
+          "api_roots": [
+            "/api/"
+          ]
+        }
+      }
+    }
+  },
+  "T01X": {
+    "experiment": "C01-T01X",
+    "stixId": "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+    "submittedSha256": "7932598ef9a2f73160e6b317d8f0893d9ae67d52999ca5aa3dfc6005ad790de8",
+    "localRfc8785Sha256": "017ed33d2427666a182b2237018a92f727e5ba39b49940c052af16cfb74121ba",
+    "status": {
+      "submitStatus": 202,
+      "statusId": "7c59505a-8805-4467-9979-ee41fe980d26",
+      "polls": 2,
+      "final": {
+        "id": "7c59505a-8805-4467-9979-ee41fe980d26",
+        "status": "complete",
+        "request_timestamp": "2026-12-07T09:04:25.468247Z",
+        "total_count": 1,
+        "success_count": 1,
+        "successes": [
+          {
+            "id": "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "version": "2026-12-07T09:04:25.000Z",
+            "x_bcbcti_registry_receipt_id": "302afe93-9954-4f1b-9f2d-862a970939f5"
+          }
+        ],
+        "failure_count": 0,
+        "pending_count": 0
+      },
+      "terminal": true
+    },
+    "tarBindings": [],
+    "objectRead": {
+      "status": 500,
+      "equalsSubmitted": false
+    },
+    "blocksAdvanced": 1,
+    "artifactHashEqualsLocalRfc8785": false,
+    "result": "FAIL"
+  },
+  "VER": {
+    "experiment": "C01-CTI-VER",
+    "note": "Sequential, single-writer, no interruption; not T02.",
+    "rows": [
+      {
+        "case": "A-exact-duplicate",
+        "intended": "no new commitment",
+        "submitStatus": 202,
+        "final": {
+          "id": "49eee511-e8ae-413a-b8ab-d7f05823d276",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:04:33.700782Z",
+          "total_count": 1,
+          "success_count": 0,
+          "failure_count": 1,
+          "failures": [
+            {
+              "id": "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+              "version": "2026-12-07T09:04:25.000Z",
+              "message": "duplicate object"
+            }
+          ],
+          "pending_count": 0
+        },
+        "blocksAdvanced": 0,
+        "servedModified": null,
+        "servedDescription": null
+      },
+      {
+        "case": "B-reordered-duplicate",
+        "intended": "no new commitment",
+        "submitStatus": 202,
+        "final": {
+          "id": "c0851f52-fc09-4d4a-9ddb-75e272a6d787",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:04:33.713447Z",
+          "total_count": 1,
+          "success_count": 0,
+          "failure_count": 1,
+          "failures": [
+            {
+              "id": "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+              "version": "2026-12-07T09:04:25.000Z",
+              "message": "duplicate object"
+            }
+          ],
+          "pending_count": 0
+        },
+        "blocksAdvanced": 0,
+        "servedModified": null,
+        "servedDescription": null
+      },
+      {
+        "case": "E-newer-v2",
+        "intended": "new TAR version 2",
+        "submitStatus": 202,
+        "final": {
+          "id": "52730cc8-54d3-4504-94e7-b290793642d9",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:04:33.720046Z",
+          "total_count": 1,
+          "success_count": 1,
+          "successes": [
+            {
+              "id": "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+              "version": "2026-12-07T09:04:26.000Z",
+              "x_bcbcti_registry_receipt_id": "85ac1e8b-fa46-422c-b5a6-4094e7fd574f"
+            }
+          ],
+          "failure_count": 0,
+          "pending_count": 0
+        },
+        "blocksAdvanced": 1,
+        "servedModified": null,
+        "servedDescription": null
+      },
+      {
+        "case": "C-same-version-conflict",
+        "intended": "reject or no replacement of existing timestamp",
+        "submitStatus": 202,
+        "final": {
+          "id": "4e001640-79ce-4e12-8382-116003a8aa37",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:04:37.854984Z",
+          "total_count": 1,
+          "success_count": 1,
+          "successes": [
+            {
+              "id": "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+              "version": "2026-12-07T09:04:26.000Z",
+              "x_bcbcti_registry_receipt_id": "326b0ec2-9412-4825-ad7a-e69e6a4486de"
+            }
+          ],
+          "failure_count": 0,
+          "pending_count": 0
+        },
+        "blocksAdvanced": 1,
+        "servedModified": null,
+        "servedDescription": null
+      },
+      {
+        "case": "E-newer-v3",
+        "intended": "new TAR version 3",
+        "submitStatus": 202,
+        "final": {
+          "id": "d8ef20ce-5508-47dd-9574-7eab91f612cf",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:04:44.000390Z",
+          "total_count": 1,
+          "success_count": 1,
+          "successes": [
+            {
+              "id": "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+              "version": "2026-12-07T09:04:27.000Z",
+              "x_bcbcti_registry_receipt_id": "9a98a10d-65bd-48df-bee7-dbe3c687ce57"
+            }
+          ],
+          "failure_count": 0,
+          "pending_count": 0
+        },
+        "blocksAdvanced": 1,
+        "servedModified": null,
+        "servedDescription": null
+      },
+      {
+        "case": "D-older-version",
+        "intended": "latest remains v3",
+        "submitStatus": 202,
+        "final": {
+          "id": "872829d6-1b01-4252-8e91-e6a4910504de",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:04:48.138281Z",
+          "total_count": 1,
+          "success_count": 1,
+          "successes": [
+            {
+              "id": "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+              "version": "2026-12-07T09:04:26.500Z",
+              "x_bcbcti_registry_receipt_id": "458d7fe8-b77a-497e-8753-e21609cbab19"
+            }
+          ],
+          "failure_count": 0,
+          "pending_count": 0
+        },
+        "blocksAdvanced": 1,
+        "servedModified": null,
+        "servedDescription": null
+      }
+    ],
+    "versionsRoute": {
+      "status": 500,
+      "body": ""
+    },
+    "tarBindings": [],
+    "observations": {
+      "duplicatesCommitted": 0,
+      "conflictCommitted": 1,
+      "olderCommitted": 1,
+      "servedAfterOlder": null,
+      "expectedLatest": "2026-12-07T09:04:27.000Z"
+    }
+  },
+  "NEG": {
+    "experiment": "C01-CTI-NEG",
+    "rows": [
+      {
+        "case": "N01-malformed-json",
+        "status": 400,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "bodyExcerpt": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"envelope\": [\n      \"The envelope field is required.\"\n    ],\n    \"$.objects[0]\": [\n      \"Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $.objects[0] | LineNumber: 0 |",
+        "terminalStatus": null,
+        "blocksAdvanced": 0
+      },
+      {
+        "case": "N02-invalid-envelope",
+        "status": 400,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "bodyExcerpt": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"envelope\": [\n      \"The envelope field is required.\"\n    ],\n    \"$.objects\": [\n      \"The JSON value could not be converted to Compellio.Bcbcti.Models.Taxii.StixObjectResource[]. Path: $.objects | LineNumber: 0 | BytePositionInLine: 12.\"\n    ]\n",
+        "terminalStatus": null,
+        "blocksAdvanced": 0
+      },
+      {
+        "case": "N03-media",
+        "status": 415,
+        "contentType": null,
+        "bodyExcerpt": "",
+        "terminalStatus": null,
+        "blocksAdvanced": 0
+      },
+      {
+        "case": "N04-required-pattern",
+        "status": 202,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "bodyExcerpt": "{\n  \"id\": \"9449e5cb-83ea-413e-818e-d5faf952382b\",\n  \"status\": \"pending\",\n  \"request_timestamp\": \"2026-12-07T09:04:52.323465Z\",\n  \"total_count\": 1,\n  \"success_count\": 0,\n  \"failure_count\": 0,\n  \"pending_count\": 1,\n  \"pendings\": [\n    {\n      \"id\": \"indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66\",\n      \"version\": \"2026-12-07T09:04:25.000Z\",\n      \"x_bcbcti_registry_receipt_id\": \"f134ee98-a762-4c8c",
+        "terminalStatus": {
+          "id": "9449e5cb-83ea-413e-818e-d5faf952382b",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:04:52.323465Z",
+          "total_count": 1,
+          "success_count": 1,
+          "successes": [
+            {
+              "id": "indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66",
+              "version": "2026-12-07T09:04:25.000Z",
+              "x_bcbcti_registry_receipt_id": "f134ee98-a762-4c8c-804e-d310bea67c37"
+            }
+          ],
+          "failure_count": 0,
+          "pending_count": 0
+        },
+        "blocksAdvanced": 1
+      },
+      {
+        "case": "N05-invalid-id",
+        "status": 202,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "bodyExcerpt": "{\n  \"id\": \"268b9460-208d-4077-92ab-cd1175f1ca46\",\n  \"status\": \"pending\",\n  \"request_timestamp\": \"2026-12-07T09:04:58.348457Z\",\n  \"total_count\": 1,\n  \"success_count\": 0,\n  \"failure_count\": 0,\n  \"pending_count\": 1,\n  \"pendings\": [\n    {\n      \"id\": \"indicator--not-a-uuid\",\n      \"version\": \"2026-12-07T09:04:25.000Z\",\n      \"x_bcbcti_registry_receipt_id\": \"e058a496-411a-4d07-a753-6e4bd1388a0f\"\n    }\n",
+        "terminalStatus": {
+          "id": "268b9460-208d-4077-92ab-cd1175f1ca46",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:04:58.348457Z",
+          "total_count": 1,
+          "success_count": 1,
+          "successes": [
+            {
+              "id": "indicator--not-a-uuid",
+              "version": "2026-12-07T09:04:25.000Z",
+              "x_bcbcti_registry_receipt_id": "e058a496-411a-4d07-a753-6e4bd1388a0f"
+            }
+          ],
+          "failure_count": 0,
+          "pending_count": 0
+        },
+        "blocksAdvanced": 1
+      },
+      {
+        "case": "N06-invalid-timestamp",
+        "status": 500,
+        "contentType": null,
+        "bodyExcerpt": "",
+        "terminalStatus": null,
+        "blocksAdvanced": 0
+      },
+      {
+        "case": "N07-type-mismatch",
+        "status": 202,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "bodyExcerpt": "{\n  \"id\": \"37339a97-cef4-4e11-a19f-eeb52edafd0c\",\n  \"status\": \"pending\",\n  \"request_timestamp\": \"2026-12-07T09:05:08.392581Z\",\n  \"total_count\": 1,\n  \"success_count\": 0,\n  \"failure_count\": 0,\n  \"pending_count\": 1,\n  \"pendings\": [\n    {\n      \"id\": \"report--341e9269-dd37-5812-8f34-decab6b13841\",\n      \"version\": \"2026-12-07T09:04:25.000Z\",\n      \"x_bcbcti_registry_receipt_id\": \"87a5d1d3-74f6-4dda-ab",
+        "terminalStatus": {
+          "id": "37339a97-cef4-4e11-a19f-eeb52edafd0c",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:05:08.392581Z",
+          "total_count": 1,
+          "success_count": 1,
+          "successes": [
+            {
+              "id": "report--341e9269-dd37-5812-8f34-decab6b13841",
+              "version": "2026-12-07T09:04:25.000Z",
+              "x_bcbcti_registry_receipt_id": "87a5d1d3-74f6-4dda-ab7a-00fe9820323d"
+            }
+          ],
+          "failure_count": 0,
+          "pending_count": 0
+        },
+        "blocksAdvanced": 1
+      },
+      {
+        "case": "N08-unknown-type",
+        "status": 202,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "bodyExcerpt": "{\n  \"id\": \"9561dfcc-07ae-4c36-9a0f-b4789a4588e8\",\n  \"status\": \"pending\",\n  \"request_timestamp\": \"2026-12-07T09:05:18.428276Z\",\n  \"total_count\": 1,\n  \"success_count\": 0,\n  \"failure_count\": 0,\n  \"pending_count\": 1,\n  \"pendings\": [\n    {\n      \"id\": \"veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed\",\n      \"version\": \"2026-12-07T09:04:25.000Z\",\n      \"x_bcbcti_registry_receipt_id\": \"927e3b",
+        "terminalStatus": {
+          "id": "9561dfcc-07ae-4c36-9a0f-b4789a4588e8",
+          "status": "complete",
+          "request_timestamp": "2026-12-07T09:05:18.428276Z",
+          "total_count": 1,
+          "success_count": 1,
+          "successes": [
+            {
+              "id": "veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed",
+              "version": "2026-12-07T09:04:25.000Z",
+              "x_bcbcti_registry_receipt_id": "927e3b9d-505c-4466-9914-650fa207907a"
+            }
+          ],
+          "failure_count": 0,
+          "pending_count": 0
+        },
+        "blocksAdvanced": 1
+      },
+      {
+        "case": "N09-absent-collection",
+        "status": 500,
+        "contentType": null,
+        "bodyExcerpt": "",
+        "terminalStatus": null,
+        "blocksAdvanced": 0
+      },
+      {
+        "case": "N10-empty-objects",
+        "status": 400,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "bodyExcerpt": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Objects\": [\n      \"You must provide at least one object.\"\n    ]\n  },\n  \"traceId\": \"00-7ee79a2e4876befca52e695e372f2dd6-e0ebb56f84592bf2-00\"\n}",
+        "terminalStatus": null,
+        "blocksAdvanced": 0
+      },
+      {
+        "case": "N11-over-max-upload-26",
+        "status": 400,
+        "contentType": "application/taxii+json;version=2.1; charset=utf-8",
+        "bodyExcerpt": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Objects\": [\n      \"At most 25 objects are allowed.\"\n    ]\n  },\n  \"traceId\": \"00-0e58e78d518fad4da8de6c7471159233-37b171a6aa5c90be-00\"\n}",
+        "terminalStatus": null,
+        "blocksAdvanced": 0
+      }
+    ],
+    "acceptedNegatives": [
+      "N04-required-pattern",
+      "N05-invalid-id",
+      "N07-type-mismatch",
+      "N08-unknown-type"
+    ],
+    "durableWrites": {
+      "N04-required-pattern": 1,
+      "N05-invalid-id": 1,
+      "N07-type-mismatch": 1,
+      "N08-unknown-type": 1
+    }
+  },
+  "STATUS": {
+    "experiment": "C01-CTI-STATUS",
+    "rows": [
+      {
+        "case": "absent-valid-uuid",
+        "status": 500,
+        "contentType": null,
+        "bodyExcerpt": ""
+      },
+      {
+        "case": "malformed",
+        "status": 404,
+        "contentType": null,
+        "bodyExcerpt": ""
+      },
+      {
+        "case": "absent-uppercase-uuid",
+        "status": 500,
+        "contentType": null,
+        "bodyExcerpt": ""
+      }
+    ]
+  },
+  "PAGE": {
+    "experiment": "C01-CTI-PAGE",
+    "objects": {
+      "all": {
+        "status": 200,
+        "count": 9,
+        "more": null,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:57.223516Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--not-a-uuid",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.500Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:27.000Z"
+          ],
+          [
+            "veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "limit=1": {
+        "status": 200,
+        "count": 1,
+        "more": true,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:05:17.222763Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "limit=2": {
+        "status": 200,
+        "count": 2,
+        "more": true,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:37.234492Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "limit=0": {
+        "status": 200,
+        "count": 0,
+        "more": true,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": null
+      },
+      "limit=-1": {
+        "status": 500,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": ""
+      },
+      "limit=abc": {
+        "status": 400,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Limit\": [\n      \"The value 'abc' is not valid for Limit.\"\n    ]\n  },\n  \"traceId\": \"00-912e3bc1b5aabb6b7fb8e93822ba1249-2262ace2620643cc-00\"\n}"
+      },
+      "limit=51": {
+        "status": 200,
+        "count": 9,
+        "more": null,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:57.223516Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--not-a-uuid",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.500Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:27.000Z"
+          ],
+          [
+            "veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "limit=1000": {
+        "status": 200,
+        "count": 9,
+        "more": null,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:57.223516Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--not-a-uuid",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.500Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:27.000Z"
+          ],
+          [
+            "veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "next=abc": {
+        "status": 200,
+        "count": 9,
+        "more": null,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:57.223516Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--not-a-uuid",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.500Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:27.000Z"
+          ],
+          [
+            "veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "added_after=2999-01-01T00:00:00Z": {
+        "status": 200,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": null
+      },
+      "added_after=not-a-date": {
+        "status": 400,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"added_after\": [\n      \"The value 'not-a-date' is not valid for AddedAfter.\"\n    ]\n  },\n  \"traceId\": \"00-462f5d2d82784bbda6fbeaa49cb37593-386feb8"
+      },
+      "match[id]=indicator--00000000-0000-4000-8000-000000000000": {
+        "status": 500,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": ""
+      },
+      "match[version]=all": {
+        "status": 500,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": ""
+      },
+      "walk": {
+        "pages": 40,
+        "itemsSeen": 80,
+        "unique": 2,
+        "repeated": 78,
+        "expected": 9
+      }
+    },
+    "manifest": {
+      "all": {
+        "status": 200,
+        "count": 9,
+        "more": null,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:57.223516Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--not-a-uuid",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.500Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:27.000Z"
+          ],
+          [
+            "veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "limit=1": {
+        "status": 200,
+        "count": 1,
+        "more": true,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:05:17.222763Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "limit=2": {
+        "status": 200,
+        "count": 2,
+        "more": true,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:37.234492Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "limit=0": {
+        "status": 200,
+        "count": 0,
+        "more": true,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": null
+      },
+      "limit=-1": {
+        "status": 500,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": ""
+      },
+      "limit=abc": {
+        "status": 400,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"Limit\": [\n      \"The value 'abc' is not valid for Limit.\"\n    ]\n  },\n  \"traceId\": \"00-421819f04dcd133ab2f41daedeaf9a88-a16d46dd645f5d5f-00\"\n}"
+      },
+      "limit=51": {
+        "status": 200,
+        "count": 9,
+        "more": null,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:57.223516Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--not-a-uuid",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.500Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:27.000Z"
+          ],
+          [
+            "veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "limit=1000": {
+        "status": 200,
+        "count": 9,
+        "more": null,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:57.223516Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--not-a-uuid",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.500Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:27.000Z"
+          ],
+          [
+            "veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "next=abc": {
+        "status": 200,
+        "count": 9,
+        "more": null,
+        "next": null,
+        "first": "2026-12-07T09:05:17.222763Z",
+        "last": "2026-12-07T09:04:57.223516Z",
+        "ids": [
+          [
+            "report--341e9269-dd37-5812-8f34-decab6b13841",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.000Z"
+          ],
+          [
+            "indicator--not-a-uuid",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:26.500Z"
+          ],
+          [
+            "indicator--d5dd3e0f-4791-5fec-aea5-ffc22d1f5a57",
+            "2026-12-07T09:04:27.000Z"
+          ],
+          [
+            "veritrace-unsupported--8816527b-f507-5aa6-8240-7b5d4997f4ed",
+            "2026-12-07T09:04:25.000Z"
+          ],
+          [
+            "indicator--b5d0322c-1d74-545d-96d0-284ce05d1c66",
+            "2026-12-07T09:04:25.000Z"
+          ]
+        ],
+        "bodyExcerpt": null
+      },
+      "added_after=2999-01-01T00:00:00Z": {
+        "status": 200,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": null
+      },
+      "added_after=not-a-date": {
+        "status": 400,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": "{\n  \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\n  \"title\": \"One or more validation errors occurred.\",\n  \"status\": 400,\n  \"errors\": {\n    \"added_after\": [\n      \"The value 'not-a-date' is not valid for AddedAfter.\"\n    ]\n  },\n  \"traceId\": \"00-6fc4671598d65f0eef553ea0507412c0-69ece2e"
+      },
+      "match[id]=indicator--00000000-0000-4000-8000-000000000000": {
+        "status": 500,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": ""
+      },
+      "match[version]=all": {
+        "status": 500,
+        "count": 0,
+        "more": null,
+        "next": null,
+        "first": null,
+        "last": null,
+        "ids": [],
+        "bodyExcerpt": ""
+      },
+      "walk": {
+        "pages": 40,
+        "itemsSeen": 80,
+        "unique": 2,
+        "repeated": 78,
+        "expected": 9
+      }
+    }
+  },
+  "OBJ": {
+    "experiment": "C01-CTI-OBJ",
+    "rows": {
+      "existing": {
+        "status": 500,
+        "contentType": null,
+        "bodyExcerpt": ""
+      },
+      "absent": {
+        "status": 500,
+        "contentType": null,
+        "bodyExcerpt": ""
+      },
+      "malformed": {
+        "status": 500,
+        "contentType": null,
+        "bodyExcerpt": ""
+      },
+      "versions-absent": {
+        "status": 500,
+        "contentType": null,
+        "bodyExcerpt": ""
+      },
+      "version-filter": {
+        "status": 500,
+        "contentType": null,
+        "bodyExcerpt": ""
+      }
+    }
+  },
+  "finishedAt": "2026-12-07T09:05:28.725+00:00"
+}

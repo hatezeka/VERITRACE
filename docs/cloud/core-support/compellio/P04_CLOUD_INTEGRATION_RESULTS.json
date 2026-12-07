@@ -1,0 +1,182 @@
+{
+  "record": "P04_CLOUD_INTEGRATION_RESULTS",
+  "task": "CLAUDE.CORE.COMPELLIO.01",
+  "date": "2026-12-07",
+  "status": "support record; new experiment IDs only; canonical P04 records unchanged",
+  "genuineIntegration": {
+    "status": "VERIFIED in the isolated cloud lab",
+    "components": "BCBCTI 8c486b99 (RegistryApi Mock=false) -> Registry 3784b77c -> Anvil 1.5.1 chain 31337; Asset Explorer absent",
+    "scopeLimits": "linux/amd64 cloud Engine; synthetic data; not the approved Windows host; BCBCTI integrated exception still pending in the lock"
+  },
+  "canonicalBaselinePreserved": {
+    "experiments": "16 canonical cases: 4 PASS / 10 FAIL / 1 PARTIAL (T02) / 1 unexecuted (W01)",
+    "historicalFailures": "All original failed experiments and the original T01 historical FAIL retained unchanged; no C01 result replaces or re-scores them",
+    "countsAfterThisTask": "4 PASS / 10 FAIL / 1 PARTIAL / 1 unexecuted (unchanged)"
+  },
+  "experiments": [
+    {
+      "id": "C01-CTI-DISC",
+      "relatesTo": "T01 preconditions",
+      "result": "PASS",
+      "summary": "TAXII discovery, API root (max_content_length 10485760), collections and the Default collection all 200 application/taxii+json;version=2.1",
+      "evidence": "evidence/C01/C01_BCBCTI_RESULTS.json#DISC"
+    },
+    {
+      "id": "C01-R01",
+      "relatesTo": "V01 (supporting), REG02.1, REG04.1",
+      "result": "PASS",
+      "summary": "Create 201, five read routes 200, PUT v2 201, chain owner = lab signer, index 0/1 checksums equal Registry, version 1 still served; DELETE 204 is a no-op",
+      "evidence": "evidence/C01/C01_REGISTRY_RESULTS.json#R01"
+    },
+    {
+      "id": "C01-J17",
+      "relatesTo": "J01-J12 + P04.01 fixtures (selected-image replay)",
+      "result": "PASS (reproduction)",
+      "summary": "17/17 on-chain = native stored digests; trimmed transport 17/17; exact transport 16/17; RFC 8785 2/17",
+      "evidence": "evidence/C01/C01_REGISTRY_RESULTS.json#J17"
+    },
+    {
+      "id": "C01-JCS",
+      "relatesTo": "J01-J12 assertions",
+      "result": "FAIL (runtime commitment vs J assertions); reference implementation PASS 15/15",
+      "summary": "Equivalent inputs commit differently; J10 and J11-1 (invalid JCS) accepted and committed; NaN rejected; valid inputs committed as JCS 2/12",
+      "evidence": "evidence/C01/C01_REGISTRY_RESULTS.json#JCS"
+    },
+    {
+      "id": "C01-R09",
+      "relatesTo": "REG01.1",
+      "result": "CHARACTERIZED; zero chain side effects across 23 negative cases (22-case matrix + declared-length probe)",
+      "summary": "Error shape matrix and 30,000,000-byte limit (413)",
+      "evidence": "evidence/C01/C01_REGISTRY_RESULTS.json#R09"
+    },
+    {
+      "id": "C01-R04",
+      "relatesTo": "REG06.1",
+      "result": "CHARACTERIZED",
+      "summary": "Payload sizing to 1 MiB; find unbounded (66 TARs, ~1.13 MB)",
+      "evidence": "evidence/C01/C01_REGISTRY_RESULTS.json#R04"
+    },
+    {
+      "id": "C01-R11",
+      "relatesTo": "REG03.1 (pre-request outage only)",
+      "result": "CHARACTERIZED; recovery PASS",
+      "summary": "500 text/plain misleading funds message; orphan payload file; index unchanged; chain state persisted; next write bound [qualification: the orphan file was observed by a read-only inspection of the retained registry-data volume during the C01 session (1 file containing the R11 marker; index 66 rows). That observation is not captured in a manifested evidence file; R11_DURING records indexedBefore=0/indexedAfter=0 for the marker only]",
+      "evidence": [
+        "evidence/C01/C01_R11_DURING.json",
+        "evidence/C01/C01_R11_AFTER.json"
+      ]
+    },
+    {
+      "id": "C01-T01X",
+      "relatesTo": "T01 (supporting; not a canonical T01 run)",
+      "result": "PARTIAL",
+      "inRunVerdict": "FAIL",
+      "summary": "202, terminal success 1/1, receipt -> TAR v1 -> chain verified (via C01-CTI-BIND), artifact digest = independent RFC 8785 digest. In-run verdict FAIL is preserved: its Registry lookup searched for the STIX id, which BCBCTI payloads do not contain (evaluator defect, corrected read-only by C01-CTI-BIND), and the direct object read returned 500 (genuine: NotImplemented). Manifest traversal and artifact URL retrieval fail on the selected image.",
+      "evidence": [
+        "evidence/C01/C01_BCBCTI_RESULTS.json#T01X",
+        "evidence/C01/C01_BCBCTI_BIND.json"
+      ]
+    },
+    {
+      "id": "C01-CTI-VER",
+      "relatesTo": "T02 sequential assertions (NOT T02; no interruption)",
+      "result": "FAIL",
+      "summary": "Exact and reordered duplicates suppressed (0 writes); newer v2/v3 committed; same-timestamp conflicting content committed; older out-of-order revision committed",
+      "evidence": "evidence/C01/C01_BCBCTI_RESULTS.json#VER"
+    },
+    {
+      "id": "C01-CTI-NEG",
+      "relatesTo": "CTI01.1, CTI01.2",
+      "result": "FAIL",
+      "summary": "N04/N05/N07/N08 accepted and committed; N06 and N09 500 empty; N01/N02/N10/N11 400 Problem Details; N03 415 empty",
+      "evidence": "evidence/C01/C01_BCBCTI_RESULTS.json#NEG"
+    },
+    {
+      "id": "C01-CTI-STATUS",
+      "relatesTo": "CTI02.1",
+      "result": "FAIL",
+      "summary": "Absent valid UUID 500 empty; malformed 404 empty",
+      "evidence": "evidence/C01/C01_BCBCTI_RESULTS.json#STATUS"
+    },
+    {
+      "id": "C01-CTI-PAGE",
+      "relatesTo": "CTI03.1, CTI04.1",
+      "result": "FAIL",
+      "summary": "No next cursor; non-terminating added_after walk (2/9 unique in 40 pages); non-date ordering; limit -1 and match 500",
+      "evidence": "evidence/C01/C01_BCBCTI_RESULTS.json#PAGE"
+    },
+    {
+      "id": "C01-CTI-OBJ",
+      "relatesTo": "CTI04.1",
+      "result": "FAIL",
+      "summary": "Get Object and Get Object Versions 500 (NotImplementedException upstream)",
+      "evidence": "evidence/C01/C01_BCBCTI_RESULTS.json#OBJ"
+    },
+    {
+      "id": "C01-CTI-BIND",
+      "relatesTo": "T01/T02 binding (read-only)",
+      "result": "PASS",
+      "summary": "9/9 receipts -> TAR versions; Registry = chain; raw-route hash = chain; owner = lab signer; 0 blocks during the phase",
+      "evidence": "evidence/C01/C01_BCBCTI_BIND.json"
+    },
+    {
+      "id": "C01-CTI-ARTIFACT",
+      "relatesTo": "REG03.2, X06 (supporting)",
+      "result": "PASS for digest binding; FAIL for retrieval",
+      "summary": "Stored bytes match TAR digests 9/9 and are RFC 8785 9/9; object key = Base64url(digest); artifact URLs 404 on the selected image",
+      "evidence": "evidence/C01/C01_CTI_ARTIFACT.json"
+    },
+    {
+      "id": "C01-CTI-ENV",
+      "relatesTo": "CTI01.1",
+      "result": "CHARACTERIZED",
+      "summary": "Same six failures: Production 500 empty bodies; Development text/plain stack traces with internal paths; 0 writes",
+      "evidence": [
+        "evidence/C01/C01_CTI_ENV_Production.json",
+        "evidence/C01/C01_CTI_ENV_Development.json"
+      ]
+    },
+    {
+      "id": "C01-NET",
+      "relatesTo": "AC-P03-15",
+      "result": "PASS",
+      "summary": "Services reachable by name; public DNS/TCP egress blocked",
+      "evidence": "evidence/C01/C01_NET_ISOLATION.json"
+    },
+    {
+      "id": "C01-RST",
+      "relatesTo": "AC-P03-16/30",
+      "result": "PASS",
+      "summary": "12/12 state properties unchanged after container recreation",
+      "evidence": "evidence/C01/C01_RESTART_RESULT.json"
+    },
+    {
+      "id": "C01-PORT",
+      "relatesTo": "AC-P03-14/29, AC-P02-23",
+      "result": "FINDING",
+      "summary": "Loopback publication on an internal-only network silently not created on Engine 29.9.3",
+      "evidence": "evidence/C01/C01_PORT_PUBLICATION.json"
+    },
+    {
+      "id": "C01-REPRO",
+      "relatesTo": "reproducibility",
+      "result": "PASS",
+      "summary": "Separate Compose project vt-cloudlab-c01r on the same cloud host: 28/28 outcome metrics identical (not independent-machine or independent-reviewer validation)",
+      "evidence": "evidence/C01/C01_REPRODUCIBILITY_RUN_COMPARISON.json"
+    }
+  ],
+  "t02Readiness": "PROTOCOL READY, NOT EXECUTED, NOT AUTHORIZED (C02-T02I deterministic manual-mining interruption; optional C02-T02K process kill) - see P04_INTERRUPTION_AND_WRITER_PROPOSED_PROTOCOL.md",
+  "w01Readiness": "PROTOCOL READY, NOT EXECUTED, NOT AUTHORIZED (C02-W01 serialized intents + ambiguous response; concurrent C02-W01C excluded pending destructive-test approval)",
+  "x06": {
+    "status": "OPEN (pending)",
+    "reason": "The selected BCBCTI image has no export endpoint, Get Object is unimplemented and committed artifact URLs return 404. Verification succeeded only through Registry raw reads plus an out-of-band read-only volume copy, which is lab instrumentation, not a product export. X06 is kept open."
+  },
+  "nonExecuted": [
+    "T02 interruption",
+    "W01",
+    "concurrent writes",
+    "root-scalar Registry hypothesis (destructive to the lab index)",
+    "Asset Explorer (no official image)",
+    "external security scans"
+  ]
+}
