@@ -448,3 +448,45 @@ def test_observe_creation_decomposes_creation_input(lab_env, services, double, m
                      "--creation-code-length", str(double.creation_code_length + 1)]) == 0
     out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert out["decomposition_consistent"] is False  # a wrong length cannot masquerade as consistent
+
+
+def test_batch_anchoring_can_be_disabled_for_fixed_tar_authorizations(lab_env, double):
+    """With batch_anchoring=false the batch is sealed locally but no batch TAR is written."""
+    s = _with(lab_env, double, batch_anchoring=False)
+    try:
+        assert s.worker.auto_anchor is False
+        c, eid, iid = commit(s)
+        with s.db.tenant_tx(c.tenant_id) as t:
+            before = t.one("SELECT count(*) AS n FROM vt.reg_intent WHERE subject_type = 'MERKLE_BATCH'")["n"]
+        for _ in range(4):
+            time.sleep(2.1)
+            drain(s)
+        with s.db.tenant_tx(c.tenant_id) as t:
+            after = t.one("SELECT count(*) AS n FROM vt.reg_intent WHERE subject_type = 'MERKLE_BATCH'")["n"]
+            sealed = t.one("SELECT count(*) AS n FROM vt.batch_member bm JOIN vt.manifest m "
+                           "ON m.manifest_id = bm.manifest_id WHERE m.evidence_id = $1", eid)["n"]
+        assert after == before and sealed == 1
+        assert intent_state(s, c, iid)["state"] == "VERIFIED"
+    finally:
+        s.db.close()
+
+
+def test_calibration_intent_verifies_after_pinning_without_a_second_write(lab_env, double):
+    """The Codex Local calibration path: UNPINNED first, then pins provisioned, then read-only re-observation."""
+    s1 = _with(lab_env, double, expected_tar_code_sha256=None, expected_creation_code_sha256=None,
+               creation_code_length=None)
+    s2 = _with(lab_env, double)
+    try:
+        c, _, iid = commit(s1)
+        d = intent_state(s1, c, iid)
+        assert (d["state"], d["reason"]) == ("MANUAL_REVIEW", "INDETERMINATE:UNPINNED")
+        tars_before = len(double.state.tars)
+        dispatches = sum(a["kind"] == "DISPATCH" for a in d["attempts"])
+        s2.gateway.reconcile(c.tenant_id, iid, correlation_id="calibration")
+        d = intent_state(s2, c, iid)
+        assert d["state"] == "VERIFIED" and d["evidence_profile"] == "MEC04_V1"
+        assert sum(a["kind"] == "DISPATCH" for a in d["attempts"]) == dispatches == 1
+        assert len(double.state.tars) == tars_before  # no new TAR was created by re-observation
+    finally:
+        s1.db.close()
+        s2.db.close()

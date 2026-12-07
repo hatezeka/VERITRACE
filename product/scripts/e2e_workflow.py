@@ -116,6 +116,8 @@ def main() -> int:
         print("refusing to run: --require-genuine but the upstream is not the declared genuine laboratory")
         return 3
     expect_status = "CONFIRMED_COMMITMENT" if genuine else "SIMULATED_COMMITMENT_TEST_DOUBLE"
+    # With batch anchoring disabled (fixed-TAR-count authorizations) only the manifest TAR is written.
+    batch_anchoring = ready["dependencies"]["registry"].get("batch_anchoring", True)
 
     # 2. authenticate; unauthenticated access is refused
     st, _, _ = run.http("GET", "/api/v1/evidence")
@@ -177,9 +179,13 @@ def main() -> int:
                bool(b0.get("tx_hash")) and bool(b0.get("genesis_hash")),
                tx_hash=b0.get("tx_hash"), log_index=b0.get("log_index"), confirmations=b0.get("confirmations"))
     # batch anchoring (innovation IN-05) happens asynchronously
-    wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{eid}", custodian)[1]),
-             lambda d: d.get("batch") and any(i["subject_type"] == "MERKLE_BATCH" and i["state"] == "VERIFIED"
-                                              for i in d.get("registry_intents", [])), timeout=45)
+    if batch_anchoring:
+        wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{eid}", custodian)[1]),
+                 lambda d: d.get("batch") and any(i["subject_type"] == "MERKLE_BATCH" and i["state"] == "VERIFIED"
+                                                  for i in d.get("registry_intents", [])), timeout=45)
+    else:
+        wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{eid}", custodian)[1]),
+                 lambda d: d.get("batch"), timeout=45)
 
     # 8. retrieve durable record
     st, body, _ = run.http("GET", f"/api/v1/evidence/{eid}", custodian)
@@ -215,9 +221,11 @@ def main() -> int:
     with zipfile.ZipFile(pkg_path) as z:
         inv = json.loads(z.read("veritrace-package.json"))
         chain_ev = sorted(n for n in z.namelist() if n.endswith("/chain-evidence.json"))
+    want_ev = 2 if batch_anchoring else 1
     run.record("9f package v1 carries producer chain evidence (re-derived, not trusted, by the verifier)",
-               "v1 + 2 chain-evidence files", f"{inv.get('schema')} + {len(chain_ev)}",
-               inv.get("schema") == "veritrace-lab.verification-package/v1" and len(chain_ev) == 2, files=chain_ev)
+               f"v1 + {want_ev} chain-evidence files", f"{inv.get('schema')} + {len(chain_ev)}",
+               inv.get("schema") == "veritrace-lab.verification-package/v1" and len(chain_ev) == want_ev,
+               files=chain_ev, batch_anchoring=batch_anchoring)
 
     # 10. independent verification (separate process, own trust, own chain reads)
     code, rep = verify_cli(pkg_path, a.trust, a.out / "verify_original.json")

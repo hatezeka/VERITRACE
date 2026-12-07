@@ -71,7 +71,8 @@ class Services:
         self.gateway = RegistryGateway(self.db, s)
         self.packages = PackageService(self.db, self.store, self.keyring, s.verifier_trust_file, s.upstream_kind)
         self.worker = Worker(self.db, self.evidence, self.gateway, lease_seconds=s.worker_lease_seconds,
-                             poll_seconds=s.worker_poll_seconds, registry_auto_anchor_batches=s.registry_configured)
+                             poll_seconds=s.worker_poll_seconds,
+                             registry_auto_anchor_batches=s.registry_configured and s.batch_anchoring)
 
 
 # ------------------------------------------------------------------ middleware
@@ -189,7 +190,8 @@ def _readiness(s: Services) -> dict:
         deps["registry"] = {"status": status, "declared_upstream_kind": declared,
                             "test_double_observed": double if up else None,
                             "genuine_compellio": (declared == "GENUINE_LAB" and not double) if up else None,
-                            "observed": ex.outcome, "http_status": ex.status}
+                            "observed": ex.outcome, "http_status": ex.status,
+                            "batch_anchoring": s.settings.batch_anchoring}
         try:
             cid = Rpc(s.settings.rpc_url, timeout=3).chain_id()
             deps["chain_rpc"] = {"status": "UP" if cid == s.settings.chain_id else "WRONG_CHAIN", "chain_id": cid}

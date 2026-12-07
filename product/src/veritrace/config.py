@@ -61,6 +61,9 @@ class Settings(BaseModel):
     # transaction's containing block to be canonical and mined (>= 1). It is not production finality.
     confirmation_policy: Literal["LAB_ANVIL_INCLUSION"] = "LAB_ANVIL_INCLUSION"
     min_confirmations: int = Field(1, ge=1, le=1000)
+    # Automatic Merkle-batch commitment (IN-05). Disable when an authorization covers a fixed number of TAR
+    # writes: batches are still sealed and included locally, but no batch TAR is requested.
+    batch_anchoring: bool = True
     registry_history_bound: int = Field(64, ge=1, le=1024)
     reconcile_max_observations: int = Field(5, ge=1, le=100)
 
