@@ -1,0 +1,227 @@
+"""VERITRACE operator CLI (isolated-laboratory profile).
+
+    python -m veritrace db migrate | db status
+    python -m veritrace keys init
+    python -m veritrace tenant create --slug SLUG --name NAME
+    python -m veritrace principal create --tenant SLUG --username U --display D --roles ACT-X[,ACT-Y] [--service]
+    python -m veritrace principal set-state --tenant SLUG --username U --state SUSPENDED|ACTIVE|REVOKED
+    python -m veritrace lab bootstrap --credentials-out FILE   (demo tenant + principals, generated passwords)
+    python -m veritrace verifier export-trust --out FILE
+    python -m veritrace registry pin-code --tar-id URN       (observe and print the contract code hash)
+    python -m veritrace audit verify --tenant SLUG
+    python -m veritrace serve | worker run [--once]
+
+Administrative commands connect as the owner role; ``serve``/``worker`` use the runtime role.
+Passwords are read from stdin or generated; they are never accepted as arguments.
+"""
+
+from __future__ import annotations
+
+import argparse
+import getpass
+import hashlib
+import json
+import os
+import secrets
+import sys
+import uuid
+from pathlib import Path
+
+from . import logs
+from .config import load_settings
+from .db import migrate, pgwire
+from .identity import hash_password
+from .keys import Keyring, init_keys
+
+DEMO_PRINCIPALS = [
+    ("forensic", "Forensic acquisition workstation (lab)", ["ACT-FORENSIC", "ACT-COLLECTOR"], "HUMAN"),
+    ("custodian", "Evidence custodian (lab)", ["ACT-CUSTODIAN"], "HUMAN"),
+    ("orgadmin", "Organization administrator (lab)", ["ACT-ORG-ADMIN"], "HUMAN"),
+    ("auditor", "Security auditor (lab)", ["ACT-AUDITOR"], "HUMAN"),
+    ("platform", "Platform administrator (lab)", ["ACT-PLATFORM"], "HUMAN"),
+    ("collector-01", "Automated collector (lab)", ["ACT-COLLECTOR"], "SERVICE"),
+]
+
+
+def owner_conn(s) -> pgwire.Connection:
+    if s.db_owner_password is None:
+        sys.exit("VERITRACE_DB_OWNER_PASSWORD is required for administrative commands")
+    return pgwire.connect(host=s.db_host, port=s.db_port, user=s.db_owner_user, database=s.db_name,
+                          password=s.db_owner_password.get_secret_value(), application_name="veritrace-admin")
+
+
+def _tx(conn, tenant_id=None):
+    conn.execute("BEGIN")
+    conn.execute("SELECT set_config('veritrace.tenant_id', $1, true)", (str(tenant_id) if tenant_id else "",))
+
+
+def _tenant_id(conn, slug: str) -> str:
+    row = conn.execute("SELECT vt.admin_tenant_by_slug($1) AS tenant_id", (slug,)).one()
+    if row["tenant_id"] is None:
+        sys.exit(f"unknown tenant {slug}")
+    return row["tenant_id"]
+
+
+def create_tenant(conn, slug: str, name: str) -> str:
+    tid = str(uuid.uuid4())
+    _tx(conn, tid)
+    conn.execute("INSERT INTO vt.tenant (tenant_id, slug, display_name) VALUES ($1,$2,$3)", (tid, slug, name))
+    conn.execute("COMMIT")
+    return tid
+
+
+def create_principal(conn, tenant_id: str, username: str, display: str, roles: list[str], password: str,
+                     kind: str = "HUMAN") -> str:
+    pid = str(uuid.uuid4())
+    _tx(conn, tenant_id)
+    conn.execute("INSERT INTO vt.principal (principal_id, tenant_id, username, display_name, password_hash, kind) "
+                 "VALUES ($1,$2,$3,$4,$5,$6)", (pid, tenant_id, username, display, hash_password(password), kind))
+    conn.execute("INSERT INTO vt.membership (tenant_id, principal_id, roles) VALUES ($1,$2,$3)",
+                 (tenant_id, pid, tuple(roles)))
+    conn.execute("COMMIT")
+    return pid
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="veritrace")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    db = sub.add_parser("db").add_subparsers(dest="sub", required=True)
+    db.add_parser("migrate")
+    db.add_parser("status")
+    sub.add_parser("keys").add_subparsers(dest="sub", required=True).add_parser("init")
+    tn = sub.add_parser("tenant").add_subparsers(dest="sub", required=True).add_parser("create")
+    tn.add_argument("--slug", required=True)
+    tn.add_argument("--name", required=True)
+    pr = sub.add_parser("principal").add_subparsers(dest="sub", required=True)
+    pc = pr.add_parser("create")
+    for a in ("--tenant", "--username", "--display", "--roles"):
+        pc.add_argument(a, required=True)
+    pc.add_argument("--service", action="store_true")
+    ps = pr.add_parser("set-state")
+    for a in ("--tenant", "--username", "--state"):
+        ps.add_argument(a, required=True)
+    lab = sub.add_parser("lab").add_subparsers(dest="sub", required=True).add_parser("bootstrap")
+    lab.add_argument("--credentials-out", required=True)
+    lab.add_argument("--tenant", default="lab-alpha")
+    lab.add_argument("--second-tenant", default="lab-bravo")
+    ve = sub.add_parser("verifier").add_subparsers(dest="sub", required=True).add_parser("export-trust")
+    ve.add_argument("--out", required=True)
+    rg = sub.add_parser("registry").add_subparsers(dest="sub", required=True).add_parser("pin-code")
+    rg.add_argument("--tar-id", required=True)
+    au = sub.add_parser("audit").add_subparsers(dest="sub", required=True).add_parser("verify")
+    au.add_argument("--tenant", required=True)
+    sub.add_parser("serve")
+    wk = sub.add_parser("worker").add_subparsers(dest="sub", required=True).add_parser("run")
+    wk.add_argument("--once", action="store_true")
+    args = ap.parse_args(argv)
+    logs.configure(os.environ.get("VERITRACE_LOG_LEVEL", "INFO"))
+    s = load_settings()
+
+    if args.cmd == "db":
+        conn = owner_conn(s)
+        if args.sub == "migrate":
+            print(json.dumps({"applied": migrate.upgrade(conn), "status": migrate.status(conn)}, default=str))
+        else:
+            print(json.dumps(migrate.status(conn), default=str))
+        return 0
+    if args.cmd == "keys":
+        created = init_keys(s.data_dir)
+        conn = owner_conn(s)
+        _tx(conn)
+        kr = Keyring(s.data_dir)
+        for e in kr.public_trust_entries():
+            conn.execute("INSERT INTO vt.keyref (key_id, algorithm, public_key, purpose, policy) "
+                         "VALUES ($1,'Ed25519',$2,$3,$4) ON CONFLICT (key_id) DO NOTHING",
+                         (e["key_id"], bytes.fromhex(e["public_key_hex"]), e["purpose"], e["policy"]))
+        conn.execute("COMMIT")
+        print(json.dumps({"created": created, "keys": kr.public_trust_entries()}))
+        return 0
+    if args.cmd == "tenant":
+        print(json.dumps({"tenant_id": create_tenant(owner_conn(s), args.slug, args.name)}))
+        return 0
+    if args.cmd == "principal":
+        conn = owner_conn(s)
+        tid = _tenant_id(conn, args.tenant)
+        if args.sub == "create":
+            pw = sys.stdin.readline().rstrip("\n") if not sys.stdin.isatty() else getpass.getpass("password: ")
+            pid = create_principal(conn, tid, args.username, args.display, args.roles.split(","), pw,
+                                   "SERVICE" if args.service else "HUMAN")
+            print(json.dumps({"principal_id": pid}))
+        else:
+            _tx(conn, tid)
+            n = conn.execute("UPDATE vt.principal SET state = $1 WHERE username = $2", (args.state, args.username))
+            if args.state != "ACTIVE":
+                conn.execute("UPDATE vt.session SET revoked_at = now(), revoked_reason = 'PRINCIPAL_' || $1 "
+                             "WHERE revoked_at IS NULL AND principal_id IN (SELECT principal_id FROM vt.principal "
+                             "WHERE username = $2)", (args.state, args.username))
+            conn.execute("COMMIT")
+            print(json.dumps({"updated": n.rowcount}))
+        return 0
+    if args.cmd == "lab":
+        conn = owner_conn(s)
+        creds = {"profile": "isolated-laboratory", "tenants": {}}
+        for slug in (args.tenant, args.second_tenant):
+            tid = create_tenant(conn, slug, f"Laboratory tenant {slug}")
+            creds["tenants"][slug] = {"tenant_id": tid, "principals": {}}
+            for username, display, roles, kind in DEMO_PRINCIPALS:
+                pw = secrets.token_urlsafe(18)
+                create_principal(conn, tid, username, display, roles, pw, kind)
+                creds["tenants"][slug]["principals"][username] = {"password": pw, "roles": roles}
+        out = Path(args.credentials_out)
+        fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as fh:
+            json.dump(creds, fh, indent=2)
+        print(json.dumps({"tenants": list(creds["tenants"]), "credentials_file": str(out)}))
+        return 0
+    if args.cmd == "verifier":
+        kr = Keyring(s.data_dir)
+        trust = {"schema": "veritrace.verifier-trust/v0",
+                 "note": "Independent trust configuration for the laboratory verifier. Distribute out of band.",
+                 "signing_keys": kr.public_trust_entries(), "networks": []}
+        if s.rpc_url:
+            trust["networks"].append({"chain_id": s.chain_id, "rpc_url": s.rpc_url,
+                                      "expected_code_sha256": s.expected_tar_code_sha256})
+        Path(args.out).write_text(json.dumps(trust, indent=2))
+        print(json.dumps({"written": args.out, "networks": len(trust["networks"])}))
+        return 0
+    if args.cmd == "registry":
+        from .registry.commitment import parse_tar_id
+        from .registry.transport import Rpc
+        chain_id, address = parse_tar_id(args.tar_id)
+        rpc = Rpc(s.rpc_url)
+        block, block_hash = rpc.block()
+        code = rpc.code(address, block)
+        print(json.dumps({"chain_id": rpc.chain_id(), "tar_chain_id": chain_id, "address": address, "block": block,
+                          "block_hash": block_hash, "code_size": len(code),
+                          "code_sha256": hashlib.sha256(code).hexdigest(),
+                          "action": "Review, then set VERITRACE_EXPECTED_TAR_CODE_SHA256 to pin the contract identity"}))
+        return 0
+    if args.cmd == "audit":
+        from .audit import verify_chain
+        from .db.pool import Database
+        conn = owner_conn(s)
+        tid = _tenant_id(conn, args.tenant)
+        d = Database(host=s.db_host, port=s.db_port, name=s.db_name, user=s.db_app_user,
+                     password=s.db_app_password.get_secret_value())
+        with d.tenant_tx(tid) as t:
+            res = verify_chain(t, tid)
+        print(json.dumps(res))
+        return 0 if res["valid"] else 1
+    if args.cmd == "serve":
+        import uvicorn
+        from .api import create_app
+        uvicorn.run(create_app(s), host=s.bind_host, port=s.bind_port, log_config=None, server_header=False,
+                    proxy_headers=False, access_log=False)
+        return 0
+    if args.cmd == "worker":
+        from .api import Services
+        services = Services(s)
+        if args.once:
+            n = 0
+            while services.worker.run_once():
+                n += 1
+            print(json.dumps({"processed": n}))
+        else:
+            services.worker._loop()
+        return 0
+    return 64

@@ -1,0 +1,134 @@
+"""Validated configuration for the isolated-laboratory profile.
+
+All settings come from ``VERITRACE_*`` environment variables (optionally loaded from an
+env file outside the repository). Validation fails closed: the application refuses to
+start with a non-loopback bind address, an unknown profile, or missing secrets.
+"""
+
+from __future__ import annotations
+
+import ipaddress
+import os
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field, SecretStr, field_validator, model_validator
+
+PROFILE_LAB = "isolated-laboratory"
+
+
+class Settings(BaseModel):
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    profile: Literal["isolated-laboratory"] = PROFILE_LAB
+    bind_host: str = "127.0.0.1"
+    bind_port: int = Field(8780, ge=1024, le=65535)
+
+    db_host: str = "127.0.0.1"
+    db_port: int = 55432
+    db_name: str = "veritrace"
+    db_app_user: str = "veritrace_app"
+    db_app_password: SecretStr
+    db_owner_user: str = "veritrace_owner"
+    db_owner_password: SecretStr | None = None
+    db_pool_size: int = Field(8, ge=1, le=64)
+
+    data_dir: Path
+    max_evidence_bytes: int = Field(64 * 1024 * 1024, ge=1, le=2 * 1024 * 1024 * 1024)
+    session_ttl_seconds: int = Field(8 * 3600, ge=60, le=7 * 24 * 3600)
+    login_max_failures: int = Field(5, ge=1, le=100)
+    login_lockout_seconds: int = Field(300, ge=1)
+
+    worker_enabled: bool = True
+    worker_poll_seconds: float = Field(1.0, gt=0, le=60)
+    worker_lease_seconds: int = Field(60, ge=5, le=3600)
+
+    registry_base_url: str | None = None
+    registry_timeout_seconds: float = Field(20.0, gt=0, le=300)
+    registry_writer_scope: str = "lab-registry-default-signer"
+    rpc_url: str | None = None
+    chain_id: int | None = None
+    expected_tar_code_sha256: str | None = None
+    rpc_timeout_seconds: float = Field(10.0, gt=0, le=120)
+    min_confirmations: int = Field(0, ge=0, le=1000)
+    reconcile_max_observations: int = Field(5, ge=1, le=100)
+
+    verifier_trust_file: Path | None = None
+    allow_non_loopback_dependencies: bool = False
+
+    @field_validator("bind_host")
+    @classmethod
+    def _loopback_only(cls, v: str) -> str:
+        if not ipaddress.ip_address(v).is_loopback:
+            raise ValueError("the isolated-laboratory profile binds to loopback addresses only")
+        return v
+
+    @field_validator("expected_tar_code_sha256")
+    @classmethod
+    def _hex64(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        v = v.lower().removeprefix("0x")
+        if len(v) != 64 or any(c not in "0123456789abcdef" for c in v):
+            raise ValueError("expected_tar_code_sha256 must be 64 hex characters")
+        return v
+
+    @model_validator(mode="after")
+    def _dependencies_loopback(self) -> "Settings":
+        if self.allow_non_loopback_dependencies:
+            return self
+        from urllib.parse import urlsplit
+        for name in ("registry_base_url", "rpc_url"):
+            url = getattr(self, name)
+            if url is None:
+                continue
+            host = urlsplit(url).hostname or ""
+            try:
+                ok = ipaddress.ip_address(host).is_loopback
+            except ValueError:
+                ok = host == "localhost"
+            if not ok:
+                raise ValueError(f"{name} must be a loopback address in the isolated-laboratory profile")
+        if (self.registry_base_url is None) != (self.rpc_url is None):
+            raise ValueError("registry_base_url and rpc_url must be configured together")
+        if self.rpc_url is not None and self.chain_id is None:
+            raise ValueError("chain_id is required when rpc_url is configured")
+        return self
+
+    @property
+    def registry_configured(self) -> bool:
+        return self.registry_base_url is not None and self.rpc_url is not None
+
+    def redacted(self) -> dict:
+        d = self.model_dump()
+        for k in ("db_app_password", "db_owner_password"):
+            d[k] = "***" if d.get(k) else None
+        d["data_dir"] = str(self.data_dir)
+        d["verifier_trust_file"] = str(self.verifier_trust_file) if self.verifier_trust_file else None
+        return d
+
+
+def _read_env_file(path: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        out[k.strip()] = v.strip()
+    return out
+
+
+def load_settings(env: dict[str, str] | None = None) -> Settings:
+    source = dict(os.environ if env is None else env)
+    env_file = source.get("VERITRACE_ENV_FILE")
+    if env_file:
+        merged = _read_env_file(env_file)
+        merged.update(source)
+        source = merged
+    values: dict[str, object] = {}
+    for field in Settings.model_fields:
+        key = "VERITRACE_" + field.upper()
+        if key in source and source[key] != "":
+            values[field] = source[key]
+    return Settings(**values)

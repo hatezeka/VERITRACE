@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""MEC03 §18 end-to-end workflow driver with evidence capture.
+
+Runs against a running VERITRACE API and whatever Registry/RPC it is configured for.
+The run records which upstream it observed (genuine or TEST DOUBLE) and never asserts
+genuine integration when the readiness report shows a test double.
+
+    python3 scripts/e2e_workflow.py --credentials FILE --trust FILE --out DIR [--base URL]
+        [--registry-control URL]   # only for the labelled test double: enables fault-mode steps
+
+Every step records the request, HTTP status, a response digest, and expected versus
+observed outcome in DIR/steps.jsonl and DIR/summary.json. Exit 0 only if every expectation held.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+import uuid
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Run:
+    def __init__(self, base: str, out: Path):
+        self.base, self.out = base.rstrip("/"), out
+        out.mkdir(parents=True, exist_ok=True)
+        self.steps: list[dict] = []
+        self.failures = 0
+
+    def http(self, method, path, token=None, body=None, headers=None):
+        h = {"Host": "127.0.0.1"}
+        h.update(headers or {})
+        if token:
+            h["Authorization"] = "Bearer " + token
+        data = body
+        if body is not None and not isinstance(body, bytes):
+            data, h["Content-Type"] = json.dumps(body).encode(), "application/json"
+        req = urllib.request.Request(self.base + path, data=data, method=method, headers=h)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.status, r.read(), dict(r.headers)
+        except urllib.error.HTTPError as e:
+            return e.code, e.read(), dict(e.headers)
+
+    def record(self, step: str, expected, observed, ok: bool, **evidence):
+        entry = {"step": step, "expected": expected, "observed": observed, "result": "PASS" if ok else "FAIL",
+                 "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **evidence}
+        self.steps.append(entry)
+        if not ok:
+            self.failures += 1
+        with open(self.out / "steps.jsonl", "a") as fh:
+            fh.write(json.dumps(entry, default=str) + "\n")
+        print(f"[{entry['result']}] {step}: expected={expected} observed={observed}", flush=True)
+        return ok
+
+
+def login(run: Run, creds: dict, tenant: str, user: str) -> str:
+    pw = creds["tenants"][tenant]["principals"][user]["password"]
+    st, body, _ = run.http("POST", "/api/v1/auth/login", body={"tenant": tenant, "username": user, "password": pw})
+    run.record(f"login {tenant}/{user}", 200, st, st == 200)
+    return json.loads(body)["token"]
+
+
+def wait_for(run: Run, fn, predicate, timeout=60.0, interval=0.5):
+    t0 = time.time()
+    val = fn()
+    while not predicate(val) and time.time() - t0 < timeout:
+        time.sleep(interval)
+        val = fn()
+    return val
+
+
+def verify_cli(package: Path, trust: Path, out: Path, *extra) -> tuple[int, dict]:
+    env = {"PYTHONPATH": str(ROOT / "src"), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+    proc = subprocess.run([sys.executable, "-s", "-m", "veritrace_verify", "verify", str(package), "--trust",
+                           str(trust), "--format", "json", "--out", str(out), *extra], capture_output=True, env=env,
+                          timeout=180)
+    return proc.returncode, (json.loads(out.read_text()) if out.exists() else {})
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://127.0.0.1:8780")
+    ap.add_argument("--credentials", required=True, type=Path)
+    ap.add_argument("--trust", required=True, type=Path)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--registry-control")
+    a = ap.parse_args()
+    if a.out.exists():
+        shutil.rmtree(a.out)
+    run = Run(a.base, a.out)
+    creds = json.loads(a.credentials.read_text())
+
+    # 1. readiness and upstream identity
+    st, body, _ = run.http("GET", "/health/ready")
+    ready = json.loads(body)
+    (a.out / "readiness.json").write_text(json.dumps(ready, indent=2))
+    upstream = ready["dependencies"]["registry"]["status"]
+    run.record("1 application ready", 200, st, st == 200, registry=upstream,
+               genuine_compellio=ready["dependencies"]["registry"].get("genuine_compellio"))
+
+    # 2. authenticate; unauthenticated access is refused
+    st, _, _ = run.http("GET", "/api/v1/evidence")
+    run.record("2a unauthenticated product API refused", 401, st, st == 401)
+    forensic = login(run, creds, "lab-alpha", "forensic")
+    custodian = login(run, creds, "lab-alpha", "custodian")
+    orgadmin = login(run, creds, "lab-alpha", "orgadmin")
+    auditor = login(run, creds, "lab-alpha", "auditor")
+    bravo = login(run, creds, "lab-bravo", "custodian")
+
+    # 3-5. submit previously unknown synthetic evidence; persist; seal
+    content = (f"SYNTHETIC EVIDENCE {uuid.uuid4()}\n" + "auth: Failed password for root from 198.51.100.23\n").encode()
+    raw_sha = hashlib.sha256(content).hexdigest()
+    st, body, _ = run.http("POST", "/api/v1/evidence?source_id=lab-host-01&media_type=text/plain&filename=auth.log",
+                           forensic, content, {"Idempotency-Key": f"e2e-{uuid.uuid4().hex[:16]}"})
+    receipt = json.loads(body)
+    run.record("3 submit unknown synthetic evidence", 201, st, st == 201 and receipt.get("raw_sha256") == raw_sha,
+               raw_sha256=raw_sha, receipt=receipt)
+    eid = receipt["evidence_id"]
+    st, body, _ = run.http("POST", "/api/v1/evidence?source_id=lab-host-01&media_type=text/plain", custodian, b"x",
+                           {"Idempotency-Key": "e2e-denied-0001"})
+    run.record("3b custodian lacks CAP-06-01 submit", 403, st, st == 403)
+    detail = wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{eid}", custodian)[1]),
+                      lambda d: d.get("state") == "PUBLISHED")
+    run.record("4-5 persisted, sealed, chained", "PUBLISHED", detail.get("state"),
+               detail.get("state") == "PUBLISHED" and detail["raw_sha256"] == raw_sha and detail["chain"] is not None,
+               manifest_sha256=(detail.get("manifest") or {}).get("sha256"), chain=detail.get("chain"))
+    st, body, hdr = run.http("GET", f"/api/v1/evidence/{eid}/content", forensic)
+    run.record("4b exact bytes retrievable", raw_sha, hashlib.sha256(body).hexdigest(),
+               st == 200 and hashlib.sha256(body).hexdigest() == raw_sha)
+
+    # 6-7. register through the secure gateway; independent chain verification
+    st, body, _ = run.http("POST", f"/api/v1/evidence/{eid}/commitments", custodian)
+    intent = json.loads(body)
+    run.record("6 commitment requested through gateway", 202, st, st == 202, intent_id=intent.get("intent_id"))
+    iid = intent["intent_id"]
+    final = wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/registry/intents/{iid}", custodian)[1]),
+                     lambda d: d.get("state") in ("VERIFIED", "INVALID", "REJECTED", "MANUAL_REVIEW"), timeout=60)
+    (a.out / "intent.json").write_text(json.dumps(final, indent=2, default=str))
+    run.record("7 commitment independently verified on chain", "VERIFIED", final.get("state"),
+               final.get("state") == "VERIFIED", tar_id=final.get("tar_id"), reason=final.get("reason"),
+               upstream=upstream)
+    # batch anchoring (innovation IN-05) happens asynchronously
+    wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{eid}", custodian)[1]),
+             lambda d: d.get("batch") and any(i["subject_type"] == "MERKLE_BATCH" and i["state"] == "VERIFIED"
+                                              for i in d.get("registry_intents", [])), timeout=45)
+
+    # 8. retrieve durable record
+    st, body, _ = run.http("GET", f"/api/v1/evidence/{eid}", custodian)
+    rec = json.loads(body)
+    (a.out / "evidence_record.json").write_text(json.dumps(rec, indent=2, default=str))
+    run.record("8 durable record retrieved", "CONFIRMED_COMMITMENT", rec.get("registry_status"),
+               st == 200 and rec.get("registry_status") == "CONFIRMED_COMMITMENT",
+               batch=rec.get("batch"), intents=[(i["subject_type"], i["state"]) for i in rec["registry_intents"]])
+
+    # tenant isolation
+    st, _, _ = run.http("GET", f"/api/v1/evidence/{eid}", bravo)
+    run.record("T1 other tenant cannot see evidence", 404, st, st == 404)
+    st, _, _ = run.http("GET", f"/api/v1/registry/intents/{iid}", bravo)
+    run.record("T2 other tenant cannot see intent", 404, st, st == 404)
+
+    # 9. package with separation of duties
+    st, body, _ = run.http("POST", f"/api/v1/evidence/{eid}/packages", custodian)
+    pkg = json.loads(body)
+    run.record("9a package prepared", 201, st, st == 201, package_id=pkg.get("package_id"),
+               includes_registry=pkg.get("includes_registry"), includes_merkle=pkg.get("includes_merkle"))
+    pid = pkg["package_id"]
+    st, _, _ = run.http("GET", f"/api/v1/packages/{pid}/download", custodian)
+    run.record("9b download refused before approval", 409, st, st == 409)
+    st, _, _ = run.http("POST", f"/api/v1/packages/{pid}/approve", custodian)
+    run.record("9c requester cannot approve (CAP-23-02 approve not granted)", 404, st, st == 404)
+    st, _, _ = run.http("POST", f"/api/v1/packages/{pid}/approve", orgadmin)
+    run.record("9d distinct organization administrator approves", 200, st, st == 200)
+    st, data, hdr = run.http("GET", f"/api/v1/packages/{pid}/download", custodian)
+    pkg_path = a.out / "package.zip"
+    pkg_path.write_bytes(data)
+    run.record("9e package released", 200, st, st == 200 and hashlib.sha256(data).hexdigest() == pkg["package_sha256"],
+               package_sha256=hashlib.sha256(data).hexdigest())
+
+    # 10. independent verification (separate process, own trust, own chain reads)
+    code, rep = verify_cli(pkg_path, a.trust, a.out / "verify_original.json")
+    run.record("10 independent verifier", "VERIFIED/0", f"{rep.get('disposition')}/{code}",
+               code == 0 and rep.get("disposition") == "VERIFIED",
+               checks={c["id"]: c["outcome"] for c in rep.get("checks", [])})
+
+    # 11. outcome displayed by the frontend comes from this API (producer-hosted diagnostic run)
+    st, body, _ = run.http("POST", f"/api/v1/packages/{pid}/verify", custodian)
+    vr = json.loads(body)
+    run.record("11 verification outcome available to frontend", "VERIFIED", vr.get("disposition"),
+               st == 200 and vr.get("disposition") == "VERIFIED", host_kind=vr.get("host_kind"))
+
+    # 12. deliberately modified copies are rejected
+    def tampered(name: str, mutate) -> Path:
+        dst = a.out / f"tampered_{name}.zip"
+        with zipfile.ZipFile(pkg_path) as zin, zipfile.ZipFile(dst, "w") as zout:
+            for info in zin.infolist():
+                zout.writestr(info, mutate(info.filename, zin.read(info.filename)))
+        return dst
+    flip = lambda f, b: (b[:-2] + bytes([b[-2] ^ 1]) + b[-1:]) if f == "evidence/original.bin" else b  # noqa: E731
+    code, rep = verify_cli(tampered("evidence", flip), a.trust, a.out / "verify_tampered_evidence.json")
+    run.record("12a modified evidence rejected", "FAILED/1", f"{rep.get('disposition')}/{code}",
+               code == 1 and rep.get("disposition") == "FAILED")
+
+    def rewrite_raw(f, b):
+        return b.replace(b"198.51.100.23", b"198.51.100.24") if f == "evidence/original.bin" else b
+    code, rep = verify_cli(tampered("evidence_resealed_inventory", rewrite_raw), a.trust, a.out / "verify_t2.json")
+    run.record("12b modified evidence with consistent length rejected", "FAILED/1", f"{rep.get('disposition')}/{code}",
+               code == 1)
+    untrusted = json.loads(a.trust.read_text())
+    untrusted["signing_keys"] = [k for k in untrusted["signing_keys"] if k["purpose"] != "MANIFEST"]
+    ut = a.out / "trust_without_manifest_key.json"
+    ut.write_text(json.dumps(untrusted))
+    code, rep = verify_cli(pkg_path, ut, a.out / "verify_untrusted.json")
+    run.record("12c unknown signer is UNTRUSTED not VERIFIED", "FAILED/1", f"{rep.get('disposition')}/{code}",
+               code == 1 and any(c["id"] == "manifest_signer_trust" and c["outcome"] == "UNTRUSTED"
+                                 for c in rep.get("checks", [])))
+    traversal = a.out / "tampered_traversal.zip"
+    shutil.copy(pkg_path, traversal)
+    with zipfile.ZipFile(traversal, "a") as z:
+        z.writestr("../escape.txt", b"x")
+    code, rep = verify_cli(traversal, a.trust, a.out / "verify_traversal.json")
+    run.record("12d path traversal package rejected before extraction", "FAILED/1",
+               f"{rep.get('disposition')}/{code}", code == 1 and not (a.out.parent / "escape.txt").exists())
+
+    # 13. dependency unavailable: verifier chain outage is INCONCLUSIVE, never VERIFIED
+    dead = json.loads(a.trust.read_text())
+    for n in dead["networks"]:
+        n["rpc_url"] = "http://127.0.0.1:9"
+    dt_ = a.out / "trust_rpc_unreachable.json"
+    dt_.write_text(json.dumps(dead))
+    code, rep = verify_cli(pkg_path, dt_, a.out / "verify_rpc_unavailable.json")
+    run.record("13a chain unavailable -> INCONCLUSIVE", "INCONCLUSIVE/2", f"{rep.get('disposition')}/{code}",
+               code == 2 and rep.get("disposition") == "INCONCLUSIVE")
+    if a.registry_control:
+        ctl = Run(a.registry_control, a.out / "control")
+        ctl.http("POST", "/__double/fault", body={"mode": "ack_without_commit"})
+        e2 = (f"SYNTHETIC {uuid.uuid4()}").encode()
+        st, body, _ = run.http("POST", "/api/v1/evidence?source_id=lab-host-02&media_type=text/plain", forensic, e2,
+                               {"Idempotency-Key": f"e2e-{uuid.uuid4().hex[:16]}"})
+        e2id = json.loads(body)["evidence_id"]
+        wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{e2id}", custodian)[1]),
+                 lambda d: d.get("state") == "PUBLISHED")
+        i2 = json.loads(run.http("POST", f"/api/v1/evidence/{e2id}/commitments", custodian)[1])["intent_id"]
+        d2 = wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/registry/intents/{i2}", custodian)[1]),
+                      lambda d: d.get("state") in ("AMBIGUOUS", "MANUAL_REVIEW", "VERIFIED"), timeout=30)
+        ctl.http("POST", "/__double/fault", body={"mode": "normal"})
+        run.record("13b [TEST DOUBLE] Registry 201 without chain commitment is never VERIFIED",
+                   "AMBIGUOUS|MANUAL_REVIEW", d2.get("state"), d2.get("state") in ("AMBIGUOUS", "MANUAL_REVIEW"),
+                   reason=d2.get("reason"))
+    summary = {"steps": len(run.steps), "failures": run.failures, "registry_upstream": upstream,
+               "genuine_compellio": ready["dependencies"]["registry"].get("genuine_compellio"),
+               "evidence_id": eid, "intent_id": iid, "package_id": pid,
+               "statement": ("TEST DOUBLE run: demonstrates product logic only; not genuine Compellio evidence."
+                             if upstream == "UP_TEST_DOUBLE" else "Upstream reported as genuine by readiness.")}
+    (a.out / "summary.json").write_text(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2))
+    return 0 if run.failures == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
