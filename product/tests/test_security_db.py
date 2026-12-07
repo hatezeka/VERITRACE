@@ -116,3 +116,35 @@ def test_definer_functions_are_not_public(lab_env):
         assert not any(e.startswith("=") for e in entries), f"{r['proname']} executable by PUBLIC: {r['acl']}"
     acl = {r["proname"]: r["acl"] for r in rows}
     assert "veritrace_app=X" in acl["auth_session_resolve"] and "veritrace_app" not in acl["admin_tenant_by_slug"]
+
+
+def test_migration_0003_columns_keep_runtime_role_and_rls_restrictions(lab_env, services):
+    """MEC04.PUBLICATION: 0003 adds columns without widening the runtime role or weakening RLS."""
+    from test_workflow_services import commit
+    a, b = lab_env["creds"]["t-alpha"]["tenant_id"], lab_env["creds"]["t-bravo"]["tenant_id"]
+    commit(services)  # at least one alpha binding row
+    owner = lab_env["owner"]
+    forced = {r["relname"]: (r["relrowsecurity"], r["relforcerowsecurity"]) for r in owner.execute(
+        "SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class WHERE relnamespace = 'vt'::regnamespace "
+        "AND relname IN ('ext_bind', 'reg_intent', 'verify_run')").dicts()}
+    assert forced == {k: (True, True) for k in ("ext_bind", "reg_intent", "verify_run")}
+    c = app_conn(lab_env)
+    in_tenant(c, b)  # another tenant sees and changes nothing of alpha's bindings
+    assert c.execute("SELECT count(*) AS n FROM vt.ext_bind WHERE tenant_id = $1", (a,)).one()["n"] == 0
+    assert c.execute("UPDATE vt.ext_bind SET tx_hash = NULL WHERE tenant_id = $1", (a,)).rowcount == 0
+    c.execute("ROLLBACK")
+    for sql, params, state in [
+        ("UPDATE vt.ext_bind SET contract_address = '0x' || repeat('0', 40)", (), "42501"),  # not granted
+        ("UPDATE vt.ext_bind SET tenant_id = $1", (b,), "42501"),
+        ("DELETE FROM vt.ext_bind", (), "42501"),
+        ("ALTER TABLE vt.ext_bind DROP COLUMN tx_hash", (), "42501"),
+        ("UPDATE vt.reg_intent SET payload = '{}'::bytea", (), "42501"),
+        ("UPDATE vt.ext_bind SET tx_hash = 'not-a-hash'", (), "23514"),  # granted column, constraint holds
+        ("UPDATE vt.reg_intent SET evidence_profile = 'GENUINE'", (), "23514"),
+    ]:
+        in_tenant(c, a)
+        with pytest.raises(pgwire.DatabaseError) as ei:
+            c.execute(sql, params)
+        assert ei.value.sqlstate == state, sql
+        c.execute("ROLLBACK")
+    c.close()

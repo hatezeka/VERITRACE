@@ -317,6 +317,27 @@ class RegistryDouble:
             for _ in range(blocks):
                 self.state.mine([])
 
+    def push_update(self, address: str, checksum: str) -> str:
+        """Simulated existing-record version update: push() on a deployed TAR emits Updated(n, checksum).
+
+        TEST DOUBLE fixture for scope tests only. The product never issues updates (creation-only scope)."""
+        with self.state.lock:
+            st = self.state
+            c = st.contracts[address]
+            index = len(c["checksums"])
+            tx = _h("tx-update", address, index)
+            blk = st.mine([tx])
+            c["checksums"].append(checksum)
+            log = {"address": address, "topics": [UPDATED_TOPIC, "0x" + index.to_bytes(32, "big").hex()],
+                   "data": _abi_string("0x" + checksum), "blockNumber": hex(blk["number"]), "blockHash": blk["hash"],
+                   "transactionHash": tx, "transactionIndex": "0x0", "logIndex": "0x0", "removed": False}
+            st.logs.append(log)
+            st.txs[tx] = {"hash": tx, "from": DEPLOYER, "to": address, "input": "0xb298e36b",
+                          "blockHash": blk["hash"], "blockNumber": hex(blk["number"]), "transactionIndex": "0x0"}
+            st.receipts[tx] = {"transactionHash": tx, "status": "0x1", "blockHash": blk["hash"],
+                               "blockNumber": hex(blk["number"]), "contractAddress": None, "logs": [log]}
+            return tx
+
     def set_fault(self, mode: str, sleep: float = 0.0) -> None:
         assert mode in FAULTS, mode
         self.state.fault, self.state.timeout_seconds = mode, sleep

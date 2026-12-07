@@ -549,3 +549,33 @@ def test_export_trust_refuses_unknown_tenant(lab_env, double, monkeypatch, tmp_p
     with pytest.raises(SystemExit):
         cli.main(["verifier", "export-trust", "--tenant-id", str(_uuid.uuid4()), "--out", str(tmp_path / "t.json")])
     assert not (tmp_path / "t.json").exists()
+
+
+# ------------------------------------------------------------------ MEC04.PUBLICATION: creation-only scope
+def test_later_version_updates_do_not_disturb_the_creation_binding(lab_env, double, v1_package, tmp_path, services):
+    """Historical versions: an update pushed after creation leaves the version-1/index-0 binding intact."""
+    from conftest import trust_doc
+    import zipfile as _zf
+    with _zf.ZipFile(v1_package) as z:
+        address = json.loads(z.read("registry/01-evidence-manifest/binding.json"))["contract_address"]
+    double.push_update(address, "cd" * 32)
+    code, rep = run_verifier(v1_package, trust_doc(lab_env, double), tmp_path, "--profile", "simulated-anchor")
+    assert (code, rep["disposition"]) == (4, "VERIFIED_SIMULATED")
+
+
+def test_existing_record_update_commitments_are_unsupported_and_fail_closed(lab_env, double, services):
+    """An update's commitment (Updated(n>0, c)) is never accepted as a CREATE binding, in gateway or verifier."""
+    from veritrace_verify import chainbind
+    from veritrace_verify.core import rpc_call
+    from conftest import trust_doc
+    c, _, iid = commit(services)
+    tar = intent_state(services, c, iid)["tar_id"]
+    address = tar.split(":")[-1]
+    update_checksum = "ef" * 32
+    double.push_update(address, update_checksum)
+    net = trust_doc(lab_env, double)["networks"][0]
+    outcome, reason, _ = chainbind.derive(lambda m, p: rpc_call(net["rpc_url"], m, p), net, address, update_checksum)
+    assert (outcome, reason) == ("INVALID", "WRONG_VERSION")
+    payload = b'{"update":"not-a-create"}'
+    obs = services.gateway.observe(tar, 2, payload, update_checksum, envelope={"id": tar, "version": 2})
+    assert obs["classification"] == "REGISTRY_MISMATCH"  # Registry version 2 is outside the creation-only scope
