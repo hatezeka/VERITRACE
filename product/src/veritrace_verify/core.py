@@ -102,6 +102,11 @@ def load_trust(path: Path) -> tuple[dict, str]:
         if scope is not None and (not isinstance(scope, list) or not scope or
                                   not all(isinstance(x, str) and x for x in scope)):
             raise TrustError("tenant_scope must be a non-empty list of tenant identifiers")
+        if k.get("key_state") is not None and k["key_state"] not in KEY_STATES:
+            raise TrustError("key_state must be ACTIVE, RETIRED or REVOKED")
+        for f in VALIDITY_FIELDS:
+            if k.get(f) is not None and not isinstance(k[f], (str, int)):
+                raise TrustError(f"{f} must be a string or an integer")
     for n in trust.get("networks", []):
         if n.get("kind") is not None and n["kind"] not in NETWORK_KINDS:
             raise TrustError("network kind must be GENUINE or TEST_DOUBLE")
@@ -154,33 +159,65 @@ def _strict_canonical(b: bytes) -> tuple[Any, bool]:
     return value, jcs.canonicalize_value(value) == b
 
 
+KEY_STATES = ("ACTIVE", "RETIRED", "REVOKED")
+VALIDITY_FIELDS = ("valid_from", "valid_until", "revoked_at")
+
+
 def _trusted_key(trust: dict, key_id: str, purpose: str, tenant_id, profile: str) -> tuple[bytes | None, str | None]:
-    """Resolve a trusted key for one purpose AND one tenant (MEC04.PUBLICATION key-trust correction).
+    """Resolve a trusted key for one purpose, one tenant and one lifecycle state (fail closed).
 
-    Returns (public key, problem). problem is None when the key may be relied on for this tenant;
-    UNTRUSTED_KEY when it is not listed; KEY_OUT_OF_SCOPE when its explicit tenant scope excludes the
-    package's tenant (cross-tenant signer authorization is refused); KEY_SCOPE_NOT_DECLARED when the trust
-    entry carries no tenant scope. Only the documented legacy-v0 profile with a v0 trust file accepts an
-    unscoped key. Validity periods are not yet bound (open finding; PD-04 open).
+    Returns (public key, problem); problem is None only when the key may be relied on. Problems:
+    UNTRUSTED_KEY (not listed), KEY_PURPOSE_MISMATCH (listed for another purpose only),
+    CONFLICTING_KEY_METADATA (several entries for this key and purpose disagree),
+    KEY_SCOPE_NOT_DECLARED / KEY_OUT_OF_SCOPE (tenant scope, MEC04.PUBLICATION),
+    KEY_STATE_NOT_DECLARED / KEY_NOT_ACTIVE (lifecycle state, MEC04.01), and
+    TRUSTED_TIME_UNAVAILABLE when an entry is bounded in time (valid_from, valid_until, revoked_at). The
+    verifier has no independently trusted signing time, and a package-supplied timestamp is never trusted,
+    so a time-bounded key is INDETERMINATE, not VALID. Only the documented legacy-v0 profile with a v0 trust
+    file accepts an unscoped, stateless key. No production key lifecycle policy is implied (PD-04 open).
     """
-    for k in trust.get("signing_keys", []):
-        if k["key_id"] == key_id and k["purpose"] == purpose:
-            pub = bytes.fromhex(k["public_key_hex"])
-            scope = k.get("tenant_scope")
-            if scope is None:
-                legacy = trust.get("schema") == "veritrace.verifier-trust/v0" and profile == "legacy-v0"
-                return pub, None if legacy else "KEY_SCOPE_NOT_DECLARED"
-            if not isinstance(tenant_id, str) or tenant_id not in scope:
-                return pub, "KEY_OUT_OF_SCOPE"
-            return pub, None
-    return None, "UNTRUSTED_KEY"
+    listed = [k for k in trust.get("signing_keys", []) if k["key_id"] == key_id]
+    if not listed:
+        return None, "UNTRUSTED_KEY"
+    found = [k for k in listed if k["purpose"] == purpose]
+    if not found:
+        return None, "KEY_PURPOSE_MISMATCH"
+    fingerprint = {(k["public_key_hex"].lower(), tuple(k.get("tenant_scope") or ()), k.get("key_state"),
+                    tuple(k.get(f) for f in VALIDITY_FIELDS)) for k in found}
+    if len(fingerprint) > 1:
+        return None, "CONFLICTING_KEY_METADATA"
+    k = found[0]
+    pub = bytes.fromhex(k["public_key_hex"])
+    legacy = trust.get("schema") == "veritrace.verifier-trust/v0" and profile == "legacy-v0"
+    scope = k.get("tenant_scope")
+    if scope is None and not legacy:
+        return pub, "KEY_SCOPE_NOT_DECLARED"
+    if scope is not None and (not isinstance(tenant_id, str) or tenant_id not in scope):
+        return pub, "KEY_OUT_OF_SCOPE"
+    state = k.get("key_state")
+    if state is None and not legacy:
+        return pub, "KEY_STATE_NOT_DECLARED"
+    if state is not None and state != "ACTIVE":
+        return pub, "KEY_NOT_ACTIVE"
+    if any(k.get(f) is not None for f in VALIDITY_FIELDS):
+        return pub, "TRUSTED_TIME_UNAVAILABLE"
+    return pub, None
 
 
-_SCOPE_OUTCOME = {"UNTRUSTED_KEY": "UNTRUSTED", "KEY_OUT_OF_SCOPE": "UNTRUSTED",
-                  "KEY_SCOPE_NOT_DECLARED": "INDETERMINATE"}
-_SCOPE_DETAIL = {"UNTRUSTED_KEY": "key not in the verifier's independent trust configuration",
-                 "KEY_OUT_OF_SCOPE": "trusted key is not scoped to this package's tenant (cross-tenant use refused)",
-                 "KEY_SCOPE_NOT_DECLARED": "trust entry declares no tenant scope; it cannot authorize any tenant"}
+_SCOPE_OUTCOME = {"UNTRUSTED_KEY": "UNTRUSTED", "KEY_PURPOSE_MISMATCH": "UNTRUSTED", "KEY_OUT_OF_SCOPE": "UNTRUSTED",
+                  "KEY_NOT_ACTIVE": "UNTRUSTED", "KEY_SCOPE_NOT_DECLARED": "INDETERMINATE",
+                  "KEY_STATE_NOT_DECLARED": "INDETERMINATE", "CONFLICTING_KEY_METADATA": "INDETERMINATE",
+                  "TRUSTED_TIME_UNAVAILABLE": "INDETERMINATE"}
+_SCOPE_DETAIL = {
+    "UNTRUSTED_KEY": "key not in the verifier's independent trust configuration",
+    "KEY_PURPOSE_MISMATCH": "key is trusted only for a different signing purpose",
+    "KEY_OUT_OF_SCOPE": "trusted key is not scoped to this package's tenant (cross-tenant use refused)",
+    "KEY_SCOPE_NOT_DECLARED": "trust entry declares no tenant scope; it cannot authorize any tenant",
+    "KEY_STATE_NOT_DECLARED": "trust entry declares no key state; its lifecycle is unknown",
+    "KEY_NOT_ACTIVE": "key is retired or revoked; no trusted time proves the signature preceded that state",
+    "CONFLICTING_KEY_METADATA": "several trust entries for this key and purpose disagree",
+    "TRUSTED_TIME_UNAVAILABLE": "key is time-bounded but no independently trusted signing time is available "
+                                "(package timestamps are not trusted; PD-04 open)"}
 
 
 def _verify_domain(pub: bytes, domain: bytes, payload: bytes, sig_hex: str) -> bool:

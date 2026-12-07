@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import uuid
 from pathlib import Path
 
@@ -148,3 +149,136 @@ def test_migration_0003_columns_keep_runtime_role_and_rls_restrictions(lab_env, 
         assert ei.value.sqlstate == state, sql
         c.execute("ROLLBACK")
     c.close()
+
+
+# ------------------------------------------------------------------ MEC04.01: DEF-PUB-01 database authority
+DEFINER_FUNCTIONS = ("auth_login_lookup(text,text)", "auth_session_resolve(bytea)", "work_claim(text[],text,integer)",
+                     "health_counts()", "admin_tenant_by_slug(text)")
+
+
+def _psql_as(db: str, role: str, sql: str) -> tuple[int, str]:
+    """Run one statement as a SET ROLE target through the superuser socket (real PostgreSQL, no mocks)."""
+    import subprocess
+    from conftest import LAB
+    script = f"SET ROLE {role};\n{sql};\n"
+    proc = subprocess.run(["su", "-s", "/bin/bash", "postgres", "-c",
+                           f"/usr/lib/postgresql/16/bin/psql -h {LAB / 'pgsock'} -p 55432 -U postgres -q "
+                           f"-v ON_ERROR_STOP=1 -d {db} -At"], input=script, capture_output=True, text=True)
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def test_admin_lookup_authority_model(lab_env):
+    """Intended caller (veritrace_owner) succeeds; runtime role, PUBLIC and other roles stay denied."""
+    owner = lab_env["owner"]
+    alpha = str(lab_env["creds"]["t-alpha"]["tenant_id"])
+    assert str(owner.execute("SELECT vt.admin_tenant_by_slug($1) AS t", ("t-alpha",)).one()["t"]) == alpha
+    assert owner.execute("SELECT vt.admin_tenant_by_slug($1) AS t", ("no-such-tenant",)).one()["t"] is None
+    fn = owner.execute(
+        "SELECT p.proowner::regrole::text AS owner, p.prosecdef, p.proconfig, p.prosrc, "
+        "array_to_string(p.proacl, ',') AS acl FROM pg_proc p "
+        "WHERE p.oid = 'vt.admin_tenant_by_slug(text)'::regprocedure").one()
+    assert fn["owner"] == "veritrace_definer" and fn["prosecdef"] is True
+    assert fn["proconfig"] == ["search_path=pg_catalog, vt"]
+    assert fn["prosrc"].strip() == "SELECT tenant_id FROM vt.tenant WHERE slug = p_slug"  # body unchanged
+    assert sorted(fn["acl"].split(",")) == ["veritrace_definer=X/veritrace_definer", "veritrace_owner=X/veritrace_definer"]
+    for role, allowed in (("veritrace_owner", True), ("veritrace_app", False), ("public", False)):
+        assert owner.execute("SELECT has_function_privilege($1, 'vt.admin_tenant_by_slug(text)', 'EXECUTE') AS ok",
+                             (role,)).one()["ok"] is allowed, role
+    # The ordinary runtime role, on its own connection, is refused.
+    c = app_conn(lab_env)
+    with pytest.raises(pgwire.DatabaseError) as ei:
+        c.execute("SELECT vt.admin_tenant_by_slug('t-alpha')")
+    assert ei.value.sqlstate == "42501"
+    c.close()
+    # An unrelated role with schema usage but no grant is refused (real PostgreSQL ACL check).
+    from conftest import TEST_DB, _psql
+    _psql(TEST_DB, "DROP ROLE IF EXISTS vt_probe", "CREATE ROLE vt_probe NOLOGIN", "GRANT USAGE ON SCHEMA vt TO vt_probe")
+    try:
+        code, out = _psql_as(TEST_DB, "vt_probe", "SELECT vt.admin_tenant_by_slug(NULL)")
+        assert code != 0 and "permission denied for function admin_tenant_by_slug" in out
+    finally:
+        _psql(TEST_DB, "REVOKE USAGE ON SCHEMA vt FROM vt_probe", "DROP ROLE vt_probe")
+
+
+def test_public_cannot_execute_any_security_definer_function(lab_env):
+    owner = lab_env["owner"]
+    for f in DEFINER_FUNCTIONS:
+        row = owner.execute("SELECT p.prosecdef, p.proowner::regrole::text AS owner, "
+                            "has_function_privilege('public', p.oid, 'EXECUTE') AS pub FROM pg_proc p "
+                            "WHERE p.oid = $1::regprocedure", (f"vt.{f}",)).one()
+        assert row == {"prosecdef": True, "owner": "veritrace_definer", "pub": False}, f
+    # The runtime role keeps exactly its four runtime functions; it never gains the administrative lookup.
+    granted = [f for f in DEFINER_FUNCTIONS if owner.execute(
+        "SELECT has_function_privilege('veritrace_app', $1::regprocedure, 'EXECUTE') AS ok", (f"vt.{f}",)).one()["ok"]]
+    assert granted == list(DEFINER_FUNCTIONS[:4])
+
+
+def test_admin_lookup_does_not_bypass_the_tenant_boundary(lab_env, services):
+    """The lookup yields an identifier only; the owner still sees tenant data solely under that tenant's RLS."""
+    from test_workflow_services import commit
+    commit(services)
+    owner = lab_env["owner"]
+    alpha = owner.execute("SELECT vt.admin_tenant_by_slug('t-alpha') AS t").one()["t"]
+    bravo = str(lab_env["creds"]["t-bravo"]["tenant_id"])
+    owner.execute("BEGIN")
+    owner.execute("SELECT set_config('veritrace.tenant_id', '', true)")
+    for table in ("evidence", "reg_intent", "ext_bind", "principal", "tenant"):
+        assert owner.execute(f"SELECT count(*) AS n FROM vt.{table}").one()["n"] == 0, table
+    owner.execute("SELECT set_config('veritrace.tenant_id', $1, true)", (str(alpha),))
+    assert owner.execute("SELECT count(*) AS n FROM vt.evidence").one()["n"] >= 1
+    assert owner.execute("SELECT count(*) AS n FROM vt.evidence WHERE tenant_id = $1", (bravo,)).one()["n"] == 0
+    assert owner.execute("SELECT count(*) AS n FROM vt.tenant").one()["n"] == 1
+    owner.execute("ROLLBACK")
+    forced = owner.execute("SELECT bool_and(relforcerowsecurity AND relrowsecurity) AS ok FROM pg_class "
+                           "WHERE relnamespace = 'vt'::regnamespace AND relkind = 'r' AND relname <> 'keyref'").one()
+    assert forced["ok"] is True
+
+
+def test_admin_cli_commands_using_the_lookup_now_work(lab_env, double, monkeypatch, capsys):
+    from veritrace import cli
+    from test_mec04_binding import _cli_env
+    _cli_env(monkeypatch, lab_env, double)
+    assert cli.main(["audit", "verify", "--tenant", "t-alpha"]) == 0
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["valid"] is True
+    with pytest.raises(SystemExit, match="unknown tenant"):
+        cli.main(["audit", "verify", "--tenant", "no-such-tenant"])
+
+
+def test_upgrade_from_published_mec04_applies_0004_only(lab_env):
+    """Published MEC04 schema (0001-0003) plus records -> 0004 only; reapply no-op; drift refused; ACL fixed."""
+    import uuid as _uuid
+    from conftest import _psql
+    from veritrace.db import migrate
+    _psql("postgres", "DROP DATABASE IF EXISTS veritrace_upgrade WITH (FORCE)",
+          "CREATE DATABASE veritrace_upgrade OWNER veritrace_owner TEMPLATE template0",
+          "GRANT CONNECT ON DATABASE veritrace_upgrade TO veritrace_app")
+    conn = pgwire.connect(host="127.0.0.1", port=55432, user="veritrace_owner", database="veritrace_upgrade",
+                          password=lab_env["secrets"]["VERITRACE_DB_OWNER_PASSWORD"])
+    real = migrate.discover
+    try:
+        migrate.discover = lambda: [m for m in real() if m.version <= 3]
+        assert migrate.upgrade(conn) == [1, 2, 3]
+    finally:
+        migrate.discover = real
+    with pytest.raises(pgwire.DatabaseError) as ei:  # the published MEC04 defect, reproduced
+        conn.execute("SELECT vt.admin_tenant_by_slug('x')")
+    assert ei.value.sqlstate == "42501"
+    tid = str(_uuid.uuid4())
+    conn.execute("BEGIN")
+    conn.execute("SELECT set_config('veritrace.tenant_id', $1, true)", (tid,))
+    conn.execute("INSERT INTO vt.tenant (tenant_id, slug, display_name) VALUES ($1,'kept','kept')", (tid,))
+    conn.execute("COMMIT")
+    assert migrate.upgrade(conn) == [4]
+    assert migrate.upgrade(conn) == []
+    st = migrate.status(conn)
+    assert st["current"] and st["head"] == 4 and st["applied"] == [1, 2, 3, 4]
+    assert str(conn.execute("SELECT vt.admin_tenant_by_slug('kept') AS t").one()["t"]) == tid  # record kept
+    acl = conn.execute("SELECT array_to_string(proacl, ',') AS a, proowner::regrole::text AS o FROM pg_proc "
+                       "WHERE oid = 'vt.admin_tenant_by_slug(text)'::regprocedure").one()
+    assert acl["o"] == "veritrace_definer" and not any(e.startswith("=") for e in acl["a"].split(","))
+    assert conn.execute("SELECT current_user AS u").one()["u"] == "veritrace_owner"  # RESET ROLE took effect
+    conn.execute("UPDATE vt_meta.schema_migration SET sha256 = 'tampered' WHERE version = 4")
+    with pytest.raises(migrate.MigrationError, match="drift"):
+        migrate.upgrade(conn)
+    conn.close()

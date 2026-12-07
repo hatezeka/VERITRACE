@@ -189,16 +189,25 @@ def main(argv: list[str] | None = None) -> int:
         conn = owner_conn(s)
         _tx(conn, tenant_id)  # the tenant_self RLS policy shows only this tenant's own row
         row = conn.execute("SELECT slug FROM vt.tenant WHERE tenant_id = $1", (tenant_id,)).one()
+        # MEC04.01: each key's lifecycle state comes from the authoritative key registry (vt.keyref).
+        states = {r["key_id"]: (r["state"], bytes(r["public_key"]).hex(), r["purpose"]) for r in conn.execute(
+            "SELECT key_id, state, public_key, purpose FROM vt.keyref").dicts()}
         conn.execute("ROLLBACK")
         conn.close()
         if row is None:
             sys.exit(f"unknown tenant {tenant_id}")
-        keys = [dict(k, tenant_scope=[tenant_id]) for k in kr.public_trust_entries()]
+        keys = []
+        for k in kr.public_trust_entries():
+            reg = states.get(k["key_id"])
+            if reg is None or reg[1:] != (k["public_key_hex"], k["purpose"]):
+                sys.exit(f"key {k['key_id']} is not registered consistently in vt.keyref; refusing to export trust")
+            keys.append(dict(k, tenant_scope=[tenant_id], key_state=reg[0]))
         trust = {"schema": "veritrace.verifier-trust/v1",
                  "note": "Independent trust configuration for the laboratory verifier. Distribute out of band.",
                  "tenant_scope": {"tenant_id": tenant_id, "tenant_slug": row["slug"],
-                                  "rule": "keys authorize packages of this tenant only; validity periods not bound "
-                                          "(open finding; laboratory policy, PD-04 open)"},
+                                  "rule": "keys authorize packages of this tenant only; only ACTIVE keys verify; "
+                                          "time-bounded keys are INDETERMINATE (no trusted signing time); "
+                                          "laboratory policy, PD-04 open"},
                  "signing_keys": keys, "networks": []}
         if s.rpc_url:
             # MEC04: every identity value below must come from trusted provisioning evidence, never from the

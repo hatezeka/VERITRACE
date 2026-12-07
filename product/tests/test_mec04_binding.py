@@ -299,7 +299,9 @@ def test_mec03_migrations_preserved_byte_for_byte():
     import hashlib
     from conftest import ROOT
     published = {"0001_foundation.sql": "8e0491185d3b9e0c58c6ae5c9cc61225e2653950af22f7c58da988919550c75c",
-                 "0002_upstream_kind.sql": "0e4e89b82c628ec59595e832e09298cd130ba673d0a050d6577bad331f6c5ac9"}
+                 "0002_upstream_kind.sql": "0e4e89b82c628ec59595e832e09298cd130ba673d0a050d6577bad331f6c5ac9",
+                 # MEC04.01: the published MEC04 migration is preserved as well.
+                 "0003_chain_binding.sql": "d4a56ee52833cc2855adee17545ddad9816e38a716da31e1d11e7b2656b160ba"}
     for name, digest in published.items():
         assert hashlib.sha256((ROOT / "src/veritrace/migrations" / name).read_bytes()).hexdigest() == digest
 
@@ -329,9 +331,15 @@ def test_upgrade_from_published_mec03_schema(lab_env):
                  "($1,$2,'EVIDENCE_MANIFEST',$3,'CREATE','p','{}'::bytea,$4,'w','VERIFIED',$3,'GENUINE_LAB')",
                  (iid, tid, pid, bytes(32)))
     conn.execute("COMMIT")
-    assert migrate.upgrade(conn) == [3]
-    assert migrate.upgrade(conn) == []  # reapplication is a no-op
-    assert migrate.status(conn)["current"]
+    # MEC04.01: this test pins the MEC03 -> 0003 step; the later 0004 step is covered by
+    # test_security_db.test_upgrade_from_published_mec04_applies_0004_only.
+    try:
+        migrate.discover = lambda: [m for m in real() if m.version <= 3]
+        assert migrate.upgrade(conn) == [3]
+        assert migrate.upgrade(conn) == []  # reapplication is a no-op
+        assert migrate.status(conn)["current"]
+    finally:
+        migrate.discover = real
     conn.execute("BEGIN")
     conn.execute("SELECT set_config('veritrace.tenant_id', $1, true)", (tid,))
     row = conn.execute("SELECT state, upstream_kind, evidence_profile FROM vt.reg_intent WHERE intent_id = $1",
@@ -579,3 +587,78 @@ def test_existing_record_update_commitments_are_unsupported_and_fail_closed(lab_
     payload = b'{"update":"not-a-create"}'
     obs = services.gateway.observe(tar, 2, payload, update_checksum, envelope={"id": tar, "version": 2})
     assert obs["classification"] == "REGISTRY_MISMATCH"  # Registry version 2 is outside the creation-only scope
+
+
+# ------------------------------------------------------------------ MEC04.01: key lifecycle and metadata (fail closed)
+def _mutate_manifest_key(t, **changes):
+    for k in t["signing_keys"]:
+        if k["purpose"] == "MANIFEST":
+            for f, v in changes.items():
+                if v is None:
+                    k.pop(f, None)
+                else:
+                    k[f] = v
+    return t
+
+
+@pytest.mark.parametrize("change,outcome,reason,code", [
+    ({"key_state": "REVOKED"}, "UNTRUSTED", "KEY_NOT_ACTIVE", 1),                    # revoked key
+    ({"key_state": "RETIRED"}, "UNTRUSTED", "KEY_NOT_ACTIVE", 1),
+    ({"valid_until": "2026-01-01T00:00:00Z"}, "INDETERMINATE", "TRUSTED_TIME_UNAVAILABLE", 2),  # expired?
+    ({"valid_from": "2999-01-01T00:00:00Z"}, "INDETERMINATE", "TRUSTED_TIME_UNAVAILABLE", 2),   # not yet valid?
+    ({"revoked_at": "2026-12-01T00:00:00Z"}, "INDETERMINATE", "TRUSTED_TIME_UNAVAILABLE", 2),
+    # A window that any package-claimed time would satisfy is still not VALID: package time is not trusted.
+    ({"valid_from": "2000-01-01T00:00:00Z", "valid_until": "2999-01-01T00:00:00Z"}, "INDETERMINATE",
+     "TRUSTED_TIME_UNAVAILABLE", 2),
+    ({"key_state": None}, "INDETERMINATE", "KEY_STATE_NOT_DECLARED", 2),             # missing lifecycle metadata
+    ({"purpose": "PACKAGE"}, "UNTRUSTED", "KEY_PURPOSE_MISMATCH", 1),                # wrong signing purpose
+])
+def test_signer_key_lifecycle_and_purpose_fail_closed(lab_env, double, v1_package, tmp_path, change, outcome,
+                                                      reason, code):
+    from conftest import trust_doc
+    t = _mutate_manifest_key(trust_doc(lab_env, double), **change)
+    c, rep = run_verifier(v1_package, t, tmp_path, "--profile", "simulated-anchor")
+    assert c == code and checks(rep)["manifest_signer_trust"] == (outcome, reason), checks(rep)
+    assert rep["disposition"] != "VERIFIED_SIMULATED"
+
+
+def test_contradictory_key_metadata_is_indeterminate(lab_env, double, v1_package, tmp_path):
+    from conftest import trust_doc
+    t = trust_doc(lab_env, double)
+    dup = dict(next(k for k in t["signing_keys"] if k["purpose"] == "MANIFEST"), public_key_hex="11" * 32)
+    t["signing_keys"].append(dup)
+    c, rep = run_verifier(v1_package, t, tmp_path, "--profile", "simulated-anchor")
+    assert c == 2 and checks(rep)["manifest_signer_trust"] == ("INDETERMINATE", "CONFLICTING_KEY_METADATA")
+
+
+def test_unknown_key_and_package_supplied_key_are_not_trusted(lab_env, double, v1_package, tmp_path):
+    """Removing the trusted key leaves only the package's own key hint, which never establishes trust."""
+    from conftest import trust_doc
+    t = trust_doc(lab_env, double)
+    t["signing_keys"] = [k for k in t["signing_keys"] if k["purpose"] != "MANIFEST"]
+    c, rep = run_verifier(v1_package, t, tmp_path, "--profile", "simulated-anchor")
+    assert c == 1 and checks(rep)["manifest_signer_trust"] == ("UNTRUSTED", "UNTRUSTED_KEY")
+    sig = next(x for x in rep["checks"] if x["id"] == "manifest_signature")
+    assert sig["observed"]["key_source"] == "package hint (untrusted)"
+
+
+def test_invalid_key_state_is_a_trust_configuration_error(lab_env, double, v1_package, tmp_path):
+    from conftest import trust_doc
+    c, _ = run_verifier(v1_package, _mutate_manifest_key(trust_doc(lab_env, double), key_state="SUSPENDED"),
+                        tmp_path, "--profile", "simulated-anchor")
+    assert c == 3
+
+
+def test_export_trust_takes_key_state_from_the_key_registry(lab_env, double, monkeypatch, tmp_path):
+    from veritrace import cli
+    from veritrace.keys import init_keys
+    _cli_env(monkeypatch, lab_env, double)
+    alpha = str(lab_env["creds"]["t-alpha"]["tenant_id"])
+    out = tmp_path / "trust.json"
+    assert cli.main(["verifier", "export-trust", "--tenant-id", alpha, "--out", str(out)]) == 0
+    assert {k["key_state"] for k in json.loads(out.read_text())["signing_keys"]} == {"ACTIVE"}
+    other = tmp_path / "other-keys"
+    init_keys(other)  # keys that the registry never registered
+    monkeypatch.setenv("VERITRACE_DATA_DIR", str(other))
+    with pytest.raises(SystemExit, match="not registered consistently"):
+        cli.main(["verifier", "export-trust", "--tenant-id", alpha, "--out", str(tmp_path / "t2.json")])

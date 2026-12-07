@@ -82,7 +82,7 @@ def double():
     d.stop()
 
 
-def trust_doc(lab_env, double, kind="TEST_DOUBLE", tenant="t-alpha", **net_over):
+def trust_doc(lab_env, double, kind="TEST_DOUBLE", tenant="t-alpha", key_state="ACTIVE", **net_over):
     """Verifier trust v1 for the TEST DOUBLE (its identity values are simulated).
 
     Keys are scoped to one tenant (``tenant``); pass ``tenant=None`` for an unscoped (non-conforming) entry."""
@@ -97,6 +97,8 @@ def trust_doc(lab_env, double, kind="TEST_DOUBLE", tenant="t-alpha", **net_over)
     keys = Keyring(lab_env["data"]).public_trust_entries()
     if tenant is not None:
         keys = [dict(k, tenant_scope=[str(lab_env["creds"][tenant]["tenant_id"])]) for k in keys]
+    if key_state is not None:
+        keys = [dict(k, key_state=key_state) for k in keys]
     return {"schema": "veritrace.verifier-trust/v1", "signing_keys": keys, "networks": [net]}
 
 
