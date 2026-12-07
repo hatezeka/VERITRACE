@@ -277,12 +277,17 @@ def read_chain(net: dict, address: str) -> dict:
 
 
 def _http_get(base_url: str, path: str, timeout: float = 10.0) -> tuple[int, bytes]:
+    """Legacy (v0) raw-route read: explicit text/plain; any other representation is reported as status 415."""
     u = urlsplit(base_url)
     conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=timeout)
     try:
-        conn.request("GET", path)
+        conn.request("GET", path, headers={"Accept": "text/plain"})
         r = conn.getresponse()
-        return r.status, r.read(8 << 20)
+        body = r.read(8 << 20)
+        media = (r.getheader("Content-Type") or "").split(";")[0].strip().lower()
+        if r.status == 200 and media != "text/plain":
+            return 415, body
+        return r.status, body
     finally:
         conn.close()
 
@@ -564,7 +569,7 @@ def _verify_commitments(files, inv, trust, manifest, h_m, incl, rep: Report, *, 
             try:
                 st, body = _http_get(reg["base_url"],
                                      f"/api/v1/TAR/version/raw/{quote(binding['tar_id'], safe='')}:{version}")
-                ok = st == 200 and body.strip(b" \t\r\n") == payload
+                ok = st == 200 and body == payload  # exact bytes (MEC04.02)
                 rep.add(f"{cid}_registry_retrieval", "VALID" if ok else ("INVALID" if st == 200 else "UNAVAILABLE"),
                         "MATCH" if ok else ("CONTENT_MISMATCH" if st == 200 else "REGISTRY_UNAVAILABLE"),
                         "Registry raw version bytes equal the submitted payload", http_status=st)
@@ -615,6 +620,45 @@ def build_report(path: Path, trust_path: Path, *, profile: str, offline: bool) -
                  ("VERIFIED means every required check passed under the stated trust configuration: exact-byte "
                   "integrity, signatures, and commitment. It does not establish source authenticity, completeness "
                   "or factual correctness."),
+        "started_at": started.isoformat(),
+        "completed_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+    }
+
+
+def build_commitment_report(trust_path: Path, *, tar_id: str, version: int, payload: bytes, write_response: dict,
+                            profile: str) -> dict:
+    """MEC04.02 standalone commitment verification report (no package; same verdict rules)."""
+    from .mec04 import verify_commitment_standalone
+    started = dt.datetime.now(dt.timezone.utc)
+    trust, trust_sha = load_trust(trust_path)
+    if trust.get("schema") != "veritrace.verifier-trust/v1":
+        raise TrustError("standalone commitment verification requires trust v1")
+    rep = verify_commitment_standalone(trust, tar_id=tar_id, version=version, payload=payload,
+                                       write_response=write_response, profile=profile)
+    disposition, code = rep.disposition()
+    src = Path(__file__).resolve().parent
+    build = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(src.glob("*.py")))).hexdigest()
+    return {
+        "schema": "veritrace-lab.commitment-verification-report/v1",
+        "verifier": {"name": "veritrace_verify", "version": __version__, "source_sha256": build,
+                     "independent_of_producer": True},
+        "package": {"path": "(standalone commitment)", "sha256": hashlib.sha256(payload).hexdigest()},
+        "subject": {"tar_id": tar_id, "registry_version": version, "payload_sha256": hashlib.sha256(payload).hexdigest(),
+                    "write_response_sha256": hashlib.sha256(json.dumps(write_response, sort_keys=True).encode())
+                    .hexdigest()},
+        "trust_configuration_sha256": trust_sha,
+        "profile": profile,
+        "offline": False,
+        "checks": [c.__dict__ for c in rep.checks],
+        "network_observations": rep.network,
+        "disposition": disposition,
+        "exit_code": code,
+        "genuine_anchoring": disposition == "VERIFIED" and profile == "anchored",
+        "package_schema": rep.package_schema,
+        "scope": ("VERIFIED_SIMULATED: observed on a TEST DOUBLE network; not a genuine commitment. "
+                  if disposition == "VERIFIED_SIMULATED" else "") +
+                 "This verifies one Registry CREATE and its chain commitment only; it does not verify evidence, "
+                 "manifests or signatures.",
         "started_at": started.isoformat(),
         "completed_at": dt.datetime.now(dt.timezone.utc).isoformat(),
     }

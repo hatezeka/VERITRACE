@@ -10,6 +10,7 @@
     python -m veritrace registry pin-code --tar-id URN       (observe and print the contract code hash)
     python -m veritrace registry observe-network             (read-only: chain ID and genesis for operator review)
     python -m veritrace registry observe-creation --tar-id URN  (read-only: creation-code digest of a TAR's creation tx)
+    python -m veritrace registry export-commitment --tenant-id UUID --intent-id UUID --out DIR  (read-only export)
     python -m veritrace audit verify --tenant SLUG
     python -m veritrace serve | worker run [--once]
 
@@ -114,6 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     rg = rgs.add_parser("pin-code")
     rg.add_argument("--tar-id", required=True)
     rgs.add_parser("observe-network")
+    rx = rgs.add_parser("export-commitment", help="read-only export of an intent's exact payload and write response")
+    rx.add_argument("--tenant-id", required=True)
+    rx.add_argument("--intent-id", required=True)
+    rx.add_argument("--out", required=True)
     rc = rgs.add_parser("observe-creation")
     rc.add_argument("--tar-id", required=True)
     rc.add_argument("--creation-code-length", type=int, default=8690,
@@ -223,6 +228,35 @@ def main(argv: list[str] | None = None) -> int:
                                       "registry_base_url": s.registry_base_url})
         Path(args.out).write_text(json.dumps(trust, indent=2))
         print(json.dumps({"written": args.out, "networks": len(trust["networks"])}))
+        return 0
+    if args.cmd == "registry" and args.sub == "export-commitment":
+        # MEC04.02: inputs for `veritrace_verify verify-commitment`; read-only, tenant-scoped by RLS.
+        tenant_id, intent_id = str(uuid.UUID(args.tenant_id)), str(uuid.UUID(args.intent_id))
+        conn = owner_conn(s)
+        _tx(conn, tenant_id)
+        it = conn.execute("SELECT intent_id, state, reason, tar_id, registry_version, payload, upstream_kind "
+                          "FROM vt.reg_intent WHERE intent_id = $1", (intent_id,)).one()
+        resp = conn.execute("SELECT response_body FROM vt.ext_attempt WHERE intent_id = $1 AND kind = 'DISPATCH' "
+                            "AND state = 'RESPONDED' AND http_status IN (200, 201) ORDER BY attempt_no DESC LIMIT 1",
+                            (intent_id,)).one()
+        dispatches = conn.execute("SELECT count(*) AS n FROM vt.ext_attempt WHERE intent_id = $1 AND kind = 'DISPATCH'",
+                                  (intent_id,)).one()["n"]
+        conn.execute("ROLLBACK")
+        conn.close()
+        if it is None:
+            sys.exit("intent not visible in this tenant")
+        if resp is None or not it["tar_id"]:
+            sys.exit("no acknowledged Registry write response is retained for this intent")
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "payload.bin").write_bytes(bytes(it["payload"]))
+        (out / "write-response.json").write_bytes(bytes(resp["response_body"]))
+        meta = {"intent_id": intent_id, "state": it["state"], "reason": it["reason"], "tar_id": it["tar_id"],
+                "registry_version": it["registry_version"], "upstream_kind": it["upstream_kind"],
+                "dispatch_attempts": dispatches,
+                "payload_sha256": hashlib.sha256(bytes(it["payload"])).hexdigest()}
+        (out / "intent.json").write_text(json.dumps(meta, indent=2))
+        print(json.dumps(meta))
         return 0
     if args.cmd == "registry" and args.sub == "observe-creation":
         from .registry import binding as B

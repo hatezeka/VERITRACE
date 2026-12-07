@@ -8,6 +8,8 @@ The HTTP client distinguishes three outcomes that matter for external-effect saf
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import http.client
 import json
 import socket
@@ -22,6 +24,31 @@ SEL_TOTAL_VERSIONS = keccak.selector("totalVersions()")
 SEL_OWNER = keccak.selector("owner()")
 
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+
+# MEC04.02: the two raw Registry routes return an ActionResult<string>. ASP.NET Core content negotiation
+# serializes it as a quoted JSON string when the request prefers JSON, which was the calibration failure.
+# The raw representation must therefore be requested explicitly as text/plain, and only a text/plain UTF-8
+# response is accepted.
+RAW_ACCEPT = "text/plain"
+RAW_MAX_BYTES = 1024 * 1024  # above the 64 KiB admission bound, far below the transport bound
+STRUCTURED_ACCEPT = "application/json, text/plain"  # unchanged for structured endpoints
+
+# Read-only execution context (requalification): any Registry request other than GET is refused before a
+# connection is opened; JSON-RPC is restricted to the read-method whitelist by Rpc itself.
+_READ_ONLY = contextvars.ContextVar("veritrace_registry_read_only", default=False)
+
+
+@contextlib.contextmanager
+def read_only():
+    token = _READ_ONLY.set(True)
+    try:
+        yield
+    finally:
+        _READ_ONLY.reset(token)
+
+
+def in_read_only() -> bool:
+    return _READ_ONLY.get()
 
 
 @dataclass
@@ -38,7 +65,10 @@ class HttpExchange:
 
 
 def http_request(base_url: str, method: str, path: str, body: bytes | None = None, *,
-                 content_type: str | None = None, timeout: float = 20.0) -> HttpExchange:
+                 content_type: str | None = None, timeout: float = 20.0, accept: str = STRUCTURED_ACCEPT,
+                 _rpc_read: bool = False) -> HttpExchange:
+    if _READ_ONLY.get() and method != "GET" and not _rpc_read:
+        return HttpExchange("NOT_SENT", error=f"{method} refused in a read-only context")
     u = urlsplit(base_url)
     if u.scheme not in ("http", "https"):
         return HttpExchange("NOT_SENT", error="unsupported scheme")
@@ -50,7 +80,7 @@ def http_request(base_url: str, method: str, path: str, body: bytes | None = Non
     except OSError as e:
         conn.close()
         return HttpExchange("NOT_SENT", error=f"{type(e).__name__}: {e}")
-    headers = {"Accept": "application/json, text/plain", "User-Agent": "veritrace-gateway/0.3"}
+    headers = {"Accept": accept, "User-Agent": "veritrace-gateway/0.4"}
     if content_type:
         headers["Content-Type"] = content_type
     try:
@@ -65,6 +95,59 @@ def http_request(base_url: str, method: str, path: str, body: bytes | None = Non
         return HttpExchange("UNCERTAIN", error=f"{type(e).__name__}: {e}", elapsed_ms=(time.perf_counter() - t0) * 1000)
     finally:
         conn.close()
+
+
+@dataclass
+class RawRepresentation:
+    """Outcome of a raw-route retrieval. ``status`` is OK, NOT_FOUND, HTTP_ERROR, UNAVAILABLE or
+    UNSUPPORTED_REPRESENTATION. ``body`` is kept exactly as received; it is never decoded, unquoted,
+    normalized or trimmed."""
+    status: str
+    http_status: int | None = None
+    body: bytes = b""
+    content_type: str | None = None
+    detail: str | None = None
+    test_double: bool = False
+
+
+def parse_media_type(value: str | None) -> tuple[str | None, dict]:
+    if not value:
+        return None, {}
+    parts = [p.strip() for p in value.split(";")]
+    params = {}
+    for p in parts[1:]:
+        k, _, v = p.partition("=")
+        params[k.strip().lower()] = v.strip().strip('"').lower()
+    return parts[0].lower(), params
+
+
+def fetch_raw(base_url: str, path: str, *, timeout: float) -> RawRepresentation:
+    """GET a raw Registry route with ``Accept: text/plain`` and validate the representation."""
+    ex = http_request(base_url, "GET", path, timeout=timeout, accept=RAW_ACCEPT)
+    double = bool(ex.headers and ex.headers.get("x-test-double"))
+    if ex.outcome != "RESPONDED":
+        return RawRepresentation("UNAVAILABLE", detail=ex.error, test_double=double)
+    ctype = (ex.headers or {}).get("content-type")
+    if ex.status == 404:
+        return RawRepresentation("NOT_FOUND", 404, content_type=ctype, test_double=double)
+    if ex.status != 200:
+        return RawRepresentation("HTTP_ERROR", ex.status, content_type=ctype, test_double=double)
+    media, params = parse_media_type(ctype)
+    problem = None
+    if media != "text/plain":
+        problem = f"media type {media!r} is not text/plain"
+    elif params.get("charset", "utf-8") not in ("utf-8", "utf8"):
+        problem = f"charset {params.get('charset')!r} is not UTF-8"
+    elif len(ex.body) > RAW_MAX_BYTES:
+        problem = "raw representation exceeds the bound"
+    else:
+        try:
+            ex.body.decode("utf-8", errors="strict")  # validation only; the bytes are not transformed
+        except UnicodeDecodeError:
+            problem = "body is not valid UTF-8"
+    if problem:
+        return RawRepresentation("UNSUPPORTED_REPRESENTATION", 200, ex.body, ctype, problem, double)
+    return RawRepresentation("OK", 200, ex.body, ctype, test_double=double)
 
 
 class RpcUnavailable(RuntimeError):
@@ -88,7 +171,8 @@ class Rpc:
             raise ValueError("the gateway chain reader is read-only")
         self._id += 1
         payload = json.dumps({"jsonrpc": "2.0", "id": self._id, "method": method, "params": params}).encode()
-        ex = http_request(self.url, "POST", "", payload, content_type="application/json", timeout=self.timeout)
+        ex = http_request(self.url, "POST", "", payload, content_type="application/json", timeout=self.timeout,
+                          accept="application/json", _rpc_read=method in self.READ_METHODS)
         if ex.headers and ex.headers.get("x-test-double"):
             self.test_double_observed = True
         if ex.outcome != "RESPONDED" or ex.status != 200:

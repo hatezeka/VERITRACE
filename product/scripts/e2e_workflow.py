@@ -370,6 +370,45 @@ def main() -> int:
                    ("INVALID",), "WRONG_VERSION")
         fault_case("13f [TEST DOUBLE] contradictory Registry receipt route is never VERIFIED",
                    "receipt_route_contradiction", ("INVALID",), "REGISTRY_MISMATCH")
+
+        # MEC04.02: a synthetic reproduction of the historical raw-representation INVALID, then a read-only
+        # requalification through the API. The original INVALID is retained; no Registry or chain write occurs.
+        ctl.http("POST", "/__double/fault", body={"mode": "raw_quoted_mislabelled"})
+        try:
+            body = (f"SYNTHETIC requalification {uuid.uuid4()}").encode()
+            st, b, _ = run.http("POST", "/api/v1/evidence?source_id=lab-host-02&media_type=text/plain", forensic,
+                                body, {"Idempotency-Key": f"e2e-{uuid.uuid4().hex[:16]}"})
+            ev = json.loads(b)["evidence_id"]
+            wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{ev}", custodian)[1]),
+                     lambda d: d.get("state") == "PUBLISHED")
+            iq = json.loads(run.http("POST", f"/api/v1/evidence/{ev}/commitments", custodian)[1])["intent_id"]
+            dq = wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/registry/intents/{iq}", custodian)[1]),
+                          lambda d: d.get("state") in ("INVALID", "VERIFIED"), timeout=40)
+        finally:
+            ctl.http("POST", "/__double/fault", body={"mode": "normal"})
+        writes0 = json.loads(ctl.http("GET", "/__double/requests")[1])
+        rpath = f"/api/v1/registry/intents/{iq}/requalifications"
+        st_a, _, _ = run.http("POST", rpath, auditor, {"reason": "auditor must not be able to requalify"})
+        st_r, rb, _ = run.http("POST", rpath, custodian, {"reason": "MEC04.02 E2E read-only requalification"})
+        rq = json.loads(rb) if st_r == 201 else {}
+        writes1 = json.loads(ctl.http("GET", "/__double/requests")[1])
+        dq2 = json.loads(run.http("GET", f"/api/v1/registry/intents/{iq}", auditor)[1])
+        no_writes = all(writes0[k] == writes1[k] for k in ("tar_posts", "tar_puts", "transactions"))
+        run.record("13g [TEST DOUBLE] quoted raw bytes are an exact-byte mismatch (historical INVALID reproduced)",
+                   "INVALID (REGISTRY_MISMATCH)", f"{dq.get('state')} ({dq.get('reason')})",
+                   dq.get("state") == "INVALID" and dq.get("reason") == "REGISTRY_MISMATCH")
+        run.record("13h [TEST DOUBLE] read-only requalification: new record, original INVALID retained, zero writes",
+                   "404/201 REQUALIFIED_SIMULATED INVALID genuine=False writes=0",
+                   f"{st_a}/{st_r} {rq.get('outcome')} {dq2.get('state')} "
+                   f"genuine={dq2.get('disposition', {}).get('genuine')} writes={0 if no_writes else 'CHANGED'}",
+                   st_a == 404 and st_r == 201 and rq.get("outcome") == "REQUALIFIED_SIMULATED" and
+                   rq.get("dispatches_before") == rq.get("dispatches_after") == 1 and dq2.get("state") == "INVALID"
+                   and dq2.get("disposition", {}).get("genuine") is False and no_writes and
+                   all(x.get("accept") == "text/plain" for x in writes1["raw_requests"][len(writes0["raw_requests"]):]),
+                   requalification=rq, double_writes={"before": {k: writes0[k] for k in ("tar_posts", "tar_puts",
+                                                                                           "transactions")},
+                                                      "after": {k: writes1[k] for k in ("tar_posts", "tar_puts",
+                                                                                         "transactions")}})
     summary = {"steps": len(run.steps), "failures": run.failures, "registry_upstream": upstream,
                "genuine_compellio": genuine,
                "evidence_id": eid, "intent_id": iid, "package_id": pid,

@@ -269,16 +269,22 @@ def test_upgrade_from_published_mec04_applies_0004_only(lab_env):
     conn.execute("SELECT set_config('veritrace.tenant_id', $1, true)", (tid,))
     conn.execute("INSERT INTO vt.tenant (tenant_id, slug, display_name) VALUES ($1,'kept','kept')", (tid,))
     conn.execute("COMMIT")
-    assert migrate.upgrade(conn) == [4]
-    assert migrate.upgrade(conn) == []
-    st = migrate.status(conn)
-    assert st["current"] and st["head"] == 4 and st["applied"] == [1, 2, 3, 4]
-    assert str(conn.execute("SELECT vt.admin_tenant_by_slug('kept') AS t").one()["t"]) == tid  # record kept
-    acl = conn.execute("SELECT array_to_string(proacl, ',') AS a, proowner::regrole::text AS o FROM pg_proc "
-                       "WHERE oid = 'vt.admin_tenant_by_slug(text)'::regprocedure").one()
-    assert acl["o"] == "veritrace_definer" and not any(e.startswith("=") for e in acl["a"].split(","))
-    assert conn.execute("SELECT current_user AS u").one()["u"] == "veritrace_owner"  # RESET ROLE took effect
-    conn.execute("UPDATE vt_meta.schema_migration SET sha256 = 'tampered' WHERE version = 4")
-    with pytest.raises(migrate.MigrationError, match="drift"):
-        migrate.upgrade(conn)
+    # MEC04.02: this test pins the MEC04 -> 0004 step; 0005 is covered by
+    # test_registry_requalification.test_upgrade_from_published_mec04_01_applies_0005_only.
+    migrate.discover = lambda: [m for m in real() if m.version <= 4]
+    try:
+        assert migrate.upgrade(conn) == [4]
+        assert migrate.upgrade(conn) == []
+        st = migrate.status(conn)
+        assert st["current"] and st["head"] == 4 and st["applied"] == [1, 2, 3, 4]
+        assert str(conn.execute("SELECT vt.admin_tenant_by_slug('kept') AS t").one()["t"]) == tid  # record kept
+        acl = conn.execute("SELECT array_to_string(proacl, ',') AS a, proowner::regrole::text AS o FROM pg_proc "
+                           "WHERE oid = 'vt.admin_tenant_by_slug(text)'::regprocedure").one()
+        assert acl["o"] == "veritrace_definer" and not any(e.startswith("=") for e in acl["a"].split(","))
+        assert conn.execute("SELECT current_user AS u").one()["u"] == "veritrace_owner"  # RESET ROLE took effect
+        conn.execute("UPDATE vt_meta.schema_migration SET sha256 = 'tampered' WHERE version = 4")
+        with pytest.raises(migrate.MigrationError, match="drift"):
+            migrate.upgrade(conn)
+    finally:
+        migrate.discover = real
     conn.close()

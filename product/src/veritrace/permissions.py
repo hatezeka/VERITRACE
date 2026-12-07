@@ -25,6 +25,8 @@ OPERATIONS: dict[str, tuple[str, frozenset[str]]] = {
     "registry.request": ("CAP-12-01", frozenset({"request"})),
     "registry.read": ("CAP-12-01", frozenset({"request", "read"})),
     "registry.reconcile": ("CAP-12-01", frozenset({"request"})),
+    # MEC04.02: read-only re-observation of a terminal intent; same grant as reconciliation (custodian)
+    "registry.requalify": ("CAP-12-01", frozenset({"request"})),
     "package.request": ("CAP-23-02", frozenset({"request", "prepare"})),
     "package.approve": ("CAP-23-02", frozenset({"approve"})),
     "package.release": ("CAP-23-02", frozenset({"release"})),

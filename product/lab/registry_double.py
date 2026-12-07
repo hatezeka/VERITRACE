@@ -38,7 +38,45 @@ FAULTS = {"normal", "ack_without_commit", "timeout_after_commit", "wrong_reporte
           "registry_500_after_commit", "receipt_reverted", "receipt_missing", "receipt_wrong_tx",
           "receipt_wrong_contract", "receipt_block_mismatch", "event_wrong_topic", "event_wrong_checksum",
           "event_wrong_index", "repeated_checksum", "noncanonical_block", "wrong_registry_version",
-          "receipt_route_missing", "receipt_route_contradiction", "wrong_owner", "creation_checksum_mismatch"}
+          "receipt_route_missing", "receipt_route_contradiction", "wrong_owner", "creation_checksum_mismatch",
+          # MEC04.02 read-time faults on the two raw routes (applied when the route is read, not at commit)
+          "raw_json_regardless_of_accept", "raw_quoted_mislabelled", "raw_wrong_media_type", "raw_non_utf8_charset",
+          "raw_no_content_type", "raw_trailing_newline", "raw_routes_missing", "raw_invalid_utf8"}
+
+
+def negotiate_string_result(accept: str | None) -> str:
+    """TEST DOUBLE emulation of ASP.NET Core's default output-formatter choice for ActionResult<string>.
+
+    Basis: the pinned upstream raw actions return ``Ok(string)`` (TARController.GetRawByIdAndVersion,
+    TARReceiptController.GetRawByReceiptId at DCAP.Web@341ddd7a). 63 genuine P04 reads with
+    ``Accept: text/plain`` returned ``text/plain; charset=utf-8`` with the exact bytes, and Codex Local reported
+    quoted JSON under a JSON-first Accept (CODEX.LOCAL.GENUINE.03; not available in Cloud). The rules below are
+    an emulation of that behaviour, not upstream code: no Accept or ``*/*`` gives text; otherwise the first
+    acceptable media type in quality order decides; and if no type is acceptable, the string formatter is used.
+    Returns "text" or "json"."""
+    if not accept:
+        return "text"
+    entries = []
+    for i, part in enumerate(accept.split(",")):
+        bits = [b.strip() for b in part.split(";")]
+        q = 1.0
+        for b in bits[1:]:
+            if b.lower().startswith("q="):
+                try:
+                    q = float(b[2:])
+                except ValueError:
+                    q = 0.0
+        entries.append((-q, i, bits[0].lower()))
+    if any(mt == "*/*" for _, _, mt in entries):
+        return "text"
+    for negq, _, mt in sorted(entries):
+        if negq == 0:
+            continue
+        if mt in ("text/plain", "text/*"):
+            return "text"
+        if mt in ("application/json", "text/json", "application/*") or mt.endswith("+json"):
+            return "json"
+    return "text"
 
 
 def _h(*parts) -> str:
@@ -63,6 +101,10 @@ class State:
         self.contracts: dict[str, dict] = {}
         self.tars: dict[str, list[dict]] = {}
         self.fault = "normal"
+        self.tar_posts = 0           # Registry writes received (POST /api/v1/TAR)
+        self.tar_puts = 0            # Registry updates received (PUT /api/v1/TAR/{id}); the product sends none
+        self.raw_requests: list = []  # Accept headers seen on the two raw routes
+        self.structured_accepts: list = []
         self.timeout_seconds = 0.0
 
     @property
@@ -127,7 +169,8 @@ def _registry_handler(st: State):
         def _send(self, status: int, body: bytes, ctype="application/json"):
             self.send_response(status)
             self.send_header(*BANNER)
-            self.send_header("Content-Type", ctype)
+            if ctype is not None:
+                self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -139,16 +182,48 @@ def _registry_handler(st: State):
                         return tar_id, v, rec
             return None
 
+        def _raw(self, route: str, raw: bytes):
+            """A raw route: ActionResult<string>, content-negotiated (see negotiate_string_result)."""
+            accept = self.headers.get("Accept")
+            with st.lock:
+                st.raw_requests.append({"route": route, "accept": accept})
+            f = st.fault
+            if f == "raw_routes_missing":
+                return self._send(404, b'{"title":"Not Found","status":404}')
+            text = raw.decode("utf-8")
+            quoted = json.dumps(text).encode()  # System.Text.Json-like string literal (ASCII-escaped)
+            negotiated_json = negotiate_string_result(accept) == "json"
+            if f == "raw_json_regardless_of_accept" or (not f.startswith("raw_") and negotiated_json):
+                return self._send(200, quoted, "application/json; charset=utf-8")
+            if f == "raw_quoted_mislabelled":
+                return self._send(200, quoted, "text/plain; charset=utf-8")
+            if f == "raw_wrong_media_type":
+                return self._send(200, raw, "text/html; charset=utf-8")
+            if f == "raw_non_utf8_charset":
+                return self._send(200, raw, "text/plain; charset=iso-8859-1")
+            if f == "raw_no_content_type":
+                return self._send(200, raw, None)
+            if f == "raw_trailing_newline":
+                return self._send(200, raw + b"\n", "text/plain; charset=utf-8")
+            if f == "raw_invalid_utf8":
+                return self._send(200, raw + b"\xff", "text/plain; charset=utf-8")
+            return self._send(200, raw, "text/plain; charset=utf-8")
+
         def do_GET(self):
             if self.path.startswith("/swagger/"):
                 return self._send(200, b'{"openapi":"3.0.1","info":{"title":"TEST DOUBLE"}}')
+            if self.path == "/__double/requests":
+                with st.lock:
+                    doc = {"tar_posts": st.tar_posts, "tar_puts": st.tar_puts, "transactions": len(st.txs),
+                           "raw_requests": list(st.raw_requests), "structured_accepts": list(st.structured_accepts)}
+                return self._send(200, json.dumps(doc).encode())
             for prefix, raw in (("/api/v1/TAR/version/raw/", True),):
                 if self.path.startswith(prefix):
                     tar_id, _, ver = unquote(self.path[len(prefix):]).rpartition(":")
                     versions = st.tars.get(tar_id)
                     if not versions or not ver.isdigit() or not 1 <= int(ver) <= len(versions):
                         return self._send(404, b'{"title":"Not Found","status":404}')
-                    return self._send(200, versions[int(ver) - 1]["raw"], "text/plain; charset=utf-8")
+                    return self._raw("version/raw", versions[int(ver) - 1]["raw"])
             for prefix in ("/api/v1/TAR/receipt/raw/", "/api/v1/TAR/receipt/"):
                 if self.path.startswith(prefix):
                     found = self._by_receipt(self.path[len(prefix):])
@@ -156,7 +231,9 @@ def _registry_handler(st: State):
                         return self._send(404, b"")
                     tar_id, v, rec = found
                     if prefix.endswith("raw/"):
-                        return self._send(200, rec["raw"], "text/plain; charset=utf-8")
+                        return self._raw("receipt/raw", rec["raw"])
+                    with st.lock:
+                        st.structured_accepts.append({"route": "receipt", "accept": self.headers.get("Accept")})
                     env = self._envelope(tar_id, v, rec)
                     if st.fault == "receipt_route_contradiction":
                         env["version"] = v + 1
@@ -182,6 +259,8 @@ def _registry_handler(st: State):
                 return self._send(404, b"{}")
             if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
                 return self._send(415, b"")
+            with st.lock:
+                st.tar_posts += 1
             try:
                 data = json.loads(body)
             except ValueError:
@@ -203,6 +282,12 @@ def _registry_handler(st: State):
             if st.fault == "registry_500_after_commit":
                 return self._send(500, b"")
             return self._send(201, json.dumps(env).encode())
+
+        def do_PUT(self):
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            with st.lock:
+                st.tar_puts += 1
+            return self._send(405, b'{"title":"updates are not supported by the TEST DOUBLE"}')
 
         @staticmethod
         def _envelope(tar_id, version, rec):

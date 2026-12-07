@@ -30,19 +30,51 @@ STAGE_CHECK = {"network": "network_identity", "event": "event_binding", "receipt
                "confirmation": "confirmation"}
 
 
-def _registry_get(base: str, path: str, seen: dict) -> tuple[int | None, bytes]:
+RAW_ACCEPT = "text/plain"          # the raw routes return ActionResult<string>; JSON-first yields a quoted string
+JSON_ACCEPT = "application/json"   # structured routes (receipt model)
+RAW_LIMIT = 1 << 20
+
+
+def _registry_get(base: str, path: str, seen: dict, accept: str = JSON_ACCEPT) -> tuple[int | None, bytes, str | None]:
     u = urlsplit(base)
     conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=10)
     try:
-        conn.request("GET", (u.path.rstrip("/") + path))
+        conn.request("GET", (u.path.rstrip("/") + path), headers={"Accept": accept,
+                                                                  "User-Agent": "veritrace-verify/0.4"})
         r = conn.getresponse()
         if r.getheader("X-Test-Double"):
             seen["test_double"] = True
-        return r.status, r.read(8 << 20)
+        return r.status, r.read(8 << 20), r.getheader("Content-Type")
     except OSError:
-        return None, b""
+        return None, b"", None
     finally:
         conn.close()
+
+
+def _raw_get(base: str, path: str, seen: dict, observed: dict, label: str) -> tuple[str, bytes]:
+    """Independent raw-route retrieval: explicit text/plain, then the representation must be text/plain UTF-8.
+
+    Returns (status, exact body). The body is never unquoted, decoded into another form, normalized or
+    trimmed. Status: OK, UNAVAILABLE, NOT_FOUND, HTTP_ERROR or UNSUPPORTED_REPRESENTATION."""
+    st, body, ctype = _registry_get(base, path, seen, accept=RAW_ACCEPT)
+    observed[f"{label}_http_status"], observed[f"{label}_content_type"] = st, ctype
+    if st is None:
+        return "UNAVAILABLE", b""
+    if st == 404:
+        return "NOT_FOUND", b""
+    if st != 200:
+        return "HTTP_ERROR", b""
+    parts = [x.strip() for x in (ctype or "").split(";")]
+    params = {k.strip().lower(): v.strip().strip('"').lower() for k, _, v in (x.partition("=") for x in parts[1:])}
+    ok = parts[0].lower() == "text/plain" and params.get("charset", "utf-8") in ("utf-8", "utf8") and \
+        len(body) <= RAW_LIMIT
+    if ok:
+        try:
+            body.decode("utf-8", errors="strict")
+        except UnicodeDecodeError:
+            ok = False
+    observed[f"{label}_sha256"] = hashlib.sha256(body).hexdigest()
+    return ("OK" if ok else "UNSUPPORTED_REPRESENTATION"), body
 
 
 def _registry_crosscheck(net: dict, tar_id: str, version: int, payload: bytes, commitment: str,
@@ -53,13 +85,17 @@ def _registry_crosscheck(net: dict, tar_id: str, version: int, payload: bytes, c
     if not isinstance(receipt_id, str) or len(receipt_id) != 36:
         return "MISSING", "MISSING_REGISTRY_REFERENCE", {}
     observed: dict = {}
-    st, body = _registry_get(base, f"/api/v1/TAR/version/raw/{quote(tar_id, safe='')}:{version}", seen)
-    if st is None:
+    if version != 1:
+        return "INVALID", "REGISTRY_MISMATCH", dict(observed, reason="a CREATE must be Registry version 1")
+    status, body = _raw_get(base, f"/api/v1/TAR/version/raw/{quote(tar_id, safe='')}:{version}", seen, observed,
+                            "version_raw")
+    if status == "UNAVAILABLE":
         return "UNAVAILABLE", "REGISTRY_UNAVAILABLE", observed
-    observed["version_raw_status"] = st
-    if st != 200 or body.strip(b" \t\r\n") != payload:
+    if status == "UNSUPPORTED_REPRESENTATION":
+        return "UNAVAILABLE", "REGISTRY_REPRESENTATION_UNSUPPORTED", dict(observed, route="version/raw")
+    if status != "OK" or body != payload:  # exact bytes; no trimming or unquoting
         return "INVALID", "REGISTRY_MISMATCH", dict(observed, route="version/raw")
-    st, body = _registry_get(base, f"/api/v1/TAR/receipt/{receipt_id}", seen)
+    st, body, _ct = _registry_get(base, f"/api/v1/TAR/receipt/{receipt_id}", seen)
     observed["receipt_status"] = st
     if st is None:
         return "UNAVAILABLE", "REGISTRY_UNAVAILABLE", observed
@@ -73,11 +109,99 @@ def _registry_crosscheck(net: dict, tar_id: str, version: int, payload: bytes, c
         same = False
     if not same:
         return "INVALID", "REGISTRY_REFERENCE_CONTRADICTION", dict(observed, route="receipt")
-    st, body = _registry_get(base, f"/api/v1/TAR/receipt/raw/{receipt_id}", seen)
-    if st != 200 or body.strip(b" \t\r\n") != payload:
-        return ("UNAVAILABLE", "REGISTRY_UNAVAILABLE", observed) if st is None else \
-            ("INVALID", "REGISTRY_MISMATCH", dict(observed, route="receipt/raw"))
+    status, body = _raw_get(base, f"/api/v1/TAR/receipt/raw/{receipt_id}", seen, observed, "receipt_raw")
+    if status == "UNAVAILABLE":
+        return "UNAVAILABLE", "REGISTRY_UNAVAILABLE", observed
+    if status == "UNSUPPORTED_REPRESENTATION":
+        return "UNAVAILABLE", "REGISTRY_REPRESENTATION_UNSUPPORTED", dict(observed, route="receipt/raw")
+    if status != "OK" or body != payload:
+        return "INVALID", "REGISTRY_MISMATCH", dict(observed, route="receipt/raw")
     return "VALID", "MATCH", observed
+
+
+def assess_external(rep: Report, cid: str, *, trust: dict, tar_id: str, version_in, payload: bytes, env: dict,
+                    produced, profile: str, offline: bool, producer_required: bool = True) -> bool:
+    """Independent external assessment of one CREATE commitment (shared by package and standalone checks).
+
+    Re-derives everything from the chain and the Registry; nothing reported by the producer or the gateway
+    is trusted. Returns True only if every mandatory external check holds."""
+    commitment = hashlib.sha256(payload).hexdigest()
+    version = version_in
+    reported = str(env.get("checksum", "")).lower().removeprefix("0x")
+    ok = bool(env) and reported == commitment and env.get("id") == tar_id and env.get("version") == version
+    rep.add(f"{cid}_registry_reported_checksum", "VALID" if ok else ("MISSING" if not env else "INVALID"),
+            "MATCH" if ok else ("MISSING_EVIDENCE" if not env else "REGISTRY_MISMATCH"),
+            "retained Registry write response names this record, version 1 and the exact commitment")
+    try:
+        parts = tar_id.split(":")
+        tar_chain, address = int(parts[2].removeprefix("eip155.")), parts[3].lower()
+    except (IndexError, ValueError, KeyError):
+        rep.add(f"{cid}_network_identity", "INVALID", "INVALID_REFERENCE", "malformed TAR identifier")
+        return False
+    net = next((x for x in trust.get("networks", []) if x.get("chain_id") == tar_chain), None)
+    if net is None:
+        rep.add(f"{cid}_network_identity", "UNTRUSTED", "UNTRUSTED_NETWORK", f"chain {tar_chain} is not trusted")
+        return False
+    if offline:
+        rep.add(f"{cid}_network_identity", "UNAVAILABLE", "OFFLINE", "offline mode: chain and Registry not read")
+        return False
+    seen = {"test_double": False}
+
+    def call(method, params, _net=net, _seen=seen):
+        try:
+            return rpc_call(_net["rpc_url"], method, params, seen=_seen)
+        except RpcError as e:
+            raise chainbind.ChainUnavailable(str(e)) from e
+    outcome, reason, obs = chainbind.derive(call, net, address, commitment)
+    reached = obs.get("stage", "network")
+    for stage in STAGES:  # report each stage separately (MEC04 section 19)
+        name = f"{cid}_{STAGE_CHECK[stage]}"
+        if STAGES.index(stage) < STAGES.index(reached):
+            rep.add(name, "VALID", "MATCH", f"{stage} verified independently")
+        elif stage == reached:
+            rep.add(name, outcome, reason, f"{stage}: {reason}", **{k: v for k, v in obs.items() if k != "stage"})
+        else:
+            rep.add(name, "NOT_APPLICABLE", "MATCH", required=False, detail=f"not evaluated after {reached} result")
+    chain_ok = outcome == "VALID"
+    # Producer references are compared with the independent derivation and never trusted on their own.
+    keys = ("tx_hash", "block_hash", "block_number", "log_index", "chain_index", "genesis_hash")
+    if produced is None and not producer_required:
+        rep.add(f"{cid}_producer_reference", "NOT_APPLICABLE", "MATCH", required=False,
+                detail="standalone check: no producer chain evidence supplied")
+    elif produced is None:
+        rep.add(f"{cid}_producer_reference", "MISSING", "MISSING_EVIDENCE", "package lacks chain-evidence.json")
+    elif chain_ok:
+        diff = {k: (produced.get(k), obs.get(k)) for k in keys if produced.get(k) != obs.get(k)}
+        rep.add(f"{cid}_producer_reference", "INVALID" if diff else "VALID",
+                "CONTRADICTORY_PRODUCER_REFERENCE" if diff else "MATCH",
+                "package-supplied chain references equal the independent derivation", differences=diff)
+    else:
+        rep.add(f"{cid}_producer_reference", "NOT_APPLICABLE", "MATCH", required=False,
+                detail="not compared: chain binding did not succeed")
+    r_out, r_reason, r_obs = _registry_crosscheck(net, tar_id, version, payload, commitment,
+                                                  env.get("receipt"), seen)
+    rep.add(f"{cid}_registry_crosscheck", r_out, r_reason,
+            "Registry version, receipt and receipt-raw routes resolve to the same record and bytes", **r_obs)
+    declared = net.get("kind")
+    effective = "TEST_DOUBLE" if (seen["test_double"] or declared == "TEST_DOUBLE") else (declared or "UNDECLARED")
+    rep.network.append({"chain_id": obs.get("chain_id"), "head": obs.get("head"), "genesis_hash": obs.get(
+        "genesis_hash"), "address": address, "declared_kind": declared, "test_double_observed": seen["test_double"],
+        "effective_kind": effective})
+    if declared == "GENUINE" and seen["test_double"]:
+        rep.add(f"{cid}_upstream_kind", "UNTRUSTED", "SIMULATED_NETWORK_DECLARED_GENUINE",
+                "trust configuration declares this network GENUINE but it identifies itself as a TEST DOUBLE")
+        return False
+    if effective == "GENUINE":
+        rep.add(f"{cid}_upstream_kind", "VALID", "MATCH", "network declared GENUINE in trust configuration")
+    elif effective == "TEST_DOUBLE" and profile == "simulated-anchor":
+        rep.add(f"{cid}_upstream_kind", "VALID", "MATCH",
+                "SIMULATED: TEST DOUBLE network accepted only under --profile simulated-anchor")
+        rep.simulated_anchor = True
+    else:
+        rep.add(f"{cid}_upstream_kind", "INDETERMINATE", "SIMULATED_OR_UNDECLARED_NETWORK",
+                f"{effective} network cannot satisfy genuine anchoring")
+        return False
+    return chain_ok and r_out == "VALID" and ok
 
 
 def verify_commitments_v1(files, inv, trust, manifest, h_m, incl, rep: Report, *, profile: str, offline: bool):
@@ -110,80 +234,8 @@ def verify_commitments_v1(files, inv, trust, manifest, h_m, incl, rep: Report, *
             continue
         rep.add(f"{cid}_payload_binding", "VALID" if bound else "INVALID", "MATCH" if bound else "CONTENT_MISMATCH",
                 "submitted Registry payload binds the internal subject digest")
-        commitment = hashlib.sha256(payload).hexdigest()
-        version = binding.get("registry_version")
-        reported = str(env.get("checksum", "")).lower().removeprefix("0x")
-        ok = bool(env) and reported == commitment and env.get("id") == binding["tar_id"] and env.get("version") == version
-        rep.add(f"{cid}_registry_reported_checksum", "VALID" if ok else ("MISSING" if not env else "INVALID"),
-                "MATCH" if ok else ("MISSING_EVIDENCE" if not env else "REGISTRY_MISMATCH"),
-                "retained Registry write response names this record, version 1 and the exact commitment")
-        try:
-            parts = binding["tar_id"].split(":")
-            tar_chain, address = int(parts[2].removeprefix("eip155.")), parts[3].lower()
-        except (IndexError, ValueError, KeyError):
-            rep.add(f"{cid}_network_identity", "INVALID", "INVALID_REFERENCE", "malformed TAR identifier")
-            continue
-        net = next((x for x in trust.get("networks", []) if x.get("chain_id") == tar_chain), None)
-        if net is None:
-            rep.add(f"{cid}_network_identity", "UNTRUSTED", "UNTRUSTED_NETWORK", f"chain {tar_chain} is not trusted")
-            continue
-        if offline:
-            rep.add(f"{cid}_network_identity", "UNAVAILABLE", "OFFLINE", "offline mode: chain and Registry not read")
-            continue
-        seen = {"test_double": False}
-
-        def call(method, params, _net=net, _seen=seen):
-            try:
-                return rpc_call(_net["rpc_url"], method, params, seen=_seen)
-            except RpcError as e:
-                raise chainbind.ChainUnavailable(str(e)) from e
-        outcome, reason, obs = chainbind.derive(call, net, address, commitment)
-        reached = obs.get("stage", "network")
-        for stage in STAGES:  # report each stage separately (MEC04 section 19)
-            name = f"{cid}_{STAGE_CHECK[stage]}"
-            if STAGES.index(stage) < STAGES.index(reached):
-                rep.add(name, "VALID", "MATCH", f"{stage} verified independently")
-            elif stage == reached:
-                rep.add(name, outcome, reason, f"{stage}: {reason}", **{k: v for k, v in obs.items() if k != "stage"})
-            else:
-                rep.add(name, "NOT_APPLICABLE", "MATCH", required=False, detail=f"not evaluated after {reached} result")
-        chain_ok = outcome == "VALID"
-        # Producer references are compared with the independent derivation and never trusted on their own.
-        keys = ("tx_hash", "block_hash", "block_number", "log_index", "chain_index", "genesis_hash")
-        if produced is None:
-            rep.add(f"{cid}_producer_reference", "MISSING", "MISSING_EVIDENCE", "package lacks chain-evidence.json")
-        elif chain_ok:
-            diff = {k: (produced.get(k), obs.get(k)) for k in keys if produced.get(k) != obs.get(k)}
-            rep.add(f"{cid}_producer_reference", "INVALID" if diff else "VALID",
-                    "CONTRADICTORY_PRODUCER_REFERENCE" if diff else "MATCH",
-                    "package-supplied chain references equal the independent derivation", differences=diff)
-        else:
-            rep.add(f"{cid}_producer_reference", "NOT_APPLICABLE", "MATCH", required=False,
-                    detail="not compared: chain binding did not succeed")
-        r_out, r_reason, r_obs = _registry_crosscheck(net, binding["tar_id"], version, payload, commitment,
-                                                      env.get("receipt"), seen)
-        rep.add(f"{cid}_registry_crosscheck", r_out, r_reason,
-                "Registry version, receipt and receipt-raw routes resolve to the same record and bytes", **r_obs)
-        declared = net.get("kind")
-        effective = "TEST_DOUBLE" if (seen["test_double"] or declared == "TEST_DOUBLE") else (declared or "UNDECLARED")
-        rep.network.append({"chain_id": obs.get("chain_id"), "head": obs.get("head"), "genesis_hash": obs.get(
-            "genesis_hash"), "address": address, "declared_kind": declared, "test_double_observed": seen["test_double"],
-            "effective_kind": effective})
-        if declared == "GENUINE" and seen["test_double"]:
-            rep.add(f"{cid}_upstream_kind", "UNTRUSTED", "SIMULATED_NETWORK_DECLARED_GENUINE",
-                    "trust configuration declares this network GENUINE but it identifies itself as a TEST DOUBLE")
-            continue
-        if effective == "GENUINE":
-            rep.add(f"{cid}_upstream_kind", "VALID", "MATCH", "network declared GENUINE in trust configuration")
-        elif effective == "TEST_DOUBLE" and profile == "simulated-anchor":
-            rep.add(f"{cid}_upstream_kind", "VALID", "MATCH",
-                    "SIMULATED: TEST DOUBLE network accepted only under --profile simulated-anchor")
-            rep.simulated_anchor = True
-        else:
-            rep.add(f"{cid}_upstream_kind", "INDETERMINATE", "SIMULATED_OR_UNDECLARED_NETWORK",
-                    f"{effective} network cannot satisfy genuine anchoring")
-            continue
-        if chain_ok and r_out == "VALID" and bound and ok:
+        if assess_external(rep, cid, trust=trust, tar_id=binding["tar_id"], version_in=binding.get("registry_version"),
+                           payload=payload, env=env, produced=produced, profile=profile, offline=offline) and bound:
             anchored_by.append(stype)
     if "MERKLE_BATCH" in anchored_by and incl is None:
         anchored_by.remove("MERKLE_BATCH")
@@ -194,3 +246,30 @@ def verify_commitments_v1(files, inv, trust, manifest, h_m, incl, rep: Report, *
         rep.add("evidence_anchored", "MISSING" if not commitments else "INDETERMINATE",
                 "MISSING_EVIDENCE" if not commitments else "CONTRACT_UNRESOLVED",
                 "no fully bound external commitment covers this manifest")
+
+
+def verify_commitment_standalone(trust: dict, *, tar_id: str, version: int, payload: bytes, write_response: dict,
+                                 profile: str) -> Report:
+    """MEC04.02: independent verification of one Registry CREATE without a package.
+
+    Inputs are the exact submitted payload bytes, the retained Registry write response and the TAR identity,
+    for example a calibration commitment the gateway once classified INVALID. Every mandatory external check
+    is re-derived from the chain and the Registry: network identity, event, receipt, confirmation, the
+    Registry cross-check including both raw routes, and the PUB-01 network kind. The gateway's verdict is
+    neither read nor trusted."""
+    rep = Report(profile)
+    rep.package_schema = "standalone-commitment"
+    try:
+        _strict_canonical(payload)
+        admitted = payload == payload.strip(b" \t\r\n") and not payload.startswith(b"\xef\xbb\xbf")
+    except (jcs.JCSError, ValueError):
+        admitted = False
+    rep.add("commitment_payload_admitted", "VALID" if admitted else "INVALID", "MATCH" if admitted else
+            "MALFORMED_INPUT", "payload bytes are an admitted JSON object without outer whitespace",
+            payload_sha256=hashlib.sha256(payload).hexdigest(), bytes=len(payload))
+    env = {k.lower(): v for k, v in (write_response or {}).items()}
+    bound = assess_external(rep, "commitment_1", trust=trust, tar_id=tar_id, version_in=version, payload=payload,
+                            env=env, produced=None, profile=profile, offline=False, producer_required=False)
+    rep.add("commitment_bound", "VALID" if bound else "INDETERMINATE", "MATCH" if bound else "CONTRACT_UNRESOLVED",
+            "every mandatory external check holds for this commitment")
+    return rep

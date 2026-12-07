@@ -30,11 +30,11 @@ from veritrace_math import jcs
 from .. import audit
 from ..config import Settings
 from ..db.pool import Database
-from ..errors import NotVisible, StateNotReady
+from ..errors import BadRequest, Conflict, NotVisible, StateNotReady
 from . import assurance as A
 from . import binding as B
 from . import commitment as C
-from .transport import Rpc, RpcUnavailable, http_request
+from .transport import Rpc, RpcUnavailable, fetch_raw, http_request, read_only
 
 EVIDENCE_PROFILE = "veritrace.evidence-manifest"
 BATCH_PROFILE = "veritrace.merkle-evidence-batch"
@@ -261,9 +261,20 @@ class RegistryGateway:
                 out["test_double_observed"] = True
             return ex
 
+        def raw(path: str):
+            r = fetch_raw(self.s.registry_base_url, path, timeout=self.s.registry_timeout_seconds)
+            if r.test_double:
+                out["test_double_observed"] = True
+            out.setdefault("raw_routes", []).append({"route": path.split("/api/v1/TAR/")[-1].split("/")[0] + "/raw",
+                                                     "accept": "text/plain", "status": r.status,
+                                                     "http_status": r.http_status, "content_type": r.content_type,
+                                                     "sha256": hashlib.sha256(r.body).hexdigest() if r.body else None,
+                                                     "bytes": len(r.body), "detail": r.detail})
+            return r
+
         def fail(kind: str, detail) -> None:
             out["problems"].append({"kind": kind, "detail": detail})
-            rank = {"MATCH": 0, "UNAVAILABLE": 1, "MISSING_REFERENCE": 2, "MISMATCH": 3}
+            rank = {"MATCH": 0, "UNAVAILABLE": 1, "UNSUPPORTED": 2, "MISSING_REFERENCE": 3, "MISMATCH": 4}
             if rank[kind] > rank[out["outcome"]]:
                 out["outcome"] = kind
         if registry_version != 1:
@@ -271,16 +282,26 @@ class RegistryGateway:
         history = []
         bound = min(registry_version, self.s.registry_history_bound)
         for v in range(1, bound + 1):
-            ex = get(f"/api/v1/TAR/version/raw/{quote(tar_id, safe='')}:{v}")
-            if ex.outcome != "RESPONDED" or ex.status != 200:
-                fail("UNAVAILABLE", {"route": "version/raw", "version": v, "outcome": ex.outcome, "status": ex.status})
+            r = raw(f"/api/v1/TAR/version/raw/{quote(tar_id, safe='')}:{v}")
+            if r.status == "UNSUPPORTED_REPRESENTATION":
+                fail("UNSUPPORTED", {"route": "version/raw", "version": v, "content_type": r.content_type,
+                                     "reason": r.detail})
                 history = None
                 break
-            history.append(hashlib.sha256(C.root_slice(ex.body)).hexdigest())
+            if r.status != "OK":
+                fail("UNAVAILABLE", {"route": "version/raw", "version": v, "status": r.status,
+                                     "http_status": r.http_status})
+                history = None
+                break
+            # Exact bytes: the Registry returns the stored root-element text, and admitted payloads carry no
+            # outer whitespace, so no trimming, unquoting or normalization is applied (P04.03L lexical rule).
+            history.append(hashlib.sha256(r.body).hexdigest())
             if v == registry_version:
-                out["version_raw_matches_payload"] = C.root_slice(ex.body) == payload
+                out["version_raw_matches_payload"] = r.body == payload
                 if not out["version_raw_matches_payload"]:
-                    fail("MISMATCH", {"route": "version/raw", "reason": "bytes differ from submitted payload"})
+                    fail("MISMATCH", {"route": "version/raw", "reason": "bytes differ from submitted payload",
+                                      "observed_sha256": hashlib.sha256(r.body).hexdigest(),
+                                      "expected_sha256": commitment})
         if registry_version > bound:
             fail("UNAVAILABLE", {"reason": "Registry history beyond configured bound"})
         out["history_sha256"] = history
@@ -311,11 +332,16 @@ class RegistryGateway:
             out["receipt_route_matches"] = same
             if not same:
                 fail("MISMATCH", {"route": "receipt", "reason": "receipt reference resolves to a different record"})
-        ex = get(f"/api/v1/TAR/receipt/raw/{receipt_id}")
-        if ex.outcome != "RESPONDED" or ex.status != 200:
-            fail("UNAVAILABLE", {"route": "receipt/raw", "outcome": ex.outcome, "status": ex.status})
-        elif C.root_slice(ex.body) != payload:
-            fail("MISMATCH", {"route": "receipt/raw", "reason": "bytes differ from submitted payload"})
+        r = raw(f"/api/v1/TAR/receipt/raw/{receipt_id}")
+        if r.status == "UNSUPPORTED_REPRESENTATION":
+            fail("UNSUPPORTED", {"route": "receipt/raw", "content_type": r.content_type, "reason": r.detail})
+        elif r.status == "NOT_FOUND":
+            fail("MISMATCH", {"route": "receipt/raw", "reason": "receipt reference does not resolve"})
+        elif r.status != "OK":
+            fail("UNAVAILABLE", {"route": "receipt/raw", "status": r.status, "http_status": r.http_status})
+        elif r.body != payload:
+            fail("MISMATCH", {"route": "receipt/raw", "reason": "bytes differ from submitted payload",
+                              "observed_sha256": hashlib.sha256(r.body).hexdigest(), "expected_sha256": commitment})
         return out
 
     def observe(self, tar_id: str, registry_version: int, payload: bytes,
@@ -358,6 +384,8 @@ class RegistryGateway:
             outcome, obs["contract_identity"] = C.INDETERMINATE, "NON_UNIQUE"
         elif bc in B.RETRYABLE:
             outcome = bc
+        elif reg["outcome"] == "UNSUPPORTED":
+            outcome = C.REGISTRY_REPRESENTATION_UNSUPPORTED  # never INVALID, never VERIFIED
         elif reg["outcome"] in ("UNAVAILABLE", "MISSING_REFERENCE"):
             outcome = C.REGISTRY_UNAVAILABLE
         else:
@@ -526,6 +554,146 @@ class RegistryGateway:
         with self.db.tenant_tx(tenant_id) as t:
             return [self._intent_view(r) for r in t.q("SELECT * FROM vt.reg_intent ORDER BY created_at DESC LIMIT 200")]
 
+    # ------------------------------------------------------------------ MEC04.02 read-only requalification
+    REQUALIFIABLE_STATES = ("INVALID",)
+    STALE_REQUALIFICATION = dt.timedelta(minutes=10)
+
+    def requalify(self, tenant_id: str, principal_id: str, intent_id: str, *, reason: str,
+                  correlation_id: str) -> dict:
+        """Re-run every mandatory independent check of an already dispatched CREATE, strictly read-only.
+
+        The terminal intent, its attempts and its bindings are left untouched: the original verdict is the
+        historical record. The result is a new linked record in vt.reg_requalification. Nothing here can
+        write to the Registry or the chain: the observation runs inside transport.read_only(), the gateway
+        dispatch path is never called, and the DISPATCH count is checked before and after."""
+        reason = (reason or "").strip()
+        if not 10 <= len(reason) <= 2000:
+            raise BadRequest("a requalification reason of 10 to 2000 characters is required")
+        rid = str(uuid.uuid4())
+        with self.db.tenant_tx(tenant_id) as t:
+            it = t.one("SELECT * FROM vt.reg_intent WHERE intent_id = $1 FOR UPDATE", intent_id)
+            if it is None:
+                raise NotVisible()
+            if it["state"] not in self.REQUALIFIABLE_STATES:
+                raise Conflict(f"only a terminal {'/'.join(self.REQUALIFIABLE_STATES)} intent can be requalified; "
+                               f"this intent is {it['state']}")
+            if not it["tar_id"] or not it["payload"]:
+                raise Conflict("the intent has no Registry record to re-observe")
+            t.run("UPDATE vt.reg_requalification SET status = 'ABORTED', completed_at = now() WHERE intent_id = $1 "
+                  "AND status = 'RUNNING' AND started_at < now() - $2::interval", intent_id,
+                  f"{int(self.STALE_REQUALIFICATION.total_seconds())} seconds")
+            if t.one("SELECT 1 AS x FROM vt.reg_requalification WHERE intent_id = $1 AND status = 'RUNNING'",
+                     intent_id):
+                raise Conflict("a requalification of this intent is already running")
+            dispatches = t.one("SELECT count(*) AS n FROM vt.ext_attempt WHERE intent_id = $1 AND kind = 'DISPATCH'",
+                               intent_id)["n"]
+            resp = t.one("SELECT response_body FROM vt.ext_attempt WHERE intent_id = $1 AND response_body IS NOT NULL "
+                         "AND ((kind = 'DISPATCH' AND state = 'RESPONDED' AND http_status IN (200, 201)) OR "
+                         "(kind = 'RECONCILE' AND http_status = 200)) ORDER BY attempt_no DESC LIMIT 1", intent_id)
+            last = t.one("SELECT attempt_id, observations FROM vt.ext_attempt WHERE intent_id = $1 "
+                         "AND kind IN ('OBSERVE','RECONCILE') ORDER BY attempt_no DESC LIMIT 1", intent_id)
+            bind = t.one("SELECT tx_hash, genesis_hash FROM vt.ext_bind WHERE intent_id = $1 "
+                         "ORDER BY observed_at DESC NULLS LAST LIMIT 1", intent_id)
+            envelope = None
+            if resp and resp["response_body"]:
+                try:
+                    envelope = json.loads(resp["response_body"])
+                except ValueError:
+                    envelope = None
+            if not isinstance(envelope, dict):
+                raise Conflict("no acknowledged Registry record (write response) is retained for this intent")
+            orig_ev = ((last or {}).get("observations") or {}).get("binding", {}).get("evidence", {}) \
+                if isinstance((last or {}).get("observations"), dict) else {}
+            ref_tx = (bind or {}).get("tx_hash") or orig_ev.get("tx_hash")
+            ref_genesis = (bind or {}).get("genesis_hash") or orig_ev.get("genesis_hash")
+            ref_receipt = _ci(envelope, "receipt")
+            payload_sha = hashlib.sha256(it["payload"]).hexdigest()
+            try:
+                t.run("INSERT INTO vt.reg_requalification (requalification_id, tenant_id, intent_id, requested_by, "
+                      "correlation_id, reason, original_state, original_reason, original_attempt_id, ref_tar_id, "
+                      "ref_registry_version, ref_payload_sha256, ref_receipt_id, ref_tx_hash, ref_genesis_hash, "
+                      "dispatches_before) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)",
+                      rid, tenant_id, intent_id, principal_id, correlation_id, reason, it["state"], it["reason"],
+                      (last or {}).get("attempt_id"), it["tar_id"], it["registry_version"], payload_sha,
+                      ref_receipt if isinstance(ref_receipt, str) else None, ref_tx, ref_genesis, dispatches)
+            except Exception as e:  # unique index: a concurrent requalification won the race
+                if "reg_requalification_one_running" in str(e):
+                    raise Conflict("a requalification of this intent is already running") from e
+                raise
+            audit.append(t, tenant_id=tenant_id, principal_id=principal_id, action="registry.requalify",
+                         resource_type="reg_intent", resource_id=str(intent_id), outcome="PENDING",
+                         correlation_id=correlation_id,
+                         detail={"requalification_id": rid, "original_state": it["state"],
+                                 "original_reason": it["reason"]})
+        outcome, obs = "UNRESOLVED", None
+        try:
+            with read_only():
+                reported = C.parse_registry_checksum(_ci(envelope, "checksum"))
+                obs = self.observe(it["tar_id"], it["registry_version"], it["payload"], reported, envelope)
+            outcome, conflicts = self._requalification_outcome(obs, it, ref_tx, ref_genesis, ref_receipt)
+            obs["reference_conflicts"] = conflicts
+        except Exception as e:  # noqa: BLE001 - any failure leaves the outcome UNRESOLVED, never VERIFIED
+            obs = {"error": f"{type(e).__name__}: {e}"[:500]}
+            outcome = "UNRESOLVED"
+        finally:
+            with self.db.tenant_tx(tenant_id) as t:
+                after = t.one("SELECT count(*) AS n FROM vt.ext_attempt WHERE intent_id = $1 AND kind = 'DISPATCH'",
+                              intent_id)["n"]
+                if after != dispatches:  # cannot happen through this path; recorded and never counted as success
+                    outcome = "UNRESOLVED"
+                    obs = dict(obs or {}, dispatch_count_changed={"before": dispatches, "after": after})
+                t.run("UPDATE vt.reg_requalification SET status = 'COMPLETED', dispatches_after = $2, "
+                      "classification = $3, outcome = $4, observations = $5, completed_at = now() "
+                      "WHERE requalification_id = $1", rid, after, (obs or {}).get("classification"), outcome,
+                      _jsonable(obs or {}))
+                audit.append(t, tenant_id=tenant_id, principal_id=principal_id, action="registry.requalify",
+                             resource_type="reg_intent", resource_id=str(intent_id),
+                             outcome="SUCCESS" if outcome in ("REQUALIFIED_BOUND", "REQUALIFIED_SIMULATED") else "FAILED",
+                             correlation_id=correlation_id,
+                             detail={"requalification_id": rid, "outcome": outcome,
+                                     "classification": (obs or {}).get("classification"),
+                                     "dispatches_before": dispatches, "dispatches_after": after})
+        return self.requalification_detail(tenant_id, rid)
+
+    @staticmethod
+    def _requalification_outcome(obs: dict, it: dict, ref_tx, ref_genesis, ref_receipt) -> tuple[str, list]:
+        ev = (obs.get("binding") or {}).get("evidence") or {}
+        conflicts = []
+        if obs.get("tar_id") != it["tar_id"] or obs.get("registry_version") != it["registry_version"]:
+            conflicts.append("tar_or_version")
+        if ref_tx and ev.get("tx_hash") and ev["tx_hash"] != ref_tx:
+            conflicts.append("transaction")
+        if ref_genesis and ev.get("genesis_hash") and ev["genesis_hash"] != ref_genesis:
+            conflicts.append("genesis")
+        reg_receipt = (obs.get("registry") or {}).get("receipt_id")
+        if ref_receipt and reg_receipt and reg_receipt != ref_receipt:
+            conflicts.append("registry_receipt")
+        # The upstream identity of the original record is historical: a record committed against one upstream
+        # kind is never requalified under another (a double is never promoted to genuine, and vice versa).
+        if obs.get("upstream_kind") != (it.get("upstream_kind") or "UNDECLARED"):
+            conflicts.append("upstream_kind")
+        if conflicts:
+            return "REFERENCE_CONFLICT", conflicts
+        cls = obs.get("classification")
+        if cls == C.VERIFIED_INTEGRITY:
+            return ("REQUALIFIED_BOUND" if obs.get("upstream_kind") == "GENUINE_LAB" else "REQUALIFIED_SIMULATED"), []
+        if cls in C.INVALID_CLASSES:
+            return "STILL_INVALID", []
+        return "UNRESOLVED", []
+
+    def requalification_detail(self, tenant_id: str, requalification_id: str) -> dict:
+        with self.db.tenant_tx(tenant_id) as t:
+            r = t.one("SELECT * FROM vt.reg_requalification WHERE requalification_id = $1", requalification_id)
+        if r is None:
+            raise NotVisible()
+        return _jsonable(r)
+
+    def requalifications(self, t, intent_id: str) -> list[dict]:
+        rows = t.q("SELECT requalification_id, status, outcome, classification, reason, requested_by, original_state, "
+                   "original_reason, ref_tx_hash, dispatches_before, dispatches_after, started_at, completed_at "
+                   "FROM vt.reg_requalification WHERE intent_id = $1 ORDER BY started_at", intent_id)
+        return [_jsonable(r) for r in rows]
+
     def intent_detail(self, tenant_id: str, intent_id: str) -> dict:
         try:
             uuid.UUID(str(intent_id))
@@ -542,6 +710,7 @@ class RegistryGateway:
                         "log_index, genesis_hash, confirmations, confirmation_status, registry_receipt_id, observed_at "
                         "FROM vt.ext_bind "
                         "WHERE intent_id = $1", intent_id)
+            requals = self.requalifications(t, intent_id)
             if it["subject_type"] == "MERKLE_BATCH":
                 subject = t.one("SELECT state, root FROM vt.batch WHERE batch_id = $1", it["subject_id"])
             else:
@@ -552,8 +721,18 @@ class RegistryGateway:
             body = a.pop("response_body")
             a["response_sha256"] = hashlib.sha256(body).hexdigest() if body else None
         view = self._intent_view(it)
+        done = [r for r in requals if r["status"] == "COMPLETED"]
+        latest = done[-1]["outcome"] if done else None
+        if latest in ("REQUALIFIED_BOUND", "REQUALIFIED_SIMULATED") and it["state"] == "INVALID":
+            # The terminal verdict is kept; no approved transition exists to change it (MEC04.02).
+            product = f"{latest}_ORIGINAL_INVALID_RETAINED"
+        else:
+            product = it["state"]
         return {**view, "attempts": attempts, "bindings": binds,
-                "assurance": A.assess(view, attempts, binds, subject)}
+                "assurance": A.assess(view, attempts, binds, subject), "requalifications": requals,
+                "disposition": {"intent_state": it["state"], "intent_reason": it["reason"],
+                                "latest_requalification": latest, "product_disposition": product,
+                                "genuine": latest == "REQUALIFIED_BOUND"}}
 
 
 def _jsonable(obj):

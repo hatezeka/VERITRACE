@@ -377,6 +377,19 @@ async def reconcile_intent(request: Request):
     return J({"intent_id": iid, "reconciliation": "QUEUED"}, status_code=202)
 
 
+async def requalify_intent(request: Request):
+    """MEC04.02: read-only requalification of a terminal intent (no Registry or chain write)."""
+    p = await principal(request)
+    permissions.require(p.roles, "registry.requalify", resource_scoped=True)
+    s, iid = svc(request), _uuid(request.path_params["intent_id"])
+    body = await json_body(request)
+    if not isinstance(body.get("reason"), str):
+        raise BadRequest("body must be {\"reason\": \"...\"}")
+    rec = await run_in_threadpool(s.gateway.requalify, p.tenant_id, p.principal_id, iid, reason=body["reason"],
+                                  correlation_id=request.state.cid)
+    return J(rec, status_code=201)
+
+
 async def list_batches(request: Request):
     p = await principal(request)
     permissions.require(p.roles, "batch.read")
@@ -500,6 +513,7 @@ def create_app(settings: Settings | None = None, *, start_worker: bool | None = 
         Route("/api/v1/registry/intents", list_intents),
         Route("/api/v1/registry/intents/{intent_id}", intent_detail),
         Route("/api/v1/registry/intents/{intent_id}/reconcile", reconcile_intent, methods=["POST"]),
+        Route("/api/v1/registry/intents/{intent_id}/requalifications", requalify_intent, methods=["POST"]),
         Route("/api/v1/batches", list_batches),
         Route("/api/v1/packages", list_packages),
         Route("/api/v1/packages/{package_id}", package_detail),

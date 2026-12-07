@@ -112,6 +112,8 @@ def external_dimensions(intent: dict, attempts: list[dict], binding_row: dict | 
                 out_status, detail = "INVALID", "Registry receipt routes contradict the submitted record"
             elif route == "MISSING_REFERENCE":
                 out_status, detail = "MISSING", "Registry receipt reference absent"
+            elif route == "UNSUPPORTED":
+                out_status, detail = "UNAVAILABLE", "raw route did not return text/plain UTF-8 (representation unsupported)"
             elif failed:
                 c = failed[0]
                 out_status = "PENDING" if c["check"] in _PENDING_CHECKS else "INVALID"
