@@ -431,6 +431,17 @@ AS $$
   UNION ALL SELECT 'evidence', e.state, count(*) FROM vt.evidence e GROUP BY e.state
 $$;
 
+-- Privileges are fixed BEFORE ownership transfer: ALTER ... OWNER re-attributes existing ACL
+-- entries to the new owner, after which a REVOKE issued by the schema owner has no effect.
+REVOKE ALL ON FUNCTION vt.auth_login_lookup(text, text), vt.auth_session_resolve(bytea),
+                       vt.work_claim(text[], text, integer), vt.health_counts(),
+                       vt.admin_tenant_by_slug(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION vt.auth_login_lookup(text, text), vt.auth_session_resolve(bytea),
+                          vt.work_claim(text[], text, integer), vt.health_counts() TO veritrace_app;
+GRANT EXECUTE ON FUNCTION vt.admin_tenant_by_slug(text) TO veritrace_owner;
+REVOKE ALL ON FUNCTION vt.current_tenant(), vt.audit_immutable() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION vt.current_tenant() TO veritrace_app, veritrace_definer;
+
 GRANT CREATE ON SCHEMA vt TO veritrace_definer;  -- required transiently to transfer ownership
 ALTER FUNCTION vt.auth_login_lookup(text, text) OWNER TO veritrace_definer;
 ALTER FUNCTION vt.admin_tenant_by_slug(text) OWNER TO veritrace_definer;
@@ -438,10 +449,3 @@ ALTER FUNCTION vt.auth_session_resolve(bytea) OWNER TO veritrace_definer;
 ALTER FUNCTION vt.work_claim(text[], text, integer) OWNER TO veritrace_definer;
 ALTER FUNCTION vt.health_counts() OWNER TO veritrace_definer;
 REVOKE CREATE ON SCHEMA vt FROM veritrace_definer;
-REVOKE ALL ON FUNCTION vt.auth_login_lookup(text, text), vt.auth_session_resolve(bytea),
-                       vt.work_claim(text[], text, integer), vt.health_counts() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION vt.auth_login_lookup(text, text), vt.auth_session_resolve(bytea),
-                          vt.work_claim(text[], text, integer), vt.health_counts() TO veritrace_app;
-GRANT EXECUTE ON FUNCTION vt.current_tenant() TO veritrace_app, veritrace_definer;
-REVOKE ALL ON FUNCTION vt.admin_tenant_by_slug(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION vt.admin_tenant_by_slug(text) TO veritrace_owner;
