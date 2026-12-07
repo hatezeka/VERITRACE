@@ -17,8 +17,10 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import uuid
 import zipfile
 from pathlib import Path
@@ -274,9 +276,17 @@ class PackageService:
                   "VALUES ($1,$2,$3,'PRODUCER_HOSTED_DIAGNOSTIC','CREATED',$4)", run_id, principal.tenant_id,
                   package_id, principal.principal_id)
         path = self.store.package_path(pk["storage_ref"], principal.tenant_id)
+        # The diagnostic run trusts the configured keys only for the requesting principal's own tenant (the
+        # package is visible to it under RLS); keys outside that tenant's scope stay out of scope.
+        trust = json.loads(Path(self.trust_file).read_text())
+        for k in trust.get("signing_keys", []):
+            k["tenant_scope"] = [str(principal.tenant_id)]
+        tfd, tpath = tempfile.mkstemp(prefix="vt-trust-", suffix=".json")
+        with os.fdopen(tfd, "w") as fh:
+            json.dump(trust, fh)
         try:
             proc = subprocess.run([sys.executable, "-s", "-m", "veritrace_verify", "verify", str(path),
-                                   "--trust", str(self.trust_file), "--profile", self.verify_profile,
+                                   "--trust", tpath, "--profile", self.verify_profile,
                                    "--format", "json"],
                                   capture_output=True, timeout=timeout,
                                   env={"PYTHONPATH": str(Path(__file__).resolve().parents[1]), "PATH": "/usr/bin:/bin"})
@@ -286,6 +296,8 @@ class PackageService:
             report, state, code = {"error": "verifier timed out"}, "ABORTED", None
         except ValueError:
             report, state, code = {"error": "verifier produced unreadable output"}, "FAILED", proc.returncode
+        finally:
+            os.unlink(tpath)
         disposition = report.get("disposition") if isinstance(report, dict) else None
         with self.db.tenant_tx(principal.tenant_id) as t:
             t.run("UPDATE vt.verify_run SET state = $2, disposition = $3, exit_code = $4, report = $5, "

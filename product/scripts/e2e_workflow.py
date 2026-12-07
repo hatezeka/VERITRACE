@@ -295,6 +295,27 @@ def main() -> int:
     code, rep = verify_cli(traversal, a.trust, a.out / "verify_traversal.json", *prof)
     run.record("12d path traversal package rejected before extraction", "FAILED/1",
                f"{rep.get('disposition')}/{code}", code == 1 and not (a.out.parent / "escape.txt").exists())
+    # 12e/12f (MEC04.PUBLICATION): signer trust is tenant-scoped; no cross-tenant or unscoped authorization.
+    foreign = json.loads(a.trust.read_text())
+    for k in foreign["signing_keys"]:
+        k["tenant_scope"] = [str(uuid.uuid4())]
+    ft = a.out / "trust_scoped_to_other_tenant.json"
+    ft.write_text(json.dumps(foreign))
+    code, rep = verify_cli(pkg_path, ft, a.out / "verify_other_tenant_trust.json", *prof)
+    run.record("12e trust scoped to another tenant cannot authorize this tenant's signer", "FAILED/1",
+               f"{rep.get('disposition')}/{code}", code == 1 and any(
+                   c["id"] == "manifest_signer_trust" and c["reason"] == "KEY_OUT_OF_SCOPE"
+                   for c in rep.get("checks", [])))
+    unscoped = json.loads(a.trust.read_text())
+    for k in unscoped["signing_keys"]:
+        k.pop("tenant_scope", None)
+    ut2 = a.out / "trust_without_tenant_scope.json"
+    ut2.write_text(json.dumps(unscoped))
+    code, rep = verify_cli(pkg_path, ut2, a.out / "verify_unscoped_trust.json", *prof)
+    run.record("12f trust without tenant scope authorizes no signer", "INCONCLUSIVE/2",
+               f"{rep.get('disposition')}/{code}", code == 2 and any(
+                   c["id"] == "manifest_signer_trust" and c["reason"] == "KEY_SCOPE_NOT_DECLARED"
+                   for c in rep.get("checks", [])))
 
     # 13. dependency unavailable: verifier chain outage is INCONCLUSIVE, never VERIFIED
     dead = json.loads(a.trust.read_text())

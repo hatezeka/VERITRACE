@@ -82,8 +82,10 @@ def double():
     d.stop()
 
 
-def trust_doc(lab_env, double, kind="TEST_DOUBLE", **net_over):
-    """Verifier trust v1 for the TEST DOUBLE (its identity values are simulated)."""
+def trust_doc(lab_env, double, kind="TEST_DOUBLE", tenant="t-alpha", **net_over):
+    """Verifier trust v1 for the TEST DOUBLE (its identity values are simulated).
+
+    Keys are scoped to one tenant (``tenant``); pass ``tenant=None`` for an unscoped (non-conforming) entry."""
     from veritrace.keys import Keyring
     net = {"chain_id": 31337, "rpc_url": double.rpc_url, "kind": kind, "genesis_hash": double.genesis_hash,
            "expected_code_sha256": double.code_sha256, "expected_creation_code_sha256": double.creation_code_sha256,
@@ -92,8 +94,10 @@ def trust_doc(lab_env, double, kind="TEST_DOUBLE", **net_over):
     net.update(net_over)
     if kind is None:
         net.pop("kind")
-    return {"schema": "veritrace.verifier-trust/v1", "signing_keys": Keyring(lab_env["data"]).public_trust_entries(),
-            "networks": [net]}
+    keys = Keyring(lab_env["data"]).public_trust_entries()
+    if tenant is not None:
+        keys = [dict(k, tenant_scope=[str(lab_env["creds"][tenant]["tenant_id"])]) for k in keys]
+    return {"schema": "veritrace.verifier-trust/v1", "signing_keys": keys, "networks": [net]}
 
 
 def make_settings(lab_env, double=None, **over):

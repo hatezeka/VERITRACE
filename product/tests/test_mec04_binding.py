@@ -490,3 +490,62 @@ def test_calibration_intent_verifies_after_pinning_without_a_second_write(lab_en
     finally:
         s1.db.close()
         s2.db.close()
+
+
+# ------------------------------------------------------------------ MEC04.PUBLICATION: tenant-scoped key trust
+def test_trust_scoped_to_another_tenant_cannot_authorize_the_signer(lab_env, double, v1_package, tmp_path):
+    """Cross-tenant signer authorization is refused: t-bravo's trust cannot vouch for a t-alpha package."""
+    from conftest import trust_doc
+    code, rep = run_verifier(v1_package, trust_doc(lab_env, double, tenant="t-bravo"), tmp_path,
+                             "--profile", "simulated-anchor")
+    ck = checks(rep)
+    assert code == 1 and rep["disposition"] == "FAILED"
+    assert ck["manifest_signer_trust"] == ("UNTRUSTED", "KEY_OUT_OF_SCOPE")
+    assert ck["inventory_signature"] == ("UNTRUSTED", "KEY_OUT_OF_SCOPE")
+    assert ck["chain_checkpoint_signature"] == ("UNTRUSTED", "KEY_OUT_OF_SCOPE")
+
+
+def test_unscoped_v1_trust_cannot_authorize_any_tenant(lab_env, double, v1_package, tmp_path):
+    from conftest import trust_doc
+    for profile in ("simulated-anchor", "local-integrity"):
+        code, rep = run_verifier(v1_package, trust_doc(lab_env, double, tenant=None), tmp_path, "--profile", profile)
+        assert code == 2 and checks(rep)["manifest_signer_trust"] == ("INDETERMINATE", "KEY_SCOPE_NOT_DECLARED"), \
+            profile
+
+
+def test_v0_trust_is_unscoped_and_accepted_only_in_legacy_scope(lab_env, double, v1_package, tmp_path):
+    from conftest import trust_doc
+    legacy = dict(trust_doc(lab_env, double, tenant=None), schema="veritrace.verifier-trust/v0")
+    code, rep = run_verifier(v1_package, legacy, tmp_path, "--profile", "local-integrity")
+    assert code == 2 and checks(rep)["manifest_signer_trust"][1] == "KEY_SCOPE_NOT_DECLARED"
+    code, rep = run_verifier(v1_package, legacy, tmp_path, "--profile", "legacy-v0")
+    assert checks(rep)["manifest_signer_trust"] == ("VALID", "MATCH") and rep["genuine_anchoring"] is False
+
+
+def test_malformed_tenant_scope_is_a_trust_configuration_error(lab_env, double, v1_package, tmp_path):
+    from conftest import trust_doc
+    t = trust_doc(lab_env, double)
+    t["signing_keys"][0]["tenant_scope"] = []
+    code, _ = run_verifier(v1_package, t, tmp_path, "--profile", "simulated-anchor")
+    assert code == 3
+
+
+def test_export_trust_scopes_every_key_to_exactly_one_tenant(lab_env, double, monkeypatch, tmp_path):
+    from veritrace import cli
+    _cli_env(monkeypatch, lab_env, double)
+    out = tmp_path / "trust.json"
+    alpha = str(lab_env["creds"]["t-alpha"]["tenant_id"])
+    assert cli.main(["verifier", "export-trust", "--tenant-id", alpha, "--out", str(out)]) == 0
+    t = json.loads(out.read_text())
+    assert t["tenant_scope"]["tenant_slug"] == "t-alpha"
+    assert t["signing_keys"] and all(k["tenant_scope"] == [alpha] for k in t["signing_keys"])
+    assert t["tenant_scope"]["tenant_id"] == alpha
+
+
+def test_export_trust_refuses_unknown_tenant(lab_env, double, monkeypatch, tmp_path):
+    import uuid as _uuid
+    from veritrace import cli
+    _cli_env(monkeypatch, lab_env, double)
+    with pytest.raises(SystemExit):
+        cli.main(["verifier", "export-trust", "--tenant-id", str(_uuid.uuid4()), "--out", str(tmp_path / "t.json")])
+    assert not (tmp_path / "t.json").exists()

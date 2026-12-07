@@ -66,7 +66,12 @@ start_double() {
 }
 
 start() {
-  python3 -m veritrace verifier export-trust --out "$LAB_DIR/trust.json" >/dev/null
+  # One trust file per tenant: keys are scoped to that tenant only (cross-tenant signer trust is refused).
+  tid() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tenants"][sys.argv[2]]["tenant_id"])' \
+          "$LAB_DIR/credentials.json" "$1"; }
+  python3 -m veritrace verifier export-trust --tenant-id "$(tid lab-alpha)" --out "$LAB_DIR/trust.json" >/dev/null
+  python3 -m veritrace verifier export-trust --tenant-id "$(tid lab-bravo)" --out "$LAB_DIR/trust-lab-bravo.json" \
+    >/dev/null
   nohup python3 -m veritrace serve > "$LAB_DIR/app.log" 2>&1 &
   for _ in $(seq 1 50); do
     curl -sf -H "Host: 127.0.0.1" http://127.0.0.1:8780/health/ready >/dev/null && break; sleep 0.2

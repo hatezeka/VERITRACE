@@ -6,7 +6,7 @@
     python -m veritrace principal create --tenant SLUG --username U --display D --roles ACT-X[,ACT-Y] [--service]
     python -m veritrace principal set-state --tenant SLUG --username U --state SUSPENDED|ACTIVE|REVOKED
     python -m veritrace lab bootstrap --credentials-out FILE   (demo tenant + principals, generated passwords)
-    python -m veritrace verifier export-trust --out FILE
+    python -m veritrace verifier export-trust --tenant-id UUID --out FILE   (keys scoped to that tenant only)
     python -m veritrace registry pin-code --tar-id URN       (observe and print the contract code hash)
     python -m veritrace registry observe-network             (read-only: chain ID and genesis for operator review)
     python -m veritrace registry observe-creation --tar-id URN  (read-only: creation-code digest of a TAR's creation tx)
@@ -108,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
     lab.add_argument("--second-tenant", default="lab-bravo")
     ve = sub.add_parser("verifier").add_subparsers(dest="sub", required=True).add_parser("export-trust")
     ve.add_argument("--out", required=True)
+    ve.add_argument("--tenant-id", required=True,
+                    help="tenant UUID; every exported key is scoped to this tenant only (no cross-tenant trust)")
     rgs = sub.add_parser("registry").add_subparsers(dest="sub", required=True)
     rg = rgs.add_parser("pin-code")
     rg.add_argument("--tar-id", required=True)
@@ -183,9 +185,21 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "verifier":
         kr = Keyring(s.data_dir)
+        tenant_id = str(uuid.UUID(args.tenant_id))
+        conn = owner_conn(s)
+        _tx(conn, tenant_id)  # the tenant_self RLS policy shows only this tenant's own row
+        row = conn.execute("SELECT slug FROM vt.tenant WHERE tenant_id = $1", (tenant_id,)).one()
+        conn.execute("ROLLBACK")
+        conn.close()
+        if row is None:
+            sys.exit(f"unknown tenant {tenant_id}")
+        keys = [dict(k, tenant_scope=[tenant_id]) for k in kr.public_trust_entries()]
         trust = {"schema": "veritrace.verifier-trust/v1",
                  "note": "Independent trust configuration for the laboratory verifier. Distribute out of band.",
-                 "signing_keys": kr.public_trust_entries(), "networks": []}
+                 "tenant_scope": {"tenant_id": tenant_id, "tenant_slug": row["slug"],
+                                  "rule": "keys authorize packages of this tenant only; validity periods not bound "
+                                          "(open finding; laboratory policy, PD-04 open)"},
+                 "signing_keys": keys, "networks": []}
         if s.rpc_url:
             # MEC04: every identity value below must come from trusted provisioning evidence, never from the
             # endpoint being trusted. The producer exports them only as a convenience for its own diagnostics.

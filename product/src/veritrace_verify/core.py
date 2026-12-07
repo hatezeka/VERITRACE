@@ -98,6 +98,10 @@ def load_trust(path: Path) -> tuple[dict, str]:
     for k in trust.get("signing_keys", []):
         if len(bytes.fromhex(k["public_key_hex"])) != 32 or k.get("algorithm") != "Ed25519":
             raise TrustError("malformed trusted key")
+        scope = k.get("tenant_scope")
+        if scope is not None and (not isinstance(scope, list) or not scope or
+                                  not all(isinstance(x, str) and x for x in scope)):
+            raise TrustError("tenant_scope must be a non-empty list of tenant identifiers")
     for n in trust.get("networks", []):
         if n.get("kind") is not None and n["kind"] not in NETWORK_KINDS:
             raise TrustError("network kind must be GENUINE or TEST_DOUBLE")
@@ -150,11 +154,33 @@ def _strict_canonical(b: bytes) -> tuple[Any, bool]:
     return value, jcs.canonicalize_value(value) == b
 
 
-def _trusted_key(trust: dict, key_id: str, purpose: str) -> bytes | None:
+def _trusted_key(trust: dict, key_id: str, purpose: str, tenant_id, profile: str) -> tuple[bytes | None, str | None]:
+    """Resolve a trusted key for one purpose AND one tenant (MEC04.PUBLICATION key-trust correction).
+
+    Returns (public key, problem). problem is None when the key may be relied on for this tenant;
+    UNTRUSTED_KEY when it is not listed; KEY_OUT_OF_SCOPE when its explicit tenant scope excludes the
+    package's tenant (cross-tenant signer authorization is refused); KEY_SCOPE_NOT_DECLARED when the trust
+    entry carries no tenant scope. Only the documented legacy-v0 profile with a v0 trust file accepts an
+    unscoped key. Validity periods are not yet bound (open finding; PD-04 open).
+    """
     for k in trust.get("signing_keys", []):
         if k["key_id"] == key_id and k["purpose"] == purpose:
-            return bytes.fromhex(k["public_key_hex"])
-    return None
+            pub = bytes.fromhex(k["public_key_hex"])
+            scope = k.get("tenant_scope")
+            if scope is None:
+                legacy = trust.get("schema") == "veritrace.verifier-trust/v0" and profile == "legacy-v0"
+                return pub, None if legacy else "KEY_SCOPE_NOT_DECLARED"
+            if not isinstance(tenant_id, str) or tenant_id not in scope:
+                return pub, "KEY_OUT_OF_SCOPE"
+            return pub, None
+    return None, "UNTRUSTED_KEY"
+
+
+_SCOPE_OUTCOME = {"UNTRUSTED_KEY": "UNTRUSTED", "KEY_OUT_OF_SCOPE": "UNTRUSTED",
+                  "KEY_SCOPE_NOT_DECLARED": "INDETERMINATE"}
+_SCOPE_DETAIL = {"UNTRUSTED_KEY": "key not in the verifier's independent trust configuration",
+                 "KEY_OUT_OF_SCOPE": "trusted key is not scoped to this package's tenant (cross-tenant use refused)",
+                 "KEY_SCOPE_NOT_DECLARED": "trust entry declares no tenant scope; it cannot authorize any tenant"}
 
 
 def _verify_domain(pub: bytes, domain: bytes, payload: bytes, sig_hex: str) -> bool:
@@ -248,10 +274,11 @@ def verify_package(path: Path, trust: dict, *, profile: str = "anchored", offlin
         return rep
     rep.add("inventory", "VALID" if canonical else "INVALID", "MATCH" if canonical else "MALFORMED_INPUT",
             "inventory is canonical RFC 8785 JSON" if canonical else "inventory bytes are not canonical")
-    pub = _trusted_key(trust, sig.get("key_id", ""), "PACKAGE")
-    if pub is None:
-        rep.add("inventory_signature", "UNTRUSTED", "UNTRUSTED_KEY", "package key not in trust configuration",
-                key_id=sig.get("key_id"))
+    subject_tenant = (inv.get("subject") or {}).get("tenant_id")
+    pub, problem = _trusted_key(trust, sig.get("key_id", ""), "PACKAGE", subject_tenant, profile)
+    if problem:
+        rep.add("inventory_signature", _SCOPE_OUTCOME[problem], problem, "package key: " + _SCOPE_DETAIL[problem],
+                key_id=sig.get("key_id"), tenant_id=subject_tenant)
     else:
         ok = _verify_domain(pub, DOMAIN_PACKAGE, inv_bytes, sig.get("signature_hex", ""))
         rep.add("inventory_signature", "VALID" if ok else "INVALID", "MATCH" if ok else "INVALID_SIGNATURE",
@@ -284,7 +311,8 @@ def verify_package(path: Path, trust: dict, *, profile: str = "anchored", offlin
         rep.add("manifest_integrity", "INVALID", "MALFORMED_INPUT", str(e)[:200])
         return rep
     h_m = hashlib.sha256(man_bytes).digest()
-    subject_ok = manifest.get("evidence_id") == inv.get("subject", {}).get("evidence_id")
+    subject_ok = manifest.get("evidence_id") == inv.get("subject", {}).get("evidence_id") and \
+        manifest.get("tenant_id") == subject_tenant
     if not canonical or manifest.get("schema") != "veritrace.evidence-manifest/v1" or not subject_ok:
         rep.add("manifest_integrity", "INVALID", "MALFORMED_INPUT",
                 "manifest not canonical, unsupported, or bound to a different evidence identifier")
@@ -301,7 +329,7 @@ def verify_package(path: Path, trust: dict, *, profile: str = "anchored", offlin
         msig = json.loads(files.get("manifest/manifest.sig.json", b"{}"))
     except ValueError:
         msig = {}
-    mpub = _trusted_key(trust, msig.get("key_id", ""), "MANIFEST")
+    mpub, mproblem = _trusted_key(trust, msig.get("key_id", ""), "MANIFEST", manifest.get("tenant_id"), profile)
     hint_keys = json.loads(files.get("keys/public-key-hints.json", b'{"keys":[]}')).get("keys", [])
     hint = next((k for k in hint_keys if k.get("key_id") == msig.get("key_id")), None)
     check_key = mpub or (bytes.fromhex(hint["public_key_hex"]) if hint else None)
@@ -311,9 +339,9 @@ def verify_package(path: Path, trust: dict, *, profile: str = "anchored", offlin
         r = signature.verify_manifest_signature(check_key, h_m, bytes.fromhex(msig["signature_hex"]))
         rep.add("manifest_signature", r.outcome.value, r.reason.value, r.detail, key_id=msig.get("key_id"),
                 key_source="trust configuration" if mpub else "package hint (untrusted)")
-    if mpub is None:
-        rep.add("manifest_signer_trust", "UNTRUSTED", "UNTRUSTED_KEY",
-                "signing key is not in the verifier's independent trust configuration", key_id=msig.get("key_id"))
+    if mproblem:
+        rep.add("manifest_signer_trust", _SCOPE_OUTCOME[mproblem], mproblem, "signing key: " + _SCOPE_DETAIL[mproblem],
+                key_id=msig.get("key_id"), tenant_id=manifest.get("tenant_id"))
     else:
         rep.add("manifest_signer_trust", "VALID", "MATCH",
                 "key listed in independent trust configuration (laboratory policy; PD-04 unresolved)",
@@ -333,9 +361,10 @@ def verify_package(path: Path, trust: dict, *, profile: str = "anchored", offlin
             rep.add("chain_link", "VALID" if link_ok else "INVALID", "MATCH" if link_ok else "INVALID_PROOF",
                     "C_i = SHA-256(C_{i-1} || H_M) and checkpoint binds this manifest",
                     position=ck.get("position"), head=ck.get("head"))
-            cpub = _trusted_key(trust, ck_sig.get("key_id", ""), "CHECKPOINT")
-            if cpub is None:
-                rep.add("chain_checkpoint_signature", "UNTRUSTED", "UNTRUSTED_KEY", "checkpoint key not trusted")
+            cpub, cproblem = _trusted_key(trust, ck_sig.get("key_id", ""), "CHECKPOINT", ck.get("tenant_id"), profile)
+            if cproblem:
+                rep.add("chain_checkpoint_signature", _SCOPE_OUTCOME[cproblem], cproblem,
+                        "checkpoint key: " + _SCOPE_DETAIL[cproblem])
             else:
                 ok = _verify_domain(cpub, DOMAIN_CHECKPOINT, ck_bytes, ck_sig.get("signature_hex", ""))
                 rep.add("chain_checkpoint_signature", "VALID" if ok else "INVALID",
