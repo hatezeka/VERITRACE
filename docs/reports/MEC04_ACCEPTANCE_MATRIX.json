@@ -1,0 +1,321 @@
+{
+  "schema": "veritrace.mec04.acceptance-matrix/1",
+  "statuses": [
+    "PASS",
+    "PARTIAL",
+    "FAIL",
+    "BLOCKED",
+    "NOT_VERIFIED"
+  ],
+  "status_rule": "PASS = acceptance fully demonstrable in this workspace and demonstrated. PARTIAL = implemented and demonstrated against the labelled TEST DOUBLE; genuine runtime confirmation outstanding. NOT_VERIFIED = depends on genuine runtime evidence not yet produced. No item is accepted for P22, P23 or P24.",
+  "candidate_commit": "78eabe4",
+  "items": [
+    {
+      "area": "Transaction receipt verification",
+      "status": "PARTIAL",
+      "evidence": "binding.py steps 3-4; chainbind.py receipt stage; N01-N05, N17",
+      "note": "Receipt status, identity, block consistency and containment enforced; genuine receipts observed only in P04.01 creation evidence, not yet through the product"
+    },
+    {
+      "area": "Blockchain event binding",
+      "status": "PARTIAL",
+      "evidence": "binding.py step 2; N06-N10",
+      "note": "Exactly one Updated(0, c) in the creation transaction; topic0 corroborated by genuine P04.01 RPC evidence"
+    },
+    {
+      "area": "Genesis identity verification",
+      "status": "PARTIAL",
+      "evidence": "config pins; readiness chain_trust; observe-network; N13-N14; observe-network test",
+      "note": "Provisioned, never learned; genuine genesis not yet provisioned in the product"
+    },
+    {
+      "area": "Registry receipt-route cross-checks",
+      "status": "PARTIAL",
+      "evidence": "gateway._registry_crosscheck; mec04._registry_crosscheck; N20-N22",
+      "note": "Route shapes OBSERVED in genuine P04.01; product cross-check run against the double only"
+    },
+    {
+      "area": "Confirmation / canonical-block policy",
+      "status": "PARTIAL",
+      "evidence": "LAB_ANVIL_INCLUSION, chain 31337 only; N11, N18, N19",
+      "note": "Laboratory rule only; no production policy defined (P22/P24 decision)"
+    },
+    {
+      "area": "Secure gateway completion",
+      "status": "PARTIAL",
+      "evidence": "gateway.observe/_observe_and_record; no write API exposed",
+      "note": "Unchanged write path; MEC04 observation composed with PUB-01"
+    },
+    {
+      "area": "Reconciliation and recovery",
+      "status": "PARTIAL",
+      "evidence": "test_ambiguous_write_reconciled_with_full_binding_and_no_duplicate; recovery 14/14; test_calibration_intent_verifies_after_pinning_without_a_second_write",
+      "note": "Read-only /TAR/find by intent marker; no blind repeat; timeouts end in MANUAL_REVIEW"
+    },
+    {
+      "area": "Independent verifier extension",
+      "status": "PARTIAL",
+      "evidence": "veritrace_verify chainbind.py, mec04.py; E2E 10a-10c; verifier tests",
+      "note": "Stages reported separately; producer references re-derived"
+    },
+    {
+      "area": "Engine C/K differential assessment",
+      "status": "PASS",
+      "evidence": "docs/reports/MEC04_ENGINE_CK_DIFFERENTIAL.md; R7",
+      "note": "16 cases + 17 genuine commitments; 0 mathematical discrepancies; obligations O1-O6 for F01"
+    },
+    {
+      "area": "Forward-only migration (0001/0002 byte-for-byte)",
+      "status": "PASS",
+      "evidence": "0003_chain_binding.sql; test_mec03_migrations_preserved_byte_for_byte; test_upgrade_from_published_mec03_schema",
+      "note": "Upgrade from published schema, re-apply no-op, drift refused"
+    },
+    {
+      "area": "Package / trust versioning and compatibility policy",
+      "status": "PASS",
+      "evidence": "package v1, trust v1, legacy-v0 profile; R8; test_legacy_package_cannot_satisfy_mec04_profile",
+      "note": "v0 never satisfies the MEC04 profile; VERIFIED_LEGACY_SCOPE exit 5"
+    },
+    {
+      "area": "Legacy records not reclassified",
+      "status": "PASS",
+      "evidence": "evidence.registry_status LEGACY_UNBOUND_NOT_CONFIRMED; upgrade test",
+      "note": "Existing VERIFIED rows stay MEC03_V0"
+    },
+    {
+      "area": "Console/API truthfulness (eight dimensions)",
+      "status": "PASS",
+      "evidence": "assurance.py; E2E 7b; UI 20/20; assurance tests",
+      "note": "Only VALID is green; simulated, pending and legacy never green"
+    },
+    {
+      "area": "False-success prevention (PUB-01 preserved)",
+      "status": "PASS",
+      "evidence": "E2E 10a-10c, R6 guard exit 3, test_test_double_boundary",
+      "note": "Double never VERIFIED under anchored; INCONCLUSIVE exit 4 semantics retained"
+    },
+    {
+      "area": "Required negative tests (23)",
+      "status": "PASS",
+      "evidence": "negative_tests below",
+      "note": "All 23 pass against the TEST DOUBLE; genuine-runtime counterparts NOT_VERIFIED"
+    },
+    {
+      "area": "Regression",
+      "status": "PASS",
+      "evidence": "MEC04_REGRESSION_RESULTS.json R1-R9",
+      "note": "208/208, E2E 38/38, UI 20/20, recovery 14/14, no-batch E2E 33/33, all from one clean clone at 78eabe4"
+    },
+    {
+      "area": "Reproducibility",
+      "status": "PASS",
+      "evidence": "clean clone at 78eabe4; lab-up fresh; commands in the handoff",
+      "note": "Cloud Linux workspace; Windows-native not exercised"
+    },
+    {
+      "area": "Creation-code pin (8,690 bytes, e3da2f68...)",
+      "status": "NOT_VERIFIED",
+      "evidence": "MEC04_VERIFICATION_CONTRACT.md F11; registry observe-creation (read-only) for the calibration TAR",
+      "note": "Source-derived only; first genuine creation transaction must confirm"
+    },
+    {
+      "area": "Genuine runtime validation (receipt, event, genesis, routes, confirmation)",
+      "status": "NOT_VERIFIED",
+      "evidence": "handoff MEC04_CODEX_LOCAL_HANDOFF.md",
+      "note": "Pending the single authorized Codex Local workflow TAR"
+    },
+    {
+      "area": "Genuine readiness of the product for that TAR",
+      "status": "PARTIAL",
+      "evidence": "handoff abort conditions; lab-up pin warnings; observe-network; VERITRACE_BATCH_ANCHORING=false path (R9)",
+      "note": "Product side ready; Windows needs WSL2 or a Linux host for lab scripts (unchanged MEC03 limitation)"
+    }
+  ],
+  "negative_tests": [
+    {
+      "id": "N01",
+      "case": "Reverted transaction (receipt status 0)",
+      "tests": "product/tests/test_mec04_binding.py::test_contradictory_or_failed_evidence_is_invalid[receipt_reverted]; product/tests/test_mec04_binding.py::test_verifier_rejects_reverted_receipt_even_if_gateway_were_fooled; E2E 13c",
+      "observed": "INVALID TRANSACTION_REVERTED; verifier FAILED/1",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N02",
+      "case": "Missing receipt",
+      "tests": "product/tests/test_mec04_binding.py::test_unavailable_or_contradictory_chain_evidence_never_times_out_into_success[receipt_missing]; E2E 13d",
+      "observed": "MANUAL_REVIEW RECEIPT_UNAVAILABLE after bounded retries",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N03",
+      "case": "Receipt for a different transaction",
+      "tests": "product/tests/test_mec04_binding.py::...[receipt_wrong_tx]",
+      "observed": "INVALID WRONG_TRANSACTION",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N04",
+      "case": "Receipt for a different contract",
+      "tests": "product/tests/test_mec04_binding.py::...[receipt_wrong_contract]",
+      "observed": "INVALID WRONG_TRANSACTION",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N05",
+      "case": "Receipt/log block disagreement",
+      "tests": "product/tests/test_mec04_binding.py::...[receipt_block_mismatch]",
+      "observed": "MANUAL_REVIEW REORGANIZED_OR_CONTRADICTORY",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N06",
+      "case": "Wrong event signature (topic0)",
+      "tests": "product/tests/test_mec04_binding.py::...[event_wrong_topic]",
+      "observed": "INVALID WRONG_EVENT",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N07",
+      "case": "Event carrying a different checksum",
+      "tests": "product/tests/test_mec04_binding.py::test_missing_commitment_event_is_never_verified[event_wrong_checksum]",
+      "observed": "AMBIGUOUS then MANUAL_REVIEW",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N08",
+      "case": "Event for another version index",
+      "tests": "product/tests/test_mec04_binding.py::...[event_wrong_index]; E2E 13e",
+      "observed": "INVALID WRONG_VERSION",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N09",
+      "case": "Registry 201 without chain commitment",
+      "tests": "product/tests/test_mec04_binding.py::test_missing_commitment_event_is_never_verified[ack_without_commit]; E2E 13b",
+      "observed": "AMBIGUOUS then MANUAL_REVIEW",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N10",
+      "case": "Repeated checksum (non-unique version identity)",
+      "tests": "product/tests/test_mec04_binding.py::test_repeated_checksum_is_ambiguous",
+      "observed": "MANUAL_REVIEW INDETERMINATE:NON_UNIQUE",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N11",
+      "case": "Non-canonical block / reorganization",
+      "tests": "product/tests/test_mec04_binding.py::...[noncanonical_block]",
+      "observed": "MANUAL_REVIEW REORGANIZED_OR_CONTRADICTORY",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N12",
+      "case": "Wrong chain ID",
+      "tests": "product/tests/test_mec04_binding.py::test_wrong_chain_id_from_rpc; differential E4",
+      "observed": "INVALID WRONG_CHAIN; verifier UNTRUSTED_NETWORK",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N13",
+      "case": "Wrong genesis",
+      "tests": "product/tests/test_mec04_binding.py::test_trusted_network_identity[genesis]; product/tests/test_mec04_binding.py::test_verifier_network_identity_and_confirmation[genesis]",
+      "observed": "INVALID WRONG_GENESIS",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N14",
+      "case": "Unknown genesis not learned (pin absent)",
+      "tests": "product/tests/test_mec04_binding.py::test_trusted_network_identity[genesis None]; verifier UNPINNED case; product/tests/test_mec04_binding.py::test_assurance_unpinned_genesis_is_missing_not_valid",
+      "observed": "MANUAL_REVIEW INDETERMINATE:UNPINNED; verifier INDETERMINATE",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N15",
+      "case": "Wrong runtime code",
+      "tests": "product/tests/test_mec04_binding.py::test_trusted_network_identity[runtime]; verifier WRONG_CONTRACT case",
+      "observed": "INVALID WRONG_CONTRACT",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N16",
+      "case": "Wrong creation code / constructor checksum",
+      "tests": "product/tests/test_mec04_binding.py::...[creation_checksum_mismatch]; identity[creation]; verifier WRONG_CREATION_CODE",
+      "observed": "INVALID",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N17",
+      "case": "Deployer is not owner()",
+      "tests": "product/tests/test_mec04_binding.py::...[wrong_owner]",
+      "observed": "INVALID WRONG_TRANSACTION",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N18",
+      "case": "Insufficient confirmations",
+      "tests": "product/tests/test_mec04_binding.py::test_insufficient_confirmations_then_confirmed; verifier INSUFFICIENT_CONFIRMATIONS",
+      "observed": "SUBMITTED CONFIRMATION_PENDING, VERIFIED only after blocks advance",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N19",
+      "case": "Laboratory confirmation rule on a non-lab chain or undeclared",
+      "tests": "product/tests/test_mec04_binding.py::test_lab_confirmation_policy_only_on_lab_chain; verifier policy None / PRODUCTION_FINALITY",
+      "observed": "gateway refuses to start; verifier CONFIRMATION_POLICY_NOT_APPROVED",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N20",
+      "case": "Registry receipt route missing (REG09 404)",
+      "tests": "product/tests/test_mec04_binding.py::...[receipt_route_missing]",
+      "observed": "INVALID REGISTRY_MISMATCH",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N21",
+      "case": "Registry receipt route contradiction / wrong Registry version",
+      "tests": "product/tests/test_mec04_binding.py::...[receipt_route_contradiction], [wrong_registry_version]; E2E 13f",
+      "observed": "INVALID REGISTRY_MISMATCH",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N22",
+      "case": "Missing Registry reference / Registry access not configured",
+      "tests": "product/tests/test_mec04_binding.py::test_missing_registry_reference_withholds_success; product/tests/test_mec04_binding.py::test_verifier_requires_registry_crosscheck",
+      "observed": "REGISTRY_UNAVAILABLE; verifier INCONCLUSIVE/2",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    },
+    {
+      "id": "N23",
+      "case": "Producer-supplied chain references contradict the chain",
+      "tests": "product/tests/test_mec04_binding.py::test_verifier_does_not_trust_package_supplied_references",
+      "observed": "FAILED/1 CONTRADICTORY_PRODUCER_REFERENCE",
+      "status": "PASS",
+      "scope": "TEST DOUBLE"
+    }
+  ],
+  "negative_tests_note": "The 23 cases are reconstructed from the MEC04 requirement statements (receipt, event, genesis, Registry route, confirmation, ambiguity and producer-trust rules); the identifiers are ours, not the directive's numbering."
+}

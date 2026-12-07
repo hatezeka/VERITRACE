@@ -1,0 +1,151 @@
+{
+  "schema": "veritrace-lab.verification-report/v0",
+  "verifier": {
+    "name": "veritrace_verify",
+    "version": "0.4.0.dev0+mec04",
+    "source_sha256": "524cd1aa7eb86964e001aed7059caa6f68677cdd4b4845107248388313b81d94",
+    "independent_of_producer": true
+  },
+  "package": {
+    "path": "/home/claude/veritrace/docs/evidence/MEC03_PUBLICATION/E2E/package.zip",
+    "sha256": "d726566bdfd856332571b71ad790dc895a214e811e8d4b450a61bacfe4ceb306"
+  },
+  "trust_configuration_sha256": "5766f3b957f79ff2e4fdcd7e6f61de5489735ded3414a8c8f534e02315d49765",
+  "profile": "local-integrity",
+  "offline": false,
+  "checks": [
+    {
+      "id": "package_structure",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "safe paths, no duplicates, within bounds",
+      "observed": {
+        "entries": 17
+      }
+    },
+    {
+      "id": "inventory",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "inventory is canonical RFC 8785 JSON",
+      "observed": {}
+    },
+    {
+      "id": "inventory_signature",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "Ed25519 over VERITRACE-LAB/PACKAGE/v0",
+      "observed": {
+        "key_id": "lab-package-ed25519:7c9091a36c58bee63b8c38e0"
+      }
+    },
+    {
+      "id": "component_inventory",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "15 components match inventory digests",
+      "observed": {}
+    },
+    {
+      "id": "manifest_integrity",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "canonical manifest; H_M = SHA-256(JCS(M))",
+      "observed": {
+        "manifest_sha256": "60a56ff95832634b0d2209d48145b81dcb79f409212ba1413c2cf9714f24d049"
+      }
+    },
+    {
+      "id": "raw_evidence_integrity",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "raw SHA-256 matches",
+      "observed": {
+        "sha256": "a868de3c28f2d07a4431012a32b0008891fed5e1f595517914e37b971856cace"
+      }
+    },
+    {
+      "id": "manifest_signature",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "signature verifies under the supplied public key; signer trust not evaluated",
+      "observed": {
+        "key_id": "lab-manifest-ed25519:143d37bf0f061dc0acbe8381",
+        "key_source": "trust configuration"
+      }
+    },
+    {
+      "id": "manifest_signer_trust",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "key listed in independent trust configuration (laboratory policy; PD-04 unresolved)",
+      "observed": {
+        "key_id": "lab-manifest-ed25519:143d37bf0f061dc0acbe8381",
+        "policy": "LAB_ONLY_NOT_PD04"
+      }
+    },
+    {
+      "id": "chain_link",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "C_i = SHA-256(C_{i-1} || H_M) and checkpoint binds this manifest",
+      "observed": {
+        "position": 1.0,
+        "head": "f6d0769eef0afbf6eecd969ad2479cc2185c36238892fa08b29613b96076c0ed"
+      }
+    },
+    {
+      "id": "chain_checkpoint_signature",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "Ed25519 over VERITRACE-LAB/CHECKPOINT/v0",
+      "observed": {}
+    },
+    {
+      "id": "chain_predecessor_history",
+      "outcome": "NOT_APPLICABLE",
+      "reason": "MATCH",
+      "required": false,
+      "detail": "package discloses one chain entry; predecessor history is withheld by scope",
+      "observed": {}
+    },
+    {
+      "id": "merkle_inclusion",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "leaf included under trusted root for the stated size and index",
+      "observed": {
+        "root": "5a009c9be6f044b1c8d66240356c9a08568c4e0018401cc329dc33290875e77d",
+        "tree_size": 1,
+        "leaf_index": 0
+      }
+    },
+    {
+      "id": "external_commitment",
+      "outcome": "NOT_APPLICABLE",
+      "reason": "MATCH",
+      "required": false,
+      "detail": "profile local-integrity: external commitment not evaluated",
+      "observed": {}
+    }
+  ],
+  "network_observations": [],
+  "disposition": "VERIFIED",
+  "exit_code": 0,
+  "genuine_anchoring": false,
+  "package_schema": "veritrace-lab.verification-package/v0",
+  "scope": "VERIFIED means every required check passed under the stated trust configuration: exact-byte integrity, signatures, and commitment. It does not establish source authenticity, completeness or factual correctness.",
+  "started_at": "2026-12-07T19:29:09.276159+00:00",
+  "completed_at": "2026-12-07T19:29:09.279866+00:00"
+}

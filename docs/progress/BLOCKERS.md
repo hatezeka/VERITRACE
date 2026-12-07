@@ -62,3 +62,14 @@ P04.02.02 confirmed the primary write and history path and zero new transactions
 P04.03L added a new blocker. **Upstream Registry integrity defects (critical):** failed or reverted chain updates are acknowledged with 201 (D-REG-01); version-to-index binding drifts (D-REG-02); concurrent writes lose acknowledged TARs and updates (D-REG-03). There is also a persistent denial of service from a string root (D-REG-04) and the write API is unauthenticated (D-REG-05). These affect P04, P22, P23 and P24. Closure needs developer decision D-3 (gateway compensating controls, an upstream fix or a scoped patch) and verified re-execution of E3, E5 and E6 against the selected path. The Linux lab does not change the Windows Docker storage, WSL or maintenance blockers above. The external API contract blocker now reads 12 scoped resolutions and 7 open. [P04.03L report](../reports/P04.03L_ENGINEERING_REPORT.md)
 
 MEC03 adds two workspace blockers for the competition-candidate track. **Genuine runtime unavailable in the cloud workspace:** there is no Docker daemon, .NET or Foundry, so the product gateway and verifier ran only against the labelled test double. Closure means running `product/scripts/e2e_workflow.py` against the genuine pinned Registry and Anvil, either in a capable workspace or in the developer's native lab, with the contract code hash pinned. **Package network unavailable:** FastAPI, SQLAlchemy, Alembic, psycopg, rfc8785 0.1.4, cryptography 51.0.1 and the React build could not be installed, and the substitutions are recorded as DEV-MEC03-1 to 6. Closure means installing locked dependencies and swapping them in behind the existing interfaces. Security finding SEC-MEC03-01 (PUBLIC execute on definer functions) was found and fixed in-session, with a regression test. [MEC03 report](../reports/MEC03_ENGINEERING_REPORT.md)
+
+**MEC04 adds no new workspace blocker.** Two existing gates now block closure:
+
+- **Genuine runtime:** Codex Local must run the [handoff](../handoff/MEC04_CODEX_LOCAL_HANDOFF.md)
+  calibration TAR and workflow TAR.
+- **Publication:** the local checkpoints `3c6bb55`…`78eabe4` and the evidence commit need separate developer
+  authorization before Codex Local can check them out.
+
+The creation-code digest (8,690 bytes, `e3da2f68…`) is source-derived and stays NOT_VERIFIED until the
+calibration TAR's creation transaction confirms it. No production confirmation policy exists; the
+laboratory rule `LAB_ANVIL_INCLUSION` is restricted to chain 31337.

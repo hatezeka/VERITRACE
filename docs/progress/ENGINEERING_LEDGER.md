@@ -38,3 +38,29 @@ This ledger records Claude Cloud work under the CODEX.CLOUD.MASTER.ENGINEERING d
 | Authorization reconciliation (§7) | COMPLETED | E2 oversize, E3, E5 and E6 deviated from the P04 protocol. Their evidence is labelled and REG03.1 is held PROVISIONAL pending D-5. [Record](../governance/P04.03L_AUTHORIZATION_RECONCILIATION.md) |
 | Harness protocol gate | COMPLETED | E3, E5, E6 and oversize E2 are refused without `--approved-protocol` |
 | Verifier uniqueness defect | COMPLETED (fix) | A repeated-content binding could be falsely VERIFIED. It now returns INDETERMINATE. 15/15 tests, including the mutation check. |
+
+## Continuation 04 — MEC04 chain binding (local checkpoints `3c6bb55`…`78eabe4`, not pushed)
+
+| Task | Requirement / phase | Status | Evidence | Result | Open | Next |
+|---|---|---|---|---|---|---|
+| Receipt verification | P22/P24 (REG03 analogue) | PARTIAL (test double) | `registry/binding.py`, `veritrace_verify/chainbind.py`; N01–N05, N17 | Reverted, missing, foreign or inconsistent receipts never VERIFIED | Genuine receipt through the product | Codex Local workflow TAR |
+| Event binding | P22/P24 | PARTIAL (test double) | N06–N10; topic0 corroborated by genuine P04.01 logs | Exactly one `Updated(0, c)` in the creation tx | Genuine run | Codex Local |
+| Genesis identity | P22/P24 | PARTIAL | config and trust pins; readiness `chain_trust`; `observe-network` | Provisioned, never learned; unpinned → MANUAL_REVIEW | Genuine genesis provisioning | Codex Local calibration |
+| Registry receipt-route cross-check | P22/P23 | PARTIAL | REG09/REG10 shapes observed in genuine P04.01; N20–N22 | Contradiction → REGISTRY_MISMATCH | Genuine run | Codex Local |
+| Confirmation policy | P22/P24 | PARTIAL (lab rule only) | `LAB_ANVIL_INCLUSION`, chain 31337, explicit declaration | No production policy | Production finality decision | P22/P24 |
+| Migration 0003 / versioning | P22 | COMPLETED (lab) | hash-preservation and upgrade tests; package v1, trust v1, legacy-v0 | Legacy rows not reclassified | — | — |
+| Console/API truthfulness | DASH-09/10 | COMPLETED (lab) | eight assurance dimensions; UI 20/20 | No green for simulated/pending/legacy | — | — |
+| Engine C/K differential | F01 coordination | COMPLETED (assessment) | `docs/reports/MEC04_ENGINE_CK_DIFFERENTIAL.md` | 0 mathematical discrepancies; O1–O6 | F01 obligations | F01 |
+| Creation-code pin | P22 | NOT_VERIFIED | source-derived 8,690 B / `e3da2f68…` | — | First genuine creation tx | `observe-creation` in calibration |
+| Regression | — | COMPLETED | `docs/reports/MEC04_REGRESSION_RESULTS.json` | 208/208, E2E 38/38, UI 20/20, recovery 14/14, no-batch 33/33 | — | — |
+
+**Security findings.** Four product defects found and fixed in-session: an HTTP 500 on intent detail; evidence
+completeness (binding checks recorded only on failure); a default laboratory confirmation policy in the
+verifier; and an extra batch TAR per item that conflicted with single-TAR authorizations. A presentation
+defect (a simulated VERIFIED state rendered green) was also fixed. Residuals: the gateway and verifier carry
+identical Keccak copies; key trust has no tenant or validity binding. Upstream D-REG-01/02/03 remain
+contained, not fixed.
+
+**Remaining blockers.** Genuine runtime validation needs Codex Local's calibration and workflow TARs. The
+candidate must be published (separate authorization) before Codex Local can check it out. The DEV-MEC03-1..6
+substitutions are unchanged.

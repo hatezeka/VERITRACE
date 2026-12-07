@@ -1,0 +1,201 @@
+{
+  "schema": "veritrace.mec04.regression-results/1",
+  "candidate_commit": "78eabe4298b744458793a2689ccfb2edbe7da08c (code); evidence and documents committed on top",
+  "base_published_checkpoint": "798bf2bdfc1099ff20f7e0e92a080e30c314ea1c",
+  "environment": {
+    "workspace": "cloud Linux; every run R1-R9 from one clean clone at the candidate commit",
+    "python": "3.13.18",
+    "postgres": "16 (lab cluster /var/tmp/veritrace-lab, port 55432)",
+    "upstream": "labelled TEST DOUBLE (lab/registry_double.py) on 26061/28546; NOT genuine Compellio",
+    "browser": "Playwright 1.63 + Google Chrome"
+  },
+  "runs": [
+    {
+      "id": "R1",
+      "name": "pytest full suite",
+      "command": "PYTHONPATH=src python3 -m pytest -q tests --junitxml=...",
+      "tests": 208,
+      "passed": 208,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "new_in_mec04": 55,
+      "carried_from_mec03_publication": 153,
+      "evidence": [
+        "docs/evidence/MEC04/01_pytest_console.txt",
+        "docs/evidence/MEC04/01_pytest_junit.xml"
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "lab bring-up (fresh, --double)",
+      "exit_code": 0,
+      "observed": "migrations [1,2,3] current; chain_trust PINNED, genesis_observed MATCHES_PIN",
+      "evidence": [
+        "docs/evidence/MEC04/02_lab_up.txt"
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "E2E workflow (MEC03 \u00a718 + MEC04 steps 7b, 7c, 9f, 13c-13f)",
+      "steps": 38,
+      "passed": 38,
+      "failed": 0,
+      "exit_code": 0,
+      "upstream": "UP_TEST_DOUBLE",
+      "genuine_compellio": false,
+      "evidence": [
+        "docs/evidence/MEC04/03_e2e_console.txt",
+        "docs/evidence/MEC04/E2E/steps.jsonl",
+        "docs/evidence/MEC04/E2E/summary.json"
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "UI console walkthrough (real Chrome)",
+      "checks": 20,
+      "passed": 20,
+      "failed": 0,
+      "exit_code": 0,
+      "evidence": [
+        "docs/evidence/MEC04/04_ui_console.txt",
+        "docs/evidence/MEC04/UI/ui_results.json"
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "crash recovery demonstration",
+      "steps": 14,
+      "passed": 14,
+      "failed": 0,
+      "exit_code": 0,
+      "evidence": [
+        "docs/evidence/MEC04/05_recovery_console.txt",
+        "docs/evidence/MEC04/RECOVERY/summary.json"
+      ]
+    },
+    {
+      "id": "R6",
+      "name": "--require-genuine guard against the double",
+      "expected_exit": 3,
+      "exit_code": 3,
+      "result": "PASS (refused before any write)",
+      "evidence": [
+        "docs/evidence/MEC04/06_require_genuine_guard.txt"
+      ]
+    },
+    {
+      "id": "R7",
+      "name": "Engine C/K differential",
+      "exit_code": 0,
+      "cases": 16,
+      "classes": {
+        "EQUIVALENT": 5,
+        "SCOPE_DIFFERENCE": 7,
+        "CLASSIFICATION_DISCREPANCY": 3,
+        "UNSUPPORTED_CAPABILITY": 1,
+        "MATHEMATICAL_DISCREPANCY": 0
+      },
+      "genuine_p0401_commitments": 17,
+      "evidence": [
+        "docs/evidence/MEC04/07_differential_console.txt",
+        "docs/evidence/MEC04/DIFFERENTIAL/ENGINE_CK_DIFFERENTIAL.json"
+      ]
+    },
+    {
+      "id": "R8",
+      "name": "published MEC03 v0 package under MEC04 verifier",
+      "results": {
+        "anchored": "INCONCLUSIVE/2 LEGACY_PACKAGE_MISSING_MANDATORY_EVIDENCE",
+        "simulated-anchor": "INCONCLUSIVE/2 LEGACY_PACKAGE_MISSING_MANDATORY_EVIDENCE",
+        "legacy-v0": "FAILED/1 (the MEC03 double instance no longer exists; a new chain answers at the same URL, and v0 trust has no genesis pin to tell them apart: WRONG_CONTRACT)",
+        "local-integrity": "VERIFIED/0, genuine_anchoring false"
+      },
+      "evidence": [
+        "docs/evidence/MEC04/08_legacy_compatibility.txt",
+        "docs/evidence/MEC04/LEGACY/"
+      ]
+    },
+    {
+      "id": "R9",
+      "name": "E2E with VERITRACE_BATCH_ANCHORING=false (fixed-TAR-count path used by the Codex Local handoff)",
+      "steps": 33,
+      "passed": 33,
+      "failed": 0,
+      "exit_code": 0,
+      "note": "no --registry-control: TEST DOUBLE fault steps skipped; package carries 1 chain-evidence file",
+      "evidence": [
+        "docs/evidence/MEC04/09_e2e_no_batch_console.txt",
+        "docs/evidence/MEC04/E2E_NO_BATCH/summary.json"
+      ]
+    }
+  ],
+  "failed_and_corrected_during_session": [
+    {
+      "n": 1,
+      "kind": "test expectation",
+      "what": "first MEC04 test run: legacy test expected LEGACY_UNBOUND but a TEST_DOUBLE row correctly shows SIMULATED_COMMITMENT_TEST_DOUBLE (precedence)",
+      "fix": "assertion corrected; product unchanged"
+    },
+    {
+      "n": 2,
+      "kind": "test expectation",
+      "what": "reconcile test counted every TAR including the auto-anchored Merkle batch TAR",
+      "fix": "count TARs carrying this intent's veritrace_intent marker"
+    },
+    {
+      "n": 3,
+      "kind": "fixture",
+      "what": "receipt_reverted fault removed the contract effect and was caught as WRONG_CONTRACT",
+      "fix": "fault flips only the receipt status; ack_without_commit covers the no-effect case"
+    },
+    {
+      "n": 4,
+      "kind": "product defect",
+      "what": "assurance assessment asserted a dimension order the grouping did not produce; intent detail returned HTTP 500 (E2E run 1: 8 failures)",
+      "fix": "dimensions are reordered to the canonical list and an incomplete assessment raises a typed error"
+    },
+    {
+      "n": 5,
+      "kind": "product defect (evidence completeness)",
+      "what": "binding recorded some checks only on failure, so successful dimensions showed NOT_EVALUATED (E2E run 2: step 7b)",
+      "fix": "every binding check is recorded on success as well"
+    },
+    {
+      "n": 6,
+      "kind": "test expectation",
+      "what": "UI check required no green assurance rows, but local integrity and signature are product-side recomputations and legitimately VALID",
+      "fix": "check scoped to external and final dimensions"
+    },
+    {
+      "n": 7,
+      "kind": "presentation defect",
+      "what": "screenshot review: intent state VERIFIED on the TEST DOUBLE rendered green in the Registry list and detail",
+      "fix": "simulated states use the warning tone with a [TEST DOUBLE] label"
+    },
+    {
+      "n": 8,
+      "kind": "harness defect",
+      "what": "differential harness decoded getChecksum (bytes32) as an ABI string and carried pre-written findings that contradicted observations (L3, E2, fault cases)",
+      "fix": "bytes32 read; pre-written notes removed; findings written from observed output; live fault cases replaced by a capability inspection"
+    },
+    {
+      "n": 9,
+      "kind": "product defect",
+      "what": "verifier defaulted a missing confirmation_policy to LAB_ANVIL_INCLUSION",
+      "fix": "commit d9ca70c: explicit declaration required; 2 regression cases"
+    },
+    {
+      "n": 10,
+      "kind": "handoff gap",
+      "what": "every submitted item also triggered an automatic batch TAR, so a 'single TAR' calibration or workflow would write two TARs",
+      "fix": "commit 78eabe4: VERITRACE_BATCH_ANCHORING=false option, readiness field, E2E adaptation, test; calibration re-observation test proves no second write"
+    }
+  ],
+  "not_run": [
+    "genuine Compellio Registry / Anvil runtime (Codex Local workflow TAR)",
+    "Windows-native execution",
+    "installed FastAPI/SQLAlchemy/Alembic/psycopg/rfc8785 stack (DEV-MEC03-1..6 substitutions remain)"
+  ]
+}

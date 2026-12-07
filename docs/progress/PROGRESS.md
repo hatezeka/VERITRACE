@@ -56,3 +56,25 @@ P04.03L established an isolated Linux cloud laboratory from the pinned sources: 
 MEC03 (scoped development-order exception, Track A) built the first integrated VERITRACE product in `product/`. It implements authenticated laboratory identity, matrix-derived authorization, PostgreSQL FORCE RLS, exact-byte intake, sealing with engines A/B/D/E/F, a secure Registry gateway applying the P04.03L rules, deterministic signed packages with separation-of-duties approval, an independent verifier CLI, and a console with all 16 DASH sections. Results: 144/144 tests, E2E 29/29, UI 15/15, recovery 14/14. All Registry and chain outcomes come from the **labelled test double**. The genuine Compellio steps of the §18 milestone remain open. No canonical phase status changed. [MEC03 report](../reports/MEC03_ENGINEERING_REPORT.md) · [Exception record](../governance/MEC03_SCOPED_DEVELOPMENT_EXCEPTION.md)
 
 MEC03.PUBLICATION reviewed the MEC03 checkpoint before publication. It found and corrected **PUB-01**: test-double commitments were presented as `VERIFIED` and `CONFIRMED_COMMITMENT` in portable artifacts. The correction is migration 0002 plus a mandatory declared upstream kind, simulated dispositions, and 9 regression tests. Clean-checkout regression: 153/153 tests, E2E 31/31, UI 15/15, recovery 14/14, and the `--require-genuine` guard refusing the double with exit 3. The secret scan of the full publication scope found nothing. The state-machine count is reconciled to 7/15 partial. Genuine Compellio remains unexercised; a Codex Local handoff is prepared. No canonical phase changed. [Publication report](../reports/MEC03_PUBLICATION_REPORT.md) · [Handoff](../handoff/MEC03_CODEX_LOCAL_GENUINE_RUNTIME_HANDOFF.md) · [Substitution register](../governance/MEC03_ARCHITECTURE_SUBSTITUTION_REGISTER.md)
+
+MEC04 binds Registry commitments to chain evidence in the product gateway and the independent verifier.
+
+**What a VERIFIED commitment now requires:**
+
+- a successful receipt;
+- exactly one `Updated(0, checksum)` event in the creation transaction;
+- the provisioned genesis, runtime and creation code;
+- matching Registry receipt routes;
+- an explicitly declared laboratory confirmation rule.
+
+**Compatibility and display.** Migration 0003 is forward-only, and package and trust move to v1. Legacy rows
+and v0 packages are never treated as confirmed. The API and console report eight assurance dimensions
+separately and show no green state for simulated, pending or legacy evidence.
+
+**Regression (labelled TEST DOUBLE only):** 208/208 tests, E2E 38/38, UI 20/20, recovery 14/14.
+
+**Engine C/K differential:** 0 mathematical discrepancies, with obligations O1–O6 for F01.
+
+**Status.** Genuine validation is handed to Codex Local, which may proceed with one calibration TAR and one
+workflow TAR once the candidate is published. No canonical phase changed, and P22, P23 and P24 are not
+accepted. [MEC04 report](../reports/MEC04_ENGINEERING_REPORT.md) · [Contract](../reports/MEC04_VERIFICATION_CONTRACT.md) · [Handoff](../handoff/MEC04_CODEX_LOCAL_HANDOFF.md)

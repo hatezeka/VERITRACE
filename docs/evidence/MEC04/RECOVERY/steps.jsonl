@@ -1,0 +1,14 @@
+{"step": "R0 server started with worker disabled", "expected": "pid", "observed": 28207, "result": "PASS", "at": "2026-12-07T19:29:06Z"}
+{"step": "login lab-alpha/forensic", "expected": 200, "observed": 200, "result": "PASS", "at": "2026-12-07T19:29:06Z"}
+{"step": "login lab-alpha/custodian", "expected": 200, "observed": 200, "result": "PASS", "at": "2026-12-07T19:29:06Z"}
+{"step": "R1 evidence accepted durably before crash", "expected": "DURABLE", "observed": "DURABLE", "result": "PASS", "at": "2026-12-07T19:29:06Z"}
+{"step": "R2 process killed (SIGKILL) with sealing queued", "expected": -9, "observed": -9, "result": "PASS", "at": "2026-12-07T19:29:06Z"}
+{"step": "login lab-alpha/custodian", "expected": 200, "observed": 200, "result": "PASS", "at": "2026-12-07T19:29:07Z"}
+{"step": "R3 queued sealing completed after restart", "expected": "PUBLISHED", "observed": "PUBLISHED", "result": "PASS", "at": "2026-12-07T19:29:07Z"}
+{"step": "login lab-alpha/custodian", "expected": 200, "observed": 200, "result": "PASS", "at": "2026-12-07T19:29:07Z"}
+{"step": "R4 commitment intent durable before crash", "expected": "QUEUED", "observed": "QUEUED", "result": "PASS", "at": "2026-12-07T19:29:07Z"}
+{"step": "login lab-alpha/custodian", "expected": 200, "observed": 200, "result": "PASS", "at": "2026-12-07T19:29:08Z"}
+{"step": "R5 intent processed after restart and independently verified", "expected": "VERIFIED", "observed": "VERIFIED", "result": "PASS", "at": "2026-12-07T19:29:08Z", "reason": "VERIFIED_AGAINST_TEST_DOUBLE_SIMULATED"}
+{"step": "R6 exactly one Registry dispatch for the intent", "expected": 1, "observed": 1, "result": "PASS", "at": "2026-12-07T19:29:08Z"}
+{"step": "login lab-alpha/auditor", "expected": 200, "observed": 200, "result": "PASS", "at": "2026-12-07T19:29:08Z"}
+{"step": "R7 audit chain intact across restarts", "expected": true, "observed": true, "result": "PASS", "at": "2026-12-07T19:29:08Z", "entries": 90}
