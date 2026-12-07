@@ -1,17 +1,15 @@
 """TEST DOUBLE - NOT THE GENUINE COMPELLIO REGISTRY OR A BLOCKCHAIN.
 
-A small in-process emulation of the observed pinned Registry REST surface (REG01, REG06,
-REG07) and of the Ethereum JSON-RPC read methods VERITRACE uses, built from the P04.01 and
-P04.03L wire observations. It exists only so the gateway and verifier logic can be tested
-where the genuine runtime cannot run. Evidence produced against it MUST NOT be used for any
-genuine-integration acceptance criterion; every response carries
+An in-process emulation of the pinned Registry REST surface (REG01, REG06, REG07, REG09, REG10) and of
+the read-only Ethereum JSON-RPC methods VERITRACE uses. It is built from the qualified contract
+(compellio/DCAP.Web@341ddd7a embedded TAR.sol: ``Updated(uint256 indexed version, string checksum)``, the
+constructor pushing version 0, deployer as owner) and P04.01/P04.03L wire observations. It exists only to
+exercise VERITRACE logic where the genuine runtime cannot run. Its blocks, transactions, receipts and logs
+are SIMULATED. Nothing it produces is blockchain evidence. Every HTTP response carries
 ``X-Test-Double: NOT-GENUINE-COMPELLIO``.
 
-Modelled behaviours (from evidence): commitment = SHA-256(lexical root slice); envelope
-fields id/receipt/data/checksum(0x)/version; TAR id urn:tar:eip155.<chain>:<address>;
-version-1 create at chain index 0; find = substring match over values (404 when empty).
-Fault modes: ``ack_without_commit`` (D-REG-01), ``timeout_after_commit``,
-``wrong_reported_checksum``, ``rpc_down``, ``registry_500_after_commit``.
+The creation code is a synthetic placeholder (not the GPL upstream bytecode); tests pin its digest.
+Fault modes model each negative case of MEC04 section 20.
 """
 
 from __future__ import annotations
@@ -30,25 +28,93 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from veritrace.registry import keccak  # noqa: E402
 
 RUNTIME_CODE = bytes.fromhex("6080604052" + "00" * 59) + b"VERITRACE-TEST-DOUBLE-TAR"
-SEL_TOTAL = keccak.selector("totalVersions()")
-SEL_CHECKSUM = keccak.selector("getChecksum(uint256)")
+CREATION_CODE = b"VERITRACE-TEST-DOUBLE-CREATION-CODE-NOT-UPSTREAM-BYTECODE" + bytes(64)
+UPDATED_TOPIC = "0x" + keccak.keccak256(b"Updated(uint256,string)").hex()
+SEL = {name: keccak.selector(sig) for name, sig in [("total", "totalVersions()"), ("checksum", "getChecksum(uint256)"),
+                                                     ("owner", "owner()")]}
 BANNER = ("X-Test-Double", "NOT-GENUINE-COMPELLIO")
+DEPLOYER = "0x" + "d0" * 20
+FAULTS = {"normal", "ack_without_commit", "timeout_after_commit", "wrong_reported_checksum", "rpc_down",
+          "registry_500_after_commit", "receipt_reverted", "receipt_missing", "receipt_wrong_tx",
+          "receipt_wrong_contract", "receipt_block_mismatch", "event_wrong_topic", "event_wrong_checksum",
+          "event_wrong_index", "repeated_checksum", "noncanonical_block", "wrong_registry_version",
+          "receipt_route_missing", "receipt_route_contradiction", "wrong_owner", "creation_checksum_mismatch"}
+
+
+def _h(*parts) -> str:
+    return "0x" + keccak.keccak256("|".join(str(p) for p in parts).encode()).hex()
+
+
+def _abi_string(s: str) -> str:
+    raw = s.encode()
+    padded = raw + bytes((-len(raw)) % 32)
+    return "0x" + (32).to_bytes(32, "big").hex() + len(raw).to_bytes(32, "big").hex() + padded.hex()
 
 
 class State:
     def __init__(self, chain_id: int):
         self.chain_id = chain_id
         self.lock = threading.Lock()
-        self.block = 0
-        self.contracts: dict[str, list[str]] = {}       # address -> on-chain checksums by index
-        self.tars: dict[str, list[dict]] = {}           # tar id -> versions
+        self.genesis = _h("genesis", chain_id, uuid.uuid4())
+        self.blocks = [{"number": 0, "hash": self.genesis, "transactions": []}]
+        self.txs: dict[str, dict] = {}
+        self.receipts: dict[str, dict | None] = {}
+        self.logs: list[dict] = []
+        self.contracts: dict[str, dict] = {}
+        self.tars: dict[str, list[dict]] = {}
         self.fault = "normal"
         self.timeout_seconds = 0.0
-        self.counter = 0
 
-    def new_address(self) -> str:
-        self.counter += 1
-        return "0x" + keccak.keccak256(f"double-{self.counter}-{uuid.uuid4()}".encode())[-20:].hex()
+    @property
+    def head(self) -> int:
+        return len(self.blocks) - 1
+
+    def mine(self, txs: list[str]) -> dict:
+        n = len(self.blocks)
+        blk = {"number": n, "hash": _h("block", n, self.genesis, *txs), "transactions": txs}
+        self.blocks.append(blk)
+        return blk
+
+    def deploy(self, checksum: str) -> str:
+        """Simulated contract creation emitting Updated(0, "0x"+checksum) - with fault injection."""
+        f = self.fault
+        address = "0x" + keccak.keccak256(f"addr-{uuid.uuid4()}".encode())[-20:].hex()
+        tx = _h("tx", address)
+        ctor_checksum = ("ff" * 32) if f == "creation_checksum_mismatch" else checksum
+        inp = "0x" + CREATION_CODE.hex() + (96).to_bytes(32, "big").hex() + ctor_checksum + \
+            (160).to_bytes(32, "big").hex() + bytes(64).hex()
+        sender = ("0x" + "ee" * 20) if f == "wrong_owner" else DEPLOYER
+        blk = self.mine([tx])
+        reverted = f == "receipt_reverted"  # receipt reports failure (status 0x0) - must never verify
+        committed = f != "ack_without_commit"
+        self.contracts[address] = {"checksums": [checksum] if committed else [], "owner": DEPLOYER,
+                                   "code": RUNTIME_CODE}
+        log = None
+        if committed:
+            data = _abi_string("0x" + (("ab" * 32) if f == "event_wrong_checksum" else checksum))
+            topics = [_h("other-event") if f == "event_wrong_topic" else UPDATED_TOPIC,
+                      "0x" + ((1 if f == "event_wrong_index" else 0)).to_bytes(32, "big").hex()]
+            log = {"address": address, "topics": topics, "data": data, "blockNumber": hex(blk["number"]),
+                   "blockHash": blk["hash"], "transactionHash": tx, "transactionIndex": "0x0", "logIndex": "0x0",
+                   "removed": False}
+            self.logs.append(log)
+            if f == "repeated_checksum":
+                dup = dict(log, logIndex="0x1", transactionHash=_h("tx-dup", address))
+                self.logs.append(dup)
+        self.txs[tx] = {"hash": tx, "from": sender, "to": None, "input": inp, "blockHash": blk["hash"],
+                        "blockNumber": hex(blk["number"]), "transactionIndex": "0x0"}
+        receipt = {"transactionHash": tx, "status": "0x0" if reverted else "0x1", "blockHash": blk["hash"],
+                   "blockNumber": hex(blk["number"]), "contractAddress": address, "logs": [log] if log else []}
+        if f == "receipt_wrong_tx":
+            receipt["transactionHash"] = _h("someone-else")
+        if f == "receipt_wrong_contract":
+            receipt["contractAddress"] = "0x" + "11" * 20
+        if f == "receipt_block_mismatch":
+            receipt["blockHash"] = _h("other-block")
+        self.receipts[tx] = None if f == "receipt_missing" else receipt
+        if f == "noncanonical_block":
+            blk["hash"] = _h("reorganized", blk["number"])  # the canonical block at that height changed
+        return address
 
 
 def _registry_handler(st: State):
@@ -66,22 +132,39 @@ def _registry_handler(st: State):
             self.end_headers()
             self.wfile.write(body)
 
+        def _by_receipt(self, rid):
+            for tar_id, versions in st.tars.items():
+                for v, rec in enumerate(versions, start=1):
+                    if rec["receipt"] == rid:
+                        return tar_id, v, rec
+            return None
+
         def do_GET(self):
             if self.path.startswith("/swagger/"):
                 return self._send(200, b'{"openapi":"3.0.1","info":{"title":"TEST DOUBLE"}}')
-            prefix = "/api/v1/TAR/version/raw/"
-            if self.path.startswith(prefix):
-                ident = unquote(self.path[len(prefix):])
-                tar_id, _, ver = ident.rpartition(":")
-                versions = st.tars.get(tar_id)
-                if not versions or not ver.isdigit() or not 1 <= int(ver) <= len(versions):
-                    return self._send(404, b'{"title":"Not Found","status":404}')
-                return self._send(200, versions[int(ver) - 1]["raw"], "text/plain; charset=utf-8")
+            for prefix, raw in (("/api/v1/TAR/version/raw/", True),):
+                if self.path.startswith(prefix):
+                    tar_id, _, ver = unquote(self.path[len(prefix):]).rpartition(":")
+                    versions = st.tars.get(tar_id)
+                    if not versions or not ver.isdigit() or not 1 <= int(ver) <= len(versions):
+                        return self._send(404, b'{"title":"Not Found","status":404}')
+                    return self._send(200, versions[int(ver) - 1]["raw"], "text/plain; charset=utf-8")
+            for prefix in ("/api/v1/TAR/receipt/raw/", "/api/v1/TAR/receipt/"):
+                if self.path.startswith(prefix):
+                    found = self._by_receipt(self.path[len(prefix):])
+                    if found is None or st.fault == "receipt_route_missing":
+                        return self._send(404, b"")
+                    tar_id, v, rec = found
+                    if prefix.endswith("raw/"):
+                        return self._send(200, rec["raw"], "text/plain; charset=utf-8")
+                    env = self._envelope(tar_id, v, rec)
+                    if st.fault == "receipt_route_contradiction":
+                        env["version"] = v + 1
+                    return self._send(200, json.dumps(env).encode())
             return self._send(404, b'{"title":"Not Found","status":404}')
 
         def do_POST(self):
-            length = int(self.headers.get("Content-Length") or 0)
-            body = self.rfile.read(length)
+            body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
             if self.path == "/__double/fault":
                 cfg = json.loads(body)
                 st.fault = cfg.get("mode", "normal")
@@ -92,12 +175,8 @@ def _registry_handler(st: State):
                     crit = json.loads(body)
                 except ValueError:
                     return self._send(400, b'"invalid"')
-                out = []
-                for tar_id, versions in st.tars.items():
-                    latest = versions[-1]
-                    text = json.dumps(latest["data"])
-                    if all(str(v) in text for v in crit.values()):
-                        out.append(self._envelope(tar_id, len(versions), latest))
+                out = [self._envelope(t, len(v), v[-1]) for t, v in st.tars.items()
+                       if all(str(c) in json.dumps(v[-1]["data"]) for c in crit.values())]
                 return self._send(200 if out else 404, json.dumps(out).encode() if out else b"[]")
             if self.path != "/api/v1/TAR":
                 return self._send(404, b"{}")
@@ -110,16 +189,15 @@ def _registry_handler(st: State):
             raw = body.strip(b" \t\r\n")
             checksum = hashlib.sha256(raw).hexdigest()
             with st.lock:
-                addr = st.new_address()
-                tar_id = f"urn:tar:eip155.{st.chain_id}:{addr}"
-                commit = st.fault != "ack_without_commit"
-                st.contracts[addr] = [checksum] if commit else []
-                st.block += 1
+                address = st.deploy(checksum)
+                tar_id = f"urn:tar:eip155.{st.chain_id}:{address}"
                 rec = {"raw": raw, "data": data, "receipt": str(uuid.uuid4()), "checksum": checksum}
                 st.tars[tar_id] = [rec]
             env = self._envelope(tar_id, 1, rec)
             if st.fault == "wrong_reported_checksum":
                 env["checksum"] = "0x" + "ab" * 32
+            if st.fault == "wrong_registry_version":
+                env["version"] = 2
             if st.fault == "timeout_after_commit":
                 time.sleep(st.timeout_seconds)
             if st.fault == "registry_500_after_commit":
@@ -143,17 +221,17 @@ def _rpc_handler(st: State):
         def do_POST(self):
             body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
             if st.fault == "rpc_down":
-                out = b"service unavailable"
-                self.send_response(503)
+                out, status = b"service unavailable", 503
             else:
                 req = json.loads(body)
                 try:
-                    result = self._dispatch(req["method"], req.get("params", []))
-                    out = json.dumps({"jsonrpc": "2.0", "id": req.get("id"), "result": result}).encode()
+                    out = json.dumps({"jsonrpc": "2.0", "id": req.get("id"),
+                                      "result": self._dispatch(req["method"], req.get("params", []))}).encode()
                 except ValueError as e:
                     out = json.dumps({"jsonrpc": "2.0", "id": req.get("id"),
                                       "error": {"code": 3, "message": str(e)}}).encode()
-                self.send_response(200)
+                status = 200
+            self.send_response(status)
             self.send_header(*BANNER)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(out)))
@@ -161,36 +239,52 @@ def _rpc_handler(st: State):
             self.wfile.write(out)
 
         def _dispatch(self, method, params):
-            if method == "eth_chainId":
-                return hex(st.chain_id)
-            if method == "eth_blockNumber":
-                return hex(st.block)
-            if method == "eth_getBlockByNumber":
-                n = int(params[0], 16)
-                return {"number": params[0], "hash": "0x" + keccak.keccak256(f"block-{n}".encode()).hex()}
-            if method == "eth_getCode":
-                return "0x" + (RUNTIME_CODE.hex() if params[0].lower() in st.contracts else "")
-            if method == "eth_call":
-                to, data = params[0]["to"].lower(), params[0]["data"][2:]
-                checks = st.contracts.get(to)
-                if checks is None:
-                    return "0x"
-                if data.startswith(SEL_TOTAL):
-                    return "0x" + f"{len(checks):064x}"
-                if data.startswith(SEL_CHECKSUM):
-                    i = int(data[8:], 16)
-                    if i >= len(checks):
-                        raise ValueError("execution reverted: version does not exist")
-                    return "0x" + checks[i]
-            raise ValueError(f"unsupported {method}")
+            with st.lock:
+                if method == "eth_chainId":
+                    return hex(st.chain_id)
+                if method == "eth_blockNumber":
+                    return hex(st.head)
+                if method == "eth_getBlockByNumber":
+                    n = int(params[0], 16)
+                    if n > st.head:
+                        return None
+                    b = st.blocks[n]
+                    return {"number": hex(n), "hash": b["hash"], "transactions": list(b["transactions"])}
+                if method == "eth_getCode":
+                    c = st.contracts.get(params[0].lower())
+                    return "0x" + (c["code"].hex() if c else "")
+                if method == "eth_getLogs":
+                    flt = params[0]
+                    to = int(flt.get("toBlock", hex(st.head)), 16)
+                    return [lg for lg in st.logs if lg["address"] == flt["address"].lower() and
+                            int(lg["blockNumber"], 16) <= to]
+                if method == "eth_getTransactionReceipt":
+                    return st.receipts.get(params[0].lower())
+                if method == "eth_getTransactionByHash":
+                    return st.txs.get(params[0].lower())
+                if method == "eth_call":
+                    to, data = params[0]["to"].lower(), params[0]["data"][2:]
+                    c = st.contracts.get(to)
+                    if c is None:
+                        return "0x"
+                    if data.startswith(SEL["total"]):
+                        return "0x" + f"{len(c['checksums']):064x}"
+                    if data.startswith(SEL["owner"]):
+                        return "0x" + "00" * 12 + c["owner"][2:]
+                    if data.startswith(SEL["checksum"]):
+                        i = int(data[8:], 16)
+                        if i >= len(c["checksums"]):
+                            raise ValueError("execution reverted: TAR: version does not exist")
+                        return "0x" + c["checksums"][i]
+                raise ValueError(f"unsupported {method}")
     return H
 
 
 class RegistryDouble:
-    def __init__(self, chain_id: int = 31337):
+    def __init__(self, chain_id: int = 31337, registry_port: int = 0, rpc_port: int = 0):
         self.state = State(chain_id)
-        self.registry = ThreadingHTTPServer(("127.0.0.1", 0), _registry_handler(self.state))
-        self.rpc = ThreadingHTTPServer(("127.0.0.1", 0), _rpc_handler(self.state))
+        self.registry = ThreadingHTTPServer(("127.0.0.1", registry_port), _registry_handler(self.state))
+        self.rpc = ThreadingHTTPServer(("127.0.0.1", rpc_port), _rpc_handler(self.state))
         self._threads = [threading.Thread(target=s.serve_forever, daemon=True) for s in (self.registry, self.rpc)]
 
     @property
@@ -205,7 +299,26 @@ class RegistryDouble:
     def code_sha256(self) -> str:
         return hashlib.sha256(RUNTIME_CODE).hexdigest()
 
+    @property
+    def creation_code_sha256(self) -> str:
+        return hashlib.sha256(CREATION_CODE).hexdigest()
+
+    @property
+    def creation_code_length(self) -> int:
+        return len(CREATION_CODE)
+
+    @property
+    def genesis_hash(self) -> str:
+        return self.state.genesis
+
+    def advance(self, blocks: int) -> None:
+        """Mine empty simulated blocks (confirmation-policy fixtures)."""
+        with self.state.lock:
+            for _ in range(blocks):
+                self.state.mine([])
+
     def set_fault(self, mode: str, sleep: float = 0.0) -> None:
+        assert mode in FAULTS, mode
         self.state.fault, self.state.timeout_seconds = mode, sleep
 
     def start(self) -> "RegistryDouble":
@@ -224,14 +337,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="TEST DOUBLE (not genuine Compellio)")
     ap.add_argument("--registry-port", type=int, default=26061)
     ap.add_argument("--rpc-port", type=int, default=28546)
+    ap.add_argument("--identity-out", help="write the double's (simulated) identity values to this JSON file")
     a = ap.parse_args()
-    d = RegistryDouble()
-    d.registry.server_close()
-    d.rpc.server_close()
-    d.registry = ThreadingHTTPServer(("127.0.0.1", a.registry_port), _registry_handler(d.state))
-    d.rpc = ThreadingHTTPServer(("127.0.0.1", a.rpc_port), _rpc_handler(d.state))
-    d._threads = [threading.Thread(target=s.serve_forever, daemon=True) for s in (d.registry, d.rpc)]
-    d.start()
-    print(json.dumps({"TEST_DOUBLE": "NOT-GENUINE-COMPELLIO", "registry_url": d.registry_url, "rpc_url": d.rpc_url,
-                      "chain_id": d.state.chain_id, "code_sha256": d.code_sha256}), flush=True)
+    d = RegistryDouble(registry_port=a.registry_port, rpc_port=a.rpc_port).start()
+    ident = {"TEST_DOUBLE": "NOT-GENUINE-COMPELLIO", "registry_url": d.registry_url, "rpc_url": d.rpc_url,
+             "chain_id": d.state.chain_id, "genesis_hash": d.genesis_hash, "code_sha256": d.code_sha256,
+             "creation_code_sha256": d.creation_code_sha256, "creation_code_length": d.creation_code_length}
+    if a.identity_out:
+        Path(a.identity_out).write_text(json.dumps(ident))
+    print(json.dumps(ident), flush=True)
     threading.Event().wait()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MEC03 §18 end-to-end workflow driver with evidence capture.
+"""MEC03 §18 end-to-end workflow driver with evidence capture (extended for MEC04 chain binding).
 
 Runs against a running VERITRACE API and whatever Registry/RPC it is configured for.
 The run records which upstream it observed (genuine or TEST DOUBLE) and never asserts
@@ -159,6 +159,23 @@ def main() -> int:
                "VERIFIED", final.get("state"), final.get("state") == "VERIFIED" and
                final.get("genuine_anchor") is genuine, tar_id=final.get("tar_id"), reason=final.get("reason"),
                upstream_kind=final.get("upstream_kind"), genuine_anchor=final.get("genuine_anchor"))
+    # 7b. MEC04: the eight assurance dimensions are reported separately; none may stand in for another.
+    dims = {d["dimension"]: d["status"] for d in final.get("assurance", [])}
+    ext = ("registry_submission", "registry_receipt", "event_binding", "network_identity", "confirmation")
+    want_ext = "VALID" if genuine else "SIMULATED"
+    run.record("7b assurance dimensions reported separately" + ("" if genuine else " [TEST DOUBLE]"),
+               f"local VALID, signature VALID, external {want_ext}, final {'VALID' if genuine else 'SIMULATED'}",
+               dims, len(dims) == 8 and dims.get("local_evidence_integrity") == "VALID" and
+               dims.get("signature_validity") == "VALID" and all(dims.get(k) == want_ext for k in ext) and
+               dims.get("final_disposition") == ("VALID" if genuine else "SIMULATED"))
+    b0 = (final.get("bindings") or [{}])[0]
+    run.record("7c receipt, event and confirmation evidence recorded", "MEC04_V1/SUCCESS/index 0/confirmed",
+               f"{b0.get('evidence_profile')}/{b0.get('receipt_status')}/index {b0.get('chain_index')}/"
+               f"{b0.get('confirmation_status')}",
+               b0.get("evidence_profile") == "MEC04_V1" and b0.get("receipt_status") == "SUCCESS" and
+               b0.get("chain_index") == 0 and b0.get("confirmation_status") == "CONFIRMED_LAB_POLICY" and
+               bool(b0.get("tx_hash")) and bool(b0.get("genesis_hash")),
+               tx_hash=b0.get("tx_hash"), log_index=b0.get("log_index"), confirmations=b0.get("confirmations"))
     # batch anchoring (innovation IN-05) happens asynchronously
     wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{eid}", custodian)[1]),
              lambda d: d.get("batch") and any(i["subject_type"] == "MERKLE_BATCH" and i["state"] == "VERIFIED"
@@ -195,6 +212,12 @@ def main() -> int:
     pkg_path.write_bytes(data)
     run.record("9e package released", 200, st, st == 200 and hashlib.sha256(data).hexdigest() == pkg["package_sha256"],
                package_sha256=hashlib.sha256(data).hexdigest())
+    with zipfile.ZipFile(pkg_path) as z:
+        inv = json.loads(z.read("veritrace-package.json"))
+        chain_ev = sorted(n for n in z.namelist() if n.endswith("/chain-evidence.json"))
+    run.record("9f package v1 carries producer chain evidence (re-derived, not trusted, by the verifier)",
+               "v1 + 2 chain-evidence files", f"{inv.get('schema')} + {len(chain_ev)}",
+               inv.get("schema") == "veritrace-lab.verification-package/v1" and len(chain_ev) == 2, files=chain_ev)
 
     # 10. independent verification (separate process, own trust, own chain reads)
     code, rep = verify_cli(pkg_path, a.trust, a.out / "verify_original.json")
@@ -290,6 +313,34 @@ def main() -> int:
         run.record("13b [TEST DOUBLE] Registry 201 without chain commitment is never VERIFIED",
                    "AMBIGUOUS|MANUAL_REVIEW", d2.get("state"), d2.get("state") in ("AMBIGUOUS", "MANUAL_REVIEW"),
                    reason=d2.get("reason"))
+
+        def fault_case(step, mode, states, reason_prefix):
+            ctl.http("POST", "/__double/fault", body={"mode": mode})
+            try:
+                body = (f"SYNTHETIC {mode} {uuid.uuid4()}").encode()
+                st, b, _ = run.http("POST", "/api/v1/evidence?source_id=lab-host-02&media_type=text/plain", forensic,
+                                    body, {"Idempotency-Key": f"e2e-{uuid.uuid4().hex[:16]}"})
+                ev = json.loads(b)["evidence_id"]
+                wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{ev}", custodian)[1]),
+                         lambda d: d.get("state") == "PUBLISHED")
+                ii = json.loads(run.http("POST", f"/api/v1/evidence/{ev}/commitments", custodian)[1])["intent_id"]
+                d = wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/registry/intents/{ii}", custodian)[1]),
+                             lambda d: d.get("state") in states + ("VERIFIED",), timeout=40)
+            finally:
+                ctl.http("POST", "/__double/fault", body={"mode": "normal"})
+            fd = {x["dimension"]: x["status"] for x in d.get("assurance", [])}
+            run.record(step, f"{'|'.join(states)} ({reason_prefix}…)", f"{d.get('state')} ({d.get('reason')})",
+                       d.get("state") in states and (d.get("reason") or "").startswith(reason_prefix) and
+                       fd.get("final_disposition") != "VALID", assurance=fd)
+
+        fault_case("13c [TEST DOUBLE] reverted receipt is never VERIFIED", "receipt_reverted", ("INVALID",),
+                   "TRANSACTION_REVERTED")
+        fault_case("13d [TEST DOUBLE] missing receipt is never VERIFIED", "receipt_missing", ("MANUAL_REVIEW",),
+                   "RECEIPT_UNAVAILABLE")
+        fault_case("13e [TEST DOUBLE] event for another version index is never VERIFIED", "event_wrong_index",
+                   ("INVALID",), "WRONG_VERSION")
+        fault_case("13f [TEST DOUBLE] contradictory Registry receipt route is never VERIFIED",
+                   "receipt_route_contradiction", ("INVALID",), "REGISTRY_MISMATCH")
     summary = {"steps": len(run.steps), "failures": run.failures, "registry_upstream": upstream,
                "genuine_compellio": genuine,
                "evidence_id": eid, "intent_id": iid, "package_id": pid,

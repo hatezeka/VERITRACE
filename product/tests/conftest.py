@@ -82,6 +82,20 @@ def double():
     d.stop()
 
 
+def trust_doc(lab_env, double, kind="TEST_DOUBLE", **net_over):
+    """Verifier trust v1 for the TEST DOUBLE (its identity values are simulated)."""
+    from veritrace.keys import Keyring
+    net = {"chain_id": 31337, "rpc_url": double.rpc_url, "kind": kind, "genesis_hash": double.genesis_hash,
+           "expected_code_sha256": double.code_sha256, "expected_creation_code_sha256": double.creation_code_sha256,
+           "creation_code_length": double.creation_code_length, "confirmation_policy": "LAB_ANVIL_INCLUSION",
+           "min_confirmations": 1, "registry_base_url": double.registry_url}
+    net.update(net_over)
+    if kind is None:
+        net.pop("kind")
+    return {"schema": "veritrace.verifier-trust/v1", "signing_keys": Keyring(lab_env["data"]).public_trust_entries(),
+            "networks": [net]}
+
+
 def make_settings(lab_env, double=None, **over):
     from veritrace.config import Settings
     base = dict(db_port=55432, db_name=TEST_DB, db_app_password=lab_env["secrets"]["VERITRACE_DB_APP_PASSWORD"],
@@ -90,7 +104,9 @@ def make_settings(lab_env, double=None, **over):
                 reconcile_max_observations=3)
     if double is not None:
         base.update(registry_base_url=double.registry_url, rpc_url=double.rpc_url, chain_id=31337,
-                    expected_tar_code_sha256=double.code_sha256, upstream_kind="TEST_DOUBLE")
+                    expected_tar_code_sha256=double.code_sha256, upstream_kind="TEST_DOUBLE",
+                    genesis_hash=double.genesis_hash, expected_creation_code_sha256=double.creation_code_sha256,
+                    creation_code_length=double.creation_code_length)
     base.update(over)
     return Settings(**base)
 
@@ -125,10 +141,7 @@ def http_app(lab_env, double, tmp_path_factory):
     from veritrace.api import create_app
     trust = tmp_path_factory.mktemp("trust") / "trust.json"
     from veritrace.keys import Keyring
-    trust.write_text(json.dumps({"schema": "veritrace.verifier-trust/v0",
-                                 "signing_keys": Keyring(lab_env["data"]).public_trust_entries(),
-                                 "networks": [{"chain_id": 31337, "rpc_url": double.rpc_url, "kind": "TEST_DOUBLE",
-                                               "expected_code_sha256": double.code_sha256}]}))
+    trust.write_text(json.dumps(trust_doc(lab_env, double)))
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
     port = sock.getsockname()[1]

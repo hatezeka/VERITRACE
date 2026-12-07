@@ -31,7 +31,7 @@ from .errors import Forbidden, NotVisible, StateNotReady
 from .keys import PACKAGE_DOMAIN, Keyring
 from .storage import ObjectStore
 
-PACKAGE_SCHEMA = "veritrace-lab.verification-package/v0"
+PACKAGE_SCHEMA = "veritrace-lab.verification-package/v1"  # MEC04: adds per-commitment chain-evidence.json
 _ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 
 LIMITATIONS = [
@@ -122,11 +122,24 @@ class PackageService:
                 "producer_declared_upstream_kind": it["upstream_kind"],
                 "chain_id": bind["chain_id"] if bind else None,
                 "contract_address": bind["contract_address"] if bind else None})
+            if bind and bind["evidence_profile"] == "MEC04_V1" and bind["tx_hash"]:
+                # Producer-attested chain references. The verifier re-derives them and only compares.
+                files[f"{base}/chain-evidence.json"] = _dumps({
+                    "note": "Producer-attested references; the independent verifier re-derives and compares them.",
+                    "evidence_profile": bind["evidence_profile"], "tx_hash": bind["tx_hash"],
+                    "block_hash": bind["block_hash"], "block_number": bind["block_number"],
+                    "log_index": bind["log_index"], "chain_index": bind["chain_index"],
+                    "genesis_hash": bind["genesis_hash"], "receipt_status": bind["receipt_status"],
+                    "confirmations_at_observation": bind["confirmations"],
+                    "confirmation_status": bind["confirmation_status"],
+                    "registry_receipt_id": bind["registry_receipt_id"]})
             files[f"{base}/producer-observation.json"] = _dumps({
                 "note": "Producer observation; a hint for review, never a verdict.",
                 "intent_state": it["state"], "intent_reason": it["reason"],
                 "upstream_kind": it["upstream_kind"],
-                "genuine_anchor": it["state"] == "VERIFIED" and it["upstream_kind"] == "GENUINE_LAB",
+                "evidence_profile": it["evidence_profile"],
+                "genuine_anchor": it["state"] == "VERIFIED" and it["upstream_kind"] == "GENUINE_LAB" and
+                it["evidence_profile"] == "MEC04_V1",
                 "binding_status": bind["status"] if bind else None,
                 "chain_index": bind["chain_index"] if bind else None,
                 "block_number": bind["block_number"] if bind else None,

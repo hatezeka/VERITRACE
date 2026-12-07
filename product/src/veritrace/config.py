@@ -53,7 +53,15 @@ class Settings(BaseModel):
     chain_id: int | None = None
     expected_tar_code_sha256: str | None = None
     rpc_timeout_seconds: float = Field(10.0, gt=0, le=120)
-    min_confirmations: int = Field(0, ge=0, le=1000)
+    # MEC04 trusted network identity. Pinned from trusted provisioning evidence, never learned.
+    genesis_hash: str | None = None
+    expected_creation_code_sha256: str | None = None
+    creation_code_length: int | None = Field(None, ge=1, le=49152)
+    # Confirmations = head - containing block + 1. LAB_ANVIL_INCLUSION (chain 31337 only) requires the
+    # transaction's containing block to be canonical and mined (>= 1). It is not production finality.
+    confirmation_policy: Literal["LAB_ANVIL_INCLUSION"] = "LAB_ANVIL_INCLUSION"
+    min_confirmations: int = Field(1, ge=1, le=1000)
+    registry_history_bound: int = Field(64, ge=1, le=1024)
     reconcile_max_observations: int = Field(5, ge=1, le=100)
 
     verifier_trust_file: Path | None = None
@@ -66,7 +74,17 @@ class Settings(BaseModel):
             raise ValueError("the isolated-laboratory profile binds to loopback addresses only")
         return v
 
-    @field_validator("expected_tar_code_sha256")
+    @field_validator("genesis_hash")
+    @classmethod
+    def _block_hash(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        v = v.lower()
+        if not v.startswith("0x") or len(v) != 66 or any(c not in "0123456789abcdef" for c in v[2:]):
+            raise ValueError("genesis_hash must be 0x followed by 64 hex characters")
+        return v
+
+    @field_validator("expected_tar_code_sha256", "expected_creation_code_sha256")
     @classmethod
     def _hex64(cls, v: str | None) -> str | None:
         if v is None:
@@ -96,6 +114,11 @@ class Settings(BaseModel):
             raise ValueError("registry_base_url and rpc_url must be configured together")
         if self.rpc_url is not None and self.chain_id is None:
             raise ValueError("chain_id is required when rpc_url is configured")
+        if self.chain_id is not None and self.confirmation_policy == "LAB_ANVIL_INCLUSION" and self.chain_id != 31337:
+            raise ValueError("LAB_ANVIL_INCLUSION applies only to the laboratory chain 31337; production finality "
+                             "policy is network-specific and not approved")
+        if (self.expected_creation_code_sha256 is None) != (self.creation_code_length is None):
+            raise ValueError("expected_creation_code_sha256 and creation_code_length must be configured together")
         if self.registry_base_url is not None and self.upstream_kind is None:
             raise ValueError("upstream_kind (GENUINE_LAB or TEST_DOUBLE) must be declared when a Registry is configured")
         return self

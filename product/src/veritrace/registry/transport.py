@@ -19,6 +19,7 @@ from . import keccak
 
 SEL_GET_CHECKSUM = keccak.selector("getChecksum(uint256)")
 SEL_TOTAL_VERSIONS = keccak.selector("totalVersions()")
+SEL_OWNER = keccak.selector("owner()")
 
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 
@@ -73,7 +74,8 @@ class RpcUnavailable(RuntimeError):
 class Rpc:
     """Independent read-only JSON-RPC client (no Nethereum/web3); methods pinned to a block."""
 
-    READ_METHODS = {"eth_chainId", "eth_blockNumber", "eth_getBlockByNumber", "eth_call", "eth_getCode"}
+    READ_METHODS = {"eth_chainId", "eth_blockNumber", "eth_getBlockByNumber", "eth_call", "eth_getCode", "eth_getLogs",
+                    "eth_getTransactionReceipt", "eth_getTransactionByHash"}
 
     def __init__(self, url: str, timeout: float = 10.0):
         self.url = url
@@ -98,6 +100,26 @@ class Rpc:
         if "error" in doc:
             raise RpcUnavailable(f"{method}: {doc['error']}")
         return doc.get("result")
+
+    def block_at(self, number: int) -> dict | None:
+        return self.call("eth_getBlockByNumber", [hex(number), False])
+
+    def head(self) -> int:
+        return int(self.call("eth_blockNumber", []), 16)
+
+    def logs(self, address: str, topic0: str, to_block: int) -> list:
+        return self.call("eth_getLogs", [{"address": address, "topics": [topic0], "fromBlock": "0x0",
+                                          "toBlock": hex(to_block)}])
+
+    def receipt(self, tx_hash: str) -> dict | None:
+        return self.call("eth_getTransactionReceipt", [tx_hash])
+
+    def transaction(self, tx_hash: str) -> dict | None:
+        return self.call("eth_getTransactionByHash", [tx_hash])
+
+    def owner(self, address: str, block: int) -> str:
+        res = self.call("eth_call", [{"to": address, "data": "0x" + SEL_OWNER}, hex(block)])
+        return "0x" + res[-40:].lower()
 
     def chain_id(self) -> int:
         return int(self.call("eth_chainId", []), 16)

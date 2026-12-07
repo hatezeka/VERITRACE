@@ -54,8 +54,20 @@ const TONE = {
   UNDECLARED_UPSTREAM_NOT_CONFIRMED: "warn", UNDECLARED: "warn", UPSTREAM_IDENTITY_CONFLICT: "bad", GENUINE_LAB: "ok",
   PENDING_REGISTRATION: "info", PENDING_VERIFICATION: "info", SUBMITTED: "info", QUEUED: "info", LEASED: "info",
   DURABLE: "info", APPROVAL_PENDING: "info", PENDING: "info", SEALED: "info", RETRY_WAIT: "info", RECONCILE: "info",
+  // MEC04: never green for pending, ambiguous, legacy or simulated evidence.
+  LEGACY_UNBOUND_NOT_CONFIRMED: "warn", VERIFIED_LEGACY_SCOPE: "warn", LEGACY_SCOPE: "warn", SIMULATED: "warn",
+  CONFIRMATION_PENDING: "info", INSUFFICIENT: "info", MINED: "info", CONFIRMED_LAB_POLICY: "info",
+  RECEIPT_UNAVAILABLE: "warn", REORGANIZED_OR_CONTRADICTORY: "warn", INCOMPLETE_PINS: "warn", NOT_EVALUATED: "neutral",
+  TRANSACTION_REVERTED: "bad", REVERTED: "bad", WRONG_GENESIS: "bad", WRONG_TRANSACTION: "bad", WRONG_EVENT: "bad",
+  WRONG_VERSION: "bad", WRONG_CONTRACT: "bad", REGISTRY_MISMATCH: "bad", DIFFERS_FROM_PIN: "bad", MATCHES_PIN: "ok",
 };
 const badge = (s) => h("span", { class: `badge b-${TONE[s] || "neutral"}` }, s ?? "—");
+// Evidence observed only against the labelled TEST DOUBLE is never shown with a positive tone.
+const simBadge = (s, simulated) => simulated && TONE[s] === "ok"
+  ? h("span", { class: "badge b-warn", title: "observed against the labelled TEST DOUBLE" }, `${s} [TEST DOUBLE]`) : badge(s);
+const DIM_LABEL = { local_evidence_integrity: "Local evidence integrity", signature_validity: "Signature validity",
+  registry_submission: "Registry submission", registry_receipt: "Receipt verification", event_binding: "Event binding",
+  network_identity: "Network identity", confirmation: "Confirmation status", final_disposition: "Final disposition" };
 
 async function api(method, path, body, raw = false) {
   const headers = {};
@@ -229,7 +241,7 @@ async function showEvidence(id) {
       ["Merkle batch", d.batch ? `${d.batch.batch_id} · leaf ${d.batch.leaf_index}/${d.batch.size} · ${d.batch.state}` : "not yet batched"]]),
     h("h2", {}, "External commitments"),
     d.registry_intents.length ? h("table", {}, h("tbody", {}, ...d.registry_intents.map((i) =>
-      h("tr", {}, h("td", {}, i.subject_type), h("td", {}, badge(i.state)), h("td", {}, badge(i.upstream_kind)),
+      h("tr", {}, h("td", {}, i.subject_type), h("td", {}, simBadge(i.state, i.upstream_kind !== "GENUINE_LAB")), h("td", {}, badge(i.upstream_kind)),
         h("td", { class: "muted" }, i.reason || ""), h("td", { class: "mono" }, i.tar_id || "—")))))
       : h("div", { class: "muted" }, "None requested. Local integrity only."),
     h("br"), actions, out,
@@ -262,9 +274,11 @@ async function registry() {
     h("div", { class: "k" }, "Gateway"), h("div", {}, r.configured ? badge(rd.registry?.status) : badge("NOT_CONFIGURED")),
     h("div", { class: "k" }, "Chain RPC"), h("div", {}, badge(rd.chain_rpc?.status), " ", rd.chain_rpc?.chain_id ? `chain ${rd.chain_rpc.chain_id}` : ""),
     h("div", { class: "k" }, "Contract identity"), h("div", {}, badge(rd.contract_identity_pin?.status)),
-    h("div", { class: "k" }, "Rule"), h("div", { class: "muted" }, "A Registry 2xx is never treated as a commitment; VERIFIED requires an independent on-chain read, checksum lookup and unique binding."))));
+    h("div", { class: "k" }, "Network trust"), h("div", {}, badge(rd.chain_trust?.status), " genesis ", badge(rd.chain_trust?.genesis_observed),
+      h("span", { class: "muted" }, ` · ${rd.chain_trust?.confirmation_policy || "—"} (min ${rd.chain_trust?.min_confirmations ?? "—"}; laboratory rule, not production finality)`)),
+    h("div", { class: "k" }, "Rule"), h("div", { class: "muted" }, "A Registry 2xx is never treated as a commitment. VERIFIED requires a successful receipt, exactly one Updated(0, checksum) event in the creation transaction, the trusted genesis and contract code, matching Registry receipt routes and the confirmation policy."))));
   const rows = r.items.map((i) => h("tr", { class: "click", onclick: () => intentDetail(i.intent_id) },
-    h("td", { class: "mono" }, short(i.intent_id, 8)), h("td", {}, i.subject_type), h("td", {}, badge(i.state)),
+    h("td", { class: "mono" }, short(i.intent_id, 8)), h("td", {}, i.subject_type), h("td", {}, simBadge(i.state, i.upstream_kind !== "GENUINE_LAB")),
     h("td", {}, badge(i.upstream_kind), " ", i.genuine_anchor ? badge("GENUINE_LAB") : h("span", { class: "muted" }, "not genuine")),
     h("td", { class: "muted" }, i.reason || ""), h("td", { class: "mono" }, short(i.tar_id, 30)), h("td", {}, i.registry_version ?? "—"), h("td", {}, fmt(i.updated_at))));
   wrap.append(h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Intent", "Subject", "State (SM-04)", "Upstream", "Reason", "TAR", "Version", "Updated"].map((x) => h("th", {}, x)))),
@@ -279,16 +293,23 @@ async function intentDetail(id) {
   const recon = can("registry.reconcile") && !["VERIFIED", "INVALID", "REJECTED"].includes(d.state) ?
     h("button", { class: "btn secondary", onclick: async () => { try { await api("POST", `/api/v1/registry/intents/${id}/reconcile`); out.replaceChildren(notice("Read-only reconciliation queued.", "info")); } catch (e) { out.replaceChildren(errorBox(e)); } } }, "Request reconciliation") : null;
   box.replaceChildren(h("div", { class: "card" }, h("h2", {}, `Intent ${d.intent_id}`),
-    h("div", { class: "kv" }, ...[["State", badge(d.state)], ["Upstream kind", badge(d.upstream_kind)],
+    h("div", { class: "kv" }, ...[["State", simBadge(d.state, d.upstream_kind !== "GENUINE_LAB")], ["Upstream kind", badge(d.upstream_kind)],
       ["Genuine anchor", d.genuine_anchor ? "yes" : "no"], ["Reason", d.reason || "—"], ["Payload SHA-256", d.payload_sha256], ["TAR", d.tar_id || "—"], ["Writer scope", d.writer_scope]]
       .flatMap(([k, v]) => [h("div", { class: "k" }, k), h("div", { class: "mono" }, v)])),
     h("h2", {}, "Attempts and observations (SM-05)"),
     h("table", {}, h("tbody", {}, ...d.attempts.map((a) => h("tr", {}, h("td", {}, `#${a.attempt_no} ${a.kind}`), h("td", {}, badge(a.state)),
       h("td", {}, a.http_status ?? ""), h("td", { class: "muted" }, a.observations?.classification || a.error || a.observations?.outcome || ""),
       h("td", { class: "muted" }, a.observations?.upstream_identity || ""))))),
+    h("h2", {}, "Assurance dimensions (shown separately; none implies another)"),
+    h("table", { id: "assurance" }, h("tbody", {}, ...(d.assurance || []).map((x) => h("tr", { "data-dimension": x.dimension },
+      h("td", {}, DIM_LABEL[x.dimension] || x.dimension), h("td", {}, badge(x.status)), h("td", { class: "muted" }, x.detail))))),
     h("h2", {}, "Bindings (ENT-EXT_BIND)"),
-    h("table", {}, h("tbody", {}, ...d.bindings.map((b) => h("tr", {}, h("td", {}, badge(b.status)), h("td", {}, `chain ${b.chain_id}`), h("td", { class: "mono" }, b.contract_address),
-      h("td", {}, `index ${b.chain_index ?? "—"}`), h("td", {}, `block ${b.block_number ?? "—"}`))))), h("br"), recon, out,
+    h("table", {}, h("thead", {}, h("tr", {}, ...["Status", "Profile", "Chain", "Contract", "Index", "Block", "Transaction", "Receipt", "Log", "Confirmations"].map((x) => h("th", {}, x)))),
+      h("tbody", {}, ...d.bindings.map((b) => { const sim = b.upstream_kind !== "GENUINE_LAB"; return h("tr", {},
+        h("td", {}, simBadge(b.status, sim)), h("td", {}, badge(b.evidence_profile)), h("td", {}, `chain ${b.chain_id}`), h("td", { class: "mono" }, short(b.contract_address, 14)),
+        h("td", {}, `index ${b.chain_index ?? "—"}`), h("td", {}, `block ${b.block_number ?? "—"}`), h("td", { class: "mono" }, short(b.tx_hash, 14) || "—"),
+        h("td", {}, b.receipt_status ? simBadge(b.receipt_status, sim) : "—"), h("td", {}, b.log_index ?? "—"),
+        h("td", {}, b.confirmation_status ? badge(b.confirmation_status) : "—", ` ${b.confirmations ?? ""}`)); }))), h("br"), recon, out,
     h("details", {}, h("summary", {}, "Exact submitted payload"), h("pre", {}, d.payload))));
 }
 
@@ -329,7 +350,8 @@ async function packageDetail(id, run = null) {
       notice(`${run.host_kind} · profile ${run.profile} · genuine anchoring: ${run.genuine_anchoring ? "YES" : "NO"}. ${run.note}`,
         run.genuine_anchoring ? "info" : ""),
       h("table", { class: "checks", id: "checks" }, h("tbody", {}, ...run.report.checks.map((c) =>
-        h("tr", {}, h("td", {}, badge(c.outcome)), h("td", { class: "mono" }, c.id + (c.required ? "" : " (info)")), h("td", { class: "muted" }, c.detail))))),
+        h("tr", {}, h("td", {}, simBadge(c.outcome, run.profile === "simulated-anchor" && (c.id.startsWith("commitment_") || c.id === "evidence_anchored"))),
+          h("td", { class: "mono" }, c.id + (c.required ? "" : " (info)")), h("td", { class: "muted" }, c.detail))))),
       h("div", { class: "muted" }, run.report.scope));
   } else if (p.verification_runs.length) {
     children.push(h("h2", {}, "Previous runs"), h("table", {}, h("tbody", {}, ...p.verification_runs.map((r) =>

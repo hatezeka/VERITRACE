@@ -233,13 +233,14 @@ class EvidenceService:
     def list(self, tenant_id: str, *, limit: int = 100) -> list[dict]:
         with self.db.tenant_tx(tenant_id) as t:
             rows = t.q("SELECT e.evidence_id, e.source_id, e.media_type, e.original_name, e.raw_sha256, e.size_bytes,"
-                       " e.state, e.received_at, e.sealed_at, i.state AS registry_state, i.upstream_kind, i.intent_id "
+                       " e.state, e.received_at, e.sealed_at, i.state AS registry_state, i.upstream_kind, i.evidence_profile, i.intent_id "
                        "FROM vt.evidence e LEFT JOIN vt.reg_intent i ON i.subject_type = 'EVIDENCE_MANIFEST' "
                        "AND i.subject_id = (SELECT m.manifest_id FROM vt.manifest m WHERE m.evidence_id = e.evidence_id) "
                        "ORDER BY e.received_at DESC LIMIT $1", min(max(limit, 1), 500))
         for r in rows:
             r["raw_sha256"] = r["raw_sha256"].hex()
-            r["registry_status"] = registry_status(r.pop("registry_state"), r.get("upstream_kind"))
+            r["registry_status"] = registry_status(r.pop("registry_state"), r.get("upstream_kind"),
+                                                   r.get("evidence_profile"))
         return rows
 
     def detail(self, tenant_id: str, evidence_id: str) -> dict:
@@ -263,7 +264,7 @@ class EvidenceService:
                               "WHERE m.manifest_id = $1", man["manifest_id"])
                 subj = [man["manifest_id"]] + ([batch["batch_id"]] if batch else [])
                 intents = t.q("SELECT intent_id, subject_type, subject_id, state, reason, tar_id, registry_version, "
-                              "upstream_kind, created_at, updated_at FROM vt.reg_intent WHERE subject_id = ANY($1::uuid[]) "
+                              "upstream_kind, evidence_profile, created_at, updated_at FROM vt.reg_intent WHERE subject_id = ANY($1::uuid[]) "
                               "ORDER BY created_at", tuple(subj))
         out = {k: ev[k] for k in ("evidence_id", "source_id", "stream_id", "epoch", "media_type", "original_name",
                                   "size_bytes", "state", "received_at", "acquired_at", "sealed_at", "published_at")}
@@ -278,13 +279,16 @@ class EvidenceService:
         out["registry_intents"] = intents
         primary = next((i for i in intents if i["subject_type"] == "EVIDENCE_MANIFEST"), None)
         out["registry_status"] = registry_status(primary["state"] if primary else None,
-                                                 primary["upstream_kind"] if primary else None)
+                                                 primary["upstream_kind"] if primary else None,
+                                                 primary["evidence_profile"] if primary else None)
         for i in intents:
-            i["genuine_anchor"] = i["state"] == "VERIFIED" and i["upstream_kind"] == "GENUINE_LAB"
+            i["genuine_anchor"] = i["state"] == "VERIFIED" and i["upstream_kind"] == "GENUINE_LAB" and \
+                i["evidence_profile"] == "MEC04_V1"
         return out
 
 
-def registry_status(intent_state: str | None, upstream_kind: str | None = None) -> str:
+def registry_status(intent_state: str | None, upstream_kind: str | None = None,
+                    evidence_profile: str | None = "MEC04_V1") -> str:
     """Evidence-level presentation of SM-04 states (canonical states stay on the intent).
 
     PUB-01: CONFIRMED_COMMITMENT is reserved for a commitment verified against a declared genuine
@@ -294,6 +298,9 @@ def registry_status(intent_state: str | None, upstream_kind: str | None = None) 
     if intent_state == "VERIFIED" and upstream_kind != "GENUINE_LAB":
         return "SIMULATED_COMMITMENT_TEST_DOUBLE" if upstream_kind == "TEST_DOUBLE" else \
             "UNDECLARED_UPSTREAM_NOT_CONFIRMED"
+    if intent_state == "VERIFIED" and evidence_profile != "MEC04_V1":
+        # MEC04: a commitment verified before receipt/event/genesis binding existed is not confirmed.
+        return "LEGACY_UNBOUND_NOT_CONFIRMED"
     return {
         None: "LOCAL_ONLY",
         "QUEUED": "PENDING_REGISTRATION", "LEASED": "PENDING_REGISTRATION", "SUBMITTED": "PENDING_VERIFICATION",

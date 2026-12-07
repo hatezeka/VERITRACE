@@ -113,3 +113,13 @@ def test_full_api_flow_with_producer_hosted_verification(http_app):
     assert v["host_kind"] == "PRODUCER_HOSTED_DIAGNOSTIC"
     st, body, _ = call(base, "GET", "/api/v1/audit", token(base, "t-alpha", "auditor"))
     assert st == 200 and json.loads(body)["chain"]["valid"]
+
+
+def test_readiness_reports_network_trust_pins_without_learning_them(http_app):
+    """MEC04: genesis/runtime/creation pins come from provisioning; readiness compares, never adopts."""
+    st, body, _ = call(http_app["base"], "GET", "/health/ready")
+    assert st == 200
+    trust = json.loads(body)["dependencies"]["chain_trust"]
+    assert trust["status"] == "PINNED" and all(trust["pins"].values())
+    assert trust["genesis_observed"] == "MATCHES_PIN"
+    assert trust["confirmation_policy"] == "LAB_ANVIL_INCLUSION" and "not production finality" in trust["policy_scope"]

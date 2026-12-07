@@ -1,9 +1,15 @@
-"""Command line: ``python -m veritrace_verify verify PACKAGE --trust TRUST [--profile anchored|simulated-anchor|local-integrity]
-[--offline] [--format text|json] [--out FILE]``.
+"""Command line: ``python -m veritrace_verify verify PACKAGE --trust TRUST
+[--profile anchored|simulated-anchor|legacy-v0|local-integrity] [--offline] [--format text|json] [--out FILE]``.
 
 Exit codes (laboratory, P24 open): 0 VERIFIED, 1 FAILED, 2 INCONCLUSIVE, 3 trust configuration error,
 4 VERIFIED_SIMULATED (only with --profile simulated-anchor: anchoring observed on a TEST DOUBLE network),
-64 usage. Exit 0 under the default 'anchored' profile requires every anchoring network to be declared GENUINE.
+5 VERIFIED_LEGACY_SCOPE (only with --profile legacy-v0: a v0 package verified within its documented MEC03
+scope, which carried no receipt, event or genesis evidence; never genuine anchoring), 64 usage.
+
+Exit 0 under the default 'anchored' profile requires a v1 package, every anchoring network declared GENUINE
+with pinned genesis, runtime and creation code, a successful receipt, exactly one bound commitment event,
+matching Registry receipt routes and the network's approved confirmation policy. Packages accepted: v0
+(``veritrace-lab.verification-package/v0``) and v1 (``.../v1``); trust: ``veritrace.verifier-trust/v0`` and v1.
 """
 
 from __future__ import annotations

@@ -75,6 +75,19 @@ await page.locator('tr.click').first().click();
 await page.waitForSelector('text=Attempts and observations');
 await page.screenshot({ path: `${out}/03-registry-gateway.png`, fullPage: true });
 check('registry view discloses test double upstream', (await page.textContent('main')).includes('TEST_DOUBLE_NOT_GENUINE'));
+// MEC04: eight separately displayed assurance dimensions; nothing green when observed only on the double.
+await page.waitForSelector('#assurance');
+const dimRows = await page.locator('#assurance tr[data-dimension]').count();
+// Local integrity and signature are product-side recomputations and may be VALID; every external dimension
+// and the final disposition were observed only on the double and must not be green.
+const greenDims = await page.locator('#assurance tr[data-dimension]:not([data-dimension="local_evidence_integrity"]):not([data-dimension="signature_validity"]) .b-ok').count();
+check('assurance dimensions shown separately (8)', dimRows === 8, `rows=${dimRows}`);
+check('no positive (green) external or final assurance status on TEST DOUBLE evidence', greenDims === 0, `green=${greenDims}`);
+const regText = await page.textContent('main');
+check('binding shows receipt/event evidence labelled TEST DOUBLE', regText.includes('SUCCESS [TEST DOUBLE]') &&
+  regText.includes('MEC04_V1') && regText.includes('CONFIRMED_LAB_POLICY'));
+check('network trust pins and laboratory confirmation rule disclosed', regText.includes('LAB_ANVIL_INCLUSION') &&
+  regText.includes('not production finality') && regText.includes('MATCHES_PIN'));
 await go('DASH-02'); await page.click(`[data-evidence="${evidenceId}"]`); await page.waitForSelector('#package');
 await page.click('#package');
 await page.waitForSelector('text=prepared');
@@ -105,6 +118,7 @@ const verText = await page.textContent('#package-detail');
 check('verifier shows VERIFIED_SIMULATED and no genuine anchoring', verText.includes('VERIFIED_SIMULATED') &&
   verText.includes('exit 4') && verText.includes('genuine anchoring: NO'));
 check('producer-hosted run labelled', verText.includes('PRODUCER_HOSTED_DIAGNOSTIC'));
+check('simulated anchoring checks never rendered green', (await page.locator('#checks tr:has(td.mono:text-matches("^commitment_|^evidence_anchored")) .b-ok').count()) === 0);
 await page.screenshot({ path: `${out}/04-independent-verification.png`, fullPage: true });
 await go('DASH-04');
 check('unconnected section labelled, no fictional data', (await page.textContent('main')).includes('not connected to a backend'));

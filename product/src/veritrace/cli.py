@@ -8,6 +8,7 @@
     python -m veritrace lab bootstrap --credentials-out FILE   (demo tenant + principals, generated passwords)
     python -m veritrace verifier export-trust --out FILE
     python -m veritrace registry pin-code --tar-id URN       (observe and print the contract code hash)
+    python -m veritrace registry observe-network             (read-only: chain ID and genesis for operator review)
     python -m veritrace audit verify --tenant SLUG
     python -m veritrace serve | worker run [--once]
 
@@ -106,8 +107,10 @@ def main(argv: list[str] | None = None) -> int:
     lab.add_argument("--second-tenant", default="lab-bravo")
     ve = sub.add_parser("verifier").add_subparsers(dest="sub", required=True).add_parser("export-trust")
     ve.add_argument("--out", required=True)
-    rg = sub.add_parser("registry").add_subparsers(dest="sub", required=True).add_parser("pin-code")
+    rgs = sub.add_parser("registry").add_subparsers(dest="sub", required=True)
+    rg = rgs.add_parser("pin-code")
     rg.add_argument("--tar-id", required=True)
+    rgs.add_parser("observe-network")
     au = sub.add_parser("audit").add_subparsers(dest="sub", required=True).add_parser("verify")
     au.add_argument("--tenant", required=True)
     sub.add_parser("serve")
@@ -175,15 +178,34 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "verifier":
         kr = Keyring(s.data_dir)
-        trust = {"schema": "veritrace.verifier-trust/v0",
+        trust = {"schema": "veritrace.verifier-trust/v1",
                  "note": "Independent trust configuration for the laboratory verifier. Distribute out of band.",
                  "signing_keys": kr.public_trust_entries(), "networks": []}
         if s.rpc_url:
+            # MEC04: every identity value below must come from trusted provisioning evidence, never from the
+            # endpoint being trusted. The producer exports them only as a convenience for its own diagnostics.
             trust["networks"].append({"chain_id": s.chain_id, "rpc_url": s.rpc_url,
                                       "kind": "GENUINE" if s.upstream_kind == "GENUINE_LAB" else "TEST_DOUBLE",
-                                      "expected_code_sha256": s.expected_tar_code_sha256})
+                                      "genesis_hash": s.genesis_hash,
+                                      "expected_code_sha256": s.expected_tar_code_sha256,
+                                      "expected_creation_code_sha256": s.expected_creation_code_sha256,
+                                      "creation_code_length": s.creation_code_length,
+                                      "confirmation_policy": s.confirmation_policy,
+                                      "min_confirmations": s.min_confirmations,
+                                      "registry_base_url": s.registry_base_url})
         Path(args.out).write_text(json.dumps(trust, indent=2))
         print(json.dumps({"written": args.out, "networks": len(trust["networks"])}))
+        return 0
+    if args.cmd == "registry" and args.sub == "observe-network":
+        from .registry.transport import Rpc
+        rpc = Rpc(s.rpc_url)
+        genesis = (rpc.block_at(0) or {}).get("hash")
+        print(json.dumps({"rpc_url": s.rpc_url, "chain_id": rpc.chain_id(), "genesis_hash": genesis, "head": rpc.head(),
+                          "configured_genesis_hash": s.genesis_hash,
+                          "matches_configured": (genesis == s.genesis_hash) if s.genesis_hash else None,
+                          "action": "Read-only observation. Compare with the genesis recorded independently at "
+                                    "laboratory provisioning before setting VERITRACE_GENESIS_HASH; never adopt an "
+                                    "endpoint-reported value without that comparison."}))
         return 0
     if args.cmd == "registry":
         from .registry.commitment import parse_tar_id

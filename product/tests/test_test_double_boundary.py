@@ -81,12 +81,8 @@ def run_verifier(pkg: Path, trust: dict, tmp_path: Path, *extra) -> tuple[int, d
 
 
 def trust_for(lab_env, double, kind):
-    from veritrace.keys import Keyring
-    net = {"chain_id": 31337, "rpc_url": double.rpc_url, "expected_code_sha256": double.code_sha256}
-    if kind is not None:
-        net["kind"] = kind
-    return {"schema": "veritrace.verifier-trust/v0", "signing_keys": Keyring(lab_env["data"]).public_trust_entries(),
-            "networks": [net]}
+    from conftest import trust_doc
+    return trust_doc(lab_env, double, kind)
 
 
 def test_package_declares_test_double(double_package):

@@ -31,6 +31,8 @@ from .. import audit
 from ..config import Settings
 from ..db.pool import Database
 from ..errors import NotVisible, StateNotReady
+from . import assurance as A
+from . import binding as B
 from . import commitment as C
 from .transport import Rpc, RpcUnavailable, http_request
 
@@ -123,7 +125,9 @@ class RegistryGateway:
                                  "registry_version", "writer_scope", "created_at", "updated_at")}
         out["upstream_kind"] = r.get("upstream_kind", "UNDECLARED")
         # Only a commitment verified against a declared genuine laboratory is a genuine anchor (PUB-01).
-        out["genuine_anchor"] = r["state"] == "VERIFIED" and out["upstream_kind"] == "GENUINE_LAB"
+        out["evidence_profile"] = r.get("evidence_profile", "MEC03_V0")
+        out["genuine_anchor"] = r["state"] == "VERIFIED" and out["upstream_kind"] == "GENUINE_LAB" and \
+            out["evidence_profile"] == "MEC04_V1"
         out["payload_sha256"] = r["payload_sha256"].hex()
         out["payload"] = r["payload"].decode("utf-8")
         return out
@@ -246,80 +250,122 @@ class RegistryGateway:
                      resource_id=str(intent_id), outcome=outcome, correlation_id=correlation_id, detail=detail)
 
     # ------------------------------------------------------------------ independent observation
-    def observe(self, tar_id: str, registry_version: int, payload: bytes,
-                registry_checksum: str | None = None) -> dict:
-        """Read-only, independent observation of one TAR version. Never writes."""
-        obs: dict = {"tar_id": tar_id, "registry_version": registry_version,
-                     "registry_reported_checksum": registry_checksum}
-        chain_id, address = C.parse_tar_id(tar_id)
-        obs.update(tar_chain_id=chain_id, contract_address=address)
-        # Registry exact representation for every version up to this one (bounded).
-        history, raw_v = [], None
-        registry_ok = True
-        for v in range(1, min(registry_version, 64) + 1):
-            ex = http_request(self.s.registry_base_url, "GET",
-                              f"/api/v1/TAR/version/raw/{quote(tar_id, safe='')}:{v}",
-                              timeout=self.s.registry_timeout_seconds)
+    def _registry_crosscheck(self, tar_id: str, registry_version: int, payload: bytes, commitment: str,
+                             envelope: dict | None) -> dict:
+        """Mandatory Registry references (REG07 version raw, REG09 receipt, REG10 receipt raw). Never fabricated."""
+        out: dict = {"outcome": "MATCH", "problems": [], "test_double_observed": False}
+
+        def get(path: str):
+            ex = http_request(self.s.registry_base_url, "GET", path, timeout=self.s.registry_timeout_seconds)
+            if ex.headers and ex.headers.get("x-test-double"):
+                out["test_double_observed"] = True
+            return ex
+
+        def fail(kind: str, detail) -> None:
+            out["problems"].append({"kind": kind, "detail": detail})
+            rank = {"MATCH": 0, "UNAVAILABLE": 1, "MISSING_REFERENCE": 2, "MISMATCH": 3}
+            if rank[kind] > rank[out["outcome"]]:
+                out["outcome"] = kind
+        if registry_version != 1:
+            fail("MISMATCH", {"reason": "a CREATE must be Registry version 1", "registry_version": registry_version})
+        history = []
+        bound = min(registry_version, self.s.registry_history_bound)
+        for v in range(1, bound + 1):
+            ex = get(f"/api/v1/TAR/version/raw/{quote(tar_id, safe='')}:{v}")
             if ex.outcome != "RESPONDED" or ex.status != 200:
-                registry_ok = False
-                obs["registry_error"] = {"version": v, "outcome": ex.outcome, "status": ex.status}
+                fail("UNAVAILABLE", {"route": "version/raw", "version": v, "outcome": ex.outcome, "status": ex.status})
+                history = None
                 break
             history.append(hashlib.sha256(C.root_slice(ex.body)).hexdigest())
-            if ex.headers and ex.headers.get("x-test-double"):
-                obs["upstream_identity"] = "TEST_DOUBLE_NOT_GENUINE"
-                obs["test_double_observed"] = True
             if v == registry_version:
-                raw_v = C.root_slice(ex.body)
-        if registry_version > 64:
-            registry_ok = False
-            obs["registry_error"] = "history beyond bound"
-        obs["registry_raw_matches_submitted"] = (raw_v == payload) if raw_v is not None else None
-        obs["registry_history_sha256"] = history
-        rpc = Rpc(self.s.rpc_url, timeout=self.s.rpc_timeout_seconds)
-        chain_checksums = observed_chain = None
+                out["version_raw_matches_payload"] = C.root_slice(ex.body) == payload
+                if not out["version_raw_matches_payload"]:
+                    fail("MISMATCH", {"route": "version/raw", "reason": "bytes differ from submitted payload"})
+        if registry_version > bound:
+            fail("UNAVAILABLE", {"reason": "Registry history beyond configured bound"})
+        out["history_sha256"] = history
+        if history is not None and history.count(commitment) != 1:
+            fail("MISMATCH" if history.count(commitment) == 0 else "UNAVAILABLE",
+                 {"reason": "commitment not unique in Registry history", "occurrences": history.count(commitment)})
+        receipt_id = _ci(envelope, "receipt") if isinstance(envelope, dict) else None
+        out["receipt_id"] = receipt_id
+        if isinstance(envelope, dict):
+            reported = C.parse_registry_checksum(_ci(envelope, "checksum"))
+            if _ci(envelope, "id") != tar_id or _ci(envelope, "version") != registry_version or reported != commitment:
+                fail("MISMATCH", {"route": "write response", "reason": "envelope identity, version or checksum differs"})
+        if not isinstance(receipt_id, str) or len(receipt_id) != 36:
+            fail("MISSING_REFERENCE", {"reason": "no Registry receipt reference recorded"})
+            return out
+        ex = get(f"/api/v1/TAR/receipt/{receipt_id}")
+        if ex.outcome != "RESPONDED" or ex.status != 200:
+            fail("UNAVAILABLE" if ex.status != 404 else "MISMATCH",
+                 {"route": "receipt", "outcome": ex.outcome, "status": ex.status})
+        else:
+            try:
+                model = json.loads(ex.body)
+                same = (_ci(model, "id") == tar_id and _ci(model, "version") == registry_version and
+                        C.parse_registry_checksum(_ci(model, "checksum")) == commitment and
+                        _ci(model, "receipt") == receipt_id)
+            except (ValueError, AttributeError):
+                same = False
+            out["receipt_route_matches"] = same
+            if not same:
+                fail("MISMATCH", {"route": "receipt", "reason": "receipt reference resolves to a different record"})
+        ex = get(f"/api/v1/TAR/receipt/raw/{receipt_id}")
+        if ex.outcome != "RESPONDED" or ex.status != 200:
+            fail("UNAVAILABLE", {"route": "receipt/raw", "outcome": ex.outcome, "status": ex.status})
+        elif C.root_slice(ex.body) != payload:
+            fail("MISMATCH", {"route": "receipt/raw", "reason": "bytes differ from submitted payload"})
+        return out
+
+    def observe(self, tar_id: str, registry_version: int, payload: bytes,
+                registry_checksum: str | None = None, envelope: dict | None = None) -> dict:
+        """Read-only, independent MEC04 observation of a CREATE: Registry references plus chain binding."""
+        commitment = hashlib.sha256(payload).hexdigest()
+        obs: dict = {"tar_id": tar_id, "registry_version": registry_version, "payload_sha256": commitment,
+                     "registry_reported_checksum": registry_checksum, "evidence_profile": "MEC04_V1"}
         try:
-            observed_chain = rpc.chain_id()
-            block, block_hash = rpc.block()
-            ref_block = block - self.s.min_confirmations
-            if ref_block < 0:
-                raise RpcUnavailable("insufficient confirmations")
-            code = rpc.code(address, ref_block)
-            obs.update(observed_chain_id=observed_chain, block_number=block, block_hash=block_hash,
-                       reference_block=ref_block, code_sha256=hashlib.sha256(code).hexdigest(), code_size=len(code))
-            if code:
-                total = rpc.total_versions(address, ref_block)
-                obs["total_versions"] = total
-                if total <= MAX_CHAIN_VERSIONS:
-                    chain_checksums = [rpc.checksum(address, i, ref_block) for i in range(total)]
-                    obs["chain_checksums"] = chain_checksums
-        except (RpcUnavailable, ValueError, KeyError, TypeError) as e:
-            obs["rpc_error"] = str(e)[:300]
-            chain_checksums = None if "observed_chain_id" not in obs else chain_checksums
-        verification = C.verify_version(
-            payload=payload, registry_version=registry_version, registry_checksum=registry_checksum,
-            chain_checksums=chain_checksums if "rpc_error" not in obs else None,
-            expected_chain_id=self.s.chain_id, observed_chain_id=observed_chain if "rpc_error" not in obs else None,
-            registry_history_digests=history if registry_ok else None)
-        outcome = verification.outcome
-        # Contract identity: no code is a wrong/absent contract; unpinned code cannot be VERIFIED.
-        if "rpc_error" not in obs:
-            if obs.get("code_size") == 0:
-                outcome = C.WRONG_CONTRACT
-            elif self.s.expected_tar_code_sha256 is None and outcome == C.VERIFIED_INTEGRITY:
-                outcome, obs["contract_identity"] = C.INDETERMINATE, "UNPINNED"
-            elif self.s.expected_tar_code_sha256 and obs["code_sha256"] != self.s.expected_tar_code_sha256:
-                outcome, obs["contract_identity"] = C.WRONG_CONTRACT, "MISMATCH"
-            else:
-                obs["contract_identity"] = "MATCHES_PINNED_CODE"
-        if chain_id != self.s.chain_id:
-            outcome = C.WRONG_CHAIN
-        if obs["registry_raw_matches_submitted"] is False and outcome == C.VERIFIED_INTEGRITY:
+            chain_id, address = C.parse_tar_id(tar_id)
+        except ValueError:
+            obs.update(classification=C.WRONG_CHAIN, tar_chain_id=None, contract_address=None,
+                       upstream_kind=self.s.upstream_kind)
+            return obs
+        obs.update(tar_chain_id=chain_id, contract_address=address)
+        reg = self._registry_crosscheck(tar_id, registry_version, payload, commitment, envelope)
+        obs["registry"] = reg
+        rpc = Rpc(self.s.rpc_url, timeout=self.s.rpc_timeout_seconds)
+        trust = B.Trust(chain_id=self.s.chain_id, genesis_hash=self.s.genesis_hash,
+                        runtime_code_sha256=self.s.expected_tar_code_sha256,
+                        creation_code_sha256=self.s.expected_creation_code_sha256,
+                        creation_code_length=self.s.creation_code_length, min_confirmations=self.s.min_confirmations)
+        binding = B.bind_create(rpc, address=address, commitment=commitment, trust=trust) if chain_id == \
+            self.s.chain_id else B.Binding(classification=B.WRONG_CHAIN)
+        obs["binding"] = {"classification": binding.classification, "checks": binding.checks,
+                          "evidence": binding.evidence}
+        ev = binding.evidence
+        obs.update(block_number=ev.get("block_number"), block_hash=ev.get("block_hash"),
+                   code_sha256=ev.get("code_sha256"), code_size=ev.get("code_size"), chain_index=ev.get("chain_index"))
+        bc = binding.classification
+        if reg["outcome"] == "MISMATCH":
             outcome = C.REGISTRY_MISMATCH
-        if not registry_ok and outcome in (C.VERIFIED_INTEGRITY, C.INDETERMINATE):
+        elif bc == B.MISSING_COMMITMENT_EVENT:
+            outcome = C.ON_CHAIN_MISMATCH  # Registry acknowledged; no commitment event (D-REG-01 analogue)
+        elif bc in B.INVALID:
+            outcome = bc
+        elif bc == B.UNPINNED:
+            outcome, obs["contract_identity"] = C.INDETERMINATE, "UNPINNED"
+        elif bc == B.REPEATED_CHECKSUM:
+            outcome, obs["contract_identity"] = C.INDETERMINATE, "NON_UNIQUE"
+        elif bc in B.RETRYABLE:
+            outcome = bc
+        elif reg["outcome"] in ("UNAVAILABLE", "MISSING_REFERENCE"):
             outcome = C.REGISTRY_UNAVAILABLE
-        # PUB-01: declared versus observed upstream identity. A self-identifying TEST DOUBLE behind a
-        # configuration that declares the genuine laboratory is a conflict and is never verified.
-        observed_double = bool(obs.get("test_double_observed") or rpc.test_double_observed)
+        else:
+            outcome = C.VERIFIED_INTEGRITY
+        if bc == B.BOUND:
+            obs["contract_identity"] = "MATCHES_PINNED_CODE"
+        # PUB-01: declared versus observed upstream identity.
+        observed_double = bool(reg["test_double_observed"] or rpc.test_double_observed)
         obs["test_double_observed"] = observed_double
         obs["declared_upstream_kind"] = self.s.upstream_kind
         obs["upstream_kind"] = "TEST_DOUBLE" if (observed_double or self.s.upstream_kind == "TEST_DOUBLE") \
@@ -328,7 +374,7 @@ class RegistryGateway:
             obs["upstream_identity"] = "TEST_DOUBLE_NOT_GENUINE"
         if observed_double and self.s.upstream_kind == "GENUINE_LAB":
             outcome = C.UPSTREAM_IDENTITY_CONFLICT
-        obs["verification"] = verification.to_dict()
+        obs["verification"] = {"chain_indices": [ev["chain_index"]] if ev.get("chain_index") is not None else []}
         obs["classification"] = outcome
         return obs
 
@@ -338,21 +384,23 @@ class RegistryGateway:
             it = t.one("SELECT * FROM vt.reg_intent WHERE intent_id = $1", intent_id)
             budget_used = t.one("SELECT count(*) AS n FROM vt.ext_attempt WHERE intent_id = $1 "
                                 "AND kind IN ('OBSERVE','RECONCILE')", intent_id)["n"]
-            resp = t.one("SELECT response_body FROM vt.ext_attempt WHERE intent_id = $1 AND kind = 'DISPATCH' "
-                         "AND state = 'RESPONDED' AND http_status IN (200, 201) ORDER BY attempt_no DESC LIMIT 1",
-                         intent_id)
-        reported = None
+            # The Registry envelope: the write response, or the record located by read-only reconciliation.
+            resp = t.one("SELECT response_body FROM vt.ext_attempt WHERE intent_id = $1 AND response_body IS NOT NULL "
+                         "AND ((kind = 'DISPATCH' AND state = 'RESPONDED' AND http_status IN (200, 201)) OR "
+                         "(kind = 'RECONCILE' AND http_status = 200)) ORDER BY attempt_no DESC LIMIT 1", intent_id)
+        reported, envelope = None, None
         if resp and resp["response_body"]:
             try:
-                reported = C.parse_registry_checksum(_ci(json.loads(resp["response_body"]), "checksum"))
+                envelope = json.loads(resp["response_body"])
+                reported = C.parse_registry_checksum(_ci(envelope, "checksum"))
             except (ValueError, AttributeError):
-                reported = None
-        obs = self.observe(it["tar_id"], it["registry_version"], it["payload"], reported)
+                envelope, reported = None, None
+        obs = self.observe(it["tar_id"], it["registry_version"], it["payload"], reported, envelope)
         cls = obs["classification"]
         exhausted = budget_used + 1 >= self.s.reconcile_max_observations
         with self.db.tenant_tx(tenant_id) as t:
             att_state = {"VERIFIED_INTEGRITY": "RESOLVED_MATCHED_EFFECT"}.get(cls, "INDETERMINATE")
-            if cls in (C.REGISTRY_MISMATCH, C.WRONG_CHAIN, C.WRONG_VERSION, C.WRONG_CONTRACT):
+            if cls in C.INVALID_CLASSES:
                 att_state = "RESOLVED_INVALID_EFFECT"
             self._attempt(t, tenant_id, intent_id, kind, att_state, observations=_jsonable(obs))
             self._bind(t, tenant_id, intent_id, it, obs)
@@ -364,13 +412,14 @@ class RegistryGateway:
             if cls == C.VERIFIED_INTEGRITY:
                 self._set_intent(t, intent_id, "VERIFIED", "INDEPENDENTLY_VERIFIED_ON_CHAIN"
                                  if obs["upstream_kind"] == "GENUINE_LAB" else "VERIFIED_AGAINST_TEST_DOUBLE_SIMULATED")
+                t.run("UPDATE vt.reg_intent SET evidence_profile = 'MEC04_V1' WHERE intent_id = $1", intent_id)
                 if it["subject_type"] == "MERKLE_BATCH":
                     t.run("UPDATE vt.batch SET state = 'ANCHORED' WHERE batch_id = $1", it["subject_id"])
                 self._audit(t, tenant_id, intent_id, "SUCCESS", correlation_id,
                             {"classification": cls, "chain_index": obs["verification"]["chain_indices"]})
                 self._complete_commit_work(t, intent_id)
                 return "COMPLETED", cls
-            if cls in (C.REGISTRY_MISMATCH, C.WRONG_CHAIN, C.WRONG_VERSION, C.WRONG_CONTRACT):
+            if cls in C.INVALID_CLASSES:
                 self._set_intent(t, intent_id, "INVALID", cls)
                 self._audit(t, tenant_id, intent_id, "FAILED", correlation_id, {"classification": cls})
                 self._complete_commit_work(t, intent_id)
@@ -381,7 +430,8 @@ class RegistryGateway:
                 self._set_intent(t, intent_id, state, reason)
                 self._audit(t, tenant_id, intent_id, "PENDING", correlation_id, {"classification": cls})
                 return ("HOLD" if exhausted else "RECONCILE"), reason
-            if cls in (C.BLOCKCHAIN_UNAVAILABLE, C.REGISTRY_UNAVAILABLE):
+            if cls in C.RETRYABLE_CLASSES:
+                # Missing mandatory evidence never becomes confirmed through timeouts or exhausted retries.
                 if exhausted:
                     self._set_intent(t, intent_id, "MANUAL_REVIEW", cls)
                     return "HOLD", cls
@@ -399,20 +449,29 @@ class RegistryGateway:
     def _bind(self, t, tenant_id, intent_id, it, obs) -> None:
         cls = obs["classification"]
         status = "VERIFIED" if cls == C.VERIFIED_INTEGRITY else (
-            "DISPUTED" if cls in (C.REGISTRY_MISMATCH, C.WRONG_VERSION, C.WRONG_CONTRACT, C.WRONG_CHAIN,
-                                  C.ON_CHAIN_MISMATCH, C.UPSTREAM_IDENTITY_CONFLICT) else "OBSERVED")
+            "DISPUTED" if cls in C.INVALID_CLASSES | {C.ON_CHAIN_MISMATCH, C.UPSTREAM_IDENTITY_CONFLICT} else "OBSERVED")
         idx = obs.get("verification", {}).get("chain_indices") or [None]
+        ev = (obs.get("binding") or {}).get("evidence", {})
+        conf = {C.VERIFIED_INTEGRITY: "CONFIRMED_LAB_POLICY", B.CONFIRMATION_PENDING: "INSUFFICIENT",
+                B.REORGANIZED_OR_CONTRADICTORY: "REORGANIZED_OR_CONTRADICTORY",
+                B.CHAIN_UNAVAILABLE: "UNAVAILABLE"}.get(cls, "MINED" if ev.get("block_hash") else "PENDING")
         t.run("INSERT INTO vt.ext_bind (bind_id, tenant_id, intent_id, tar_id, registry_version, chain_id, "
               "contract_address, chain_index, block_number, block_hash, code_sha256, status, classification, "
-              "upstream_kind) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) "
+              "upstream_kind, evidence_profile, tx_hash, receipt_status, log_index, genesis_hash, confirmations, "
+              "confirmation_status, registry_receipt_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,"
+              "'MEC04_V1',$15,$16,$17,$18,$19,$20,$21) "
               "ON CONFLICT (chain_id, contract_address, registry_version, intent_id) DO UPDATE SET "
               "upstream_kind = EXCLUDED.upstream_kind, "
               "status = EXCLUDED.status, classification = EXCLUDED.classification, chain_index = EXCLUDED.chain_index,"
               " block_number = EXCLUDED.block_number, block_hash = EXCLUDED.block_hash, "
-              "code_sha256 = EXCLUDED.code_sha256, observed_at = now()",
+              "code_sha256 = EXCLUDED.code_sha256, observed_at = now(), evidence_profile = 'MEC04_V1', "
+              "tx_hash = $15, receipt_status = $16, log_index = $17, genesis_hash = $18, confirmations = $19, "
+              "confirmation_status = $20, registry_receipt_id = $21",
               str(uuid.uuid4()), tenant_id, intent_id, it["tar_id"], it["registry_version"], obs["tar_chain_id"],
               obs["contract_address"], idx[0] if len(idx) == 1 else None, obs.get("block_number"),
-              obs.get("block_hash"), obs.get("code_sha256"), status, _jsonable(obs), obs.get("upstream_kind", "UNDECLARED"))
+              obs.get("block_hash"), obs.get("code_sha256"), status, _jsonable(obs), obs.get("upstream_kind", "UNDECLARED"),
+              ev.get("tx_hash") or None, ev.get("receipt_status"), ev.get("log_index"), ev.get("genesis_hash") or None,
+              ev.get("confirmations"), conf, (obs.get("registry") or {}).get("receipt_id"))
 
     # ------------------------------------------------------------------ SM-05 reconciliation
     def reconcile(self, tenant_id: str, intent_id: str, *, correlation_id: str) -> tuple[str, str | None]:
@@ -444,7 +503,8 @@ class RegistryGateway:
             obs = {"lookup": ex.outcome, "http_status": ex.status, "matches": len(matches)}
             if len(matches) == 1:
                 tar_id, version = _ci(matches[0], "id"), int(_ci(matches[0], "version"))
-                self._attempt(t, tenant_id, intent_id, "RECONCILE", "OBSERVING", observations=obs)
+                self._attempt(t, tenant_id, intent_id, "RECONCILE", "OBSERVING", observations=obs, http_status=200,
+                              response_body=json.dumps(matches[0], separators=(",", ":")).encode())
                 self._set_intent(t, intent_id, "SUBMITTED", "LOCATED_BY_RECONCILIATION", tar_id=tar_id,
                                  registry_version=version)
             elif len(matches) > 1:
@@ -478,12 +538,22 @@ class RegistryGateway:
             attempts = t.q("SELECT attempt_no, kind, state, http_status, error, observations, started_at, completed_at,"
                            " response_body FROM vt.ext_attempt WHERE intent_id = $1 ORDER BY attempt_no", intent_id)
             binds = t.q("SELECT tar_id, registry_version, chain_id, contract_address, chain_index, block_number, "
-                        "block_hash, code_sha256, status, upstream_kind, observed_at FROM vt.ext_bind "
+                        "block_hash, code_sha256, status, upstream_kind, evidence_profile, tx_hash, receipt_status, "
+                        "log_index, genesis_hash, confirmations, confirmation_status, registry_receipt_id, observed_at "
+                        "FROM vt.ext_bind "
                         "WHERE intent_id = $1", intent_id)
+            if it["subject_type"] == "MERKLE_BATCH":
+                subject = t.one("SELECT state, root FROM vt.batch WHERE batch_id = $1", it["subject_id"])
+            else:
+                subject = t.one("SELECT m.manifest_jcs, m.manifest_sha256, m.signature, m.key_id, k.public_key "
+                                "FROM vt.manifest m JOIN vt.keyref k USING (key_id) WHERE m.manifest_id = $1",
+                                it["subject_id"])
         for a in attempts:
             body = a.pop("response_body")
             a["response_sha256"] = hashlib.sha256(body).hexdigest() if body else None
-        return {**self._intent_view(it), "attempts": attempts, "bindings": binds}
+        view = self._intent_view(it)
+        return {**view, "attempts": attempts, "bindings": binds,
+                "assurance": A.assess(view, attempts, binds, subject)}
 
 
 def _jsonable(obj):

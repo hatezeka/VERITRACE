@@ -196,6 +196,21 @@ def _readiness(s: Services) -> dict:
         except RpcUnavailable as e:
             deps["chain_rpc"] = {"status": "DOWN", "reason": str(e)[:120]}
         deps["contract_identity_pin"] = {"status": "PINNED" if s.settings.expected_tar_code_sha256 else "UNPINNED"}
+        # MEC04: trusted network identity is provisioned configuration, never learned from the endpoint.
+        st = s.settings
+        pins = {"genesis_hash": bool(st.genesis_hash), "runtime_code_sha256": bool(st.expected_tar_code_sha256),
+                "creation_code_sha256": bool(st.expected_creation_code_sha256)}
+        trust = {"status": "PINNED" if all(pins.values()) else "INCOMPLETE_PINS", "pins": pins,
+                 "confirmation_policy": st.confirmation_policy, "min_confirmations": st.min_confirmations,
+                 "policy_scope": "isolated laboratory Anvil only; not production finality"}
+        if st.genesis_hash:
+            try:
+                g = Rpc(st.rpc_url, timeout=3).block_at(0)
+                observed = (g or {}).get("hash")
+                trust["genesis_observed"] = "MATCHES_PIN" if observed == st.genesis_hash else "DIFFERS_FROM_PIN"
+            except RpcUnavailable:
+                trust["genesis_observed"] = "UNAVAILABLE"
+        deps["chain_trust"] = trust
     else:
         deps["registry"] = {"status": "NOT_CONFIGURED"}
         deps["chain_rpc"] = {"status": "NOT_CONFIGURED"}

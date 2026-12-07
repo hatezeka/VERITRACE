@@ -7,4 +7,4 @@ NOT_APPLICABLE) and an overall disposition VERIFIED / FAILED / INCONCLUSIVE.
 CLI invocation and exit codes are laboratory choices pending P24.
 """
 
-__version__ = "0.3.0.dev0+mec03"
+__version__ = "0.4.0.dev0+mec04"

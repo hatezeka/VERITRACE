@@ -28,8 +28,10 @@ from veritrace_math.outcomes import Outcome
 
 from . import __version__, keccak
 
-SUPPORTED_SCHEMA = "veritrace-lab.verification-package/v0"
-TRUST_SCHEMA = "veritrace.verifier-trust/v0"
+PACKAGE_V0 = "veritrace-lab.verification-package/v0"
+PACKAGE_V1 = "veritrace-lab.verification-package/v1"
+SUPPORTED_SCHEMAS = (PACKAGE_V0, PACKAGE_V1)
+TRUST_SCHEMAS = ("veritrace.verifier-trust/v0", "veritrace.verifier-trust/v1")
 MAX_PACKAGE_BYTES = 1 << 30
 MAX_ENTRIES = 256
 MAX_TOTAL_UNCOMPRESSED = 2 << 30
@@ -38,7 +40,7 @@ DOMAIN_CHECKPOINT = b"VERITRACE-LAB/CHECKPOINT/v0"
 DOMAIN_PACKAGE = b"VERITRACE-LAB/PACKAGE/v0"
 SEL_TOTAL = keccak.selector("totalVersions()")
 SEL_CHECKSUM = keccak.selector("getChecksum(uint256)")
-PROFILES = ("anchored", "simulated-anchor", "local-integrity")
+PROFILES = ("anchored", "simulated-anchor", "legacy-v0", "local-integrity")
 NETWORK_KINDS = ("GENUINE", "TEST_DOUBLE")
 
 
@@ -58,6 +60,8 @@ class Report:
         self.checks: list[Check] = []
         self.network: list[dict] = []
         self.simulated_anchor = False  # PUB-01: an anchoring check relied on a TEST DOUBLE network
+        self.legacy_scope = profile == "legacy-v0"  # MEC04: MEC03 v0 scope, no receipt/event/genesis binding
+        self.package_schema = None
 
     def add(self, id: str, outcome: str, reason: str, detail: str = "", *, required: bool = True, **observed):
         self.checks.append(Check(id, outcome, reason, required, detail, observed))
@@ -72,6 +76,8 @@ class Report:
             return "FAILED", 1
         if not req or any(c.outcome in ("MISSING", "UNAVAILABLE", "INDETERMINATE") for c in req):
             return "INCONCLUSIVE", 2
+        if self.legacy_scope:
+            return "VERIFIED_LEGACY_SCOPE", 5
         if self.simulated_anchor:
             return "VERIFIED_SIMULATED", 4
         return "VERIFIED", 0
@@ -87,7 +93,7 @@ def load_trust(path: Path) -> tuple[dict, str]:
         trust = json.loads(data)
     except ValueError as e:
         raise TrustError("trust file is not JSON") from e
-    if trust.get("schema") != TRUST_SCHEMA:
+    if trust.get("schema") not in TRUST_SCHEMAS:
         raise TrustError("unsupported trust schema")
     for k in trust.get("signing_keys", []):
         if len(bytes.fromhex(k["public_key_hex"])) != 32 or k.get("algorithm") != "Ed25519":
@@ -236,7 +242,8 @@ def verify_package(path: Path, trust: dict, *, profile: str = "anchored", offlin
     except (jcs.JCSError, ValueError) as e:
         rep.add("inventory", "INVALID", "MALFORMED_INPUT", str(e)[:200])
         return rep
-    if inv.get("schema") != SUPPORTED_SCHEMA:
+    rep.package_schema = inv.get("schema")
+    if inv.get("schema") not in SUPPORTED_SCHEMAS:
         rep.add("inventory", "INDETERMINATE", "UNSUPPORTED_REPRESENTATION", f"schema {inv.get('schema')!r}")
         return rep
     rep.add("inventory", "VALID" if canonical else "INVALID", "MATCH" if canonical else "MALFORMED_INPUT",
@@ -349,6 +356,15 @@ def verify_package(path: Path, trust: dict, *, profile: str = "anchored", offlin
         except (ValueError, KeyError, TypeError) as e:
             rep.add("merkle_inclusion", "INVALID", "MALFORMED_INPUT", str(e)[:200])
     # 6. external commitments
+    if profile in ("anchored", "simulated-anchor"):
+        if inv.get("schema") == PACKAGE_V0:
+            rep.add("package_format", "INDETERMINATE", "LEGACY_PACKAGE_MISSING_MANDATORY_EVIDENCE",
+                    "v0 packages carry no receipt, event or genesis references; they cannot satisfy the MEC04 anchored "
+                    "profile (use --profile legacy-v0 for their documented MEC03 scope)")
+            return rep
+        from .mec04 import verify_commitments_v1
+        verify_commitments_v1(files, inv, trust, manifest, h_m, incl, rep, profile=profile, offline=offline)
+        return rep
     _verify_commitments(files, inv, trust, manifest, h_m, incl, rep, profile=profile, offline=offline)
     return rep
 
@@ -466,7 +482,7 @@ def _verify_commitments(files, inv, trust, manifest, h_m, incl, rep: Report, *, 
                     index=idx[0], block=obs["block"], block_hash=obs["block_hash"], chain_id=obs["chain_id"],
                     network_kind=effective)
             anchored_by.append(stype)
-        elif effective == "TEST_DOUBLE" and profile == "simulated-anchor":
+        elif effective == "TEST_DOUBLE" and profile in ("simulated-anchor", "legacy-v0"):
             rep.add(f"{cid}_on_chain", "VALID", "MATCH",
                     "SIMULATED: committed at a unique index on a TEST DOUBLE network (not a genuine blockchain)",
                     index=idx[0], block=obs["block"], chain_id=obs["chain_id"], network_kind=effective)
@@ -507,7 +523,7 @@ def build_report(path: Path, trust_path: Path, *, profile: str, offline: bool) -
     trust, trust_sha = load_trust(trust_path)
     rep = verify_package(path, trust, profile=profile, offline=offline)
     disposition, code = rep.disposition()
-    genuine = disposition == "VERIFIED" and rep.profile == "anchored"
+    genuine = disposition == "VERIFIED" and rep.profile == "anchored" and rep.package_schema == PACKAGE_V1
     src = Path(__file__).resolve().parent
     build = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(src.glob("*.py")))).hexdigest()
     return {
@@ -523,9 +539,13 @@ def build_report(path: Path, trust_path: Path, *, profile: str, offline: bool) -
         "disposition": disposition,
         "exit_code": code,
         "genuine_anchoring": genuine,
+        "package_schema": rep.package_schema,
         "scope": (("VERIFIED_SIMULATED: every required check passed, but anchoring was observed on a TEST DOUBLE "
                    "network. This is NOT a genuine Compellio or blockchain commitment. ") if disposition ==
                   "VERIFIED_SIMULATED" else "") +
+                 (("VERIFIED_LEGACY_SCOPE: MEC03 v0 scope only; no transaction-receipt, event, genesis or Registry "
+                   "receipt-route binding was evaluated, so this is not a genuine anchoring result. ")
+                  if disposition == "VERIFIED_LEGACY_SCOPE" else "") +
                  ("VERIFIED means every required check passed under the stated trust configuration: exact-byte "
                   "integrity, signatures, and commitment. It does not establish source authenticity, completeness "
                   "or factual correctness."),

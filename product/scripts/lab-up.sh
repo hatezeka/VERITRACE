@@ -31,24 +31,41 @@ write_env() {
     echo "VERITRACE_VERIFIER_TRUST_FILE=$LAB_DIR/trust.json"
     grep -E "^VERITRACE_DB_(HOST|PORT|NAME|OWNER_PASSWORD|APP_PASSWORD)=" "$LAB_DIR/secrets.env"
     if [ "$DOUBLE" = "--double" ]; then
-      echo "VERITRACE_REGISTRY_BASE_URL=http://127.0.0.1:26061"
-      echo "VERITRACE_RPC_URL=http://127.0.0.1:28546"
-      echo "VERITRACE_CHAIN_ID=31337"
-      echo "VERITRACE_UPSTREAM_KIND=TEST_DOUBLE"
-      echo "VERITRACE_EXPECTED_TAR_CODE_SHA256=$(python3 -c 'import hashlib,sys;sys.path.insert(0,"'"$HERE"'/lab");import registry_double as d;print(hashlib.sha256(d.RUNTIME_CODE).hexdigest())')"
+      # Identity values of the TEST DOUBLE are simulated; taken from the running double's identity file.
+      python3 - "$LAB_DIR/double-identity.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+print("VERITRACE_REGISTRY_BASE_URL=" + d["registry_url"])
+print("VERITRACE_RPC_URL=" + d["rpc_url"])
+print("VERITRACE_CHAIN_ID=%d" % d["chain_id"])
+print("VERITRACE_UPSTREAM_KIND=TEST_DOUBLE")
+print("VERITRACE_GENESIS_HASH=" + d["genesis_hash"])
+print("VERITRACE_EXPECTED_TAR_CODE_SHA256=" + d["code_sha256"])
+print("VERITRACE_EXPECTED_CREATION_CODE_SHA256=" + d["creation_code_sha256"])
+print("VERITRACE_CREATION_CODE_LENGTH=%d" % d["creation_code_length"])
+PY
     elif [ -f "$LAB_DIR/upstream.env" ]; then
       grep -q "^VERITRACE_UPSTREAM_KIND=GENUINE_LAB$" "$LAB_DIR/upstream.env" || \
         { echo "upstream.env must declare VERITRACE_UPSTREAM_KIND=GENUINE_LAB" >&2; exit 65; }
+      for pin in VERITRACE_GENESIS_HASH VERITRACE_EXPECTED_TAR_CODE_SHA256 VERITRACE_EXPECTED_CREATION_CODE_SHA256 \
+                 VERITRACE_CREATION_CODE_LENGTH; do
+        grep -q "^$pin=" "$LAB_DIR/upstream.env" || echo "WARNING: $pin not pinned; MEC04 commitments will stay" \
+          "MANUAL_REVIEW (INDETERMINATE:UNPINNED) and can never be VERIFIED until it is provisioned" >&2
+      done
       cat "$LAB_DIR/upstream.env"
     fi
   } > "$LAB_DIR/app.env"
 }
 
-start() {
+start_double() {
   if [ "$DOUBLE" = "--double" ]; then
-    nohup python3 "$HERE/lab/registry_double.py" > "$LAB_DIR/double.log" 2>&1 &
-    sleep 1
+    rm -f "$LAB_DIR/double-identity.json"
+    nohup python3 "$HERE/lab/registry_double.py" --identity-out "$LAB_DIR/double-identity.json" > "$LAB_DIR/double.log" 2>&1 &
+    for _ in $(seq 1 50); do [ -s "$LAB_DIR/double-identity.json" ] && break; sleep 0.1; done
   fi
+}
+
+start() {
   python3 -m veritrace verifier export-trust --out "$LAB_DIR/trust.json" >/dev/null
   nohup python3 -m veritrace serve > "$LAB_DIR/app.log" 2>&1 &
   for _ in $(seq 1 50); do
@@ -67,12 +84,13 @@ case "$MODE" in
          -c "'REVOKE ALL ON DATABASE veritrace FROM PUBLIC'" -c "'GRANT CONNECT ON DATABASE veritrace TO veritrace_app'"
     PSQL -d veritrace -c "'REVOKE CREATE ON SCHEMA public FROM PUBLIC'"
     rm -rf "$LAB_DIR/data" "$LAB_DIR/credentials.json"
+    start_double
     write_env
     python3 -m veritrace db migrate
     python3 -m veritrace keys init >/dev/null
     python3 -m veritrace lab bootstrap --credentials-out "$LAB_DIR/credentials.json"
     start ;;
-  start) "$HERE/scripts/lab-postgres.sh" start; stop; write_env; start ;;
+  start) "$HERE/scripts/lab-postgres.sh" start; stop; start_double; write_env; start ;;
   stop) stop ;;
   *) echo "usage: $0 fresh|start|stop [--double]" >&2; exit 64 ;;
 esac
