@@ -207,6 +207,9 @@ def test_verifier_full_binding_simulated_profile(lab_env, double, v1_package, tm
     ({"expected_creation_code_sha256": "66" * 32}, "INVALID", "WRONG_CREATION_CODE", 1),
     ({"genesis_hash": None}, "INDETERMINATE", "UNPINNED_TRUST_REFERENCE", 2),
     ({"min_confirmations": 1000}, "INDETERMINATE", "INSUFFICIENT_CONFIRMATIONS", 2),
+    # The laboratory rule must be declared explicitly; it is never implied or applied to another policy.
+    ({"confirmation_policy": None}, "INDETERMINATE", "CONFIRMATION_POLICY_NOT_APPROVED", 2),
+    ({"confirmation_policy": "PRODUCTION_FINALITY"}, "INDETERMINATE", "CONFIRMATION_POLICY_NOT_APPROVED", 2),
 ])
 def test_verifier_network_identity_and_confirmation(lab_env, double, v1_package, tmp_path, net_over, outcome, reason,
                                                     code):

@@ -124,7 +124,7 @@ def derive(call: Callable, net: dict, address: str, commitment: str) -> tuple[st
         confirmations = _int(call("eth_blockNumber", [])) - blk_no + 1
         obs["confirmations"] = confirmations
         required = int(net.get("min_confirmations", 1))
-        if net.get("confirmation_policy", "LAB_ANVIL_INCLUSION") != "LAB_ANVIL_INCLUSION" or net["chain_id"] != 31337:
+        if net.get("confirmation_policy") != "LAB_ANVIL_INCLUSION" or net["chain_id"] != 31337:
             return "INDETERMINATE", "CONFIRMATION_POLICY_NOT_APPROVED", obs
         if confirmations < max(1, required):
             return "INDETERMINATE", "INSUFFICIENT_CONFIRMATIONS", dict(obs, required=required)
