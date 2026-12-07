@@ -29,3 +29,12 @@ This ledger records Claude Cloud work under the CODEX.CLOUD.MASTER.ENGINEERING d
 **Integration impact.** Six design obligations for the Registry gateway (P22, P23, P24) are recorded in the report. No mock adapter was introduced.
 
 **Remaining blockers.** These are D-1 to D-4, all Windows infrastructure blockers (unchanged) and AC-P06-09 (unchanged, 31 PASS / 1 PARTIAL preserved).
+
+## Continuation 01 — publication review (GIT.02)
+
+| Task | Status | Outcome |
+|---|---|---|
+| Pre-push review of `efa1ed8` | COMPLETED | 14/14 tests on the exact candidate. No secrets, personal data or binaries. 11/11 canonical hashes unchanged. Append-only governance. [Review](../evidence/GIT.02/PUBLICATION_REVIEW.json) |
+| Authorization reconciliation (§7) | COMPLETED | E2 oversize, E3, E5 and E6 deviated from the P04 protocol. Their evidence is labelled and REG03.1 is held PROVISIONAL pending D-5. [Record](../governance/P04.03L_AUTHORIZATION_RECONCILIATION.md) |
+| Harness protocol gate | COMPLETED | E3, E5, E6 and oversize E2 are refused without `--approved-protocol` |
+| Verifier uniqueness defect | COMPLETED (fix) | A repeated-content binding could be falsely VERIFIED. It now returns INDETERMINATE. 15/15 tests, including the mutation check. |

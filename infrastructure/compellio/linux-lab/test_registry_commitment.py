@@ -39,12 +39,27 @@ def binding_properties(verify) -> list[str]:
     p1, p2 = b'{"v":1}', b'{"v":2}'
     base = dict(expected_chain_id=31337, observed_chain_id=31337)
     # Registry v3 committed at index 1 after an uncommitted v2 (observed in E3).
-    r = verify(payload=p2, registry_version=3, registry_checksum=h(p2), chain_checksums=[h(p1), h(p2)], **base)
+    r = verify(payload=p2, registry_version=3, registry_checksum=h(p2), chain_checksums=[h(p1), h(p2)],
+               registry_history_digests=[h(p1), h(b'{"v":"lost"}'), h(p2)], **base)
     if r.outcome != rc.WRONG_VERSION or r.chain_indices != [1]:
         failed.append("checksum-lookup-binding")
-    r = verify(payload=p2, registry_version=2, registry_checksum=h(p2), chain_checksums=[h(p1), "00" * 32], **base)
+    r = verify(payload=p2, registry_version=2, registry_checksum=h(p2), chain_checksums=[h(p1), "00" * 32],
+               registry_history_digests=[h(p1), h(p2)], **base)
     if r.outcome != rc.ON_CHAIN_MISMATCH:
         failed.append("uncommitted-detected")
+    # Uncommitted v2 and committed v3 share content X: the checksum cannot say which was committed.
+    x = b'{"v":"X"}'
+    r = verify(payload=x, registry_version=2, registry_checksum=h(x), chain_checksums=[h(p1), h(x)],
+               registry_history_digests=[h(p1), h(x), h(x)], **base)
+    if r.outcome != rc.INDETERMINATE:
+        failed.append("repeated-content-withheld")
+    r = verify(payload=x, registry_version=2, registry_checksum=h(x), chain_checksums=[h(x), h(x)],
+               registry_history_digests=[h(x), h(x)], **base)
+    if r.outcome != rc.INDETERMINATE:
+        failed.append("repeated-chain-commitment-withheld")
+    r = verify(payload=x, registry_version=1, registry_checksum=h(x), chain_checksums=[h(x)], **base)
+    if r.outcome != rc.INDETERMINATE:
+        failed.append("history-required")
     return failed
 
 
@@ -90,11 +105,21 @@ class Binding(unittest.TestCase):
         self.assertEqual(binding_properties(rc.verify_version), [])
 
     def test_mutation_version_minus_one_rejected(self):
-        def naive(*, payload, registry_version, registry_checksum, chain_checksums, **_):
+        def naive(*, payload, registry_version, registry_checksum, chain_checksums, **_):  # noqa: ARG001
             idx = registry_version - 1
             ok = idx < len(chain_checksums) and chain_checksums[idx] == h(payload)
             return rc.Verification(rc.VERIFIED_INTEGRITY if ok else rc.ON_CHAIN_MISMATCH, chain_indices=[idx] if ok else [])
         self.assertTrue(binding_properties(naive), "suite failed to reject version-minus-one binding")
+
+    def test_mutation_ignoring_repeats_rejected(self):
+        # The efa1ed8 behaviour: bind by checksum lookup without checking uniqueness.
+        def no_uniqueness(*, payload, registry_version, registry_checksum, chain_checksums, **_):
+            idx = [i for i, c in enumerate(chain_checksums) if c == h(payload)]
+            out = (rc.ON_CHAIN_MISMATCH if not idx else
+                   rc.VERIFIED_INTEGRITY if registry_version - 1 in idx else rc.WRONG_VERSION)
+            return rc.Verification(out, chain_indices=idx)
+        failed = binding_properties(no_uniqueness)
+        self.assertIn("repeated-content-withheld", failed)
 
     def test_outage_is_not_tampering(self):
         r = rc.verify_version(payload=b"{}", registry_version=1, registry_checksum=None, chain_checksums=None,
@@ -104,7 +129,7 @@ class Binding(unittest.TestCase):
     def test_wrong_chain_and_registry_mismatch(self):
         p = b'{"a":1}'
         r = rc.verify_version(payload=p, registry_version=1, registry_checksum=h(p), chain_checksums=[h(p)],
-                              expected_chain_id=31337, observed_chain_id=1)
+                              expected_chain_id=31337, observed_chain_id=1, registry_history_digests=[h(p)])
         self.assertEqual(r.outcome, rc.WRONG_CHAIN)
         r = rc.verify_version(payload=p, registry_version=1, registry_checksum=h(b"x"), chain_checksums=[h(p)],
                               expected_chain_id=31337, observed_chain_id=31337)
@@ -133,8 +158,10 @@ class ReplayE3(unittest.TestCase):
             v = b["registry_version"]
             payload = json.dumps({"fixture": "E3", "v": v}, separators=(",", ":")).encode()
             self.assertEqual(h(payload), b["payload_sha256"], "fixture reconstruction must match recorded bytes")
+            history = [b2["payload_sha256"] for b2 in rows["binding"]]
             r = rc.verify_version(payload=payload, registry_version=v, registry_checksum=h(payload),
-                                  chain_checksums=chain, expected_chain_id=31337, observed_chain_id=31337)
+                                  chain_checksums=chain, expected_chain_id=31337, observed_chain_id=31337,
+                                  registry_history_digests=history)
             outcomes[v] = (r.outcome, r.chain_indices)
         self.assertEqual(outcomes, {1: (rc.VERIFIED_INTEGRITY, [0]), 2: (rc.ON_CHAIN_MISMATCH, []),
                                     3: (rc.ON_CHAIN_MISMATCH, []), 4: (rc.WRONG_VERSION, [1])})

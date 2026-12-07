@@ -88,12 +88,18 @@ class Verification:
 
 def verify_version(*, payload: bytes | None, registry_version: int, registry_checksum: str | None,
                    chain_checksums: list[str] | None, expected_chain_id: int, observed_chain_id: int | None,
-                   ) -> Verification:
+                   registry_history_digests: list[str] | None = None) -> Verification:
     """Classify one Registry TAR version against independently read chain state.
 
     chain_checksums is the full list of getChecksum(i) for i < totalVersions(),
     read by the caller from a trusted RPC endpoint; None means the chain could
-    not be read.
+    not be read. registry_history_digests is the SHA-256 of every Registry
+    version of the same TAR (index 0 = version 1).
+
+    A checksum is not a unique identity: when the digest repeats in the
+    Registry history or on the chain, the Registry exposes no transaction
+    reference that could bind this version to one commitment, so the result
+    is withheld as INDETERMINATE (GIT.02 review finding).
     """
     v = Verification(INDETERMINATE)
     if payload is None:
@@ -124,6 +130,13 @@ def verify_version(*, payload: bytes | None, registry_version: int, registry_che
     if not v.chain_indices:
         v.outcome = ON_CHAIN_MISMATCH
         return v
+    repeats = (registry_history_digests or []).count(digest)
+    if len(v.chain_indices) > 1 or repeats > 1 or registry_history_digests is None:
+        v.add("unique_binding", False, {"chain_matches": len(v.chain_indices), "registry_repeats": repeats,
+                                        "history_supplied": registry_history_digests is not None})
+        v.outcome = INDETERMINATE
+        return v
+    v.add("unique_binding", True)
     candidate = registry_version - 1
     v.add("registry_version_matches_chain_index", candidate in v.chain_indices,
           {"registry_version": registry_version, "candidate_index": candidate})

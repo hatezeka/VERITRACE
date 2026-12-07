@@ -162,9 +162,9 @@ class Run:
             ("trailing-garbage", b'{"a":1} x', JSON_HDR),
             ("deep-nesting-65", b"[" * 65 + b"]" * 65, JSON_HDR),
             ("size-1MiB", big(1 << 20), JSON_HDR),
-            ("size-29MB", big(29_000_000), JSON_HDR),
-            ("size-31MB", big(31_000_000), JSON_HDR),
         ]
+        if self.args.approved_protocol:  # oversize cases exceed approved sizing (CONTINUATION 01 §7)
+            cases += [("size-29MB", big(29_000_000), JSON_HDR), ("size-31MB", big(31_000_000), JSON_HDR)]
         rows = []
         for name, body, hdr in cases:
             b0 = self.rpc.block_number()
@@ -498,6 +498,12 @@ class Run:
                  ("E4", self.e4_find_bounds), ("E5", self.e5_concurrency), ("E6", self.e6_string_root),
                  ("E7", self.e7_bcbcti), ("E8", self.e8_receipt_routes)]
         only = set(self.args.only.split(",")) if self.args.only else None
+        # CONTINUATION 01 §7: interruption, concurrent-writer and destructive experiments, and oversize
+        # payloads, need a separately approved bounded protocol. Refuse them unless one is named.
+        gated = {"E3", "E5", "E6"}
+        if not self.args.approved_protocol:
+            steps = [(n, f) for n, f in steps if n not in gated]
+            self.results["gated_not_run"] = sorted(gated)
         try:
             for name, fn in steps:
                 if only and name not in only:
@@ -509,7 +515,7 @@ class Run:
         finally:
             self.lab.stop_all()
             self.http_log.close()
-        self.write("RESULTS.json", {"run": "P04.03L", "utc_start": t0, "utc_end": L.utc_now(), "results": self.results})
+        self.write("RESULTS.json", {"run": "P04.03L", "approved_protocol": self.args.approved_protocol or None, "utc_start": t0, "utc_end": L.utc_now(), "results": self.results})
         print(json.dumps(self.results, indent=1)[:6000])
 
 
@@ -519,4 +525,6 @@ if __name__ == "__main__":
         p.add_argument("--" + a, required=True)
     p.add_argument("--only", default="")
     p.add_argument("--registry-image", default="")
+    p.add_argument("--approved-protocol", default="",
+                   help="identifier of a developer-approved bounded protocol; required for E3, E5, E6 and oversize E2")
     Run(p.parse_args()).run()

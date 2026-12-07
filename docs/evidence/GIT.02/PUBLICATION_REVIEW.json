@@ -1,0 +1,43 @@
+{
+ "review": "GIT.02",
+ "date": "2026-12-07",
+ "authority": "MASTER ENGINEERING CONTINUATION 01 \u00a78 (D-4)",
+ "target_branch": "claude/hopeful-ramanujan-wxxgeb",
+ "remote_branch_state_before_push": "absent",
+ "checkpoint": {
+  "sha": "efa1ed8371a22b32b88c40c0a515488094c892d8",
+  "parent": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "changed_paths": 47
+ },
+ "protected_branches": {
+  "main": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "feature/veritrace-v0-foundation": "28968c9e35f5a7b7231825e94e3bf8bea0950558 (ls-remote)",
+  "modified": false
+ },
+ "canonical_files_unchanged": {
+  "checked": 11,
+  "mismatches": 0
+ },
+ "checks": {
+  "tests_on_exact_candidate": "python3 -m unittest test_registry_commitment in a detached worktree of efa1ed8: 14/14 OK",
+  "anvil_dev_keys_in_tree": "0 occurrences (all 10 deterministic keys searched)",
+  "secret_patterns": "0 matches for GitHub/AWS/Slack/OpenAI token formats, PEM private keys, JWTs, upstream sample JWT key",
+  "personal_data": "0 occurrences of developer name or email",
+  "binaries_or_build_outputs": "none; no Docker data, NuGet cache, compiled assemblies, Anvil binary or solc list committed",
+  "governance_changes": "append-only (0 deleted lines in docs/governance, docs/progress, docs/integrations)",
+  "historical_evidence": "no pre-existing evidence file modified or removed",
+  "evidence_manifest": "docs/evidence/P04.03L/MANIFEST.sha256 verified with sha256sum -c"
+ },
+ "licences": {
+  "third_party_code_committed": "none; upstream GPL-3.0 (DCAP.Web) and Apache-2.0 (bcbcti) sources are referenced by commit, not copied",
+  "derived_metadata": "IL method-name/hash lists of DCAP.Web (GPL-3.0) and HTTP responses from the Registry are factual interoperability evidence, not source redistribution",
+  "original_code": "keccak.py, lablib.py, p0403l.py, registry_commitment.py, tests, ilcmp: VERITRACE-authored"
+ },
+ "verifier_assumptions_reviewed": [
+  "Commitment rule applies only to Registry 341ddd7a / image sha256:3784b77c...; other revisions need re-qualification",
+  "Chain reads trust the configured RPC endpoint; a trusted independent endpoint is a deployment obligation",
+  "DEFECT FOUND IN REVIEW: efa1ed8 verify_version bound by checksum lookup without uniqueness, so an uncommitted version sharing content with a committed one could be reported VERIFIED_INTEGRITY. Fixed in the follow-up commit: repeated digests in Registry history or on chain, or absent history, now yield INDETERMINATE; regression and mutation tests added (15/15).",
+  "Integrity verification does not establish authenticity, completeness or truth"
+ ],
+ "follow_up_commit": "narrow publication commit: authorization reconciliation (D-5), harness protocol gate, verifier uniqueness fix with tests, this review, evidence manifest, ledger entry; checkpoint efa1ed8 not amended"
+}
