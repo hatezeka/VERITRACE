@@ -1,0 +1,40 @@
+[PASS] 1 application ready: expected=200 observed=200
+[PASS] 2a unauthenticated product API refused: expected=401 observed=401
+[PASS] login lab-alpha/forensic: expected=200 observed=200
+[PASS] login lab-alpha/custodian: expected=200 observed=200
+[PASS] login lab-alpha/orgadmin: expected=200 observed=200
+[PASS] login lab-alpha/auditor: expected=200 observed=200
+[PASS] login lab-bravo/custodian: expected=200 observed=200
+[PASS] 3 submit unknown synthetic evidence: expected=201 observed=201
+[PASS] 3b custodian lacks CAP-06-01 submit: expected=403 observed=403
+[PASS] 4-5 persisted, sealed, chained: expected=PUBLISHED observed=PUBLISHED
+[PASS] 4b exact bytes retrievable: expected=9bbe288d72f6585945c92e129f347cc969daf659fc26725f9cbbbcd093687ee9 observed=9bbe288d72f6585945c92e129f347cc969daf659fc26725f9cbbbcd093687ee9
+[PASS] 6 commitment requested through gateway: expected=202 observed=202
+[PASS] 7 commitment independently verified on chain: expected=VERIFIED observed=VERIFIED
+[PASS] 8 durable record retrieved: expected=CONFIRMED_COMMITMENT observed=CONFIRMED_COMMITMENT
+[PASS] T1 other tenant cannot see evidence: expected=404 observed=404
+[PASS] T2 other tenant cannot see intent: expected=404 observed=404
+[PASS] 9a package prepared: expected=201 observed=201
+[PASS] 9b download refused before approval: expected=409 observed=409
+[PASS] 9c requester cannot approve (CAP-23-02 approve not granted): expected=404 observed=404
+[PASS] 9d distinct organization administrator approves: expected=200 observed=200
+[PASS] 9e package released: expected=200 observed=200
+[PASS] 10 independent verifier: expected=VERIFIED/0 observed=VERIFIED/0
+[PASS] 11 verification outcome available to frontend: expected=VERIFIED observed=VERIFIED
+[PASS] 12a modified evidence rejected: expected=FAILED/1 observed=FAILED/1
+[PASS] 12b modified evidence with consistent length rejected: expected=FAILED/1 observed=FAILED/1
+[PASS] 12c unknown signer is UNTRUSTED not VERIFIED: expected=FAILED/1 observed=FAILED/1
+[PASS] 12d path traversal package rejected before extraction: expected=FAILED/1 observed=FAILED/1
+[PASS] 13a chain unavailable -> INCONCLUSIVE: expected=INCONCLUSIVE/2 observed=INCONCLUSIVE/2
+[PASS] 13b [TEST DOUBLE] Registry 201 without chain commitment is never VERIFIED: expected=AMBIGUOUS|MANUAL_REVIEW observed=AMBIGUOUS
+{
+  "steps": 29,
+  "failures": 0,
+  "registry_upstream": "UP_TEST_DOUBLE",
+  "genuine_compellio": false,
+  "evidence_id": "e6b041a4-ef16-4fdd-9007-3cfdc9119e36",
+  "intent_id": "2b4141b6-1027-400a-8bec-7ca3da1ad9f8",
+  "package_id": "aa09163a-ded3-4848-a9d2-e057ef989bfb",
+  "statement": "TEST DOUBLE run: demonstrates product logic only; not genuine Compellio evidence."
+}
+e2e exit=0
