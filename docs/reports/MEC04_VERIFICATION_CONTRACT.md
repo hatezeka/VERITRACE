@@ -133,3 +133,47 @@ UNAVAILABLE, MISSING, SIMULATED, NOT_EVALUATED or LEGACY_SCOPE.
 - No competing Registry is implemented.
 - After an ambiguous dispatch, the gateway reconciles read-only (`/TAR/find` by the `veritrace_intent`
   marker) and never repeats the write blindly.
+
+## 8. Supported scope: creation only (added at MEC04.PUBLICATION)
+
+| Operation | Status | Behaviour and evidence |
+|---|---|---|
+| Initial TAR creation: Registry version 1, `Updated(0, c)` inside the creation transaction | Supported | §2 |
+| Later versions pushed to an already-created TAR | Ignored by the creation binding | The version-1/index-0 binding stays intact (`test_later_version_updates_do_not_disturb_the_creation_binding`) |
+| Existing-record version updates as commitments | **Unsupported, fail closed** | The product issues no updates. An update commitment gives verifier INVALID `WRONG_VERSION` and gateway `REGISTRY_MISMATCH` for Registry version ≠ 1 (`test_existing_record_update_commitments_are_unsupported_and_fail_closed`) |
+| Historical Registry versions | Read-only, bounded | Used only to prove that `c` is unique and that the version-1 bytes are exact |
+| Repeated commitments | Never VERIFIED | `MANUAL_REVIEW INDETERMINATE:NON_UNIQUE` |
+| Ambiguous version binding | Never VERIFIED | `WRONG_VERSION` / `NON_UNIQUE` |
+
+No Registry version N is mapped to chain index N−1. Update support would need its own contract, covering:
+
+- an `Updated(n, c)` event in a non-creation transaction to the TAR;
+- `getChecksum(n)` read back for that version;
+- ordering against the Registry version history.
+
+It is not part of MEC04.
+
+## 9. Signer key trust (added at MEC04.PUBLICATION)
+
+**Trust v1 key entries.** Each entry must carry `tenant_scope` (a non-empty list of tenant UUIDs).
+`veritrace verifier export-trust --tenant-id <uuid>` scopes every key to that one tenant.
+
+**Verifier checks.** The package, manifest and checkpoint keys are each checked against the tenant they sign
+for: the inventory subject, the manifest and the checkpoint respectively. The manifest tenant must equal the
+inventory subject tenant.
+
+| Condition | Outcome |
+|---|---|
+| Key not listed | UNTRUSTED `UNTRUSTED_KEY` |
+| Listed, but its scope excludes the tenant | UNTRUSTED `KEY_OUT_OF_SCOPE` (cross-tenant signer authorization refused) |
+| Listed without scope | INDETERMINATE `KEY_SCOPE_NOT_DECLARED` |
+| v0 trust | accepted unscoped only by `--profile legacy-v0` (legacy scope; never genuine anchoring) |
+| Malformed `tenant_scope` | trust configuration error (exit 3) |
+
+The producer-hosted diagnostic run scopes keys to the calling principal's own tenant.
+
+**Still open:**
+
+- Validity periods are not bound, so a key's activation and revocation times are not checked.
+- The gateway and verifier carry identical Keccak-256 copies.
+- PD-04 (production key policy) is open; no production key-management approval is implied.

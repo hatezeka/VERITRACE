@@ -64,3 +64,22 @@ contained, not fixed.
 **Remaining blockers.** Genuine runtime validation needs Codex Local's calibration and workflow TARs. The
 candidate must be published (separate authorization) before Codex Local can check it out. The DEV-MEC03-1..6
 substitutions are unchanged.
+
+## Continuation 05 — MEC04.PUBLICATION (published to `claude/hopeful-ramanujan-wxxgeb`)
+
+| Task | Status | Evidence | Result |
+|---|---|---|---|
+| Ancestry and product identity | COMPLETED | `MEC04_PUBLICATION_REPORT.md` §1 | Linear on `798bf2b`; tested product `70c3303`, tree `520dd4d2…` |
+| Key-trust assessment | COMPLETED (fail-closed correction) | `docs/evidence/MEC04_PUBLICATION/KEY_TRUST` | Cross-tenant signer authorization existed at `78eabe4`; corrected in `de769d0` with tenant-scoped trust |
+| Creation-only scope | COMPLETED (lab) | contract §8; 2 tests | Updates are unsupported and fail closed |
+| Migration 0003 roles and RLS | COMPLETED (lab) | `test_migration_0003_columns_keep_runtime_role_and_rls_restrictions` | FORCE RLS; no widened grants |
+| Regression at the candidate | COMPLETED | `MEC04_REGRESSION_RESULTS.json` P1–P11 | 217/217, E2E 40/40, UI 20/20, recovery 14/14, single-TAR 35/35, guard exit 3 |
+| Security and licence review | COMPLETED | report §6–§7 | No secrets, keys, tokens, dumps, private AI data or vendored bytecode |
+| Codex Local handoff | COMPLETED | `docs/handoff/MEC04_CODEX_LOCAL_HANDOFF.md` | Executable; the calibration procedure was rehearsed |
+| F01 handoff | COMPLETED | `docs/handoff/MEC04_F01_INTEGRATION_HANDOFF.md` | O1–O6 versioned |
+| Genuine runtime | NOT_VERIFIED | — | Pending Codex Local: one calibration TAR, one workflow TAR |
+
+New pre-existing defect: **DEF-PUB-01**. `vt.admin_tenant_by_slug` is not executable by `veritrace_owner`
+because the grant was absorbed at the ownership transfer. Owner-side slug lookups fail. It is not fixed;
+fixing it needs a forward-only migration. Open findings: key validity periods; the duplicated Keccak
+implementation; PD-04.

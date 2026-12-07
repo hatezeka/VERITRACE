@@ -78,3 +78,19 @@ separately and show no green state for simulated, pending or legacy evidence.
 **Status.** Genuine validation is handed to Codex Local, which may proceed with one calibration TAR and one
 workflow TAR once the candidate is published. No canonical phase changed, and P22, P23 and P24 are not
 accepted. [MEC04 report](../reports/MEC04_ENGINEERING_REPORT.md) · [Contract](../reports/MEC04_VERIFICATION_CONTRACT.md) · [Handoff](../handoff/MEC04_CODEX_LOCAL_HANDOFF.md)
+
+MEC04.PUBLICATION published the MEC04 verification core on `claude/hopeful-ramanujan-wxxgeb`. The tested
+product is `70c3303`, product tree `520dd4d2…`.
+
+**Key-trust correction.** Signer trust is now tenant-scoped. The check found that a trust file scoped to
+another tenant was accepted before the fix.
+
+**Scope.** The creation-only scope is documented and fails closed for updates.
+
+**Regression** (clean clone, TEST DOUBLE): 217/217 tests, E2E 40/40, UI 20/20, recovery 14/14, single-TAR
+E2E 35/35, and the genuine guard refused with exit 3.
+
+**Acceptance:** 11 PASS, 9 PARTIAL, 0 FAIL, 0 BLOCKED, 2 NOT_VERIFIED.
+
+**Still open.** Genuine Compellio validation is pending with Codex Local. No phase status changed.
+[Publication report](../reports/MEC04_PUBLICATION_REPORT.md) · [Codex Local handoff](../handoff/MEC04_CODEX_LOCAL_HANDOFF.md) · [F01 handoff](../handoff/MEC04_F01_INTEGRATION_HANDOFF.md)

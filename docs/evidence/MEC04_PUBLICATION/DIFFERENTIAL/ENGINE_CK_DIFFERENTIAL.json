@@ -1,0 +1,989 @@
+{
+  "cases": [
+    {
+      "case": "L1_valid",
+      "classification": "SCOPE_DIFFERENCE",
+      "description": "unmodified package, trusted manifest key",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "VALID/MATCH",
+          "external_chain_identity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_contract_binding": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "VALID/MATCH"
+        },
+        "disposition": "UNRESOLVED",
+        "informational": {}
+      },
+      "expected_relation": "both accept signature",
+      "layer": "local",
+      "product": {
+        "checks": {
+          "chain_checkpoint_signature": "VALID/MATCH",
+          "chain_link": "VALID/MATCH",
+          "chain_predecessor_history": "NOT_APPLICABLE/MATCH",
+          "component_inventory": "VALID/MATCH",
+          "external_commitment": "NOT_APPLICABLE/MATCH",
+          "inventory": "VALID/MATCH",
+          "inventory_signature": "VALID/MATCH",
+          "manifest_integrity": "VALID/MATCH",
+          "manifest_signature": "VALID/MATCH",
+          "manifest_signer_trust": "VALID/MATCH",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_structure": "VALID/MATCH",
+          "raw_evidence_integrity": "VALID/MATCH"
+        },
+        "disposition": "VERIFIED",
+        "exit_code": 0
+      }
+    },
+    {
+      "case": "L2_evidence_modified",
+      "classification": "SCOPE_DIFFERENCE",
+      "description": "one evidence byte flipped",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "VALID/MATCH",
+          "external_chain_identity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_contract_binding": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "VALID/MATCH"
+        },
+        "disposition": "UNRESOLVED",
+        "informational": {}
+      },
+      "expected_relation": "both reject",
+      "layer": "local",
+      "product": {
+        "checks": {
+          "chain_checkpoint_signature": "VALID/MATCH",
+          "chain_link": "VALID/MATCH",
+          "chain_predecessor_history": "NOT_APPLICABLE/MATCH",
+          "component_inventory": "INVALID/CONTENT_MISMATCH",
+          "external_commitment": "NOT_APPLICABLE/MATCH",
+          "inventory": "VALID/MATCH",
+          "inventory_signature": "VALID/MATCH",
+          "manifest_integrity": "VALID/MATCH",
+          "manifest_signature": "VALID/MATCH",
+          "manifest_signer_trust": "VALID/MATCH",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_structure": "VALID/MATCH",
+          "raw_evidence_integrity": "INVALID/CONTENT_MISMATCH"
+        },
+        "disposition": "FAILED",
+        "exit_code": 1
+      }
+    },
+    {
+      "case": "L2b_evidence_modified_projected_field",
+      "classification": "EQUIVALENT",
+      "description": "L2 bytes; raw digest projected to a top-level member for Engine K only",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "INVALID/INVALID_SIGNATURE",
+          "external_chain_identity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_contract_binding": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "INVALID/CONTENT_MISMATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "INVALID/INVALID_PROOF",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INVALID/CONTENT_MISMATCH",
+          "registry_contract": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "VALID/MATCH"
+        },
+        "disposition": "FAILED_INVALID",
+        "informational": {}
+      },
+      "expected_relation": "both reject raw digest",
+      "layer": "local",
+      "product": {
+        "checks": {
+          "chain_checkpoint_signature": "VALID/MATCH",
+          "chain_link": "VALID/MATCH",
+          "chain_predecessor_history": "NOT_APPLICABLE/MATCH",
+          "component_inventory": "INVALID/CONTENT_MISMATCH",
+          "external_commitment": "NOT_APPLICABLE/MATCH",
+          "inventory": "VALID/MATCH",
+          "inventory_signature": "VALID/MATCH",
+          "manifest_integrity": "VALID/MATCH",
+          "manifest_signature": "VALID/MATCH",
+          "manifest_signer_trust": "VALID/MATCH",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_structure": "VALID/MATCH",
+          "raw_evidence_integrity": "INVALID/CONTENT_MISMATCH"
+        },
+        "disposition": "FAILED",
+        "exit_code": 1
+      }
+    },
+    {
+      "case": "L3_manifest_noncanonical",
+      "classification": "CLASSIFICATION_DISCREPANCY",
+      "description": "manifest bytes re-serialized with whitespace (same JSON value)",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "VALID/MATCH",
+          "external_chain_identity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_contract_binding": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "VALID/MATCH"
+        },
+        "disposition": "UNRESOLVED",
+        "informational": {}
+      },
+      "expected_relation": "product rejects bytes; K re-canonicalizes",
+      "layer": "local",
+      "product": {
+        "checks": {
+          "chain_checkpoint_signature": "VALID/MATCH",
+          "chain_link": "INVALID/INVALID_PROOF",
+          "chain_predecessor_history": "NOT_APPLICABLE/MATCH",
+          "component_inventory": "INVALID/CONTENT_MISMATCH",
+          "external_commitment": "NOT_APPLICABLE/MATCH",
+          "inventory": "VALID/MATCH",
+          "inventory_signature": "VALID/MATCH",
+          "manifest_integrity": "INVALID/MALFORMED_INPUT",
+          "manifest_signature": "INVALID/INVALID_SIGNATURE",
+          "manifest_signer_trust": "VALID/MATCH",
+          "merkle_inclusion": "INVALID/INVALID_PROOF",
+          "package_structure": "VALID/MATCH",
+          "raw_evidence_integrity": "VALID/MATCH"
+        },
+        "disposition": "FAILED",
+        "exit_code": 1
+      }
+    },
+    {
+      "case": "L4_signature_corrupted",
+      "classification": "EQUIVALENT",
+      "description": "first signature byte changed",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "INVALID/INVALID_SIGNATURE",
+          "external_chain_identity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_contract_binding": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "VALID/MATCH"
+        },
+        "disposition": "FAILED_INVALID",
+        "informational": {}
+      },
+      "expected_relation": "both reject",
+      "layer": "local",
+      "product": {
+        "checks": {
+          "chain_checkpoint_signature": "VALID/MATCH",
+          "chain_link": "VALID/MATCH",
+          "chain_predecessor_history": "NOT_APPLICABLE/MATCH",
+          "component_inventory": "INVALID/CONTENT_MISMATCH",
+          "external_commitment": "NOT_APPLICABLE/MATCH",
+          "inventory": "VALID/MATCH",
+          "inventory_signature": "VALID/MATCH",
+          "manifest_integrity": "VALID/MATCH",
+          "manifest_signature": "INVALID/INVALID_SIGNATURE",
+          "manifest_signer_trust": "VALID/MATCH",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_structure": "VALID/MATCH",
+          "raw_evidence_integrity": "VALID/MATCH"
+        },
+        "disposition": "FAILED",
+        "exit_code": 1
+      }
+    },
+    {
+      "case": "L5_signer_untrusted",
+      "classification": "CLASSIFICATION_DISCREPANCY",
+      "description": "manifest key removed from the trust configuration",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "INDETERMINATE/MISSING_REFERENCE",
+          "external_chain_identity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_contract_binding": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "INDETERMINATE/TRUST_NOT_CONFIGURED"
+        },
+        "disposition": "UNRESOLVED",
+        "informational": {}
+      },
+      "expected_relation": "both UNTRUSTED",
+      "layer": "local",
+      "product": {
+        "checks": {
+          "chain_checkpoint_signature": "VALID/MATCH",
+          "chain_link": "VALID/MATCH",
+          "chain_predecessor_history": "NOT_APPLICABLE/MATCH",
+          "component_inventory": "VALID/MATCH",
+          "external_commitment": "NOT_APPLICABLE/MATCH",
+          "inventory": "VALID/MATCH",
+          "inventory_signature": "VALID/MATCH",
+          "manifest_integrity": "VALID/MATCH",
+          "manifest_signature": "VALID/MATCH",
+          "manifest_signer_trust": "UNTRUSTED/UNTRUSTED_KEY",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_structure": "VALID/MATCH",
+          "raw_evidence_integrity": "VALID/MATCH"
+        },
+        "disposition": "FAILED",
+        "exit_code": 1
+      }
+    },
+    {
+      "case": "L6_merkle_root_altered",
+      "classification": "EQUIVALENT",
+      "description": "package-supplied Merkle root altered",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "VALID/MATCH",
+          "external_chain_identity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_contract_binding": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "INVALID/ROOT_MISMATCH",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "VALID/MATCH"
+        },
+        "disposition": "FAILED_INVALID",
+        "informational": {}
+      },
+      "expected_relation": "both reject",
+      "layer": "local",
+      "product": {
+        "checks": {
+          "chain_checkpoint_signature": "VALID/MATCH",
+          "chain_link": "VALID/MATCH",
+          "chain_predecessor_history": "NOT_APPLICABLE/MATCH",
+          "component_inventory": "INVALID/CONTENT_MISMATCH",
+          "external_commitment": "NOT_APPLICABLE/MATCH",
+          "inventory": "VALID/MATCH",
+          "inventory_signature": "VALID/MATCH",
+          "manifest_integrity": "VALID/MATCH",
+          "manifest_signature": "VALID/MATCH",
+          "manifest_signer_trust": "VALID/MATCH",
+          "merkle_inclusion": "INVALID/INVALID_PROOF",
+          "package_structure": "VALID/MATCH",
+          "raw_evidence_integrity": "VALID/MATCH"
+        },
+        "disposition": "FAILED",
+        "exit_code": 1
+      }
+    },
+    {
+      "case": "L7_merkle_without_trusted_root",
+      "classification": "SCOPE_DIFFERENCE",
+      "description": "valid proof; Engine K given no trusted checkpoint",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "VALID/MATCH",
+          "external_chain_identity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_contract_binding": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "UNTRUSTED/UNTRUSTED_ROOT",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "VALID/MATCH"
+        },
+        "disposition": "FAILED_UNTRUSTED",
+        "informational": {}
+      },
+      "expected_relation": "K UNTRUSTED; product structural VALID",
+      "layer": "local",
+      "product": {
+        "checks": {
+          "chain_checkpoint_signature": "VALID/MATCH",
+          "chain_link": "VALID/MATCH",
+          "chain_predecessor_history": "NOT_APPLICABLE/MATCH",
+          "component_inventory": "VALID/MATCH",
+          "external_commitment": "NOT_APPLICABLE/MATCH",
+          "inventory": "VALID/MATCH",
+          "inventory_signature": "VALID/MATCH",
+          "manifest_integrity": "VALID/MATCH",
+          "manifest_signature": "VALID/MATCH",
+          "manifest_signer_trust": "VALID/MATCH",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_structure": "VALID/MATCH",
+          "raw_evidence_integrity": "VALID/MATCH"
+        },
+        "disposition": "VERIFIED",
+        "exit_code": 0
+      }
+    },
+    {
+      "case": "L8_evidence_withheld",
+      "classification": "SCOPE_DIFFERENCE",
+      "description": "original evidence omitted",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "VALID/MATCH",
+          "external_chain_identity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_contract_binding": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "MISSING/MISSING_EVIDENCE",
+          "registry_contract": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "VALID/MATCH"
+        },
+        "disposition": "UNRESOLVED",
+        "informational": {}
+      },
+      "expected_relation": "neither VERIFIED",
+      "layer": "local",
+      "product": {
+        "checks": {
+          "chain_checkpoint_signature": "VALID/MATCH",
+          "chain_link": "VALID/MATCH",
+          "chain_predecessor_history": "NOT_APPLICABLE/MATCH",
+          "component_inventory": "MISSING/MISSING_EVIDENCE",
+          "external_commitment": "NOT_APPLICABLE/MATCH",
+          "inventory": "VALID/MATCH",
+          "inventory_signature": "VALID/MATCH",
+          "manifest_integrity": "VALID/MATCH",
+          "manifest_signature": "VALID/MATCH",
+          "manifest_signer_trust": "VALID/MATCH",
+          "merkle_inclusion": "VALID/MATCH",
+          "package_structure": "VALID/MATCH",
+          "raw_evidence_integrity": "MISSING/MISSING_EVIDENCE"
+        },
+        "disposition": "INCONCLUSIVE",
+        "exit_code": 2
+      }
+    },
+    {
+      "case": "E1_valid_unapproved",
+      "classification": "SCOPE_DIFFERENCE",
+      "description": "valid commitment; Engine K policy approves no representation",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "INDETERMINATE/MISSING_REFERENCE",
+          "external_chain_identity": "VALID/MATCH",
+          "external_contract_binding": "VALID/MATCH",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "UNTRUSTED/UNTRUSTED_ROOT",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "INDETERMINATE/TRUST_NOT_CONFIGURED"
+        },
+        "disposition": "UNRESOLVED",
+        "informational": {
+          "registry_representation[ORIGINAL_BYTES]": "VALID/MATCH",
+          "registry_representation[REGISTRY_STORED_TEXT]": "VALID/MATCH",
+          "registry_representation[RFC8785_CANONICAL]": "VALID/MATCH"
+        }
+      },
+      "layer": "external",
+      "product": {
+        "checks": {
+          "commitment_1_evidence_manifest_confirmation": "VALID/MATCH",
+          "commitment_1_evidence_manifest_event_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_network_identity": "VALID/MATCH",
+          "commitment_1_evidence_manifest_payload_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_producer_reference": "VALID/MATCH",
+          "commitment_1_evidence_manifest_receipt": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_crosscheck": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_reported_checksum": "VALID/MATCH",
+          "commitment_1_evidence_manifest_upstream_kind": "VALID/MATCH",
+          "evidence_anchored": "VALID/MATCH"
+        },
+        "disposition": "VERIFIED_SIMULATED",
+        "exit_code": 4
+      }
+    },
+    {
+      "case": "E2_valid_approved_original",
+      "classification": "EQUIVALENT",
+      "description": "Engine K policy approves ORIGINAL_BYTES",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "INDETERMINATE/MISSING_REFERENCE",
+          "external_chain_identity": "VALID/MATCH",
+          "external_contract_binding": "VALID/MATCH",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "UNTRUSTED/UNTRUSTED_ROOT",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "VALID/MATCH",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "INDETERMINATE/TRUST_NOT_CONFIGURED"
+        },
+        "disposition": "VERIFIED_IN_DECLARED_SCOPE",
+        "informational": {
+          "registry_representation[ORIGINAL_BYTES]": "VALID/MATCH",
+          "registry_representation[REGISTRY_STORED_TEXT]": "VALID/MATCH",
+          "registry_representation[RFC8785_CANONICAL]": "VALID/MATCH"
+        }
+      },
+      "layer": "external",
+      "product": {
+        "checks": {
+          "commitment_1_evidence_manifest_confirmation": "VALID/MATCH",
+          "commitment_1_evidence_manifest_event_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_network_identity": "VALID/MATCH",
+          "commitment_1_evidence_manifest_payload_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_producer_reference": "VALID/MATCH",
+          "commitment_1_evidence_manifest_receipt": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_crosscheck": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_reported_checksum": "VALID/MATCH",
+          "commitment_1_evidence_manifest_upstream_kind": "VALID/MATCH",
+          "evidence_anchored": "VALID/MATCH"
+        },
+        "disposition": "VERIFIED_SIMULATED",
+        "exit_code": 4
+      }
+    },
+    {
+      "case": "E3_wrong_genesis",
+      "classification": "EQUIVALENT",
+      "description": "trusted genesis differs from the observed chain",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "INDETERMINATE/MISSING_REFERENCE",
+          "external_chain_identity": "INVALID/WRONG_CHAIN",
+          "external_contract_binding": "VALID/MATCH",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "UNTRUSTED/UNTRUSTED_ROOT",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "VALID/MATCH",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "INDETERMINATE/TRUST_NOT_CONFIGURED"
+        },
+        "disposition": "FAILED_INVALID",
+        "informational": {
+          "registry_representation[ORIGINAL_BYTES]": "VALID/MATCH",
+          "registry_representation[REGISTRY_STORED_TEXT]": "VALID/MATCH",
+          "registry_representation[RFC8785_CANONICAL]": "VALID/MATCH"
+        }
+      },
+      "layer": "external",
+      "product": {
+        "checks": {
+          "commitment_1_evidence_manifest_confirmation": "NOT_APPLICABLE/MATCH",
+          "commitment_1_evidence_manifest_event_binding": "NOT_APPLICABLE/MATCH",
+          "commitment_1_evidence_manifest_network_identity": "INVALID/WRONG_GENESIS",
+          "commitment_1_evidence_manifest_payload_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_producer_reference": "NOT_APPLICABLE/MATCH",
+          "commitment_1_evidence_manifest_receipt": "NOT_APPLICABLE/MATCH",
+          "commitment_1_evidence_manifest_registry_crosscheck": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_reported_checksum": "VALID/MATCH",
+          "commitment_1_evidence_manifest_upstream_kind": "VALID/MATCH",
+          "evidence_anchored": "INDETERMINATE/CONTRACT_UNRESOLVED"
+        },
+        "disposition": "FAILED",
+        "exit_code": 1
+      }
+    },
+    {
+      "case": "E4_wrong_chain",
+      "classification": "CLASSIFICATION_DISCREPANCY",
+      "description": "trust lists chain 1 only",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "INDETERMINATE/MISSING_REFERENCE",
+          "external_chain_identity": "INVALID/WRONG_CHAIN",
+          "external_contract_binding": "VALID/MATCH",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "UNTRUSTED/UNTRUSTED_ROOT",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "VALID/MATCH",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "INDETERMINATE/TRUST_NOT_CONFIGURED"
+        },
+        "disposition": "FAILED_INVALID",
+        "informational": {
+          "registry_representation[ORIGINAL_BYTES]": "VALID/MATCH",
+          "registry_representation[REGISTRY_STORED_TEXT]": "VALID/MATCH",
+          "registry_representation[RFC8785_CANONICAL]": "VALID/MATCH"
+        }
+      },
+      "layer": "external",
+      "product": {
+        "checks": {
+          "commitment_1_evidence_manifest_network_identity": "UNTRUSTED/UNTRUSTED_NETWORK",
+          "commitment_1_evidence_manifest_payload_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_reported_checksum": "VALID/MATCH",
+          "evidence_anchored": "INDETERMINATE/CONTRACT_UNRESOLVED"
+        },
+        "disposition": "FAILED",
+        "exit_code": 1
+      }
+    },
+    {
+      "case": "E5_wrong_contract",
+      "classification": "SCOPE_DIFFERENCE",
+      "description": "trusted contract address differs",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "INDETERMINATE/MISSING_REFERENCE",
+          "external_chain_identity": "VALID/MATCH",
+          "external_contract_binding": "INVALID/WRONG_CHAIN",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "UNTRUSTED/UNTRUSTED_ROOT",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "VALID/MATCH",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "INDETERMINATE/TRUST_NOT_CONFIGURED"
+        },
+        "disposition": "FAILED_INVALID",
+        "informational": {
+          "registry_representation[ORIGINAL_BYTES]": "VALID/MATCH",
+          "registry_representation[REGISTRY_STORED_TEXT]": "VALID/MATCH",
+          "registry_representation[RFC8785_CANONICAL]": "VALID/MATCH"
+        }
+      },
+      "layer": "external",
+      "product": {
+        "checks": {
+          "commitment_1_evidence_manifest_confirmation": "VALID/MATCH",
+          "commitment_1_evidence_manifest_event_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_network_identity": "VALID/MATCH",
+          "commitment_1_evidence_manifest_payload_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_producer_reference": "VALID/MATCH",
+          "commitment_1_evidence_manifest_receipt": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_crosscheck": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_reported_checksum": "VALID/MATCH",
+          "commitment_1_evidence_manifest_upstream_kind": "VALID/MATCH",
+          "evidence_anchored": "VALID/MATCH"
+        },
+        "disposition": "VERIFIED_SIMULATED",
+        "exit_code": 4
+      }
+    },
+    {
+      "case": "E6_wrong_expected_index",
+      "classification": "SCOPE_DIFFERENCE",
+      "description": "expected version index 1 for a create",
+      "engine_k": {
+        "checks": {
+          "chain_membership": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_attestation": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "custody_continuity": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "ed25519_signature": "INDETERMINATE/MISSING_REFERENCE",
+          "external_chain_identity": "VALID/MATCH",
+          "external_contract_binding": "INVALID/WRONG_VERSION",
+          "external_live_read": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "hash_chain": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "manifest_digest": "VALID/MATCH",
+          "merkle_consistency": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "merkle_inclusion": "UNTRUSTED/UNTRUSTED_ROOT",
+          "package_format": "VALID/MATCH",
+          "provenance_lineage": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "raw_sha256": "INDETERMINATE/CONTRACT_UNRESOLVED",
+          "registry_contract": "VALID/MATCH",
+          "sequence_completeness": "NOT_APPLICABLE/POLICY_NOT_APPLICABLE",
+          "signer_trust": "INDETERMINATE/TRUST_NOT_CONFIGURED"
+        },
+        "disposition": "FAILED_INVALID",
+        "informational": {
+          "registry_representation[ORIGINAL_BYTES]": "VALID/MATCH",
+          "registry_representation[REGISTRY_STORED_TEXT]": "VALID/MATCH",
+          "registry_representation[RFC8785_CANONICAL]": "VALID/MATCH"
+        }
+      },
+      "layer": "external",
+      "product": {
+        "checks": {
+          "commitment_1_evidence_manifest_confirmation": "VALID/MATCH",
+          "commitment_1_evidence_manifest_event_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_network_identity": "VALID/MATCH",
+          "commitment_1_evidence_manifest_payload_binding": "VALID/MATCH",
+          "commitment_1_evidence_manifest_producer_reference": "VALID/MATCH",
+          "commitment_1_evidence_manifest_receipt": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_crosscheck": "VALID/MATCH",
+          "commitment_1_evidence_manifest_registry_reported_checksum": "VALID/MATCH",
+          "commitment_1_evidence_manifest_upstream_kind": "VALID/MATCH",
+          "evidence_anchored": "VALID/MATCH"
+        },
+        "disposition": "VERIFIED_SIMULATED",
+        "exit_code": 4
+      }
+    },
+    {
+      "case": "E7_receipt_event_capability",
+      "classification": "UNSUPPORTED_CAPABILITY",
+      "description": "inspect Engine K for receipt, transaction and event evidence",
+      "engine_k": {
+        "checks": {
+          "ExternalClaim_fields": "source,basis,submitted_bytes,stored_registry_text,onchain_checksum,chain_id,genesis_hash,contract_address,version_index",
+          "external_live_read": "UNAVAILABLE/LIVE_READ_NOT_PERFORMED"
+        },
+        "disposition": "UNRESOLVED"
+      },
+      "layer": "external",
+      "product": {
+        "checks": {
+          "stages": "network_identity, event_binding, receipt, confirmation (product/src/veritrace_verify/chainbind.py)"
+        },
+        "disposition": "n/a",
+        "exit_code": null
+      }
+    }
+  ],
+  "external_observation": {
+    "engine_c_representations_full_raw_route": {
+      "ORIGINAL_BYTES": "VALID/MATCH",
+      "REGISTRY_STORED_TEXT": "VALID/MATCH",
+      "RFC8785_CANONICAL": "VALID/MATCH"
+    },
+    "engine_c_representations_root_slice": {
+      "ORIGINAL_BYTES": "VALID/MATCH",
+      "REGISTRY_STORED_TEXT": "VALID/MATCH",
+      "RFC8785_CANONICAL": "VALID/MATCH"
+    },
+    "onchain_checksum": "0xc178ff7f78f379e440b4101b668e0b3877df3e332441838c67b5ced3e56f83e7",
+    "product_commitment": "c178ff7f78f379e440b4101b668e0b3877df3e332441838c67b5ced3e56f83e7"
+  },
+  "genuine_preserved_p0401": [
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J01-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J01-2",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J02-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J03-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "VALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J04-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J05-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J06-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "VALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J06-2",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J07-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J08-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J09-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "J12-1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "authentication-v1",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "authentication-v2",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "authentication-v3",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "INVALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "INVALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "configuration-change",
+      "product_admission_and_commitment": "REFUSED_AT_ADMISSION (outer whitespace is not permitted; the transmitted bytes must equal the root slice)",
+      "product_stored_root_slice_rule": "MATCH"
+    },
+    {
+      "engine_c": {
+        "ORIGINAL_BYTES": "VALID",
+        "REGISTRY_STORED_TEXT": "VALID",
+        "RFC8785_CANONICAL": "INVALID"
+      },
+      "engine_k_registry_contract_original_bytes": "VALID",
+      "engine_k_registry_contract_unapproved": "INDETERMINATE",
+      "fixture": "incident-manifest",
+      "product_admission_and_commitment": "MATCH",
+      "product_stored_root_slice_rule": "MATCH"
+    }
+  ],
+  "inputs": {
+    "engines_A_to_F_source": "product/src/veritrace_math (identical to the reference except jcs.py, which selects the DEV-MEC03-4 serializer substitute)",
+    "package_sha256": "d0d5722b05adac63f06fe46e0e4729e89eef92c18baa404ea23d7aeb34d83bf7",
+    "reference_verifier_sha256": "4169988b58ddf55bee6a52ede41251649c7814bf4ef61654fee4045851580561",
+    "trust_sha256": "f691c263d58fe915e400910358871c2930819e4e9048ca1c8c511ccde1ad9dde",
+    "upstream_kind": [
+      "TEST_DOUBLE"
+    ]
+  },
+  "schema": "veritrace.mec04.engine-ck-differential/1",
+  "summary": {
+    "CLASSIFICATION_DISCREPANCY": 3,
+    "EQUIVALENT": 5,
+    "SCOPE_DIFFERENCE": 7,
+    "UNSUPPORTED_CAPABILITY": 1
+  }
+}

@@ -8,127 +8,161 @@
     "NOT_VERIFIED"
   ],
   "status_rule": "PASS = acceptance fully demonstrable in this workspace and demonstrated. PARTIAL = implemented and demonstrated against the labelled TEST DOUBLE; genuine runtime confirmation outstanding. NOT_VERIFIED = depends on genuine runtime evidence not yet produced. No item is accepted for P22, P23 or P24.",
-  "candidate_commit": "78eabe4",
+  "candidate_commit": "70c3303212a12e1db5775e0ab60c2f7714320dfb",
   "items": [
     {
+      "id": "AC-MEC04-01",
       "area": "Transaction receipt verification",
       "status": "PARTIAL",
       "evidence": "binding.py steps 3-4; chainbind.py receipt stage; N01-N05, N17",
       "note": "Receipt status, identity, block consistency and containment enforced; genuine receipts observed only in P04.01 creation evidence, not yet through the product"
     },
     {
+      "id": "AC-MEC04-02",
       "area": "Blockchain event binding",
       "status": "PARTIAL",
       "evidence": "binding.py step 2; N06-N10",
       "note": "Exactly one Updated(0, c) in the creation transaction; topic0 corroborated by genuine P04.01 RPC evidence"
     },
     {
+      "id": "AC-MEC04-03",
       "area": "Genesis identity verification",
       "status": "PARTIAL",
       "evidence": "config pins; readiness chain_trust; observe-network; N13-N14; observe-network test",
       "note": "Provisioned, never learned; genuine genesis not yet provisioned in the product"
     },
     {
+      "id": "AC-MEC04-04",
       "area": "Registry receipt-route cross-checks",
       "status": "PARTIAL",
       "evidence": "gateway._registry_crosscheck; mec04._registry_crosscheck; N20-N22",
       "note": "Route shapes OBSERVED in genuine P04.01; product cross-check run against the double only"
     },
     {
+      "id": "AC-MEC04-05",
       "area": "Confirmation / canonical-block policy",
       "status": "PARTIAL",
       "evidence": "LAB_ANVIL_INCLUSION, chain 31337 only; N11, N18, N19",
       "note": "Laboratory rule only; no production policy defined (P22/P24 decision)"
     },
     {
+      "id": "AC-MEC04-06",
       "area": "Secure gateway completion",
       "status": "PARTIAL",
       "evidence": "gateway.observe/_observe_and_record; no write API exposed",
       "note": "Unchanged write path; MEC04 observation composed with PUB-01"
     },
     {
+      "id": "AC-MEC04-07",
       "area": "Reconciliation and recovery",
       "status": "PARTIAL",
       "evidence": "test_ambiguous_write_reconciled_with_full_binding_and_no_duplicate; recovery 14/14; test_calibration_intent_verifies_after_pinning_without_a_second_write",
       "note": "Read-only /TAR/find by intent marker; no blind repeat; timeouts end in MANUAL_REVIEW"
     },
     {
+      "id": "AC-MEC04-08",
       "area": "Independent verifier extension",
       "status": "PARTIAL",
       "evidence": "veritrace_verify chainbind.py, mec04.py; E2E 10a-10c; verifier tests",
       "note": "Stages reported separately; producer references re-derived"
     },
     {
+      "id": "AC-MEC04-09",
       "area": "Engine C/K differential assessment",
       "status": "PASS",
       "evidence": "docs/reports/MEC04_ENGINE_CK_DIFFERENTIAL.md; R7",
       "note": "16 cases + 17 genuine commitments; 0 mathematical discrepancies; obligations O1-O6 for F01"
     },
     {
+      "id": "AC-MEC04-10",
       "area": "Forward-only migration (0001/0002 byte-for-byte)",
       "status": "PASS",
-      "evidence": "0003_chain_binding.sql; test_mec03_migrations_preserved_byte_for_byte; test_upgrade_from_published_mec03_schema",
-      "note": "Upgrade from published schema, re-apply no-op, drift refused"
+      "evidence": "0003_chain_binding.sql; test_mec03_migrations_preserved_byte_for_byte; test_upgrade_from_published_mec03_schema; test_migration_0003_columns_keep_runtime_role_and_rls_restrictions",
+      "note": "Upgrade from published schema, re-apply no-op, drift refused; runtime-role and FORCE RLS restrictions verified for the 0003 columns"
     },
     {
+      "id": "AC-MEC04-11",
       "area": "Package / trust versioning and compatibility policy",
       "status": "PASS",
       "evidence": "package v1, trust v1, legacy-v0 profile; R8; test_legacy_package_cannot_satisfy_mec04_profile",
-      "note": "v0 never satisfies the MEC04 profile; VERIFIED_LEGACY_SCOPE exit 5"
+      "note": "v0 never satisfies the MEC04 profile; VERIFIED_LEGACY_SCOPE exit 5; MEC04.PUBLICATION: trust v1 keys require tenant_scope; v0 trust is accepted only by legacy-v0 (local-integrity with v0 trust is now INCONCLUSIVE)"
     },
     {
+      "id": "AC-MEC04-12",
       "area": "Legacy records not reclassified",
       "status": "PASS",
       "evidence": "evidence.registry_status LEGACY_UNBOUND_NOT_CONFIRMED; upgrade test",
       "note": "Existing VERIFIED rows stay MEC03_V0"
     },
     {
+      "id": "AC-MEC04-13",
       "area": "Console/API truthfulness (eight dimensions)",
       "status": "PASS",
       "evidence": "assurance.py; E2E 7b; UI 20/20; assurance tests",
       "note": "Only VALID is green; simulated, pending and legacy never green"
     },
     {
+      "id": "AC-MEC04-14",
       "area": "False-success prevention (PUB-01 preserved)",
       "status": "PASS",
       "evidence": "E2E 10a-10c, R6 guard exit 3, test_test_double_boundary",
       "note": "Double never VERIFIED under anchored; INCONCLUSIVE exit 4 semantics retained"
     },
     {
+      "id": "AC-MEC04-15",
       "area": "Required negative tests (23)",
       "status": "PASS",
-      "evidence": "negative_tests below",
+      "evidence": "negative_tests below; docs/evidence/MEC04_PUBLICATION/10_negative_case_mapping.json (35 unique pytest cases, all passed at 70c3303)",
       "note": "All 23 pass against the TEST DOUBLE; genuine-runtime counterparts NOT_VERIFIED"
     },
     {
+      "id": "AC-MEC04-16",
       "area": "Regression",
       "status": "PASS",
-      "evidence": "MEC04_REGRESSION_RESULTS.json R1-R9",
-      "note": "208/208, E2E 38/38, UI 20/20, recovery 14/14, no-batch E2E 33/33, all from one clean clone at 78eabe4"
+      "evidence": "MEC04_REGRESSION_RESULTS.json publication runs P1-P10",
+      "note": "At 70c3303 from a clean clone: pytest 217/217, E2E 40/40, UI 20/20, recovery 14/14, single-TAR E2E 35/35 (MEC04 runs at 78eabe4 retained as history)"
     },
     {
+      "id": "AC-MEC04-17",
       "area": "Reproducibility",
       "status": "PASS",
-      "evidence": "clean clone at 78eabe4; lab-up fresh; commands in the handoff",
+      "evidence": "clean clone at 70c3303; lab-up fresh; calibration rehearsal; commands in the handoff",
       "note": "Cloud Linux workspace; Windows-native not exercised"
     },
     {
+      "id": "AC-MEC04-18",
       "area": "Creation-code pin (8,690 bytes, e3da2f68...)",
       "status": "NOT_VERIFIED",
       "evidence": "MEC04_VERIFICATION_CONTRACT.md F11; registry observe-creation (read-only) for the calibration TAR",
       "note": "Source-derived only; first genuine creation transaction must confirm"
     },
     {
+      "id": "AC-MEC04-19",
       "area": "Genuine runtime validation (receipt, event, genesis, routes, confirmation)",
       "status": "NOT_VERIFIED",
       "evidence": "handoff MEC04_CODEX_LOCAL_HANDOFF.md",
       "note": "Pending the single authorized Codex Local workflow TAR"
     },
     {
+      "id": "AC-MEC04-20",
       "area": "Genuine readiness of the product for that TAR",
       "status": "PARTIAL",
       "evidence": "handoff abort conditions; lab-up pin warnings; observe-network; VERITRACE_BATCH_ANCHORING=false path (R9)",
       "note": "Product side ready; Windows needs WSL2 or a Linux host for lab scripts (unchanged MEC03 limitation)"
+    },
+    {
+      "id": "AC-MEC04-21",
+      "area": "Tenant-scoped signer trust (MEC04.PUBLICATION key-trust correction)",
+      "status": "PASS",
+      "evidence": "docs/evidence/MEC04_PUBLICATION/KEY_TRUST (pre-correction exit 4 at 78eabe4); 6 pytest cases; E2E 12e/12f",
+      "note": "Cross-tenant and unscoped signer trust fail closed. Validity-period binding and duplicated Keccak remain open (PD-04 open); no production key-management approval"
+    },
+    {
+      "id": "AC-MEC04-22",
+      "area": "Creation-only scope fails closed for updates and ambiguous versions",
+      "status": "PASS",
+      "evidence": "test_later_version_updates_do_not_disturb_the_creation_binding; test_existing_record_update_commitments_are_unsupported_and_fail_closed; N08, N10",
+      "note": "Existing-record version updates are unsupported and never VERIFIED; no N to N-1 mapping"
     }
   ],
   "negative_tests": [
@@ -317,5 +351,22 @@
       "scope": "TEST DOUBLE"
     }
   ],
-  "negative_tests_note": "The 23 cases are reconstructed from the MEC04 requirement statements (receipt, event, genesis, Registry route, confirmation, ambiguity and producer-trust rules); the identifiers are ours, not the directive's numbering."
+  "negative_tests_note": "The 23 cases are reconstructed from the MEC04 requirement statements (receipt, event, genesis, Registry route, confirmation, ambiguity and producer-trust rules); the identifiers are ours, not the directive's numbering.",
+  "publication": {
+    "ids_assigned_at": "MEC04.PUBLICATION (identifiers added to the existing 20 criteria in their original order; statuses unchanged)",
+    "counts_before_publication": {
+      "PARTIAL": 9,
+      "PASS": 9,
+      "NOT_VERIFIED": 2
+    },
+    "counts_after_publication": {
+      "PARTIAL": 9,
+      "PASS": 11,
+      "NOT_VERIFIED": 2
+    },
+    "added_criteria": [
+      "AC-MEC04-21",
+      "AC-MEC04-22"
+    ]
+  }
 }

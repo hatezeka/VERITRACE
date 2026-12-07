@@ -73,3 +73,13 @@ MEC03 adds two workspace blockers for the competition-candidate track. **Genuine
 The creation-code digest (8,690 bytes, `e3da2f68…`) is source-derived and stays NOT_VERIFIED until the
 calibration TAR's creation transaction confirms it. No production confirmation policy exists; the
 laboratory rule `LAB_ANVIL_INCLUSION` is restricted to chain 31337.
+
+**MEC04.PUBLICATION removes the publication blocker:** the candidate is published.
+
+**Remaining:**
+
+- **Genuine runtime.** Codex Local runs one calibration TAR and one workflow TAR (handoff preconditions
+  §0).
+- **DEF-PUB-01** (pre-existing, low impact). The owner cannot execute `vt.admin_tenant_by_slug`. Closing it
+  needs a forward-only migration that grants EXECUTE after the ownership transfer.
+- **Open key-trust findings.** No validity-period binding; duplicated Keccak; PD-04.

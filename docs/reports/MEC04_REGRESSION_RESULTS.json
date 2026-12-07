@@ -197,5 +197,167 @@
     "genuine Compellio Registry / Anvil runtime (Codex Local workflow TAR)",
     "Windows-native execution",
     "installed FastAPI/SQLAlchemy/Alembic/psycopg/rfc8785 stack (DEV-MEC03-1..6 substitutions remain)"
-  ]
+  ],
+  "publication": {
+    "candidate_commit": "70c3303212a12e1db5775e0ab60c2f7714320dfb",
+    "product_tree": "520dd4d2f24f355c70e5e7b159a4118aca9f3e07",
+    "note": "MEC04 runs above (78eabe4) are preserved as history; these runs qualify the publication candidate from one clean clone",
+    "runs": [
+      {
+        "id": "P1",
+        "name": "pytest",
+        "tests": 217,
+        "passed": 217,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "composition": {
+          "mec03_historical": 153,
+          "mec04": 55,
+          "mec04_publication": 9
+        },
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/01_pytest_console.txt",
+          "docs/evidence/MEC04_PUBLICATION/01_pytest_junit.xml"
+        ]
+      },
+      {
+        "id": "P2",
+        "name": "lab bring-up fresh --double",
+        "exit_code": 0,
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/02_lab_up.txt"
+        ]
+      },
+      {
+        "id": "P3",
+        "name": "E2E (38 MEC04 checks + 12e/12f tenant-scoped trust)",
+        "steps": 40,
+        "passed": 40,
+        "failed": 0,
+        "exit_code": 0,
+        "logins_included": 5,
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/03_e2e_console.txt",
+          "docs/evidence/MEC04_PUBLICATION/E2E/steps.jsonl"
+        ]
+      },
+      {
+        "id": "P4",
+        "name": "UI walkthrough (real Chrome)",
+        "checks": 20,
+        "passed": 20,
+        "failed": 0,
+        "exit_code": 0,
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/04_ui_console.txt"
+        ]
+      },
+      {
+        "id": "P5",
+        "name": "recovery",
+        "steps": 14,
+        "passed": 14,
+        "failed": 0,
+        "exit_code": 0,
+        "logins_included": 4,
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/05_recovery_console.txt"
+        ]
+      },
+      {
+        "id": "P6",
+        "name": "--require-genuine guard",
+        "expected_exit": 3,
+        "exit_code": 3,
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/06_require_genuine_guard.txt"
+        ]
+      },
+      {
+        "id": "P7",
+        "name": "Engine C/K differential",
+        "exit_code": 0,
+        "cases": 16,
+        "genuine_p0401": 17,
+        "dispositions_identical_to_78eabe4": true,
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/07_differential_console.txt"
+        ]
+      },
+      {
+        "id": "P8",
+        "name": "MEC03 v0 package",
+        "results": {
+          "anchored": "INCONCLUSIVE/2",
+          "simulated-anchor": "INCONCLUSIVE/2",
+          "legacy-v0": "FAILED/1 (different chain at the former endpoint; v0 trust has no genesis pin; trust not altered)",
+          "local-integrity": "INCONCLUSIVE/2 KEY_SCOPE_NOT_DECLARED (was VERIFIED/0 at 78eabe4; v0 trust carries no tenant scope)"
+        },
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/08_legacy_compatibility.txt"
+        ]
+      },
+      {
+        "id": "P9",
+        "name": "single-TAR E2E (VERITRACE_BATCH_ANCHORING=false)",
+        "steps": 35,
+        "passed": 35,
+        "failed": 0,
+        "exit_code": 0,
+        "intents_for_workflow_evidence": [
+          "EVIDENCE_MANIFEST VERIFIED"
+        ],
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/09_e2e_no_batch_console.txt"
+        ]
+      },
+      {
+        "id": "P10",
+        "name": "23 negative cases mapped to junit",
+        "cases": 23,
+        "unique_pytest_cases": 35,
+        "all_passed": true,
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/10_negative_case_mapping.json"
+        ]
+      },
+      {
+        "id": "P11",
+        "name": "calibration procedure rehearsal (TEST DOUBLE)",
+        "result": "UNPINNED -> pins -> API-only restart -> read-only reconcile -> VERIFIED, 1 DISPATCH, 1 intent",
+        "evidence": [
+          "docs/evidence/MEC04_PUBLICATION/CALIBRATION_REHEARSAL/README.md"
+        ]
+      }
+    ],
+    "uniqueness": "Only the 217 pytest cases are unique tests. The E2E (40), UI (20), recovery (14) and single-TAR E2E (35) are workflow executions that overlap pytest coverage; their counts include login records (E2E 5, recovery 4). The 23 negative cases are a view over 35 pytest cases plus E2E 13b-13f, 12e, 12f.",
+    "failed_and_corrected_during_publication": [
+      {
+        "n": 11,
+        "kind": "key-trust finding (fail-closed correction)",
+        "what": "trust scoped to another tenant authorized this tenant's signer (VERIFIED_SIMULATED exit 4 at 78eabe4)",
+        "fix": "de769d0 tenant-scoped trust; evidence docs/evidence/MEC04_PUBLICATION/KEY_TRUST"
+      },
+      {
+        "n": 12,
+        "kind": "pre-existing defect found (not fixed)",
+        "what": "DEF-PUB-01: vt.admin_tenant_by_slug EXECUTE for veritrace_owner was absorbed into the new owner at ALTER OWNER (SEC-MEC03-01 ordering); owner-side slug lookups (audit verify --tenant) fail with 42501",
+        "fix": "export-trust uses --tenant-id with the tenant_self RLS policy instead; the function grant is left for a later forward-only migration"
+      },
+      {
+        "n": 13,
+        "kind": "handoff hazard (rehearsal)",
+        "what": "restarting the upstream between calibration and re-observation replaced its state; the calibration intent became INVALID REGISTRY_MISMATCH (correct fail-closed)",
+        "fix": "handoff requires an API-only restart (lab-up.sh start without --double) and forbids restarting the native lab"
+      },
+      {
+        "n": 14,
+        "kind": "record correction",
+        "what": "commit de769d0's message says 7 tests; it adds 6 tenant-scope tests (plus E2E steps 12e/12f)",
+        "fix": "recorded here; history not rewritten"
+      }
+    ]
+  }
 }
