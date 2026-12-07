@@ -1,0 +1,147 @@
+{
+ "schema": "veritrace.mec04.02.acceptance-matrix/1",
+ "candidate_commit": "08d656715e6772f99fa12e0f68c663b1799d2b64",
+ "product_tree": "dfb7b9c4973a6e4ac2344c5374614d3c76848a21",
+ "statuses": [
+  "PASS",
+  "NOT_VERIFIED",
+  "BLOCKED"
+ ],
+ "status_rule": "PASS = demonstrated in this workspace against real PostgreSQL 16 and the labelled TEST DOUBLE where applicable; no item asserts genuine Compellio evidence.",
+ "counts": {
+  "PASS": 18,
+  "NOT_VERIFIED": 1,
+  "BLOCKED": 2,
+  "FAIL": 0,
+  "PARTIAL": 0
+ },
+ "items": [
+  {
+   "id": "AC-MEC0402-01",
+   "criterion": "Root cause of the CODEX.LOCAL.GENUINE.03 REGISTRY_MISMATCH established",
+   "status": "PASS",
+   "evidence": "Upstream DCAP.Web@341ddd7a raw actions return Ok(string) (ActionResult<string>, content-negotiated); MEC04 gateway sent 'Accept: application/json, text/plain' on every request; 63 genuine P04 reads with 'Accept: text/plain' returned text/plain exact bytes. Reproduced on the 6b68684 product against the negotiating double (UPGRADE_REHEARSAL/03). The Codex Local artifacts themselves are not available in Cloud."
+  },
+  {
+   "id": "AC-MEC0402-02",
+   "criterion": "Gateway requests both raw routes with Accept: text/plain",
+   "status": "PASS",
+   "evidence": "transport.fetch_raw; test_gateway_raw_fetch_sends_text_plain_and_validates_representation; test_both_raw_routes_are_requested_as_text_plain; E2E 13h"
+  },
+  {
+   "id": "AC-MEC0402-03",
+   "criterion": "Independent verifier requests both raw routes with Accept: text/plain",
+   "status": "PASS",
+   "evidence": "veritrace_verify.mec04._raw_get; test_verifier_raw_fetch_sends_text_plain_and_validates_representation"
+  },
+  {
+   "id": "AC-MEC0402-04",
+   "criterion": "Status, media type, charset, size and UTF-8 validated; unsupported representations rejected",
+   "status": "PASS",
+   "evidence": "10 representation cases x 2 implementations; test_raw_fetch_bounds_the_body"
+  },
+  {
+   "id": "AC-MEC0402-05",
+   "criterion": "Unsupported representation is never INVALID or VERIFIED",
+   "status": "PASS",
+   "evidence": "test_unsupported_raw_representation_is_retryable_never_invalid_or_verified (5 modes); verifier INCONCLUSIVE in test_independent_verifier_does_not_trust_a_mismatching_registry"
+  },
+  {
+   "id": "AC-MEC0402-06",
+   "criterion": "Exact bytes; no unquoting, normalization or trimming",
+   "status": "PASS",
+   "evidence": "test_whitespace_or_bom_variants_are_exact_byte_mismatches_not_trimmed; test_mislabelled_or_altered_bytes_are_an_exact_byte_mismatch; Unicode/inner-whitespace payload in the representation cases"
+  },
+  {
+   "id": "AC-MEC0402-07",
+   "criterion": "Structured endpoints keep JSON negotiation",
+   "status": "PASS",
+   "evidence": "test_structured_requests_keep_json_negotiation; double structured_accepts"
+  },
+  {
+   "id": "AC-MEC0402-08",
+   "criterion": "Read-only requalification creates a separate linked record and preserves the original INVALID",
+   "status": "PASS",
+   "evidence": "test_requalification_preserves_original_and_records_a_linked_simulated_result (byte-level snapshot of intent, attempts, bindings, work); rehearsal 06"
+  },
+  {
+   "id": "AC-MEC0402-09",
+   "criterion": "Requalification requires an authorized operator; cross-tenant refused",
+   "status": "PASS",
+   "evidence": "test_http_requalification_authority (auditor/forensic/orgadmin 404, anonymous 401, other tenant 404, custodian 201); test_cross_tenant_requalification_is_not_visible; rehearsal 06"
+  },
+  {
+   "id": "AC-MEC0402-10",
+   "criterion": "Concurrency conflicts prevented",
+   "status": "PASS",
+   "evidence": "test_concurrent_requalification_conflicts; test_parallel_requalifications_produce_one_record; unique partial index"
+  },
+  {
+   "id": "AC-MEC0402-11",
+   "criterion": "Reason, audit trail and causal order recorded; completed records immutable",
+   "status": "PASS",
+   "evidence": "test_requalification_is_audited_in_causal_order; test_completed_requalification_is_immutable; test_runtime_role_cannot_alter_requalification_references"
+  },
+  {
+   "id": "AC-MEC0402-12",
+   "criterion": "Zero redispatch: no TAR, POST, PUT, transaction or requeue",
+   "status": "PASS",
+   "evidence": "read_only() refuses non-GET before sending; dispatch counts before/after; double tar_posts/tar_puts/transactions unchanged in tests, E2E 13h and rehearsal; drain() == 0 after requalification"
+  },
+  {
+   "id": "AC-MEC0402-13",
+   "criterion": "Simulated commitments never become genuine VERIFIED",
+   "status": "PASS",
+   "evidence": "REQUALIFIED_SIMULATED only on the double; test_requalification_never_promotes_across_upstream_kinds; verify-commitment anchored profile INCONCLUSIVE on the double"
+  },
+  {
+   "id": "AC-MEC0402-14",
+   "criterion": "Contradicting references are not requalified",
+   "status": "PASS",
+   "evidence": "test_requalification_rejects_a_contradicting_transaction_reference; still-failing and unavailable evidence stay STILL_INVALID/UNRESOLVED"
+  },
+  {
+   "id": "AC-MEC0402-15",
+   "criterion": "Migration 0005 forward-only; 0001-0004 byte-identical; no widened privileges",
+   "status": "PASS",
+   "evidence": "test_historical_migrations_0001_to_0004_are_byte_identical; test_upgrade_from_published_mec04_01_applies_0005_only (FORCE RLS, column grants, no DELETE/TRUNCATE, guard not PUBLIC, app role not superuser/bypassrls, drift refused)"
+  },
+  {
+   "id": "AC-MEC0402-16",
+   "criterion": "Original 244 tests and MEC04 gates preserved",
+   "status": "PASS",
+   "evidence": "315/315 (244 baseline + 71); E2E 42/42 (40 original); UI 20/20; recovery 14/14; single-TAR 35/35; guard exit 3; Keccak 92/92; 23 negatives"
+  },
+  {
+   "id": "AC-MEC0402-17",
+   "criterion": "Single-TAR boundary",
+   "status": "PASS",
+   "evidence": "single-TAR E2E: 1 intent, 1 POST; rehearsal: 1 calibration + 1 workflow TAR, requalification 0 writes, upstream PID unchanged"
+  },
+  {
+   "id": "AC-MEC0402-18",
+   "criterion": "In-place Codex Local path executable without upstream restart",
+   "status": "PASS",
+   "evidence": "UPGRADE_REHEARSAL 01-12 (TEST DOUBLE); MEC04.02_CODEX_LOCAL_HANDOFF.md"
+  },
+  {
+   "id": "AC-MEC0402-19",
+   "criterion": "Genuine calibration requalification (REQUALIFIED_BOUND) and independent genuine VERIFIED",
+   "status": "NOT_VERIFIED",
+   "evidence": "Requires Codex Local against the genuine Registry and Anvil; no synthetic fixture constitutes it"
+  },
+  {
+   "id": "AC-MEC0402-20",
+   "criterion": "Canonical terminal-disposition change for a requalified intent",
+   "status": "BLOCKED",
+   "evidence": "The state machine keeps INVALID terminal; changing the canonical disposition needs an approved decision. The product reports REQUALIFIED_*_ORIGINAL_INVALID_RETAINED meanwhile."
+  },
+  {
+   "id": "AC-MEC0402-21",
+   "criterion": "Key validity periods",
+   "status": "BLOCKED",
+   "evidence": "Unchanged from MEC04.01: PD-04 (no trusted signing time, no approved lifecycle policy)"
+  }
+ ],
+ "relation_to_previous_matrices": "MEC04 and MEC04.01 matrices are preserved unchanged as history."
+}

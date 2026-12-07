@@ -91,3 +91,15 @@ laboratory rule `LAB_ANVIL_INCLUSION` is restricted to chain 31337.
 - **Genuine runtime.** Codex Local runs one calibration TAR and one workflow TAR.
 - **Key validity periods.** BLOCKED on PD-04: no trusted signing time and no approved lifecycle policy.
 - **Producer signing.** The producer does not check `vt.keyref` state when signing.
+
+**MEC04.02 corrected the raw-route representation defect** that made the genuine calibration INVALID. It
+adds no new workspace blocker.
+
+**Remaining:**
+
+- **Genuine requalification.** Codex Local requalifies the existing calibration in place (migrate `[4, 5]`,
+  requalify, `verify-commitment`), then writes the single workflow TAR. No replacement calibration is
+  authorized. If the original calibration state cannot be restored, stop and report it.
+- **Disposition approval.** INVALID stays terminal. Accepting
+  `REQUALIFIED_BOUND_ORIGINAL_INVALID_RETAINED` needs a developer decision.
+- **Key validity periods.** BLOCKED on PD-04.

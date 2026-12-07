@@ -106,3 +106,18 @@ vectors, including genuine Anvil-computed values.
 
 **Status.** The genuine workflow is ready for Codex Local (fresh install or in-place upgrade). Genuine
 validation is still pending. No phase changed. [MEC04.01 report](../reports/MEC04.01_ENGINEERING_REPORT.md) · [Handoff](../handoff/MEC04.01_CODEX_LOCAL_HANDOFF.md)
+
+**MEC04.02** corrected the genuine Registry representation defect behind CODEX.LOCAL.GENUINE.03.
+
+**Correction.** The gateway and the independent verifier now read both raw routes with
+`Accept: text/plain`. They accept only text/plain UTF-8 and compare exact bytes. An unsupported representation
+is never INVALID and never VERIFIED.
+
+**Requalification.** Migration 0005 adds a read-only requalification record. The original INVALID is kept,
+the record is immutable and tenant-scoped, and requalifying requires the custodian role. Zero redispatch is
+enforced.
+
+**Regression:** 315/315 tests (244 baseline), E2E 42/42, UI 20/20, recovery 14/14, single-TAR 35/35.
+
+**Status.** Genuine requalification is still pending with Codex Local; the in-place path was rehearsed on
+the TEST DOUBLE. No phase changed. [MEC04.02 report](../reports/MEC04.02_ENGINEERING_REPORT.md) · [Handoff](../handoff/MEC04.02_CODEX_LOCAL_HANDOFF.md)

@@ -1,0 +1,19 @@
+VERITRACE independent verification (0.4.0.dev0+mec04)
+package sha256: e7a9dbe08bdf6bd4a4c7e79b7ac4890e0541cfc70b74de257b014faf8c40e478
+profile: simulated-anchor
+
+  VALID          commitment_payload_admitted: payload bytes are an admitted JSON object without outer whitespace
+  VALID          commitment_1_registry_reported_checksum: retained Registry write response names this record, version 1 and the exact commitment
+  VALID          commitment_1_network_identity: network verified independently
+  VALID          commitment_1_event_binding: event verified independently
+  VALID          commitment_1_receipt: receipt verified independently
+  VALID          commitment_1_confirmation: confirmation: MATCH
+  NOT_APPLICABLE commitment_1_producer_reference (informational): standalone check: no producer chain evidence supplied
+  VALID          commitment_1_registry_crosscheck: Registry version, receipt and receipt-raw routes resolve to the same record and bytes
+  VALID          commitment_1_upstream_kind: SIMULATED: TEST DOUBLE network accepted only under --profile simulated-anchor
+  VALID          commitment_bound: every mandatory external check holds for this commitment
+
+DISPOSITION: VERIFIED_SIMULATED (exit 4)
+GENUINE ANCHORING: NO
+VERIFIED_SIMULATED: observed on a TEST DOUBLE network; not a genuine commitment. This verifies one Registry CREATE and its chain commitment only; it does not verify evidence, manifests or signatures.
+exit=4

@@ -96,3 +96,15 @@ implementation; PD-04.
 | Regression | COMPLETED | `docs/reports/MEC04.01_REGRESSION_RESULTS.json` | 244/244 (217 baseline), E2E 40/40, UI 20/20, recovery 14/14, single-TAR 35/35, guard exit 3 |
 | Upgrade compatibility | COMPLETED (TEST DOUBLE) | `UPGRADE_REHEARSAL` | In-place 0004 with a pending calibration gives VERIFIED; 1 DISPATCH; no upstream restart |
 | Genuine runtime | NOT_VERIFIED | — | Codex Local |
+
+## Continuation 07 — MEC04.02 (corrective checkpoint `08d6567`, product tree `dfb7b9c4…`)
+
+| Task | Status | Evidence | Result |
+|---|---|---|---|
+| Raw-route root cause | COMPLETED | report §1; `UPGRADE_REHEARSAL/03` | ASP.NET `ActionResult<string>` negotiation under the gateway's JSON-first `Accept`; Codex artifacts unavailable in Cloud |
+| Gateway correction | COMPLETED (lab) | 27 representation tests; E2E 13h | `Accept: text/plain`; text/plain UTF-8 only; exact bytes; `REGISTRY_REPRESENTATION_UNSUPPORTED` retryable |
+| Verifier correction | COMPLETED (lab) | `_raw_get` tests; `verify-commitment` tests | Same rules, independent code; trimming removed |
+| Read-only requalification | COMPLETED (lab) | migration 0005; 15 tests; rehearsal | Separate immutable record; original INVALID retained; custodian only; zero dispatches |
+| Regression | COMPLETED | `MEC04.02_REGRESSION_RESULTS.json` | 315/315 (244 baseline), E2E 42/42, UI 20/20, recovery 14/14, single-TAR 35/35, guard exit 3, Keccak 92/92 |
+| Canonical disposition of a requalified intent | BLOCKED | — | Needs developer approval; product reports `REQUALIFIED_*_ORIGINAL_INVALID_RETAINED` |
+| Genuine requalification | NOT_VERIFIED | — | Codex Local, in place, no replacement calibration |

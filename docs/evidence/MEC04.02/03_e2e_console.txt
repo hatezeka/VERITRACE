@@ -1,0 +1,53 @@
+[PASS] 1 application ready: expected=200 observed=200
+[PASS] 2a unauthenticated product API refused: expected=401 observed=401
+[PASS] login lab-alpha/forensic: expected=200 observed=200
+[PASS] login lab-alpha/custodian: expected=200 observed=200
+[PASS] login lab-alpha/orgadmin: expected=200 observed=200
+[PASS] login lab-alpha/auditor: expected=200 observed=200
+[PASS] login lab-bravo/custodian: expected=200 observed=200
+[PASS] 3 submit unknown synthetic evidence: expected=201 observed=201
+[PASS] 3b custodian lacks CAP-06-01 submit: expected=403 observed=403
+[PASS] 4-5 persisted, sealed, chained: expected=PUBLISHED observed=PUBLISHED
+[PASS] 4b exact bytes retrievable: expected=7b6f7a0adabafcae62f9352f3009e520cd8cb730aa6fd9a5da45b12d2f53de49 observed=7b6f7a0adabafcae62f9352f3009e520cd8cb730aa6fd9a5da45b12d2f53de49
+[PASS] 6 commitment requested through gateway: expected=202 observed=202
+[PASS] 7 commitment independently verified on chain [TEST DOUBLE]: expected=VERIFIED observed=VERIFIED
+[PASS] 7b assurance dimensions reported separately [TEST DOUBLE]: expected=local VALID, signature VALID, external SIMULATED, final SIMULATED observed={'local_evidence_integrity': 'VALID', 'signature_validity': 'VALID', 'registry_submission': 'SIMULATED', 'registry_receipt': 'SIMULATED', 'event_binding': 'SIMULATED', 'network_identity': 'SIMULATED', 'confirmation': 'SIMULATED', 'final_disposition': 'SIMULATED'}
+[PASS] 7c receipt, event and confirmation evidence recorded: expected=MEC04_V1/SUCCESS/index 0/confirmed observed=MEC04_V1/SUCCESS/index 0/CONFIRMED_LAB_POLICY
+[PASS] 8 durable record retrieved: expected=SIMULATED_COMMITMENT_TEST_DOUBLE observed=SIMULATED_COMMITMENT_TEST_DOUBLE
+[PASS] T1 other tenant cannot see evidence: expected=404 observed=404
+[PASS] T2 other tenant cannot see intent: expected=404 observed=404
+[PASS] 9a package prepared: expected=201 observed=201
+[PASS] 9b download refused before approval: expected=409 observed=409
+[PASS] 9c requester cannot approve (CAP-23-02 approve not granted): expected=404 observed=404
+[PASS] 9d distinct organization administrator approves: expected=200 observed=200
+[PASS] 9e package released: expected=200 observed=200
+[PASS] 9f package v1 carries producer chain evidence (re-derived, not trusted, by the verifier): expected=v1 + 2 chain-evidence files observed=veritrace-lab.verification-package/v1 + 2
+[PASS] 10a [TEST DOUBLE] default profile cannot claim genuine anchoring: expected=INCONCLUSIVE/2 observed=INCONCLUSIVE/2
+[PASS] 10b [TEST DOUBLE] simulated-anchor profile: expected=VERIFIED_SIMULATED/4 observed=VERIFIED_SIMULATED/4
+[PASS] 10c [TEST DOUBLE] network falsely declared GENUINE is rejected: expected=FAILED/1 observed=FAILED/1
+[PASS] 11 verification outcome available to frontend: expected=VERIFIED_SIMULATED observed=VERIFIED_SIMULATED
+[PASS] 12a modified evidence rejected: expected=FAILED/1 observed=FAILED/1
+[PASS] 12b modified evidence with consistent length rejected: expected=FAILED/1 observed=FAILED/1
+[PASS] 12c unknown signer is UNTRUSTED not VERIFIED: expected=FAILED/1 observed=FAILED/1
+[PASS] 12d path traversal package rejected before extraction: expected=FAILED/1 observed=FAILED/1
+[PASS] 12e trust scoped to another tenant cannot authorize this tenant's signer: expected=FAILED/1 observed=FAILED/1
+[PASS] 12f trust without tenant scope authorizes no signer: expected=INCONCLUSIVE/2 observed=INCONCLUSIVE/2
+[PASS] 13a chain unavailable -> INCONCLUSIVE: expected=INCONCLUSIVE/2 observed=INCONCLUSIVE/2
+[PASS] 13b [TEST DOUBLE] Registry 201 without chain commitment is never VERIFIED: expected=AMBIGUOUS|MANUAL_REVIEW observed=AMBIGUOUS
+[PASS] 13c [TEST DOUBLE] reverted receipt is never VERIFIED: expected=INVALID (TRANSACTION_REVERTED…) observed=INVALID (TRANSACTION_REVERTED)
+[PASS] 13d [TEST DOUBLE] missing receipt is never VERIFIED: expected=MANUAL_REVIEW (RECEIPT_UNAVAILABLE…) observed=MANUAL_REVIEW (RECEIPT_UNAVAILABLE)
+[PASS] 13e [TEST DOUBLE] event for another version index is never VERIFIED: expected=INVALID (WRONG_VERSION…) observed=INVALID (WRONG_VERSION)
+[PASS] 13f [TEST DOUBLE] contradictory Registry receipt route is never VERIFIED: expected=INVALID (REGISTRY_MISMATCH…) observed=INVALID (REGISTRY_MISMATCH)
+[PASS] 13g [TEST DOUBLE] quoted raw bytes are an exact-byte mismatch (historical INVALID reproduced): expected=INVALID (REGISTRY_MISMATCH) observed=INVALID (REGISTRY_MISMATCH)
+[PASS] 13h [TEST DOUBLE] read-only requalification: new record, original INVALID retained, zero writes: expected=404/201 REQUALIFIED_SIMULATED INVALID genuine=False writes=0 observed=404/201 REQUALIFIED_SIMULATED INVALID genuine=False writes=0
+{
+  "steps": 42,
+  "failures": 0,
+  "registry_upstream": "UP_TEST_DOUBLE",
+  "genuine_compellio": false,
+  "evidence_id": "9cf6e0e6-67db-454b-95ae-7e66f7ab499d",
+  "intent_id": "4103588c-21f1-4d05-bcc0-9475c3adb2cb",
+  "package_id": "86056268-50f1-4efa-90aa-44fc1a964789",
+  "statement": "TEST DOUBLE run: demonstrates product logic only; not genuine Compellio evidence."
+}
+exit=0

@@ -1,0 +1,188 @@
+{
+ "schema": "veritrace.mec04.02.regression-results/1",
+ "baseline_published_commit": "6b68684db0eadfe8898c0913a33db2889782dc4d",
+ "baseline_product_tree": "92dfcb99c52a85c0d50bffd798a3c2e55cea3de8",
+ "candidate_commit": "08d656715e6772f99fa12e0f68c663b1799d2b64",
+ "candidate_product_tree": "dfb7b9c4973a6e4ac2344c5374614d3c76848a21",
+ "environment": "cloud Linux; one clean clone at the candidate; PostgreSQL 16 lab cluster (real ACLs, RLS, triggers); labelled TEST DOUBLE upstream (emulated ASP.NET string-result content negotiation); Go 1.24.7 and OpenSSL for Keccak references; Playwright Chrome for the UI",
+ "genuine_runtime": "NOT EXERCISED. No result here is genuine Compellio evidence.",
+ "runs": [
+  {
+   "id": "R1",
+   "name": "pytest",
+   "tests": 315,
+   "passed": 315,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0,
+   "exit_code": 0,
+   "composition": {
+    "baseline_mec04_01": 244,
+    "baseline_all_passing": true,
+    "new_mec04_02": 71,
+    "new_breakdown": {
+     "raw_representation_gateway_and_verifier": 27,
+     "read_only_transport": 2,
+     "double_negotiation_emulation": 12,
+     "commitment_classification_on_the_double": 9,
+     "requalification": 15,
+     "export_and_independent_verifier": 4,
+     "migrations": 2
+    }
+   }
+  },
+  {
+   "id": "R2",
+   "name": "lab-up fresh --double",
+   "exit_code": 0,
+   "migrations_applied": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "id": "R3",
+   "name": "E2E (with --registry-control)",
+   "steps": 42,
+   "passed": 42,
+   "failed": 0,
+   "exit_code": 0,
+   "note": "the original 40 steps unchanged; 13g (historical INVALID reproduced) and 13h (read-only requalification via API, zero writes) added"
+  },
+  {
+   "id": "R4",
+   "name": "UI walkthrough",
+   "checks": 20,
+   "passed": 20,
+   "failed": 0,
+   "exit_code": 0
+  },
+  {
+   "id": "R5",
+   "name": "recovery",
+   "steps": 14,
+   "passed": 14,
+   "failed": 0,
+   "exit_code": 0
+  },
+  {
+   "id": "R6",
+   "name": "single-TAR E2E (VERITRACE_BATCH_ANCHORING=false)",
+   "steps": 35,
+   "passed": 35,
+   "failed": 0,
+   "exit_code": 0,
+   "workflow_intents": [
+    "EVIDENCE_MANIFEST VERIFIED (1 DISPATCH)"
+   ],
+   "double_writes": {
+    "tar_posts": 1,
+    "tar_puts": 0,
+    "transactions": 1
+   }
+  },
+  {
+   "id": "R7",
+   "name": "--require-genuine guard",
+   "expected_exit": 3,
+   "exit_code": 3
+  },
+  {
+   "id": "R8",
+   "name": "admin CLI audit verify --tenant lab-alpha (DEF-PUB-01 path)",
+   "exit_code": 0,
+   "result": "valid true"
+  },
+  {
+   "id": "R9",
+   "name": "Keccak qualification script",
+   "exit_code": 0,
+   "vectors": 92,
+   "go_live_recheck": "matches frozen",
+   "openssl_sha3_mismatches": 0
+  },
+  {
+   "id": "R10",
+   "name": "23 MEC04 negative cases",
+   "cases": 23,
+   "all_passed": true
+  },
+  {
+   "id": "R11",
+   "name": "in-place requalification rehearsal (6b68684 product -> candidate, same upstream process)",
+   "result": {
+    "calibration_on_6b68684": "INVALID / REGISTRY_MISMATCH (raw routes requested with 'application/json, text/plain'; quoted JSON returned)",
+    "migrate": [
+     5
+    ],
+    "reapply": [],
+    "auditor": 404,
+    "cross_tenant": 404,
+    "custodian": 201,
+    "outcome": "REQUALIFIED_SIMULATED",
+    "classification": "VERIFIED_INTEGRITY",
+    "dispatches_before_after": [
+     1,
+     1
+    ],
+    "intent_after": "INVALID / REGISTRY_MISMATCH",
+    "product_disposition": "REQUALIFIED_SIMULATED_ORIGINAL_INVALID_RETAINED",
+    "genuine": false,
+    "double_writes_during_requalification": {
+     "tar_posts": 0,
+     "tar_puts": 0,
+     "transactions": 0
+    },
+    "verify_commitment": {
+     "simulated-anchor": "VERIFIED_SIMULATED exit 4",
+     "anchored": "INCONCLUSIVE exit 2"
+    },
+    "workflow_tar_after": "VERIFIED_AGAINST_TEST_DOUBLE_SIMULATED",
+    "final_double_writes": {
+     "tar_posts": 2,
+     "tar_puts": 0,
+     "transactions": 2
+    },
+    "upstream_pid_unchanged": true
+   }
+  }
+ ],
+ "changed_existing_tests": [
+  {
+   "test": "test_security_db.test_upgrade_from_published_mec04_applies_0004_only",
+   "change": "the MEC04 -> 0004 step now runs with discovery limited to <= 4, so its exact assertions (== [4], reapply == [], head 4, applied [1,2,3,4], drift) still hold; no assertion removed; 0005 has its own test"
+  }
+ ],
+ "changed_existing_scripts": [
+  {
+   "script": "scripts/e2e_workflow.py",
+   "change": "two steps (13g, 13h) appended to the --registry-control section only; the 40 existing steps and the 35-step run without control are unchanged"
+  }
+ ],
+ "failed_and_corrected_during_session": [
+  {
+   "n": 1,
+   "what": "first full pytest run after adding migration 0005 failed 1 test: test_upgrade_from_published_mec04_applies_0004_only asserted upgrade == [4] but got [4, 5]",
+   "fix": "discovery limited to <= 4 inside that test; assertions kept; a new test pins the 0005 step"
+  },
+  {
+   "n": 2,
+   "what": "first run of the new test file: 3 failures (a route-name expectation; a pg_hba-refused database name; a commit-time fault used as a read-time fault) and one wrong report key",
+   "fix": "test expectations corrected against the double's documented behaviour and the lab pg_hba; no product change"
+  },
+  {
+   "n": 3,
+   "what": "first in-place rehearsal ran without VERITRACE_BATCH_ANCHORING=false; the 6b68684 worker also dispatched a MERKLE_BATCH TAR",
+   "fix": "rehearsal discarded (kept under REHEARSAL_ATTEMPT1_DISCARDED) and repeated with batch anchoring disabled; the requalification itself made zero writes in both runs"
+  },
+  {
+   "n": 4,
+   "what": "one lab-up invocation was killed by its own pkill pattern because the shell command line contained the double's file name",
+   "fix": "re-run as a separate command; no product change"
+  }
+ ],
+ "integrity": "SHA256SUMS in docs/evidence/MEC04.02; generated packages excluded and hashed in EXCLUDED_ARTIFACTS.sha256"
+}
