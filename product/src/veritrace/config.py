@@ -46,6 +46,9 @@ class Settings(BaseModel):
     registry_base_url: str | None = None
     registry_timeout_seconds: float = Field(20.0, gt=0, le=300)
     registry_writer_scope: str = "lab-registry-default-signer"
+    # PUB-01: which upstream the gateway talks to. Mandatory when a Registry is configured, so a
+    # TEST DOUBLE can never be mistaken for the genuine pinned Compellio laboratory.
+    upstream_kind: Literal["GENUINE_LAB", "TEST_DOUBLE"] | None = None
     rpc_url: str | None = None
     chain_id: int | None = None
     expected_tar_code_sha256: str | None = None
@@ -93,6 +96,8 @@ class Settings(BaseModel):
             raise ValueError("registry_base_url and rpc_url must be configured together")
         if self.rpc_url is not None and self.chain_id is None:
             raise ValueError("chain_id is required when rpc_url is configured")
+        if self.registry_base_url is not None and self.upstream_kind is None:
+            raise ValueError("upstream_kind (GENUINE_LAB or TEST_DOUBLE) must be declared when a Registry is configured")
         return self
 
     @property

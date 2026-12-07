@@ -180,6 +180,7 @@ def main(argv: list[str] | None = None) -> int:
                  "signing_keys": kr.public_trust_entries(), "networks": []}
         if s.rpc_url:
             trust["networks"].append({"chain_id": s.chain_id, "rpc_url": s.rpc_url,
+                                      "kind": "GENUINE" if s.upstream_kind == "GENUINE_LAB" else "TEST_DOUBLE",
                                       "expected_code_sha256": s.expected_tar_code_sha256})
         Path(args.out).write_text(json.dumps(trust, indent=2))
         print(json.dumps({"written": args.out, "networks": len(trust["networks"])}))

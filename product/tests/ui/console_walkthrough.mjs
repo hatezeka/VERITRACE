@@ -64,10 +64,11 @@ await page.click('#register');
 for (let i = 0; i < 30; i++) {
   await page.waitForTimeout(1000);
   await go('DASH-02'); await page.click(`[data-evidence="${evidenceId}"]`); await page.waitForSelector('#evidence-detail');
-  if ((await page.textContent('#evidence-detail')).includes('CONFIRMED_COMMITMENT')) break;
+  if ((await page.textContent('#evidence-detail')).includes('SIMULATED_COMMITMENT_TEST_DOUBLE')) break;
 }
 const detailText = await page.textContent('#evidence-detail');
-check('commitment confirmed after independent chain verification', detailText.includes('CONFIRMED_COMMITMENT'));
+check('test-double commitment shown as SIMULATED, never CONFIRMED',
+  detailText.includes('SIMULATED_COMMITMENT_TEST_DOUBLE') && !detailText.includes('CONFIRMED_COMMITMENT'));
 await page.screenshot({ path: `${out}/02-evidence-confirmed-custodian.png`, fullPage: true });
 await go('DASH-09');
 await page.locator('tr.click').first().click();
@@ -101,7 +102,8 @@ await page.waitForSelector('#verify');
 await page.click('#verify');
 await page.waitForSelector('#checks', { timeout: 60000 });
 const verText = await page.textContent('#package-detail');
-check('verifier disposition VERIFIED displayed', verText.includes('VERIFIED') && verText.includes('exit 0'));
+check('verifier shows VERIFIED_SIMULATED and no genuine anchoring', verText.includes('VERIFIED_SIMULATED') &&
+  verText.includes('exit 4') && verText.includes('genuine anchoring: NO'));
 check('producer-hosted run labelled', verText.includes('PRODUCER_HOSTED_DIAGNOSTIC'));
 await page.screenshot({ path: `${out}/04-independent-verification.png`, fullPage: true });
 await go('DASH-04');

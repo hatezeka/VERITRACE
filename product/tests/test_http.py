@@ -108,7 +108,8 @@ def test_full_api_flow_with_producer_hosted_verification(http_app):
     assert st == 200 and h["x-content-sha256"] == hashlib.sha256(zipdata).hexdigest()
     st, body, _ = call(base, "POST", f"/api/v1/packages/{pid}/verify", c)
     v = json.loads(body)
-    assert st == 200 and v["disposition"] == "VERIFIED" and v["exit_code"] == 0
+    assert st == 200 and v["disposition"] == "VERIFIED_SIMULATED" and v["exit_code"] == 4
+    assert v["genuine_anchoring"] is False and v["profile"] == "simulated-anchor"
     assert v["host_kind"] == "PRODUCER_HOSTED_DIAGNOSTIC"
     st, body, _ = call(base, "GET", "/api/v1/audit", token(base, "t-alpha", "auditor"))
     assert st == 200 and json.loads(body)["chain"]["valid"]

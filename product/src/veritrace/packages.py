@@ -41,6 +41,8 @@ LIMITATIONS = [
     "completeness or factual correctness.",
     "Checkpoint and package signature encodings are laboratory formats pending P17 and P24.",
     "Producer observations in registry/*/producer-observation.json are hints and never a verdict.",
+    "An upstream kind of TEST_DOUBLE means the commitment was observed against a simulated Registry and chain; "
+    "it is not a genuine Compellio or blockchain commitment.",
 ]
 
 
@@ -60,9 +62,12 @@ def build_zip(files: dict[str, bytes]) -> bytes:
 
 
 class PackageService:
-    def __init__(self, db: Database, store: ObjectStore, keyring: Keyring, verifier_trust_file: Path | None):
+    def __init__(self, db: Database, store: ObjectStore, keyring: Keyring, verifier_trust_file: Path | None,
+                 upstream_kind: str | None = None):
         self.db, self.store, self.keyring = db, store, keyring
         self.trust_file = verifier_trust_file
+        # A TEST DOUBLE host can only ever produce a VERIFIED_SIMULATED disposition (PUB-01).
+        self.verify_profile = "simulated-anchor" if upstream_kind == "TEST_DOUBLE" else "anchored"
 
     def _assemble(self, t, tenant_id: str, evidence_id: str, package_id: str) -> tuple[dict[str, bytes], dict]:
         ev = t.one("SELECT * FROM vt.evidence WHERE evidence_id = $1", evidence_id)
@@ -114,17 +119,21 @@ class PackageService:
             files[f"{base}/binding.json"] = _dumps({
                 "subject_type": stype, "subject_id": sid, "tar_id": it["tar_id"],
                 "registry_version": it["registry_version"], "profile": it["profile"],
+                "producer_declared_upstream_kind": it["upstream_kind"],
                 "chain_id": bind["chain_id"] if bind else None,
                 "contract_address": bind["contract_address"] if bind else None})
             files[f"{base}/producer-observation.json"] = _dumps({
                 "note": "Producer observation; a hint for review, never a verdict.",
                 "intent_state": it["state"], "intent_reason": it["reason"],
+                "upstream_kind": it["upstream_kind"],
+                "genuine_anchor": it["state"] == "VERIFIED" and it["upstream_kind"] == "GENUINE_LAB",
                 "binding_status": bind["status"] if bind else None,
                 "chain_index": bind["chain_index"] if bind else None,
                 "block_number": bind["block_number"] if bind else None,
                 "block_hash": bind["block_hash"] if bind else None,
                 "code_sha256": bind["code_sha256"] if bind else None})
-            commitments.append({"subject_type": stype, "path": base, "intent_state": it["state"]})
+            commitments.append({"subject_type": stype, "path": base, "intent_state": it["state"],
+                                "producer_declared_upstream_kind": it["upstream_kind"]})
         keys = t.q("SELECT key_id, purpose, public_key FROM vt.keyref ORDER BY key_id")
         files["keys/public-key-hints.json"] = _dumps({
             "note": "Hints only. Trust comes from the verifier's independent configuration.",
@@ -254,7 +263,8 @@ class PackageService:
         path = self.store.package_path(pk["storage_ref"], principal.tenant_id)
         try:
             proc = subprocess.run([sys.executable, "-s", "-m", "veritrace_verify", "verify", str(path),
-                                   "--trust", str(self.trust_file), "--format", "json"],
+                                   "--trust", str(self.trust_file), "--profile", self.verify_profile,
+                                   "--format", "json"],
                                   capture_output=True, timeout=timeout,
                                   env={"PYTHONPATH": str(Path(__file__).resolve().parents[1]), "PATH": "/usr/bin:/bin"})
             report = json.loads(proc.stdout) if proc.stdout else {"error": proc.stderr.decode()[-2000:]}
@@ -273,5 +283,6 @@ class PackageService:
                          detail={"run_id": run_id, "disposition": disposition, "exit_code": code,
                                  "host_kind": "PRODUCER_HOSTED_DIAGNOSTIC"})
         return {"run_id": run_id, "state": state, "disposition": disposition, "exit_code": code, "report": report,
-                "host_kind": "PRODUCER_HOSTED_DIAGNOSTIC",
+                "host_kind": "PRODUCER_HOSTED_DIAGNOSTIC", "profile": self.verify_profile,
+                "genuine_anchoring": bool(isinstance(report, dict) and report.get("genuine_anchoring")),
                 "note": "Run on the producer host for display; independent acceptance requires the recipient's own run."}

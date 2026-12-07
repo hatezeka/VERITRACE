@@ -8,7 +8,8 @@
 # --double starts the labelled Registry/RPC TEST DOUBLE (NOT genuine Compellio) on 26061/28546.
 # For the genuine pinned laboratory, omit --double and set in $LAB_DIR/upstream.env:
 #   VERITRACE_REGISTRY_BASE_URL=http://127.0.0.1:26060  VERITRACE_RPC_URL=http://127.0.0.1:28545
-#   VERITRACE_CHAIN_ID=31337  VERITRACE_EXPECTED_TAR_CODE_SHA256=<from `veritrace registry pin-code`>
+#   VERITRACE_CHAIN_ID=31337  VERITRACE_UPSTREAM_KIND=GENUINE_LAB
+#   VERITRACE_EXPECTED_TAR_CODE_SHA256=<from `veritrace registry pin-code`>
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 LAB_DIR="${LAB_DIR:-/var/tmp/veritrace-lab}"
@@ -33,8 +34,11 @@ write_env() {
       echo "VERITRACE_REGISTRY_BASE_URL=http://127.0.0.1:26061"
       echo "VERITRACE_RPC_URL=http://127.0.0.1:28546"
       echo "VERITRACE_CHAIN_ID=31337"
+      echo "VERITRACE_UPSTREAM_KIND=TEST_DOUBLE"
       echo "VERITRACE_EXPECTED_TAR_CODE_SHA256=$(python3 -c 'import hashlib,sys;sys.path.insert(0,"'"$HERE"'/lab");import registry_double as d;print(hashlib.sha256(d.RUNTIME_CODE).hexdigest())')"
     elif [ -f "$LAB_DIR/upstream.env" ]; then
+      grep -q "^VERITRACE_UPSTREAM_KIND=GENUINE_LAB$" "$LAB_DIR/upstream.env" || \
+        { echo "upstream.env must declare VERITRACE_UPSTREAM_KIND=GENUINE_LAB" >&2; exit 65; }
       cat "$LAB_DIR/upstream.env"
     fi
   } > "$LAB_DIR/app.env"

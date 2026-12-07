@@ -121,6 +121,9 @@ class RegistryGateway:
     def _intent_view(r: dict) -> dict:
         out = {k: r[k] for k in ("intent_id", "subject_type", "subject_id", "profile", "state", "reason", "tar_id",
                                  "registry_version", "writer_scope", "created_at", "updated_at")}
+        out["upstream_kind"] = r.get("upstream_kind", "UNDECLARED")
+        # Only a commitment verified against a declared genuine laboratory is a genuine anchor (PUB-01).
+        out["genuine_anchor"] = r["state"] == "VERIFIED" and out["upstream_kind"] == "GENUINE_LAB"
         out["payload_sha256"] = r["payload_sha256"].hex()
         out["payload"] = r["payload"].decode("utf-8")
         return out
@@ -191,6 +194,8 @@ class RegistryGateway:
                     return "RECONCILE", "dispatch interrupted"
                 if state != "SUBMITTED":
                     self._set_intent(t, intent_id, "LEASED", None)
+                    t.run("UPDATE vt.reg_intent SET upstream_kind = $2 WHERE intent_id = $1", intent_id,
+                          self.s.upstream_kind)
                     attempt_id = self._attempt(t, tenant_id, intent_id, "DISPATCH", "DISPATCHING")
                 payload = it["payload"]
             if state == "SUBMITTED":
@@ -262,6 +267,7 @@ class RegistryGateway:
             history.append(hashlib.sha256(C.root_slice(ex.body)).hexdigest())
             if ex.headers and ex.headers.get("x-test-double"):
                 obs["upstream_identity"] = "TEST_DOUBLE_NOT_GENUINE"
+                obs["test_double_observed"] = True
             if v == registry_version:
                 raw_v = C.root_slice(ex.body)
         if registry_version > 64:
@@ -311,6 +317,17 @@ class RegistryGateway:
             outcome = C.REGISTRY_MISMATCH
         if not registry_ok and outcome in (C.VERIFIED_INTEGRITY, C.INDETERMINATE):
             outcome = C.REGISTRY_UNAVAILABLE
+        # PUB-01: declared versus observed upstream identity. A self-identifying TEST DOUBLE behind a
+        # configuration that declares the genuine laboratory is a conflict and is never verified.
+        observed_double = bool(obs.get("test_double_observed") or rpc.test_double_observed)
+        obs["test_double_observed"] = observed_double
+        obs["declared_upstream_kind"] = self.s.upstream_kind
+        obs["upstream_kind"] = "TEST_DOUBLE" if (observed_double or self.s.upstream_kind == "TEST_DOUBLE") \
+            else "GENUINE_LAB"
+        if observed_double:
+            obs["upstream_identity"] = "TEST_DOUBLE_NOT_GENUINE"
+        if observed_double and self.s.upstream_kind == "GENUINE_LAB":
+            outcome = C.UPSTREAM_IDENTITY_CONFLICT
         obs["verification"] = verification.to_dict()
         obs["classification"] = outcome
         return obs
@@ -339,8 +356,14 @@ class RegistryGateway:
                 att_state = "RESOLVED_INVALID_EFFECT"
             self._attempt(t, tenant_id, intent_id, kind, att_state, observations=_jsonable(obs))
             self._bind(t, tenant_id, intent_id, it, obs)
+            t.run("UPDATE vt.reg_intent SET upstream_kind = $2 WHERE intent_id = $1", intent_id, obs["upstream_kind"])
+            if cls == C.UPSTREAM_IDENTITY_CONFLICT:
+                self._set_intent(t, intent_id, "MANUAL_REVIEW", C.UPSTREAM_IDENTITY_CONFLICT)
+                self._audit(t, tenant_id, intent_id, "FAILED", correlation_id, {"classification": cls})
+                return "HOLD", cls
             if cls == C.VERIFIED_INTEGRITY:
-                self._set_intent(t, intent_id, "VERIFIED", "INDEPENDENTLY_VERIFIED_ON_CHAIN")
+                self._set_intent(t, intent_id, "VERIFIED", "INDEPENDENTLY_VERIFIED_ON_CHAIN"
+                                 if obs["upstream_kind"] == "GENUINE_LAB" else "VERIFIED_AGAINST_TEST_DOUBLE_SIMULATED")
                 if it["subject_type"] == "MERKLE_BATCH":
                     t.run("UPDATE vt.batch SET state = 'ANCHORED' WHERE batch_id = $1", it["subject_id"])
                 self._audit(t, tenant_id, intent_id, "SUCCESS", correlation_id,
@@ -377,18 +400,19 @@ class RegistryGateway:
         cls = obs["classification"]
         status = "VERIFIED" if cls == C.VERIFIED_INTEGRITY else (
             "DISPUTED" if cls in (C.REGISTRY_MISMATCH, C.WRONG_VERSION, C.WRONG_CONTRACT, C.WRONG_CHAIN,
-                                  C.ON_CHAIN_MISMATCH) else "OBSERVED")
+                                  C.ON_CHAIN_MISMATCH, C.UPSTREAM_IDENTITY_CONFLICT) else "OBSERVED")
         idx = obs.get("verification", {}).get("chain_indices") or [None]
         t.run("INSERT INTO vt.ext_bind (bind_id, tenant_id, intent_id, tar_id, registry_version, chain_id, "
-              "contract_address, chain_index, block_number, block_hash, code_sha256, status, classification) "
-              "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) "
+              "contract_address, chain_index, block_number, block_hash, code_sha256, status, classification, "
+              "upstream_kind) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) "
               "ON CONFLICT (chain_id, contract_address, registry_version, intent_id) DO UPDATE SET "
+              "upstream_kind = EXCLUDED.upstream_kind, "
               "status = EXCLUDED.status, classification = EXCLUDED.classification, chain_index = EXCLUDED.chain_index,"
               " block_number = EXCLUDED.block_number, block_hash = EXCLUDED.block_hash, "
               "code_sha256 = EXCLUDED.code_sha256, observed_at = now()",
               str(uuid.uuid4()), tenant_id, intent_id, it["tar_id"], it["registry_version"], obs["tar_chain_id"],
               obs["contract_address"], idx[0] if len(idx) == 1 else None, obs.get("block_number"),
-              obs.get("block_hash"), obs.get("code_sha256"), status, _jsonable(obs))
+              obs.get("block_hash"), obs.get("code_sha256"), status, _jsonable(obs), obs.get("upstream_kind", "UNDECLARED"))
 
     # ------------------------------------------------------------------ SM-05 reconciliation
     def reconcile(self, tenant_id: str, intent_id: str, *, correlation_id: str) -> tuple[str, str | None]:
@@ -454,7 +478,8 @@ class RegistryGateway:
             attempts = t.q("SELECT attempt_no, kind, state, http_status, error, observations, started_at, completed_at,"
                            " response_body FROM vt.ext_attempt WHERE intent_id = $1 ORDER BY attempt_no", intent_id)
             binds = t.q("SELECT tar_id, registry_version, chain_id, contract_address, chain_index, block_number, "
-                        "block_hash, code_sha256, status, observed_at FROM vt.ext_bind WHERE intent_id = $1", intent_id)
+                        "block_hash, code_sha256, status, upstream_kind, observed_at FROM vt.ext_bind "
+                        "WHERE intent_id = $1", intent_id)
         for a in attempts:
             body = a.pop("response_body")
             a["response_sha256"] = hashlib.sha256(body).hexdigest() if body else None

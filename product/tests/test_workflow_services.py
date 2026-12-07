@@ -206,7 +206,7 @@ def test_timeout_after_commit_is_ambiguous_then_reconciled(lab_env, services, do
     time.sleep(2.2)
     drain(services)
     d = intent_state(services, c, iid)
-    assert d["state"] == "VERIFIED" and d["reason"] == "INDEPENDENTLY_VERIFIED_ON_CHAIN"
+    assert d["state"] == "VERIFIED" and d["reason"] == "VERIFIED_AGAINST_TEST_DOUBLE_SIMULATED"
     assert any(a["kind"] == "RECONCILE" for a in d["attempts"])
 
 
@@ -279,7 +279,7 @@ def test_interrupted_dispatch_is_reconciled_not_replayed(lab_env, services, doub
     time.sleep(2.2)
     drain(services)
     d = intent_state(services, c, iid)
-    assert d["state"] == "VERIFIED" and d["reason"] == "INDEPENDENTLY_VERIFIED_ON_CHAIN"
+    assert d["state"] == "VERIFIED" and d["reason"] == "VERIFIED_AGAINST_TEST_DOUBLE_SIMULATED"
     assert len(double.state.tars) == before, "no blind replay of the uncertain write"
 
 

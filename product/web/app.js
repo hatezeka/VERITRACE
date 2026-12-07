@@ -50,6 +50,8 @@ const TONE = {
   AMBIGUOUS: "warn", AMBIGUOUS_EXTERNAL_OUTCOME: "warn", MANUAL_REVIEW: "warn", RECONCILIATION_REQUIRED: "warn",
   INCONCLUSIVE: "warn", INDETERMINATE: "warn", UNAVAILABLE: "warn", MISSING: "warn", BLOCKED: "warn",
   BLOCKED_DEPENDENCY: "warn", UP_TEST_DOUBLE: "warn", UNPINNED: "warn", CONFLICT: "warn", HOLD: "warn",
+  SIMULATED_COMMITMENT_TEST_DOUBLE: "warn", VERIFIED_SIMULATED: "warn", TEST_DOUBLE: "warn",
+  UNDECLARED_UPSTREAM_NOT_CONFIRMED: "warn", UNDECLARED: "warn", UPSTREAM_IDENTITY_CONFLICT: "bad", GENUINE_LAB: "ok",
   PENDING_REGISTRATION: "info", PENDING_VERIFICATION: "info", SUBMITTED: "info", QUEUED: "info", LEASED: "info",
   DURABLE: "info", APPROVAL_PENDING: "info", PENDING: "info", SEALED: "info", RETRY_WAIT: "info", RECONCILE: "info",
 };
@@ -154,7 +156,8 @@ async function command() {
   const by = (k) => ev.filter((e) => e.registry_status === k).length;
   wrap.append(h("div", { class: "grid" },
     ...[["Evidence items", ev.length], ["Published", ev.filter((e) => e.state === "PUBLISHED").length],
-      ["Confirmed commitments", by("CONFIRMED_COMMITMENT")], ["Pending / unverified", by("PENDING_REGISTRATION") + by("PENDING_VERIFICATION")],
+      ["Confirmed genuine commitments", by("CONFIRMED_COMMITMENT")],
+      ["Simulated (test double)", by("SIMULATED_COMMITMENT_TEST_DOUBLE")], ["Pending / unverified", by("PENDING_REGISTRATION") + by("PENDING_VERIFICATION")],
       ["Ambiguous or review", by("AMBIGUOUS_EXTERNAL_OUTCOME") + by("RECONCILIATION_REQUIRED")], ["Local only", by("LOCAL_ONLY")]]
       .map(([k, v]) => h("div", { class: "card stat" }, h("div", { class: "v" }, v), h("div", { class: "k" }, k)))));
   return wrap;
@@ -226,7 +229,8 @@ async function showEvidence(id) {
       ["Merkle batch", d.batch ? `${d.batch.batch_id} · leaf ${d.batch.leaf_index}/${d.batch.size} · ${d.batch.state}` : "not yet batched"]]),
     h("h2", {}, "External commitments"),
     d.registry_intents.length ? h("table", {}, h("tbody", {}, ...d.registry_intents.map((i) =>
-      h("tr", {}, h("td", {}, i.subject_type), h("td", {}, badge(i.state)), h("td", { class: "muted" }, i.reason || ""), h("td", { class: "mono" }, i.tar_id || "—")))))
+      h("tr", {}, h("td", {}, i.subject_type), h("td", {}, badge(i.state)), h("td", {}, badge(i.upstream_kind)),
+        h("td", { class: "muted" }, i.reason || ""), h("td", { class: "mono" }, i.tar_id || "—")))))
       : h("div", { class: "muted" }, "None requested. Local integrity only."),
     h("br"), actions, out,
     d.manifest ? h("details", {}, h("summary", {}, "Canonical manifest (exact RFC 8785 bytes)"), h("pre", {}, d.manifest.canonical_json)) : null));
@@ -261,9 +265,10 @@ async function registry() {
     h("div", { class: "k" }, "Rule"), h("div", { class: "muted" }, "A Registry 2xx is never treated as a commitment; VERIFIED requires an independent on-chain read, checksum lookup and unique binding."))));
   const rows = r.items.map((i) => h("tr", { class: "click", onclick: () => intentDetail(i.intent_id) },
     h("td", { class: "mono" }, short(i.intent_id, 8)), h("td", {}, i.subject_type), h("td", {}, badge(i.state)),
+    h("td", {}, badge(i.upstream_kind), " ", i.genuine_anchor ? badge("GENUINE_LAB") : h("span", { class: "muted" }, "not genuine")),
     h("td", { class: "muted" }, i.reason || ""), h("td", { class: "mono" }, short(i.tar_id, 30)), h("td", {}, i.registry_version ?? "—"), h("td", {}, fmt(i.updated_at))));
-  wrap.append(h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Intent", "Subject", "State (SM-04)", "Reason", "TAR", "Version", "Updated"].map((x) => h("th", {}, x)))),
-    h("tbody", {}, rows.length ? rows : h("tr", {}, h("td", { colspan: 7, class: "muted" }, "No commitment requests."))))), h("div", { id: "intent" }));
+  wrap.append(h("div", { class: "card" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Intent", "Subject", "State (SM-04)", "Upstream", "Reason", "TAR", "Version", "Updated"].map((x) => h("th", {}, x)))),
+    h("tbody", {}, rows.length ? rows : h("tr", {}, h("td", { colspan: 8, class: "muted" }, "No commitment requests."))))), h("div", { id: "intent" }));
   return wrap;
 }
 
@@ -274,7 +279,8 @@ async function intentDetail(id) {
   const recon = can("registry.reconcile") && !["VERIFIED", "INVALID", "REJECTED"].includes(d.state) ?
     h("button", { class: "btn secondary", onclick: async () => { try { await api("POST", `/api/v1/registry/intents/${id}/reconcile`); out.replaceChildren(notice("Read-only reconciliation queued.", "info")); } catch (e) { out.replaceChildren(errorBox(e)); } } }, "Request reconciliation") : null;
   box.replaceChildren(h("div", { class: "card" }, h("h2", {}, `Intent ${d.intent_id}`),
-    h("div", { class: "kv" }, ...[["State", badge(d.state)], ["Reason", d.reason || "—"], ["Payload SHA-256", d.payload_sha256], ["TAR", d.tar_id || "—"], ["Writer scope", d.writer_scope]]
+    h("div", { class: "kv" }, ...[["State", badge(d.state)], ["Upstream kind", badge(d.upstream_kind)],
+      ["Genuine anchor", d.genuine_anchor ? "yes" : "no"], ["Reason", d.reason || "—"], ["Payload SHA-256", d.payload_sha256], ["TAR", d.tar_id || "—"], ["Writer scope", d.writer_scope]]
       .flatMap(([k, v]) => [h("div", { class: "k" }, k), h("div", { class: "mono" }, v)])),
     h("h2", {}, "Attempts and observations (SM-05)"),
     h("table", {}, h("tbody", {}, ...d.attempts.map((a) => h("tr", {}, h("td", {}, `#${a.attempt_no} ${a.kind}`), h("td", {}, badge(a.state)),
@@ -320,7 +326,8 @@ async function packageDetail(id, run = null) {
       .flatMap(([k, v]) => [h("div", { class: "k" }, k), h("div", { class: "mono" }, v)])), h("br"), acts, out];
   if (run && run.report?.checks) {
     children.push(h("h2", {}, "Verification result ", badge(run.disposition), ` exit ${run.exit_code}`),
-      notice(`${run.host_kind}: ${run.note}`, "info"),
+      notice(`${run.host_kind} · profile ${run.profile} · genuine anchoring: ${run.genuine_anchoring ? "YES" : "NO"}. ${run.note}`,
+        run.genuine_anchoring ? "info" : ""),
       h("table", { class: "checks", id: "checks" }, h("tbody", {}, ...run.report.checks.map((c) =>
         h("tr", {}, h("td", {}, badge(c.outcome)), h("td", { class: "mono" }, c.id + (c.required ? "" : " (info)")), h("td", { class: "muted" }, c.detail))))),
       h("div", { class: "muted" }, run.report.scope));

@@ -1,7 +1,9 @@
-"""Command line: ``python -m veritrace_verify verify PACKAGE --trust TRUST [--profile anchored|local-integrity]
+"""Command line: ``python -m veritrace_verify verify PACKAGE --trust TRUST [--profile anchored|simulated-anchor|local-integrity]
 [--offline] [--format text|json] [--out FILE]``.
 
-Exit codes (laboratory, P24 open): 0 VERIFIED, 1 FAILED, 2 INCONCLUSIVE, 3 trust configuration error, 64 usage.
+Exit codes (laboratory, P24 open): 0 VERIFIED, 1 FAILED, 2 INCONCLUSIVE, 3 trust configuration error,
+4 VERIFIED_SIMULATED (only with --profile simulated-anchor: anchoring observed on a TEST DOUBLE network),
+64 usage. Exit 0 under the default 'anchored' profile requires every anchoring network to be declared GENUINE.
 """
 
 from __future__ import annotations

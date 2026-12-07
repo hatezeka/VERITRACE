@@ -38,7 +38,8 @@ DOMAIN_CHECKPOINT = b"VERITRACE-LAB/CHECKPOINT/v0"
 DOMAIN_PACKAGE = b"VERITRACE-LAB/PACKAGE/v0"
 SEL_TOTAL = keccak.selector("totalVersions()")
 SEL_CHECKSUM = keccak.selector("getChecksum(uint256)")
-PROFILES = ("anchored", "local-integrity")
+PROFILES = ("anchored", "simulated-anchor", "local-integrity")
+NETWORK_KINDS = ("GENUINE", "TEST_DOUBLE")
 
 
 @dataclass
@@ -56,6 +57,7 @@ class Report:
         self.profile = profile
         self.checks: list[Check] = []
         self.network: list[dict] = []
+        self.simulated_anchor = False  # PUB-01: an anchoring check relied on a TEST DOUBLE network
 
     def add(self, id: str, outcome: str, reason: str, detail: str = "", *, required: bool = True, **observed):
         self.checks.append(Check(id, outcome, reason, required, detail, observed))
@@ -70,6 +72,8 @@ class Report:
             return "FAILED", 1
         if not req or any(c.outcome in ("MISSING", "UNAVAILABLE", "INDETERMINATE") for c in req):
             return "INCONCLUSIVE", 2
+        if self.simulated_anchor:
+            return "VERIFIED_SIMULATED", 4
         return "VERIFIED", 0
 
 
@@ -88,6 +92,9 @@ def load_trust(path: Path) -> tuple[dict, str]:
     for k in trust.get("signing_keys", []):
         if len(bytes.fromhex(k["public_key_hex"])) != 32 or k.get("algorithm") != "Ed25519":
             raise TrustError("malformed trusted key")
+    for n in trust.get("networks", []):
+        if n.get("kind") is not None and n["kind"] not in NETWORK_KINDS:
+            raise TrustError("network kind must be GENUINE or TEST_DOUBLE")
     return trust, hashlib.sha256(data).hexdigest()
 
 
@@ -158,7 +165,7 @@ class RpcError(RuntimeError):
     pass
 
 
-def rpc_call(url: str, method: str, params: list, timeout: float = 10.0):
+def rpc_call(url: str, method: str, params: list, timeout: float = 10.0, seen: dict | None = None):
     u = urlsplit(url)
     conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=timeout)
     try:
@@ -166,6 +173,8 @@ def rpc_call(url: str, method: str, params: list, timeout: float = 10.0):
         conn.request("POST", u.path or "/", body=body, headers={"Content-Type": "application/json"})
         resp = conn.getresponse()
         data = resp.read(4 << 20)
+        if seen is not None and resp.getheader("X-Test-Double"):
+            seen["test_double"] = True
         if resp.status != 200:
             raise RpcError(f"HTTP {resp.status}")
         doc = json.loads(data)
@@ -179,18 +188,22 @@ def rpc_call(url: str, method: str, params: list, timeout: float = 10.0):
 
 
 def read_chain(net: dict, address: str) -> dict:
-    url = net["rpc_url"]
-    chain_id = int(rpc_call(url, "eth_chainId", []), 16)
-    block = int(rpc_call(url, "eth_blockNumber", []), 16)
-    blk = rpc_call(url, "eth_getBlockByNumber", [hex(block), False])
-    code = bytes.fromhex(rpc_call(url, "eth_getCode", [address, hex(block)])[2:])
+    url, seen = net["rpc_url"], {"test_double": False}
+
+    def call(method, params):
+        return rpc_call(url, method, params, seen=seen)
+    chain_id = int(call("eth_chainId", []), 16)
+    block = int(call("eth_blockNumber", []), 16)
+    blk = call("eth_getBlockByNumber", [hex(block), False])
+    code = bytes.fromhex(call("eth_getCode", [address, hex(block)])[2:])
     out = {"chain_id": chain_id, "block": block, "block_hash": blk["hash"],
            "code_sha256": hashlib.sha256(code).hexdigest(), "code_size": len(code), "checksums": None}
     if code:
-        total = int(rpc_call(url, "eth_call", [{"to": address, "data": "0x" + SEL_TOTAL}, hex(block)]), 16)
+        total = int(call("eth_call", [{"to": address, "data": "0x" + SEL_TOTAL}, hex(block)]), 16)
         if total <= 4096:
-            out["checksums"] = [rpc_call(url, "eth_call", [{"to": address, "data": "0x" + SEL_CHECKSUM + f"{i:064x}"},
-                                                           hex(block)])[2:].lower() for i in range(total)]
+            out["checksums"] = [call("eth_call", [{"to": address, "data": "0x" + SEL_CHECKSUM + f"{i:064x}"},
+                                                  hex(block)])[2:].lower() for i in range(total)]
+    out["test_double_observed"] = seen["test_double"]
     return out
 
 
@@ -408,8 +421,16 @@ def _verify_commitments(files, inv, trust, manifest, h_m, incl, rep: Report, *, 
             rep.add(f"{cid}_on_chain", "UNAVAILABLE", "BLOCKCHAIN_UNAVAILABLE",
                     "RPC unavailable; an outage does not establish tampering", error=str(e)[:200])
             continue
+        declared = net.get("kind")
+        observed_double = obs["test_double_observed"]
+        effective = "TEST_DOUBLE" if (observed_double or declared == "TEST_DOUBLE") else (declared or "UNDECLARED")
         rep.network.append({"chain_id": obs["chain_id"], "block": obs["block"], "block_hash": obs["block_hash"],
-                            "address": address})
+                            "address": address, "declared_kind": declared, "test_double_observed": observed_double,
+                            "effective_kind": effective})
+        if declared == "GENUINE" and observed_double:
+            rep.add(f"{cid}_on_chain", "UNTRUSTED", "SIMULATED_NETWORK_DECLARED_GENUINE",
+                    "trust configuration declares this network GENUINE but the RPC identifies itself as a TEST DOUBLE")
+            continue
         if obs["chain_id"] != tar_chain:
             rep.add(f"{cid}_on_chain", "INVALID", "WRONG_CHAIN", "RPC chain id differs from the TAR chain",
                     observed=obs["chain_id"])
@@ -440,10 +461,22 @@ def _verify_commitments(files, inv, trust, manifest, h_m, incl, rep: Report, *, 
             rep.add(f"{cid}_on_chain", "INVALID", "WRONG_VERSION",
                     "unique on-chain index does not correspond to the claimed Registry version",
                     index=idx[0], registry_version=version)
-        else:
+        elif effective == "GENUINE":
             rep.add(f"{cid}_on_chain", "VALID", "MATCH", "exact submitted bytes committed on chain at a unique index",
-                    index=idx[0], block=obs["block"], block_hash=obs["block_hash"], chain_id=obs["chain_id"])
+                    index=idx[0], block=obs["block"], block_hash=obs["block_hash"], chain_id=obs["chain_id"],
+                    network_kind=effective)
             anchored_by.append(stype)
+        elif effective == "TEST_DOUBLE" and profile == "simulated-anchor":
+            rep.add(f"{cid}_on_chain", "VALID", "MATCH",
+                    "SIMULATED: committed at a unique index on a TEST DOUBLE network (not a genuine blockchain)",
+                    index=idx[0], block=obs["block"], chain_id=obs["chain_id"], network_kind=effective)
+            rep.simulated_anchor = True
+            anchored_by.append(stype)
+        else:
+            rep.add(f"{cid}_on_chain", "INDETERMINATE", "SIMULATED_OR_UNDECLARED_NETWORK",
+                    f"the commitment was observed on a {effective} network; it cannot satisfy genuine anchoring "
+                    "(declare kind GENUINE only for the genuine laboratory, or use --profile simulated-anchor)",
+                    index=idx[0], network_kind=effective)
         reg = trust.get("registry")
         if reg and reg.get("base_url"):
             try:
@@ -474,6 +507,7 @@ def build_report(path: Path, trust_path: Path, *, profile: str, offline: bool) -
     trust, trust_sha = load_trust(trust_path)
     rep = verify_package(path, trust, profile=profile, offline=offline)
     disposition, code = rep.disposition()
+    genuine = disposition == "VERIFIED" and rep.profile == "anchored"
     src = Path(__file__).resolve().parent
     build = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(src.glob("*.py")))).hexdigest()
     return {
@@ -488,7 +522,11 @@ def build_report(path: Path, trust_path: Path, *, profile: str, offline: bool) -
         "network_observations": rep.network,
         "disposition": disposition,
         "exit_code": code,
-        "scope": ("VERIFIED means every required check passed under the stated trust configuration: exact-byte "
+        "genuine_anchoring": genuine,
+        "scope": (("VERIFIED_SIMULATED: every required check passed, but anchoring was observed on a TEST DOUBLE "
+                   "network. This is NOT a genuine Compellio or blockchain commitment. ") if disposition ==
+                  "VERIFIED_SIMULATED" else "") +
+                 ("VERIFIED means every required check passed under the stated trust configuration: exact-byte "
                   "integrity, signatures, and commitment. It does not establish source authenticity, completeness "
                   "or factual correctness."),
         "started_at": started.isoformat(),
@@ -502,7 +540,8 @@ def render_text(report: dict) -> str:
     for c in report["checks"]:
         flag = "" if c["required"] else " (informational)"
         lines.append(f"  {c['outcome']:<14} {c['id']}{flag}: {c['detail']}")
-    lines += ["", f"DISPOSITION: {report['disposition']} (exit {report['exit_code']})", report["scope"]]
+    lines += ["", f"DISPOSITION: {report['disposition']} (exit {report['exit_code']})",
+              f"GENUINE ANCHORING: {'YES' if report['genuine_anchoring'] else 'NO'}", report["scope"]]
     return "\n".join(lines)
 
 

@@ -69,7 +69,7 @@ class Services:
                                         lockout_seconds=s.login_lockout_seconds)
         self.evidence = EvidenceService(self.db, self.store, self.keyring)
         self.gateway = RegistryGateway(self.db, s)
-        self.packages = PackageService(self.db, self.store, self.keyring, s.verifier_trust_file)
+        self.packages = PackageService(self.db, self.store, self.keyring, s.verifier_trust_file, s.upstream_kind)
         self.worker = Worker(self.db, self.evidence, self.gateway, lease_seconds=s.worker_lease_seconds,
                              poll_seconds=s.worker_poll_seconds, registry_auto_anchor_batches=s.registry_configured)
 
@@ -179,8 +179,16 @@ def _readiness(s: Services) -> dict:
         ex = http_request(s.settings.registry_base_url, "GET", "/swagger/v1/swagger.json", timeout=3)
         up = ex.outcome == "RESPONDED" and ex.status and ex.status < 500
         double = bool(ex.headers and ex.headers.get("x-test-double"))
-        deps["registry"] = {"status": ("UP_TEST_DOUBLE" if double else "UP") if up else "DOWN",
-                            "genuine_compellio": (not double) if up else None,
+        declared = s.settings.upstream_kind
+        if up and double and declared == "GENUINE_LAB":
+            status = "UPSTREAM_IDENTITY_CONFLICT"  # PUB-01: declared genuine, self-identifies as a double
+        elif up:
+            status = "UP_TEST_DOUBLE" if (double or declared == "TEST_DOUBLE") else "UP"
+        else:
+            status = "DOWN"
+        deps["registry"] = {"status": status, "declared_upstream_kind": declared,
+                            "test_double_observed": double if up else None,
+                            "genuine_compellio": (declared == "GENUINE_LAB" and not double) if up else None,
                             "observed": ex.outcome, "http_status": ex.status}
         try:
             cid = Rpc(s.settings.rpc_url, timeout=3).chain_id()

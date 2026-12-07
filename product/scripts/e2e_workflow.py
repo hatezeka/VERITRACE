@@ -96,6 +96,8 @@ def main() -> int:
     ap.add_argument("--trust", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--registry-control")
+    ap.add_argument("--require-genuine", action="store_true",
+                    help="abort unless readiness reports the declared GENUINE_LAB upstream (no test-double fallback)")
     a = ap.parse_args()
     if a.out.exists():
         shutil.rmtree(a.out)
@@ -107,8 +109,13 @@ def main() -> int:
     ready = json.loads(body)
     (a.out / "readiness.json").write_text(json.dumps(ready, indent=2))
     upstream = ready["dependencies"]["registry"]["status"]
-    run.record("1 application ready", 200, st, st == 200, registry=upstream,
-               genuine_compellio=ready["dependencies"]["registry"].get("genuine_compellio"))
+    genuine = ready["dependencies"]["registry"].get("genuine_compellio") is True
+    run.record("1 application ready", 200, st, st == 200, registry=upstream, genuine_compellio=genuine)
+    if a.require_genuine and (not genuine or upstream != "UP" or a.registry_control):
+        run.record("1b genuine upstream required", "UP/genuine", f"{upstream}/{genuine}", False)
+        print("refusing to run: --require-genuine but the upstream is not the declared genuine laboratory")
+        return 3
+    expect_status = "CONFIRMED_COMMITMENT" if genuine else "SIMULATED_COMMITMENT_TEST_DOUBLE"
 
     # 2. authenticate; unauthenticated access is refused
     st, _, _ = run.http("GET", "/api/v1/evidence")
@@ -148,9 +155,10 @@ def main() -> int:
     final = wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/registry/intents/{iid}", custodian)[1]),
                      lambda d: d.get("state") in ("VERIFIED", "INVALID", "REJECTED", "MANUAL_REVIEW"), timeout=60)
     (a.out / "intent.json").write_text(json.dumps(final, indent=2, default=str))
-    run.record("7 commitment independently verified on chain", "VERIFIED", final.get("state"),
-               final.get("state") == "VERIFIED", tar_id=final.get("tar_id"), reason=final.get("reason"),
-               upstream=upstream)
+    run.record("7 commitment independently verified on chain" + ("" if genuine else " [TEST DOUBLE]"),
+               "VERIFIED", final.get("state"), final.get("state") == "VERIFIED" and
+               final.get("genuine_anchor") is genuine, tar_id=final.get("tar_id"), reason=final.get("reason"),
+               upstream_kind=final.get("upstream_kind"), genuine_anchor=final.get("genuine_anchor"))
     # batch anchoring (innovation IN-05) happens asynchronously
     wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/evidence/{eid}", custodian)[1]),
              lambda d: d.get("batch") and any(i["subject_type"] == "MERKLE_BATCH" and i["state"] == "VERIFIED"
@@ -160,8 +168,8 @@ def main() -> int:
     st, body, _ = run.http("GET", f"/api/v1/evidence/{eid}", custodian)
     rec = json.loads(body)
     (a.out / "evidence_record.json").write_text(json.dumps(rec, indent=2, default=str))
-    run.record("8 durable record retrieved", "CONFIRMED_COMMITMENT", rec.get("registry_status"),
-               st == 200 and rec.get("registry_status") == "CONFIRMED_COMMITMENT",
+    run.record("8 durable record retrieved", expect_status, rec.get("registry_status"),
+               st == 200 and rec.get("registry_status") == expect_status,
                batch=rec.get("batch"), intents=[(i["subject_type"], i["state"]) for i in rec["registry_intents"]])
 
     # tenant isolation
@@ -190,17 +198,41 @@ def main() -> int:
 
     # 10. independent verification (separate process, own trust, own chain reads)
     code, rep = verify_cli(pkg_path, a.trust, a.out / "verify_original.json")
-    run.record("10 independent verifier", "VERIFIED/0", f"{rep.get('disposition')}/{code}",
-               code == 0 and rep.get("disposition") == "VERIFIED",
-               checks={c["id"]: c["outcome"] for c in rep.get("checks", [])})
+    if genuine:
+        run.record("10 independent verifier (genuine anchoring)", "VERIFIED/0", f"{rep.get('disposition')}/{code}",
+                   code == 0 and rep.get("genuine_anchoring") is True,
+                   checks={c["id"]: c["outcome"] for c in rep.get("checks", [])})
+    else:
+        run.record("10a [TEST DOUBLE] default profile cannot claim genuine anchoring", "INCONCLUSIVE/2",
+                   f"{rep.get('disposition')}/{code}", code == 2 and rep.get("genuine_anchoring") is False,
+                   checks={c["id"]: c["outcome"] for c in rep.get("checks", [])})
+        code, rep = verify_cli(pkg_path, a.trust, a.out / "verify_original_simulated.json", "--profile",
+                               "simulated-anchor")
+        run.record("10b [TEST DOUBLE] simulated-anchor profile", "VERIFIED_SIMULATED/4",
+                   f"{rep.get('disposition')}/{code}", code == 4 and rep.get("genuine_anchoring") is False,
+                   checks={c["id"]: c["outcome"] for c in rep.get("checks", [])})
+        lie = json.loads(a.trust.read_text())
+        for n in lie["networks"]:
+            n["kind"] = "GENUINE"
+        lp = a.out / "trust_double_declared_genuine.json"
+        lp.write_text(json.dumps(lie))
+        code, rep = verify_cli(pkg_path, lp, a.out / "verify_double_declared_genuine.json")
+        run.record("10c [TEST DOUBLE] network falsely declared GENUINE is rejected", "FAILED/1",
+                   f"{rep.get('disposition')}/{code}", code == 1 and any(
+                       c["outcome"] == "UNTRUSTED" and c["reason"] == "SIMULATED_NETWORK_DECLARED_GENUINE"
+                       for c in rep.get("checks", [])))
 
     # 11. outcome displayed by the frontend comes from this API (producer-hosted diagnostic run)
     st, body, _ = run.http("POST", f"/api/v1/packages/{pid}/verify", custodian)
     vr = json.loads(body)
-    run.record("11 verification outcome available to frontend", "VERIFIED", vr.get("disposition"),
-               st == 200 and vr.get("disposition") == "VERIFIED", host_kind=vr.get("host_kind"))
+    want = "VERIFIED" if genuine else "VERIFIED_SIMULATED"
+    run.record("11 verification outcome available to frontend", want, vr.get("disposition"),
+               st == 200 and vr.get("disposition") == want and vr.get("genuine_anchoring") is genuine,
+               host_kind=vr.get("host_kind"), profile=vr.get("profile"))
 
     # 12. deliberately modified copies are rejected
+    prof = () if genuine else ("--profile", "simulated-anchor")
+
     def tampered(name: str, mutate) -> Path:
         dst = a.out / f"tampered_{name}.zip"
         with zipfile.ZipFile(pkg_path) as zin, zipfile.ZipFile(dst, "w") as zout:
@@ -208,20 +240,20 @@ def main() -> int:
                 zout.writestr(info, mutate(info.filename, zin.read(info.filename)))
         return dst
     flip = lambda f, b: (b[:-2] + bytes([b[-2] ^ 1]) + b[-1:]) if f == "evidence/original.bin" else b  # noqa: E731
-    code, rep = verify_cli(tampered("evidence", flip), a.trust, a.out / "verify_tampered_evidence.json")
+    code, rep = verify_cli(tampered("evidence", flip), a.trust, a.out / "verify_tampered_evidence.json", *prof)
     run.record("12a modified evidence rejected", "FAILED/1", f"{rep.get('disposition')}/{code}",
                code == 1 and rep.get("disposition") == "FAILED")
 
     def rewrite_raw(f, b):
         return b.replace(b"198.51.100.23", b"198.51.100.24") if f == "evidence/original.bin" else b
-    code, rep = verify_cli(tampered("evidence_resealed_inventory", rewrite_raw), a.trust, a.out / "verify_t2.json")
+    code, rep = verify_cli(tampered("evidence_resealed_inventory", rewrite_raw), a.trust, a.out / "verify_t2.json", *prof)
     run.record("12b modified evidence with consistent length rejected", "FAILED/1", f"{rep.get('disposition')}/{code}",
                code == 1)
     untrusted = json.loads(a.trust.read_text())
     untrusted["signing_keys"] = [k for k in untrusted["signing_keys"] if k["purpose"] != "MANIFEST"]
     ut = a.out / "trust_without_manifest_key.json"
     ut.write_text(json.dumps(untrusted))
-    code, rep = verify_cli(pkg_path, ut, a.out / "verify_untrusted.json")
+    code, rep = verify_cli(pkg_path, ut, a.out / "verify_untrusted.json", *prof)
     run.record("12c unknown signer is UNTRUSTED not VERIFIED", "FAILED/1", f"{rep.get('disposition')}/{code}",
                code == 1 and any(c["id"] == "manifest_signer_trust" and c["outcome"] == "UNTRUSTED"
                                  for c in rep.get("checks", [])))
@@ -229,7 +261,7 @@ def main() -> int:
     shutil.copy(pkg_path, traversal)
     with zipfile.ZipFile(traversal, "a") as z:
         z.writestr("../escape.txt", b"x")
-    code, rep = verify_cli(traversal, a.trust, a.out / "verify_traversal.json")
+    code, rep = verify_cli(traversal, a.trust, a.out / "verify_traversal.json", *prof)
     run.record("12d path traversal package rejected before extraction", "FAILED/1",
                f"{rep.get('disposition')}/{code}", code == 1 and not (a.out.parent / "escape.txt").exists())
 
@@ -239,7 +271,7 @@ def main() -> int:
         n["rpc_url"] = "http://127.0.0.1:9"
     dt_ = a.out / "trust_rpc_unreachable.json"
     dt_.write_text(json.dumps(dead))
-    code, rep = verify_cli(pkg_path, dt_, a.out / "verify_rpc_unavailable.json")
+    code, rep = verify_cli(pkg_path, dt_, a.out / "verify_rpc_unavailable.json", *prof)
     run.record("13a chain unavailable -> INCONCLUSIVE", "INCONCLUSIVE/2", f"{rep.get('disposition')}/{code}",
                code == 2 and rep.get("disposition") == "INCONCLUSIVE")
     if a.registry_control:
@@ -259,7 +291,7 @@ def main() -> int:
                    "AMBIGUOUS|MANUAL_REVIEW", d2.get("state"), d2.get("state") in ("AMBIGUOUS", "MANUAL_REVIEW"),
                    reason=d2.get("reason"))
     summary = {"steps": len(run.steps), "failures": run.failures, "registry_upstream": upstream,
-               "genuine_compellio": ready["dependencies"]["registry"].get("genuine_compellio"),
+               "genuine_compellio": genuine,
                "evidence_id": eid, "intent_id": iid, "package_id": pid,
                "statement": ("TEST DOUBLE run: demonstrates product logic only; not genuine Compellio evidence."
                              if upstream == "UP_TEST_DOUBLE" else "Upstream reported as genuine by readiness.")}

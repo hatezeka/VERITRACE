@@ -31,7 +31,7 @@ python3 scripts/e2e_workflow.py --credentials /var/tmp/veritrace-lab/credentials
 ```
 
 ```bash
-PYTHONPATH=src python3 -m pytest -q tests                      # 144 tests (real PostgreSQL + TEST DOUBLE)
+PYTHONPATH=src python3 -m pytest -q tests                      # 153 tests (real PostgreSQL + TEST DOUBLE)
 node tests/ui/console_walkthrough.mjs /var/tmp/veritrace-lab/credentials.json /tmp/ui   # Playwright + Chrome
 ```
 
@@ -43,17 +43,21 @@ Start the pinned Registry `341ddd7a` and Anvil as documented in `infrastructure/
 VERITRACE_REGISTRY_BASE_URL=http://127.0.0.1:26060
 VERITRACE_RPC_URL=http://127.0.0.1:28545
 VERITRACE_CHAIN_ID=31337
+VERITRACE_UPSTREAM_KIND=GENUINE_LAB
 ```
 
-Run `scripts/lab-up.sh start`, submit one evidence item and register it. Run `PYTHONPATH=src python3 -m veritrace registry pin-code --tar-id <TAR>`, review the code hash, and add `VERITRACE_EXPECTED_TAR_CODE_SHA256=<hash>` to `upstream.env`. Restart, then re-run `scripts/e2e_workflow.py` without `--registry-control`. Until the code hash is pinned, commitments stay in `MANUAL_REVIEW` (`INDETERMINATE:UNPINNED`), never `VERIFIED`.
+Run `scripts/lab-up.sh start`, submit one evidence item and register it. Run `PYTHONPATH=src python3 -m veritrace registry pin-code --tar-id <TAR>`, review the code hash, and add `VERITRACE_EXPECTED_TAR_CODE_SHA256=<hash>` to `upstream.env`. Restart, then re-run `scripts/e2e_workflow.py --require-genuine` without `--registry-control`. Until the code hash is pinned, commitments stay in `MANUAL_REVIEW` (`INDETERMINATE:UNPINNED`), never `VERIFIED`.
 
 ## Independent verification
 
 ```bash
-PYTHONPATH=src python3 -m veritrace_verify verify package.zip --trust trust.json [--offline] [--profile local-integrity]
+PYTHONPATH=src python3 -m veritrace_verify verify package.zip --trust trust.json [--offline] \
+  [--profile anchored|simulated-anchor|local-integrity]
 ```
 
-Exit codes: 0 VERIFIED, 1 FAILED (any required INVALID or UNTRUSTED), 2 INCONCLUSIVE (any required MISSING, UNAVAILABLE or INDETERMINATE), 3 trust configuration error, 64 usage. These are laboratory codes; P24 owns the final ones. The verifier never imports the producer application and reads the chain itself.
+Exit codes: 0 VERIFIED, 1 FAILED (any required INVALID or UNTRUSTED), 2 INCONCLUSIVE (any required MISSING, UNAVAILABLE or INDETERMINATE), 3 trust configuration error, 4 VERIFIED_SIMULATED, 64 usage.
+
+**Test-double boundary (PUB-01).** Every trust network declares `"kind": "GENUINE"` or `"TEST_DOUBLE"`. Under the default `anchored` profile, only a network declared `GENUINE` can anchor; a TEST_DOUBLE or undeclared network gives INCONCLUSIVE. `--profile simulated-anchor` accepts a TEST_DOUBLE network but returns `VERIFIED_SIMULATED` (exit 4, `genuine_anchoring: false`). An RPC that identifies itself as a test double behind a `GENUINE` declaration is UNTRUSTED. On the application side, `VERITRACE_UPSTREAM_KIND` is mandatory whenever a Registry is configured. `CONFIRMED_COMMITMENT` appears only for the declared genuine laboratory, and test-double results are `SIMULATED_COMMITMENT_TEST_DOUBLE`. These are laboratory codes; P24 owns the final ones. The verifier never imports the producer application and reads the chain itself.
 
 ## Known limitations
 

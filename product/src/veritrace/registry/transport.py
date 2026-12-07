@@ -79,6 +79,7 @@ class Rpc:
         self.url = url
         self.timeout = timeout
         self._id = 0
+        self.test_double_observed = False  # set if any response self-identifies as a TEST DOUBLE
 
     def call(self, method: str, params: list):
         if method not in self.READ_METHODS:
@@ -86,6 +87,8 @@ class Rpc:
         self._id += 1
         payload = json.dumps({"jsonrpc": "2.0", "id": self._id, "method": method, "params": params}).encode()
         ex = http_request(self.url, "POST", "", payload, content_type="application/json", timeout=self.timeout)
+        if ex.headers and ex.headers.get("x-test-double"):
+            self.test_double_observed = True
         if ex.outcome != "RESPONDED" or ex.status != 200:
             raise RpcUnavailable(f"{method}: {ex.outcome} {ex.status} {ex.error}")
         try:

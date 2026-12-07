@@ -233,13 +233,13 @@ class EvidenceService:
     def list(self, tenant_id: str, *, limit: int = 100) -> list[dict]:
         with self.db.tenant_tx(tenant_id) as t:
             rows = t.q("SELECT e.evidence_id, e.source_id, e.media_type, e.original_name, e.raw_sha256, e.size_bytes,"
-                       " e.state, e.received_at, e.sealed_at, i.state AS registry_state, i.intent_id "
+                       " e.state, e.received_at, e.sealed_at, i.state AS registry_state, i.upstream_kind, i.intent_id "
                        "FROM vt.evidence e LEFT JOIN vt.reg_intent i ON i.subject_type = 'EVIDENCE_MANIFEST' "
                        "AND i.subject_id = (SELECT m.manifest_id FROM vt.manifest m WHERE m.evidence_id = e.evidence_id) "
                        "ORDER BY e.received_at DESC LIMIT $1", min(max(limit, 1), 500))
         for r in rows:
             r["raw_sha256"] = r["raw_sha256"].hex()
-            r["registry_status"] = registry_status(r.pop("registry_state"))
+            r["registry_status"] = registry_status(r.pop("registry_state"), r.get("upstream_kind"))
         return rows
 
     def detail(self, tenant_id: str, evidence_id: str) -> dict:
@@ -263,7 +263,7 @@ class EvidenceService:
                               "WHERE m.manifest_id = $1", man["manifest_id"])
                 subj = [man["manifest_id"]] + ([batch["batch_id"]] if batch else [])
                 intents = t.q("SELECT intent_id, subject_type, subject_id, state, reason, tar_id, registry_version, "
-                              "created_at, updated_at FROM vt.reg_intent WHERE subject_id = ANY($1::uuid[]) "
+                              "upstream_kind, created_at, updated_at FROM vt.reg_intent WHERE subject_id = ANY($1::uuid[]) "
                               "ORDER BY created_at", tuple(subj))
         out = {k: ev[k] for k in ("evidence_id", "source_id", "stream_id", "epoch", "media_type", "original_name",
                                   "size_bytes", "state", "received_at", "acquired_at", "sealed_at", "published_at")}
@@ -277,12 +277,23 @@ class EvidenceService:
         out["batch"] = None if batch is None else {**batch, "root": batch["root"].hex()}
         out["registry_intents"] = intents
         primary = next((i for i in intents if i["subject_type"] == "EVIDENCE_MANIFEST"), None)
-        out["registry_status"] = registry_status(primary["state"] if primary else None)
+        out["registry_status"] = registry_status(primary["state"] if primary else None,
+                                                 primary["upstream_kind"] if primary else None)
+        for i in intents:
+            i["genuine_anchor"] = i["state"] == "VERIFIED" and i["upstream_kind"] == "GENUINE_LAB"
         return out
 
 
-def registry_status(intent_state: str | None) -> str:
-    """Evidence-level presentation of SM-04 states (canonical states stay on the intent)."""
+def registry_status(intent_state: str | None, upstream_kind: str | None = None) -> str:
+    """Evidence-level presentation of SM-04 states (canonical states stay on the intent).
+
+    PUB-01: CONFIRMED_COMMITMENT is reserved for a commitment verified against a declared genuine
+    laboratory. A TEST DOUBLE result is SIMULATED, and a result recorded before the upstream kind
+    was tracked is never presented as confirmed.
+    """
+    if intent_state == "VERIFIED" and upstream_kind != "GENUINE_LAB":
+        return "SIMULATED_COMMITMENT_TEST_DOUBLE" if upstream_kind == "TEST_DOUBLE" else \
+            "UNDECLARED_UPSTREAM_NOT_CONFIRMED"
     return {
         None: "LOCAL_ONLY",
         "QUEUED": "PENDING_REGISTRATION", "LEASED": "PENDING_REGISTRATION", "SUBMITTED": "PENDING_VERIFICATION",
