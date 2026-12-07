@@ -1,0 +1,141 @@
+{
+ "run": "P04.03L",
+ "utc_start": "2026-12-07T09:06:16Z",
+ "utc_end": "2026-12-07T09:13:47Z",
+ "results": {
+  "E1": {
+   "cases": 20,
+   "created": 19,
+   "registry_eq_chain": 19,
+   "registry_eq_root_slice": 19,
+   "registry_eq_transmitted": 18,
+   "registry_eq_jcs_where_reference": "2/12",
+   "raw_equals_canonical_route": 19,
+   "raw_route_eq_root_slice": 19,
+   "verdict": "ROOT_SLICE_SHA256_CONFIRMED"
+  },
+  "E2": {
+   "writes": {
+    "empty-body": 400,
+    "malformed": 400,
+    "text-plain": 415,
+    "no-content-type": 415,
+    "root-null": 400,
+    "root-number": 201,
+    "root-array": 201,
+    "trailing-garbage": 400,
+    "deep-nesting-65": 400,
+    "size-1MiB": 201,
+    "size-29MB": 201,
+    "size-31MB": null
+   },
+   "writes_with_chain_side_effect": [
+    "root-number",
+    "root-array",
+    "size-1MiB",
+    "size-29MB"
+   ],
+   "reads": {
+    "get-unknown-urn": 404,
+    "version-no-colon": 400,
+    "version-not-number": 400,
+    "receipt-short": 404,
+    "receipt-absent": 404,
+    "put-unknown": 404
+   }
+  },
+  "E3": {
+   "silent_success_without_commitment": [
+    "rpc_down",
+    "revert"
+   ],
+   "registry_versions": 4,
+   "chain_versions": 2,
+   "uncommitted_registry_versions": [
+    2,
+    3
+   ],
+   "index_binding_broken": [
+    2,
+    3,
+    4
+   ],
+   "create_while_rpc_down_status": 500
+  },
+  "E4": {
+   "rows": [
+    {
+     "marker_tars": 10,
+     "stored_payload_files": 38,
+     "status": 200,
+     "result_count": 10,
+     "response_bytes": 2691,
+     "latency_ms": [
+      122.4,
+      96.4,
+      111.7
+     ]
+    },
+    {
+     "marker_tars": 40,
+     "stored_payload_files": 68,
+     "status": 200,
+     "result_count": 40,
+     "response_bytes": 10791,
+     "latency_ms": [
+      87.1,
+      81.7,
+      75.6
+     ]
+    },
+    {
+     "marker_tars": 80,
+     "stored_payload_files": 108,
+     "status": 200,
+     "result_count": 80,
+     "response_bytes": 21591,
+     "latency_ms": [
+      85.6,
+      97.8,
+      90.8
+     ]
+    }
+   ],
+   "match_all_count": 105,
+   "paging_parameters_honoured": false
+  },
+  "E5": {
+   "creates_201": 1,
+   "deploy_txs": 1,
+   "index_rows_after_creates": 1,
+   "updates_2xx": 6,
+   "push_txs_success": 2,
+   "chain_versions": 3,
+   "index_versions_for_tar": [
+    1,
+    2
+   ],
+   "duplicate_versions": [],
+   "lost_index_rows": 0
+  },
+  "E6": {
+   "object": {
+    "status": 201,
+    "checksum": "0x015ABD7F5CC57A2DD94B7590F04AD8084273905EE33EC5CEBEAE62276A97F862"
+   },
+   "string_containing_json": {
+    "status": 201,
+    "checksum": "0x015ABD7F5CC57A2DD94B7590F04AD8084273905EE33EC5CEBEAE62276A97F862"
+   },
+   "distinct_inputs_same_commitment": true,
+   "string_plain": {
+    "status": 201
+   },
+   "subsequent_read_status": 500,
+   "subsequent_create_status": 500
+  },
+  "E7": {
+   "harness_error": "RuntimeError: bcbcti exited with -6"
+  }
+ }
+}

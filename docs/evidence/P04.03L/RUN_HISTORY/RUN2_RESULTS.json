@@ -1,0 +1,172 @@
+{
+ "run": "P04.03L",
+ "utc_start": "2026-12-07T09:14:15Z",
+ "utc_end": "2026-12-07T09:21:58Z",
+ "results": {
+  "E1": {
+   "cases": 20,
+   "created": 19,
+   "registry_eq_chain": 19,
+   "registry_eq_root_slice": 19,
+   "registry_eq_transmitted": 18,
+   "registry_eq_jcs_where_reference": "2/12",
+   "raw_equals_canonical_route": 19,
+   "raw_route_eq_root_slice": 19,
+   "verdict": "ROOT_SLICE_SHA256_CONFIRMED"
+  },
+  "E2": {
+   "writes": {
+    "empty-body": 400,
+    "malformed": 400,
+    "text-plain": 415,
+    "no-content-type": 415,
+    "root-null": 400,
+    "root-number": 201,
+    "root-array": 201,
+    "trailing-garbage": 400,
+    "deep-nesting-65": 400,
+    "size-1MiB": 201,
+    "size-29MB": 201,
+    "size-31MB": null
+   },
+   "writes_with_chain_side_effect": [
+    "root-number",
+    "root-array",
+    "size-1MiB",
+    "size-29MB"
+   ],
+   "reads": {
+    "get-unknown-urn": 404,
+    "version-no-colon": 400,
+    "version-not-number": 400,
+    "receipt-short": 404,
+    "receipt-absent": 404,
+    "put-unknown": 404
+   }
+  },
+  "E3": {
+   "silent_success_without_commitment": [
+    "rpc_down",
+    "revert"
+   ],
+   "registry_versions": 4,
+   "chain_versions": 2,
+   "uncommitted_registry_versions": [
+    2,
+    3
+   ],
+   "index_binding_broken": [
+    2,
+    3,
+    4
+   ],
+   "create_while_rpc_down_status": 500
+  },
+  "E4": {
+   "rows": [
+    {
+     "marker_tars": 10,
+     "stored_payload_files": 38,
+     "status": 200,
+     "result_count": 10,
+     "response_bytes": 2691,
+     "latency_ms": [
+      117.4,
+      131.6,
+      90.6
+     ]
+    },
+    {
+     "marker_tars": 40,
+     "stored_payload_files": 68,
+     "status": 200,
+     "result_count": 40,
+     "response_bytes": 10791,
+     "latency_ms": [
+      99.8,
+      69.8,
+      72.1
+     ]
+    },
+    {
+     "marker_tars": 80,
+     "stored_payload_files": 108,
+     "status": 200,
+     "result_count": 80,
+     "response_bytes": 21591,
+     "latency_ms": [
+      114.3,
+      126.9,
+      89.8
+     ]
+    }
+   ],
+   "match_all_count": 105,
+   "paging_parameters_honoured": false
+  },
+  "E5": {
+   "creates_201": 2,
+   "deploy_txs": 2,
+   "index_rows_after_creates": 1,
+   "updates_2xx": 0,
+   "push_txs_success": 0,
+   "chain_versions": 1,
+   "index_versions_for_tar": [],
+   "duplicate_versions": [],
+   "update_response_versions": [],
+   "payload_files": 8,
+   "index_rows_final": 1,
+   "duplicate_response_versions": [],
+   "orphan_payload_files": 7,
+   "acknowledged_but_lost_updates": 1,
+   "lost_index_rows": 1
+  },
+  "E6": {
+   "object": {
+    "status": 201,
+    "checksum": "0x015ABD7F5CC57A2DD94B7590F04AD8084273905EE33EC5CEBEAE62276A97F862"
+   },
+   "string_containing_json": {
+    "status": 201,
+    "checksum": "0x015ABD7F5CC57A2DD94B7590F04AD8084273905EE33EC5CEBEAE62276A97F862"
+   },
+   "distinct_inputs_same_commitment": true,
+   "string_plain": {
+    "status": 201
+   },
+   "subsequent_read_status": 500,
+   "subsequent_create_status": 500
+  },
+  "E7": {
+   "submit_status": 202,
+   "polls": 4,
+   "terminal_status": {
+    "status": "complete",
+    "success_count": 1,
+    "failure_count": 0,
+    "pending_count": 0
+   },
+   "manifest_status": 200,
+   "manifest_contains_indicator": true,
+   "object_status": 500,
+   "chain_deployments": 1,
+   "tar_bindings": [
+    {
+     "address": "0xd0141e899a65c95a556fe2b27e5982a6de7fdd7a",
+     "registry_raw_status": 200,
+     "payload_sha256": "ecba95f295b45d188eb6baae4641d7dee49695953e4ba2bf70db35e34b34ebaa",
+     "chain_checksum": "ecba95f295b45d188eb6baae4641d7dee49695953e4ba2bf70db35e34b34ebaa",
+     "payload_mentions_indicator": false
+    }
+   ],
+   "t01_verdict": "FAIL",
+   "probes": {
+    "unknown-status": 500,
+    "unknown-collection": 500,
+    "manifest-limit-0": 200,
+    "objects-match-id": 500,
+    "object-versions": 500
+   }
+  }
+ }
+}

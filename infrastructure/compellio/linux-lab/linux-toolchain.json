@@ -1,0 +1,54 @@
+{
+ "phase": "P04.03L",
+ "platform": "linux/amd64 (Ubuntu 24.04 cloud container)",
+ "dotnet": {
+  "source": "Ubuntu noble-updates archive (source-built)",
+  "packages": [
+   "aspnetcore-runtime-10.0=10.0.15-0ubuntu1~24.04.1",
+   "aspnetcore-runtime-8.0=8.0.34-0ubuntu1~24.04.1",
+   "dotnet-sdk-10.0=10.0.115-0ubuntu1~24.04.1",
+   "dotnet-sdk-8.0=8.0.134-0ubuntu1~24.04.1"
+  ],
+  "runtimes": [
+   "Microsoft.NETCore.App 8.0.34",
+   "Microsoft.AspNetCore.App 8.0.34",
+   "Microsoft.NETCore.App 10.0.15",
+   "Microsoft.AspNetCore.App 10.0.15"
+  ],
+  "deviation": "Pinned Windows SDKs 8.0.428/10.0.404 (Microsoft builds) are not reachable from this environment (CDN refused by egress policy). Runtime patch versions match the pins; SDK feature band differs."
+ },
+ "registry": {
+  "repository": "https://github.com/compellio/DCAP.Web",
+  "commit": "341ddd7a9b171c89b0411ce63199cb0b41623379",
+  "lock_parity_with_windows_lab": "61/61 packages identical (version and contentHash) vs native-lab/registry-packages.lock.json",
+  "build": "dotnet restore --use-lock-file -r linux-x64; dotnet publish -c Release|Debug -r linux-x64 --self-contained false"
+ },
+ "bcbcti": {
+  "repository": "https://github.com/compellio/bcbcti",
+  "commit": "0670c345a2ebb01cdeb5ce041bb587f8a0d63871",
+  "patched": false,
+  "lock_parity_with_windows_lab": "8/8 packages identical vs native-lab/bcbcti-packages.lock.json"
+ },
+ "anvil": {
+  "repository": "https://github.com/foundry-rs/foundry",
+  "tag": "v1.5.1",
+  "commit": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+  "build": "cargo build --release --locked -p anvil",
+  "binary_sha256": "96cd2f13c035642c1bfdb5f3e20c2de53ee2899a2a3e92214044f24951d25bf8",
+  "version": "anvil Version: 1.5.1-dev",
+  "build_input_deviation": {
+   "reason": "svm-rs-builds build script fetches binaries.soliditylang.org (refused by egress policy); Anvil does not use solc.",
+   "substitute": "SVM_RELEASES_LIST_JSON = ethereum/solc-bin linux-amd64/list.json",
+   "solc_bin_commit": "5b651912c361e967adea0fb03e1073c42e401ccc",
+   "list_sha256": "a2e356d3e1c3ba31fa3a9c8ec6ee258be289fdf5e1df3379fa3ab4a48e311609"
+  },
+  "release_binary_note": "Official foundry_v1.5.1_linux_amd64.tar.gz downloaded (sha256 73640b01bd9ed29fdb4965085099371f8cf0dbbec3e2086cf54564efc4dcfe88) but publisher digest could not be authenticated here (GitHub API for third-party repositories refused); source build used instead."
+ },
+ "registry_image": {
+  "reference": "ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+  "authorization_basis": "P03.01 developer exception for the pinned Registry and Anvil standalone lab (RAM floor 5 GiB; 15 GiB available here). Lock entry deploymentApproved=false; interpretation requires developer ratification.",
+  "runtime_hardening": "--network host bound to 127.0.0.1 only, --read-only, --cap-drop ALL, no-new-privileges, tmpfs /tmp"
+ },
+ "docker": "29.9.3",
+ "python": "Python 3.13.18"
+}

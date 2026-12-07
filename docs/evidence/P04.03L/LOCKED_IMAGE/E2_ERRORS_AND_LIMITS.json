@@ -1,0 +1,162 @@
+{
+ "experiment": "P04.03L-E2",
+ "writes": [
+  {
+   "case": "empty-body",
+   "request_bytes": 0,
+   "status": 400,
+   "content_type": "application/problem+json; charset=utf-8",
+   "elapsed_ms": 1.6,
+   "new_blocks": 0,
+   "transport_error": null,
+   "body_prefix": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"\":[\"A non-empty request body is required.\"],\"tarPayload\":[\"The tarPayload field is required.\"]},\"traceId\":\"00-318e3815eb93da853aaf81418157e934-e1c00c453fa08e71-00\"}"
+  },
+  {
+   "case": "malformed",
+   "request_bytes": 5,
+   "status": 400,
+   "content_type": "application/problem+json; charset=utf-8",
+   "elapsed_ms": 2.3,
+   "new_blocks": 0,
+   "transport_error": null,
+   "body_prefix": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"$\":[\"Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. Path: $ | LineNumber: 0 | BytePositionInL"
+  },
+  {
+   "case": "text-plain",
+   "request_bytes": 7,
+   "status": 415,
+   "content_type": "application/problem+json; charset=utf-8",
+   "elapsed_ms": 3.2,
+   "new_blocks": 0,
+   "transport_error": null,
+   "body_prefix": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.16\",\"title\":\"Unsupported Media Type\",\"status\":415,\"traceId\":\"00-b55cb4dd748e6a1385b3141620e29ca4-19e4685009449f3a-00\"}"
+  },
+  {
+   "case": "no-content-type",
+   "request_bytes": 7,
+   "status": 415,
+   "content_type": "application/problem+json; charset=utf-8",
+   "elapsed_ms": 1.0,
+   "new_blocks": 0,
+   "transport_error": null,
+   "body_prefix": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.16\",\"title\":\"Unsupported Media Type\",\"status\":415,\"traceId\":\"00-23a061dd77642d8ab724f61cd8576ff8-b477a03bb52004fe-00\"}"
+  },
+  {
+   "case": "root-null",
+   "request_bytes": 4,
+   "status": 400,
+   "content_type": "application/problem+json; charset=utf-8",
+   "elapsed_ms": 1.1,
+   "new_blocks": 0,
+   "transport_error": null,
+   "body_prefix": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"\":[\"A non-empty request body is required.\"],\"tarPayload\":[\"The tarPayload field is required.\"]},\"traceId\":\"00-15e529d06574b130e95f61df488da2f6-cb6e65546af12b64-00\"}"
+  },
+  {
+   "case": "root-number",
+   "request_bytes": 2,
+   "status": 201,
+   "content_type": "application/json; charset=utf-8",
+   "elapsed_ms": 4013.1,
+   "new_blocks": 1,
+   "transport_error": null,
+   "body_prefix": "{\"id\":\"urn:tar:eip155.31337:0x3aa5ebb10dc797cac828524e59a333d0a371443c\",\"receipt\":\"d46d2799-4c86-42fd-a0f4-b9d39eacf65b\",\"data\":42,\"checksum\":\"0x73475CB40A568E8DA8A045CED110137E159F890AC4DA883B6B17DC651B3A8049\",\"version\":1,\"_sdHashes\":null}"
+  },
+  {
+   "case": "root-array",
+   "request_bytes": 5,
+   "status": 201,
+   "content_type": "application/json; charset=utf-8",
+   "elapsed_ms": 4012.8,
+   "new_blocks": 1,
+   "transport_error": null,
+   "body_prefix": "{\"id\":\"urn:tar:eip155.31337:0xc6e7df5e7b4f2a278906862b61205850344d4e7d\",\"receipt\":\"fe3f215a-43fa-451e-83f4-99772f49100f\",\"data\":[1,2],\"checksum\":\"0x49A64717D5D4CB19952E6EAC2946415CF6879ADACF9908E7D872332D32C6E684\",\"version\":1,\"_sdHashes\":null}"
+  },
+  {
+   "case": "trailing-garbage",
+   "request_bytes": 9,
+   "status": 400,
+   "content_type": "application/problem+json; charset=utf-8",
+   "elapsed_ms": 1.5,
+   "new_blocks": 0,
+   "transport_error": null,
+   "body_prefix": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"$\":[\"'x' is invalid after a single JSON value. Expected end of data. Path: $ | LineNumber: 0 | BytePositionInLine: 8.\"],\"tarPayload\":[\"The tarPayload field is requir"
+  },
+  {
+   "case": "deep-nesting-65",
+   "request_bytes": 130,
+   "status": 400,
+   "content_type": "application/problem+json; charset=utf-8",
+   "elapsed_ms": 1.4,
+   "new_blocks": 0,
+   "transport_error": null,
+   "body_prefix": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"$\":[\"The maximum configured depth of 32 has been exceeded. Cannot read next JSON array. Path: $ | LineNumber: 0 | BytePositionInLine: 32.\"],\"tarPayload\":[\"The tarPay"
+  },
+  {
+   "case": "size-1MiB",
+   "request_bytes": 1048584,
+   "status": 201,
+   "content_type": "application/json; charset=utf-8",
+   "elapsed_ms": 4032.0,
+   "new_blocks": 1,
+   "transport_error": null,
+   "body_prefix": "{\"id\":\"urn:tar:eip155.31337:0x59b670e9fa9d0a427751af201d676719a970857b\",\"receipt\":\"647cb546-115d-4e30-8418-e3ba4d646a70\",\"data\":{\"p\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "case": "size-29MB",
+   "request_bytes": 29000008,
+   "status": 201,
+   "content_type": "application/json; charset=utf-8",
+   "elapsed_ms": 4401.7,
+   "new_blocks": 1,
+   "transport_error": null,
+   "body_prefix": "{\"id\":\"urn:tar:eip155.31337:0x4ed7c70f96b99c776995fb64377f0d4ab3b0e1c1\",\"receipt\":\"a3db3681-9198-461e-9fa6-64d52a66b7bd\",\"data\":{\"p\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "case": "size-31MB",
+   "request_bytes": 31000008,
+   "status": null,
+   "content_type": null,
+   "elapsed_ms": 43.4,
+   "new_blocks": 0,
+   "transport_error": "BrokenPipeError: [Errno 32] Broken pipe",
+   "body_prefix": ""
+  }
+ ],
+ "reads": [
+  {
+   "case": "get-unknown-urn",
+   "status": 404,
+   "content_type": "application/problem+json; charset=utf-8",
+   "body_prefix": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-5d9d27cf4cffe2bd4a0a64f9c0f083b0-8c5d2bebf2c5c500-00\"}"
+  },
+  {
+   "case": "version-no-colon",
+   "status": 400,
+   "content_type": "application/json; charset=utf-8",
+   "body_prefix": "\"NoSemicolonInId\""
+  },
+  {
+   "case": "version-not-number",
+   "status": 400,
+   "content_type": "application/json; charset=utf-8",
+   "body_prefix": "\"VersionIsNotANumber\""
+  },
+  {
+   "case": "receipt-short",
+   "status": 404,
+   "content_type": null,
+   "body_prefix": ""
+  },
+  {
+   "case": "receipt-absent",
+   "status": 404,
+   "content_type": "application/problem+json; charset=utf-8",
+   "body_prefix": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-6356866e9c161abd777c5847c942dc20-955a121070dcf53c-00\"}"
+  },
+  {
+   "case": "put-unknown",
+   "status": 404,
+   "content_type": "application/problem+json; charset=utf-8"
+  }
+ ]
+}

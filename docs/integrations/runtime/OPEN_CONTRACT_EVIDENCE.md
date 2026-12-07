@@ -125,3 +125,22 @@ All 19 original occurrences retain their prior disposition. The ten scoped nativ
 | CTI03.1 | T01 | OPEN | Manifest bindings verified for twelve records. Date-added pagination repeated boundaries, zero limit returned 200, and version filtering failed. [TAXII reads](../../evidence/P04.02.02/TAXII_READ_CONTRACT.json) |
 | CTI04.1 | T01 | OPEN | Collection and direct reads returned objects. Page boundaries repeated, match filters and the versions resource returned 500, and an older update became current on the conflict fixture. [TAXII reads](../../evidence/P04.02.02/TAXII_READ_CONTRACT.json) · [Conflict evidence](../../evidence/P04.02.02/RESULTS.json) |
 | CTI08.1 | B01 | RESOLVED_NATIVE | Patched unknown-collection reads and submission returned sanitized TAXII 404. Original upstream and selected-image closure remain open. [TAXII reads](../../evidence/P04.02.02/TAXII_READ_CONTRACT.json) · [Submission](../../evidence/P04.02.02/RESULTS.json) |
+
+### P04.03L Linux cloud laboratory and locked-image reconciliation
+
+P04.03L ran the pinned Registry source and the **locked Registry image** `ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7` against a source-built Anvil 1.5.1 on chain 31337. It also ran the unpatched BCBCTI `0670c345` on Linux. Both Registry modes produced identical experiment summaries apart from race counts and fresh identifiers. Applying the P03.01 standalone exception to this cloud lab awaits developer ratification. [P04.03L report](../../reports/P04.03L_ENGINEERING_REPORT.md)
+
+| Occurrence | Previous | P04.03L | Evidence and remaining scope |
+|---|---|---|---|
+| REG01.1 | OPEN | RESOLVED_LOCKED_IMAGE | Full error and limit matrix on the locked image, including scalar-root acceptance, the 30,000,000-byte abort and unauthenticated writes. [E2](../../evidence/P04.03L/LOCKED_IMAGE/E2_ERRORS_AND_LIMITS.json) |
+| REG01.2 | OPEN | OPEN | Digest pull plus token-resolved IL equivalence (306/306 methods) and 54/55 byte-identical assemblies against the pinned source. The image is a Debug build. Authenticated builder and signature evidence remain open. [Provenance](../../evidence/P04.03L/PROVENANCE/SOURCE_TO_IMAGE.json) |
+| REG01.3, REG03.2, REG07.1, REG08.1 | RESOLVED_NATIVE | RESOLVED_LOCKED_IMAGE | Commitment = SHA-256 of the lexical root slice, 19/19. RFC 8785 matches 2/12. The canonicalized route equals raw. J01 values are byte-identical to P04.01. [E1](../../evidence/P04.03L/LOCKED_IMAGE/E1_CHECKSUM_REPRESENTATION.json) |
+| REG02.1, REG05.1, REG10.1, REG11.1 | RESOLVED_NATIVE | RESOLVED_LOCKED_IMAGE | Receipt and TAR-ID parity, including percent-encoding. [E8](../../evidence/P04.03L/LOCKED_IMAGE/E8_RECEIPT_ROUTES.json) |
+| REG03.1 | OPEN | RESOLVED_LOCKED_IMAGE | Create with RPC down returns 500. An update with RPC down, or one reverted by a non-owner signer, returns **201 without a commitment**. [E3](../../evidence/P04.03L/LOCKED_IMAGE/E3_CHAIN_FAILURE.json) |
+| REG04.1 | RESOLVED_NATIVE | RESOLVED_LOCKED_IMAGE, contract corrected | `index = version − 1` holds only in a history without silent failures. After E3, Registry v4 sits at chain index 1. Verifiers must bind by checksum lookup. |
+| REG06.1 | OPEN | OPEN | No paging, substring semantics, O(N) re-read; about 75–130 ms up to 108 payloads. An approved sizing envelope is still required. [E4](../../evidence/P04.03L/LOCKED_IMAGE/E4_FIND_BOUNDS.json) |
+| CTI01.1, CTI01.2 | OPEN | OPEN | Not exercised. |
+| CTI02.1, CTI03.1, CTI04.1 | OPEN | OPEN | Unpatched upstream on Linux: unknown status returns 500 with an empty body; `limit=0` returns 200 `{"more":true}`; `match[id]` and `versions` return 500; object GET is not implemented. The BCBCTI image tag does not match the pin. [E7](../../evidence/P04.03L/LOCKED_IMAGE/E7_BCBCTI.json) |
+| CTI08.1 | RESOLVED_NATIVE (patched) | unchanged | Unpatched upstream on Linux still returns 500. |
+
+Totals: 12 scoped resolutions and 7 open. Historical dispositions and their evidence are retained unchanged above.
