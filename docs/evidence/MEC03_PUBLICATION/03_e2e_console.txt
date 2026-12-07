@@ -1,0 +1,42 @@
+[PASS] 1 application ready: expected=200 observed=200
+[PASS] 2a unauthenticated product API refused: expected=401 observed=401
+[PASS] login lab-alpha/forensic: expected=200 observed=200
+[PASS] login lab-alpha/custodian: expected=200 observed=200
+[PASS] login lab-alpha/orgadmin: expected=200 observed=200
+[PASS] login lab-alpha/auditor: expected=200 observed=200
+[PASS] login lab-bravo/custodian: expected=200 observed=200
+[PASS] 3 submit unknown synthetic evidence: expected=201 observed=201
+[PASS] 3b custodian lacks CAP-06-01 submit: expected=403 observed=403
+[PASS] 4-5 persisted, sealed, chained: expected=PUBLISHED observed=PUBLISHED
+[PASS] 4b exact bytes retrievable: expected=a868de3c28f2d07a4431012a32b0008891fed5e1f595517914e37b971856cace observed=a868de3c28f2d07a4431012a32b0008891fed5e1f595517914e37b971856cace
+[PASS] 6 commitment requested through gateway: expected=202 observed=202
+[PASS] 7 commitment independently verified on chain [TEST DOUBLE]: expected=VERIFIED observed=VERIFIED
+[PASS] 8 durable record retrieved: expected=SIMULATED_COMMITMENT_TEST_DOUBLE observed=SIMULATED_COMMITMENT_TEST_DOUBLE
+[PASS] T1 other tenant cannot see evidence: expected=404 observed=404
+[PASS] T2 other tenant cannot see intent: expected=404 observed=404
+[PASS] 9a package prepared: expected=201 observed=201
+[PASS] 9b download refused before approval: expected=409 observed=409
+[PASS] 9c requester cannot approve (CAP-23-02 approve not granted): expected=404 observed=404
+[PASS] 9d distinct organization administrator approves: expected=200 observed=200
+[PASS] 9e package released: expected=200 observed=200
+[PASS] 10a [TEST DOUBLE] default profile cannot claim genuine anchoring: expected=INCONCLUSIVE/2 observed=INCONCLUSIVE/2
+[PASS] 10b [TEST DOUBLE] simulated-anchor profile: expected=VERIFIED_SIMULATED/4 observed=VERIFIED_SIMULATED/4
+[PASS] 10c [TEST DOUBLE] network falsely declared GENUINE is rejected: expected=FAILED/1 observed=FAILED/1
+[PASS] 11 verification outcome available to frontend: expected=VERIFIED_SIMULATED observed=VERIFIED_SIMULATED
+[PASS] 12a modified evidence rejected: expected=FAILED/1 observed=FAILED/1
+[PASS] 12b modified evidence with consistent length rejected: expected=FAILED/1 observed=FAILED/1
+[PASS] 12c unknown signer is UNTRUSTED not VERIFIED: expected=FAILED/1 observed=FAILED/1
+[PASS] 12d path traversal package rejected before extraction: expected=FAILED/1 observed=FAILED/1
+[PASS] 13a chain unavailable -> INCONCLUSIVE: expected=INCONCLUSIVE/2 observed=INCONCLUSIVE/2
+[PASS] 13b [TEST DOUBLE] Registry 201 without chain commitment is never VERIFIED: expected=AMBIGUOUS|MANUAL_REVIEW observed=AMBIGUOUS
+{
+  "steps": 31,
+  "failures": 0,
+  "registry_upstream": "UP_TEST_DOUBLE",
+  "genuine_compellio": false,
+  "evidence_id": "bc9302b2-44c3-4eb2-9141-6c8632915c34",
+  "intent_id": "682db33c-53c5-4c18-b5ab-6387a3639dc8",
+  "package_id": "fadb81ce-7d1b-4405-afde-4f4537515adc",
+  "statement": "TEST DOUBLE run: demonstrates product logic only; not genuine Compellio evidence."
+}
+e2e exit=0
