@@ -177,3 +177,31 @@ The producer-hosted diagnostic run scopes keys to the calling principal's own te
 - Validity periods are not bound, so a key's activation and revocation times are not checked.
 - The gateway and verifier carry identical Keccak-256 copies.
 - PD-04 (production key policy) is open; no production key-management approval is implied.
+
+## 10. Amendments at MEC04.01
+
+**Key trust.** Trust v1 key entries also need `key_state` (`ACTIVE`, `RETIRED` or `REVOKED`), taken from
+`vt.keyref` by `export-trust`.
+
+| Condition | Outcome |
+|---|---|
+| Not ACTIVE | UNTRUSTED `KEY_NOT_ACTIVE` |
+| `key_state` missing | INDETERMINATE `KEY_STATE_NOT_DECLARED` |
+| Any of `valid_from`, `valid_until`, `revoked_at` present | INDETERMINATE `TRUSTED_TIME_UNAVAILABLE` (no trusted signing time; package timestamps are never trusted) |
+| Key listed for a different purpose | UNTRUSTED `KEY_PURPOSE_MISMATCH` |
+| Disagreeing entries for one key and purpose | INDETERMINATE `CONFLICTING_KEY_METADATA` |
+
+Full validity-period support awaits PD-04.
+
+**F11 and F12 (correction).** The creation-code digest and the constructor checksum offset are now
+**OBSERVED**. 22 preserved genuine creation transactions (P04.01, P04.02.01, P04.02.02) carry the 8,690-byte
+creation code with SHA-256 `e3da2f68…`. Each is followed by a constructor checksum equal to its
+`Updated(0, …)` event (`test_genuine_creation_inputs_match_the_pinned_creation_digest`). The earlier
+"source-derived only" label was incomplete. Confirmation at calibration in the new laboratory is still
+expected.
+
+**Keccak-256.** Qualified against independent references (MEC04.01 report §3). F1 and F6 (topic and
+selectors) equal the genuine Anvil `web3_sha3` values.
+
+**Database.** Migration 0004 restores `EXECUTE` on `vt.admin_tenant_by_slug(text)` for `veritrace_owner`
+only (DEF-PUB-01). It changes neither the workflow nor any verification rule.

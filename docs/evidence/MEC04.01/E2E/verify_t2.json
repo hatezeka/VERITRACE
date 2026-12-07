@@ -1,0 +1,355 @@
+{
+  "schema": "veritrace-lab.verification-report/v0",
+  "verifier": {
+    "name": "veritrace_verify",
+    "version": "0.4.0.dev0+mec04",
+    "source_sha256": "d44217a727bbd6e36123232f9ee3822ae7571a3951210b9c3ef3afd4531082fd",
+    "independent_of_producer": true
+  },
+  "package": {
+    "path": "/home/claude/veritrace/docs/evidence/MEC04.01/E2E/tampered_evidence_resealed_inventory.zip",
+    "sha256": "fd1a9245ebd5d61d4011ab6534cd11771b2bd30bc7344cd019d683cbb1aa1f8d"
+  },
+  "trust_configuration_sha256": "f759bc9aef6b356092d792869f7c53695863a806b26b440c809806fcfd8705a0",
+  "profile": "simulated-anchor",
+  "offline": false,
+  "checks": [
+    {
+      "id": "package_structure",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "safe paths, no duplicates, within bounds",
+      "observed": {
+        "entries": 19
+      }
+    },
+    {
+      "id": "inventory",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "inventory is canonical RFC 8785 JSON",
+      "observed": {}
+    },
+    {
+      "id": "inventory_signature",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "Ed25519 over VERITRACE-LAB/PACKAGE/v0",
+      "observed": {
+        "key_id": "lab-package-ed25519:c0dc7ce54092a63ef9632d59"
+      }
+    },
+    {
+      "id": "component_inventory",
+      "outcome": "INVALID",
+      "reason": "CONTENT_MISMATCH",
+      "required": true,
+      "detail": "digest/size mismatch: evidence/original.bin",
+      "observed": {}
+    },
+    {
+      "id": "manifest_integrity",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "canonical manifest; H_M = SHA-256(JCS(M))",
+      "observed": {
+        "manifest_sha256": "e4daec622d926e0a640864f62d390d0649bc66ebea7168dfb18b8d2303b02f0f"
+      }
+    },
+    {
+      "id": "raw_evidence_integrity",
+      "outcome": "INVALID",
+      "reason": "CONTENT_MISMATCH",
+      "required": true,
+      "detail": "raw SHA-256 differs",
+      "observed": {
+        "sha256": null
+      }
+    },
+    {
+      "id": "manifest_signature",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "signature verifies under the supplied public key; signer trust not evaluated",
+      "observed": {
+        "key_id": "lab-manifest-ed25519:2b60a4fc94635b6928579d95",
+        "key_source": "trust configuration"
+      }
+    },
+    {
+      "id": "manifest_signer_trust",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "key listed in independent trust configuration (laboratory policy; PD-04 unresolved)",
+      "observed": {
+        "key_id": "lab-manifest-ed25519:2b60a4fc94635b6928579d95",
+        "policy": "LAB_ONLY_NOT_PD04"
+      }
+    },
+    {
+      "id": "chain_link",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "C_i = SHA-256(C_{i-1} || H_M) and checkpoint binds this manifest",
+      "observed": {
+        "position": 1.0,
+        "head": "65783ec299e2d96395eedeb776407a04c45270775a0cf92e29e6873b304c67d9"
+      }
+    },
+    {
+      "id": "chain_checkpoint_signature",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "Ed25519 over VERITRACE-LAB/CHECKPOINT/v0",
+      "observed": {}
+    },
+    {
+      "id": "chain_predecessor_history",
+      "outcome": "NOT_APPLICABLE",
+      "reason": "MATCH",
+      "required": false,
+      "detail": "package discloses one chain entry; predecessor history is withheld by scope",
+      "observed": {}
+    },
+    {
+      "id": "merkle_inclusion",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "leaf included under trusted root for the stated size and index",
+      "observed": {
+        "root": "f933f8b03a4d6a3adf4932902dc0f38b44b664514d6f5d96e50ea818008e9bd5",
+        "tree_size": 1,
+        "leaf_index": 0
+      }
+    },
+    {
+      "id": "commitment_1_evidence_manifest_payload_binding",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "submitted Registry payload binds the internal subject digest",
+      "observed": {}
+    },
+    {
+      "id": "commitment_1_evidence_manifest_registry_reported_checksum",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "retained Registry write response names this record, version 1 and the exact commitment",
+      "observed": {}
+    },
+    {
+      "id": "commitment_1_evidence_manifest_network_identity",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "network verified independently",
+      "observed": {}
+    },
+    {
+      "id": "commitment_1_evidence_manifest_event_binding",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "event verified independently",
+      "observed": {}
+    },
+    {
+      "id": "commitment_1_evidence_manifest_receipt",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "receipt verified independently",
+      "observed": {}
+    },
+    {
+      "id": "commitment_1_evidence_manifest_confirmation",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "confirmation: MATCH",
+      "observed": {
+        "chain_id": 31337,
+        "genesis_hash": "0x01c2ec31af94be3f7d9313b5108c55f5c4c6ed4f80f2f1145c9b47ed7402e8da",
+        "head": 2,
+        "code_sha256": "63e1420dcf43c2fe01bca7ce4e5490512a2b763764d76b21cc64999474f422bb",
+        "updated_logs": 1,
+        "tx_hash": "0xa1b2ecf77dcf23b1302224656d8dad0fe05e9a93cd9785375a8518341c98c39c",
+        "block_hash": "0x0c9be017c89a255ceeac8021fb3992dd022326eb8499f5b27ffc8964497a1da4",
+        "block_number": 1,
+        "log_index": 0,
+        "chain_index": 0,
+        "receipt_status": "0x1",
+        "confirmations": 2
+      }
+    },
+    {
+      "id": "commitment_1_evidence_manifest_producer_reference",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "package-supplied chain references equal the independent derivation",
+      "observed": {
+        "differences": {}
+      }
+    },
+    {
+      "id": "commitment_1_evidence_manifest_registry_crosscheck",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "Registry version, receipt and receipt-raw routes resolve to the same record and bytes",
+      "observed": {
+        "version_raw_status": 200,
+        "receipt_status": 200
+      }
+    },
+    {
+      "id": "commitment_1_evidence_manifest_upstream_kind",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "SIMULATED: TEST DOUBLE network accepted only under --profile simulated-anchor",
+      "observed": {}
+    },
+    {
+      "id": "commitment_2_merkle_batch_payload_binding",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "submitted Registry payload binds the internal subject digest",
+      "observed": {}
+    },
+    {
+      "id": "commitment_2_merkle_batch_registry_reported_checksum",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "retained Registry write response names this record, version 1 and the exact commitment",
+      "observed": {}
+    },
+    {
+      "id": "commitment_2_merkle_batch_network_identity",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "network verified independently",
+      "observed": {}
+    },
+    {
+      "id": "commitment_2_merkle_batch_event_binding",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "event verified independently",
+      "observed": {}
+    },
+    {
+      "id": "commitment_2_merkle_batch_receipt",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "receipt verified independently",
+      "observed": {}
+    },
+    {
+      "id": "commitment_2_merkle_batch_confirmation",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "confirmation: MATCH",
+      "observed": {
+        "chain_id": 31337,
+        "genesis_hash": "0x01c2ec31af94be3f7d9313b5108c55f5c4c6ed4f80f2f1145c9b47ed7402e8da",
+        "head": 2,
+        "code_sha256": "63e1420dcf43c2fe01bca7ce4e5490512a2b763764d76b21cc64999474f422bb",
+        "updated_logs": 1,
+        "tx_hash": "0xa26b8cc9ccac404bced57a94775d6064439de28c9389aaf83b502c5d2aacfe25",
+        "block_hash": "0x44be75b4e839281c798150c9e4ebaad2ba8055c0a7e0f5450588d6edf9f6d9d6",
+        "block_number": 2,
+        "log_index": 0,
+        "chain_index": 0,
+        "receipt_status": "0x1",
+        "confirmations": 1
+      }
+    },
+    {
+      "id": "commitment_2_merkle_batch_producer_reference",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "package-supplied chain references equal the independent derivation",
+      "observed": {
+        "differences": {}
+      }
+    },
+    {
+      "id": "commitment_2_merkle_batch_registry_crosscheck",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "Registry version, receipt and receipt-raw routes resolve to the same record and bytes",
+      "observed": {
+        "version_raw_status": 200,
+        "receipt_status": 200
+      }
+    },
+    {
+      "id": "commitment_2_merkle_batch_upstream_kind",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "SIMULATED: TEST DOUBLE network accepted only under --profile simulated-anchor",
+      "observed": {}
+    },
+    {
+      "id": "evidence_anchored",
+      "outcome": "VALID",
+      "reason": "MATCH",
+      "required": true,
+      "detail": "manifest committed on chain directly or through an anchored Merkle batch",
+      "observed": {
+        "via": [
+          "EVIDENCE_MANIFEST",
+          "MERKLE_BATCH"
+        ]
+      }
+    }
+  ],
+  "network_observations": [
+    {
+      "chain_id": 31337,
+      "head": 2,
+      "genesis_hash": "0x01c2ec31af94be3f7d9313b5108c55f5c4c6ed4f80f2f1145c9b47ed7402e8da",
+      "address": "0x634d0009eac0e6887a09c8cbbec461b56e14c14e",
+      "declared_kind": "TEST_DOUBLE",
+      "test_double_observed": true,
+      "effective_kind": "TEST_DOUBLE"
+    },
+    {
+      "chain_id": 31337,
+      "head": 2,
+      "genesis_hash": "0x01c2ec31af94be3f7d9313b5108c55f5c4c6ed4f80f2f1145c9b47ed7402e8da",
+      "address": "0x7a9ad7b6f72b4738c4a9108b0d8c571bd77840ad",
+      "declared_kind": "TEST_DOUBLE",
+      "test_double_observed": true,
+      "effective_kind": "TEST_DOUBLE"
+    }
+  ],
+  "disposition": "FAILED",
+  "exit_code": 1,
+  "genuine_anchoring": false,
+  "package_schema": "veritrace-lab.verification-package/v1",
+  "scope": "VERIFIED means every required check passed under the stated trust configuration: exact-byte integrity, signatures, and commitment. It does not establish source authenticity, completeness or factual correctness.",
+  "started_at": "2026-12-07T20:19:23.181653+00:00",
+  "completed_at": "2026-12-07T20:19:23.209188+00:00"
+}

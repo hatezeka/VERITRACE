@@ -83,3 +83,11 @@ laboratory rule `LAB_ANVIL_INCLUSION` is restricted to chain 31337.
 - **DEF-PUB-01** (pre-existing, low impact). The owner cannot execute `vt.admin_tenant_by_slug`. Closing it
   needs a forward-only migration that grants EXECUTE after the ownership transfer.
 - **Open key-trust findings.** No validity-period binding; duplicated Keccak; PD-04.
+
+**MEC04.01 closed DEF-PUB-01** (migration 0004).
+
+**Remaining:**
+
+- **Genuine runtime.** Codex Local runs one calibration TAR and one workflow TAR.
+- **Key validity periods.** BLOCKED on PD-04: no trusted signing time and no approved lifecycle policy.
+- **Producer signing.** The producer does not check `vt.keyref` state when signing.

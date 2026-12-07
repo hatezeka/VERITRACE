@@ -1,0 +1,117 @@
+{
+  "schema": "veritrace.mec04.01.acceptance-matrix/1",
+  "candidate_commit": "f27124413e21372132764d27dccc2417a1f4990f",
+  "product_tree": "92dfcb99c52a85c0d50bffd798a3c2e55cea3de8",
+  "statuses": [
+    "PASS",
+    "PARTIAL",
+    "FAIL",
+    "BLOCKED",
+    "NOT_VERIFIED"
+  ],
+  "status_rule": "PASS = demonstrated in this workspace against real PostgreSQL 16 and the labelled TEST DOUBLE where applicable; no item asserts genuine Compellio evidence.",
+  "counts": {
+    "PASS": 14,
+    "BLOCKED": 1,
+    "NOT_VERIFIED": 1
+  },
+  "items": [
+    {
+      "id": "AC-MEC0401-01",
+      "criterion": "DEF-PUB-01 root cause established on real PostgreSQL",
+      "status": "PASS",
+      "evidence": "pg_proc ACL {veritrace_definer=X/veritrace_definer} at 3e4b344; reproduced in test_upgrade_from_published_mec04_applies_0004_only (42501 before 0004)"
+    },
+    {
+      "id": "AC-MEC0401-02",
+      "criterion": "Migration 0004 forward-only; 0001-0003 byte-identical",
+      "status": "PASS",
+      "evidence": "test_mec03_migrations_preserved_byte_for_byte (0001, 0002, 0003 hashes)"
+    },
+    {
+      "id": "AC-MEC0401-03",
+      "criterion": "Clean install, upgrade from published MEC04, reapply, drift detection, record preservation",
+      "status": "PASS",
+      "evidence": "lab_env fresh [1-4]; lab-up fresh applied [1,2,3,4]; test_upgrade_from_published_mec04_applies_0004_only; upgrade rehearsal applied [4]"
+    },
+    {
+      "id": "AC-MEC0401-04",
+      "criterion": "Intended administrative operation succeeds; runtime role, PUBLIC and unrelated roles denied",
+      "status": "PASS",
+      "evidence": "test_admin_lookup_authority_model; test_admin_cli_commands_using_the_lookup_now_work; 07_admin_cli_audit_verify.txt"
+    },
+    {
+      "id": "AC-MEC0401-05",
+      "criterion": "PUBLIC cannot execute any SECURITY DEFINER function; SEC-MEC03-01 preserved",
+      "status": "PASS",
+      "evidence": "test_public_cannot_execute_any_security_definer_function; test_definer_functions_are_not_public"
+    },
+    {
+      "id": "AC-MEC0401-06",
+      "criterion": "Tenant isolation, FORCE RLS; the corrected function cannot bypass the tenant boundary",
+      "status": "PASS",
+      "evidence": "test_admin_lookup_does_not_bypass_the_tenant_boundary; test_rls_hides_other_tenants_and_fails_closed; test_migration_0003_columns_keep_runtime_role_and_rls_restrictions"
+    },
+    {
+      "id": "AC-MEC0401-07",
+      "criterion": "Authentication and suspension behaviour unchanged",
+      "status": "PASS",
+      "evidence": "test_login_resolve_logout_and_revocation; test_wrong_password_uniform_and_throttled; test_suspension_invalidates_existing_sessions; test_expired_session_rejected (unchanged, passing)"
+    },
+    {
+      "id": "AC-MEC0401-08",
+      "criterion": "Tenant-scoped signer trust (de769d0) preserved",
+      "status": "PASS",
+      "evidence": "6 tenant-scope tests; E2E 12e/12f"
+    },
+    {
+      "id": "AC-MEC0401-09",
+      "criterion": "Key lifecycle and metadata fail closed: unknown, wrong purpose, wrong tenant, revoked/retired, expired/not-yet-valid/revoked_at without trusted time, missing state, contradictory entries, package-supplied key",
+      "status": "PASS",
+      "evidence": "12 new key tests; E2E 12c"
+    },
+    {
+      "id": "AC-MEC0401-10",
+      "criterion": "Full key validity-period support (trusted signing time and lifecycle policy)",
+      "status": "BLOCKED",
+      "evidence": "Requires an approved key-lifecycle and trusted-time policy (PD-04 open); time-bounded keys are INDETERMINATE until then"
+    },
+    {
+      "id": "AC-MEC0401-11",
+      "criterion": "Keccak-256 qualified against independent sources; distinguished from SHA3-256",
+      "status": "PASS",
+      "evidence": "KECCAK_QUALIFICATION.json: 92 vectors (PUBLISHED 5, ANVIL_SHA3 9, ANVIL_TX 29, ANVIL_ADDR 22, GO_STDLIB 31); OpenSSL SHA3-256 differential 0..300 with 0 mismatches"
+    },
+    {
+      "id": "AC-MEC0401-12",
+      "criterion": "Creation-code digest corroborated against preserved genuine creation transactions",
+      "status": "PASS",
+      "evidence": "test_genuine_creation_inputs_match_the_pinned_creation_digest: 22 genuine P04.01/P04.02.x creations; constructor checksum equals the Updated(0) event checksum"
+    },
+    {
+      "id": "AC-MEC0401-13",
+      "criterion": "Baseline regression preserved (217 tests, E2E 40, single-TAR 35, UI 20, recovery 14)",
+      "status": "PASS",
+      "evidence": "MEC04.01_REGRESSION_RESULTS.json R1-R6"
+    },
+    {
+      "id": "AC-MEC0401-14",
+      "criterion": "PUB-01, single-TAR boundary and the five external-verification controls preserved",
+      "status": "PASS",
+      "evidence": "E2E 10a-10c, guard exit 3, single-TAR one intent, N01-N23 mapping"
+    },
+    {
+      "id": "AC-MEC0401-15",
+      "criterion": "Compatible with Codex Local's calibration: in-place upgrade without upstream restart",
+      "status": "PASS",
+      "evidence": "UPGRADE_REHEARSAL (TEST DOUBLE): UNPINNED on MEC04 -> migrate [4] -> pins -> reconcile -> VERIFIED, 1 DISPATCH, upstream PID unchanged"
+    },
+    {
+      "id": "AC-MEC0401-16",
+      "criterion": "Genuine Compellio/blockchain runtime validation",
+      "status": "NOT_VERIFIED",
+      "evidence": "Pending Codex Local (one calibration TAR, one workflow TAR)"
+    }
+  ],
+  "relation_to_mec04_matrix": "MEC04_ACCEPTANCE_MATRIX.json is preserved unchanged as history. AC-MEC0401-12 supersedes the basis of AC-MEC04-18 (creation-code pin): the digest is now corroborated by 22 preserved genuine creation transactions; runtime confirmation at calibration is still expected."
+}

@@ -83,3 +83,16 @@ New pre-existing defect: **DEF-PUB-01**. `vt.admin_tenant_by_slug` is not execut
 because the grant was absorbed at the ownership transfer. Owner-side slug lookups fail. It is not fixed;
 fixing it needs a forward-only migration. Open findings: key validity periods; the duplicated Keccak
 implementation; PD-04.
+
+## Continuation 06 — MEC04.01 (corrective checkpoint `f271244`, product tree `92dfcb99…`)
+
+| Task | Status | Evidence | Result |
+|---|---|---|---|
+| DEF-PUB-01 | COMPLETED (lab) | migration 0004; 5 database tests | Root cause: `ALTER … OWNER` rewrote the owner's self-grant to the new owner. Fixed by a grant issued as the function owner. No PUBLIC, runtime-role or BYPASSRLS change. |
+| Key lifecycle trust | COMPLETED (fail-closed) | 12 tests | Lifecycle state is mandatory; retired or revoked keys rejected; time-bounded keys INDETERMINATE |
+| Key validity periods | BLOCKED | — | Needs a trusted signing time and an approved policy (PD-04) |
+| Keccak qualification | COMPLETED | `docs/evidence/MEC04.01/KECCAK_QUALIFICATION.json`; 10 tests | 92 independent vectors pass for both copies |
+| Creation-code digest | COMPLETED (historical genuine corroboration) | 22 genuine creation transactions | `e3da2f68…` observed; calibration confirmation still expected |
+| Regression | COMPLETED | `docs/reports/MEC04.01_REGRESSION_RESULTS.json` | 244/244 (217 baseline), E2E 40/40, UI 20/20, recovery 14/14, single-TAR 35/35, guard exit 3 |
+| Upgrade compatibility | COMPLETED (TEST DOUBLE) | `UPGRADE_REHEARSAL` | In-place 0004 with a pending calibration gives VERIFIED; 1 DISPATCH; no upstream restart |
+| Genuine runtime | NOT_VERIFIED | — | Codex Local |

@@ -1,0 +1,134 @@
+{
+  "schema": "veritrace.mec04.01.regression-results/1",
+  "baseline_published_commit": "3e4b3445cdf9b2e45b50ffb1bd94c70c4a33ef7e",
+  "candidate_commit": "f27124413e21372132764d27dccc2417a1f4990f",
+  "product_tree": "92dfcb99c52a85c0d50bffd798a3c2e55cea3de8",
+  "environment": "cloud Linux, one clean clone at the candidate; PostgreSQL 16 lab cluster (real ACLs and RLS); labelled TEST DOUBLE upstream; Go 1.24.7 and OpenSSL for Keccak references",
+  "runs": [
+    {
+      "id": "R1",
+      "name": "pytest",
+      "tests": 244,
+      "passed": 244,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "composition": {
+        "baseline_mec04_publication": 217,
+        "baseline_all_passing": true,
+        "new_mec04_01": 27,
+        "new_breakdown": {
+          "database_authority_and_migration": 5,
+          "key_lifecycle_and_metadata": 12,
+          "keccak_qualification": 10
+        }
+      }
+    },
+    {
+      "id": "R2",
+      "name": "lab-up fresh --double",
+      "exit_code": 0,
+      "migrations_applied": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "E2E",
+      "steps": 40,
+      "passed": 40,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "id": "R4",
+      "name": "UI walkthrough",
+      "checks": 20,
+      "passed": 20,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "id": "R5",
+      "name": "recovery",
+      "steps": 14,
+      "passed": 14,
+      "failed": 0,
+      "exit_code": 0
+    },
+    {
+      "id": "R6",
+      "name": "single-TAR E2E (VERITRACE_BATCH_ANCHORING=false)",
+      "steps": 35,
+      "passed": 35,
+      "failed": 0,
+      "exit_code": 0,
+      "workflow_intents": [
+        "EVIDENCE_MANIFEST VERIFIED"
+      ]
+    },
+    {
+      "id": "R7",
+      "name": "--require-genuine guard",
+      "expected_exit": 3,
+      "exit_code": 3
+    },
+    {
+      "id": "R8",
+      "name": "admin CLI audit verify --tenant lab-alpha (DEF-PUB-01 path)",
+      "exit_code": 0,
+      "result": "valid true"
+    },
+    {
+      "id": "R9",
+      "name": "Keccak qualification script",
+      "exit_code": 0,
+      "vectors": 92,
+      "go_live_recheck": "matches frozen",
+      "openssl_sha3_mismatches": 0
+    },
+    {
+      "id": "R10",
+      "name": "23 negative cases",
+      "cases": 23,
+      "unique_pytest_cases": 35,
+      "all_passed": true
+    },
+    {
+      "id": "R11",
+      "name": "in-place upgrade rehearsal (published MEC04 -> MEC04.01 with pending calibration)",
+      "result": "migrate [4]; reconcile VERIFIED; 1 DISPATCH; upstream PID unchanged"
+    }
+  ],
+  "changed_existing_tests": [
+    {
+      "test": "test_upgrade_from_published_mec03_schema",
+      "change": "the MEC03 -> 0003 step now runs with discovery limited to <= 3 so its original assertions (== [3], reapply == [], current) stay exact; no assertion removed; the 0004 step is covered by a new test"
+    },
+    {
+      "test": "test_mec03_migrations_preserved_byte_for_byte",
+      "change": "extended with the 0003 hash; no assertion removed"
+    },
+    {
+      "test": "conftest.trust_doc",
+      "change": "fixture builder now emits key_state ACTIVE (trust v1 requires it); historical assertions unchanged"
+    }
+  ],
+  "failed_and_corrected_during_session": [
+    {
+      "n": 1,
+      "what": "first database-authority test run skipped (lab PostgreSQL stopped after the session idled)",
+      "fix": "cluster restarted; tests re-run and passing (skips are never counted as passes)"
+    },
+    {
+      "n": 2,
+      "what": "MEC04 documents stated the creation-code digest was source-derived only; the preserved genuine P04.01/P04.02.x evidence already contained 22 creation transactions carrying it",
+      "fix": "recorded as a documentation correction; digest corroborated by test"
+    }
+  ],
+  "uniqueness": "Only the 244 pytest cases are unique tests; E2E, UI, recovery and single-TAR runs overlap them and include login records."
+}

@@ -94,3 +94,15 @@ E2E 35/35, and the genuine guard refused with exit 3.
 
 **Still open.** Genuine Compellio validation is pending with Codex Local. No phase status changed.
 [Publication report](../reports/MEC04_PUBLICATION_REPORT.md) · [Codex Local handoff](../handoff/MEC04_CODEX_LOCAL_HANDOFF.md) · [F01 handoff](../handoff/MEC04_F01_INTEGRATION_HANDOFF.md)
+
+**MEC04.01** corrected DEF-PUB-01 with forward-only migration 0004. The owner-role administrative lookup
+works again; the runtime role and PUBLIC remain denied.
+
+**Key trust and Keccak.** Key trust now fails closed on lifecycle state, purpose, conflicting entries and
+time-bounded keys. Validity periods stay blocked on PD-04. Keccak-256 is qualified against 92 independent
+vectors, including genuine Anvil-computed values.
+
+**Regression:** 244/244 tests, E2E 40/40, UI 20/20, recovery 14/14, single-TAR 35/35.
+
+**Status.** The genuine workflow is ready for Codex Local (fresh install or in-place upgrade). Genuine
+validation is still pending. No phase changed. [MEC04.01 report](../reports/MEC04.01_ENGINEERING_REPORT.md) · [Handoff](../handoff/MEC04.01_CODEX_LOCAL_HANDOFF.md)
