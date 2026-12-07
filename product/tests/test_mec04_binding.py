@@ -411,3 +411,40 @@ def test_final_disposition_valid_only_for_genuine_mec04():
     for st in ("SUBMITTED", "AMBIGUOUS", "MANUAL_REVIEW", "RETRY_WAIT"):
         assert A.final_dimension({"state": st, "upstream_kind": "GENUINE_LAB",
                                   "evidence_profile": "MEC04_V1"})["status"] == "PENDING"
+
+
+# ------------------------------------------------------------------ operator observation commands (read-only)
+def _cli_env(monkeypatch, lab_env, double):
+    s = make_settings(lab_env, double)
+    for f in ("db_port", "db_name", "data_dir", "registry_base_url", "rpc_url", "chain_id", "upstream_kind",
+              "genesis_hash", "expected_tar_code_sha256", "expected_creation_code_sha256", "creation_code_length"):
+        v = getattr(s, f)
+        if v is not None:
+            monkeypatch.setenv("VERITRACE_" + f.upper(), str(v))
+    for f in ("db_app_password", "db_owner_password"):
+        monkeypatch.setenv("VERITRACE_" + f.upper(), getattr(s, f).get_secret_value())
+
+
+def test_observe_network_compares_but_never_adopts(lab_env, double, monkeypatch, capsys):
+    from veritrace import cli
+    _cli_env(monkeypatch, lab_env, double)
+    monkeypatch.setenv("VERITRACE_GENESIS_HASH", "0x" + "ab" * 32)  # a provisioned value that differs
+    assert cli.main(["registry", "observe-network"]) == 0
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["genesis_hash"] == double.genesis_hash and out["matches_configured"] is False
+    assert out["configured_genesis_hash"] == "0x" + "ab" * 32  # configuration untouched
+
+
+def test_observe_creation_decomposes_creation_input(lab_env, services, double, monkeypatch, capsys):
+    from veritrace import cli
+    c, _, iid = commit(services)
+    tar = intent_state(services, c, iid)["tar_id"]
+    _cli_env(monkeypatch, lab_env, double)
+    assert cli.main(["registry", "observe-creation", "--tar-id", tar,
+                     "--creation-code-length", str(double.creation_code_length)]) == 0
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["creation_code_sha256"] == double.creation_code_sha256 and out["decomposition_consistent"] is True
+    assert cli.main(["registry", "observe-creation", "--tar-id", tar,
+                     "--creation-code-length", str(double.creation_code_length + 1)]) == 0
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["decomposition_consistent"] is False  # a wrong length cannot masquerade as consistent

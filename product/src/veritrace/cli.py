@@ -9,6 +9,7 @@
     python -m veritrace verifier export-trust --out FILE
     python -m veritrace registry pin-code --tar-id URN       (observe and print the contract code hash)
     python -m veritrace registry observe-network             (read-only: chain ID and genesis for operator review)
+    python -m veritrace registry observe-creation --tar-id URN  (read-only: creation-code digest of a TAR's creation tx)
     python -m veritrace audit verify --tenant SLUG
     python -m veritrace serve | worker run [--once]
 
@@ -111,6 +112,10 @@ def main(argv: list[str] | None = None) -> int:
     rg = rgs.add_parser("pin-code")
     rg.add_argument("--tar-id", required=True)
     rgs.add_parser("observe-network")
+    rc = rgs.add_parser("observe-creation")
+    rc.add_argument("--tar-id", required=True)
+    rc.add_argument("--creation-code-length", type=int, default=8690,
+                    help="length from the pinned upstream source (DCAPv2Definition.cs at 341ddd7a: 8690)")
     au = sub.add_parser("audit").add_subparsers(dest="sub", required=True).add_parser("verify")
     au.add_argument("--tenant", required=True)
     sub.add_parser("serve")
@@ -195,6 +200,34 @@ def main(argv: list[str] | None = None) -> int:
                                       "registry_base_url": s.registry_base_url})
         Path(args.out).write_text(json.dumps(trust, indent=2))
         print(json.dumps({"written": args.out, "networks": len(trust["networks"])}))
+        return 0
+    if args.cmd == "registry" and args.sub == "observe-creation":
+        from .registry import binding as B
+        from .registry.commitment import parse_tar_id
+        from .registry.transport import Rpc
+        _, address = parse_tar_id(args.tar_id)
+        rpc = Rpc(s.rpc_url)
+        head = rpc.head()
+        creates = [lg for lg in rpc.logs(address, B.UPDATED_TOPIC, head) or []
+                   if len(lg.get("topics", [])) > 1 and int(lg["topics"][1], 16) == 0]
+        if len(creates) != 1:
+            print(json.dumps({"error": f"expected exactly one Updated(0, ...) log, found {len(creates)}"}))
+            return 1
+        lg = creates[0]
+        tx = rpc.transaction(lg["transactionHash"]) or {}
+        inp = bytes.fromhex((tx.get("input") or "0x")[2:])
+        n = args.creation_code_length
+        event_checksum = (B.decode_string(lg.get("data", "")) or "").lower()
+        print(json.dumps({"tar_id": args.tar_id, "tx_hash": lg["transactionHash"], "to": tx.get("to"),
+                          "input_size": len(inp), "creation_code_length": n,
+                          "creation_code_sha256": hashlib.sha256(inp[:n]).hexdigest(),
+                          "constructor_checksum_at_offset": "0x" + inp[n + 32:n + 64].hex(),
+                          "event_checksum": event_checksum,
+                          "decomposition_consistent": tx.get("to") in (None, "") and
+                          "0x" + inp[n + 32:n + 64].hex() == event_checksum,
+                          "action": "Read-only. Pin VERITRACE_EXPECTED_CREATION_CODE_SHA256 and "
+                                    "VERITRACE_CREATION_CODE_LENGTH only if creation_code_sha256 equals the value "
+                                    "derived from the pinned upstream source and decomposition_consistent is true."}))
         return 0
     if args.cmd == "registry" and args.sub == "observe-network":
         from .registry.transport import Rpc
