@@ -1,0 +1,126 @@
+// Real-browser walkthrough of the laboratory console (Playwright + Chrome), with screenshots.
+// usage: node tests/ui/console_walkthrough.mjs CREDENTIALS_JSON OUT_DIR [BASE_URL]
+import { createRequire } from 'node:module';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+
+const [credsPath, out, base = 'http://127.0.0.1:8780'] = process.argv.slice(2);
+const creds = JSON.parse(readFileSync(credsPath, 'utf8')).tenants['lab-alpha'].principals;
+mkdirSync(out, { recursive: true });
+const results = [];
+const check = (name, ok, observed) => { results.push({ name, result: ok ? 'PASS' : 'FAIL', observed }); console.log(`[${ok ? 'PASS' : 'FAIL'}] ${name} ${observed ?? ''}`); };
+
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const consoleErrors = [];
+page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+page.on('pageerror', (e) => consoleErrors.push(String(e)));
+
+async function login(user) {
+  await page.goto(base + '/');
+  await page.fill('#tenant', 'lab-alpha');
+  await page.fill('#username', user);
+  await page.fill('#password', creds[user].password);
+  await page.click('#login');
+  await page.waitForSelector('nav');
+}
+async function logout() { await page.click('text=Sign out'); await page.waitForSelector('#login'); }
+async function go(id) { await page.click(`[data-section="${id}"]`); await page.waitForTimeout(400); }
+
+// Sign-in denial is uniform
+await page.goto(base + '/');
+await page.fill('#username', 'forensic'); await page.fill('#password', 'wrong-password-123'); await page.click('#login');
+await page.waitForSelector('.notice.err');
+check('wrong password refused', (await page.textContent('.notice.err')).includes('UNAUTHENTICATED'));
+consoleErrors.length = 0; // the deliberate 401 above is expected
+
+// 1. forensic workstation submits evidence through the UI
+await login('forensic');
+check('all 16 canonical sections in navigation', (await page.locator('[data-section]').count()) === 16);
+check('test double disclosed in banner', (await page.textContent('#banner')).includes('TEST DOUBLE'));
+await page.setInputFiles('#file', { name: 'firewall.log', mimeType: 'text/plain',
+  buffer: Buffer.from(`SYNTHETIC ${Date.now()} DROP src=203.0.113.9 dst=10.0.0.5 dpt=22\n`) });
+await page.click('#upload');
+await page.waitForSelector('.notice.info');
+const accepted = await page.textContent('.notice.info');
+check('upload accepted with server SHA-256', /SHA-256 [0-9a-f]{64}/.test(accepted), accepted.slice(0, 80));
+const evidenceId = accepted.match(/Accepted: ([0-9a-f-]{36})/)[1];
+await page.waitForTimeout(1500);
+await go('DASH-02');
+await page.click(`[data-evidence="${evidenceId}"]`);
+await page.waitForSelector('#evidence-detail');
+await page.waitForFunction(() => document.querySelector('#evidence-detail')?.textContent.includes('PUBLISHED'));
+await page.screenshot({ path: `${out}/01-evidence-vault-forensic.png`, fullPage: true });
+check('forensic cannot request commitment (no CAP-12-01 request)', (await page.locator('#register').count()) === 0);
+await logout();
+
+// 2. custodian registers the commitment via the gateway and prepares a package
+await login('custodian');
+await go('DASH-02');
+await page.click(`[data-evidence="${evidenceId}"]`);
+await page.waitForSelector('#register');
+await page.click('#register');
+for (let i = 0; i < 30; i++) {
+  await page.waitForTimeout(1000);
+  await go('DASH-02'); await page.click(`[data-evidence="${evidenceId}"]`); await page.waitForSelector('#evidence-detail');
+  if ((await page.textContent('#evidence-detail')).includes('CONFIRMED_COMMITMENT')) break;
+}
+const detailText = await page.textContent('#evidence-detail');
+check('commitment confirmed after independent chain verification', detailText.includes('CONFIRMED_COMMITMENT'));
+await page.screenshot({ path: `${out}/02-evidence-confirmed-custodian.png`, fullPage: true });
+await go('DASH-09');
+await page.locator('tr.click').first().click();
+await page.waitForSelector('text=Attempts and observations');
+await page.screenshot({ path: `${out}/03-registry-gateway.png`, fullPage: true });
+check('registry view discloses test double upstream', (await page.textContent('main')).includes('TEST_DOUBLE_NOT_GENUINE'));
+await go('DASH-02'); await page.click(`[data-evidence="${evidenceId}"]`); await page.waitForSelector('#package');
+await page.click('#package');
+await page.waitForSelector('text=prepared');
+await go('DASH-10');
+await page.locator('[data-package]').first().click();
+await page.waitForSelector('#package-detail');
+check('custodian cannot approve own package', (await page.locator('#approve').count()) === 0);
+await logout();
+
+// 3. organization administrator approves (separation of duties)
+await login('orgadmin');
+await go('DASH-10');
+await page.locator('[data-package]').first().click();
+await page.waitForSelector('#approve');
+await page.click('#approve');
+await page.waitForFunction(() => document.querySelector('#package-detail')?.textContent.includes('APPROVED'));
+check('distinct administrator approved release', true);
+await logout();
+
+// 4. custodian runs the separately executable verifier; outcome displayed per check
+await login('custodian');
+await go('DASH-10');
+await page.locator('[data-package]').first().click();
+await page.waitForSelector('#verify');
+await page.click('#verify');
+await page.waitForSelector('#checks', { timeout: 60000 });
+const verText = await page.textContent('#package-detail');
+check('verifier disposition VERIFIED displayed', verText.includes('VERIFIED') && verText.includes('exit 0'));
+check('producer-hosted run labelled', verText.includes('PRODUCER_HOSTED_DIAGNOSTIC'));
+await page.screenshot({ path: `${out}/04-independent-verification.png`, fullPage: true });
+await go('DASH-04');
+check('unconnected section labelled, no fictional data', (await page.textContent('main')).includes('not connected to a backend'));
+await page.screenshot({ path: `${out}/05-unconnected-section.png`, fullPage: true });
+await logout();
+
+// 5. auditor: audit chain and system health
+await login('auditor');
+await go('DASH-12');
+await page.waitForSelector('text=Per-tenant hash-chained audit');
+check('audit chain VALID', (await page.textContent('main')).includes('VALID'));
+await page.screenshot({ path: `${out}/06-audit.png`, fullPage: true });
+await go('DASH-16');
+await page.waitForSelector('text=Dependencies (live readiness)');
+check('health shows UP_TEST_DOUBLE truthfully', (await page.textContent('main')).includes('UP_TEST_DOUBLE'));
+await page.screenshot({ path: `${out}/07-system-health.png`, fullPage: true });
+
+check('no browser console errors', consoleErrors.length === 0, JSON.stringify(consoleErrors.slice(0, 3)));
+await browser.close();
+writeFileSync(`${out}/ui_results.json`, JSON.stringify({ evidenceId, results }, null, 2));
+process.exit(results.every((r) => r.result === 'PASS') ? 0 : 1);
