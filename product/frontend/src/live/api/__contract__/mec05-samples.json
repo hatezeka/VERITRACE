@@ -1,0 +1,4036 @@
+{
+ "lab": "isolated laboratory, TEST DOUBLE upstream, MEC05 ce489385",
+ "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+ "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+ "samples": {
+  "me.forensic": {
+   "status": 200,
+   "roles": [
+    "ACT-FORENSIC",
+    "ACT-COLLECTOR"
+   ],
+   "operations": [
+    "custody.read",
+    "custody.request",
+    "evidence.read",
+    "evidence.read_original",
+    "evidence.submit",
+    "forensic.adjudicate",
+    "forensic.prepare",
+    "forensic.read",
+    "forensic.timeline_read",
+    "manifest.read",
+    "package.read",
+    "package.request",
+    "provenance.append",
+    "provenance.read"
+   ]
+  },
+  "me.custodian": {
+   "status": 200,
+   "roles": [
+    "ACT-CUSTODIAN"
+   ],
+   "operations": [
+    "audit.read",
+    "batch.read",
+    "chain.read",
+    "custody.approve",
+    "custody.read",
+    "custody.request",
+    "evidence.read",
+    "evidence.read_original",
+    "forensic.read",
+    "forensic.review",
+    "forensic.timeline_read",
+    "manifest.read",
+    "package.read",
+    "package.release",
+    "package.request",
+    "package.verify",
+    "provenance.append",
+    "provenance.read",
+    "registry.read",
+    "registry.reconcile",
+    "registry.requalify",
+    "registry.request"
+   ]
+  },
+  "me.orgadmin": {
+   "status": 200,
+   "roles": [
+    "ACT-ORG-ADMIN"
+   ],
+   "operations": [
+    "audit.read",
+    "identity.read",
+    "package.approve",
+    "package.read"
+   ]
+  },
+  "me.auditor": {
+   "status": 200,
+   "roles": [
+    "ACT-AUDITOR"
+   ],
+   "operations": [
+    "audit.read",
+    "custody.read",
+    "evidence.read",
+    "evidence.read_original",
+    "forensic.read",
+    "forensic.read_any",
+    "forensic.timeline_read",
+    "health.read",
+    "identity.read",
+    "package.read",
+    "package.verify",
+    "provenance.read",
+    "registry.read"
+   ]
+  },
+  "me.platform": {
+   "status": 200,
+   "roles": [
+    "ACT-PLATFORM"
+   ],
+   "operations": [
+    "audit.read",
+    "health.read"
+   ]
+  },
+  "me.collector-01": {
+   "status": 200,
+   "roles": [
+    "ACT-COLLECTOR"
+   ],
+   "operations": [
+    "evidence.submit"
+   ]
+  },
+  "me.forensic-2": {
+   "status": 200,
+   "roles": [
+    "ACT-FORENSIC"
+   ],
+   "operations": [
+    "custody.read",
+    "custody.request",
+    "evidence.read",
+    "evidence.read_original",
+    "forensic.adjudicate",
+    "forensic.prepare",
+    "forensic.read",
+    "forensic.timeline_read",
+    "manifest.read",
+    "package.read",
+    "package.request",
+    "provenance.append",
+    "provenance.read"
+   ]
+  },
+  "me.custodian-2": {
+   "status": 200,
+   "roles": [
+    "ACT-CUSTODIAN"
+   ],
+   "operations": [
+    "audit.read",
+    "batch.read",
+    "chain.read",
+    "custody.approve",
+    "custody.read",
+    "custody.request",
+    "evidence.read",
+    "evidence.read_original",
+    "forensic.read",
+    "forensic.review",
+    "forensic.timeline_read",
+    "manifest.read",
+    "package.read",
+    "package.release",
+    "package.request",
+    "package.verify",
+    "provenance.append",
+    "provenance.read",
+    "registry.read",
+    "registry.reconcile",
+    "registry.requalify",
+    "registry.request"
+   ]
+  },
+  "evidence.submit": {
+   "request": "POST /evidence",
+   "status": 201,
+   "body": {
+    "intake_id": "c57bc9d0-b6e6-4e31-917d-4e4b5a8e1213",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "state": "DURABLE",
+    "raw_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "size_bytes": 69,
+    "received_at": "2026-12-08T17:11:17.071568+00:00",
+    "replayed": false
+   }
+  },
+  "forensic.create": {
+   "request": "POST /forensics/examinations",
+   "status": 201,
+   "body": {
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "title": "F03.01 capture examination",
+    "purpose": "Contract capture in the isolated laboratory",
+    "status": "PROPOSED",
+    "revision": 1,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.079210+00:00",
+    "assignments": [
+     {
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "username": "forensic",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+      "active": true,
+      "revoked_at": null
+     }
+    ],
+    "evidence_scope": [],
+    "runs": [],
+    "findings": [],
+    "derived_artifacts": [],
+    "timelines": [],
+    "lifecycle_history": [
+     {
+      "revision": 1,
+      "from_status": null,
+      "to_status": "PROPOSED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "created",
+      "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+     }
+    ],
+    "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts.",
+    "replayed": false,
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.create.replay": {
+   "request": "POST /forensics/examinations",
+   "status": 200,
+   "body": {
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "title": "F03.01 capture examination",
+    "purpose": "Contract capture in the isolated laboratory",
+    "status": "PROPOSED",
+    "revision": 1,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.079210+00:00",
+    "assignments": [
+     {
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "username": "forensic",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+      "active": true,
+      "revoked_at": null
+     }
+    ],
+    "evidence_scope": [],
+    "runs": [],
+    "findings": [],
+    "derived_artifacts": [],
+    "timelines": [],
+    "lifecycle_history": [
+     {
+      "revision": 1,
+      "from_status": null,
+      "to_status": "PROPOSED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "created",
+      "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+     }
+    ],
+    "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts.",
+    "replayed": true,
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.create.conflict": {
+   "request": "POST /forensics/examinations",
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "CONFLICT",
+     "message": "the Idempotency-Key was already used for a different examination request",
+     "correlation_id": "d4b29b3aff9c4cfca9533d47ade886e4"
+    }
+   }
+  },
+  "forensic.assign": {
+   "request": "POST .../assignments",
+   "status": 200,
+   "body": {
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "title": "F03.01 capture examination",
+    "purpose": "Contract capture in the isolated laboratory",
+    "status": "PROPOSED",
+    "revision": 1,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.079210+00:00",
+    "assignments": [
+     {
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "username": "forensic",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+      "active": true,
+      "revoked_at": null
+     },
+     {
+      "principal_id": "e77c1a0c-3e98-4b12-9982-6aef6135a48e",
+      "username": "forensic-2",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.109859+00:00",
+      "active": true,
+      "revoked_at": null
+     }
+    ],
+    "evidence_scope": [],
+    "runs": [],
+    "findings": [],
+    "derived_artifacts": [],
+    "timelines": [],
+    "lifecycle_history": [
+     {
+      "revision": 1,
+      "from_status": null,
+      "to_status": "PROPOSED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "created",
+      "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+     }
+    ],
+    "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts.",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.scope": {
+   "request": "POST .../evidence",
+   "status": 200,
+   "body": {
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "title": "F03.01 capture examination",
+    "purpose": "Contract capture in the isolated laboratory",
+    "status": "PROPOSED",
+    "revision": 1,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.079210+00:00",
+    "assignments": [
+     {
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "username": "forensic",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+      "active": true,
+      "revoked_at": null
+     },
+     {
+      "principal_id": "e77c1a0c-3e98-4b12-9982-6aef6135a48e",
+      "username": "forensic-2",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.109859+00:00",
+      "active": true,
+      "revoked_at": null
+     }
+    ],
+    "evidence_scope": [
+     {
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "sha256_fixed": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "added_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "runs": [],
+    "findings": [],
+    "derived_artifacts": [],
+    "timelines": [],
+    "lifecycle_history": [
+     {
+      "revision": 1,
+      "from_status": null,
+      "to_status": "PROPOSED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "created",
+      "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+     }
+    ],
+    "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts.",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.transition": {
+   "request": "POST .../transitions",
+   "status": 200,
+   "body": {
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "title": "F03.01 capture examination",
+    "purpose": "Contract capture in the isolated laboratory",
+    "status": "RUNNING",
+    "revision": 2,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.079210+00:00",
+    "assignments": [
+     {
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "username": "forensic",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+      "active": true,
+      "revoked_at": null
+     },
+     {
+      "principal_id": "e77c1a0c-3e98-4b12-9982-6aef6135a48e",
+      "username": "forensic-2",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.109859+00:00",
+      "active": true,
+      "revoked_at": null
+     }
+    ],
+    "evidence_scope": [
+     {
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "sha256_fixed": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "added_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "runs": [],
+    "findings": [],
+    "derived_artifacts": [],
+    "timelines": [],
+    "lifecycle_history": [
+     {
+      "revision": 1,
+      "from_status": null,
+      "to_status": "PROPOSED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "created",
+      "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+     },
+     {
+      "revision": 2,
+      "from_status": "PROPOSED",
+      "to_status": "RUNNING",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "Starting laboratory capture run",
+      "occurred_at": "2026-12-08T17:11:17.141165+00:00"
+     }
+    ],
+    "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts.",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.transition.stale": {
+   "request": "POST .../transitions",
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "CONFLICT",
+     "message": "stale revision: examination is at revision 2",
+     "correlation_id": "ee9d4e3faed04edb8ca846ff136df617"
+    }
+   }
+  },
+  "forensic.run": {
+   "request": "POST .../runs",
+   "status": 201,
+   "body": {
+    "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "run_version": 1,
+    "status": "COMPLETED",
+    "tool": {
+     "name": "veritrace-examine",
+     "version": "1.0.0"
+    },
+    "recipe": {
+     "id": "veritrace.examine/v1",
+     "sha256": "e9146edea5ae6bc2ef2c8158ee488a0a86f7f5164ae7afe9c64e6639f6caeca3"
+    },
+    "inputs": [
+     {
+      "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "version": 1,
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+     }
+    ],
+    "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+    "reproduction_of": null,
+    "reproduction_outcome": null,
+    "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "started_at": "2026-12-08T17:11:17.161543+00:00",
+    "completed_at": "2026-12-08T17:11:17.163853+00:00",
+    "observations": [
+     {
+      "observation_id": "3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 0,
+      "kind": "RECEIPT_TIME",
+      "outcome": "OBSERVED",
+      "value": {
+       "received_at": "2026-12-08T17:11:17.071568+00:00",
+       "deterministic": true
+      },
+      "clock_source": "server-utc-intake-clock",
+      "interval_ms": [
+       1796749877071,
+       1796749877071
+      ],
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "a54a0ab9-572a-4241-9006-b41905753e22",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 1,
+      "kind": "SHA256_VERIFICATION",
+      "outcome": "VALID",
+      "value": {
+       "method": "independent SHA-256 over the exact stored bytes (FIPS 180-4, hashlib)",
+       "deterministic": true,
+       "expected_size": 69,
+       "observed_size": 69,
+       "expected_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+       "observed_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "1a623be9-e750-42f6-ad69-49ca847007ad",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 2,
+      "kind": "FILE_TYPE",
+      "outcome": "OBSERVED",
+      "value": {
+       "basis": "utf-8 text heuristic",
+       "label": "TEXT",
+       "deterministic": true
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "860fa7d9-304c-473c-a1f7-775b4d83d4c5",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 3,
+      "kind": "DECLARED_TYPE_CONSISTENCY",
+      "outcome": "VALID",
+      "value": {
+       "identified": "TEXT",
+       "deterministic": true,
+       "declared_media_type": "text/plain"
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "ec292824-a433-43fa-8cc1-bc4e136259f8",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 4,
+      "kind": "CONTENT_STATISTICS",
+      "outcome": "OBSERVED",
+      "value": {
+       "utf8_bom": false,
+       "nul_bytes": 0,
+       "line_feeds": 0,
+       "utf8_valid": true,
+       "bytes_sampled": 69,
+       "deterministic": true,
+       "printable_ratio": 1.0,
+       "sampled_fraction_complete": true,
+       "shannon_entropy_bits_per_byte": 4.6064
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "b25222a4-ac36-4039-a69b-72d926a73571",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 5,
+      "kind": "MANIFEST_CONSISTENCY",
+      "outcome": "VALID",
+      "value": {
+       "note": "byte and manifest integrity and signature validity are separate from signer authorization, provenance and custody",
+       "checks": {
+        "signature": true,
+        "media_type": true,
+        "original_size": true,
+        "manifest_digest": true,
+        "original_sha256": true,
+        "manifest_names_evidence": true
+       },
+       "key_id": "lab-manifest-ed25519:8f55ed0754773b09e24f1d86",
+       "key_state": "ACTIVE",
+       "key_purpose": "MANIFEST",
+       "deterministic": false,
+       "signer_authorization": "VALID"
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     }
+    ],
+    "report_derived_ids": [
+     "968b2563-72cd-41b1-a2ea-009d2132f11d"
+    ],
+    "conflicts": [],
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.run.reproduce": {
+   "request": "POST .../runs",
+   "status": 201,
+   "body": {
+    "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "run_version": 2,
+    "status": "COMPLETED",
+    "tool": {
+     "name": "veritrace-examine",
+     "version": "1.0.0"
+    },
+    "recipe": {
+     "id": "veritrace.examine/v1",
+     "sha256": "e9146edea5ae6bc2ef2c8158ee488a0a86f7f5164ae7afe9c64e6639f6caeca3"
+    },
+    "inputs": [
+     {
+      "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "version": 1,
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+     }
+    ],
+    "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+    "reproduction_of": "7ae966ce-ca03-4a23-814d-5712207f8602",
+    "reproduction_outcome": "REPRODUCED",
+    "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "started_at": "2026-12-08T17:11:17.180102+00:00",
+    "completed_at": "2026-12-08T17:11:17.182337+00:00",
+    "observations": [
+     {
+      "observation_id": "336587d1-b442-4d83-b5e5-6bf12264efa0",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 0,
+      "kind": "RECEIPT_TIME",
+      "outcome": "OBSERVED",
+      "value": {
+       "received_at": "2026-12-08T17:11:17.071568+00:00",
+       "deterministic": true
+      },
+      "clock_source": "server-utc-intake-clock",
+      "interval_ms": [
+       1796749877071,
+       1796749877071
+      ],
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "5bc4d6c7-acd7-4cf7-8410-e2e1287ec03f",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 1,
+      "kind": "SHA256_VERIFICATION",
+      "outcome": "VALID",
+      "value": {
+       "method": "independent SHA-256 over the exact stored bytes (FIPS 180-4, hashlib)",
+       "deterministic": true,
+       "expected_size": 69,
+       "observed_size": 69,
+       "expected_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+       "observed_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "d3fe6219-8733-4011-90a0-9910f349e232",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 2,
+      "kind": "FILE_TYPE",
+      "outcome": "OBSERVED",
+      "value": {
+       "basis": "utf-8 text heuristic",
+       "label": "TEXT",
+       "deterministic": true
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "88ea5e61-d96c-43e9-a68e-1e824d07b2f9",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 3,
+      "kind": "DECLARED_TYPE_CONSISTENCY",
+      "outcome": "VALID",
+      "value": {
+       "identified": "TEXT",
+       "deterministic": true,
+       "declared_media_type": "text/plain"
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "77fd7bb2-402e-48fc-96b0-072aefc5b176",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 4,
+      "kind": "CONTENT_STATISTICS",
+      "outcome": "OBSERVED",
+      "value": {
+       "utf8_bom": false,
+       "nul_bytes": 0,
+       "line_feeds": 0,
+       "utf8_valid": true,
+       "bytes_sampled": 69,
+       "deterministic": true,
+       "printable_ratio": 1.0,
+       "sampled_fraction_complete": true,
+       "shannon_entropy_bits_per_byte": 4.6064
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "a47a3126-c4ff-49b1-88bd-6088f0e38d69",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 5,
+      "kind": "MANIFEST_CONSISTENCY",
+      "outcome": "VALID",
+      "value": {
+       "note": "byte and manifest integrity and signature validity are separate from signer authorization, provenance and custody",
+       "checks": {
+        "signature": true,
+        "media_type": true,
+        "original_size": true,
+        "manifest_digest": true,
+        "original_sha256": true,
+        "manifest_names_evidence": true
+       },
+       "key_id": "lab-manifest-ed25519:8f55ed0754773b09e24f1d86",
+       "key_state": "ACTIVE",
+       "key_purpose": "MANIFEST",
+       "deterministic": false,
+       "signer_authorization": "VALID"
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     }
+    ],
+    "report_derived_ids": [
+     "f2e08a8e-edf1-48b5-9618-1f42c8d07071"
+    ],
+    "conflicts": [],
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.run.detail": {
+   "request": "GET .../runs/{rid}",
+   "status": 200,
+   "body": {
+    "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "run_version": 1,
+    "status": "COMPLETED",
+    "tool": {
+     "name": "veritrace-examine",
+     "version": "1.0.0"
+    },
+    "recipe": {
+     "id": "veritrace.examine/v1",
+     "sha256": "e9146edea5ae6bc2ef2c8158ee488a0a86f7f5164ae7afe9c64e6639f6caeca3"
+    },
+    "inputs": [
+     {
+      "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "version": 1,
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+     }
+    ],
+    "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+    "reproduction_of": null,
+    "reproduction_outcome": null,
+    "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "started_at": "2026-12-08T17:11:17.161543+00:00",
+    "completed_at": "2026-12-08T17:11:17.163853+00:00",
+    "observations": [
+     {
+      "observation_id": "3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 0,
+      "kind": "RECEIPT_TIME",
+      "outcome": "OBSERVED",
+      "value": {
+       "received_at": "2026-12-08T17:11:17.071568+00:00",
+       "deterministic": true
+      },
+      "clock_source": "server-utc-intake-clock",
+      "interval_ms": [
+       1796749877071,
+       1796749877071
+      ],
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "a54a0ab9-572a-4241-9006-b41905753e22",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 1,
+      "kind": "SHA256_VERIFICATION",
+      "outcome": "VALID",
+      "value": {
+       "method": "independent SHA-256 over the exact stored bytes (FIPS 180-4, hashlib)",
+       "deterministic": true,
+       "expected_size": 69,
+       "observed_size": 69,
+       "expected_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+       "observed_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "1a623be9-e750-42f6-ad69-49ca847007ad",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 2,
+      "kind": "FILE_TYPE",
+      "outcome": "OBSERVED",
+      "value": {
+       "basis": "utf-8 text heuristic",
+       "label": "TEXT",
+       "deterministic": true
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "860fa7d9-304c-473c-a1f7-775b4d83d4c5",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 3,
+      "kind": "DECLARED_TYPE_CONSISTENCY",
+      "outcome": "VALID",
+      "value": {
+       "identified": "TEXT",
+       "deterministic": true,
+       "declared_media_type": "text/plain"
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "ec292824-a433-43fa-8cc1-bc4e136259f8",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 4,
+      "kind": "CONTENT_STATISTICS",
+      "outcome": "OBSERVED",
+      "value": {
+       "utf8_bom": false,
+       "nul_bytes": 0,
+       "line_feeds": 0,
+       "utf8_valid": true,
+       "bytes_sampled": 69,
+       "deterministic": true,
+       "printable_ratio": 1.0,
+       "sampled_fraction_complete": true,
+       "shannon_entropy_bits_per_byte": 4.6064
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     },
+     {
+      "observation_id": "b25222a4-ac36-4039-a69b-72d926a73571",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "ordinal": 5,
+      "kind": "MANIFEST_CONSISTENCY",
+      "outcome": "VALID",
+      "value": {
+       "note": "byte and manifest integrity and signature validity are separate from signer authorization, provenance and custody",
+       "checks": {
+        "signature": true,
+        "media_type": true,
+        "original_size": true,
+        "manifest_digest": true,
+        "original_sha256": true,
+        "manifest_names_evidence": true
+       },
+       "key_id": "lab-manifest-ed25519:8f55ed0754773b09e24f1d86",
+       "key_state": "ACTIVE",
+       "key_purpose": "MANIFEST",
+       "deterministic": false,
+       "signer_authorization": "VALID"
+      },
+      "clock_source": null,
+      "interval_ms": null,
+      "basis": "TOOL_OBSERVATION"
+     }
+    ],
+    "report_derived_ids": [
+     "968b2563-72cd-41b1-a2ea-009d2132f11d"
+    ],
+    "conflicts": [],
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.finding": {
+   "request": "POST .../findings",
+   "status": 201,
+   "body": {
+    "finding_id": "5f636e00-1ab1-431e-a882-08feccb64b95",
+    "lineage_id": "c0b14edd-6f84-4c8d-ae8e-313d5849e5ca",
+    "revision": 1,
+    "statement": "The artifact contains the ASCII marker observed by the tool.",
+    "basis": "EXAMINER_ASSERTION",
+    "support_status": "DECLARED",
+    "verification": "NOT_VERIFIED: an examiner assertion; supporting references are listed, not proven",
+    "supporting_refs": [
+     "observation:3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357"
+    ],
+    "uncertainty": "Single laboratory run; tool not independently validated.",
+    "interval_ms": null,
+    "asserted_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "asserted_at": "2026-12-08T17:11:17.201677+00:00",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.derived": {
+   "request": "POST .../derived",
+   "status": 201,
+   "body": {
+    "derived_id": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+    "version": 1,
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "run_id": null,
+    "parents": [
+     {
+      "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "type": "EVIDENCE",
+      "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+     }
+    ],
+    "transformation": "extract",
+    "tool": {
+     "name": "f0301-capture",
+     "version": "1"
+    },
+    "purpose": "capture",
+    "media_type": "text/plain",
+    "sha256": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+    "size_bytes": 13,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.206643+00:00",
+    "provenance_node_id": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+    "relation_to_original": "separate derived revision; the original bytes are unchanged",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.derived.content": {
+   "request": "GET /forensics/derived/{did}/content",
+   "status": 200,
+   "body": {
+    "__binary_len": 13,
+    "x-content-sha256": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380"
+   }
+  },
+  "forensic.timeline.preview": {
+   "request": "GET .../timeline",
+   "status": 200,
+   "body": {
+    "content": {
+     "schema": "veritrace.forensic-timeline/v1",
+     "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+     "entries": [
+      {
+       "ref": "observation:3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357",
+       "kind": "RECEIPT_TIME",
+       "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+       "interval_ms": [
+        1796749877071,
+        1796749877071
+       ],
+       "clock_source": "server-utc-intake-clock",
+       "outcome": "OBSERVED",
+       "basis": "TOOL_OBSERVATION"
+      }
+     ],
+     "definite_order": [],
+     "unresolved_pairs": [],
+     "pair_lists_truncated": false,
+     "conflicts": [],
+     "rule": "a precedes b only if a.hi < b.lo; overlapping intervals are never ordered"
+    },
+    "content_sha256": "ef3a9ae0473682f946883c97b4af1e2fdc430a23ef0b16855a94bcc660c0b628",
+    "published": false,
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.timeline.publish": {
+   "request": "POST .../timeline",
+   "status": 201,
+   "body": {
+    "content": {
+     "schema": "veritrace.forensic-timeline/v1",
+     "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+     "entries": [
+      {
+       "ref": "observation:3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357",
+       "kind": "RECEIPT_TIME",
+       "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+       "interval_ms": [
+        1796749877071,
+        1796749877071
+       ],
+       "clock_source": "server-utc-intake-clock",
+       "outcome": "OBSERVED",
+       "basis": "TOOL_OBSERVATION"
+      }
+     ],
+     "definite_order": [],
+     "unresolved_pairs": [],
+     "pair_lists_truncated": false,
+     "conflicts": [],
+     "rule": "a precedes b only if a.hi < b.lo; overlapping intervals are never ordered"
+    },
+    "content_sha256": "ef3a9ae0473682f946883c97b4af1e2fdc430a23ef0b16855a94bcc660c0b628",
+    "published": true,
+    "timeline_id": "981704a0-c290-40ed-8c3e-7fe0bd8a9565",
+    "revision": 1,
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.detail.running": {
+   "request": "GET .../{eid}",
+   "status": 200,
+   "body": {
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "title": "F03.01 capture examination",
+    "purpose": "Contract capture in the isolated laboratory",
+    "status": "RUNNING",
+    "revision": 2,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.079210+00:00",
+    "assignments": [
+     {
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "username": "forensic",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+      "active": true,
+      "revoked_at": null
+     },
+     {
+      "principal_id": "e77c1a0c-3e98-4b12-9982-6aef6135a48e",
+      "username": "forensic-2",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.109859+00:00",
+      "active": true,
+      "revoked_at": null
+     }
+    ],
+    "evidence_scope": [
+     {
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "sha256_fixed": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "added_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "runs": [
+     {
+      "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "run_version": 1,
+      "status": "COMPLETED",
+      "recipe_id": "veritrace.examine/v1",
+      "tool_version": "1.0.0",
+      "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+      "reproduction_of": null,
+      "reproduction_outcome": null,
+      "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "completed_at": "2026-12-08T17:11:17.163853+00:00"
+     },
+     {
+      "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+      "run_version": 2,
+      "status": "COMPLETED",
+      "recipe_id": "veritrace.examine/v1",
+      "tool_version": "1.0.0",
+      "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+      "reproduction_of": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "reproduction_outcome": "REPRODUCED",
+      "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "completed_at": "2026-12-08T17:11:17.182337+00:00"
+     }
+    ],
+    "findings": [
+     {
+      "finding_id": "5f636e00-1ab1-431e-a882-08feccb64b95",
+      "lineage_id": "c0b14edd-6f84-4c8d-ae8e-313d5849e5ca",
+      "revision": 1,
+      "statement": "The artifact contains the ASCII marker observed by the tool.",
+      "basis": "EXAMINER_ASSERTION",
+      "support_status": "DECLARED",
+      "verification": "NOT_VERIFIED: an examiner assertion; supporting references are listed, not proven",
+      "supporting_refs": [
+       "observation:3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357"
+      ],
+      "uncertainty": "Single laboratory run; tool not independently validated.",
+      "interval_ms": null,
+      "asserted_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "asserted_at": "2026-12-08T17:11:17.201677+00:00"
+     }
+    ],
+    "derived_artifacts": [
+     {
+      "derived_id": "968b2563-72cd-41b1-a2ea-009d2132f11d",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "structured run report of veritrace.examine/v1",
+      "tool": {
+       "name": "veritrace-examine",
+       "version": "1.0.0"
+      },
+      "purpose": "reproducible examination record",
+      "media_type": "application/json",
+      "sha256": "8130e2c7bc53a5efae65e89aa839b0f17b44c9bce742f7ffca8d84475d1606c6",
+      "size_bytes": 2989,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.161573+00:00",
+      "provenance_node_id": "de0db09d-24db-40b5-8110-abdfc21839ea",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     },
+     {
+      "derived_id": "f2e08a8e-edf1-48b5-9618-1f42c8d07071",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "structured run report of veritrace.examine/v1",
+      "tool": {
+       "name": "veritrace-examine",
+       "version": "1.0.0"
+      },
+      "purpose": "reproducible examination record",
+      "media_type": "application/json",
+      "sha256": "bfe62b00ee6e177b7012bfce424f2807fa88daa272c3e54c1d484c6886f51be8",
+      "size_bytes": 2989,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.180138+00:00",
+      "provenance_node_id": "9cd5a889-0b8c-4ed7-a5c9-b7914aa33ef6",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     },
+     {
+      "derived_id": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": null,
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "extract",
+      "tool": {
+       "name": "f0301-capture",
+       "version": "1"
+      },
+      "purpose": "capture",
+      "media_type": "text/plain",
+      "sha256": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+      "size_bytes": 13,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.206643+00:00",
+      "provenance_node_id": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     }
+    ],
+    "timelines": [
+     {
+      "timeline_id": "981704a0-c290-40ed-8c3e-7fe0bd8a9565",
+      "revision": 1,
+      "content_sha256": "ef3a9ae0473682f946883c97b4af1e2fdc430a23ef0b16855a94bcc660c0b628",
+      "published_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "published_at": "2026-12-08T17:11:17.222088+00:00"
+     }
+    ],
+    "lifecycle_history": [
+     {
+      "revision": 1,
+      "from_status": null,
+      "to_status": "PROPOSED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "created",
+      "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+     },
+     {
+      "revision": 2,
+      "from_status": "PROPOSED",
+      "to_status": "RUNNING",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "Starting laboratory capture run",
+      "occurred_at": "2026-12-08T17:11:17.141165+00:00"
+     }
+    ],
+    "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts.",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.transition.completed": {
+   "request": "POST .../transitions",
+   "status": 200,
+   "body": {
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "title": "F03.01 capture examination",
+    "purpose": "Contract capture in the isolated laboratory",
+    "status": "COMPLETED",
+    "revision": 3,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.079210+00:00",
+    "assignments": [
+     {
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "username": "forensic",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+      "active": true,
+      "revoked_at": null
+     },
+     {
+      "principal_id": "e77c1a0c-3e98-4b12-9982-6aef6135a48e",
+      "username": "forensic-2",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.109859+00:00",
+      "active": true,
+      "revoked_at": null
+     }
+    ],
+    "evidence_scope": [
+     {
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "sha256_fixed": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "added_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "runs": [
+     {
+      "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "run_version": 1,
+      "status": "COMPLETED",
+      "recipe_id": "veritrace.examine/v1",
+      "tool_version": "1.0.0",
+      "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+      "reproduction_of": null,
+      "reproduction_outcome": null,
+      "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "completed_at": "2026-12-08T17:11:17.163853+00:00"
+     },
+     {
+      "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+      "run_version": 2,
+      "status": "COMPLETED",
+      "recipe_id": "veritrace.examine/v1",
+      "tool_version": "1.0.0",
+      "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+      "reproduction_of": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "reproduction_outcome": "REPRODUCED",
+      "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "completed_at": "2026-12-08T17:11:17.182337+00:00"
+     }
+    ],
+    "findings": [
+     {
+      "finding_id": "5f636e00-1ab1-431e-a882-08feccb64b95",
+      "lineage_id": "c0b14edd-6f84-4c8d-ae8e-313d5849e5ca",
+      "revision": 1,
+      "statement": "The artifact contains the ASCII marker observed by the tool.",
+      "basis": "EXAMINER_ASSERTION",
+      "support_status": "DECLARED",
+      "verification": "NOT_VERIFIED: an examiner assertion; supporting references are listed, not proven",
+      "supporting_refs": [
+       "observation:3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357"
+      ],
+      "uncertainty": "Single laboratory run; tool not independently validated.",
+      "interval_ms": null,
+      "asserted_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "asserted_at": "2026-12-08T17:11:17.201677+00:00"
+     }
+    ],
+    "derived_artifacts": [
+     {
+      "derived_id": "968b2563-72cd-41b1-a2ea-009d2132f11d",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "structured run report of veritrace.examine/v1",
+      "tool": {
+       "name": "veritrace-examine",
+       "version": "1.0.0"
+      },
+      "purpose": "reproducible examination record",
+      "media_type": "application/json",
+      "sha256": "8130e2c7bc53a5efae65e89aa839b0f17b44c9bce742f7ffca8d84475d1606c6",
+      "size_bytes": 2989,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.161573+00:00",
+      "provenance_node_id": "de0db09d-24db-40b5-8110-abdfc21839ea",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     },
+     {
+      "derived_id": "f2e08a8e-edf1-48b5-9618-1f42c8d07071",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "structured run report of veritrace.examine/v1",
+      "tool": {
+       "name": "veritrace-examine",
+       "version": "1.0.0"
+      },
+      "purpose": "reproducible examination record",
+      "media_type": "application/json",
+      "sha256": "bfe62b00ee6e177b7012bfce424f2807fa88daa272c3e54c1d484c6886f51be8",
+      "size_bytes": 2989,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.180138+00:00",
+      "provenance_node_id": "9cd5a889-0b8c-4ed7-a5c9-b7914aa33ef6",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     },
+     {
+      "derived_id": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": null,
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "extract",
+      "tool": {
+       "name": "f0301-capture",
+       "version": "1"
+      },
+      "purpose": "capture",
+      "media_type": "text/plain",
+      "sha256": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+      "size_bytes": 13,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.206643+00:00",
+      "provenance_node_id": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     }
+    ],
+    "timelines": [
+     {
+      "timeline_id": "981704a0-c290-40ed-8c3e-7fe0bd8a9565",
+      "revision": 1,
+      "content_sha256": "ef3a9ae0473682f946883c97b4af1e2fdc430a23ef0b16855a94bcc660c0b628",
+      "published_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "published_at": "2026-12-08T17:11:17.222088+00:00"
+     }
+    ],
+    "lifecycle_history": [
+     {
+      "revision": 1,
+      "from_status": null,
+      "to_status": "PROPOSED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "created",
+      "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+     },
+     {
+      "revision": 2,
+      "from_status": "PROPOSED",
+      "to_status": "RUNNING",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "Starting laboratory capture run",
+      "occurred_at": "2026-12-08T17:11:17.141165+00:00"
+     },
+     {
+      "revision": 3,
+      "from_status": "RUNNING",
+      "to_status": "COMPLETED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "Capture examination completed",
+      "occurred_at": "2026-12-08T17:11:17.232056+00:00"
+     }
+    ],
+    "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts.",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.review.by_examiner": {
+   "request": "POST .../transitions",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "The resource was not found.",
+     "correlation_id": "c566342378344829949bbcbb0db7dcc3"
+    }
+   }
+  },
+  "forensic.review.by_auditor": {
+   "request": "POST .../transitions",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "The resource was not found.",
+     "correlation_id": "18fa54dfee9348ffbb1f76aa982cc2d6"
+    }
+   }
+  },
+  "forensic.list": {
+   "request": "GET /forensics/examinations",
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "title": "F03.01 capture examination",
+      "status": "COMPLETED",
+      "revision": 3,
+      "created_at": "2026-12-08T17:11:17.079210+00:00",
+      "evidence_count": 1,
+      "run_count": 2
+     },
+     {
+      "examination_id": "42dc1a5f-3dfc-447b-855e-23cb0a3bbfc1",
+      "title": "MEC05 E2E",
+      "status": "REVIEWED",
+      "revision": 4,
+      "created_at": "2026-12-08T17:10:30.658059+00:00",
+      "evidence_count": 1,
+      "run_count": 2
+     }
+    ],
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.detail": {
+   "request": "GET .../{eid}",
+   "status": 200,
+   "body": {
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "title": "F03.01 capture examination",
+    "purpose": "Contract capture in the isolated laboratory",
+    "status": "COMPLETED",
+    "revision": 3,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.079210+00:00",
+    "assignments": [
+     {
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "username": "forensic",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+      "active": true,
+      "revoked_at": null
+     },
+     {
+      "principal_id": "e77c1a0c-3e98-4b12-9982-6aef6135a48e",
+      "username": "forensic-2",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.109859+00:00",
+      "active": true,
+      "revoked_at": null
+     }
+    ],
+    "evidence_scope": [
+     {
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "sha256_fixed": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "added_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "runs": [
+     {
+      "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "run_version": 1,
+      "status": "COMPLETED",
+      "recipe_id": "veritrace.examine/v1",
+      "tool_version": "1.0.0",
+      "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+      "reproduction_of": null,
+      "reproduction_outcome": null,
+      "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "completed_at": "2026-12-08T17:11:17.163853+00:00"
+     },
+     {
+      "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+      "run_version": 2,
+      "status": "COMPLETED",
+      "recipe_id": "veritrace.examine/v1",
+      "tool_version": "1.0.0",
+      "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+      "reproduction_of": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "reproduction_outcome": "REPRODUCED",
+      "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "completed_at": "2026-12-08T17:11:17.182337+00:00"
+     }
+    ],
+    "findings": [
+     {
+      "finding_id": "5f636e00-1ab1-431e-a882-08feccb64b95",
+      "lineage_id": "c0b14edd-6f84-4c8d-ae8e-313d5849e5ca",
+      "revision": 1,
+      "statement": "The artifact contains the ASCII marker observed by the tool.",
+      "basis": "EXAMINER_ASSERTION",
+      "support_status": "DECLARED",
+      "verification": "NOT_VERIFIED: an examiner assertion; supporting references are listed, not proven",
+      "supporting_refs": [
+       "observation:3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357"
+      ],
+      "uncertainty": "Single laboratory run; tool not independently validated.",
+      "interval_ms": null,
+      "asserted_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "asserted_at": "2026-12-08T17:11:17.201677+00:00"
+     }
+    ],
+    "derived_artifacts": [
+     {
+      "derived_id": "968b2563-72cd-41b1-a2ea-009d2132f11d",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "structured run report of veritrace.examine/v1",
+      "tool": {
+       "name": "veritrace-examine",
+       "version": "1.0.0"
+      },
+      "purpose": "reproducible examination record",
+      "media_type": "application/json",
+      "sha256": "8130e2c7bc53a5efae65e89aa839b0f17b44c9bce742f7ffca8d84475d1606c6",
+      "size_bytes": 2989,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.161573+00:00",
+      "provenance_node_id": "de0db09d-24db-40b5-8110-abdfc21839ea",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     },
+     {
+      "derived_id": "f2e08a8e-edf1-48b5-9618-1f42c8d07071",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "structured run report of veritrace.examine/v1",
+      "tool": {
+       "name": "veritrace-examine",
+       "version": "1.0.0"
+      },
+      "purpose": "reproducible examination record",
+      "media_type": "application/json",
+      "sha256": "bfe62b00ee6e177b7012bfce424f2807fa88daa272c3e54c1d484c6886f51be8",
+      "size_bytes": 2989,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.180138+00:00",
+      "provenance_node_id": "9cd5a889-0b8c-4ed7-a5c9-b7914aa33ef6",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     },
+     {
+      "derived_id": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": null,
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "extract",
+      "tool": {
+       "name": "f0301-capture",
+       "version": "1"
+      },
+      "purpose": "capture",
+      "media_type": "text/plain",
+      "sha256": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+      "size_bytes": 13,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.206643+00:00",
+      "provenance_node_id": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     }
+    ],
+    "timelines": [
+     {
+      "timeline_id": "981704a0-c290-40ed-8c3e-7fe0bd8a9565",
+      "revision": 1,
+      "content_sha256": "ef3a9ae0473682f946883c97b4af1e2fdc430a23ef0b16855a94bcc660c0b628",
+      "published_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "published_at": "2026-12-08T17:11:17.222088+00:00"
+     }
+    ],
+    "lifecycle_history": [
+     {
+      "revision": 1,
+      "from_status": null,
+      "to_status": "PROPOSED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "created",
+      "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+     },
+     {
+      "revision": 2,
+      "from_status": "PROPOSED",
+      "to_status": "RUNNING",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "Starting laboratory capture run",
+      "occurred_at": "2026-12-08T17:11:17.141165+00:00"
+     },
+     {
+      "revision": 3,
+      "from_status": "RUNNING",
+      "to_status": "COMPLETED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "Capture examination completed",
+      "occurred_at": "2026-12-08T17:11:17.232056+00:00"
+     }
+    ],
+    "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts.",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.export": {
+   "request": "GET .../export",
+   "status": 200,
+   "body": {
+    "export": {
+     "schema": "veritrace.forensic-examination-export/v1",
+     "examination": {
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "title": "F03.01 capture examination",
+      "purpose": "Contract capture in the isolated laboratory",
+      "status": "COMPLETED",
+      "revision": 3,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.079210+00:00",
+      "assignments": [
+       {
+        "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "username": "forensic",
+        "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+        "active": true,
+        "revoked_at": null
+       },
+       {
+        "principal_id": "e77c1a0c-3e98-4b12-9982-6aef6135a48e",
+        "username": "forensic-2",
+        "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "assigned_at": "2026-12-08T17:11:17.109859+00:00",
+        "active": true,
+        "revoked_at": null
+       }
+      ],
+      "evidence_scope": [
+       {
+        "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "version": 1,
+        "sha256_fixed": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+        "added_at": "2026-12-08T17:11:17.124020+00:00"
+       }
+      ],
+      "runs": [
+       {
+        "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+        "run_version": 1,
+        "status": "COMPLETED",
+        "recipe_id": "veritrace.examine/v1",
+        "tool_version": "1.0.0",
+        "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+        "reproduction_of": null,
+        "reproduction_outcome": null,
+        "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "completed_at": "2026-12-08T17:11:17.163853+00:00"
+       },
+       {
+        "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+        "run_version": 2,
+        "status": "COMPLETED",
+        "recipe_id": "veritrace.examine/v1",
+        "tool_version": "1.0.0",
+        "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+        "reproduction_of": "7ae966ce-ca03-4a23-814d-5712207f8602",
+        "reproduction_outcome": "REPRODUCED",
+        "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "completed_at": "2026-12-08T17:11:17.182337+00:00"
+       }
+      ],
+      "findings": [
+       {
+        "finding_id": "5f636e00-1ab1-431e-a882-08feccb64b95",
+        "lineage_id": "c0b14edd-6f84-4c8d-ae8e-313d5849e5ca",
+        "revision": 1,
+        "statement": "The artifact contains the ASCII marker observed by the tool.",
+        "basis": "EXAMINER_ASSERTION",
+        "support_status": "DECLARED",
+        "verification": "NOT_VERIFIED: an examiner assertion; supporting references are listed, not proven",
+        "supporting_refs": [
+         "observation:3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357"
+        ],
+        "uncertainty": "Single laboratory run; tool not independently validated.",
+        "interval_ms": null,
+        "asserted_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "asserted_at": "2026-12-08T17:11:17.201677+00:00"
+       }
+      ],
+      "derived_artifacts": [
+       {
+        "derived_id": "968b2563-72cd-41b1-a2ea-009d2132f11d",
+        "version": 1,
+        "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+        "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+        "parents": [
+         {
+          "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+          "type": "EVIDENCE",
+          "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+         }
+        ],
+        "transformation": "structured run report of veritrace.examine/v1",
+        "tool": {
+         "name": "veritrace-examine",
+         "version": "1.0.0"
+        },
+        "purpose": "reproducible examination record",
+        "media_type": "application/json",
+        "sha256": "8130e2c7bc53a5efae65e89aa839b0f17b44c9bce742f7ffca8d84475d1606c6",
+        "size_bytes": 2989,
+        "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "created_at": "2026-12-08T17:11:17.161573+00:00",
+        "provenance_node_id": "de0db09d-24db-40b5-8110-abdfc21839ea",
+        "relation_to_original": "separate derived revision; the original bytes are unchanged"
+       },
+       {
+        "derived_id": "f2e08a8e-edf1-48b5-9618-1f42c8d07071",
+        "version": 1,
+        "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+        "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+        "parents": [
+         {
+          "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+          "type": "EVIDENCE",
+          "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+         }
+        ],
+        "transformation": "structured run report of veritrace.examine/v1",
+        "tool": {
+         "name": "veritrace-examine",
+         "version": "1.0.0"
+        },
+        "purpose": "reproducible examination record",
+        "media_type": "application/json",
+        "sha256": "bfe62b00ee6e177b7012bfce424f2807fa88daa272c3e54c1d484c6886f51be8",
+        "size_bytes": 2989,
+        "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "created_at": "2026-12-08T17:11:17.180138+00:00",
+        "provenance_node_id": "9cd5a889-0b8c-4ed7-a5c9-b7914aa33ef6",
+        "relation_to_original": "separate derived revision; the original bytes are unchanged"
+       },
+       {
+        "derived_id": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+        "version": 1,
+        "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+        "run_id": null,
+        "parents": [
+         {
+          "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+          "type": "EVIDENCE",
+          "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+         }
+        ],
+        "transformation": "extract",
+        "tool": {
+         "name": "f0301-capture",
+         "version": "1"
+        },
+        "purpose": "capture",
+        "media_type": "text/plain",
+        "sha256": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+        "size_bytes": 13,
+        "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "created_at": "2026-12-08T17:11:17.206643+00:00",
+        "provenance_node_id": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+        "relation_to_original": "separate derived revision; the original bytes are unchanged"
+       }
+      ],
+      "timelines": [
+       {
+        "timeline_id": "981704a0-c290-40ed-8c3e-7fe0bd8a9565",
+        "revision": 1,
+        "content_sha256": "ef3a9ae0473682f946883c97b4af1e2fdc430a23ef0b16855a94bcc660c0b628",
+        "published_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "published_at": "2026-12-08T17:11:17.222088+00:00"
+       }
+      ],
+      "lifecycle_history": [
+       {
+        "revision": 1,
+        "from_status": null,
+        "to_status": "PROPOSED",
+        "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "reason": "created",
+        "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+       },
+       {
+        "revision": 2,
+        "from_status": "PROPOSED",
+        "to_status": "RUNNING",
+        "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "reason": "Starting laboratory capture run",
+        "occurred_at": "2026-12-08T17:11:17.141165+00:00"
+       },
+       {
+        "revision": 3,
+        "from_status": "RUNNING",
+        "to_status": "COMPLETED",
+        "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+        "reason": "Capture examination completed",
+        "occurred_at": "2026-12-08T17:11:17.232056+00:00"
+       }
+      ],
+      "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts."
+     },
+     "runs": [
+      {
+       "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+       "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+       "run_version": 1,
+       "status": "COMPLETED",
+       "tool": {
+        "name": "veritrace-examine",
+        "version": "1.0.0"
+       },
+       "recipe": {
+        "id": "veritrace.examine/v1",
+        "sha256": "e9146edea5ae6bc2ef2c8158ee488a0a86f7f5164ae7afe9c64e6639f6caeca3"
+       },
+       "inputs": [
+        {
+         "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+         "version": 1,
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+        }
+       ],
+       "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+       "reproduction_of": null,
+       "reproduction_outcome": null,
+       "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+       "started_at": "2026-12-08T17:11:17.161543+00:00",
+       "completed_at": "2026-12-08T17:11:17.163853+00:00",
+       "observations": [
+        {
+         "observation_id": "3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 0,
+         "kind": "RECEIPT_TIME",
+         "outcome": "OBSERVED",
+         "value": {
+          "received_at": "2026-12-08T17:11:17.071568+00:00",
+          "deterministic": true
+         },
+         "clock_source": "server-utc-intake-clock",
+         "interval_ms": [
+          1796749877071,
+          1796749877071
+         ],
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "a54a0ab9-572a-4241-9006-b41905753e22",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 1,
+         "kind": "SHA256_VERIFICATION",
+         "outcome": "VALID",
+         "value": {
+          "method": "independent SHA-256 over the exact stored bytes (FIPS 180-4, hashlib)",
+          "deterministic": true,
+          "expected_size": 69,
+          "observed_size": 69,
+          "expected_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+          "observed_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "1a623be9-e750-42f6-ad69-49ca847007ad",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 2,
+         "kind": "FILE_TYPE",
+         "outcome": "OBSERVED",
+         "value": {
+          "basis": "utf-8 text heuristic",
+          "label": "TEXT",
+          "deterministic": true
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "860fa7d9-304c-473c-a1f7-775b4d83d4c5",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 3,
+         "kind": "DECLARED_TYPE_CONSISTENCY",
+         "outcome": "VALID",
+         "value": {
+          "identified": "TEXT",
+          "deterministic": true,
+          "declared_media_type": "text/plain"
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "ec292824-a433-43fa-8cc1-bc4e136259f8",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 4,
+         "kind": "CONTENT_STATISTICS",
+         "outcome": "OBSERVED",
+         "value": {
+          "utf8_bom": false,
+          "nul_bytes": 0,
+          "line_feeds": 0,
+          "utf8_valid": true,
+          "bytes_sampled": 69,
+          "deterministic": true,
+          "printable_ratio": 1.0,
+          "sampled_fraction_complete": true,
+          "shannon_entropy_bits_per_byte": 4.6064
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "b25222a4-ac36-4039-a69b-72d926a73571",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 5,
+         "kind": "MANIFEST_CONSISTENCY",
+         "outcome": "VALID",
+         "value": {
+          "note": "byte and manifest integrity and signature validity are separate from signer authorization, provenance and custody",
+          "checks": {
+           "signature": true,
+           "media_type": true,
+           "original_size": true,
+           "manifest_digest": true,
+           "original_sha256": true,
+           "manifest_names_evidence": true
+          },
+          "key_id": "lab-manifest-ed25519:8f55ed0754773b09e24f1d86",
+          "key_state": "ACTIVE",
+          "key_purpose": "MANIFEST",
+          "deterministic": false,
+          "signer_authorization": "VALID"
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        }
+       ],
+       "report_derived_ids": [
+        "968b2563-72cd-41b1-a2ea-009d2132f11d"
+       ],
+       "conflicts": []
+      },
+      {
+       "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+       "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+       "run_version": 2,
+       "status": "COMPLETED",
+       "tool": {
+        "name": "veritrace-examine",
+        "version": "1.0.0"
+       },
+       "recipe": {
+        "id": "veritrace.examine/v1",
+        "sha256": "e9146edea5ae6bc2ef2c8158ee488a0a86f7f5164ae7afe9c64e6639f6caeca3"
+       },
+       "inputs": [
+        {
+         "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+         "version": 1,
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+        }
+       ],
+       "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+       "reproduction_of": "7ae966ce-ca03-4a23-814d-5712207f8602",
+       "reproduction_outcome": "REPRODUCED",
+       "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+       "started_at": "2026-12-08T17:11:17.180102+00:00",
+       "completed_at": "2026-12-08T17:11:17.182337+00:00",
+       "observations": [
+        {
+         "observation_id": "336587d1-b442-4d83-b5e5-6bf12264efa0",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 0,
+         "kind": "RECEIPT_TIME",
+         "outcome": "OBSERVED",
+         "value": {
+          "received_at": "2026-12-08T17:11:17.071568+00:00",
+          "deterministic": true
+         },
+         "clock_source": "server-utc-intake-clock",
+         "interval_ms": [
+          1796749877071,
+          1796749877071
+         ],
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "5bc4d6c7-acd7-4cf7-8410-e2e1287ec03f",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 1,
+         "kind": "SHA256_VERIFICATION",
+         "outcome": "VALID",
+         "value": {
+          "method": "independent SHA-256 over the exact stored bytes (FIPS 180-4, hashlib)",
+          "deterministic": true,
+          "expected_size": 69,
+          "observed_size": 69,
+          "expected_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+          "observed_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "d3fe6219-8733-4011-90a0-9910f349e232",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 2,
+         "kind": "FILE_TYPE",
+         "outcome": "OBSERVED",
+         "value": {
+          "basis": "utf-8 text heuristic",
+          "label": "TEXT",
+          "deterministic": true
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "88ea5e61-d96c-43e9-a68e-1e824d07b2f9",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 3,
+         "kind": "DECLARED_TYPE_CONSISTENCY",
+         "outcome": "VALID",
+         "value": {
+          "identified": "TEXT",
+          "deterministic": true,
+          "declared_media_type": "text/plain"
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "77fd7bb2-402e-48fc-96b0-072aefc5b176",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 4,
+         "kind": "CONTENT_STATISTICS",
+         "outcome": "OBSERVED",
+         "value": {
+          "utf8_bom": false,
+          "nul_bytes": 0,
+          "line_feeds": 0,
+          "utf8_valid": true,
+          "bytes_sampled": 69,
+          "deterministic": true,
+          "printable_ratio": 1.0,
+          "sampled_fraction_complete": true,
+          "shannon_entropy_bits_per_byte": 4.6064
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        },
+        {
+         "observation_id": "a47a3126-c4ff-49b1-88bd-6088f0e38d69",
+         "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "ordinal": 5,
+         "kind": "MANIFEST_CONSISTENCY",
+         "outcome": "VALID",
+         "value": {
+          "note": "byte and manifest integrity and signature validity are separate from signer authorization, provenance and custody",
+          "checks": {
+           "signature": true,
+           "media_type": true,
+           "original_size": true,
+           "manifest_digest": true,
+           "original_sha256": true,
+           "manifest_names_evidence": true
+          },
+          "key_id": "lab-manifest-ed25519:8f55ed0754773b09e24f1d86",
+          "key_state": "ACTIVE",
+          "key_purpose": "MANIFEST",
+          "deterministic": false,
+          "signer_authorization": "VALID"
+         },
+         "clock_source": null,
+         "interval_ms": null,
+         "basis": "TOOL_OBSERVATION"
+        }
+       ],
+       "report_derived_ids": [
+        "f2e08a8e-edf1-48b5-9618-1f42c8d07071"
+       ],
+       "conflicts": []
+      }
+     ],
+     "custody": [
+      {
+       "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+       "actions": []
+      }
+     ],
+     "exported_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+     "contains_original_bytes": false,
+     "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts."
+    },
+    "export_sha256": "c6953d0398e2f90ee7dce8acb82d62eae768dbce6f55d5038ecf0a9ddb9d8723",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.history": {
+   "request": "GET .../history",
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "seq": 50,
+      "occurred_at": "2026-12-08T17:11:17.080761+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.create",
+      "resource_type": "forensic_examination",
+      "resource_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "outcome": "SUCCESS",
+      "correlation_id": "4017d9145023411ea4de5873da4e79e1",
+      "detail": {
+       "title_sha256": "f9d91d813e8710f1bd54ea5a767bc6b6fc9d8769c96f8cd3c2736c5de342230c"
+      }
+     },
+     {
+      "seq": 54,
+      "occurred_at": "2026-12-08T17:11:17.112970+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.assign",
+      "resource_type": "forensic_examination",
+      "resource_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "outcome": "SUCCESS",
+      "correlation_id": "6b9a73eb1f03452c980b898035670e92",
+      "detail": {
+       "assignee": "e77c1a0c-3e98-4b12-9982-6aef6135a48e"
+      }
+     },
+     {
+      "seq": 55,
+      "occurred_at": "2026-12-08T17:11:17.131700+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.scope_add",
+      "resource_type": "forensic_examination",
+      "resource_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "outcome": "SUCCESS",
+      "correlation_id": "0248cbc6f7244521878059fa4e226408",
+      "detail": {
+       "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+       "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+      }
+     },
+     {
+      "seq": 56,
+      "occurred_at": "2026-12-08T17:11:17.144129+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.transition",
+      "resource_type": "forensic_examination",
+      "resource_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "outcome": "SUCCESS",
+      "correlation_id": "abf3541349954aea8704aa81beecf917",
+      "detail": {
+       "to": "RUNNING",
+       "from": "PROPOSED",
+       "revision": 2
+      }
+     },
+     {
+      "seq": 57,
+      "occurred_at": "2026-12-08T17:11:17.156139+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.transition",
+      "resource_type": "forensic_examination",
+      "resource_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "outcome": "CONFLICT",
+      "correlation_id": "ee9d4e3faed04edb8ca846ff136df617",
+      "detail": {
+       "reason": "STALE_REVISION"
+      }
+     },
+     {
+      "seq": 62,
+      "occurred_at": "2026-12-08T17:11:17.174936+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.run",
+      "resource_type": "forensic_run",
+      "resource_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "outcome": "SUCCESS",
+      "correlation_id": "6e4385ac415242c0a051d0afff3f08d6",
+      "detail": {
+       "status": "COMPLETED",
+       "conflicts": [],
+       "run_version": 1,
+       "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+       "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+       "reproduction_of": null,
+       "report_derived_id": "968b2563-72cd-41b1-a2ea-009d2132f11d",
+       "reproduction_outcome": null
+      }
+     },
+     {
+      "seq": 66,
+      "occurred_at": "2026-12-08T17:11:17.193107+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.run",
+      "resource_type": "forensic_run",
+      "resource_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+      "outcome": "SUCCESS",
+      "correlation_id": "90c4abbf5a434e418e77af74608ae0a7",
+      "detail": {
+       "status": "COMPLETED",
+       "conflicts": [],
+       "run_version": 2,
+       "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+       "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+       "reproduction_of": "7ae966ce-ca03-4a23-814d-5712207f8602",
+       "report_derived_id": "f2e08a8e-edf1-48b5-9618-1f42c8d07071",
+       "reproduction_outcome": "REPRODUCED"
+      }
+     },
+     {
+      "seq": 67,
+      "occurred_at": "2026-12-08T17:11:17.202996+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.finding",
+      "resource_type": "forensic_finding",
+      "resource_id": "5f636e00-1ab1-431e-a882-08feccb64b95",
+      "outcome": "SUCCESS",
+      "correlation_id": "0164541096c348beb3ba5f6cd0a3a077",
+      "detail": {
+       "revision": 1,
+       "lineage_id": "c0b14edd-6f84-4c8d-ae8e-313d5849e5ca",
+       "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+       "statement_sha256": "c13bab3c1fdc41f38666c3d6498199987da1cb4572d5787a5b413992fe3ab24e"
+      }
+     },
+     {
+      "seq": 69,
+      "occurred_at": "2026-12-08T17:11:17.211684+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.derived",
+      "resource_type": "derived_artifact",
+      "resource_id": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+      "outcome": "SUCCESS",
+      "correlation_id": "ead85a643dc547cb882e56331f5a1923",
+      "detail": {
+       "sha256": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+       "parents": [
+        {
+         "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+         "type": "EVIDENCE",
+         "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+        }
+       ],
+       "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157"
+      }
+     },
+     {
+      "seq": 70,
+      "occurred_at": "2026-12-08T17:11:17.215575+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.derived_read",
+      "resource_type": "derived_artifact",
+      "resource_id": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+      "outcome": "SUCCESS",
+      "correlation_id": "eebf357291924d44b9827bcd4f7a18b0",
+      "detail": {
+       "sha256": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380"
+      }
+     },
+     {
+      "seq": 72,
+      "occurred_at": "2026-12-08T17:11:17.233050+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.transition",
+      "resource_type": "forensic_examination",
+      "resource_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "outcome": "SUCCESS",
+      "correlation_id": "44a3cb054fa54e8e88bb3bfb77bd5c0d",
+      "detail": {
+       "to": "COMPLETED",
+       "from": "RUNNING",
+       "revision": 3
+      }
+     },
+     {
+      "seq": 73,
+      "occurred_at": "2026-12-08T17:11:17.262915+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "forensic.export",
+      "resource_type": "forensic_examination",
+      "resource_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "outcome": "SUCCESS",
+      "correlation_id": "cab9ae236d7e464da8f5e66ed012e5ab",
+      "detail": {
+       "export_sha256": "c6953d0398e2f90ee7dce8acb82d62eae768dbce6f55d5038ecf0a9ddb9d8723"
+      }
+     }
+    ],
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.detail.custodian": {
+   "request": "GET .../{eid}",
+   "status": 200,
+   "body": {
+    "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+    "title": "F03.01 capture examination",
+    "purpose": "Contract capture in the isolated laboratory",
+    "status": "COMPLETED",
+    "revision": 3,
+    "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+    "created_at": "2026-12-08T17:11:17.079210+00:00",
+    "assignments": [
+     {
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "username": "forensic",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.079210+00:00",
+      "active": true,
+      "revoked_at": null
+     },
+     {
+      "principal_id": "e77c1a0c-3e98-4b12-9982-6aef6135a48e",
+      "username": "forensic-2",
+      "assigned_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "assigned_at": "2026-12-08T17:11:17.109859+00:00",
+      "active": true,
+      "revoked_at": null
+     }
+    ],
+    "evidence_scope": [
+     {
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "sha256_fixed": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "added_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "runs": [
+     {
+      "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "run_version": 1,
+      "status": "COMPLETED",
+      "recipe_id": "veritrace.examine/v1",
+      "tool_version": "1.0.0",
+      "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+      "reproduction_of": null,
+      "reproduction_outcome": null,
+      "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "completed_at": "2026-12-08T17:11:17.163853+00:00"
+     },
+     {
+      "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+      "run_version": 2,
+      "status": "COMPLETED",
+      "recipe_id": "veritrace.examine/v1",
+      "tool_version": "1.0.0",
+      "output_sha256": "72deeb58caf2529da347baf28de25b0dde0702e9cab6eff38f4c48b9541f7fec",
+      "reproduction_of": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "reproduction_outcome": "REPRODUCED",
+      "started_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "completed_at": "2026-12-08T17:11:17.182337+00:00"
+     }
+    ],
+    "findings": [
+     {
+      "finding_id": "5f636e00-1ab1-431e-a882-08feccb64b95",
+      "lineage_id": "c0b14edd-6f84-4c8d-ae8e-313d5849e5ca",
+      "revision": 1,
+      "statement": "The artifact contains the ASCII marker observed by the tool.",
+      "basis": "EXAMINER_ASSERTION",
+      "support_status": "DECLARED",
+      "verification": "NOT_VERIFIED: an examiner assertion; supporting references are listed, not proven",
+      "supporting_refs": [
+       "observation:3ee2b78b-a0f0-46b0-bf7d-e4ba1265c357"
+      ],
+      "uncertainty": "Single laboratory run; tool not independently validated.",
+      "interval_ms": null,
+      "asserted_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "asserted_at": "2026-12-08T17:11:17.201677+00:00"
+     }
+    ],
+    "derived_artifacts": [
+     {
+      "derived_id": "968b2563-72cd-41b1-a2ea-009d2132f11d",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": "7ae966ce-ca03-4a23-814d-5712207f8602",
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "structured run report of veritrace.examine/v1",
+      "tool": {
+       "name": "veritrace-examine",
+       "version": "1.0.0"
+      },
+      "purpose": "reproducible examination record",
+      "media_type": "application/json",
+      "sha256": "8130e2c7bc53a5efae65e89aa839b0f17b44c9bce742f7ffca8d84475d1606c6",
+      "size_bytes": 2989,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.161573+00:00",
+      "provenance_node_id": "de0db09d-24db-40b5-8110-abdfc21839ea",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     },
+     {
+      "derived_id": "f2e08a8e-edf1-48b5-9618-1f42c8d07071",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": "5f260583-a713-4b87-92d3-8ae9ece4be10",
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "structured run report of veritrace.examine/v1",
+      "tool": {
+       "name": "veritrace-examine",
+       "version": "1.0.0"
+      },
+      "purpose": "reproducible examination record",
+      "media_type": "application/json",
+      "sha256": "bfe62b00ee6e177b7012bfce424f2807fa88daa272c3e54c1d484c6886f51be8",
+      "size_bytes": 2989,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.180138+00:00",
+      "provenance_node_id": "9cd5a889-0b8c-4ed7-a5c9-b7914aa33ef6",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     },
+     {
+      "derived_id": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+      "version": 1,
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "run_id": null,
+      "parents": [
+       {
+        "id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+        "type": "EVIDENCE",
+        "sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3"
+       }
+      ],
+      "transformation": "extract",
+      "tool": {
+       "name": "f0301-capture",
+       "version": "1"
+      },
+      "purpose": "capture",
+      "media_type": "text/plain",
+      "sha256": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+      "size_bytes": 13,
+      "created_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "created_at": "2026-12-08T17:11:17.206643+00:00",
+      "provenance_node_id": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+      "relation_to_original": "separate derived revision; the original bytes are unchanged"
+     }
+    ],
+    "timelines": [
+     {
+      "timeline_id": "981704a0-c290-40ed-8c3e-7fe0bd8a9565",
+      "revision": 1,
+      "content_sha256": "ef3a9ae0473682f946883c97b4af1e2fdc430a23ef0b16855a94bcc660c0b628",
+      "published_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "published_at": "2026-12-08T17:11:17.222088+00:00"
+     }
+    ],
+    "lifecycle_history": [
+     {
+      "revision": 1,
+      "from_status": null,
+      "to_status": "PROPOSED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "created",
+      "occurred_at": "2026-12-08T17:11:17.079210+00:00"
+     },
+     {
+      "revision": 2,
+      "from_status": "PROPOSED",
+      "to_status": "RUNNING",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "Starting laboratory capture run",
+      "occurred_at": "2026-12-08T17:11:17.141165+00:00"
+     },
+     {
+      "revision": 3,
+      "from_status": "RUNNING",
+      "to_status": "COMPLETED",
+      "actor_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "reason": "Capture examination completed",
+      "occurred_at": "2026-12-08T17:11:17.232056+00:00"
+     }
+    ],
+    "disclaimer": "Forensic observations and findings are attributed records of an isolated laboratory examination. They are not a legal admissibility determination or regulatory certification. Examiner findings are assertions, not cryptographically verified facts.",
+    "api_version": "mec05.v1"
+   }
+  },
+  "forensic.detail.missing": {
+   "request": "GET .../{random}",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "The resource was not found.",
+     "correlation_id": "176df09dd14545a09755ce72eb6af1f6"
+    }
+   }
+  },
+  "forensic.list.custodian": {
+   "request": "GET /forensics/examinations",
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "title": "F03.01 capture examination",
+      "status": "COMPLETED",
+      "revision": 3,
+      "created_at": "2026-12-08T17:11:17.079210+00:00",
+      "evidence_count": 1,
+      "run_count": 2
+     },
+     {
+      "examination_id": "42dc1a5f-3dfc-447b-855e-23cb0a3bbfc1",
+      "title": "MEC05 E2E",
+      "status": "REVIEWED",
+      "revision": 4,
+      "created_at": "2026-12-08T17:10:30.658059+00:00",
+      "evidence_count": 1,
+      "run_count": 2
+     }
+    ],
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.timeline.empty": {
+   "request": "GET /evidence/{id}/custody",
+   "status": 200,
+   "body": {
+    "schema": "veritrace.custody-timeline/v1",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "head": {
+     "action_id": null,
+     "revision": 0,
+     "holder": null,
+     "storage_location": null,
+     "closed": false
+    },
+    "status": "NOT_ESTABLISHED",
+    "recorded_chain": [],
+    "holders": [],
+    "actions": [],
+    "disputed_actions": [],
+    "conflicts": [],
+    "assurance": {
+     "custody": "custody records are attributed observations of authorized actions",
+     "integrity": "evidence integrity is checked separately at each recording",
+     "receipt_attestation": "BLOCKED (PD-02): external disclosure receipt is not attested",
+     "record_signature": "UNSIGNED (PD-04): custody records carry no per-record signature; independent custody-check returns at best INCONCLUSIVE"
+    },
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.propose": {
+   "request": "POST /evidence/{id}/custody",
+   "status": 201,
+   "body": {
+    "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_version": 1,
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "kind": "ESTABLISH",
+    "state": "PROPOSED",
+    "predecessor_id": null,
+    "corrects_action_id": null,
+    "requested_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recipient": null,
+    "storage_location": null,
+    "reason": "Initial custody for capture",
+    "request_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e",
+    "proposed_at": "2026-12-08T17:11:17.284417+00:00",
+    "approval": null,
+    "recorded_by": null,
+    "recorded_at": null,
+    "disputed_at": null,
+    "dispute_conflict_id": null,
+    "correlation_id": "520ba83ca0ff4f78933e5ff41de048f7",
+    "replayed": false,
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.decide.self": {
+   "request": "POST .../decision",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN",
+     "message": "the requester or recipient cannot approve this custody action (separation of duties)",
+     "correlation_id": "f9b070d7aef9419288bf4e738f963fe3"
+    }
+   }
+  },
+  "custody.decide": {
+   "request": "POST .../decision",
+   "status": 200,
+   "body": {
+    "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_version": 1,
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "kind": "ESTABLISH",
+    "state": "AUTHORIZED",
+    "predecessor_id": null,
+    "corrects_action_id": null,
+    "requested_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recipient": null,
+    "storage_location": null,
+    "reason": "Initial custody for capture",
+    "request_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e",
+    "proposed_at": "2026-12-08T17:11:17.284417+00:00",
+    "approval": {
+     "decision": "APPROVED",
+     "approver": {
+      "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+      "username": "custodian-2"
+     },
+     "reason": "Approved by distinct custodian",
+     "valid_until": null,
+     "decided_at": "2026-12-08T17:11:17.293775+00:00",
+     "intent_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e"
+    },
+    "recorded_by": null,
+    "recorded_at": null,
+    "disputed_at": null,
+    "dispute_conflict_id": null,
+    "correlation_id": "520ba83ca0ff4f78933e5ff41de048f7",
+    "replayed": false,
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.pending": {
+   "request": "GET /custody/actions",
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "evidence_version": 1,
+      "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "kind": "ESTABLISH",
+      "state": "AUTHORIZED",
+      "predecessor_id": null,
+      "corrects_action_id": null,
+      "requested_by": {
+       "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+       "username": "custodian"
+      },
+      "recipient": null,
+      "storage_location": null,
+      "reason": "Initial custody for capture",
+      "request_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e",
+      "proposed_at": "2026-12-08T17:11:17.284417+00:00",
+      "approval": {
+       "decision": "APPROVED",
+       "approver": {
+        "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+        "username": "custodian-2"
+       },
+       "reason": "Approved by distinct custodian",
+       "valid_until": null,
+       "decided_at": "2026-12-08T17:11:17.293775+00:00",
+       "intent_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e"
+      },
+      "recorded_by": null,
+      "recorded_at": null,
+      "disputed_at": null,
+      "dispute_conflict_id": null,
+      "correlation_id": "520ba83ca0ff4f78933e5ff41de048f7"
+     }
+    ],
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.action": {
+   "request": "GET /custody/actions/{aid}",
+   "status": 200,
+   "body": {
+    "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_version": 1,
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "kind": "ESTABLISH",
+    "state": "AUTHORIZED",
+    "predecessor_id": null,
+    "corrects_action_id": null,
+    "requested_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recipient": null,
+    "storage_location": null,
+    "reason": "Initial custody for capture",
+    "request_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e",
+    "proposed_at": "2026-12-08T17:11:17.284417+00:00",
+    "approval": {
+     "decision": "APPROVED",
+     "approver": {
+      "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+      "username": "custodian-2"
+     },
+     "reason": "Approved by distinct custodian",
+     "valid_until": null,
+     "decided_at": "2026-12-08T17:11:17.293775+00:00",
+     "intent_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e"
+    },
+    "recorded_by": null,
+    "recorded_at": null,
+    "disputed_at": null,
+    "dispute_conflict_id": null,
+    "correlation_id": "520ba83ca0ff4f78933e5ff41de048f7",
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.record": {
+   "request": "POST .../record",
+   "status": 200,
+   "body": {
+    "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_version": 1,
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "kind": "ESTABLISH",
+    "state": "RECORDED",
+    "predecessor_id": null,
+    "corrects_action_id": null,
+    "requested_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recipient": null,
+    "storage_location": null,
+    "reason": "Initial custody for capture",
+    "request_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e",
+    "proposed_at": "2026-12-08T17:11:17.284417+00:00",
+    "approval": {
+     "decision": "APPROVED",
+     "approver": {
+      "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+      "username": "custodian-2"
+     },
+     "reason": "Approved by distinct custodian",
+     "valid_until": null,
+     "decided_at": "2026-12-08T17:11:17.293775+00:00",
+     "intent_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e"
+    },
+    "recorded_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recorded_at": "2026-12-08T17:11:17.305291+00:00",
+    "disputed_at": null,
+    "dispute_conflict_id": null,
+    "correlation_id": "520ba83ca0ff4f78933e5ff41de048f7",
+    "replayed": false,
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.timeline.established": {
+   "request": "GET /evidence/{id}/custody",
+   "status": 200,
+   "body": {
+    "schema": "veritrace.custody-timeline/v1",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "head": {
+     "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+     "revision": 1,
+     "holder": "custodian",
+     "storage_location": null,
+     "closed": false
+    },
+    "status": "CONSISTENT",
+    "recorded_chain": [
+     "a35ed825-fbf8-48a7-b273-04d1d78720d1"
+    ],
+    "holders": [
+     {
+      "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+      "kind": "ESTABLISH",
+      "state": "RECORDED",
+      "holder_after": "custodian",
+      "recorded_at": "2026-12-08T17:11:17.305291+00:00",
+      "recorded_by": {
+       "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+       "username": "custodian"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "evidence_version": 1,
+      "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "kind": "ESTABLISH",
+      "state": "RECORDED",
+      "predecessor_id": null,
+      "corrects_action_id": null,
+      "requested_by": {
+       "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+       "username": "custodian"
+      },
+      "recipient": null,
+      "storage_location": null,
+      "reason": "Initial custody for capture",
+      "request_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e",
+      "proposed_at": "2026-12-08T17:11:17.284417+00:00",
+      "approval": {
+       "decision": "APPROVED",
+       "approver": {
+        "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+        "username": "custodian-2"
+       },
+       "reason": "Approved by distinct custodian",
+       "valid_until": null,
+       "decided_at": "2026-12-08T17:11:17.293775+00:00",
+       "intent_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e"
+      },
+      "recorded_by": {
+       "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+       "username": "custodian"
+      },
+      "recorded_at": "2026-12-08T17:11:17.305291+00:00",
+      "disputed_at": null,
+      "dispute_conflict_id": null,
+      "correlation_id": "520ba83ca0ff4f78933e5ff41de048f7"
+     }
+    ],
+    "disputed_actions": [],
+    "conflicts": [],
+    "assurance": {
+     "custody": "custody records are attributed observations of authorized actions",
+     "integrity": "evidence integrity is checked separately at each recording",
+     "receipt_attestation": "BLOCKED (PD-02): external disclosure receipt is not attested",
+     "record_signature": "UNSIGNED (PD-04): custody records carry no per-record signature; independent custody-check returns at best INCONCLUSIVE"
+    },
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.propose.transfer": {
+   "request": "POST /evidence/{id}/custody",
+   "status": 201,
+   "body": {
+    "action_id": "8bcdeed6-e7a3-4dda-a943-8625b5125d6c",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_version": 1,
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "kind": "TRANSFER",
+    "state": "PROPOSED",
+    "predecessor_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+    "corrects_action_id": null,
+    "requested_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recipient": {
+     "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+     "username": "forensic"
+    },
+    "storage_location": null,
+    "reason": "Transfer to forensic examiner",
+    "request_sha256": "4513a9378f211c178c7b8f4a833e5af1bd635992bc177de438d7cc6ac481f7b7",
+    "proposed_at": "2026-12-08T17:11:17.316302+00:00",
+    "approval": null,
+    "recorded_by": null,
+    "recorded_at": null,
+    "disputed_at": null,
+    "dispute_conflict_id": null,
+    "correlation_id": "b991d2ab975c43ac9ec887b6d32f227e",
+    "replayed": false,
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.decide.transfer": {
+   "request": "POST .../decision",
+   "status": 200,
+   "body": {
+    "action_id": "8bcdeed6-e7a3-4dda-a943-8625b5125d6c",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_version": 1,
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "kind": "TRANSFER",
+    "state": "AUTHORIZED",
+    "predecessor_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+    "corrects_action_id": null,
+    "requested_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recipient": {
+     "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+     "username": "forensic"
+    },
+    "storage_location": null,
+    "reason": "Transfer to forensic examiner",
+    "request_sha256": "4513a9378f211c178c7b8f4a833e5af1bd635992bc177de438d7cc6ac481f7b7",
+    "proposed_at": "2026-12-08T17:11:17.316302+00:00",
+    "approval": {
+     "decision": "APPROVED",
+     "approver": {
+      "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+      "username": "custodian-2"
+     },
+     "reason": "Transfer approved",
+     "valid_until": null,
+     "decided_at": "2026-12-08T17:11:17.321677+00:00",
+     "intent_sha256": "4513a9378f211c178c7b8f4a833e5af1bd635992bc177de438d7cc6ac481f7b7"
+    },
+    "recorded_by": null,
+    "recorded_at": null,
+    "disputed_at": null,
+    "dispute_conflict_id": null,
+    "correlation_id": "b991d2ab975c43ac9ec887b6d32f227e",
+    "replayed": false,
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.decline": {
+   "request": "POST .../decline",
+   "status": 200,
+   "body": {
+    "action_id": "8bcdeed6-e7a3-4dda-a943-8625b5125d6c",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_version": 1,
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "kind": "TRANSFER",
+    "state": "DISPUTED",
+    "predecessor_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+    "corrects_action_id": null,
+    "requested_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recipient": {
+     "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+     "username": "forensic"
+    },
+    "storage_location": null,
+    "reason": "Transfer to forensic examiner",
+    "request_sha256": "4513a9378f211c178c7b8f4a833e5af1bd635992bc177de438d7cc6ac481f7b7",
+    "proposed_at": "2026-12-08T17:11:17.316302+00:00",
+    "approval": {
+     "decision": "APPROVED",
+     "approver": {
+      "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+      "username": "custodian-2"
+     },
+     "reason": "Transfer approved",
+     "valid_until": null,
+     "decided_at": "2026-12-08T17:11:17.321677+00:00",
+     "intent_sha256": "4513a9378f211c178c7b8f4a833e5af1bd635992bc177de438d7cc6ac481f7b7"
+    },
+    "recorded_by": null,
+    "recorded_at": null,
+    "disputed_at": "2026-12-08T17:11:17.326686+00:00",
+    "dispute_conflict_id": "39dd0273-d8b8-41a4-a81d-4510251fb636",
+    "correlation_id": "b991d2ab975c43ac9ec887b6d32f227e",
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.challenge": {
+   "request": "POST .../challenge",
+   "status": 200,
+   "body": {
+    "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_version": 1,
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "kind": "ESTABLISH",
+    "state": "DISPUTED",
+    "predecessor_id": null,
+    "corrects_action_id": null,
+    "requested_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recipient": null,
+    "storage_location": null,
+    "reason": "Initial custody for capture",
+    "request_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e",
+    "proposed_at": "2026-12-08T17:11:17.284417+00:00",
+    "approval": {
+     "decision": "APPROVED",
+     "approver": {
+      "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+      "username": "custodian-2"
+     },
+     "reason": "Approved by distinct custodian",
+     "valid_until": null,
+     "decided_at": "2026-12-08T17:11:17.293775+00:00",
+     "intent_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e"
+    },
+    "recorded_by": {
+     "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+     "username": "custodian"
+    },
+    "recorded_at": "2026-12-08T17:11:17.305291+00:00",
+    "disputed_at": "2026-12-08T17:11:17.333232+00:00",
+    "dispute_conflict_id": "e8a3ac2b-1dab-40d4-a4e8-576f3e38499b",
+    "correlation_id": "520ba83ca0ff4f78933e5ff41de048f7",
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.timeline.disputed": {
+   "request": "GET /evidence/{id}/custody",
+   "status": 200,
+   "body": {
+    "schema": "veritrace.custody-timeline/v1",
+    "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "head": {
+     "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+     "revision": 1,
+     "holder": "custodian",
+     "storage_location": null,
+     "closed": false
+    },
+    "status": "DISPUTED",
+    "recorded_chain": [
+     "a35ed825-fbf8-48a7-b273-04d1d78720d1"
+    ],
+    "holders": [
+     {
+      "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+      "kind": "ESTABLISH",
+      "state": "DISPUTED",
+      "holder_after": "custodian",
+      "recorded_at": "2026-12-08T17:11:17.305291+00:00",
+      "recorded_by": {
+       "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+       "username": "custodian"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "action_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "evidence_version": 1,
+      "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "kind": "ESTABLISH",
+      "state": "DISPUTED",
+      "predecessor_id": null,
+      "corrects_action_id": null,
+      "requested_by": {
+       "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+       "username": "custodian"
+      },
+      "recipient": null,
+      "storage_location": null,
+      "reason": "Initial custody for capture",
+      "request_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e",
+      "proposed_at": "2026-12-08T17:11:17.284417+00:00",
+      "approval": {
+       "decision": "APPROVED",
+       "approver": {
+        "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+        "username": "custodian-2"
+       },
+       "reason": "Approved by distinct custodian",
+       "valid_until": null,
+       "decided_at": "2026-12-08T17:11:17.293775+00:00",
+       "intent_sha256": "a1347b064843faff656d4a23cd16dadadb2d07bafcf42f50af4621618056ef8e"
+      },
+      "recorded_by": {
+       "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+       "username": "custodian"
+      },
+      "recorded_at": "2026-12-08T17:11:17.305291+00:00",
+      "disputed_at": "2026-12-08T17:11:17.333232+00:00",
+      "dispute_conflict_id": "e8a3ac2b-1dab-40d4-a4e8-576f3e38499b",
+      "correlation_id": "520ba83ca0ff4f78933e5ff41de048f7"
+     },
+     {
+      "action_id": "8bcdeed6-e7a3-4dda-a943-8625b5125d6c",
+      "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "evidence_version": 1,
+      "evidence_sha256": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "kind": "TRANSFER",
+      "state": "DISPUTED",
+      "predecessor_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+      "corrects_action_id": null,
+      "requested_by": {
+       "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+       "username": "custodian"
+      },
+      "recipient": {
+       "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+       "username": "forensic"
+      },
+      "storage_location": null,
+      "reason": "Transfer to forensic examiner",
+      "request_sha256": "4513a9378f211c178c7b8f4a833e5af1bd635992bc177de438d7cc6ac481f7b7",
+      "proposed_at": "2026-12-08T17:11:17.316302+00:00",
+      "approval": {
+       "decision": "APPROVED",
+       "approver": {
+        "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+        "username": "custodian-2"
+       },
+       "reason": "Transfer approved",
+       "valid_until": null,
+       "decided_at": "2026-12-08T17:11:17.321677+00:00",
+       "intent_sha256": "4513a9378f211c178c7b8f4a833e5af1bd635992bc177de438d7cc6ac481f7b7"
+      },
+      "recorded_by": null,
+      "recorded_at": null,
+      "disputed_at": "2026-12-08T17:11:17.326686+00:00",
+      "dispute_conflict_id": "39dd0273-d8b8-41a4-a81d-4510251fb636",
+      "correlation_id": "b991d2ab975c43ac9ec887b6d32f227e"
+     }
+    ],
+    "disputed_actions": [
+     "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+     "8bcdeed6-e7a3-4dda-a943-8625b5125d6c"
+    ],
+    "conflicts": [
+     {
+      "conflict_id": "39dd0273-d8b8-41a4-a81d-4510251fb636",
+      "category": "CUSTODY_RECIPIENT_DECLINED",
+      "refs": [
+       "custody_action:8bcdeed6-e7a3-4dda-a943-8625b5125d6c",
+       "evidence:f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+      ],
+      "detail": "Recipient declines transfer for capture",
+      "status": "OPEN",
+      "raised_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "raised_at": "2026-12-08T17:11:17.326686+00:00"
+     },
+     {
+      "conflict_id": "e8a3ac2b-1dab-40d4-a4e8-576f3e38499b",
+      "category": "CUSTODY_CHALLENGE",
+      "refs": [
+       "custody_action:a35ed825-fbf8-48a7-b273-04d1d78720d1",
+       "evidence:f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+      ],
+      "detail": "Challenge recorded establish for capture",
+      "status": "OPEN",
+      "raised_by": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+      "raised_at": "2026-12-08T17:11:17.333232+00:00"
+     }
+    ],
+    "assurance": {
+     "custody": "custody records are attributed observations of authorized actions",
+     "integrity": "evidence integrity is checked separately at each recording",
+     "receipt_attestation": "BLOCKED (PD-02): external disclosure receipt is not attested",
+     "record_signature": "UNSIGNED (PD-04): custody records carry no per-record signature; independent custody-check returns at best INCONCLUSIVE"
+    },
+    "api_version": "mec05.v1"
+   }
+  },
+  "custody.timeline.missing": {
+   "request": "GET /evidence/{random}/custody",
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "The resource was not found.",
+     "correlation_id": "240ec24635a14287acc1d6d47e20d7f0"
+    }
+   }
+  },
+  "provenance.lookup": {
+   "request": "GET /provenance/lookup",
+   "status": 200,
+   "body": {
+    "node_id": "2794930a-13cf-4896-892c-6597c12dd952",
+    "type": "EVIDENCE",
+    "key": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+    "version": 1,
+    "digest": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+    "interval_ms": null,
+    "subject_node_id": null,
+    "availability": "AVAILABLE",
+    "depth": null,
+    "registered_at": "2026-12-08T17:11:17.124020+00:00",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.graph": {
+   "request": "GET /provenance/nodes/{nid}/graph",
+   "status": 200,
+   "body": {
+    "schema": "veritrace.provenance-projection/v1",
+    "start": "2794930a-13cf-4896-892c-6597c12dd952",
+    "direction": "forward",
+    "edge_types": [
+     "derived_from",
+     "generated_by",
+     "performed_by",
+     "custody_successor",
+     "reports",
+     "correlates_with",
+     "anchored_to"
+    ],
+    "budget": {
+     "max_depth": 6,
+     "max_nodes": 500,
+     "max_fanout": 50
+    },
+    "completeness": "COMPLETE",
+    "truncated": [],
+    "nodes": [
+     {
+      "node_id": "2794930a-13cf-4896-892c-6597c12dd952",
+      "type": "EVIDENCE",
+      "key": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "digest": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "interval_ms": null,
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 0,
+      "registered_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "edges": [],
+    "unavailable": [],
+    "conflicts": [],
+    "engine": "research/veritrace-mathematics@abc5b7a prototypes/mathematical-engines/c02/src/veritrace_c02/graph.py",
+    "open_decisions": [
+     "OD-G-1",
+     "OD-G-2",
+     "OD-G-3",
+     "OD-G-4",
+     "OD-G-5",
+     "OD-G-6"
+    ],
+    "note": "Edges are attributed assertions, not established facts. PARTIAL means a budget, withheld node or bound stopped expansion; unexplored links are not absent. Overlapping intervals are never ordered.",
+    "projection_sha256": "feb4dca8a72518d3e1567d775ec5f223647dd491ff0c506b9e644532ba5e965d",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.graph.partial": {
+   "request": "GET /provenance/nodes/{nid}/graph",
+   "status": 200,
+   "body": {
+    "schema": "veritrace.provenance-projection/v1",
+    "start": "2794930a-13cf-4896-892c-6597c12dd952",
+    "direction": "forward",
+    "edge_types": [
+     "derived_from",
+     "generated_by",
+     "performed_by",
+     "custody_successor",
+     "reports",
+     "correlates_with",
+     "anchored_to"
+    ],
+    "budget": {
+     "max_depth": 1,
+     "max_nodes": 2,
+     "max_fanout": 1
+    },
+    "completeness": "COMPLETE",
+    "truncated": [],
+    "nodes": [
+     {
+      "node_id": "2794930a-13cf-4896-892c-6597c12dd952",
+      "type": "EVIDENCE",
+      "key": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "digest": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "interval_ms": null,
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 0,
+      "registered_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "edges": [],
+    "unavailable": [],
+    "conflicts": [],
+    "engine": "research/veritrace-mathematics@abc5b7a prototypes/mathematical-engines/c02/src/veritrace_c02/graph.py",
+    "open_decisions": [
+     "OD-G-1",
+     "OD-G-2",
+     "OD-G-3",
+     "OD-G-4",
+     "OD-G-5",
+     "OD-G-6"
+    ],
+    "note": "Edges are attributed assertions, not established facts. PARTIAL means a budget, withheld node or bound stopped expansion; unexplored links are not absent. Overlapping intervals are never ordered.",
+    "projection_sha256": "8dd2182ad9adac9ebebd85e0130cc8425ba29ffca440fa7a0c80b8738847f509",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.lookup.derived": {
+   "request": "GET /provenance/lookup",
+   "status": 200,
+   "body": {
+    "node_id": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+    "type": "DERIVED",
+    "key": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+    "version": 1,
+    "digest": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+    "interval_ms": [
+     1796749877208,
+     1796749877208
+    ],
+    "subject_node_id": null,
+    "availability": "AVAILABLE",
+    "depth": null,
+    "registered_at": "2026-12-08T17:11:17.206643+00:00",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.append.cycle_or_dup": {
+   "request": "POST /provenance/edges",
+   "status": 422,
+   "body": {
+    "error": {
+     "code": "PROVENANCE_REJECTED",
+     "message": "INVALID_ENDPOINT_TYPE: derived_from does not allow EVIDENCE -> DERIVED (derived revision -> earlier input revision; DAG invariant)",
+     "correlation_id": "d47213e6a14446b88f5a21cccf06971d",
+     "detail": {
+      "reason": "INVALID_ENDPOINT_TYPE",
+      "witness": []
+     }
+    }
+   }
+  },
+  "provenance.append.custody_successor": {
+   "request": "POST /provenance/edges",
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "BAD_REQUEST",
+     "message": "custody_successor is appended by the chain-of-custody service, not asserted directly",
+     "correlation_id": "c486dba9d6a4441b89f449e611717249"
+    }
+   }
+  },
+  "provenance.conflicts": {
+   "request": "GET /provenance/conflicts",
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "conflict_id": "e8a3ac2b-1dab-40d4-a4e8-576f3e38499b",
+      "category": "CUSTODY_CHALLENGE",
+      "refs": [
+       "custody_action:a35ed825-fbf8-48a7-b273-04d1d78720d1",
+       "evidence:f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+      ],
+      "detail": "Challenge recorded establish for capture",
+      "status": "OPEN",
+      "raised_at": "2026-12-08T17:11:17.333232+00:00"
+     },
+     {
+      "conflict_id": "39dd0273-d8b8-41a4-a81d-4510251fb636",
+      "category": "CUSTODY_RECIPIENT_DECLINED",
+      "refs": [
+       "custody_action:8bcdeed6-e7a3-4dda-a943-8625b5125d6c",
+       "evidence:f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+      ],
+      "detail": "Recipient declines transfer for capture",
+      "status": "OPEN",
+      "raised_at": "2026-12-08T17:11:17.326686+00:00"
+     }
+    ],
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.consistency": {
+   "request": "GET /provenance/consistency",
+   "status": 200,
+   "body": {
+    "status": "VALID",
+    "engine_consistent": true,
+    "nodes": 16,
+    "edges": 15,
+    "violations": [],
+    "incomplete_provenance": [],
+    "engine": "research/veritrace-mathematics@abc5b7a prototypes/mathematical-engines/c02/src/veritrace_c02/graph.py",
+    "api_version": "mec05.v1"
+   }
+  },
+  "audit.filtered": {
+   "request": "GET /audit?limit=5&action_prefix=custody",
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "seq": 83,
+      "occurred_at": "2026-12-08T17:11:17.334797+00:00",
+      "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+      "action": "custody.challenge",
+      "resource_type": "custody_action",
+      "resource_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+      "outcome": "SUCCESS",
+      "correlation_id": "8cf483c1a1454165aa488676e68822cd",
+      "detail": {
+       "conflict_id": "e8a3ac2b-1dab-40d4-a4e8-576f3e38499b"
+      },
+      "entry_hash": "cd6e9b069ab4ddbeaeec28ee67d407f3b98c8fa145bc0124f0ef77fb52d131f6"
+     },
+     {
+      "seq": 81,
+      "occurred_at": "2026-12-08T17:11:17.328771+00:00",
+      "principal_id": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "action": "custody.decline",
+      "resource_type": "custody_action",
+      "resource_id": "8bcdeed6-e7a3-4dda-a943-8625b5125d6c",
+      "outcome": "SUCCESS",
+      "correlation_id": "c436e50769eb47bea2f8001a02d8490b",
+      "detail": {
+       "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445"
+      },
+      "entry_hash": "fa816efc86b25b58ba31c7eda7bb03a1e09330abcfa0358f45dc9c69fc1454d8"
+     },
+     {
+      "seq": 79,
+      "occurred_at": "2026-12-08T17:11:17.322754+00:00",
+      "principal_id": "2aba97bc-08e5-4dad-8ce3-cd56da2ed0cc",
+      "action": "custody.decide",
+      "resource_type": "custody_action",
+      "resource_id": "8bcdeed6-e7a3-4dda-a943-8625b5125d6c",
+      "outcome": "SUCCESS",
+      "correlation_id": "7c10195f7616441d846130e9df9438c9",
+      "detail": {
+       "state": "AUTHORIZED",
+       "decision": "APPROVED",
+       "valid_until": null,
+       "intent_sha256": "4513a9378f211c178c7b8f4a833e5af1bd635992bc177de438d7cc6ac481f7b7"
+      },
+      "entry_hash": "4caa8f07732cecde6db1280ec9f978da2f9a25c571a5ea4d0cf1d088f66c1b29"
+     },
+     {
+      "seq": 78,
+      "occurred_at": "2026-12-08T17:11:17.317784+00:00",
+      "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+      "action": "custody.propose",
+      "resource_type": "custody_action",
+      "resource_id": "8bcdeed6-e7a3-4dda-a943-8625b5125d6c",
+      "outcome": "SUCCESS",
+      "correlation_id": "b991d2ab975c43ac9ec887b6d32f227e",
+      "detail": {
+       "kind": "TRANSFER",
+       "recipient": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+       "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+       "predecessor": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+       "request_sha256": "4513a9378f211c178c7b8f4a833e5af1bd635992bc177de438d7cc6ac481f7b7"
+      },
+      "entry_hash": "9fcd46fade584bd813782e54a581fef48fa8e13235a48fd12f41446ecf8a5fa0"
+     },
+     {
+      "seq": 77,
+      "occurred_at": "2026-12-08T17:11:17.308054+00:00",
+      "principal_id": "3516e1bc-f3da-4058-ad80-295f047daecf",
+      "action": "custody.record",
+      "resource_type": "custody_action",
+      "resource_id": "a35ed825-fbf8-48a7-b273-04d1d78720d1",
+      "outcome": "SUCCESS",
+      "correlation_id": "d99045bc53574c61a64fa3c1fc81d89b",
+      "detail": {
+       "kind": "ESTABLISH",
+       "new_holder": "3516e1bc-f3da-4058-ad80-295f047daecf",
+       "provenance": {
+        "node_id": "9e21126b-f9d6-4e43-afd2-b0165ce027b5"
+       },
+       "evidence_id": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+       "predecessor": null,
+       "head_revision": 1,
+       "previous_holder": null
+      },
+      "entry_hash": "2d37c64bbf10203565d67d68835dff77fae05ff47014877246caf0663c5737ba"
+     }
+    ],
+    "chain": {
+     "valid": true,
+     "entries": 86,
+     "head": "c4b209fdf0e2ae45a417b97be61e3fd1a37a249f238fc170c09bec4e5cec228b"
+    },
+    "next_before_seq": 77
+   }
+  },
+  "forensic.list.custodian2": {
+   "request": "GET /forensics/examinations",
+   "status": 200,
+   "body": {
+    "items": [
+     {
+      "examination_id": "e751c9a4-5ec4-49f1-a715-29840f152157",
+      "title": "F03.01 capture examination",
+      "status": "COMPLETED",
+      "revision": 3,
+      "created_at": "2026-12-08T17:11:17.079210+00:00",
+      "evidence_count": 1,
+      "run_count": 2
+     },
+     {
+      "examination_id": "42dc1a5f-3dfc-447b-855e-23cb0a3bbfc1",
+      "title": "MEC05 E2E",
+      "status": "REVIEWED",
+      "revision": 4,
+      "created_at": "2026-12-08T17:10:30.658059+00:00",
+      "evidence_count": 1,
+      "run_count": 2
+     }
+    ],
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.graph.reverse": {
+   "request": "GET graph reverse",
+   "status": 200,
+   "body": {
+    "schema": "veritrace.provenance-projection/v1",
+    "start": "2794930a-13cf-4896-892c-6597c12dd952",
+    "direction": "reverse",
+    "edge_types": [
+     "derived_from",
+     "generated_by",
+     "performed_by",
+     "custody_successor",
+     "reports",
+     "correlates_with",
+     "anchored_to"
+    ],
+    "budget": {
+     "max_depth": 6,
+     "max_nodes": 500,
+     "max_fanout": 50
+    },
+    "completeness": "COMPLETE",
+    "truncated": [],
+    "nodes": [
+     {
+      "node_id": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+      "type": "DERIVED",
+      "key": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+      "version": 1,
+      "digest": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+      "interval_ms": [
+       1796749877208,
+       1796749877208
+      ],
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 1,
+      "registered_at": "2026-12-08T17:11:17.206643+00:00"
+     },
+     {
+      "node_id": "de0db09d-24db-40b5-8110-abdfc21839ea",
+      "type": "DERIVED",
+      "key": "968b2563-72cd-41b1-a2ea-009d2132f11d",
+      "version": 1,
+      "digest": "8130e2c7bc53a5efae65e89aa839b0f17b44c9bce742f7ffca8d84475d1606c6",
+      "interval_ms": [
+       1796749877168,
+       1796749877168
+      ],
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 1,
+      "registered_at": "2026-12-08T17:11:17.161573+00:00"
+     },
+     {
+      "node_id": "9cd5a889-0b8c-4ed7-a5c9-b7914aa33ef6",
+      "type": "DERIVED",
+      "key": "f2e08a8e-edf1-48b5-9618-1f42c8d07071",
+      "version": 1,
+      "digest": "bfe62b00ee6e177b7012bfce424f2807fa88daa272c3e54c1d484c6886f51be8",
+      "interval_ms": [
+       1796749877186,
+       1796749877186
+      ],
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 1,
+      "registered_at": "2026-12-08T17:11:17.180138+00:00"
+     },
+     {
+      "node_id": "2794930a-13cf-4896-892c-6597c12dd952",
+      "type": "EVIDENCE",
+      "key": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "digest": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "interval_ms": null,
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 0,
+      "registered_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "edges": [
+     {
+      "edge_id": "3270b1da-9b4e-4aad-b545-d6a721f75ec4",
+      "assertion_version": 1,
+      "type": "derived_from",
+      "source": "de0db09d-24db-40b5-8110-abdfc21839ea",
+      "target": "2794930a-13cf-4896-892c-6597c12dd952",
+      "evidence_node_id": null,
+      "asserting_actor": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "confidence_basis": "EVIDENCE_SUPPORTED",
+      "support_status": "DECLARED",
+      "disposition": "APPENDED",
+      "causal": true,
+      "receipt_time_ms": 1796749877170,
+      "event_interval_ms": null
+     },
+     {
+      "edge_id": "a3071eeb-98e9-4375-b9bc-acd939d59f62",
+      "assertion_version": 1,
+      "type": "derived_from",
+      "source": "9cd5a889-0b8c-4ed7-a5c9-b7914aa33ef6",
+      "target": "2794930a-13cf-4896-892c-6597c12dd952",
+      "evidence_node_id": null,
+      "asserting_actor": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "confidence_basis": "EVIDENCE_SUPPORTED",
+      "support_status": "DECLARED",
+      "disposition": "APPENDED",
+      "causal": true,
+      "receipt_time_ms": 1796749877188,
+      "event_interval_ms": null
+     },
+     {
+      "edge_id": "b74c3f71-1277-4052-935d-db288fb97db9",
+      "assertion_version": 1,
+      "type": "derived_from",
+      "source": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+      "target": "2794930a-13cf-4896-892c-6597c12dd952",
+      "evidence_node_id": null,
+      "asserting_actor": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "confidence_basis": "EVIDENCE_SUPPORTED",
+      "support_status": "DECLARED",
+      "disposition": "APPENDED",
+      "causal": true,
+      "receipt_time_ms": 1796749877210,
+      "event_interval_ms": null
+     }
+    ],
+    "unavailable": [],
+    "conflicts": [],
+    "engine": "research/veritrace-mathematics@abc5b7a prototypes/mathematical-engines/c02/src/veritrace_c02/graph.py",
+    "open_decisions": [
+     "OD-G-1",
+     "OD-G-2",
+     "OD-G-3",
+     "OD-G-4",
+     "OD-G-5",
+     "OD-G-6"
+    ],
+    "note": "Edges are attributed assertions, not established facts. PARTIAL means a budget, withheld node or bound stopped expansion; unexplored links are not absent. Overlapping intervals are never ordered.",
+    "projection_sha256": "a2562a93360b9efc75c8bb2b6a9b48ce67d338b989eb1ad8ad1aeca8f79def5b",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.graph.reverse.partial": {
+   "request": "GET graph reverse budget 1",
+   "status": 200,
+   "body": {
+    "schema": "veritrace.provenance-projection/v1",
+    "start": "2794930a-13cf-4896-892c-6597c12dd952",
+    "direction": "reverse",
+    "edge_types": [
+     "derived_from",
+     "generated_by",
+     "performed_by",
+     "custody_successor",
+     "reports",
+     "correlates_with",
+     "anchored_to"
+    ],
+    "budget": {
+     "max_depth": 1,
+     "max_nodes": 1,
+     "max_fanout": 1
+    },
+    "completeness": "PARTIAL",
+    "truncated": [
+     {
+      "node_id": "2794930a-13cf-4896-892c-6597c12dd952",
+      "reason": "FANOUT"
+     },
+     {
+      "node_id": "2794930a-13cf-4896-892c-6597c12dd952",
+      "reason": "NODE_BUDGET"
+     },
+     {
+      "node_id": null,
+      "reason": "HYDRATION_BOUND"
+     }
+    ],
+    "nodes": [
+     {
+      "node_id": "2794930a-13cf-4896-892c-6597c12dd952",
+      "type": "EVIDENCE",
+      "key": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "digest": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "interval_ms": null,
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 0,
+      "registered_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "edges": [
+     {
+      "edge_id": "b74c3f71-1277-4052-935d-db288fb97db9",
+      "assertion_version": 1,
+      "type": "derived_from",
+      "source": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+      "target": "2794930a-13cf-4896-892c-6597c12dd952",
+      "evidence_node_id": null,
+      "asserting_actor": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "confidence_basis": "EVIDENCE_SUPPORTED",
+      "support_status": "DECLARED",
+      "disposition": "APPENDED",
+      "causal": true,
+      "receipt_time_ms": 1796749877210,
+      "event_interval_ms": null
+     }
+    ],
+    "unavailable": [],
+    "conflicts": [],
+    "engine": "research/veritrace-mathematics@abc5b7a prototypes/mathematical-engines/c02/src/veritrace_c02/graph.py",
+    "open_decisions": [
+     "OD-G-1",
+     "OD-G-2",
+     "OD-G-3",
+     "OD-G-4",
+     "OD-G-5",
+     "OD-G-6"
+    ],
+    "note": "Edges are attributed assertions, not established facts. PARTIAL means a budget, withheld node or bound stopped expansion; unexplored links are not absent. Overlapping intervals are never ordered.",
+    "projection_sha256": "27e9c9aaf630c3333716d5ea543741b5bd1823d0f39884e75934002d587feb5c",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.dispute": {
+   "request": "POST dispute",
+   "status": 201,
+   "body": {
+    "conflict_id": "ee392867-bc3e-4167-9295-37945c09d72a",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.review.by_raiser": {
+   "request": "POST review raiser",
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "CONFLICT",
+     "message": "the principal who raised a conflict cannot resolve it (separation of duties)",
+     "correlation_id": "e4c448cc75634a7cb5526de69d93bc6a"
+    }
+   }
+  },
+  "provenance.review": {
+   "request": "POST review",
+   "status": 201,
+   "body": {
+    "conflict_id": "ee392867-bc3e-4167-9295-37945c09d72a",
+    "status": "UNDER_REVIEW",
+    "review_id": "220adf48-06d4-43d9-9a9b-28f44b58f0da",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.graph.conflicted": {
+   "request": "GET graph after dispute",
+   "status": 200,
+   "body": {
+    "schema": "veritrace.provenance-projection/v1",
+    "start": "2794930a-13cf-4896-892c-6597c12dd952",
+    "direction": "reverse",
+    "edge_types": [
+     "derived_from",
+     "generated_by",
+     "performed_by",
+     "custody_successor",
+     "reports",
+     "correlates_with",
+     "anchored_to"
+    ],
+    "budget": {
+     "max_depth": 6,
+     "max_nodes": 500,
+     "max_fanout": 50
+    },
+    "completeness": "COMPLETE",
+    "truncated": [],
+    "nodes": [
+     {
+      "node_id": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+      "type": "DERIVED",
+      "key": "64a30d7d-467c-400a-b600-4fd637ea14c2",
+      "version": 1,
+      "digest": "a8dbc4a7c03c46bef575c3bf1e01a52774f85b0cdf708c6dc6fc34c8e913a380",
+      "interval_ms": [
+       1796749877208,
+       1796749877208
+      ],
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 1,
+      "registered_at": "2026-12-08T17:11:17.206643+00:00"
+     },
+     {
+      "node_id": "de0db09d-24db-40b5-8110-abdfc21839ea",
+      "type": "DERIVED",
+      "key": "968b2563-72cd-41b1-a2ea-009d2132f11d",
+      "version": 1,
+      "digest": "8130e2c7bc53a5efae65e89aa839b0f17b44c9bce742f7ffca8d84475d1606c6",
+      "interval_ms": [
+       1796749877168,
+       1796749877168
+      ],
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 1,
+      "registered_at": "2026-12-08T17:11:17.161573+00:00"
+     },
+     {
+      "node_id": "9cd5a889-0b8c-4ed7-a5c9-b7914aa33ef6",
+      "type": "DERIVED",
+      "key": "f2e08a8e-edf1-48b5-9618-1f42c8d07071",
+      "version": 1,
+      "digest": "bfe62b00ee6e177b7012bfce424f2807fa88daa272c3e54c1d484c6886f51be8",
+      "interval_ms": [
+       1796749877186,
+       1796749877186
+      ],
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 1,
+      "registered_at": "2026-12-08T17:11:17.180138+00:00"
+     },
+     {
+      "node_id": "2794930a-13cf-4896-892c-6597c12dd952",
+      "type": "EVIDENCE",
+      "key": "f07117c9-52e7-4a63-91c4-2f2eef1e8445",
+      "version": 1,
+      "digest": "9d4aab57694b9e1ea0fc18dbe8e7a0ba278b7fdb9a3175452c3cfe3ca3e184a3",
+      "interval_ms": null,
+      "subject_node_id": null,
+      "availability": "AVAILABLE",
+      "depth": 0,
+      "registered_at": "2026-12-08T17:11:17.124020+00:00"
+     }
+    ],
+    "edges": [
+     {
+      "edge_id": "3270b1da-9b4e-4aad-b545-d6a721f75ec4",
+      "assertion_version": 1,
+      "type": "derived_from",
+      "source": "de0db09d-24db-40b5-8110-abdfc21839ea",
+      "target": "2794930a-13cf-4896-892c-6597c12dd952",
+      "evidence_node_id": null,
+      "asserting_actor": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "confidence_basis": "EVIDENCE_SUPPORTED",
+      "support_status": "CONFLICTED",
+      "disposition": "APPENDED",
+      "causal": true,
+      "receipt_time_ms": 1796749877170,
+      "event_interval_ms": null
+     },
+     {
+      "edge_id": "a3071eeb-98e9-4375-b9bc-acd939d59f62",
+      "assertion_version": 1,
+      "type": "derived_from",
+      "source": "9cd5a889-0b8c-4ed7-a5c9-b7914aa33ef6",
+      "target": "2794930a-13cf-4896-892c-6597c12dd952",
+      "evidence_node_id": null,
+      "asserting_actor": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "confidence_basis": "EVIDENCE_SUPPORTED",
+      "support_status": "DECLARED",
+      "disposition": "APPENDED",
+      "causal": true,
+      "receipt_time_ms": 1796749877188,
+      "event_interval_ms": null
+     },
+     {
+      "edge_id": "b74c3f71-1277-4052-935d-db288fb97db9",
+      "assertion_version": 1,
+      "type": "derived_from",
+      "source": "5f7ef9c8-6465-4628-ac50-96c56d6f3e2a",
+      "target": "2794930a-13cf-4896-892c-6597c12dd952",
+      "evidence_node_id": null,
+      "asserting_actor": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "confidence_basis": "EVIDENCE_SUPPORTED",
+      "support_status": "DECLARED",
+      "disposition": "APPENDED",
+      "causal": true,
+      "receipt_time_ms": 1796749877210,
+      "event_interval_ms": null
+     }
+    ],
+    "unavailable": [],
+    "conflicts": [
+     {
+      "conflict_id": "ee392867-bc3e-4167-9295-37945c09d72a",
+      "category": "DISPUTED_ASSERTION",
+      "refs": [
+       "edge:3270b1da-9b4e-4aad-b545-d6a721f75ec4"
+      ],
+      "detail": "F03.01 capture dispute of derived edge",
+      "status": "UNDER_REVIEW",
+      "raised_by": "8b57cf10-d168-4b8a-8afe-2a0ccd6765dc",
+      "raised_at": "2026-12-08T17:11:53.272207+00:00"
+     }
+    ],
+    "engine": "research/veritrace-mathematics@abc5b7a prototypes/mathematical-engines/c02/src/veritrace_c02/graph.py",
+    "open_decisions": [
+     "OD-G-1",
+     "OD-G-2",
+     "OD-G-3",
+     "OD-G-4",
+     "OD-G-5",
+     "OD-G-6"
+    ],
+    "note": "Edges are attributed assertions, not established facts. PARTIAL means a budget, withheld node or bound stopped expansion; unexplored links are not absent. Overlapping intervals are never ordered.",
+    "projection_sha256": "c2699fad1c60e6b81ae83d3951c593b51e2e78a1058fd9130ed52ef3362fdbd6",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.append.duplicate": {
+   "request": "POST edge duplicate",
+   "status": 200,
+   "body": {
+    "edge_id": "3270b1da-9b4e-4aad-b545-d6a721f75ec4",
+    "disposition": "DUPLICATE",
+    "reason": "DUPLICATE_ASSERTION",
+    "api_version": "mec05.v1"
+   }
+  },
+  "provenance.append.reverse": {
+   "request": "POST edge reverse",
+   "status": 422,
+   "body": {
+    "error": {
+     "code": "PROVENANCE_REJECTED",
+     "message": "INVALID_ENDPOINT_TYPE: derived_from does not allow EVIDENCE -> DERIVED (derived revision -> earlier input revision; DAG invariant)",
+     "correlation_id": "e9e258c6beb74d16ac935de0319b0e0c",
+     "detail": {
+      "reason": "INVALID_ENDPOINT_TYPE",
+      "witness": []
+     }
+    }
+   }
+  }
+ },
+ "_provenance": {
+  "captured": "2026-12-08 with docs/cloud/package-f/f03.01/tools/capture_mec05.py and capture_graph.py",
+  "lab": "isolated laboratory, TEST DOUBLE upstream (not genuine Compellio)",
+  "backend": "feature/veritrace-mec05-forensics-provenance-custody @ ce489385145c542d5632a876d0c9be9d9988379d",
+  "postgres": "16.15 (F04-DEP-01 requires >= 16.16 for deployment)",
+  "contains": "synthetic laboratory data only; no session token or credential is recorded"
+ }
+}

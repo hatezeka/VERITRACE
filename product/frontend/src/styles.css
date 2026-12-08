@@ -1,0 +1,190 @@
+@import 'tailwindcss';
+
+/*
+ * VERITRACE design tokens (A01 prototype).
+ * Dark navy/graphite surfaces, controlled cyan accent, reserved semantic status colours.
+ * Status colours ALWAYS accompany an icon and a text label (never colour alone).
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root,
+.dark {
+  color-scheme: dark;
+  --surface-0: #0a101c;
+  --surface-1: #101827;
+  --surface-2: #162133;
+  --surface-3: #1e2b41;
+  --line: #2a3a55;
+  --line-strong: #3a4d6d;
+  --ink-1: #e7edf6;
+  --ink-2: #b2bfd2;
+  --ink-3: #8d9bb2;
+  --accent: #2cc5d8;
+  --accent-strong: #5fd8e7;
+  --accent-ink: #04212a;
+  --focus: #7fe6f2;
+
+  --st-verified: #45c08a;
+  --st-invalid: #ff6b6f;
+  --st-missing: #f0a43c;
+  --st-unavailable: #a3afc2;
+  --st-uncertain: #c09bff;
+  --st-pending: #6eb1f7;
+  --st-neutral: #9aa6b8;
+  --st-info: #2cc5d8;
+  --synthetic: #f3c94b;
+  --synthetic-ink: #2a2100;
+
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --grid: #223049;
+}
+
+.light {
+  color-scheme: light;
+  --surface-0: #eef2f7;
+  --surface-1: #ffffff;
+  --surface-2: #f4f7fb;
+  --surface-3: #e6ecf4;
+  --line: #cfd8e5;
+  --line-strong: #a9b7ca;
+  --ink-1: #0d1726;
+  --ink-2: #3a4a61;
+  --ink-3: #56657b;
+  --accent: #086672;
+  --accent-strong: #054f58;
+  --accent-ink: #ffffff;
+  --focus: #0a6c7a;
+
+  --st-verified: #0a6038;
+  --st-invalid: #a51d23;
+  --st-missing: #7f4500;
+  --st-unavailable: #56657b;
+  --st-uncertain: #5a2fb0;
+  --st-pending: #164f94;
+  --st-neutral: #56657b;
+  --st-info: #086672;
+  --synthetic: #8a6500;
+  --synthetic-ink: #ffffff;
+
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --grid: #dfe6ef;
+}
+
+@theme inline {
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
+  --color-focus: var(--focus);
+  --color-st-verified: var(--st-verified);
+  --color-st-invalid: var(--st-invalid);
+  --color-st-missing: var(--st-missing);
+  --color-st-unavailable: var(--st-unavailable);
+  --color-st-uncertain: var(--st-uncertain);
+  --color-st-pending: var(--st-pending);
+  --color-st-neutral: var(--st-neutral);
+  --color-st-info: var(--st-info);
+  --color-synthetic: var(--synthetic);
+  --color-synthetic-ink: var(--synthetic-ink);
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html {
+  font-family: var(--font-sans);
+  background: var(--surface-0);
+  color: var(--ink-1);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Visible focus indicator for every interactive element (WCAG 2.4.7 / 2.4.11). */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Programmatic focus targets (page heading, main) receive focus for screen readers only. */
+h1[tabindex='-1']:focus, main[tabindex='-1']:focus { outline: none; }
+
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Unavailable states use a dashed outline so the state is not conveyed by colour alone. */
+.state-unavailable {
+  border-style: dashed !important;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.mono { font-family: var(--font-mono); font-size: 0.92em; }
+
+/* Recharts: keep text in text inks, never series colours. */
+.recharts-cartesian-axis-tick-value { fill: var(--ink-3); font-size: 11px; }
+.recharts-cartesian-grid line { stroke: var(--grid); }
+.recharts-legend-item-text { color: var(--ink-2) !important; }
+
+/* A04 print view: when a print dialog is open, print only its article (local, unsigned output). */
+@media print {
+  body.a04-printing #root { display: none !important; }
+  body.a04-printing [role="dialog"] { position: static !important; box-shadow: none !important; border: 0 !important; max-height: none !important; overflow: visible !important; }
+  body.a04-printing [role="dialog"] button { display: none !important; }
+  body.a04-printing .a04-print-root { color: #000 !important; }
+}
+
+/*
+ * F03 (CSP integration fix, F03-FIND-01): Cytoscape normally injects an inline <style> with this single
+ * rule, which the product CSP (style-src 'self') blocks. The rule ships here instead, and the HTML head
+ * carries an inert element with id "__________cytoscape_stylesheet" so Cytoscape skips the injection.
+ */
+.__________cytoscape_container { position: relative; }
