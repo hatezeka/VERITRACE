@@ -1,0 +1,163 @@
+{
+  "schema": "veritrace.f04.remediation-results/v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "integration_patch": {
+    "path": "security/f04/patches/F04-INT-01_product_hardening.patch",
+    "base": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+    "files": [
+      "product/src/veritrace/api.py",
+      "product/src/veritrace/errors.py",
+      "product/src/veritrace/identity.py",
+      "product/src/veritrace/storage.py",
+      "product/src/veritrace/strictjson.py (new)"
+    ],
+    "applies_cleanly_to_base": true,
+    "reproduces_tested_candidate_byte_for_byte": true,
+    "status": "PREPARED_NOT_INTEGRATED (Master Engineering owns integration)"
+  },
+  "remediations": [
+    {
+      "finding": "F04-APP-01",
+      "status": "REMEDIATED_IN_CANDIDATE",
+      "change": "Atomic in-flight accounting (acquire/release) under the same lock",
+      "before": "probes_baseline_b70c1af.json P5: 20 concurrent wrong passwords, max_failures=5 -> 20 evaluated (401), 0 refused",
+      "after": "probes_candidate.json P5: 5 evaluated, 15 refused (429)",
+      "verifying_tests": [
+        "test_concurrent_guessing_cannot_exceed_the_failure_limit",
+        "test_throttle_inflight_counts_against_limit"
+      ],
+      "regression_obligation": "315 original tests, E2E 42, recovery 14, UI 20 re-run on the candidate"
+    },
+    {
+      "finding": "F04-APP-02",
+      "status": "REMEDIATED_IN_CANDIDATE",
+      "change": "Fixed-size SHA-256 keys, window pruning, LRU cap 65,536",
+      "before": "P6: 40 distinct unknown usernames -> 40 keys retained; no eviction path existed",
+      "after": "test_throttle_state_is_bounded_and_expires (1,000 keys -> 100 at cap 100)",
+      "verifying_tests": [
+        "test_throttle_state_is_bounded_and_expires",
+        "test_throttle_key_is_unambiguous_and_fixed_size"
+      ],
+      "regression_obligation": "315 original tests, E2E 42, recovery 14, UI 20 re-run on the candidate"
+    },
+    {
+      "finding": "F04-APP-03",
+      "status": "REMEDIATED_IN_CANDIDATE_PARTIAL_DEPLOYMENT_SETTING_REQUIRED",
+      "change": "Application bound of 4 concurrent verifications (429 after 10 s) + deployment MALLOC_ARENA_MAX=2",
+      "before": "scrypt_memory_matrix.txt: baseline +993 MiB at 32 concurrent verifications",
+      "after": "factorial (scrypt_memory_factorial.txt): MALLOC_ARENA_MAX=2 alone 993/1825 MiB (no effect); code bound alone 545/513 MiB; both 129/161 MiB at 32/64 concurrent. Original observations preserved: baseline 993 MiB at 32 (default arenas); candidate 161 MiB at 32 and 64 with two arenas (scrypt_memory_matrix.txt). Run-to-run variation about +/-40 MiB.",
+      "verifying_tests": [
+        "test_password_verification_concurrency_is_bounded",
+        "test_password_slot_exhaustion_is_refused_not_queued_forever"
+      ],
+      "regression_obligation": "315 original tests, E2E 42, recovery 14, UI 20 re-run on the candidate"
+    },
+    {
+      "finding": "F04-APP-04",
+      "status": "REMEDIATED_IN_CANDIDATE",
+      "change": "strictjson.loads_object (duplicates, non-finite, oversize integers, BOM, invalid UTF-8, lone surrogates, depth 32)",
+      "before": "P2: {\"tenant\":\"t-bravo\",\"tenant\":\"t-alpha\",...} authenticated to t-alpha (200)",
+      "after": "candidate P2: 400 DUPLICATE_KEY",
+      "verifying_tests": [
+        "test_strictjson_rejects_ambiguous_and_invalid_inputs",
+        "test_http_duplicate_keys_rejected",
+        "test_http_nonfinite_and_deep_bodies_are_400_not_500"
+      ],
+      "regression_obligation": "315 original tests, E2E 42, recovery 14, UI 20 re-run on the candidate"
+    },
+    {
+      "finding": "F04-APP-05",
+      "status": "REMEDIATED_IN_CANDIDATE",
+      "change": "415 unless application/json (charset utf-8 only)",
+      "before": "P3: text/plain login accepted (200)",
+      "after": "candidate P3: 415 UNSUPPORTED_MEDIA_TYPE; UI walkthrough 20/20",
+      "verifying_tests": [
+        "test_strictjson_media_type_rule",
+        "test_http_non_json_media_type_rejected",
+        "test_requalification_body_requires_json_media_type"
+      ],
+      "regression_obligation": "315 original tests, E2E 42, recovery 14, UI 20 re-run on the candidate"
+    },
+    {
+      "finding": "F04-VLT-01",
+      "status": "REMEDIATED_IN_CANDIDATE",
+      "change": "O_NOFOLLOW|O_NONBLOCK open, S_ISREG check, then blocking",
+      "before": "fifo_read_probe.txt: baseline blocked until killed (exit 124); symlink read: test_vault_read_refuses_a_planted_symlink fails on baseline",
+      "after": "candidate refuses at once (StorageIntegrityError)",
+      "verifying_tests": [
+        "test_vault_read_refuses_a_planted_symlink",
+        "test_vault_read_refuses_a_non_regular_file"
+      ],
+      "regression_obligation": "315 original tests, E2E 42, recovery 14, UI 20 re-run on the candidate"
+    },
+    {
+      "finding": "F04-VLT-02",
+      "status": "HARDENED_IN_CANDIDATE",
+      "change": "os.open(O_EXCL|O_NOFOLLOW, 0o600)",
+      "before": "baseline also passes test_staging_file_is_created_0600_and_never_through_a_symlink (0700 directory and O_EXCL semantics already protected it)",
+      "after": null,
+      "verifying_tests": [
+        "test_staging_file_is_created_0600_and_never_through_a_symlink"
+      ],
+      "regression_obligation": "315 original tests, E2E 42, recovery 14, UI 20 re-run on the candidate"
+    }
+  ],
+  "not_remediated": [
+    {
+      "finding": "F04-GW-01",
+      "status": "OPEN_RECOMMENDATION",
+      "reason": "Use strictjson for upstream envelopes (recommended; not changed: gateway is under concurrent MEC05 work)",
+      "owner": "Master Engineering (MEC05)"
+    },
+    {
+      "finding": "F04-DEP-01",
+      "status": "BLOCKED_IN_WORKSPACE",
+      "reason": "Package network unavailable (no apt/pip); environment owners must upgrade",
+      "owner": "Developer / M24 operations / Codex Local"
+    },
+    {
+      "finding": "F04-DEP-02",
+      "status": "BLOCKED_IN_WORKSPACE",
+      "reason": "Package network unavailable",
+      "owner": "Master Engineering / F01"
+    },
+    {
+      "finding": "F04-DEP-03",
+      "status": "OPEN_ENVIRONMENT",
+      "reason": "Environment OS update",
+      "owner": "M24 operations"
+    },
+    {
+      "finding": "F04-DEP-04",
+      "status": "OPEN_RECOMMENDATION",
+      "reason": "Remove both from the runtime lock (keep only if a future route needs them)",
+      "owner": "Master Engineering"
+    },
+    {
+      "finding": "F04-DEP-05",
+      "status": "OPEN_CARRIED_FROM_D03_REACHABILITY_NARROWED",
+      "reason": "B03 owner: confirm cache disabled at runtime or private cache directory; new runtime identity if removed. Frozen B03 candidates untouched.",
+      "owner": "F02/B03"
+    },
+    {
+      "finding": "F04-DEP-06",
+      "status": "OPEN_RECOMMENDATION",
+      "reason": "Hash-pinned lock (--require-hashes) resolved from PyPI; isolated venv (no system site-packages)",
+      "owner": "Master Engineering"
+    },
+    {
+      "finding": "F04-DEP-07",
+      "status": "OPEN_CARRIED",
+      "reason": null,
+      "owner": "Developer / Codex Local"
+    }
+  ],
+  "behaviour_changes_for_clients": [
+    "JSON endpoints return 415 for non-application/json bodies (the console already sends application/json).",
+    "Duplicate keys, NaN/Infinity, >20-digit integers, BOM, invalid UTF-8, lone surrogates, depth > 32 -> 400 with detail.reason.",
+    "Concurrent login attempts beyond the failure limit receive 429 instead of 401.",
+    "A login that waits more than 10 s for a password-verification slot receives 429."
+  ],
+  "dependency_upgrades_performed": "NONE (package network unavailable; no blind upgrades)",
+  "frozen_ai_candidates_and_holdouts": "UNTOUCHED (no B01/B02/B03 file, lock, dataset or environment modified)"
+}

@@ -1,0 +1,479 @@
+{
+  "schema": "veritrace.f04.security-test-results/v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "environment": {
+    "postgresql": "16.15 (isolated lab cluster, loopback, SCRAM)",
+    "python": "3.13.18",
+    "upstream": "labelled Registry/RPC TEST DOUBLE only",
+    "network": "loopback only"
+  },
+  "f04_suite": {
+    "command": "cd security/f04 && LAB_DIR=/var/tmp/veritrace-lab VT_PRODUCT_ROOT=<product> python3 -m pytest -q -p no:cacheprovider tests",
+    "candidate": {
+      "product_root": "isolated candidate = baseline + security/f04/patches/F04-INT-01_product_hardening.patch",
+      "exit_code": 0,
+      "tests": 44,
+      "passed": 44,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "baseline": {
+      "product_root": "published baseline b70c1af0",
+      "exit_code": 1,
+      "deselected": [
+        "test_vault_read_refuses_a_non_regular_file (blocks indefinitely on the baseline; measured separately in fifo_read_probe.txt: exit 124 after 10 s)"
+      ],
+      "tests": 43,
+      "passed": 31,
+      "failed": 12,
+      "error": 0,
+      "skipped": 0,
+      "failed_tests": [
+        "tests.test_f04_api_auth::test_strictjson_rejects_ambiguous_and_invalid_inputs",
+        "tests.test_f04_api_auth::test_strictjson_media_type_rule",
+        "tests.test_f04_api_auth::test_http_duplicate_keys_rejected",
+        "tests.test_f04_api_auth::test_http_non_json_media_type_rejected",
+        "tests.test_f04_api_auth::test_requalification_body_requires_json_media_type",
+        "tests.test_f04_api_auth::test_concurrent_guessing_cannot_exceed_the_failure_limit",
+        "tests.test_f04_api_auth::test_throttle_state_is_bounded_and_expires",
+        "tests.test_f04_api_auth::test_throttle_inflight_counts_against_limit",
+        "tests.test_f04_api_auth::test_throttle_key_is_unambiguous_and_fixed_size",
+        "tests.test_f04_api_auth::test_password_verification_concurrency_is_bounded",
+        "tests.test_f04_api_auth::test_password_slot_exhaustion_is_refused_not_queued_forever",
+        "tests.test_f04_vault_archive::test_vault_read_refuses_a_planted_symlink"
+      ]
+    },
+    "cases": [
+      {
+        "id": "tests.test_f04_ai_guard::test_retrieval_requires_tenant_and_rejects_foreign_documents",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_ai_guard::test_injection_indicators_detected_in_synthetic_corpus",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_ai_guard::test_benign_evidence_text_is_not_flagged",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_ai_guard::test_untrusted_wrapping_cannot_be_closed_by_content",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_ai_guard::test_grounding_accepts_only_verbatim_cited_sentences",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_ai_guard::test_redaction_of_sensitive_values",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_ai_guard::test_tool_policy_is_deny_by_default",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_ai_guard::test_bounds_and_review_decision",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_strictjson_rejects_ambiguous_and_invalid_inputs",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_strictjson_media_type_rule",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_http_duplicate_keys_rejected",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_http_non_json_media_type_rejected",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_http_declared_oversize_rejected_before_read",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_http_nonfinite_and_deep_bodies_are_400_not_500",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_http_valid_login_unchanged",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_requalification_body_requires_json_media_type",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_concurrent_guessing_cannot_exceed_the_failure_limit",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_throttle_state_is_bounded_and_expires",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_throttle_inflight_counts_against_limit",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_throttle_key_is_unambiguous_and_fixed_size",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_dependency_fault_is_not_counted_as_a_failed_password",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_password_verification_concurrency_is_bounded",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_password_slot_exhaustion_is_refused_not_queued_forever",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_session_token_entropy_format_and_storage",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_api_auth::test_tenant_suspension_and_membership_revocation_invalidate_sessions",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_db_qualification::test_runtime_role_attributes_are_least_privilege",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_db_qualification::test_runtime_role_cannot_create_temp_objects_or_schema_objects",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_db_qualification::test_every_security_definer_function_is_pinned_and_schema_qualified",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_db_qualification::test_every_vt_table_forces_rls_and_every_policy_is_tenant_bound",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_db_qualification::test_cross_tenant_insert_is_rejected_on_every_insertable_table",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_db_qualification::test_pool_does_not_leak_tenant_context_and_rolls_back",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_db_qualification::test_session_level_tenant_setting_cannot_survive_a_pooled_transaction",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_db_qualification::test_record_cve_2026_120154_exposure",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_vault_read_refuses_a_planted_symlink",
+        "candidate": "passed",
+        "baseline": "failed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_vault_read_refuses_a_non_regular_file",
+        "candidate": "passed",
+        "baseline": "deselected"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_staging_file_is_created_0600_and_never_through_a_symlink",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_interrupted_and_oversize_writes_leave_no_object",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_committed_object_is_read_only_content_addressed_and_tenant_scoped",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_safe_display_name",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_inspect_zip_accepts_a_normal_package",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_inspect_zip_rejects_hostile_archives",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_bounded_member_read_detects_a_lying_size",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_independent_verifier_rejects_hostile_package_structures",
+        "candidate": "passed",
+        "baseline": "passed"
+      },
+      {
+        "id": "tests.test_f04_vault_archive::test_envelope_candidate_round_trip_and_binding",
+        "candidate": "passed",
+        "baseline": "passed"
+      }
+    ]
+  },
+  "reachability_probes": {
+    "command": "cd security/f04 && F04_PROBE_OUT=<file> VT_PRODUCT_ROOT=<product> python3 -m pytest -q probes",
+    "baseline": {
+      "P1_deep_nesting_login": {
+        "body_bytes": 16000,
+        "code": "BAD_REQUEST",
+        "status": 400
+      },
+      "P2_duplicate_keys_login": {
+        "authenticated_tenant": "t-alpha",
+        "code": null,
+        "status": 200
+      },
+      "P3_text_plain_login": {
+        "code": null,
+        "status": 200
+      },
+      "P4_nan_login": {
+        "code": "BAD_REQUEST",
+        "status": 400
+      },
+      "P5_concurrent_guessing": {
+        "attempts": 20,
+        "evaluated_401": 20,
+        "max_failures_configured": 5,
+        "other": [],
+        "refused_429": 0
+      },
+      "P6_throttle_growth": {
+        "distinct_unknown_usernames": 40,
+        "seconds": 2.88,
+        "throttle_keys_retained": 40
+      },
+      "P7_scrypt_memory": {
+        "concurrency_bound": null,
+        "n": 32768,
+        "r": 8,
+        "rss_growth_bytes_8_concurrent": 268926976,
+        "starlette_default_threadpool_tokens": 40,
+        "theoretical_bytes_each": 33554432,
+        "vmhwm_kib_after_8_concurrent": 320860,
+        "vmhwm_kib_after_one": 58236
+      }
+    },
+    "candidate": {
+      "P1_deep_nesting_login": {
+        "body_bytes": 16000,
+        "code": "BAD_REQUEST",
+        "status": 400
+      },
+      "P2_duplicate_keys_login": {
+        "authenticated_tenant": null,
+        "code": "BAD_REQUEST",
+        "status": 400
+      },
+      "P3_text_plain_login": {
+        "code": "UNSUPPORTED_MEDIA_TYPE",
+        "status": 415
+      },
+      "P4_nan_login": {
+        "code": "BAD_REQUEST",
+        "status": 400
+      },
+      "P5_concurrent_guessing": {
+        "attempts": 20,
+        "evaluated_401": 5,
+        "max_failures_configured": 5,
+        "other": [],
+        "refused_429": 15
+      },
+      "P6_throttle_growth": {
+        "distinct_unknown_usernames": 40,
+        "seconds": 3.41,
+        "throttle_keys_retained": 40
+      },
+      "P7_scrypt_memory": {
+        "concurrency_bound": 4,
+        "n": 32768,
+        "r": 8,
+        "rss_growth_bytes_8_concurrent": 268926976,
+        "starlette_default_threadpool_tokens": 40,
+        "theoretical_bytes_each": 33554432,
+        "vmhwm_kib_after_8_concurrent": 321000,
+        "vmhwm_kib_after_one": 58376
+      }
+    },
+    "scrypt_memory_matrix": [
+      "veritrace arenas=default threads=8 bound=None growth_MiB=257",
+      "veritrace arenas=default threads=32 bound=None growth_MiB=993",
+      "veritrace arenas=1 threads=8 bound=None growth_MiB=224",
+      "veritrace arenas=1 threads=32 bound=None growth_MiB=993",
+      "f04-candidate arenas=default threads=8 bound=4 growth_MiB=257",
+      "f04-candidate arenas=default threads=32 bound=4 growth_MiB=500",
+      "f04-candidate arenas=1 threads=8 bound=4 growth_MiB=96",
+      "f04-candidate arenas=1 threads=32 bound=4 growth_MiB=97",
+      "f04-candidate arenas=2 threads=8 bound=4 growth_MiB=128",
+      "f04-candidate arenas=2 threads=32 bound=4 growth_MiB=161",
+      "f04-candidate arenas=2 threads=64 bound=4 growth_MiB=161"
+    ],
+    "scrypt_memory_factorial_publication": [
+      "# F04.PUBLICATION factorial supplement 2026-12-08T00:04:30Z",
+      "# env: 2 vCPU, ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39, Python 3.13.18, workload: hash_password once, then N threads each calling the login-path verifier once (baseline: verify_password; candidate: _bounded_verify, bound 4); metric: VmHWM growth after the first hash",
+      "baseline_b70c1af arenas=default threads=8 bound=None growth_MiB=256",
+      "candidate arenas=default threads=8 bound=4 growth_MiB=256",
+      "baseline_b70c1af arenas=default threads=32 bound=None growth_MiB=993",
+      "candidate arenas=default threads=32 bound=4 growth_MiB=545",
+      "baseline_b70c1af arenas=default threads=64 bound=None growth_MiB=1825",
+      "candidate arenas=default threads=64 bound=4 growth_MiB=513",
+      "baseline_b70c1af arenas=2 threads=8 bound=None growth_MiB=224",
+      "candidate arenas=2 threads=8 bound=4 growth_MiB=96",
+      "baseline_b70c1af arenas=2 threads=32 bound=None growth_MiB=993",
+      "candidate arenas=2 threads=32 bound=4 growth_MiB=129",
+      "baseline_b70c1af arenas=2 threads=64 bound=None growth_MiB=1825",
+      "candidate arenas=2 threads=64 bound=4 growth_MiB=161"
+    ]
+  },
+  "inventory_reconciliation": {
+    "unique_test_ids": 44,
+    "candidate_final": {
+      "passed": 44,
+      "failed": 0
+    },
+    "fresh_checkout_publication": {
+      "passed": 44,
+      "failed": 0
+    },
+    "same_ids_candidate_vs_fresh": true,
+    "baseline_selected": 43,
+    "baseline_passed": 31,
+    "baseline_failed": [
+      "test_f04_api_auth::test_concurrent_guessing_cannot_exceed_the_failure_limit",
+      "test_f04_api_auth::test_http_duplicate_keys_rejected",
+      "test_f04_api_auth::test_http_non_json_media_type_rejected",
+      "test_f04_api_auth::test_password_slot_exhaustion_is_refused_not_queued_forever",
+      "test_f04_api_auth::test_password_verification_concurrency_is_bounded",
+      "test_f04_api_auth::test_requalification_body_requires_json_media_type",
+      "test_f04_api_auth::test_strictjson_media_type_rule",
+      "test_f04_api_auth::test_strictjson_rejects_ambiguous_and_invalid_inputs",
+      "test_f04_api_auth::test_throttle_inflight_counts_against_limit",
+      "test_f04_api_auth::test_throttle_key_is_unambiguous_and_fixed_size",
+      "test_f04_api_auth::test_throttle_state_is_bounded_and_expires",
+      "test_f04_vault_archive::test_vault_read_refuses_a_planted_symlink"
+    ],
+    "baseline_deselected": [
+      "test_f04_vault_archive::test_vault_read_refuses_a_non_regular_file"
+    ],
+    "check": "31 passed + 12 failed + 1 deselected = 44 unique ids (inventories overlap; not additive)",
+    "tests_changed_after_first_full_run": {
+      "test_f04_api_auth::test_password_verification_concurrency_is_bounded": "ITER-03: asserts fixed design bound 4 instead of the module constant (closed mutant M14)",
+      "test_f04_vault_archive::test_vault_read_refuses_a_non_regular_file": "ITER-03: planted-directory case added (closed mutant M21)",
+      "test_f04_ai_guard.py, test_f04_vault_archive.py": "ITER-03: literal non-ASCII characters replaced by \\u escapes (no semantic change)"
+    },
+    "tests_changed_before_first_full_run": {
+      "test_f04_db_qualification::test_every_security_definer_function_is_pinned_and_schema_qualified": "ITER-01 regex correction",
+      "test_f04_db_qualification::test_record_cve_2026_120154_exposure": "path B (primary-key conflict) added"
+    },
+    "tests_added_in_publication": []
+  },
+  "mutation_testing": {
+    "harness": "security/f04/tools/mutate.py",
+    "counts": {
+      "KILLED": 34,
+      "SURVIVED": 1,
+      "KILLED_TIMEOUT": 1
+    },
+    "mutants": 36,
+    "killed_including_timeout": 35,
+    "survivors": [
+      {
+        "id": "M19",
+        "file": "product/src/veritrace/api.py",
+        "mutant": "if False:\n        raise PayloadTooLarge(detail={\"max_bytes\": limit})\n    chunks",
+        "disposition": "TEST_GAP_NOT_EQUIVALENT (corrected in F04.PUBLICATION). m19_declared_length_probe.txt: honest oversize body -> 413 on candidate, mutant and baseline; declared Content-Length 2,000,000 with a 10-byte body -> candidate 413 in 0.0 s, mutant and baseline no response within 3 s (connection held). The earlier label EQUIVALENT_FOR_CONFORMING_CLIENTS was too broad. Follow-up test recommended to Master Engineering; the 44-test inventory is unchanged.",
+        "evidence": "docs/evidence/F04/m19_declared_length_probe.txt"
+      }
+    ],
+    "history": "run 1: 31 KILLED, 1 KILLED_TIMEOUT, 3 SURVIVED, 1 INVALID; test gaps M14 and M21 closed, M28 corrected; final run below."
+  },
+  "database_qualification_observations": {
+    "cve_2026_120154": "see tests/test_f04_db_qualification.py::test_record_cve_2026_120154_exposure output in f04_tests_candidate.txt; path B (primary-key conflict, alpha-stamped row) showed a predicate side channel on a hidden bravo row on 16.15 (22012 vs 42501)."
+  },
+  "secret_scan": {
+    "scanner": "vt_f04.ai_guard._SECRETS patterns (F04 pattern scan; not a full secret scanner)",
+    "files_scanned": 1063,
+    "hex_32_byte_hits": 3988,
+    "other_hits": 22,
+    "real_secrets_found": 0,
+    "actual_value_checks": {
+      "lab DB app/owner passwords from secrets.env": "0 files",
+      "lab credentials.json values": "0 secret values (only the public profile string 'isolated-laboratory')",
+      "real-length vts_ session tokens": "0 files"
+    }
+  },
+  "secret_scan_triage": "0 real secrets. HEX_PRIVATE_KEY_32B hits are block, transaction and checksum hashes in chain evidence; PASSWORD_ASSIGNMENT hits are variable references; the PRIVATE_KEY_BLOCK, JWT and AWS_ACCESS_KEY hits are F04's own synthetic redaction fixtures.",
+  "iterations": [
+    "ITER-01 2026-12-08 test_every_security_definer_function_is_pinned_and_schema_qualified FAILED on candidate: regex matched \"FOR UPDATE SKIP LOCKED\" in vt.work_claim as a relation \"SKIP\". Cause: test oracle defect (not a product defect). Correction: negative lookbehind (?<!FOR ). No product change.",
+    "ITER-00 2026-12-08 first F04 run: 18 skipped because the lab PostgreSQL server had stopped during the idle period; restarted with scripts/lab-postgres.sh start. No test result was produced by the skipped run.",
+    "ITER-02 2026-12-08 test_vault_read_refuses_a_non_regular_file HUNG on candidate: os.open(O_RDONLY) on a planted FIFO blocks before fstat can classify it (baseline read_bytes() blocks the same way). Product defect in the first candidate of _open_regular. Correction: O_NONBLOCK on open, regular-file check, then set_blocking(True). Run stopped after 300 s with no result recorded.",
+    "ITER-03 2026-12-08 mutation run 1: 31 KILLED, 1 KILLED_TIMEOUT, 3 SURVIVED (M14, M19, M21), 1 INVALID (M28). M28: mutant text did not match because ai_guard.py held a literal U+2063; all non-ASCII in F04 sources replaced with escapes, mutant corrected. M14: test compared with the mutated constant; now asserts the fixed design bound 4. M21: FIFO case also fails the hash check without the type check; added a planted-directory case. M19: equivalent for honest clients (streaming bound still returns 413); retained as SURVIVED_EQUIVALENT.",
+    "ITER-04 2026-12-08 recovery_demo.py first run exited 1 'server did not start': VERITRACE_ENV_FILE was not exported in the calling shell (lab-up.sh exports it). Operator error in the F04 run, not a product defect. Re-run with VERITRACE_ENV_FILE=$LAB_DIR/app.env.",
+    "ITER-05 2026-12-08 F04.PUBLICATION: mutant M19 had been labelled EQUIVALENT_FOR_CONFORMING_CLIENTS. m19_declared_length_probe.txt shows it is NOT equivalent: declared Content-Length 2,000,000 with a 10-byte body -> candidate 413 in 0.0 s; mutant and baseline no response within 3 s. Reclassified as TEST_GAP; 44-test inventory unchanged; follow-up test handed to Master Engineering.",
+    "ITER-06 2026-12-08 F04.PUBLICATION: memory benchmark lacked the baseline + MALLOC_ARENA_MAX=2 cell. 2x2 factorial added (scrypt_memory_factorial.txt): setting alone no effect; code bound alone 545/513 MiB; both 129/161 MiB at 32/64. Original 993/161 MiB observations preserved.",
+    "ITER-07 2026-12-08 F04.PUBLICATION: integration-contract draft misstated test counts (ai_guard 9 -> 8; product ObjectStore tests 3 -> 5); corrected from JUnit. iterations.log renamed ITERATIONS.txt because .gitignore excludes *.log. secret_scan.json compacted (645 KB of per-hit hash excerpts -> per-file counts plus full triage of non-hash hits)."
+  ],
+  "limitations": [
+    "All upstream behaviour is against the labelled TEST DOUBLE.",
+    "Probes and tests run on loopback in a cloud workspace; production network exposure is not modelled.",
+    "Injection detection is heuristic; passing tests do not show that prompt injection is eliminated."
+  ]
+}

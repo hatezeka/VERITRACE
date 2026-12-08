@@ -1,0 +1,86 @@
+{
+  "harness": "security/f04/tools/mutate.py",
+  "product_under_test": "/home/claude/f04-candidate/product",
+  "counts": {
+    "KILLED": 3,
+    "SURVIVED": 1,
+    "KILLED_TIMEOUT": 1
+  },
+  "mutants": [
+    {
+      "id": "M14",
+      "file": "product/src/veritrace/identity.py",
+      "original": "HASH_CONCURRENCY = 4",
+      "mutant": "HASH_CONCURRENCY = 64",
+      "tests": [
+        "tests/test_f04_api_auth.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "summary": "1 failed, 13 passed in 4.28s",
+      "killing_tests": [
+        "tests/test_f04_api_auth.py::test_password_verification_concurrency_is_bounded"
+      ],
+      "seconds": 4.6
+    },
+    {
+      "id": "M19",
+      "file": "product/src/veritrace/api.py",
+      "original": "if declared and declared.isdigit() and int(declared) > limit:\n        raise PayloadTooLarge(detail={\"max_bytes\": limit})\n    chunks",
+      "mutant": "if False:\n        raise PayloadTooLarge(detail={\"max_bytes\": limit})\n    chunks",
+      "tests": [
+        "tests/test_f04_api_auth.py"
+      ],
+      "status": "SURVIVED",
+      "exit_code": 0,
+      "summary": "17 passed in 4.17s",
+      "killing_tests": [],
+      "seconds": 4.5
+    },
+    {
+      "id": "M21",
+      "file": "product/src/veritrace/storage.py",
+      "original": "if not stat.S_ISREG(os.fstat(fd).st_mode):",
+      "mutant": "if False:",
+      "tests": [
+        "tests/test_f04_vault_archive.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "summary": "1 failed, 1 passed in 0.04s",
+      "killing_tests": [
+        "tests/test_f04_vault_archive.py::test_vault_read_refuses_a_non_regular_file"
+      ],
+      "seconds": 0.3
+    },
+    {
+      "id": "M22",
+      "file": "product/src/veritrace/storage.py",
+      "original": "os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK",
+      "mutant": "os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC",
+      "tests": [
+        "tests/test_f04_vault_archive.py"
+      ],
+      "status": "KILLED_TIMEOUT",
+      "exit_code": null,
+      "summary": "timeout 90s",
+      "seconds": 90.1
+    },
+    {
+      "id": "M28",
+      "file": "security/f04/src/vt_f04/ai_guard.py",
+      "original": "replace(\"<<UNTRUSTED\", \"<<\\u2063UNTRUSTED\")",
+      "mutant": "replace(\"<<UNTRUSTED\", \"<<UNTRUSTED\")",
+      "tests": [
+        "tests/test_f04_ai_guard.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "summary": "1 failed, 3 passed in 0.02s",
+      "killing_tests": [
+        "tests/test_f04_ai_guard.py::test_untrusted_wrapping_cannot_be_closed_by_content"
+      ],
+      "seconds": 0.3
+    }
+  ]
+}

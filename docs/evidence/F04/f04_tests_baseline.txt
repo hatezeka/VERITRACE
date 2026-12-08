@@ -1,0 +1,209 @@
+........FFFF...FFFFF.FF..........F.........                              [100%]
+=================================== FAILURES ===================================
+_____________ test_strictjson_rejects_ambiguous_and_invalid_inputs _____________
+
+    def test_strictjson_rejects_ambiguous_and_invalid_inputs():
+>       from veritrace import strictjson as sj
+E       ImportError: cannot import name 'strictjson' from 'veritrace' (/home/claude/veritrace/product/src/veritrace/__init__.py)
+
+tests/test_f04_api_auth.py:47: ImportError
+_______________________ test_strictjson_media_type_rule ________________________
+
+    def test_strictjson_media_type_rule():
+>       from veritrace.strictjson import is_json_media_type as m
+E       ModuleNotFoundError: No module named 'veritrace.strictjson'
+
+tests/test_f04_api_auth.py:73: ModuleNotFoundError
+______________________ test_http_duplicate_keys_rejected _______________________
+
+http_app = {'base': 'http://127.0.0.1:57159', 'trust': PosixPath('/tmp/pytest-of-root/pytest-61/trust0/trust.json')}
+
+    def test_http_duplicate_keys_rejected(http_app):
+        raw = ('{"tenant":"t-bravo","tenant":"t-alpha","username":"auditor","password":"%s"}'
+               % PW.format(t="t-alpha", u="auditor")).encode()
+        st, body = call(http_app["base"], "POST", "/api/v1/auth/login", raw)
+>       assert st == 400 and err(body)["detail"]["reason"] == "DUPLICATE_KEY"
+E       assert (200 == 400)
+
+tests/test_f04_api_auth.py:85: AssertionError
+____________________ test_http_non_json_media_type_rejected ____________________
+
+http_app = {'base': 'http://127.0.0.1:57159', 'trust': PosixPath('/tmp/pytest-of-root/pytest-61/trust0/trust.json')}
+
+    def test_http_non_json_media_type_rejected(http_app):
+        st, body = login_raw(http_app["base"], "t-alpha", "auditor", ctype="text/plain")
+>       assert st == 415 and err(body)["code"] == "UNSUPPORTED_MEDIA_TYPE"
+E       assert (200 == 415)
+
+tests/test_f04_api_auth.py:90: AssertionError
+______________ test_requalification_body_requires_json_media_type ______________
+
+http_app = {'base': 'http://127.0.0.1:57159', 'trust': PosixPath('/tmp/pytest-of-root/pytest-61/trust0/trust.json')}
+
+    def test_requalification_body_requires_json_media_type(http_app):
+        st, body = login_raw(http_app["base"], "t-alpha", "custodian")
+        tok = json.loads(body)["token"]
+        st, body = call(http_app["base"], "POST", f"/api/v1/registry/intents/{uuid.uuid4()}/requalifications",
+                        b'{"reason":"x"}', ctype="text/plain", token=tok)
+>       assert st == 415
+E       assert 400 == 415
+
+tests/test_f04_api_auth.py:116: AssertionError
+___________ test_concurrent_guessing_cannot_exceed_the_failure_limit ___________
+
+http_app = {'base': 'http://127.0.0.1:57159', 'trust': PosixPath('/tmp/pytest-of-root/pytest-61/trust0/trust.json')}
+
+    def test_concurrent_guessing_cannot_exceed_the_failure_limit(http_app):
+        """20 simultaneous wrong passwords for one account with max_failures=5: at most 5 may be evaluated."""
+        results, lock = [], threading.Lock()
+    
+        def one(i):
+            st, _ = login_raw(http_app["base"], "t-bravo", "custodian", pw=f"wrong-password-{i:04d}")
+            with lock:
+                results.append(st)
+        ths = [threading.Thread(target=one, args=(i,)) for i in range(20)]
+        [t.start() for t in ths]
+        [t.join() for t in ths]
+>       assert results.count(401) <= 5, results
+E       AssertionError: [401, 401, 401, 401, 401, 401, ...]
+E       assert 20 <= 5
+E        +  where 20 = <built-in method count of list object at 0x7f4a5e6e5500>(401)
+E        +    where <built-in method count of list object at 0x7f4a5e6e5500> = [401, 401, 401, 401, 401, 401, ...].count
+
+tests/test_f04_api_auth.py:131: AssertionError
+__________________ test_throttle_state_is_bounded_and_expires __________________
+
+    def test_throttle_state_is_bounded_and_expires():
+>       from veritrace.identity import _Throttle, throttle_key
+E       ImportError: cannot import name 'throttle_key' from 'veritrace.identity' (/home/claude/veritrace/product/src/veritrace/identity.py)
+
+tests/test_f04_api_auth.py:136: ImportError
+_________________ test_throttle_inflight_counts_against_limit __________________
+
+    def test_throttle_inflight_counts_against_limit():
+>       from veritrace.identity import _Throttle, throttle_key
+E       ImportError: cannot import name 'throttle_key' from 'veritrace.identity' (/home/claude/veritrace/product/src/veritrace/identity.py)
+
+tests/test_f04_api_auth.py:157: ImportError
+_______________ test_throttle_key_is_unambiguous_and_fixed_size ________________
+
+    def test_throttle_key_is_unambiguous_and_fixed_size():
+>       from veritrace.identity import throttle_key
+E       ImportError: cannot import name 'throttle_key' from 'veritrace.identity' (/home/claude/veritrace/product/src/veritrace/identity.py)
+
+tests/test_f04_api_auth.py:170: ImportError
+______________ test_password_verification_concurrency_is_bounded _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4a5e6d1a70>
+
+    def test_password_verification_concurrency_is_bounded(monkeypatch):
+        from veritrace import identity
+        active, peak, lock = [0], [0], threading.Lock()
+        real = identity.verify_password
+    
+        def counting(pw, enc):
+            with lock:
+                active[0] += 1
+                peak[0] = max(peak[0], active[0])
+            try:
+                time.sleep(0.05)
+                return real(pw, enc)
+            finally:
+                with lock:
+                    active[0] -= 1
+        monkeypatch.setattr(identity, "verify_password", counting)
+        enc = identity.hash_password("bounded-password-01")
+>       ths = [threading.Thread(target=identity._bounded_verify, args=("bounded-password-01", enc)) for _ in range(16)]
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'veritrace.identity' has no attribute '_bounded_verify'
+
+tests/test_f04_api_auth.py:213: AttributeError
+_________ test_password_slot_exhaustion_is_refused_not_queued_forever __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4a5e6d1cd0>
+
+    def test_password_slot_exhaustion_is_refused_not_queued_forever(monkeypatch):
+        from veritrace import identity
+        from veritrace.errors import RateLimited
+>       monkeypatch.setattr(identity, "HASH_SLOT_WAIT_SECONDS", 0.05)
+E       AttributeError: <module 'veritrace.identity' from '/home/claude/veritrace/product/src/veritrace/identity.py'> has no attribute 'HASH_SLOT_WAIT_SECONDS'
+
+tests/test_f04_api_auth.py:223: AttributeError
+__________________ test_vault_read_refuses_a_planted_symlink ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-61/test_vault_read_refuses_a_plan0')
+
+    def test_vault_read_refuses_a_planted_symlink(tmp_path):
+        from veritrace.storage import StorageIntegrityError
+        store = _store(tmp_path)
+        secret = tmp_path / "outside.txt"
+        secret.write_bytes(b"not evidence")
+        digest = hashlib.sha256(b"not evidence").digest()
+        p = store.objects / TENANT / digest.hex()[:2] / digest.hex()
+        p.parent.mkdir(parents=True)
+        os.symlink(secret, p)
+        ref = f"obj:{TENANT}/{digest.hex()}"
+>       with pytest.raises(StorageIntegrityError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE StorageIntegrityError
+
+tests/test_f04_vault_archive.py:44: Failed
+=============================== warnings summary ===============================
+tests/test_f04_db_qualification.py::test_record_cve_2026_120154_exposure
+  tests/test_f04_db_qualification.py:182: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_record_cve_2026_120154_exposure(lab_env, record_property):
+
+tests/test_f04_vault_archive.py::test_independent_verifier_rejects_hostile_package_structures
+  /usr/local/lib/python3.13/zipfile/__init__.py:1686: UserWarning: Duplicate name: 'a'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_____________________ test_record_cve_2026_120154_exposure _____________________
+----------------------------- Captured stdout call -----------------------------
+CVE-2026-120154 observation: 16.15 {"A_tenant_key_bravo_stamped": {"outcomes": {"7": "42501: new row violates row-level security policy for table \"work\"", "8": "42501: new row violates row-level security policy for table \"work\""}, "side_channel_observed": false}, "B_primary_key_alpha_stamped": {"outcomes": {"7": "22012: division by zero", "8": "42501: new row violates row-level security policy (USING expression) for table \"work\""}, "side_channel_observed": true}}
+=========================== short test summary info ============================
+PASSED tests/test_f04_ai_guard.py::test_retrieval_requires_tenant_and_rejects_foreign_documents
+PASSED tests/test_f04_ai_guard.py::test_injection_indicators_detected_in_synthetic_corpus
+PASSED tests/test_f04_ai_guard.py::test_benign_evidence_text_is_not_flagged
+PASSED tests/test_f04_ai_guard.py::test_untrusted_wrapping_cannot_be_closed_by_content
+PASSED tests/test_f04_ai_guard.py::test_grounding_accepts_only_verbatim_cited_sentences
+PASSED tests/test_f04_ai_guard.py::test_redaction_of_sensitive_values
+PASSED tests/test_f04_ai_guard.py::test_tool_policy_is_deny_by_default
+PASSED tests/test_f04_ai_guard.py::test_bounds_and_review_decision
+PASSED tests/test_f04_api_auth.py::test_http_declared_oversize_rejected_before_read
+PASSED tests/test_f04_api_auth.py::test_http_nonfinite_and_deep_bodies_are_400_not_500
+PASSED tests/test_f04_api_auth.py::test_http_valid_login_unchanged
+PASSED tests/test_f04_api_auth.py::test_dependency_fault_is_not_counted_as_a_failed_password
+PASSED tests/test_f04_api_auth.py::test_session_token_entropy_format_and_storage
+PASSED tests/test_f04_api_auth.py::test_tenant_suspension_and_membership_revocation_invalidate_sessions
+PASSED tests/test_f04_db_qualification.py::test_runtime_role_attributes_are_least_privilege
+PASSED tests/test_f04_db_qualification.py::test_runtime_role_cannot_create_temp_objects_or_schema_objects
+PASSED tests/test_f04_db_qualification.py::test_every_security_definer_function_is_pinned_and_schema_qualified
+PASSED tests/test_f04_db_qualification.py::test_every_vt_table_forces_rls_and_every_policy_is_tenant_bound
+PASSED tests/test_f04_db_qualification.py::test_cross_tenant_insert_is_rejected_on_every_insertable_table
+PASSED tests/test_f04_db_qualification.py::test_pool_does_not_leak_tenant_context_and_rolls_back
+PASSED tests/test_f04_db_qualification.py::test_session_level_tenant_setting_cannot_survive_a_pooled_transaction
+PASSED tests/test_f04_db_qualification.py::test_record_cve_2026_120154_exposure
+PASSED tests/test_f04_vault_archive.py::test_staging_file_is_created_0600_and_never_through_a_symlink
+PASSED tests/test_f04_vault_archive.py::test_interrupted_and_oversize_writes_leave_no_object
+PASSED tests/test_f04_vault_archive.py::test_committed_object_is_read_only_content_addressed_and_tenant_scoped
+PASSED tests/test_f04_vault_archive.py::test_safe_display_name
+PASSED tests/test_f04_vault_archive.py::test_inspect_zip_accepts_a_normal_package
+PASSED tests/test_f04_vault_archive.py::test_inspect_zip_rejects_hostile_archives
+PASSED tests/test_f04_vault_archive.py::test_bounded_member_read_detects_a_lying_size
+PASSED tests/test_f04_vault_archive.py::test_independent_verifier_rejects_hostile_package_structures
+PASSED tests/test_f04_vault_archive.py::test_envelope_candidate_round_trip_and_binding
+FAILED tests/test_f04_api_auth.py::test_strictjson_rejects_ambiguous_and_invalid_inputs
+FAILED tests/test_f04_api_auth.py::test_strictjson_media_type_rule - ModuleNo...
+FAILED tests/test_f04_api_auth.py::test_http_duplicate_keys_rejected - assert...
+FAILED tests/test_f04_api_auth.py::test_http_non_json_media_type_rejected - a...
+FAILED tests/test_f04_api_auth.py::test_requalification_body_requires_json_media_type
+FAILED tests/test_f04_api_auth.py::test_concurrent_guessing_cannot_exceed_the_failure_limit
+FAILED tests/test_f04_api_auth.py::test_throttle_state_is_bounded_and_expires
+FAILED tests/test_f04_api_auth.py::test_throttle_inflight_counts_against_limit
+FAILED tests/test_f04_api_auth.py::test_throttle_key_is_unambiguous_and_fixed_size
+FAILED tests/test_f04_api_auth.py::test_password_verification_concurrency_is_bounded
+FAILED tests/test_f04_api_auth.py::test_password_slot_exhaustion_is_refused_not_queued_forever
+FAILED tests/test_f04_vault_archive.py::test_vault_read_refuses_a_planted_symlink
+12 failed, 31 passed, 1 deselected, 2 warnings in 4.27s

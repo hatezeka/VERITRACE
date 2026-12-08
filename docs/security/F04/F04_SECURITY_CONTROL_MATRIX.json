@@ -1,0 +1,299 @@
+{
+  "schema": "veritrace.f04.security-control-matrix/v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "catalog": "docs/security/SECURITY_CONTROL_CATALOG.json (SC-01..SC-20, identities and denominator preserved)",
+  "denominator": 20,
+  "baseline": "b70c1af (published MEC04.02)",
+  "candidate": "b70c1af + security/f04/patches/F04-INT-01_product_hardening.patch",
+  "rules": [
+    "Static inspection is never counted as runtime acceptance.",
+    "TEST DOUBLE evidence qualifies product logic only, never genuine Compellio behaviour.",
+    "Candidate statuses apply only after Master Engineering integrates the patch.",
+    "P35 is NOT formally complete: canonical prerequisites (genuine runtime, P34 deployment, PD-04) are open."
+  ],
+  "counts": {
+    "baseline": {
+      "PASS": 4,
+      "PARTIAL": 9,
+      "FAIL": 1,
+      "BLOCKED": 4,
+      "NOT_VERIFIED": 2
+    },
+    "candidate": {
+      "PASS": 6,
+      "PARTIAL": 9,
+      "FAIL": 0,
+      "BLOCKED": 4,
+      "NOT_VERIFIED": 1
+    }
+  },
+  "status_meaning": {
+    "baseline_status": "Published product b70c1af = the current product status (no F04 correction is integrated or deployed).",
+    "candidate_status": "Patched candidate in an isolated checkout. NOT integrated, NOT deployed; becomes product status only after Master Engineering integrates and re-qualifies F04-INT-01."
+  },
+  "p35_formal_status": "NOT_PASSED",
+  "controls": [
+    {
+      "id": "SC-01",
+      "title": "TLS and Transport Security",
+      "baseline_status": "PARTIAL",
+      "candidate_status": "PARTIAL",
+      "evidence_kind": "RUNTIME+STATIC",
+      "evidence": [
+        "product/tests/ (315/315 at baseline and candidate) test_host_header_enforced",
+        "docs/evidence/F04/deploy_runtime_check.txt (foreign Host 421)",
+        "config.py loopback validator",
+        "security/f04/deploy/reverse-proxy-tls.nginx.conf (static candidate)"
+      ],
+      "unresolved_requirement": "No TLS listener exists; the TLS reverse-proxy candidate was not loaded (nginx unavailable). PostgreSQL and Registry links are plaintext loopback.",
+      "required_owner": "M24 operations / P34"
+    },
+    {
+      "id": "SC-02",
+      "title": "Identity and Authentication",
+      "baseline_status": "PARTIAL",
+      "candidate_status": "PASS",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "product/tests/ (315/315 at baseline and candidate) test_wrong_password_uniform_and_throttled, test_login_resolve_logout_and_revocation, test_suspension_invalidates_existing_sessions",
+        "security/f04/tests/test_f04_api_auth.py (throttle, sessions, revocation)",
+        "docs/evidence/F04/probes_*.json P5"
+      ],
+      "unresolved_requirement": "Laboratory identity profile only; production IdP, MFA and password policy remain product decisions (outside F04).",
+      "required_owner": "Product / P12"
+    },
+    {
+      "id": "SC-03",
+      "title": "Role-Based Access Control",
+      "baseline_status": "PASS",
+      "candidate_status": "PASS",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "product/tests/ (315/315 at baseline and candidate) test_operations_follow_matrix, test_role_capability_snapshot_matches_canonical_matrix, test_http_requalification_authority"
+      ],
+      "unresolved_requirement": null,
+      "required_owner": null
+    },
+    {
+      "id": "SC-04",
+      "title": "Multi-Tenant Isolation",
+      "baseline_status": "PARTIAL",
+      "candidate_status": "PARTIAL",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "product/tests/ (315/315 at baseline and candidate) test_cross_tenant_reads_are_not_visible, test_rls_hides_other_tenants_and_fails_closed",
+        "security/f04/tests/test_f04_db_qualification.py (all insertable tables, pool context)",
+        "security/f04/tests/test_f04_ai_guard.py (retrieval)"
+      ],
+      "unresolved_requirement": "PostgreSQL 16.15 RLS side channel with raw SQL (F04-DEP-01) until >= 16.16; M20 retrieval guard is a tested component, not integrated.",
+      "required_owner": "M24 operations (upgrade); F02/B03 (M20 integration)"
+    },
+    {
+      "id": "SC-05",
+      "title": "PostgreSQL Row-Level Security",
+      "baseline_status": "PARTIAL",
+      "candidate_status": "PARTIAL",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "security/f04/tests/test_every_vt_table_forces_rls_and_every_policy_is_tenant_bound",
+        "security/f04/tests/test_runtime_role_attributes_are_least_privilege",
+        "security/f04/tests/test_record_cve_2026_120154_exposure"
+      ],
+      "unresolved_requirement": "Server version 16.15 is affected by CVE-2026-120154 (observed). Upgrade to >= 16.16.",
+      "required_owner": "Developer / M24 operations"
+    },
+    {
+      "id": "SC-06",
+      "title": "Encryption at Rest",
+      "baseline_status": "BLOCKED",
+      "candidate_status": "BLOCKED",
+      "evidence_kind": "UNIT (candidate component)",
+      "evidence": [
+        "security/f04/tests/test_envelope_candidate_round_trip_and_binding (candidate only)",
+        "storage.py: 'Encryption at rest is NOT implemented'"
+      ],
+      "unresolved_requirement": "PD-04 key custody, rotation and revocation policy unapproved; candidate not wired into the product.",
+      "required_owner": "Developer (PD-04) then Master Engineering"
+    },
+    {
+      "id": "SC-07",
+      "title": "Cryptographic Key Management",
+      "baseline_status": "PARTIAL",
+      "candidate_status": "PARTIAL",
+      "evidence_kind": "RUNTIME (prior MEC04 tests re-run)",
+      "evidence": [
+        "product/tests/ (315/315 at baseline and candidate) test_signer_key_lifecycle_and_purpose_fail_closed, test_trust_scoped_to_another_tenant_cannot_authorize_the_signer"
+      ],
+      "unresolved_requirement": "PD-04 open: validity periods, trusted signing time, revocation lifecycle; producer does not check vt.keyref state when signing (MEC04.01 open item).",
+      "required_owner": "Developer (PD-04), F01, Master Engineering"
+    },
+    {
+      "id": "SC-08",
+      "title": "Secrets Management",
+      "baseline_status": "PARTIAL",
+      "candidate_status": "PARTIAL",
+      "evidence_kind": "STATIC+RUNTIME",
+      "evidence": [
+        "docs/evidence/F04/secret_scan.json (0 real secrets after triage)",
+        "config.py redacted()",
+        "docs/evidence/F04/deploy_runtime_check.txt (env file 0600)"
+      ],
+      "unresolved_requirement": "No secret manager; laboratory secrets in 0600 files; pattern scan is not a full secret scanner.",
+      "required_owner": "M24 operations / P34"
+    },
+    {
+      "id": "SC-09",
+      "title": "Input Validation",
+      "baseline_status": "PARTIAL",
+      "candidate_status": "PASS",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "security/f04/tests/test_f04_api_auth.py strict JSON and media type",
+        "product/tests/ (315/315 at baseline and candidate) JCS/commitment strictness tests",
+        "docs/evidence/F04/probes_*.json P2-P4"
+      ],
+      "unresolved_requirement": null,
+      "required_owner": null
+    },
+    {
+      "id": "SC-10",
+      "title": "Rate Limiting",
+      "baseline_status": "FAIL",
+      "candidate_status": "PARTIAL",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "docs/evidence/F04/probes_*.json P5/P7",
+        "docs/evidence/F04/scrypt_memory_matrix.txt",
+        "security/f04/tests/test_concurrent_guessing_cannot_exceed_the_failure_limit"
+      ],
+      "unresolved_requirement": "Only login is limited; no per-tenant or per-scope API quotas in the product; proxy limits are an unexecuted candidate; full memory bound needs MALLOC_ARENA_MAX in deployment.",
+      "required_owner": "Master Engineering / M24 operations"
+    },
+    {
+      "id": "SC-11",
+      "title": "Security Audit Logging",
+      "baseline_status": "PASS",
+      "candidate_status": "PASS",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "product/tests/ (315/315 at baseline and candidate) test_audit_chain_is_intact, test_audit_is_append_only_even_for_owner, test_requalification_is_audited_in_causal_order",
+        "docs/evidence/F04/recovery_candidate_steps.jsonl R7"
+      ],
+      "unresolved_requirement": null,
+      "required_owner": null
+    },
+    {
+      "id": "SC-12",
+      "title": "Replay Protection",
+      "baseline_status": "PASS",
+      "candidate_status": "PASS",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "product/tests/ (315/315 at baseline and candidate) test_ingest_exact_bytes_replay_and_conflict, test_interrupted_dispatch_is_reconciled_not_replayed, test_parallel_requalifications_produce_one_record"
+      ],
+      "unresolved_requirement": null,
+      "required_owner": null
+    },
+    {
+      "id": "SC-13",
+      "title": "Dependency Security Scanning",
+      "baseline_status": "PARTIAL",
+      "candidate_status": "PARTIAL",
+      "evidence_kind": "STATIC",
+      "evidence": [
+        "docs/security/F04/F04_DEPENDENCY_INVENTORY.json",
+        "docs/security/F04/F04_SBOM_*.cdx.json (byte-reproducible)",
+        "docs/security/F04/F04_VULNERABILITY_REGISTER.json"
+      ],
+      "unresolved_requirement": "No automated scanner or advisory database reachable; npm (562), NuGet (69) and images (6) not assessed; product lock not hash-pinned.",
+      "required_owner": "Master Engineering / environment with advisory access"
+    },
+    {
+      "id": "SC-14",
+      "title": "Container Hardening",
+      "baseline_status": "BLOCKED",
+      "candidate_status": "BLOCKED",
+      "evidence_kind": "STATIC+RUNTIME (non-container)",
+      "evidence": [
+        "docs/evidence/F04/deploy_systemd_analyze.txt (non-container unit, exposure 1.1)",
+        "docs/evidence/F04/deploy_runtime_check.txt"
+      ],
+      "unresolved_requirement": "No container runtime in this workspace; Docker storage blocker open; no image deployment-approved.",
+      "required_owner": "Developer / M24 operations"
+    },
+    {
+      "id": "SC-15",
+      "title": "Prompt Injection Protection",
+      "baseline_status": "NOT_VERIFIED",
+      "candidate_status": "PARTIAL",
+      "evidence_kind": "UNIT",
+      "evidence": [
+        "security/f04/tests/test_f04_ai_guard.py (10 tests, synthetic corpus)",
+        "docs/evidence/F04/mutation_results_final.json M24-M31"
+      ],
+      "unresolved_requirement": "Components are not integrated into M20/B03; detection is heuristic; injection is not eliminated.",
+      "required_owner": "F02 / B03"
+    },
+    {
+      "id": "SC-16",
+      "title": "Backup and Disaster Recovery",
+      "baseline_status": "NOT_VERIFIED",
+      "candidate_status": "NOT_VERIFIED",
+      "evidence_kind": "RUNTIME (restart only)",
+      "evidence": [
+        "docs/evidence/F04/recovery_candidate_steps.jsonl (restart recovery 14/14, not backup/restore)"
+      ],
+      "unresolved_requirement": "No consistent backup and isolated restore exercised; P03.05 backup prerequisites open.",
+      "required_owner": "Developer / P37"
+    },
+    {
+      "id": "SC-17",
+      "title": "Key Rotation and Revocation",
+      "baseline_status": "BLOCKED",
+      "candidate_status": "BLOCKED",
+      "evidence_kind": "POLICY",
+      "evidence": [
+        "docs/progress/BLOCKERS.md PD-04"
+      ],
+      "unresolved_requirement": "PD-04 unapproved.",
+      "required_owner": "Developer"
+    },
+    {
+      "id": "SC-18",
+      "title": "Evidence Retention Policies",
+      "baseline_status": "BLOCKED",
+      "candidate_status": "BLOCKED",
+      "evidence_kind": "STATIC",
+      "evidence": [
+        "storage.py: objects never modified or deleted"
+      ],
+      "unresolved_requirement": "No approved retention schedule or legal-hold policy to qualify against.",
+      "required_owner": "Developer / Product"
+    },
+    {
+      "id": "SC-19",
+      "title": "Separation of Duties",
+      "baseline_status": "PASS",
+      "candidate_status": "PASS",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "product/tests/ (315/315 at baseline and candidate) test_package_separation_of_duties"
+      ],
+      "unresolved_requirement": null,
+      "required_owner": null
+    },
+    {
+      "id": "SC-20",
+      "title": "Security Regression Testing",
+      "baseline_status": "PARTIAL",
+      "candidate_status": "PARTIAL",
+      "evidence_kind": "RUNTIME",
+      "evidence": [
+        "docs/evidence/F04/f04_tests_baseline.txt (12 failures on baseline)",
+        "docs/evidence/F04/mutation_results_final.json (35/36 killed)"
+      ],
+      "unresolved_requirement": "Gates are local harnesses; no CI gate enforces them on every change.",
+      "required_owner": "Master Engineering / P35"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+ "unique_test_ids": 44,
+ "candidate_final": {
+  "passed": 44,
+  "failed": 0
+ },
+ "fresh_checkout_publication": {
+  "passed": 44,
+  "failed": 0
+ },
+ "same_ids_candidate_vs_fresh": true,
+ "baseline_selected": 43,
+ "baseline_passed": 31,
+ "baseline_failed": [
+  "test_f04_api_auth::test_concurrent_guessing_cannot_exceed_the_failure_limit",
+  "test_f04_api_auth::test_http_duplicate_keys_rejected",
+  "test_f04_api_auth::test_http_non_json_media_type_rejected",
+  "test_f04_api_auth::test_password_slot_exhaustion_is_refused_not_queued_forever",
+  "test_f04_api_auth::test_password_verification_concurrency_is_bounded",
+  "test_f04_api_auth::test_requalification_body_requires_json_media_type",
+  "test_f04_api_auth::test_strictjson_media_type_rule",
+  "test_f04_api_auth::test_strictjson_rejects_ambiguous_and_invalid_inputs",
+  "test_f04_api_auth::test_throttle_inflight_counts_against_limit",
+  "test_f04_api_auth::test_throttle_key_is_unambiguous_and_fixed_size",
+  "test_f04_api_auth::test_throttle_state_is_bounded_and_expires",
+  "test_f04_vault_archive::test_vault_read_refuses_a_planted_symlink"
+ ],
+ "baseline_deselected": [
+  "test_f04_vault_archive::test_vault_read_refuses_a_non_regular_file"
+ ],
+ "check": "31 passed + 12 failed + 1 deselected = 44 unique ids (inventories overlap; not additive)",
+ "tests_changed_after_first_full_run": {
+  "test_f04_api_auth::test_password_verification_concurrency_is_bounded": "ITER-03: asserts fixed design bound 4 instead of the module constant (closed mutant M14)",
+  "test_f04_vault_archive::test_vault_read_refuses_a_non_regular_file": "ITER-03: planted-directory case added (closed mutant M21)",
+  "test_f04_ai_guard.py, test_f04_vault_archive.py": "ITER-03: literal non-ASCII characters replaced by \\u escapes (no semantic change)"
+ },
+ "tests_changed_before_first_full_run": {
+  "test_f04_db_qualification::test_every_security_definer_function_is_pinned_and_schema_qualified": "ITER-01 regex correction",
+  "test_f04_db_qualification::test_record_cve_2026_120154_exposure": "path B (primary-key conflict) added"
+ },
+ "tests_added_in_publication": []
+}

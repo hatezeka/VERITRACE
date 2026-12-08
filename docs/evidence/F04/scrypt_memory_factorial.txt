@@ -1,0 +1,14 @@
+# F04.PUBLICATION factorial supplement 2026-12-08T00:04:30Z
+# env: 2 vCPU, ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39, Python 3.13.18, workload: hash_password once, then N threads each calling the login-path verifier once (baseline: verify_password; candidate: _bounded_verify, bound 4); metric: VmHWM growth after the first hash
+baseline_b70c1af arenas=default threads=8 bound=None growth_MiB=256
+candidate arenas=default threads=8 bound=4 growth_MiB=256
+baseline_b70c1af arenas=default threads=32 bound=None growth_MiB=993
+candidate arenas=default threads=32 bound=4 growth_MiB=545
+baseline_b70c1af arenas=default threads=64 bound=None growth_MiB=1825
+candidate arenas=default threads=64 bound=4 growth_MiB=513
+baseline_b70c1af arenas=2 threads=8 bound=None growth_MiB=224
+candidate arenas=2 threads=8 bound=4 growth_MiB=96
+baseline_b70c1af arenas=2 threads=32 bound=None growth_MiB=993
+candidate arenas=2 threads=32 bound=4 growth_MiB=129
+baseline_b70c1af arenas=2 threads=64 bound=None growth_MiB=1825
+candidate arenas=2 threads=64 bound=4 growth_MiB=161

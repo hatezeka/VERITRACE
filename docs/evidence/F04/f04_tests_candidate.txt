@@ -1,0 +1,59 @@
+................................CVE-2026-120154 observation: 16.15 {"A_tenant_key_bravo_stamped": {"outcomes": {"7": "42501: new row violates row-level security policy for table \"work\"", "8": "42501: new row violates row-level security policy for table \"work\""}, "side_channel_observed": false}, "B_primary_key_alpha_stamped": {"outcomes": {"7": "22012: division by zero", "8": "42501: new row violates row-level security policy (USING expression) for table \"work\""}, "side_channel_observed": true}}
+............
+=============================== warnings summary ===============================
+tests/test_f04_db_qualification.py::test_record_cve_2026_120154_exposure
+  tests/test_f04_db_qualification.py:182: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_record_cve_2026_120154_exposure(lab_env, record_property):
+
+tests/test_f04_vault_archive.py::test_independent_verifier_rejects_hostile_package_structures
+  /usr/local/lib/python3.13/zipfile/__init__.py:1686: UserWarning: Duplicate name: 'a'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_f04_ai_guard.py::test_retrieval_requires_tenant_and_rejects_foreign_documents
+PASSED tests/test_f04_ai_guard.py::test_injection_indicators_detected_in_synthetic_corpus
+PASSED tests/test_f04_ai_guard.py::test_benign_evidence_text_is_not_flagged
+PASSED tests/test_f04_ai_guard.py::test_untrusted_wrapping_cannot_be_closed_by_content
+PASSED tests/test_f04_ai_guard.py::test_grounding_accepts_only_verbatim_cited_sentences
+PASSED tests/test_f04_ai_guard.py::test_redaction_of_sensitive_values
+PASSED tests/test_f04_ai_guard.py::test_tool_policy_is_deny_by_default
+PASSED tests/test_f04_ai_guard.py::test_bounds_and_review_decision
+PASSED tests/test_f04_api_auth.py::test_strictjson_rejects_ambiguous_and_invalid_inputs
+PASSED tests/test_f04_api_auth.py::test_strictjson_media_type_rule
+PASSED tests/test_f04_api_auth.py::test_http_duplicate_keys_rejected
+PASSED tests/test_f04_api_auth.py::test_http_non_json_media_type_rejected
+PASSED tests/test_f04_api_auth.py::test_http_declared_oversize_rejected_before_read
+PASSED tests/test_f04_api_auth.py::test_http_nonfinite_and_deep_bodies_are_400_not_500
+PASSED tests/test_f04_api_auth.py::test_http_valid_login_unchanged
+PASSED tests/test_f04_api_auth.py::test_requalification_body_requires_json_media_type
+PASSED tests/test_f04_api_auth.py::test_concurrent_guessing_cannot_exceed_the_failure_limit
+PASSED tests/test_f04_api_auth.py::test_throttle_state_is_bounded_and_expires
+PASSED tests/test_f04_api_auth.py::test_throttle_inflight_counts_against_limit
+PASSED tests/test_f04_api_auth.py::test_throttle_key_is_unambiguous_and_fixed_size
+PASSED tests/test_f04_api_auth.py::test_dependency_fault_is_not_counted_as_a_failed_password
+PASSED tests/test_f04_api_auth.py::test_password_verification_concurrency_is_bounded
+PASSED tests/test_f04_api_auth.py::test_password_slot_exhaustion_is_refused_not_queued_forever
+PASSED tests/test_f04_api_auth.py::test_session_token_entropy_format_and_storage
+PASSED tests/test_f04_api_auth.py::test_tenant_suspension_and_membership_revocation_invalidate_sessions
+PASSED tests/test_f04_db_qualification.py::test_runtime_role_attributes_are_least_privilege
+PASSED tests/test_f04_db_qualification.py::test_runtime_role_cannot_create_temp_objects_or_schema_objects
+PASSED tests/test_f04_db_qualification.py::test_every_security_definer_function_is_pinned_and_schema_qualified
+PASSED tests/test_f04_db_qualification.py::test_every_vt_table_forces_rls_and_every_policy_is_tenant_bound
+PASSED tests/test_f04_db_qualification.py::test_cross_tenant_insert_is_rejected_on_every_insertable_table
+PASSED tests/test_f04_db_qualification.py::test_pool_does_not_leak_tenant_context_and_rolls_back
+PASSED tests/test_f04_db_qualification.py::test_session_level_tenant_setting_cannot_survive_a_pooled_transaction
+PASSED tests/test_f04_db_qualification.py::test_record_cve_2026_120154_exposure
+PASSED tests/test_f04_vault_archive.py::test_vault_read_refuses_a_planted_symlink
+PASSED tests/test_f04_vault_archive.py::test_vault_read_refuses_a_non_regular_file
+PASSED tests/test_f04_vault_archive.py::test_staging_file_is_created_0600_and_never_through_a_symlink
+PASSED tests/test_f04_vault_archive.py::test_interrupted_and_oversize_writes_leave_no_object
+PASSED tests/test_f04_vault_archive.py::test_committed_object_is_read_only_content_addressed_and_tenant_scoped
+PASSED tests/test_f04_vault_archive.py::test_safe_display_name
+PASSED tests/test_f04_vault_archive.py::test_inspect_zip_accepts_a_normal_package
+PASSED tests/test_f04_vault_archive.py::test_inspect_zip_rejects_hostile_archives
+PASSED tests/test_f04_vault_archive.py::test_bounded_member_read_detects_a_lying_size
+PASSED tests/test_f04_vault_archive.py::test_independent_verifier_rejects_hostile_package_structures
+PASSED tests/test_f04_vault_archive.py::test_envelope_candidate_round_trip_and_binding
+44 passed, 2 warnings in 4.32s

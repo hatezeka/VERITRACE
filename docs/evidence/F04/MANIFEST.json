@@ -1,0 +1,238 @@
+{
+  "schema": "veritrace.f04.evidence-manifest/v1",
+  "baseline": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+  "environment": "F04 cloud workspace; PostgreSQL 16.15 isolated loopback cluster; Python 3.13.18; labelled TEST DOUBLE only; no genuine Registry, STIX or chain writes",
+  "files": [
+    {
+      "file": "ITERATIONS.txt",
+      "sha256": "181395beba89b82548eae1e943e7b3ce263a870aa5dfa66a91fda52d2c9c241f",
+      "bytes": 2697,
+      "purpose": "Every failed or corrected step, ITER-00..ITER-07",
+      "produced_by": "maintained by hand during F04 and F04.PUBLICATION"
+    },
+    {
+      "file": "deploy_runtime_check.txt",
+      "sha256": "f8caf454df6287f04dafe3b5a9795d628538772111f78ab2c61ad05ca146533c",
+      "bytes": 599,
+      "purpose": "Candidate app as nobody: uid, NoNewPrivs, health, Host 421, 0700 dirs",
+      "produced_by": "setpriv --reuid=nobody ... uvicorn (F04 report)"
+    },
+    {
+      "file": "deploy_systemd_analyze.txt",
+      "sha256": "08f5b34f4129a76d4a426e3be43b55b43aa8fce4582b666540f5f0609c5d7d31",
+      "bytes": 2020,
+      "purpose": "systemd unit verify + offline security exposure 1.1",
+      "produced_by": "systemd-analyze verify / security --offline=true security/f04/deploy/veritrace-api.service"
+    },
+    {
+      "file": "e2e_candidate.txt",
+      "sha256": "757aab4110355bb54859eaa2bca82e2f916884e586e7444f71079877958605fb",
+      "bytes": 5025,
+      "purpose": "E2E workflow console output (labelled TEST DOUBLE)",
+      "produced_by": "product/scripts/e2e_workflow.py --registry-control http://127.0.0.1:26061"
+    },
+    {
+      "file": "e2e_candidate_steps.jsonl",
+      "sha256": "e6870f73c3be73ff55d21ee08f2e942754010f8407952d1ed9b107ba578618da",
+      "bytes": 19258,
+      "purpose": "E2E steps (42/42 PASS)",
+      "produced_by": "written by e2e_workflow.py"
+    },
+    {
+      "file": "e2e_candidate_summary.json",
+      "sha256": "f7d3ef4c1acfed7f87d3f7dbc3f986ab6ce85ad12baa8f5f1eb855f9151e2a46",
+      "bytes": 373,
+      "purpose": "E2E summary",
+      "produced_by": "written by e2e_workflow.py"
+    },
+    {
+      "file": "f04_test_inventory_reconciliation.json",
+      "sha256": "a8a5b516bfabc3c037052bf2b774a73dc847dc8c253645874f5cb19056316abc",
+      "bytes": 2110,
+      "purpose": "Reconciliation of baseline (43 selected) and final (44) F04 inventories",
+      "produced_by": "computed from the JUnit files"
+    },
+    {
+      "file": "f04_tests_baseline.junit.xml",
+      "sha256": "9d67af9c1c905ab524ce87d9678bda237fb42d40fc5bd99fe82c1df65a84e0c2",
+      "bytes": 14026,
+      "purpose": "JUnit of the above",
+      "produced_by": "--junitxml"
+    },
+    {
+      "file": "f04_tests_baseline.txt",
+      "sha256": "5ba509844c6dc8f33f2246e7d6acab10c36c9ac4e303b6c0692b95abdf2d7489",
+      "bytes": 12828,
+      "purpose": "F04 suite on the baseline (31 pass, 12 fail, 1 deselected)",
+      "produced_by": "cd security/f04 && VT_PRODUCT_ROOT=product python3 -m pytest -q -rA -k 'not non_regular_file' tests"
+    },
+    {
+      "file": "f04_tests_candidate.junit.xml",
+      "sha256": "c8d32fc852376fd40afce212c3f181c50fe930988c5860ebcb2a6f8988e2afa1",
+      "bytes": 6094,
+      "purpose": "JUnit of the above",
+      "produced_by": "--junitxml"
+    },
+    {
+      "file": "f04_tests_candidate.txt",
+      "sha256": "8cb99598bee5f634161dd2d2c9fab6da589ea1fa0c7afce41bb0d60176d8d7e3",
+      "bytes": 5240,
+      "purpose": "F04 suite (44) on the candidate, incl. CVE-2026-120154 observation",
+      "produced_by": "cd security/f04 && VT_PRODUCT_ROOT=<candidate>/product python3 -m pytest -q -rA -s tests"
+    },
+    {
+      "file": "fifo_read_probe.txt",
+      "sha256": "bee6ab12d0f254c8b66b9cdef77ed5eae9af70bfa1fc30cf935e9d1bc392450c",
+      "bytes": 115,
+      "purpose": "Vault read of a planted FIFO: baseline blocks (exit 124), candidate refuses",
+      "produced_by": "inline python -I with timeout 10 (F04 report)"
+    },
+    {
+      "file": "lab_up_candidate.txt",
+      "sha256": "75aa2a75bf132b26054258ba40c87ac36817165b49cf25eee42a2f72bdcfd374",
+      "bytes": 1178,
+      "purpose": "Isolated laboratory bring-up with the TEST DOUBLE",
+      "produced_by": "product/scripts/lab-up.sh fresh --double"
+    },
+    {
+      "file": "m19_declared_length_probe.txt",
+      "sha256": "41df937e4fe6e8fb42ec2b61273d78035ae9aaf983fa3c89406a375192eb5fcc",
+      "bytes": 596,
+      "purpose": "Evidence that surviving mutant M19 is NOT equivalent",
+      "produced_by": "python3 -I security/f04/probes/m19_declared_length_probe.py <product> <port> <datadir>"
+    },
+    {
+      "file": "mutation_final_console.txt",
+      "sha256": "324c42ae6bd46162ced65546931bcc34deb0a27dcb32c1b20bc95322c2a882db",
+      "bytes": 3230,
+      "purpose": "Console output of the final mutation run",
+      "produced_by": "stdout of the above"
+    },
+    {
+      "file": "mutation_results_final.json",
+      "sha256": "f79f43b1066e7e83e1bc065482790f8c826e1379d6dde3ef1f3362d007a086dd",
+      "bytes": 18245,
+      "purpose": "Final full mutation run (34 KILLED, 1 KILLED_TIMEOUT, 1 SURVIVED)",
+      "produced_by": "python3 security/f04/tools/mutate.py --product <candidate>/product --timeout 90"
+    },
+    {
+      "file": "mutation_results_run1.json",
+      "sha256": "8f1d6ffbea579acae1daedab77eac8dce896845cbe0a13931f7926ede366768c",
+      "bytes": 17876,
+      "purpose": "Mutation run 1 (history: 31 KILLED, 1 KILLED_TIMEOUT, 3 SURVIVED, 1 INVALID)",
+      "produced_by": "python3 security/f04/tools/mutate.py --product <candidate>/product --timeout 90"
+    },
+    {
+      "file": "mutation_results_run2.json",
+      "sha256": "ea86158edf1fd0193e6c880700c845bed9c31b6e4fee5e02a73b4c907c1cf6e6",
+      "bytes": 2620,
+      "purpose": "Mutation rerun of M14, M19, M21, M22, M28 after test-gap fixes",
+      "produced_by": "--only M14 M19 M21 M22 M28"
+    },
+    {
+      "file": "original_315_baseline_b70c1af.txt",
+      "sha256": "f5f0bcb53c907a8b129e4491c74b6097bb8041f0d0f343f7690cbc68e54ec410",
+      "bytes": 476,
+      "purpose": "Original 315 tests on the published baseline",
+      "produced_by": "cd product && PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider tests"
+    },
+    {
+      "file": "original_315_candidate.junit.xml",
+      "sha256": "0b1278ff0bcf1863e984584f7cb8756631e7dd3b0d1ea4717b0cbeb99e95734f",
+      "bytes": 45958,
+      "purpose": "JUnit of the above",
+      "produced_by": "--junitxml"
+    },
+    {
+      "file": "original_315_candidate.txt",
+      "sha256": "694523fca2f75c7e935b014797a6f17de86f8ac006c5b9d57d09159709257203",
+      "bytes": 476,
+      "purpose": "Original 315 tests on the patched candidate",
+      "produced_by": "same, in the candidate worktree"
+    },
+    {
+      "file": "probes_baseline_b70c1af.json",
+      "sha256": "593df9df8a319f35f03a9b7280ba007a9debe7fd04d8a8adf8555cf287dfd395",
+      "bytes": 931,
+      "purpose": "Reachability probe observations, baseline",
+      "produced_by": "cd security/f04 && F04_PROBE_OUT=... VT_PRODUCT_ROOT=product python3 -m pytest -q probes"
+    },
+    {
+      "file": "probes_candidate.json",
+      "sha256": "1349d2d7822c2bc11596c7831da7665aa9ce7ee61058f77d4125e59bcca43c3c",
+      "bytes": 952,
+      "purpose": "Reachability probe observations, candidate",
+      "produced_by": "same, VT_PRODUCT_ROOT=<candidate>/product"
+    },
+    {
+      "file": "publication_f04_44_fresh_checkout.junit.xml",
+      "sha256": "56611ca694e064e14367ddd58b1c346bf75a7701acc5cf5f29dab6545a55d0e5",
+      "bytes": 6094,
+      "purpose": "JUnit of the above",
+      "produced_by": "--junitxml"
+    },
+    {
+      "file": "publication_f04_44_fresh_checkout.txt",
+      "sha256": "6cfa7d73b32287a61ced2792e3646daa73a95372baaba07de7b172bfd2ec7e25",
+      "bytes": 798,
+      "purpose": "F04.PUBLICATION: F04 suite on the fresh checkout",
+      "produced_by": "cd security/f04 && VT_PRODUCT_ROOT=/tmp/f04-pubcheck/product python3 -m pytest -q tests"
+    },
+    {
+      "file": "publication_original_315_fresh_checkout.junit.xml",
+      "sha256": "dd169baec5ffeb25945b338780c2c742207d789a21fffe5de8a35619fb69163a",
+      "bytes": 45958,
+      "purpose": "JUnit of the above",
+      "produced_by": "--junitxml"
+    },
+    {
+      "file": "publication_original_315_fresh_checkout.txt",
+      "sha256": "b1f590d6326c5422cc93f25c4d8620cd4f5cc50ed4003521e7d8efc482c454df",
+      "bytes": 432,
+      "purpose": "F04.PUBLICATION: 315 tests on a fresh clone of b70c1af + patch",
+      "produced_by": "same, in /tmp/f04-pubcheck/product"
+    },
+    {
+      "file": "recovery_candidate.txt",
+      "sha256": "bb066adf035ef6b93ca14abf9c224846cf8a972da6e28d73d046306ef5bb4b45",
+      "bytes": 1022,
+      "purpose": "Recovery demonstration console output",
+      "produced_by": "VERITRACE_ENV_FILE=$LAB_DIR/app.env product/scripts/recovery_demo.py"
+    },
+    {
+      "file": "recovery_candidate_steps.jsonl",
+      "sha256": "caa676299b9f447fa3464ce802dfd0321ee902c2bb33798ec79cf4538c9eb468",
+      "bytes": 1947,
+      "purpose": "Recovery steps (14/14 PASS)",
+      "produced_by": "written by recovery_demo.py"
+    },
+    {
+      "file": "scrypt_memory_factorial.txt",
+      "sha256": "cdfd2695031c1c66192235521b176b4d6373379c71bb18a9f6a7ad8441bfa8c8",
+      "bytes": 1057,
+      "purpose": "F04.PUBLICATION 2x2 factorial: code bound vs MALLOC_ARENA_MAX=2",
+      "produced_by": "same script, both trees, arenas default/2, N=8/32/64"
+    },
+    {
+      "file": "scrypt_memory_matrix.txt",
+      "sha256": "3089a68010b09bb44bfefef733378a89513270e2d0c9178dea0a81a3b36f5b20",
+      "bytes": 640,
+      "purpose": "Original scrypt memory observations (993 MiB, 161 MiB)",
+      "produced_by": "python3 -I security/f04/probes/scrypt_memory_matrix.py <product> <N> [MALLOC_ARENA_MAX=..]"
+    },
+    {
+      "file": "secret_scan.json",
+      "sha256": "c002b195c9feebdf609de0e46e3da058c4ffe7e61a1255b6dcaba868c872f338",
+      "bytes": 18689,
+      "purpose": "Pattern secret scan with triage and actual-value checks (0 real secrets)",
+      "produced_by": "inline python over git ls-files + F04 trees"
+    },
+    {
+      "file": "ui_candidate.txt",
+      "sha256": "8d3acfbebc1195b606d56a6b2896d0bcd668e2234879663d1e5641876d2ecef8",
+      "bytes": 1134,
+      "purpose": "Browser walkthrough (20/20 PASS, Playwright + Chrome)",
+      "produced_by": "node product/tests/ui/console_walkthrough.mjs"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "veritrace.f04.regression-results/v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "baseline_commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+  "baseline_product_tree": "dfb7b9c4973a6e4ac2344c5374614d3c76848a21",
+  "candidate": "baseline + security/f04/patches/F04-INT-01_product_hardening.patch",
+  "original_product_tests": {
+    "command": "cd product && LAB_DIR=/var/tmp/veritrace-lab PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider tests",
+    "baseline": {
+      "passed": 315,
+      "failed": 0,
+      "exit_code": 0,
+      "seconds": 158.75
+    },
+    "candidate": {
+      "passed": 315,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "preservation": "315/315 on both; no original test was modified, skipped or deleted"
+  },
+  "e2e_workflow": {
+    "command": "scripts/lab-up.sh fresh --double; scripts/e2e_workflow.py --credentials ... --trust ... --out /tmp/e2e --registry-control http://127.0.0.1:26061",
+    "candidate": {
+      "steps": 42,
+      "pass": 42,
+      "fail": []
+    },
+    "mec04_02_published": "42/42"
+  },
+  "recovery": {
+    "command": "VERITRACE_ENV_FILE=$LAB_DIR/app.env scripts/recovery_demo.py --credentials ... --out /tmp/rec",
+    "candidate": {
+      "steps": 14,
+      "pass": 14,
+      "fail": []
+    },
+    "mec04_02_published": "14/14"
+  },
+  "ui_walkthrough": {
+    "command": "node tests/ui/console_walkthrough.mjs $LAB_DIR/credentials.json /tmp/ui",
+    "candidate": {
+      "pass": 20,
+      "fail": 0
+    },
+    "mec04_02_published": "20/20"
+  },
+  "publication_fresh_checkout": {
+    "checkout": "fresh clone at b70c1af + F04-INT-01 (product tree 645fd3c4ab9010e516e1a8c1a5f939c4bf9b6f45), 2026-12-08",
+    "original_315": {
+      "tests": 315,
+      "passed": 315,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "f04_44": {
+      "tests": 44,
+      "passed": 44,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "reused_evidence": "E2E 42/42, recovery 14/14, UI 20/20 and mutation 35/36 are reused: the fresh checkout product/ is byte-identical (diff -r, excluding __pycache__) to the candidate those runs used."
+  },
+  "not_rerun": [
+    "single-TAR E2E (35/35 in MEC04.02): not affected by F04 changes and not re-run",
+    "genuine Compellio workflow: owned by Codex Local, not run (no genuine Registry here)"
+  ],
+  "migrations": "0001-0005 unchanged (byte-identical; F04 adds no migration)"
+}

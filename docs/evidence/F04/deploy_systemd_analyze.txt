@@ -1,0 +1,19 @@
+== systemd-analyze verify
+exit=0
+== systemd-analyze security --offline
+✓ RestrictNamespaces=~cgroup                                  Service cannot create cgroup namespaces                                        
+✓ RestrictNamespaces=~ipc                                     Service cannot create IPC namespaces                                           
+✓ ProtectHostname=                                            Service cannot change system host/domainname                                   
+✓ CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)           Service cannot change file ownership/access mode/capabilities                  
+✓ CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)                Service cannot change UID/GID identities/capabilities                          
+✓ LockPersonality=                                            Service cannot change ABI personality                                          
+✓ ProtectKernelTunables=                                      Service cannot alter kernel tunables (/proc/sys, …)                            
+✓ RestrictAddressFamilies=~AF_PACKET                          Service cannot allocate packet sockets                                         
+✓ RestrictAddressFamilies=~AF_NETLINK                         Service cannot allocate netlink sockets                                        
+✓ RestrictAddressFamilies=~…                                  Service cannot allocate exotic sockets                                         
+✓ CapabilityBoundingSet=~CAP_MAC_*                            Service cannot adjust SMACK MAC                                                
+✓ RestrictSUIDSGID=                                           SUID/SGID file creation by service is restricted                               
+✓ UMask=                                                      Files created by service are accessible only by service's own user by default  
+
+→ Overall exposure level for veritrace-api.service: 1.1 OK :-)
+exit=0
