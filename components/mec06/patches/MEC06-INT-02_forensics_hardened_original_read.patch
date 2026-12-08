@@ -1,0 +1,53 @@
+diff --git a/product/src/veritrace/forensics/service.py b/product/src/veritrace/forensics/service.py
+index e922e86..85bf3e8 100644
+--- a/product/src/veritrace/forensics/service.py
++++ b/product/src/veritrace/forensics/service.py
+@@ -16,6 +16,8 @@ from __future__ import annotations
+ 
+ import datetime as dt
+ import hashlib
++import os
++import stat
+ import uuid
+ 
+ from veritrace_c02.common import Interval
+@@ -261,15 +263,36 @@ class ForensicService:
+ 
+     # ------------------------------------------------------------------ runs
+     def _read_original(self, tenant_id: str, ev: dict) -> tuple[bytes | None, str | None]:
++        """MEC06-INT-02 (F04-VLT-01 contract): never follow a link at the object or its two parent directories,
++        open only a regular file without blocking, bound the read by the descriptor (no stat/read race)."""
+         try:
+             path = self.store.resolve(ev["storage_ref"], tenant_id)
+         except Exception:  # noqa: BLE001
+             return None, "UNAVAILABLE"
+-        if not path.exists():
++        limit = X.STAT_BYTES * 8
++        try:
++            for parent in (path.parent, path.parent.parent):
++                if stat.S_ISLNK(os.lstat(parent).st_mode):
++                    return None, "UNAVAILABLE"
++            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
++        except FileNotFoundError:
+             return None, "MISSING"
+-        if path.stat().st_size > X.STAT_BYTES * 8:
++        except OSError:
++            return None, "UNAVAILABLE"
++        try:
++            st = os.fstat(fd)
++            if not stat.S_ISREG(st.st_mode) or st.st_size > limit:
++                return None, "UNAVAILABLE"
++            os.set_blocking(fd, True)
++            chunks, n = [], 0
++            while n <= limit and (chunk := os.read(fd, min(1 << 20, limit + 1 - n))):
++                chunks.append(chunk)
++                n += len(chunk)
++        finally:
++            os.close(fd)
++        if n > limit:
+             return None, "UNAVAILABLE"
+-        return path.read_bytes(), None
++        return b"".join(chunks), None
+ 
+     def run(self, p, examination_id: str, *, correlation_id: str, reproduce_run_id: str | None = None) -> dict:
+         started = dt.datetime.now(dt.timezone.utc)

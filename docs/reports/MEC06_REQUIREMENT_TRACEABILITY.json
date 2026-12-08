@@ -1,0 +1,948 @@
+{
+ "schema": "veritrace.mec06-traceability/v1",
+ "component": "MEC06.COLLECTORS-VAULT.01",
+ "architecture": "V3.0",
+ "base": {
+  "mec05": "ce489385145c542d5632a876d0c9be9d9988379d",
+  "f04": "8dd8114a4f86de2c3372a22775e127b529de1d2e"
+ },
+ "phases": {
+  "P11": {
+   "title": "Database Foundation",
+   "canonical_status": "PLANNED",
+   "modules": [
+    "M02",
+    "M04",
+    "M08",
+    "M24"
+   ],
+   "role": "supporting",
+   "status_change": "NONE"
+  },
+  "P12": {
+   "title": "Identity and Authentication",
+   "canonical_status": "PLANNED",
+   "modules": [
+    "M01",
+    "M03"
+   ],
+   "role": "supporting",
+   "status_change": "NONE"
+  },
+  "P13": {
+   "title": "Multi-Tenancy and Authorization",
+   "canonical_status": "PLANNED",
+   "modules": [
+    "M02",
+    "M03",
+    "M08"
+   ],
+   "role": "supporting",
+   "status_change": "NONE"
+  },
+  "P14": {
+   "title": "Secure Collectors",
+   "canonical_status": "PLANNED",
+   "modules": [
+    "M05",
+    "M07"
+   ],
+   "role": "primary",
+   "status_change": "NONE"
+  },
+  "P15": {
+   "title": "Evidence Ingestion",
+   "canonical_status": "PLANNED",
+   "modules": [
+    "M05",
+    "M06",
+    "M08"
+   ],
+   "role": "primary",
+   "status_change": "NONE"
+  },
+  "P16": {
+   "title": "Hashing and Digital Signatures",
+   "canonical_status": "PLANNED",
+   "modules": [
+    "M06",
+    "M07",
+    "M22"
+   ],
+   "role": "supporting",
+   "status_change": "NONE"
+  },
+  "P17": {
+   "title": "Hash Chains and Merkle Trees",
+   "canonical_status": "PLANNED",
+   "modules": [
+    "M07",
+    "M12",
+    "M22"
+   ],
+   "role": "supporting",
+   "status_change": "NONE"
+  },
+  "P18": {
+   "title": "Evidence Vault",
+   "canonical_status": "PLANNED",
+   "modules": [
+    "M06",
+    "M08",
+    "M09"
+   ],
+   "role": "primary",
+   "status_change": "NONE"
+  }
+ },
+ "modules": {
+  "M02": {
+   "name": "Tenancy",
+   "requirements": [
+    "ARCH-03",
+    "SEC-02"
+   ],
+   "canonical_status": "FUNCTIONALLY_SPECIFIED"
+  },
+  "M04": {
+   "name": "Assets",
+   "requirements": [
+    "ARCH-02",
+    "ARCH-03",
+    "OFF-03",
+    "SEC-02"
+   ],
+   "canonical_status": "FUNCTIONALLY_SPECIFIED"
+  },
+  "M05": {
+   "name": "Secure Collectors",
+   "requirements": [
+    "ARCH-02",
+    "ARCH-03",
+    "INN-03",
+    "SEC-02"
+   ],
+   "canonical_status": "FUNCTIONALLY_SPECIFIED"
+  },
+  "M06": {
+   "name": "Evidence Ingestion",
+   "requirements": [
+    "ARCH-02",
+    "ARCH-03",
+    "CMP-07",
+    "INN-02",
+    "INN-03",
+    "INN-05",
+    "SEC-02"
+   ],
+   "canonical_status": "FUNCTIONALLY_SPECIFIED"
+  },
+  "M08": {
+   "name": "Evidence Vault",
+   "requirements": [
+    "ARCH-02",
+    "ARCH-03",
+    "ARCH-05",
+    "BLK-02",
+    "CMP-05",
+    "INN-04",
+    "SEC-02"
+   ],
+   "canonical_status": "FUNCTIONALLY_SPECIFIED"
+  }
+ },
+ "stories": [
+  {
+   "story": "US-M05-001",
+   "title": "Enroll a collector with exact source and stream scope",
+   "module": "M05",
+   "phase": "P14",
+   "canonical_readiness": "PENDING_DESIGN_DECISION",
+   "requirements": [
+    "ARCH-02",
+    "ARCH-03",
+    "SEC-02",
+    "INN-03"
+   ],
+   "interfaces": [
+    "IF-05"
+   ],
+   "mec06_status": "PARTIAL_LAB_TESTED",
+   "blocking_decisions": [
+    "PD-03",
+    "PD-01"
+   ],
+   "tests": [
+    {
+     "name": "test_enrollment_separation_of_duties_and_profile_staleness",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_credential_never_reused_across_versions_or_tenants",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_rotation_supersedes_old_key",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_revocation_and_suspension_stop_submission",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_profile_rejects_unapproved_transport_and_bad_fields",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_collector_end_to_end_over_http",
+     "file": "components/mec06/tests/test_mec06_http.py"
+    }
+   ],
+   "note": "Versioned enrollment with separate approver (app and DB), credential never reused (global unique fingerprint), rotation, suspension, revocation, stale-profile refusal. Transport is the laboratory signed envelope over the product session; PD-03 transport approval and PD-01 identity provider are open.",
+   "acceptance_status": "NOT_ACCEPTED"
+  },
+  {
+   "story": "US-M05-002",
+   "title": "Deliver exact acquisition bytes with a durable spool",
+   "module": "M05",
+   "phase": "P14",
+   "canonical_readiness": "PENDING_DESIGN_DECISION",
+   "requirements": [
+    "ARCH-02",
+    "SEC-02",
+    "INN-03"
+   ],
+   "interfaces": [
+    "IF-05",
+    "IF-06"
+   ],
+   "mec06_status": "PARTIAL_LAB_TESTED",
+   "blocking_decisions": [
+    "PD-03"
+   ],
+   "tests": [
+    {
+     "name": "test_capture_is_exact_idempotent_and_bound_to_envelope",
+     "file": "components/mec06/tests/test_mec06_spool.py"
+    },
+    {
+     "name": "test_backpressure_records_coverage_and_never_evicts",
+     "file": "components/mec06/tests/test_mec06_spool.py"
+    },
+    {
+     "name": "test_settle_requires_matching_receipt",
+     "file": "components/mec06/tests/test_mec06_spool.py"
+    },
+    {
+     "name": "test_retry_keeps_identity_and_backs_off_then_gives_up_with_coverage",
+     "file": "components/mec06/tests/test_mec06_spool.py"
+    },
+    {
+     "name": "test_recovery_after_crash",
+     "file": "components/mec06/tests/test_mec06_spool.py"
+    },
+    {
+     "name": "test_interrupted_collection_resumes_with_same_identities",
+     "file": "components/mec06/tests/test_mec06_spool.py"
+    },
+    {
+     "name": "test_collector_end_to_end_over_http",
+     "file": "components/mec06/tests/test_mec06_http.py"
+    },
+    {
+     "name": "test_retry_classification",
+     "file": "components/mec06/tests/test_mec06_spool.py"
+    }
+   ],
+   "note": "Durable spool keeps exact bytes and the signed envelope until a matching receipt; same identity on retry; backpressure and abandonment produce coverage records; crash recovery. Spool bounds are laboratory bounds.",
+   "acceptance_status": "NOT_ACCEPTED"
+  },
+  {
+   "story": "US-M05-003",
+   "title": "Record authenticated restart and heartbeat observations",
+   "module": "M05",
+   "phase": "P14",
+   "canonical_readiness": "PENDING_DESIGN_DECISION",
+   "requirements": [
+    "ARCH-02",
+    "SEC-02",
+    "INN-03"
+   ],
+   "interfaces": [
+    "IF-05",
+    "IF-06"
+   ],
+   "mec06_status": "PARTIAL_LAB_TESTED",
+   "blocking_decisions": [
+    "PD-03"
+   ],
+   "tests": [
+    {
+     "name": "test_authenticated_restart_requires_separate_authorization",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_rejected_restart_preserves_prior_epoch",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_collector_holding_approve_rights_still_cannot_authorize_its_own_restart",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_heartbeat_liveness_recorded_without_intake",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_restart_rules",
+     "file": "components/mec06/tests/test_mec06_sequence.py"
+    },
+    {
+     "name": "test_epoch_boundaries_and_holds",
+     "file": "components/mec06/tests/test_mec06_sequence.py"
+    }
+   ],
+   "note": "Signed restart evidence recorded PENDING_AUTHORIZATION; separate principal authorizes; epoch numbers never reused; prior epoch preserved on rejection; heartbeat liveness. Late delivery to an ENDED epoch is HELD (PD-03). Gap interpretation belongs to M14 and is not implemented.",
+   "acceptance_status": "NOT_ACCEPTED"
+  },
+  {
+   "story": "US-M06-001",
+   "title": "Persist an accepted original before issuing a receipt",
+   "module": "M06",
+   "phase": "P15",
+   "canonical_readiness": "PENDING_PREREQUISITE",
+   "requirements": [
+    "CMP-07",
+    "ARCH-03",
+    "INN-03",
+    "SEC-02"
+   ],
+   "interfaces": [
+    "IF-06"
+   ],
+   "mec06_status": "IMPLEMENTED_LAB_TESTED",
+   "blocking_decisions": [],
+   "tests": [
+    {
+     "name": "test_admission_uses_product_intake_and_outbox",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_payload_mismatch_and_bounds",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_malformed_envelope_rejected_without_effect",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_interrupted_recording_recovers_idempotently",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_admitted_evidence_seals_and_provenance",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    }
+   ],
+   "note": "Admission reuses EvidenceService.accept (staging, read-back, atomic evidence+intake+SEAL_EVIDENCE outbox) with a replay key derived from the authenticated replay identity; no receipt before durable acceptance.",
+   "acceptance_status": "NOT_ACCEPTED"
+  },
+  {
+   "story": "US-M06-002",
+   "title": "Deduplicate deliveries and quarantine conflicting bytes",
+   "module": "M06",
+   "phase": "P15",
+   "canonical_readiness": "PENDING_PREREQUISITE",
+   "requirements": [
+    "CMP-07",
+    "ARCH-03",
+    "INN-03",
+    "SEC-02"
+   ],
+   "interfaces": [
+    "IF-06"
+   ],
+   "mec06_status": "IMPLEMENTED_LAB_TESTED",
+   "blocking_decisions": [],
+   "tests": [
+    {
+     "name": "test_duplicate_returns_same_receipt_without_new_evidence",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_conflicting_bytes_quarantined_original_untouched",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_concurrent_identical_and_conflicting_deliveries",
+     "file": "components/mec06/tests/test_mec06_collectors_db.py"
+    },
+    {
+     "name": "test_contiguous_next_gap_late_fill_duplicate_conflict",
+     "file": "components/mec06/tests/test_mec06_sequence.py"
+    }
+   ],
+   "note": "Same identity+digest returns the saved receipt (no second evidence or outbox item); different bytes are quarantined by the product and recorded as an attributable CONFLICT observation.",
+   "acceptance_status": "NOT_ACCEPTED"
+  },
+  {
+   "story": "US-M04-001",
+   "title": "Register stable tenant assets and alias history",
+   "module": "M04",
+   "phase": "P11",
+   "canonical_readiness": "PENDING_PREREQUISITE",
+   "requirements": [
+    "OFF-03",
+    "ARCH-03",
+    "SEC-02"
+   ],
+   "interfaces": [
+    "IF-04"
+   ],
+   "mec06_status": "PARTIAL_LAB_TESTED",
+   "blocking_decisions": [],
+   "tests": [
+    {
+     "name": "test_register_idempotent_versioned_and_permissioned",
+     "file": "components/mec06/tests/test_mec06_assets_db.py"
+    },
+    {
+     "name": "test_alias_history_overlap_dispute_and_as_of",
+     "file": "components/mec06/tests/test_mec06_assets_db.py"
+    },
+    {
+     "name": "test_retire_alias_keeps_history",
+     "file": "components/mec06/tests/test_mec06_assets_db.py"
+    },
+    {
+     "name": "test_alias_normalization",
+     "file": "components/mec06/tests/test_mec06_assets_db.py"
+    },
+    {
+     "name": "test_alias_rejections",
+     "file": "components/mec06/tests/test_mec06_assets_db.py"
+    }
+   ],
+   "note": "Versioned tenant assets, alias revisions with effective intervals, DISPUTED on overlap (no merge). Asset lifecycle PROPOSED is not used (managers register ACTIVE); registration evidence attachment is not built.",
+   "acceptance_status": "NOT_ACCEPTED"
+  },
+  {
+   "story": "US-M04-002",
+   "title": "Resolve a tenant alias as of observation time",
+   "module": "M04",
+   "phase": "P11",
+   "canonical_readiness": "PENDING_PREREQUISITE",
+   "requirements": [
+    "OFF-03",
+    "ARCH-02"
+   ],
+   "interfaces": [
+    "IF-04"
+   ],
+   "mec06_status": "IMPLEMENTED_LAB_TESTED",
+   "blocking_decisions": [],
+   "tests": [
+    {
+     "name": "test_alias_history_overlap_dispute_and_as_of",
+     "file": "components/mec06/tests/test_mec06_assets_db.py"
+    },
+    {
+     "name": "test_resolution_is_tenant_scoped_and_permissioned",
+     "file": "components/mec06/tests/test_mec06_assets_db.py"
+    },
+    {
+     "name": "test_retire_alias_keeps_history",
+     "file": "components/mec06/tests/test_mec06_assets_db.py"
+    }
+   ],
+   "note": "As-of resolution (valid time) and as-recorded resolution (known_at) for reproducibility; RESOLVED, UNRESOLVED, CONFLICTING with competing references.",
+   "acceptance_status": "NOT_ACCEPTED"
+  },
+  {
+   "story": "US-M08-001",
+   "title": "Publish verified encrypted originals and separate derivatives",
+   "module": "M08",
+   "phase": "P18",
+   "canonical_readiness": "PENDING_DESIGN_DECISION",
+   "requirements": [
+    "ARCH-02",
+    "BLK-02",
+    "SEC-02",
+    "CMP-05",
+    "ARCH-03"
+   ],
+   "interfaces": [
+    "IF-08"
+   ],
+   "mec06_status": "PARTIAL_LAB_TESTED",
+   "blocking_decisions": [
+    "PD-02",
+    "PD-04"
+   ],
+   "tests": [
+    {
+     "name": "test_tampered_original_detected_and_quarantined",
+     "file": "components/mec06/tests/test_mec06_vault_db.py"
+    },
+    {
+     "name": "test_derived_namespace_is_separate_from_originals",
+     "file": "components/mec06/tests/test_mec06_vault_db.py"
+    },
+    {
+     "name": "test_write_publish_read_and_modes",
+     "file": "components/mec06/tests/test_mec06_vault_io.py"
+    },
+    {
+     "name": "test_publish_never_overwrites_different_bytes",
+     "file": "components/mec06/tests/test_mec06_vault_io.py"
+    },
+    {
+     "name": "test_partial_write_recovery",
+     "file": "components/mec06/tests/test_mec06_vault_db.py"
+    }
+   ],
+   "note": "ENT-VAULT records only after verified read-back; immutable 0400 originals; derived bytes in a separate namespace. Encryption at rest is NOT applied (PD-04); retention class binding is PD-02.",
+   "acceptance_status": "NOT_ACCEPTED"
+  },
+  {
+   "story": "US-M08-002",
+   "title": "Retrieve an exact version under current evidence scope",
+   "module": "M08",
+   "phase": "P18",
+   "canonical_readiness": "PENDING_DESIGN_DECISION",
+   "requirements": [
+    "BLK-02",
+    "SEC-02",
+    "INN-04"
+   ],
+   "interfaces": [
+    "IF-08"
+   ],
+   "mec06_status": "IMPLEMENTED_LAB_TESTED",
+   "blocking_decisions": [],
+   "tests": [
+    {
+     "name": "test_exact_version_read_with_access_audit",
+     "file": "components/mec06/tests/test_mec06_vault_db.py"
+    },
+    {
+     "name": "test_cross_tenant_read_is_not_visible_and_audited_in_caller_tenant",
+     "file": "components/mec06/tests/test_mec06_vault_db.py"
+    },
+    {
+     "name": "test_symlink_swaps_refused",
+     "file": "components/mec06/tests/test_mec06_vault_db.py"
+    },
+    {
+     "name": "test_bounded_read_refusal",
+     "file": "components/mec06/tests/test_mec06_vault_db.py"
+    },
+    {
+     "name": "test_collector_end_to_end_over_http",
+     "file": "components/mec06/tests/test_mec06_http.py"
+    }
+   ],
+   "note": "Matrix and RLS recheck on every read, response bound to the exact version digest, purpose recorded, access audit for success, denial and integrity failure without payload. Package-slice grants (M23) are not part of MEC06.",
+   "acceptance_status": "NOT_ACCEPTED"
+  },
+  {
+   "story": "US-M08-003",
+   "title": "Enforce holds and review version-specific disposal",
+   "module": "M08",
+   "phase": "P18",
+   "canonical_readiness": "PENDING_DESIGN_DECISION",
+   "requirements": [
+    "SEC-02",
+    "ARCH-05"
+   ],
+   "interfaces": [
+    "IF-08"
+   ],
+   "mec06_status": "BLOCKED_POLICY_DECISION",
+   "blocking_decisions": [
+    "PD-02"
+   ],
+   "tests": [
+    {
+     "name": "test_retention_disposal_and_hold_are_held_on_pd02",
+     "file": "components/mec06/tests/test_mec06_vault_db.py"
+    }
+   ],
+   "note": "Hold, release, expiry and disposal requests are recorded and HELD; the schema cannot express an effected disposal. No retention period, hold authority or disposal chain is invented.",
+   "acceptance_status": "NOT_ACCEPTED"
+  }
+ ],
+ "scenarios": [
+  {
+   "scenario": "BS-M05-001-A",
+   "test": "test_collector_end_to_end_over_http",
+   "file": "components/mec06/tests/test_mec06_http.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-001-C",
+   "test": "test_unauthorized_submissions",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-001-D",
+   "test": "test_credential_never_reused_across_versions_or_tenants",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-002-A",
+   "test": "test_capture_is_exact_idempotent_and_bound_to_envelope",
+   "file": "components/mec06/tests/test_mec06_spool.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-002-H",
+   "test": "test_collector_end_to_end_over_http",
+   "file": "components/mec06/tests/test_mec06_http.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-002-C",
+   "test": "test_transport_refusals",
+   "file": "components/mec06/tests/test_mec06_http.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-002-D",
+   "test": "test_unauthorized_submissions",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-003-A",
+   "test": "test_authenticated_restart_requires_separate_authorization",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-003-I",
+   "test": "test_rejected_restart_preserves_prior_epoch",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-003-C",
+   "test": "test_transport_refusals",
+   "file": "components/mec06/tests/test_mec06_http.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-003-D",
+   "test": "test_unauthorized_submissions",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-001-A",
+   "test": "test_admission_uses_product_intake_and_outbox",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-001-B",
+   "test": "test_closed_schema",
+   "file": "components/mec06/tests/test_mec06_envelope.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-001-C",
+   "test": "test_worker_role_cannot_submit",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-001-D",
+   "test": "test_unauthorized_submissions",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-001-SC-09",
+   "test": "test_strict_parser_rejections",
+   "file": "components/mec06/tests/test_mec06_envelope.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-001-SC-10",
+   "test": "test_payload_mismatch_and_bounds",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-001-SM-01",
+   "test": "test_interrupted_recording_recovers_idempotently",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-002-A",
+   "test": "test_duplicate_returns_same_receipt_without_new_evidence",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-002-E",
+   "test": "test_conflicting_bytes_quarantined_original_untouched",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-002-C",
+   "test": "test_worker_role_cannot_submit",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-002-D",
+   "test": "test_unauthorized_submissions",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-002-SC-12",
+   "test": "test_concurrent_identical_and_conflicting_deliveries",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M06-002-SM-01",
+   "test": "test_conflicting_bytes_quarantined_original_untouched",
+   "file": "components/mec06/tests/test_mec06_collectors_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M04-001-A",
+   "test": "test_alias_history_overlap_dispute_and_as_of",
+   "file": "components/mec06/tests/test_mec06_assets_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M04-001-E",
+   "test": "test_alias_history_overlap_dispute_and_as_of",
+   "file": "components/mec06/tests/test_mec06_assets_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M04-001-C",
+   "test": "test_register_idempotent_versioned_and_permissioned",
+   "file": "components/mec06/tests/test_mec06_assets_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M04-001-D",
+   "test": "test_register_idempotent_versioned_and_permissioned",
+   "file": "components/mec06/tests/test_mec06_assets_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M04-002-A",
+   "test": "test_alias_history_overlap_dispute_and_as_of",
+   "file": "components/mec06/tests/test_mec06_assets_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M04-002-B",
+   "test": "test_alias_history_overlap_dispute_and_as_of",
+   "file": "components/mec06/tests/test_mec06_assets_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M04-002-C",
+   "test": "test_resolution_is_tenant_scoped_and_permissioned",
+   "file": "components/mec06/tests/test_mec06_assets_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M04-002-D",
+   "test": "test_resolution_is_tenant_scoped_and_permissioned",
+   "file": "components/mec06/tests/test_mec06_assets_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M08-001-I",
+   "test": "test_tampered_original_detected_and_quarantined",
+   "file": "components/mec06/tests/test_mec06_vault_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M08-001-D",
+   "test": "test_cross_tenant_read_is_not_visible_and_audited_in_caller_tenant",
+   "file": "components/mec06/tests/test_mec06_vault_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M08-002-A",
+   "test": "test_exact_version_read_with_access_audit",
+   "file": "components/mec06/tests/test_mec06_vault_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M08-002-C",
+   "test": "test_exact_version_read_with_access_audit",
+   "file": "components/mec06/tests/test_mec06_vault_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M08-002-D",
+   "test": "test_cross_tenant_read_is_not_visible_and_audited_in_caller_tenant",
+   "file": "components/mec06/tests/test_mec06_vault_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M08-003-F",
+   "test": "test_retention_disposal_and_hold_are_held_on_pd02",
+   "file": "components/mec06/tests/test_mec06_vault_db.py",
+   "status": "EXERCISED_LAB"
+  },
+  {
+   "scenario": "BS-M05-001-SC-01",
+   "status": "NOT_EXERCISED",
+   "reason": "PD-03 (approved transport) and P35 TLS evidence"
+  },
+  {
+   "scenario": "BS-M08-001-A",
+   "status": "NOT_EXERCISED",
+   "reason": "PD-04 encryption at rest"
+  },
+  {
+   "scenario": "BS-M08-001-SC-06",
+   "status": "NOT_EXERCISED",
+   "reason": "PD-04 encryption at rest"
+  },
+  {
+   "scenario": "BS-M08-001-SM-01",
+   "status": "NOT_EXERCISED",
+   "reason": "PD-02 retention class binding at publish"
+  },
+  {
+   "scenario": "BS-M08-001-C",
+   "status": "NOT_EXERCISED",
+   "reason": "CAP-08-01 execute is a worker publication path owned by integration"
+  },
+  {
+   "scenario": "BS-M08-003-A",
+   "status": "NOT_EXERCISED",
+   "reason": "PD-02"
+  },
+  {
+   "scenario": "BS-M08-003-C",
+   "status": "NOT_EXERCISED",
+   "reason": "PD-02"
+  },
+  {
+   "scenario": "BS-M08-003-D",
+   "status": "NOT_EXERCISED",
+   "reason": "PD-02"
+  },
+  {
+   "scenario": "BS-M08-003-SC-18",
+   "status": "NOT_EXERCISED",
+   "reason": "PD-02"
+  },
+  {
+   "scenario": "BS-M08-003-SM-15",
+   "status": "NOT_EXERCISED",
+   "reason": "PD-02"
+  }
+ ],
+ "entities": {
+  "ENT-COLLECTOR": "IMPLEMENTED_LAB_TESTED",
+  "ENT-SOURCE": "IMPLEMENTED_LAB_TESTED",
+  "ENT-STREAM": "IMPLEMENTED_LAB_TESTED",
+  "ENT-EPOCH": "IMPLEMENTED_LAB_TESTED",
+  "ENT-OBSERVATION": "IMPLEMENTED_LAB_TESTED",
+  "ENT-ASSET": "PARTIAL_LAB_TESTED",
+  "ENT-VAULT": "PARTIAL_LAB_TESTED",
+  "ENT-RETENTION": "BLOCKED_POLICY_DECISION",
+  "ENT-INTAKE": "REUSED_PRODUCT",
+  "ENT-EVIDENCE": "REUSED_PRODUCT",
+  "ENT-WORK": "REUSED_PRODUCT",
+  "ENT-DERIVED": "REUSED_MEC05_SEPARATE_NAMESPACE_COMPONENT",
+  "ENT-CONFLICT": "RECORDED_AS_OBSERVATION_NOT_M10"
+ },
+ "controls": {
+  "SC-01": {
+   "status": "PARTIAL_LAB_TESTED",
+   "evidence": "Signed envelope over the authenticated product session; TLS and PD-03 transport open."
+  },
+  "SC-02": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "No collector effect without an ACTIVE enrollment bound to the session principal."
+  },
+  "SC-03": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "Every operation mapped onto the canonical matrix through the product loader."
+  },
+  "SC-04": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "FORCE RLS on all C01 tables; cross-tenant envelopes, reads and writes not visible."
+  },
+  "SC-05": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "RLS WITH CHECK, column-scoped UPDATE grants, no bypass role used by MEC06."
+  },
+  "SC-06": {
+   "status": "BLOCKED_POLICY_DECISION",
+   "evidence": "Encryption at rest NOT applied (PD-04); stated on every vault record and response."
+  },
+  "SC-07": {
+   "status": "PARTIAL_LAB_TESTED",
+   "evidence": "Collector key binding enforced; M07 manifest signing unchanged (PD-04 open)."
+  },
+  "SC-08": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "No secrets in tracked files; synthetic keys generated per test; fingerprints only in audit."
+  },
+  "SC-09": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "Strict JCS envelope, closed schema, alias normalization, archive inspection before reads."
+  },
+  "SC-10": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "Envelope, payload, profile, spool, read and archive bounds; backpressure recorded."
+  },
+  "SC-11": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "Hash-chained product audit for every decision, denial and integrity failure."
+  },
+  "SC-12": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "Replay identity dedup end to end; concurrent duplicates admit once."
+  },
+  "SC-16": {
+   "status": "PARTIAL_LAB_TESTED",
+   "evidence": "Partial-write recovery and orphan report; backup/restore is P37."
+  },
+  "SC-17": {
+   "status": "PARTIAL_LAB_TESTED",
+   "evidence": "Historical enrollments retained; trust history distribution is PD-04."
+  },
+  "SC-18": {
+   "status": "BLOCKED_POLICY_DECISION",
+   "evidence": "Retention policy decisions recorded HELD (PD-02)."
+  },
+  "SC-19": {
+   "status": "IMPLEMENTED_LAB_TESTED",
+   "evidence": "Self-approval refused for profiles, enrollments and epoch authorization (app + DB)."
+  }
+ },
+ "interfaces": {
+  "IF-04": "/api/v1/assets*",
+  "IF-05": "/api/v1/collectors/{sources,profiles,enrollments,streams}*",
+  "IF-06": "POST /api/v1/collectors/submissions",
+  "IF-08": "/api/v1/vault/*"
+ },
+ "status_vocabulary": {
+  "IMPLEMENTED_LAB_TESTED": "implemented in the component and exercised by actual tests in the isolated laboratory (synthetic sources, real PostgreSQL 16)",
+  "PARTIAL_LAB_TESTED": "implemented in part; the remainder is listed in the note or blocked",
+  "BLOCKED_POLICY_DECISION": "deliberately not implemented: an approved policy decision is required",
+  "acceptance": "No story, scenario or phase is accepted by MEC06. Acceptance requires integration, phase authorization and independent verification."
+ }
+}

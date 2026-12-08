@@ -151,3 +151,15 @@ product capabilities in the isolated laboratory.
   OD-MEC05-05 and OD-G-1..6 remain OPEN. No acceptance status changed: P19, P20 and P21 are NOT_ACCEPTED.
 
 [Publication report](../reports/MEC05_PUBLICATION_REPORT.md) · [Master handoff](../handoff/MEC05_MASTER_INTEGRATION_HANDOFF.md)
+
+**MEC06.COLLECTORS-VAULT.01** (branch `feature/veritrace-mec06-collectors-vault`, base MEC05 `ce489385`, F04 contract `8dd8114a`) delivers independently transferable P14/P15/P18 components in `components/mec06`. The product tree is unchanged.
+
+- **Collectors.** Versioned enrollment with a separate approver, a credential that is never reused, signed bounded envelopes, immutable source profiles, sequence/epoch/replay classification, signed restarts with separate authorization, a collector spool with safe retry and crash recovery, and signed collection manifests.
+- **Admission.** Admission goes through the existing `EvidenceService.accept` and outbox.
+- **Asset context.** Versioned assets, alias history, and as-of resolution with DISPUTED/CONFLICTING outcomes.
+- **Vault.** Link-refusing bounded retrieval with an access audit, ENT-VAULT records, a derived namespace, F04 archive inspection, partial-write recovery, and PD-02-held retention.
+- **Candidate schema C01** and four scoped integration patches.
+
+**Results:** MEC06 suite 149/149. Product 502/502 on the published tree (×4). The integrated candidate passed 502/502 in 5 of 6 runs, with one non-reproduced failure (FLAKE-MEC06-01); its MEC06 suite was 148 passed and 1 skipped. Mutation 17/17.
+
+**Status.** No phase or story status changed: P14, P15 and P18 are PLANNED, and the stories are NOT_ACCEPTED. [MEC06 report](../reports/MEC06_ENGINEERING_REPORT.md) · [Handoff](../handoff/MEC06_MASTER_ENGINEERING_HANDOFF.md)

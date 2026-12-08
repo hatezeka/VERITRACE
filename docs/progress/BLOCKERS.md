@@ -125,3 +125,13 @@ adds no new workspace blocker.
   `ForensicService._read_original` must adopt F04's hardened vault opener. F04-GW-01 is still open.
 - **F04-DEP-01.** PostgreSQL 16.15 (CVE-2026-120154) also applies to the MEC05 laboratory.
 - **Publication.** No longer a blocker: MEC05 is published to its dedicated branch. It is not merged and no pull request was opened.
+
+**MEC06.COLLECTORS-VAULT.01** adds no workspace blocker. It keeps the following visible for P14, P15 and P18:
+
+- **PD-03** blocks transport approval, automatic restart acceptance and late prior-epoch admission. The component accepts only the laboratory signed-envelope transport.
+- **PD-02** blocks retention, holds and disposal. Requests are recorded and HELD.
+- **PD-04** blocks encryption at rest. Every vault record states `NOT_APPLIED_PD04_OPEN`, and F04 `EnvelopeCipher` stays unwired.
+- **PD-01** blocks collector service credentials.
+- **OD-MEC06-01 to OD-MEC06-08** need approval.
+- **FLAKE-MEC06-01**, open and not attributed, occurred in one integrated-candidate run. See the handoff.
+- **Integration.** MEC06-INT-01 to MEC06-INT-04 and the C01 migration number must be assigned by Master Engineering against the actual integration tree. INT-REQ-07 (MEC05 derived namespace) and INT-REQ-09 to INT-REQ-14 (M01/M02/M04) are open.

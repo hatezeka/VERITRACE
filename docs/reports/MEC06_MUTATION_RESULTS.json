@@ -1,0 +1,126 @@
+{
+  "schema": "veritrace.mec06-mutation/v1",
+  "mutants": [
+    {
+      "id": "M01",
+      "file": "envelope.py",
+      "description": "non-canonical envelope accepted",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_envelope.py::test_non_canonical_rendering_refused_even_if_signed"
+    },
+    {
+      "id": "M02",
+      "file": "envelope.py",
+      "description": "signature not verified",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_collectors_db.py::test_unauthorized_submissions - Fai..."
+    },
+    {
+      "id": "M03",
+      "file": "sequence.py",
+      "description": "gap not recorded",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_collectors_db.py::test_gaps_late_fill_and_status - as..."
+    },
+    {
+      "id": "M04",
+      "file": "sequence.py",
+      "description": "conflicting bytes treated as duplicate",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_sequence.py::test_contiguous_next_gap_late_fill_duplicate_conflict"
+    },
+    {
+      "id": "M05",
+      "file": "sequence.py",
+      "description": "epoch number reuse allowed",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_collectors_db.py::test_rejected_restart_preserves_prior_epoch"
+    },
+    {
+      "id": "M06",
+      "file": "collectors.py",
+      "description": "envelope tenant not bound to session tenant",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_collectors_db.py::test_unauthorized_submissions - vt_..."
+    },
+    {
+      "id": "M07",
+      "file": "collectors.py",
+      "description": "enrollment not bound to session principal",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_collectors_db.py::test_unauthorized_submissions - Fai..."
+    },
+    {
+      "id": "M08",
+      "file": "collectors.py",
+      "description": "payload not bound to signed digest",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_collectors_db.py::test_payload_mismatch_and_bounds - ..."
+    },
+    {
+      "id": "M09",
+      "file": "collectors.py",
+      "description": "collector may authorize its own restart",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_collectors_db.py::test_collector_holding_approve_rights_still_cannot_authorize_its_own_restart"
+    },
+    {
+      "id": "M10",
+      "file": "vault_io.py",
+      "description": "final link followed",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_vault_db.py::test_symlink_swaps_refused - Failed: DID..."
+    },
+    {
+      "id": "M11",
+      "file": "vault_io.py",
+      "description": "intermediate link followed",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_vault_db.py::test_symlink_swaps_refused - Failed: DID..."
+    },
+    {
+      "id": "M12",
+      "file": "vault_io.py",
+      "description": "special file read",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_vault_io.py::test_fifo_and_directory_refused_without_blocking"
+    },
+    {
+      "id": "M13",
+      "file": "vault_io.py",
+      "description": "existing different object accepted as published",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_vault_io.py::test_publish_never_overwrites_different_bytes"
+    },
+    {
+      "id": "M14",
+      "file": "vault.py",
+      "description": "read not bound to granted version",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_vault_db.py::test_exact_version_read_with_access_audit"
+    },
+    {
+      "id": "M15",
+      "file": "spool.py",
+      "description": "spool settles on a non-matching receipt",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_spool.py::test_settle_requires_matching_receipt - Ass..."
+    },
+    {
+      "id": "M16",
+      "file": "collectors.py",
+      "description": "self-approval of enrollment (app layer; DB CHECK must still hold)",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_collectors_db.py::test_enrollment_separation_of_duties_and_profile_staleness"
+    },
+    {
+      "id": "M17",
+      "file": "vault_io.py",
+      "description": "published original left writable",
+      "status": "KILLED",
+      "killed_by": "FAILED tests/test_mec06_vault_io.py::test_write_publish_read_and_modes - Asse..."
+    }
+  ],
+  "killed": 17,
+  "total": 17
+}

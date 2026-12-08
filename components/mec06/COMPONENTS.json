@@ -1,0 +1,72 @@
+{
+ "schema": "veritrace.mec06.components/v1",
+ "component": "MEC06.COLLECTORS-VAULT.01",
+ "version": "1.0.0",
+ "licence": "LicenseRef-VERITRACE-Private (project-authored; vendored file is project-authored F04)",
+ "base": {
+  "mec05": "ce489385145c542d5632a876d0c9be9d9988379d",
+  "f04": "8dd8114a4f86de2c3372a22775e127b529de1d2e"
+ },
+ "activation": "NONE in the product tree. Integration applies patches/ and places sql/ as the next migration (tools/stage_integration.py).",
+ "runtime_dependencies": [
+  "Python standard library",
+  "cryptography (Ed25519)",
+  "product packages veritrace, veritrace_math (published MEC05 tree)",
+  "starlette (HTTP routes only)"
+ ],
+ "modules": {
+  "src/vt_mec06/__init__.py": "8dc96c7b03961ab6b196b25baf375237a443dd8f886968d19ada3ba2acbfe146",
+  "src/vt_mec06/_vendor/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/vt_mec06/_vendor/vault_guard.py": "593ef6db89eb853eece973b3931284c6e38c9169a1ad810276d139485d6ad671",
+  "src/vt_mec06/assets.py": "267911cfb1cb34153d9fc58983817683eb99b2937d65db220e9dc695c967dd60",
+  "src/vt_mec06/collectors.py": "6c02acbeeccdcfc932659c56c8b8661adc5485ac3a259806b76250f4fccc676c",
+  "src/vt_mec06/context.py": "0dd86e332fce50f1ac281241dbd8478721a8918a79f55ebbb8bdbe64f2eaba4b",
+  "src/vt_mec06/envelope.py": "ec5e0e76ba4595bd66eb2fa525ad6b4c8e72a05654e17adfa81791856b9a42e0",
+  "src/vt_mec06/http.py": "c7a6679cfbd464dde657482ed3bb14aea8eb52ca11eb56b59eee9b8668682698",
+  "src/vt_mec06/manifest.py": "f95d5405da9967a3ae25f5881b358ce0280a7a3a7098af2a5ccc99e7827f2937",
+  "src/vt_mec06/permissions.py": "fdec9bfcb1d457f8af50469f53500387fc5fb36dd09922be6eba645199ddadd7",
+  "src/vt_mec06/policy.py": "a233d20cd6a6ae973df11d5cdd875e4659dd920c80637c7f6d93945bc384458f",
+  "src/vt_mec06/sequence.py": "c8a6e8f02bc6c01a73a8a5eb6eb2de81697879808ec8d234374130501c33256e",
+  "src/vt_mec06/spool.py": "ffbcff74273b9dc09859fdaa96624671439f8e719352ef7428686e72a76efc4d",
+  "src/vt_mec06/vault.py": "2207ae389a25b33d4eb02eded392d2de3c0aac6304f71c457e9084abaf506496",
+  "src/vt_mec06/vault_io.py": "08a1e762b317e38c99ac517e26f204d2d10e813627b5db5cdb0537860953e470"
+ },
+ "vendored": {
+  "src/vt_mec06/_vendor/vault_guard.py": {
+   "origin": "F04 8dd8114a security/f04/src/vt_f04/vault_guard.py",
+   "version": "1.0.0",
+   "sha256": "593ef6db89eb853eece973b3931284c6e38c9169a1ad810276d139485d6ad671",
+   "byte_identical": true
+  }
+ },
+ "schema_candidate": {
+  "sql/MEC06_C01_collectors_vault.sql": "fa08605e605e9992da121e599dbe7be55bc56f316cb7f6fafdde1c9cc039e4d0"
+ },
+ "patches": {
+  "patches/MEC06-INT-01_intake_stream_epoch_scope.patch": "e61d45af2e5c184ae1f5feea949d3e743494f77401655ab7e92a263daaf4375c",
+  "patches/MEC06-INT-02_forensics_hardened_original_read.patch": "9d8cae82a6eab3a311a439757497e758b2011fcf45bd91e6631718fa1bff3102",
+  "patches/MEC06-INT-03_api_mount_routes.patch": "95e3924a723c3a37d12fe1e7d49554e49483066ed7696b8bfaae9683448c98ec",
+  "patches/MEC06-INT-04_mec05_upgrade_tests_head_agnostic.patch": "e03f72a6217c9a296a0e91a6f203082d8fd6d377dab95afc6b33105bd1e1739e"
+ },
+ "tests": {
+  "tests/conftest.py": "3b9a63b6b9003a6b61daa20f10b365833eeaf508285331a27832074ecd782338",
+  "tests/test_mec06_assets_db.py": "0705362001f4612a169214b4217b7bbdb0bbe31e687d3c2b404f94bf1c1254ed",
+  "tests/test_mec06_collectors_db.py": "10525e0c3da49871090b975f19c3945f77667112e43e459cbefd47bbb865ea8c",
+  "tests/test_mec06_envelope.py": "c076019113500163a76be223ecb93feffb80a0401e2dd41e8800bf46e44a791a",
+  "tests/test_mec06_http.py": "f7400547910ff168b47e5afe9a79f54c475754a5d3962919e4c587110282bb59",
+  "tests/test_mec06_integrity.py": "e9ad00eb42ee6b3ac7e16696d822f25a832affa7268f523c48a8d1876cc99a37",
+  "tests/test_mec06_sequence.py": "e6336b55a51bcdc19799c039a64b72cd4e5753de0aaf6a786868808504b5d5fe",
+  "tests/test_mec06_spool.py": "489782225ae7c17e65d5d6f972cd5332a4454a4a225a8ff150d867e25e669a06",
+  "tests/test_mec06_vault_db.py": "5e43832f7d7127962c5e1be051ad78a484aa0ce139a09121a930b42392d45931",
+  "tests/test_mec06_vault_io.py": "4f98930f5c423ed47e557ed04ef24315abbc0bc79f1c6570de5cb76f93b14b52"
+ },
+ "tools": {
+  "tools/build_manifest.py": "8e9abd9f205c3a08c7ad84391cf9d1d2342d0cdf57dc37a62616bbe5b8a7dc65",
+  "tools/build_traceability.py": "1e1245ede840f446f69e58e3e582d2ec20c6790e11c7b393795ea2327f595b45",
+  "tools/mutate.py": "de8927178144b5a9ef0a794c0283c9dad868b83841b94e9f711486fd70eed989",
+  "tools/stage_integration.py": "e18ee1368ce48fe9894e8ef08ba278f7582ca6745bea33daea7ffcb955c8851d"
+ },
+ "bench": {
+  "bench/test_mec06_benchmark.py": "832d6dff34d599af210c98d64867cfd158e60a7b2120c4a782037182827e1698"
+ }
+}

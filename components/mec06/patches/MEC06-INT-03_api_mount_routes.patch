@@ -1,0 +1,24 @@
+diff --git a/product/src/veritrace/api.py b/product/src/veritrace/api.py
+index aa45e23..8b5ed27 100644
+--- a/product/src/veritrace/api.py
++++ b/product/src/veritrace/api.py
+@@ -550,6 +550,7 @@ def create_app(settings: Settings | None = None, *, start_worker: bool | None =
+         Route("/api/v1/users", list_users),
+         Route("/api/v1/system/health", system_health),
+         *api_forensics.ROUTES,
++        *_mec06_routes(),
+     ]
+     if WEB_DIR.exists():
+         api.append(Mount("/", app=StaticFiles(directory=str(WEB_DIR), html=True), name="web"))
+@@ -563,5 +564,11 @@ def create_app(settings: Settings | None = None, *, start_worker: bool | None =
+     return app
+ 
+ 
++def _mec06_routes() -> list:
++    """MEC06-INT-03: collectors, admission, asset context and vault routes (IF-04/05/06/08)."""
++    from vt_mec06.http import ROUTES
++    return list(ROUTES)
++
++
+ def _unused(*_):  # keep linters quiet about re-exported names
+     return pgwire, DependencyUnavailable

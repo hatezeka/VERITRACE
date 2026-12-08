@@ -1,0 +1,78 @@
+{
+  "environment": {
+    "cpu_count": 2,
+    "note": "single host; laboratory profile; not a capacity claim",
+    "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+    "postgresql": "16 (laboratory cluster, loopback)",
+    "python": "3.13.18"
+  },
+  "results": {
+    "admission_concurrent_6_threads_one_stream": {
+      "max_ms": 60.846,
+      "mean_ms": 36.95,
+      "n": 300,
+      "note": "per-stream advisory lock serializes classification by design",
+      "p50_ms": 36.472,
+      "p95_ms": 40.242,
+      "p99_ms": 49.659,
+      "throughput_per_s": 160.7
+    },
+    "admission_duplicate_1KiB": {
+      "max_ms": 7.375,
+      "mean_ms": 5.467,
+      "n": 100,
+      "p50_ms": 5.391,
+      "p95_ms": 5.931,
+      "p99_ms": 6.295
+    },
+    "admission_sequential_1KiB": {
+      "max_ms": 12.454,
+      "mean_ms": 5.316,
+      "n": 300,
+      "p50_ms": 5.05,
+      "p95_ms": 6.588,
+      "p99_ms": 8.23
+    },
+    "envelope_verify": {
+      "max_ms": 0.284,
+      "mean_ms": 0.159,
+      "n": 2000,
+      "p50_ms": 0.155,
+      "p95_ms": 0.179,
+      "p99_ms": 0.186
+    },
+    "sequence_classify": {
+      "max_ms": 0.028,
+      "mean_ms": 0.001,
+      "n": 20000,
+      "p50_ms": 0.001,
+      "p95_ms": 0.001,
+      "p99_ms": 0.002
+    },
+    "spool_capture_500x4KiB": {
+      "per_item_ms": 6.199,
+      "total_s": 3.099
+    },
+    "spool_recover_500": {
+      "intact": 500,
+      "total_s": 0.793
+    },
+    "vault_io_read_beneath_1MiB": {
+      "max_ms": 0.206,
+      "mean_ms": 0.064,
+      "n": 200,
+      "p50_ms": 0.058,
+      "p95_ms": 0.099,
+      "p99_ms": 0.119
+    },
+    "vault_read_original_1MiB_audited": {
+      "max_ms": 3.353,
+      "mean_ms": 2.527,
+      "n": 100,
+      "p50_ms": 2.563,
+      "p95_ms": 2.756,
+      "p99_ms": 2.926
+    }
+  },
+  "schema": "veritrace.mec06-benchmark/v1"
+}

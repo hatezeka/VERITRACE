@@ -1,0 +1,91 @@
+{
+ "schema": "veritrace.mec06-regression/v1",
+ "component": "MEC06.COLLECTORS-VAULT.01",
+ "environment": "Linux cloud workspace, Python 3.13.18, PostgreSQL 16 isolated loopback laboratory cluster (port 55432); Registry TEST DOUBLE only where product fixtures require it (MEC06 makes no Registry call)",
+ "runs": [
+  {
+   "suite": "product (published MEC05 tree, byte-identical to ce489385)",
+   "runs": 4,
+   "results": [
+    "502/502 (before MEC06 work)",
+    "502/502",
+    "502/502",
+    "502/502"
+   ],
+   "logs": [
+    "docs/evidence/MEC06/product_baseline_regression_run_1.log",
+    "docs/evidence/MEC06/product_baseline_regression_run_2.log",
+    "docs/evidence/MEC06/product_baseline_regression_run_3.log"
+   ]
+  },
+  {
+   "suite": "MEC06 component suite against the published tree",
+   "result": "149/149",
+   "log": "docs/evidence/MEC06/mec06_suite_published_tree.log"
+  },
+  {
+   "suite": "product suite on the integrated candidate (INT-01..04 + 0007_collectors_vault.sql + vendored vt_mec06)",
+   "runs": 6,
+   "results": {
+    "A": "501 passed, 1 failed (FLAKE-MEC06-01)",
+    "B": "502/502",
+    "C": "502/502",
+    "D": "502/502",
+    "E": "502/502",
+    "F": "502/502"
+   },
+   "logs": [
+    "docs/evidence/MEC06/product_suite_integrated_candidate_run_A.log",
+    "docs/evidence/MEC06/product_suite_integrated_candidate_run_B.log",
+    "docs/evidence/MEC06/product_suite_integrated_candidate_run_C.log",
+    "docs/evidence/MEC06/product_suite_integrated_candidate_run_D.log",
+    "docs/evidence/MEC06/product_suite_integrated_candidate_run_E.log",
+    "docs/evidence/MEC06/product_suite_integrated_candidate_run_F.log"
+   ],
+   "note": "B-D were run on an earlier staging of the same vt_mec06 sources and patches; A, E, F on the final staging (docs/evidence/MEC06/staging_report.json)."
+  },
+  {
+   "suite": "MEC06 component suite against the integrated candidate",
+   "result": "148 passed, 1 skipped (published-tree identity check needs Git history)",
+   "log": "docs/evidence/MEC06/mec06_suite_integrated_candidate.log"
+  },
+  {
+   "suite": "targeted mutation (tools/mutate.py)",
+   "result": "17/17 killed",
+   "detail": "docs/reports/MEC06_MUTATION_RESULTS.json",
+   "note": "First run 16/17: M09 (collector authorizing its own restart) survived because the matrix denied first; a SERVICE principal holding ACT-COLLECTOR and ACT-ORG-ADMIN was added and the guard is now tested directly."
+  },
+  {
+   "suite": "F04-INT-01 ordering",
+   "result": "same 2 rejected api.py hunks with and without MEC06 patches (pre-existing MEC05/F04 conflict); no new conflict",
+   "evidence": "docs/evidence/MEC06/f04_int01_compatibility.txt"
+  }
+ ],
+ "defects_found_during_mec06": [
+  {
+   "id": "STAGE-01",
+   "status": "FIXED",
+   "detail": "First integrated run copied only product/; product tests read docs/ and recorded Anvil evidence (4 failed, 5 errors, location-dependent). stage_integration.py now copies the repository working tree. Log of that run was overwritten and is not retained; described here only."
+  },
+  {
+   "id": "STAGE-02",
+   "status": "FIXED_BY_PATCH",
+   "detail": "Two MEC05 upgrade tests pin the migration head at 0006 and fail once any later migration exists. MEC06-INT-04 keeps 0001-0006 and the [6] upgrade step pinned and permits later forward-only migrations."
+  },
+  {
+   "id": "FLAKE-MEC06-01",
+   "status": "OPEN_NOT_REPRODUCED",
+   "detail": "test_mec05_mutation.py::test_examination_digest_mutant_is_killed returned False on its unmutated invariant once (run A). Not reproduced in 12 isolated runs on the integrated candidate, 12 on the published tree, or full runs B-F. The only MEC06 change on its path is MEC06-INT-02 (_read_original). Not attributed; carried to the handoff."
+  },
+  {
+   "id": "SEC-MEC06-01",
+   "status": "FIXED_IN_COMPONENT",
+   "detail": "MEC05 ForensicService._read_original follows links (path.exists/read_bytes) and reads after a separate stat. MEC06-INT-02 applies the F04-VLT-01 contract there."
+  }
+ ],
+ "not_executed": [
+  "scripts/e2e_workflow.py, scripts/mec05_workflow.py, scripts/recovery_demo.py, tests/ui/console_walkthrough.mjs (need the running laboratory application and browser)",
+  "genuine Registry/Anvil runtime (MEC06 has no Registry path)",
+  "F04 test suite (vendored vault_guard is byte-identical; F04 tests target product ObjectStore)"
+ ]
+}
