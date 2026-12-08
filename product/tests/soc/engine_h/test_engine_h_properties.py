@@ -12,7 +12,7 @@ from fractions import Fraction
 
 import pytest
 from helpers import KEY, SCOPE, contiguous_detector, h, obs
-from oracles.sequence_oracle import compress, replay
+from engine_h_sequence_oracle import compress, replay
 
 from veritrace_c02.gaps import FixedGracePolicy, GapState, Health, Heartbeat, HeartbeatMonitor, HeartbeatPolicy
 
