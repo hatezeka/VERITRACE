@@ -1,0 +1,92 @@
+# VERITRACE API - F04.02 DEPLOYMENT CANDIDATE (supersedes the F04 candidate's ExecStart; not a production approval).
+#
+# What changed relative to security/f04/deploy/veritrace-api.service (F04):
+#  * ExecStart: the F04 line `python3 -I -m uvicorn ... veritrace.api:create_app` with Environment=PYTHONPATH
+#    cannot import the product: -I ignores PYTHONPATH (reproduced: test_f04_unit_execstart_cannot_import_the_product).
+#    F04.02 starts the runtime-qualified launcher with an absolute path and --product-root.
+#  * The launcher performs the identity drop itself when started as root, so this unit starts it as the
+#    service user directly (User=) and the launcher's root path is used only outside systemd.
+#  * TLS: optional in-process listener (tls_policy); the reverse proxy remains the public edge.
+#  * Startup checks fail closed (exit 78 -> RestartPreventExitStatus): wrong modes, inherited secrets,
+#    non-loopback DB, PostgreSQL < 16.16 (no waiver variable is set here, on purpose).
+#  * Deployment audit log under /var/log/veritrace (LogsDirectory, 0700).
+#  * Secrets: the env file is passed with LoadCredential= (a per-service 0400 file in a private credentials
+#    directory) instead of EnvironmentFile=, so database secrets never enter the process environment
+#    (preflight PF-SEC-02 refuses inherited secret variables). Source file: root-owned 0600.
+#
+# Runtime-qualified outside systemd (docs/evidence/F04.02/launcher_runtime.json). This unit itself has only
+# been checked with `systemd-analyze verify` / `security --offline` (no PID 1 systemd in the workspace).
+# Paths are placeholders for an operator-approved layout.
+[Unit]
+Description=VERITRACE API (isolated-laboratory profile, F04.02 deployment candidate)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=veritrace
+Group=veritrace
+WorkingDirectory=/
+Environment=MALLOC_ARENA_MAX=2
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -I /opt/veritrace/security/f04_02/bin/vt-launch \
+    --product-root /opt/veritrace/product \
+    --env-file ${CREDENTIALS_DIRECTORY}/veritrace.env \
+    --audit-log /var/log/veritrace/deploy-audit.jsonl \
+    --nofile 4096 --nproc 512 --limit-concurrency 64 --keepalive 5 --graceful-timeout 20
+LoadCredential=veritrace.env:/etc/veritrace/veritrace.env
+UMask=0077
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=77 78
+TimeoutStopSec=30
+KillSignal=SIGTERM
+KillMode=mixed
+LogsDirectory=veritrace
+LogsDirectoryMode=0700
+StateDirectory=veritrace
+StateDirectoryMode=0700
+
+# Filesystem
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/veritrace /var/log/veritrace
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RemoveIPC=true
+
+# Privileges
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+RestrictNamespaces=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @mount @debug @cpu-emulation @obsolete @raw-io @reboot @swap
+SystemCallErrorNumber=EPERM
+
+# Network: loopback only. The nftables candidate (veritrace-egress.nft) enforces the same per-uid.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+# Resource limits (cgroup memory ceiling; RLIMITs are also applied by the launcher)
+MemoryMax=1536M
+TasksMax=256
+LimitNOFILE=4096
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

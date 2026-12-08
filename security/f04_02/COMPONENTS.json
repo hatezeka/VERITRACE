@@ -1,0 +1,78 @@
+{
+  "activation": "NONE. No product module imports vt_deploy. Activation is an integration decision (docs/security/F04.02/F04.02_MASTER_ENGINEERING_HANDOFF.md).",
+  "components": {
+    "backup": {
+      "controls": "SC-16",
+      "file": "src/vt_deploy/backup.py",
+      "intended_owner": "M24 operations / P37",
+      "restrictions": [
+        "Unencrypted (KMR-07); requires superuser or BYPASSRLS operator (BKP-REQ-01)."
+      ],
+      "sha256": "f6e7e0404c1ae90899016ab077b88175b84ae40dc48100d4487063c29a52e819",
+      "version": "1.0.0"
+    },
+    "deploy_audit": {
+      "controls": "SC-11",
+      "file": "src/vt_deploy/deploy_audit.py",
+      "intended_owner": "M24 operations",
+      "restrictions": [
+        "Tamper-evident, not tamper-proof; forward externally."
+      ],
+      "sha256": "4a9517be2f4c058416f41a45f8cced5cb11a2b31f5aa91205bcf342c4f6f1e7c",
+      "version": "1.0.0"
+    },
+    "keyprovider": {
+      "controls": "SC-06, SC-07, SC-17",
+      "file": "src/vt_deploy/keyprovider.py",
+      "intended_owner": "Developer (PD-04) then Master Engineering",
+      "restrictions": [
+        "Mechanism only; InMemoryTestKeyProvider is TEST ONLY; PD-04 policy values UNSET."
+      ],
+      "sha256": "f11dd66718a6f032f6b404c1c5cb809bc79076ca3feb14754169f297cef458c9",
+      "version": "1.0.0"
+    },
+    "launcher": {
+      "controls": "SC-01, SC-08, SC-10, SC-11, SC-14",
+      "file": "src/vt_deploy/launcher.py",
+      "intended_owner": "Master Engineering / P34",
+      "restrictions": [
+        "Single process per limiter scope (F04 ENV-REQ-03) until a shared limiter is integrated."
+      ],
+      "sha256": "4db5adc82bb2730818404c5ef6c7b225d44b0278bf0b217e00662b9f1dbf8ab9",
+      "version": "1.0.0"
+    },
+    "preflight": {
+      "controls": "SC-04, SC-05, SC-08, SC-10, SC-14",
+      "file": "src/vt_deploy/preflight.py",
+      "intended_owner": "Master Engineering / M24",
+      "restrictions": [
+        "PF-DB-02 waiver exists only for the isolated cloud laboratory and is audited."
+      ],
+      "sha256": "348ca71ed127f0e8a2623bd306a7414081a3da29579515055c87ac241069cade",
+      "version": "1.0.0"
+    },
+    "privdrop": {
+      "controls": "SC-14, SC-10",
+      "file": "src/vt_deploy/privdrop.py",
+      "intended_owner": "M24 operations",
+      "restrictions": [
+        "RLIMIT_AS off by default; memory ceiling belongs to the cgroup."
+      ],
+      "sha256": "aaa9b5c6b950c7af2bd2dc431689162510293e062efe86d2395b9cfc074ef946",
+      "version": "1.0.0"
+    },
+    "tls_policy": {
+      "controls": "SC-01",
+      "file": "src/vt_deploy/tls_policy.py",
+      "intended_owner": "M24 operations / P34",
+      "restrictions": [
+        "In-process listener only; public edge stays the reverse proxy (NOT_VERIFIED).",
+        "Needs OpenSSL >= 3.5.10 on the host (DEP-REQ-04)."
+      ],
+      "sha256": "6581fecdf728a7051ac9880a7ad80197ace254fa9d356d489fb579bad5bd2ec5",
+      "version": "1.0.0"
+    }
+  },
+  "licence": "LicenseRef-VERITRACE-Private (project-authored; no third-party code vendored)",
+  "schema": "veritrace.f0402.components/v1"
+}

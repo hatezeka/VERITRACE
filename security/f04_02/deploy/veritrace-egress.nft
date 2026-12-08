@@ -1,0 +1,17 @@
+#!/usr/sbin/nft -f
+# VERITRACE API egress restriction - F04.02 CANDIDATE.
+# Scope: only sockets owned by the service account "veritrace". Adds its own table; never flushes the host
+# ruleset. The API binds loopback, and PostgreSQL and the Registry are loopback in the laboratory profile,
+# so every IP packet the service originates must go to a loopback address. Anything else is rejected and
+# counted. Unix-domain sockets are not affected.
+# Qualified at runtime in an isolated network namespace (security/f04_02/tests/test_network_restriction.py);
+# NOT applied to any host. A deployment that moves PostgreSQL or the Registry off-host must first add explicit,
+# TLS-protected destinations here (the product's PostgreSQL client has no TLS: preflight PF-DB-01).
+table inet veritrace_egress {
+    chain output {
+        type filter hook output priority filter; policy accept;
+        meta skuid "veritrace" ip daddr 127.0.0.0/8 accept
+        meta skuid "veritrace" ip6 daddr ::1 accept
+        meta skuid "veritrace" counter reject with icmpx admin-prohibited
+    }
+}

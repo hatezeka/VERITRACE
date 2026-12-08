@@ -1,0 +1,20 @@
+# VERITRACE backup - F04.02 CANDIDATE (not deployed). Runs vt-backup as the PostgreSQL operator account
+# through the local socket. Output is UNENCRYPTED (KMR-07/BKP-REQ-02 open): the destination must be a
+# local 0700 staging directory that an approved, encrypted, independent transfer then moves (P03.05).
+# The tool itself is runtime-qualified (docs/evidence/F04.02/backup_recovery.json); this unit is static only.
+[Unit]
+Description=VERITRACE database and vault backup (F04.02 candidate)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 -I -c "import sys;sys.path.insert(0,'/opt/veritrace/security/f04_02/src');from vt_deploy.backup import main;sys.exit(main())" \
+    backup --product-root /opt/veritrace/product --socket /var/run/postgresql --port 5432 \
+    --db-user postgres --run-as postgres --db veritrace --data-dir /var/lib/veritrace/data \
+    --out-dir /var/backups/veritrace
+ExecStartPost=/bin/sh -c 'd=$(ls -1d /var/backups/veritrace/veritrace-* | tail -n1) && /usr/bin/python3 -I -c "import sys;sys.path.insert(0,\'/opt/veritrace/security/f04_02/src\');from vt_deploy.backup import main;sys.exit(main())" verify --product-root /opt/veritrace/product --socket /var/run/postgresql --port 5432 --db-user postgres --run-as postgres --backup-dir "$d"'
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true

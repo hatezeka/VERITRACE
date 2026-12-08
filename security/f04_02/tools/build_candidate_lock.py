@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Assemble the F04.02 hash-pinned product runtime lock CANDIDATE from hash-pinned locks already in the
+repository, byte-for-byte (no network, no resolver, no invented hashes).
+
+Why: the product lock (product/requirements.lock) has 0/9 hash pins (F04-DEP-06) and pins two unused packages
+(F04-DEP-04). The research and validation locks were resolved from PyPI with --generate-hashes. Where they pin
+a version of a product runtime dependency, their entry (version + every --hash line) is copied verbatim.
+
+Each copied block keeps its version and hashes exactly; "# via" comments are replaced by a provenance comment
+naming the source ref, path and lock SHA-256. The tool fails if any required package is missing from every
+source, appears with conflicting versions, or has no sha256 hash.
+
+Limits recorded in the output header: the sources were resolved for --python-version 3.12; whether every
+pinned file set includes CPython 3.13 wheels cannot be established offline. Installing with
+``pip install --require-hashes --only-binary :all:`` on the target interpreter is the acceptance test.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import subprocess
+import sys
+
+SOURCES = [
+    ("origin/research/veritrace-llm", "prototypes/artificial-intelligence/b03-llm-rag/runtime-llm.lock"),
+    ("origin/research/veritrace-mathematics", "prototypes/mathematical-engines/requirements.txt"),
+    ("origin/research/veritrace-mathematics", "prototypes/mathematical-engines/requirements-dev.txt"),
+]
+RUNTIME = ["annotated-types", "anyio", "cffi", "click", "cryptography", "h11", "idna", "pycparser", "pydantic",
+           "pydantic-core", "starlette", "typing-extensions", "typing-inspection", "uvicorn"]
+TEST = ["iniconfig", "packaging", "pluggy", "pygments", "pytest"]
+REMOVED = {"pyjwt": "F04-DEP-04 unused (no jwt import)", "python-multipart": "F04-DEP-04 unused (no form parsing)"}
+
+_HEAD = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;\\]+)(\s*;[^\\]*)?\s*\\?$")
+
+
+def _git_show(repo: str, ref: str, path: str) -> bytes:
+    return subprocess.run(["git", "-C", repo, "show", f"{ref}:{path}"], check=True, capture_output=True).stdout
+
+
+def parse_blocks(text: str) -> dict[str, dict]:
+    out, cur = {}, None
+    for line in text.splitlines():
+        m = _HEAD.match(line)
+        if m:
+            name = re.sub(r"[-_.]+", "-", m.group(1)).lower()
+            cur = {"name": name, "version": m.group(2), "marker": (m.group(3) or "").strip(), "hashes": []}
+            out[name] = cur
+            continue
+        s = line.strip()
+        if cur is not None and s.startswith("--hash="):
+            cur["hashes"].append(s.rstrip("\\").strip())
+        elif not s.startswith("--hash=") and not s.startswith("#"):
+            cur = None
+    return out
+
+
+def build(repo: str, names: list[str]) -> tuple[list[str], dict]:
+    found: dict[str, tuple] = {}
+    prov = {}
+    for ref, path in SOURCES:
+        raw = _git_show(repo, ref, path)
+        commit = subprocess.run(["git", "-C", repo, "rev-parse", ref], check=True, capture_output=True,
+                                text=True).stdout.strip()
+        prov[(ref, path)] = {"commit": commit, "sha256": hashlib.sha256(raw).hexdigest()}
+        for name, blk in parse_blocks(raw.decode()).items():
+            if name in names:
+                if name in found and found[name][0]["version"] != blk["version"]:
+                    raise SystemExit(f"CONFLICT {name}: {found[name][0]['version']} vs {blk['version']}")
+                found.setdefault(name, (blk, ref, path))
+    missing = [n for n in names if n not in found]
+    if missing:
+        raise SystemExit(f"MISSING from every source: {missing}")
+    lines = []
+    for n in sorted(names):
+        blk, ref, path = found[n]
+        if not blk["hashes"] or not all(h.startswith("--hash=sha256:") for h in blk["hashes"]):
+            raise SystemExit(f"NO_SHA256 {n}")
+        head = f"{n}=={blk['version']}" + (f" {blk['marker']}" if blk["marker"] else "")
+        lines.append(head + " \\")
+        lines += [f"    {h} \\" for h in blk["hashes"][:-1]] + [f"    {blk['hashes'][-1]}"]
+        p = prov[(ref, path)]
+        lines.append(f"    # source: {path} @ {p['commit'][:12]} (lock sha256 {p['sha256'][:16]}...)")
+    summary = {n: {"version": found[n][0]["version"], "hash_pins": len(found[n][0]["hashes"]),
+                   "source": f"{found[n][2]}@{prov[(found[n][1], found[n][2])]['commit'][:12]}"} for n in names}
+    return lines, summary
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", default=".")
+    ap.add_argument("--out-runtime", required=True)
+    ap.add_argument("--out-test", required=True)
+    a = ap.parse_args(argv)
+    hdr = ["# VERITRACE product runtime lock - F04.02 CANDIDATE (not adopted; Master Engineering decides).",
+           "# Generated by security/f04_02/tools/build_candidate_lock.py from in-repository hash-pinned locks.",
+           "# Every version and --hash line is copied verbatim from the source named under it.",
+           "# Removed relative to product/requirements.lock: " +
+           "; ".join(f"{k} ({v})" for k, v in sorted(REMOVED.items())),
+           "# Sources were resolved for Python 3.12; CPython 3.13 wheel coverage is NOT verified offline.",
+           "# Acceptance: python3.13 -m pip install --require-hashes --only-binary :all: -r <this file>",
+           ""]
+    rt, rs = build(a.repo, RUNTIME)
+    ts, tsum = build(a.repo, TEST)
+    open(a.out_runtime, "w").write("\n".join(hdr + rt) + "\n")
+    open(a.out_test, "w").write("\n".join(hdr[:3] + ["# Test-only dependencies (never installed in the "
+                                                     "runtime environment).", ""] + ts) + "\n")
+    import json
+    print(json.dumps({"runtime": rs, "test": tsum, "removed": REMOVED}, indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
