@@ -1,0 +1,193 @@
+{
+  "record": "F03_FRONTEND_SECURITY_RESULTS",
+  "generated": "2026-12-08",
+  "statement": "Frontend controls complement and never replace server-side authorization, RLS and validation. Independent security assessment (F04) has not reviewed this frontend.",
+  "controls": [
+    {
+      "threat": "XSS / unsafe HTML",
+      "control": "No dangerouslySetInnerHTML or innerHTML in src/live; all server and evidence text rendered as React text; status tokens validated as bounded codes.",
+      "status": "PASS",
+      "evidence": [
+        "untrusted evidence metadata renders only as text",
+        "schemas.test.ts › rejects malformed responses"
+      ]
+    },
+    {
+      "threat": "Malicious evidence previews",
+      "control": "Evidence and packages are never previewed: bytes are offered only as application/octet-stream downloads after an in-browser SHA-256 check; mismatch → not offered.",
+      "status": "PASS",
+      "evidence": [
+        "original download is an attachment, never rendered",
+        "package lifecycle"
+      ]
+    },
+    {
+      "threat": "Token exposure",
+      "control": "Token in memory only; Authorization header only; never in URL, storage, cookies, DOM or error text; reload signs out.",
+      "status": "PASS",
+      "evidence": [
+        "session token never appears in URL, storage, cookies or the DOM",
+        "client.test.ts",
+        "session.test.ts"
+      ]
+    },
+    {
+      "threat": "Cross-tenant cached data",
+      "control": "Cache keyed by session epoch; cleared on logout/expiry/tenant change; late responses from an earlier epoch dropped; shell remounts per epoch.",
+      "status": "PASS",
+      "evidence": [
+        "tenant isolation",
+        "session.test.ts › ScopedCache"
+      ]
+    },
+    {
+      "threat": "Unsafe external links",
+      "control": "Only link leaving the console is the same-origin fixture console (target=_blank rel=noopener noreferrer). No indicator or URL from data is rendered as a link.",
+      "status": "PASS",
+      "evidence": [
+        "unconnected sections show no data and state the dependency"
+      ]
+    },
+    {
+      "threat": "Unauthorized route access",
+      "control": "Navigation from server-issued operations; direct navigation to an unauthorized section renders a denial and issues no request; server authorizes every call.",
+      "status": "PASS",
+      "evidence": [
+        "direct navigation to an unauthorized section makes no request",
+        "navigation follows server-issued operations"
+      ]
+    },
+    {
+      "threat": "Unbounded rendering",
+      "control": "Decoders bound arrays (≤500–1000) and strings; tables render ≤50 rows; lineage ≤16 intents with explicit truncation; observations text capped at 200 KB.",
+      "status": "PASS",
+      "evidence": [
+        "lists.test.ts",
+        "lineage.test.ts",
+        "decode.test.ts"
+      ]
+    },
+    {
+      "threat": "Untrusted AI output",
+      "control": "No AI backend exists; nothing rendered. Contract requirement recorded for F02.",
+      "status": "NOT_APPLICABLE",
+      "evidence": []
+    },
+    {
+      "threat": "Malformed API responses",
+      "control": "Rejected as MALFORMED_RESPONSE with path; no partial render, no fallback.",
+      "status": "PASS",
+      "evidence": [
+        "malformed API responses are rejected",
+        "client.test.ts"
+      ]
+    },
+    {
+      "threat": "Content Security Policy",
+      "control": "Live and fixture consoles run under the product CSP (script-src 'self'; style-src 'self'); no inline script/style; zero CSP violations across the live suite.",
+      "status": "PASS",
+      "evidence": [
+        "every live test asserts zero console errors/CSP violations"
+      ]
+    },
+    {
+      "threat": "Ambiguous state-changing operations",
+      "control": "POST never retried; OUTCOME_UNKNOWN shown; evidence upload uses a fixed idempotency key per file so a repeat is a replay.",
+      "status": "PASS",
+      "evidence": [
+        "backend unavailable: bounded GET retries and no automatic POST retry",
+        "evidence submission"
+      ]
+    },
+    {
+      "threat": "Genuine external write boundary",
+      "control": "Commitment request requires a confirmation dialog stating the genuine-write consequence; browser suite refuses to run against a genuine upstream.",
+      "status": "PASS",
+      "evidence": [
+        "live-helpers.ts assertTestDoubleBoundary"
+      ]
+    },
+    {
+      "threat": "Server filesystem path disclosure",
+      "control": "Verification report package.path dropped by the decoder (never reaches the DOM). Backend still returns it: BR-F03-04.",
+      "status": "PARTIAL",
+      "evidence": [
+        "schemas.test.ts › drops the server filesystem path",
+        "package lifecycle (no /var/tmp in DOM)"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F03-FIND-01",
+      "severity": "MEDIUM (availability/integrity of the provenance view)",
+      "status": "FIXED",
+      "summary": "A02 Cytoscape graph injected inline <style>, blocked by the product CSP; 6 reference checks failed only under the product CSP.",
+      "fix": "rule in styles.css + inert marker element"
+    },
+    {
+      "id": "F03-FIND-02",
+      "severity": "LOW",
+      "status": "MITIGATED_IN_FRONTEND / BACKEND_REQUIREMENT",
+      "summary": "POST /packages/{id}/verify returns report.package.path (server filesystem path).",
+      "requirement": "BR-F03-04"
+    },
+    {
+      "id": "F03-FIND-03",
+      "severity": "INFO",
+      "status": "DOCUMENTED",
+      "summary": "Resource-scoped denials return uniform 404; the console shows the server's message for actions, so users may read 'not found' for a denied approval.",
+      "requirement": "BR-F03-07"
+    },
+    {
+      "id": "F03-FIND-04",
+      "severity": "LOW",
+      "status": "FIXED",
+      "summary": "Keyboard navigation did not move focus to the heading of lazily loaded sections.",
+      "fix": "LiveShell waits (bounded) for the new heading"
+    }
+  ],
+  "dependency_security": {
+    "status": "NOT_VERIFIED (partial manual review only)",
+    "npm_audit": "NOT_RUN: package registry unreachable from the session",
+    "lockfile": {
+      "path": "product/frontend/package-lock.json",
+      "changed_by_f03": false,
+      "direct_runtime": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "cytoscape": "3.35.0",
+        "lucide-react": "1.88.0",
+        "recharts": "3.11.3"
+      },
+      "build": {
+        "vite": "8.4.1",
+        "@vitejs/plugin-react": "6.3.1",
+        "@tailwindcss/vite": "4.3.5",
+        "typescript": "6.0.3",
+        "vitest": "5.1.2",
+        "@playwright/test": "1.63.0"
+      }
+    },
+    "manual_advisory_review": [
+      {
+        "package": "vite@8.4.1",
+        "sources": [
+          "https://osv.dev/GHSA-rq7h-c2jc-7f22",
+          "https://osv.dev/GHSA-vfpm-58rq-9qcg",
+          "https://github.com/advisories/GHSA-fx2h-pf6j-xcff",
+          "https://osv.dev/GHSA-p9ff-h696-f583"
+        ],
+        "result": "8.4.1 is outside every affected range found (latest ranges end at 8.3.2); dev-server-only issues; F03 binds dev/preview to 127.0.0.1."
+      },
+      {
+        "package": "react / react-dom 19.3.1",
+        "sources": [
+          "https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components"
+        ],
+        "result": "Advisories found concern react-server-dom-* (React Server Components), which VERITRACE does not use."
+      }
+    ],
+    "not_reviewed": "All transitive packages, cytoscape, recharts, lucide-react, testing and build plugins. F04 dependency-security qualification remains required."
+  }
+}

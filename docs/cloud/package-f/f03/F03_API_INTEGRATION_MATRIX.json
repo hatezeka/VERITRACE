@@ -1,0 +1,534 @@
+{
+  "record": "F03_API_INTEGRATION_MATRIX",
+  "generated": "2026-12-08",
+  "baseline": {
+    "branch": "claude/hopeful-ramanujan-wxxgeb",
+    "commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+    "product_tree": "dfb7b9c4973a6e4ac2344c5374614d3c76848a21",
+    "label": "MEC04.02"
+  },
+  "api_version": "v1",
+  "actual_api_integration_count": 22,
+  "backend_product_routes_total": 22,
+  "unbound_backend_routes": 0,
+  "client_rules": [
+    "bearer token in memory only; Authorization header only",
+    "credentials: omit, referrerPolicy: no-referrer, redirect: error, cache: no-store",
+    "GET retried at most twice (network/502/503/504) with backoff; POST never retried",
+    "every response decoded against a declared contract; undeclared fields dropped",
+    "AbortSignal on every request; aborted on logout/expiry",
+    "401 notifies the session store once per token"
+  ],
+  "health_routes_used": [
+    "GET /health/ready (test boundary guard only; not used by the console)"
+  ],
+  "mec05_routes": {
+    "status": "NOT_USED",
+    "published_at": "ce489385145c542d5632a876d0c9be9d9988379d",
+    "route_count": 30,
+    "requirements": "F03_MEC05_INTEGRATION_REQUIREMENTS.md"
+  },
+  "routes": [
+    {
+      "key": "auth.login",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "authorization_operation": "authenticated session (login: none)",
+      "response_contract": "LoginResponse",
+      "used_by_sections": [
+        "session"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403/404→refused message",
+        "409 CONFLICT→conflict/quarantine message",
+        "413→payload too large",
+        "transport failure→OUTCOME_UNKNOWN (never retried)",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "auth.logout",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "authorization_operation": "authenticated session (login: none)",
+      "response_contract": "204 no body",
+      "used_by_sections": [
+        "session"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403/404→refused message",
+        "409 CONFLICT→conflict/quarantine message",
+        "413→payload too large",
+        "transport failure→OUTCOME_UNKNOWN (never retried)",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "auth.me",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "authorization_operation": "authenticated session (login: none)",
+      "response_contract": "Principal",
+      "used_by_sections": [
+        "DASH-15"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "evidence.list",
+      "method": "GET",
+      "path": "/api/v1/evidence",
+      "authorization_operation": "evidence.read",
+      "response_contract": "EvidenceList",
+      "used_by_sections": [
+        "DASH-01",
+        "DASH-02",
+        "DASH-03"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "evidence.submit",
+      "method": "POST",
+      "path": "/api/v1/evidence",
+      "authorization_operation": "evidence.submit",
+      "response_contract": "IntakeReceipt (XHR upload, progress)",
+      "used_by_sections": [
+        "DASH-02"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403/404→refused message",
+        "409 CONFLICT→conflict/quarantine message",
+        "413→payload too large",
+        "transport failure→OUTCOME_UNKNOWN (never retried)",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "evidence.detail",
+      "method": "GET",
+      "path": "/api/v1/evidence/{evidence_id}",
+      "authorization_operation": "evidence.read",
+      "response_contract": "EvidenceDetail",
+      "used_by_sections": [
+        "DASH-02",
+        "DASH-03"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "evidence.content",
+      "method": "GET",
+      "path": "/api/v1/evidence/{evidence_id}/content",
+      "authorization_operation": "evidence.read_original",
+      "response_contract": "binary → SHA-256 checked download",
+      "used_by_sections": [
+        "DASH-02"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "registry.request",
+      "method": "POST",
+      "path": "/api/v1/evidence/{evidence_id}/commitments",
+      "authorization_operation": "registry.request",
+      "response_contract": "IntentSummary",
+      "used_by_sections": [
+        "DASH-02"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403/404→refused message",
+        "409 CONFLICT→conflict/quarantine message",
+        "413→payload too large",
+        "transport failure→OUTCOME_UNKNOWN (never retried)",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "package.request",
+      "method": "POST",
+      "path": "/api/v1/evidence/{evidence_id}/packages",
+      "authorization_operation": "package.request",
+      "response_contract": "PackageDetail",
+      "used_by_sections": [
+        "DASH-02"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403/404→refused message",
+        "409 CONFLICT→conflict/quarantine message",
+        "413→payload too large",
+        "transport failure→OUTCOME_UNKNOWN (never retried)",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "registry.intents",
+      "method": "GET",
+      "path": "/api/v1/registry/intents",
+      "authorization_operation": "registry.read",
+      "response_contract": "IntentList",
+      "used_by_sections": [
+        "DASH-01",
+        "DASH-09"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "registry.intent",
+      "method": "GET",
+      "path": "/api/v1/registry/intents/{intent_id}",
+      "authorization_operation": "registry.read",
+      "response_contract": "IntentDetail",
+      "used_by_sections": [
+        "DASH-03",
+        "DASH-09"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "registry.reconcile",
+      "method": "POST",
+      "path": "/api/v1/registry/intents/{intent_id}/reconcile",
+      "authorization_operation": "registry.reconcile",
+      "response_contract": "ReconcileAccepted",
+      "used_by_sections": [
+        "DASH-09"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403/404→refused message",
+        "409 CONFLICT→conflict/quarantine message",
+        "413→payload too large",
+        "transport failure→OUTCOME_UNKNOWN (never retried)",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "registry.requalify",
+      "method": "POST",
+      "path": "/api/v1/registry/intents/{intent_id}/requalifications",
+      "authorization_operation": "registry.requalify",
+      "response_contract": "Requalification",
+      "used_by_sections": [
+        "DASH-09"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403/404→refused message",
+        "409 CONFLICT→conflict/quarantine message",
+        "413→payload too large",
+        "transport failure→OUTCOME_UNKNOWN (never retried)",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "batch.list",
+      "method": "GET",
+      "path": "/api/v1/batches",
+      "authorization_operation": "batch.read",
+      "response_contract": "BatchList",
+      "used_by_sections": [
+        "DASH-09"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "package.list",
+      "method": "GET",
+      "path": "/api/v1/packages",
+      "authorization_operation": "package.read",
+      "response_contract": "PackageList",
+      "used_by_sections": [
+        "DASH-01",
+        "DASH-10",
+        "DASH-11"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "package.detail",
+      "method": "GET",
+      "path": "/api/v1/packages/{package_id}",
+      "authorization_operation": "package.read",
+      "response_contract": "PackageDetail",
+      "used_by_sections": [
+        "DASH-10",
+        "DASH-11"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "package.approve",
+      "method": "POST",
+      "path": "/api/v1/packages/{package_id}/approve",
+      "authorization_operation": "package.approve",
+      "response_contract": "PackageDetail",
+      "used_by_sections": [
+        "DASH-10"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403/404→refused message",
+        "409 CONFLICT→conflict/quarantine message",
+        "413→payload too large",
+        "transport failure→OUTCOME_UNKNOWN (never retried)",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "package.download",
+      "method": "GET",
+      "path": "/api/v1/packages/{package_id}/download",
+      "authorization_operation": "package.release",
+      "response_contract": "binary → SHA-256 checked download",
+      "used_by_sections": [
+        "DASH-10"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "package.verify",
+      "method": "POST",
+      "path": "/api/v1/packages/{package_id}/verify",
+      "authorization_operation": "package.verify",
+      "response_contract": "VerificationRun (report.package.path dropped)",
+      "used_by_sections": [
+        "DASH-10"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403/404→refused message",
+        "409 CONFLICT→conflict/quarantine message",
+        "413→payload too large",
+        "transport failure→OUTCOME_UNKNOWN (never retried)",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "audit.list",
+      "method": "GET",
+      "path": "/api/v1/audit",
+      "authorization_operation": "audit.read",
+      "response_contract": "AuditList",
+      "used_by_sections": [
+        "DASH-12"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "identity.users",
+      "method": "GET",
+      "path": "/api/v1/users",
+      "authorization_operation": "identity.read",
+      "response_contract": "UserList",
+      "used_by_sections": [
+        "DASH-15"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    },
+    {
+      "key": "system.health",
+      "method": "GET",
+      "path": "/api/v1/system/health",
+      "authorization_operation": "health.read",
+      "response_contract": "SystemHealth",
+      "used_by_sections": [
+        "DASH-16"
+      ],
+      "error_outcomes": [
+        "401→session EXPIRED",
+        "403 FORBIDDEN→denied state",
+        "404 NOT_VISIBLE→not-found-in-tenant",
+        "502/503/504/network→≤2 retries then UNAVAILABLE",
+        "contract mismatch→MALFORMED_RESPONSE"
+      ],
+      "status": "INTEGRATED_LIVE_LABORATORY",
+      "verified_by": [
+        "src/live/domain/inventory.test.ts (route exists in api.py with same method; operation string present)",
+        "e2e/live-console.spec.ts"
+      ]
+    }
+  ]
+}

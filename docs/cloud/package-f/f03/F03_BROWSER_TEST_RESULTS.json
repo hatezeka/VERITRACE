@@ -1,0 +1,405 @@
+{
+  "record": "F03_BROWSER_TEST_RESULTS",
+  "generated": "2026-12-08",
+  "browser": "chromium 158.0.8127.107",
+  "hardware": {
+    "cpus": 2,
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "total_mem_gib": 7.8,
+    "platform": "linux 6.18.44-fc-v1362"
+  },
+  "toolchain": "Playwright 1.63.0 runner with host Google Chrome; session substitutes documented in F03_ENGINEERING_REPORT.md (DEV-F03-1)",
+  "live_console": {
+    "command": "cd product/frontend/tools/session && node ../../node_modules/playwright/cli.js test -c playwright.live.config.mjs",
+    "canonical_command": "npm run test:live",
+    "backend": "isolated laboratory, MEC04.02, TEST DOUBLE upstream (guarded)",
+    "unique_tests": 39,
+    "executions": 39,
+    "counts": {
+      "passed": 38,
+      "skipped": 1
+    },
+    "exit_code": 0,
+    "expected_skips": [
+      {
+        "test": "live console performance (laboratory)",
+        "reason": "opt-in performance run (MEASURE_PERF=1); executed separately, see F03_PERFORMANCE_RESULTS.json"
+      }
+    ],
+    "controlled_response_tests": [
+      "live-console › evidence submission with progress, replay and conflict (conflict = controlled response)",
+      "live-console › expired or revoked session (controlled 401) returns to sign-in",
+      "live-console › malformed API responses are rejected without partial rendering (controlled response)",
+      "live-console › backend unavailable: bounded GET retries and no automatic POST retry (controlled response)",
+      "live-console › loading state is shown while a request is pending (controlled delay)"
+    ],
+    "corrective_iterations": [
+      {
+        "run": 1,
+        "result": "32 passed, 5 failed",
+        "causes": [
+          "4 test-side defects (case-sensitive string, list filter on absent field, two selectors matching nav items)",
+          "1 product defect: keyboard navigation did not move focus to the new heading for lazy-loaded sections (fixed in LiveShell)"
+        ]
+      },
+      {
+        "run": 2,
+        "result": "36 passed, 1 failed",
+        "causes": [
+          "server returns uniform 404 (not 403) for a resource-scoped denial; test corrected to assert denial and no state change"
+        ]
+      },
+      {
+        "run": 3,
+        "result": "37 passed"
+      },
+      {
+        "run": "F03 final (2026-12-08 ~02:00)",
+        "result": "37 passed, 1 skipped (opt-in perf)"
+      },
+      {
+        "run": "publication qualification (2026-12-08 ~07:45, fresh laboratory)",
+        "result": "38 passed, 1 skipped (opt-in perf)",
+        "change": "added 'fixture console is labelled synthetic…' test and authenticity-wording assertions"
+      }
+    ],
+    "tests": [
+      {
+        "title": "live-console › sign-in failure shows a safe message and keeps no credentials",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › session token never appears in URL, storage, cookies or the DOM",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › navigation follows server-issued operations (custodian)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › navigation follows server-issued operations (auditor)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › navigation follows server-issued operations (orgadmin)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › navigation follows server-issued operations (platform)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › navigation follows server-issued operations (forensic)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › navigation follows server-issued operations (collector-01)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › evidence vault list, filter, detail and digests",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › evidence submission with progress, replay and conflict (conflict = controlled response)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › untrusted evidence metadata renders only as text",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › original download is an attachment, never rendered, and its SHA-256 is checked",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › registry intents, assurance dimensions and bindings",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › requalification is a separate linked record; original INVALID retained",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › simulated commitments are never shown as genuine",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › package lifecycle: prepare, server-side separation of duties, approve, verify, download",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › audit chain status and entries",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › users and effective operations",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › system health shows upstream kind and pins",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › command shows only live counts and labels missing summaries",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › provenance lineage uses only stored identifiers",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › reports lists packages only and labels missing report types",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › unconnected sections show no data and state the dependency",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › fixture console is labelled synthetic, separate from the live console, and never calls the product API",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › direct navigation to an unauthorized section makes no request",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › logout revokes the session server-side and clears tenant data",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › expired or revoked session (controlled 401) returns to sign-in",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › tenant isolation: cross-tenant identifiers are not visible and caches are cleared",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › malformed API responses are rejected without partial rendering (controlled response)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › backend unavailable: bounded GET retries and no automatic POST retry (controlled response)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console › loading state is shown while a request is pending (controlled delay)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console accessibility and layout › keyboard: skip link, navigation and dialog focus management",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console accessibility and layout › semantics: one h1, named controls, text status labels, captioned tables",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console accessibility and layout › contrast: rendered text meets WCAG AA against its effective background",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console accessibility and layout › responsive: no page-level horizontal overflow (desktop)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console accessibility and layout › responsive: no page-level horizontal overflow (tablet)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console accessibility and layout › responsive: no page-level horizontal overflow (mobile)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live-console accessibility and layout › responsive: no page-level horizontal overflow (reflow-320)",
+        "file": "live-console.spec.ts",
+        "project": "desktop",
+        "status": "passed",
+        "attempts": 1,
+        "expected": "passed"
+      },
+      {
+        "title": "live console performance (laboratory)",
+        "file": "live-perf.spec.ts",
+        "project": "desktop",
+        "status": "skipped",
+        "attempts": 1,
+        "expected": "skipped"
+      }
+    ]
+  },
+  "reference_regression_e2e": {
+    "command": "node ../../node_modules/playwright/cli.js test -c playwright.regression.config.mjs",
+    "executions": 422,
+    "counts": {
+      "skipped": 271,
+      "passed": 151
+    },
+    "exit_code": 0,
+    "see": "F03_REGRESSION_RESULTS.json"
+  },
+  "screenshots": [
+    "01-sign-in.png",
+    "02-command-custodian.png",
+    "03-evidence-vault.png",
+    "04-evidence-detail.png",
+    "05-integrity-lineage.png",
+    "06-registry-intents.png",
+    "07-registry-requalified-original-invalid-retained.png",
+    "08-custody-backend-unavailable.png",
+    "09-verification-simulated-anchor.png",
+    "10-audit-chain.png",
+    "11-system-health.png",
+    "12-mobile-registry.png"
+  ]
+}

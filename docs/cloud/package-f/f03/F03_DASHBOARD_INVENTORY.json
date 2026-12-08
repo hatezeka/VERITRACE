@@ -1,0 +1,850 @@
+{
+  "record": "F03_DASHBOARD_INVENTORY",
+  "generated": "2026-12-08",
+  "baseline": {
+    "branch": "claude/hopeful-ramanujan-wxxgeb",
+    "commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+    "product_tree": "dfb7b9c4973a6e4ac2344c5374614d3c76848a21",
+    "label": "MEC04.02"
+  },
+  "classification_rule": "LIVE only when every canonical capability the section presents has a connected operation on the qualified backend; one working endpoint never makes a section live. Labels are engineering inventory labels.",
+  "counts": {
+    "LIVE_GENUINE": 0,
+    "LIVE_LABORATORY": 2,
+    "PARTIALLY_INTEGRATED": 7,
+    "CONTROLLED_FIXTURE": 0,
+    "BACKEND_UNAVAILABLE": 7,
+    "NOT_IMPLEMENTED": 0
+  },
+  "canonical_section_count": 16,
+  "comparison_with_previous_published_console": {
+    "previous": {
+      "live": 6,
+      "partial": 3,
+      "not_connected": 7,
+      "basis": "MEC03/MEC04 vanilla console: section has any connected MEC04 operation"
+    },
+    "f03": {
+      "LIVE_GENUINE": 0,
+      "LIVE_LABORATORY": 2,
+      "PARTIALLY_INTEGRATED": 7,
+      "CONTROLLED_FIXTURE": 0,
+      "BACKEND_UNAVAILABLE": 7,
+      "NOT_IMPLEMENTED": 0
+    },
+    "why_different": "F03 judges each section against its full canonical capability list. DASH-02, DASH-12, DASH-15 and DASH-16 have live operations but also canonical capabilities with no backend (retention/holds, custody audit, identity lifecycle, backup status), so they are PARTIALLY_INTEGRATED, not LIVE."
+  },
+  "mec05": {
+    "at_f03_execution": "NOT_PUBLISHED (no remote branch on 2026-12-08 00:15 UTC)",
+    "at_publication": "PUBLISHED at ce489385145c542d5632a876d0c9be9d9988379d (feature/veritrace-mec05-forensics-provenance-custody); 30 routes, api_version mec05.v1",
+    "integration": "NOT_INTEGRATED: this package targets the MEC04.02 baseline and calls no MEC05 route. Classifications of DASH-03/04 (and forensics in DASH-02) stay unchanged until the integration in F03_MEC05_INTEGRATION_REQUIREMENTS.md is implemented and qualified."
+  },
+  "sections": [
+    {
+      "id": "DASH-01",
+      "name": "Command",
+      "slug": "command",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixture_reference": "A01",
+      "story": "US-M23-006",
+      "story_title": "Provide the Command dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: evidence.read, registry.read, package.read",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-21-01",
+          "status": "NOT_AVAILABLE",
+          "note": "Engine I multidimensional trust outcomes are not exposed by the product API."
+        },
+        {
+          "id": "CAP-21-02",
+          "status": "NOT_AVAILABLE",
+          "note": "Independent risk representation is not exposed by the product API."
+        },
+        {
+          "id": "CAP-23-03",
+          "status": "PARTIAL",
+          "note": "Live counts of evidence, commitment classes, packages and verification dispositions only."
+        }
+      ],
+      "connected_routes": [
+        "evidence.list",
+        "registry.intents",
+        "package.list"
+      ],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "F01 / Master Engineering",
+          "requirement": "Engine I trust-outcome projection (per-dimension, no aggregate score)."
+        },
+        {
+          "owner": "SOC-CTI.01",
+          "requirement": "Incident and alert summaries for the command overview."
+        }
+      ],
+      "limitation": "Shows only counts the caller may read. No trust score, risk level or incident summary is shown because none is exposed.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › command shows only live counts and labels missing summaries",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-02",
+      "name": "Evidence Vault",
+      "slug": "evidence-vault",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixture_reference": "A02",
+      "story": "US-M23-007",
+      "story_title": "Provide the Evidence Vault dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: evidence.read, evidence.submit",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-08-01",
+          "status": "PARTIAL",
+          "note": "Original objects are published with read-back verification; encryption at rest and derived objects are not implemented (MEC03 known limitation)."
+        },
+        {
+          "id": "CAP-08-02",
+          "status": "CONNECTED",
+          "note": "Exact-version metadata, digests and audited original retrieval."
+        },
+        {
+          "id": "CAP-08-03",
+          "status": "NOT_AVAILABLE",
+          "note": "Retention and holds are blocked by PD-02."
+        }
+      ],
+      "connected_routes": [
+        "evidence.list",
+        "evidence.detail",
+        "evidence.submit",
+        "evidence.content",
+        "registry.request",
+        "package.request"
+      ],
+      "actions": [
+        {
+          "route": "evidence.submit",
+          "operation": "evidence.submit",
+          "label": "Submit evidence"
+        },
+        {
+          "route": "evidence.content",
+          "operation": "evidence.read_original",
+          "label": "Download original (audited)"
+        },
+        {
+          "route": "registry.request",
+          "operation": "registry.request",
+          "label": "Request Registry commitment"
+        },
+        {
+          "route": "package.request",
+          "operation": "package.request",
+          "label": "Prepare verification package"
+        }
+      ],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Server-side pagination and filtering for GET /api/v1/evidence (currently fixed LIMIT 100)."
+        },
+        {
+          "owner": "MEC06",
+          "requirement": "Encrypted vault objects, derived objects, retention and holds (PD-02)."
+        }
+      ],
+      "limitation": "The list returns at most the 100 most recent items; filtering and paging happen in the browser over that window.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › evidence vault list, filter, detail and digests",
+          "result": "passed"
+        },
+        {
+          "test": "live-console › evidence submission with progress, replay and conflict",
+          "result": "passed"
+        },
+        {
+          "test": "live-console › original download is an attachment, never rendered",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-03",
+      "name": "Evidence Provenance",
+      "slug": "evidence-provenance",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixture_reference": "A02",
+      "story": "US-M23-008",
+      "story_title": "Provide the Evidence Provenance dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: evidence.read",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-10-01",
+          "status": "NOT_AVAILABLE",
+          "note": "Typed provenance append (M10/Engine G) is MEC05 scope; MEC05 is unpublished."
+        },
+        {
+          "id": "CAP-10-02",
+          "status": "PARTIAL",
+          "note": "Integrity lineage only: evidence → manifest → chain position → Merkle batch → Registry intents → chain bindings, from actual fields."
+        }
+      ],
+      "connected_routes": [
+        "evidence.list",
+        "evidence.detail",
+        "registry.intent"
+      ],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "MEC05",
+          "requirement": "Published Engine G provenance graph API (nodes, typed edges, conflicts, bounded traversal, truncation)."
+        }
+      ],
+      "limitation": "This is the integrity lineage the product records, not the M10 typed provenance graph. No edge is inferred; every link comes from a stored identifier.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › provenance lineage uses only stored identifiers",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-04",
+      "name": "Chain of Custody",
+      "slug": "chain-of-custody",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixture_reference": "A02",
+      "story": "US-M23-009",
+      "story_title": "Provide the Chain of Custody dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: none (not connected)",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-11-01",
+          "status": "NOT_AVAILABLE",
+          "note": "Custody records are MEC05 scope (unpublished). Reported MEC05 custody records are unsigned; independent custody check is INCONCLUSIVE."
+        },
+        {
+          "id": "CAP-11-02",
+          "status": "NOT_AVAILABLE",
+          "note": "Transfer approval and receipt attestation; attestation is blocked by PD-02."
+        }
+      ],
+      "connected_routes": [],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "MEC05",
+          "requirement": "Published custody API (history, holder, proposal, handover, approval, rejection, dispute, closure, corrections) and custody-check outcome."
+        }
+      ],
+      "limitation": "No custody backend is published. Nothing is displayed as custody data.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › unconnected sections show no data and state the dependency",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-05",
+      "name": "Incident Management",
+      "slug": "incident-management",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixture_reference": "A02",
+      "story": "US-M23-010",
+      "story_title": "Provide the Incident Management dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: none (not connected)",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-15-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-15-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        }
+      ],
+      "connected_routes": [],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "SOC-CTI.01",
+          "requirement": "Incident lifecycle and correlation API (P25)."
+        }
+      ],
+      "limitation": "No backend is published. The controlled-fixture reference view exists separately and is never mixed into the live console.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › unconnected sections show no data and state the dependency",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-06",
+      "name": "SOC",
+      "slug": "soc",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixture_reference": "A03",
+      "story": "US-M23-011",
+      "story_title": "Provide the SOC dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: none (not connected)",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-13-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-13-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-14-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-14-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        }
+      ],
+      "connected_routes": [],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "SOC-CTI.01",
+          "requirement": "Security event query, detection and alert API."
+        }
+      ],
+      "limitation": "No backend is published. The controlled-fixture reference view exists separately and is never mixed into the live console.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › unconnected sections show no data and state the dependency",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-07",
+      "name": "Threat Intelligence",
+      "slug": "threat-intelligence",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixture_reference": "A03",
+      "story": "US-M23-012",
+      "story_title": "Provide the Threat Intelligence dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: none (not connected)",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-16-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-16-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-16-03",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-17-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        }
+      ],
+      "connected_routes": [],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "SOC-CTI.01",
+          "requirement": "Indicator/STIX API and BCBCTI submission status (no genuine submissions authorized)."
+        }
+      ],
+      "limitation": "No backend is published. The controlled-fixture reference view exists separately and is never mixed into the live console.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › unconnected sections show no data and state the dependency",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-08",
+      "name": "Artificial Intelligence",
+      "slug": "artificial-intelligence",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixture_reference": "A03",
+      "story": "US-M23-013",
+      "story_title": "Provide the Artificial Intelligence dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: none (not connected)",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-18-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-18-03",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-19-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-19-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-20-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-20-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        }
+      ],
+      "connected_routes": [],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "F02",
+          "requirement": "ML/NLP/LLM inference API with model identity, citations, abstention and runtime availability."
+        }
+      ],
+      "limitation": "No backend is published. The controlled-fixture reference view exists separately and is never mixed into the live console.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › unconnected sections show no data and state the dependency",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-09",
+      "name": "Registry",
+      "slug": "registry",
+      "integration": "LIVE_LABORATORY",
+      "fixture_reference": "A03",
+      "story": "US-M23-014",
+      "story_title": "Provide the Registry dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: registry.read",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-12-01",
+          "status": "CONNECTED",
+          "note": "Commitment request with durable intent (laboratory; genuine writes are not authorized in F03)."
+        },
+        {
+          "id": "CAP-12-02",
+          "status": "CONNECTED",
+          "note": "TAR id, version, receipt id and transaction references from stored bindings."
+        },
+        {
+          "id": "CAP-12-03",
+          "status": "CONNECTED",
+          "note": "Attempts timeline, ambiguous outcomes, read-only reconciliation."
+        },
+        {
+          "id": "CAP-12-04",
+          "status": "CONNECTED",
+          "note": "Per-dimension assurance, chain bindings, read-only requalification with original INVALID retained."
+        }
+      ],
+      "connected_routes": [
+        "registry.intents",
+        "registry.intent",
+        "registry.reconcile",
+        "registry.requalify",
+        "batch.list"
+      ],
+      "actions": [
+        {
+          "route": "registry.reconcile",
+          "operation": "registry.reconcile",
+          "label": "Queue read-only reconciliation"
+        },
+        {
+          "route": "registry.requalify",
+          "operation": "registry.requalify",
+          "label": "Requalify read-only"
+        }
+      ],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "Codex Local",
+          "requirement": "Publication of the genuine MEC04.02 laboratory evidence (block 2 transaction, REQUALIFIED_BOUND record) for a recorded-evidence view."
+        }
+      ],
+      "limitation": "Live laboratory integration. In this session the upstream is the labelled TEST DOUBLE; genuine results appear only when the deployment declares GENUINE_LAB.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › registry intents, assurance dimensions and bindings",
+          "result": "passed"
+        },
+        {
+          "test": "live-console › requalification is a separate linked record; original INVALID retained",
+          "result": "passed"
+        },
+        {
+          "test": "live-console › simulated commitments are never shown as genuine",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-10",
+      "name": "Independent Verification",
+      "slug": "independent-verification",
+      "integration": "LIVE_LABORATORY",
+      "fixture_reference": "A04",
+      "story": "US-M23-015",
+      "story_title": "Provide the Independent Verification dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: package.read, package.verify",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-22-01",
+          "status": "CONNECTED",
+          "note": "Producer-hosted diagnostic run of the independent verifier with per-check results."
+        },
+        {
+          "id": "CAP-22-02",
+          "status": "CONNECTED",
+          "note": "Anchored/simulated-anchor profiles; genuine anchoring only with a declared GENUINE network."
+        },
+        {
+          "id": "CAP-22-03",
+          "status": "CONNECTED",
+          "note": "Released package download with server-declared SHA-256 checked in the browser, verifier identity and CLI reproduction command."
+        }
+      ],
+      "connected_routes": [
+        "package.list",
+        "package.detail",
+        "package.approve",
+        "package.verify",
+        "package.download"
+      ],
+      "actions": [
+        {
+          "route": "package.approve",
+          "operation": "package.approve",
+          "label": "Approve package (separation of duties)"
+        },
+        {
+          "route": "package.verify",
+          "operation": "package.verify",
+          "label": "Run verifier (diagnostic)"
+        },
+        {
+          "route": "package.download",
+          "operation": "package.release",
+          "label": "Download package"
+        }
+      ],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "F01 / Master Engineering",
+          "requirement": "Package format alignment for in-browser (A04) verification of laboratory v0 packages."
+        }
+      ],
+      "limitation": "The in-console run is producer-hosted and labelled as a diagnostic. Recipient-side verification uses the CLI on the downloaded package.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › package lifecycle: prepare, server-side separation of duties, approve, verify, download",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-11",
+      "name": "Reports",
+      "slug": "reports",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixture_reference": "A04",
+      "story": "US-M23-016",
+      "story_title": "Provide the Reports dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: package.read",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-23-02",
+          "status": "CONNECTED",
+          "note": "Scoped evidence package preparation and release review."
+        },
+        {
+          "id": "CAP-23-03",
+          "status": "NOT_AVAILABLE",
+          "note": "Incident, trust and audit reports are not exposed."
+        },
+        {
+          "id": "CAP-23-05",
+          "status": "NOT_AVAILABLE",
+          "note": "Competition/adoption dossier is not exposed."
+        }
+      ],
+      "connected_routes": [
+        "package.list",
+        "package.detail"
+      ],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Report entity API (ENT-REPORT lifecycle) for incident, trust and audit reports."
+        }
+      ],
+      "limitation": "Only verification packages are reports in MEC04.02.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › reports lists packages only and labels missing report types",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-12",
+      "name": "Audit",
+      "slug": "audit",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixture_reference": "A04",
+      "story": "US-M23-017",
+      "story_title": "Provide the Audit dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: audit.read",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-23-01",
+          "status": "PARTIAL",
+          "note": "Security audit trail with hash-chain verification; custody audit absent."
+        },
+        {
+          "id": "CAP-11-01",
+          "status": "NOT_AVAILABLE",
+          "note": "Custody actions are MEC05 scope (unpublished)."
+        }
+      ],
+      "connected_routes": [
+        "audit.list"
+      ],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Audit pagination/filtering server-side (currently the newest 200 entries)."
+        }
+      ],
+      "limitation": "Newest 200 entries only; filtering happens in the browser over that window.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › audit chain status and entries",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-13",
+      "name": "Assets",
+      "slug": "assets",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixture_reference": "A01",
+      "story": "US-M23-018",
+      "story_title": "Provide the Assets dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: none (not connected)",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-04-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No asset API."
+        },
+        {
+          "id": "CAP-04-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No asset alias API."
+        },
+        {
+          "id": "CAP-05-01",
+          "status": "NOT_AVAILABLE",
+          "note": "Collector enrolment is MEC06 scope."
+        }
+      ],
+      "connected_routes": [],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "MEC06 / Master Engineering",
+          "requirement": "Asset registry and collector enrolment API."
+        }
+      ],
+      "limitation": "No backend is published.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › unconnected sections show no data and state the dependency",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-14",
+      "name": "Organizations",
+      "slug": "organizations",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixture_reference": "A01",
+      "story": "US-M23-019",
+      "story_title": "Provide the Organizations dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: none (not connected)",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-02-01",
+          "status": "PARTIAL",
+          "note": "Only the signed-in tenant slug is known (from /auth/me)."
+        },
+        {
+          "id": "CAP-02-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No membership management API."
+        },
+        {
+          "id": "CAP-03-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No policy API."
+        }
+      ],
+      "connected_routes": [],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Organization/tenant metadata and membership API."
+        }
+      ],
+      "limitation": "Only the current tenant context is shown (in the header). No organization data exists to display.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › unconnected sections show no data and state the dependency",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-15",
+      "name": "Users and Roles",
+      "slug": "users-and-roles",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixture_reference": "A01",
+      "story": "US-M23-020",
+      "story_title": "Provide the Users and Roles dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: identity.read",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-01-01",
+          "status": "CONNECTED",
+          "note": "Authentication and session scoping (login, logout, expiry, revocation)."
+        },
+        {
+          "id": "CAP-01-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No identity lifecycle (enrol, suspend, revoke) API."
+        },
+        {
+          "id": "CAP-02-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No membership management API."
+        },
+        {
+          "id": "CAP-03-01",
+          "status": "CONNECTED",
+          "note": "Server-issued effective operations for the signed-in principal."
+        },
+        {
+          "id": "CAP-03-02",
+          "status": "PARTIAL",
+          "note": "Separation of duties is enforced on package approval; no general SoD view."
+        }
+      ],
+      "connected_routes": [
+        "identity.users",
+        "auth.me"
+      ],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Identity lifecycle and membership API."
+        }
+      ],
+      "limitation": "Read-only principal list and the signed-in principal’s effective operations.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › users and effective operations",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "id": "DASH-16",
+      "name": "System Health",
+      "slug": "system-health",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixture_reference": "A04",
+      "story": "US-M23-021",
+      "story_title": "Provide the System Health dashboard section",
+      "authorized_roles_live": "derived from server-issued operations: health.read",
+      "canonical_capabilities": [
+        {
+          "id": "CAP-24-01",
+          "status": "NOT_AVAILABLE",
+          "note": "Environment preparation is not a runtime view."
+        },
+        {
+          "id": "CAP-24-02",
+          "status": "CONNECTED",
+          "note": "Live readiness, work queue states and recent jobs."
+        },
+        {
+          "id": "CAP-24-03",
+          "status": "CONNECTED",
+          "note": "Registry/RPC upstream kind, pins and genesis observation."
+        },
+        {
+          "id": "CAP-24-04",
+          "status": "NOT_AVAILABLE",
+          "note": "Backup/restore status is not exposed by the API."
+        }
+      ],
+      "connected_routes": [
+        "system.health"
+      ],
+      "actions": [],
+      "remaining_backend_dependencies": [
+        {
+          "owner": "Codex Local / Master Engineering",
+          "requirement": "Backup and restore status projection."
+        }
+      ],
+      "limitation": "Live dependency and queue state only.",
+      "required_browser_tests": [
+        {
+          "test": "live-console › system health shows upstream kind and pins",
+          "result": "passed"
+        }
+      ]
+    }
+  ]
+}

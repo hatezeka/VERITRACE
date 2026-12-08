@@ -1,0 +1,177 @@
+{
+  "record": "F03_PERFORMANCE_RESULTS",
+  "generated": "2026-12-08",
+  "statement": "Laboratory measurements on one host and one browser. They are not production guarantees and no target was set.",
+  "command": "MEASURE_PERF=1 node ../../node_modules/playwright/cli.js test -c playwright.live.config.mjs e2e/live-perf.spec.ts",
+  "measurements": {
+    "measured_at": "2026-12-08T06:37:47.737Z",
+    "browser": "chromium 158.0.8127.107",
+    "hardware": {
+      "cpus": 2,
+      "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "total_mem_gib": 7.8,
+      "platform": "linux 6.18.44-fc-v1362"
+    },
+    "viewport": "1440x900",
+    "samples_per_metric": 7,
+    "note": "Laboratory measurements on one host; not production guarantees.",
+    "initial_load_ms": {
+      "sign_in_interactive": {
+        "n": 7,
+        "min": 181.6,
+        "median": 189.1,
+        "p90": 191.8,
+        "max": 212.6
+      },
+      "dom_content_loaded": {
+        "n": 7,
+        "min": 125.7,
+        "median": 133.3,
+        "p90": 134.8,
+        "max": 144.2
+      },
+      "transferred_bytes_first_view": 390239
+    },
+    "sign_in_to_command_rendered_ms": {
+      "n": 5,
+      "min": 672,
+      "median": 679,
+      "p90": 689,
+      "max": 709
+    },
+    "route_transition_ms_live": {
+      "evidence-vault": {
+        "n": 7,
+        "min": 28.4,
+        "median": 34.7,
+        "p90": 41.5,
+        "max": 818.8
+      },
+      "registry": {
+        "n": 7,
+        "min": 28.1,
+        "median": 52.9,
+        "p90": 64,
+        "max": 820.5
+      },
+      "independent-verification": {
+        "n": 7,
+        "min": 18.9,
+        "median": 22.4,
+        "p90": 37.2,
+        "max": 319.3
+      },
+      "audit": {
+        "n": 7,
+        "min": 38.9,
+        "median": 50.4,
+        "p90": 52.7,
+        "max": 814.9
+      },
+      "system-health": {
+        "n": 7,
+        "min": 55,
+        "median": 108.1,
+        "p90": 113.9,
+        "max": 804.2
+      },
+      "users-and-roles": {
+        "n": 7,
+        "min": 17.5,
+        "median": 22.4,
+        "p90": 51.5,
+        "max": 804.1
+      }
+    },
+    "full_window_controlled_ms": {
+      "note": "First sample includes the (controlled) fetch; later samples render from the 15 s session cache, i.e. measure rendering of the full window.",
+      "evidence-vault": {
+        "window_rows": 100,
+        "rendered_rows_max": 50,
+        "route_render_ms": {
+          "n": 7,
+          "min": 39.1,
+          "median": 45.2,
+          "p90": 52.1,
+          "max": 826.1
+        },
+        "text_filter_ms": {
+          "n": 7,
+          "min": 30.3,
+          "median": 44.3,
+          "p90": 52.3,
+          "max": 112.6
+        },
+        "switch_to_50_rows_ms": {
+          "n": 7,
+          "min": 50.9,
+          "median": 61.1,
+          "p90": 70.6,
+          "max": 71.7
+        }
+      },
+      "audit": {
+        "window_rows": 200,
+        "rendered_rows_max": 25,
+        "route_render_ms": {
+          "n": 7,
+          "min": 37.7,
+          "median": 54.2,
+          "p90": 73,
+          "max": 820.7
+        },
+        "text_filter_ms": {
+          "n": 7,
+          "min": 24,
+          "median": 27.1,
+          "p90": 30.1,
+          "max": 33.6
+        }
+      }
+    },
+    "provenance_graph": "Integrity lineage only (bounded to 16 intents); M10 graph unavailable — not measured as a graph workload.",
+    "custody_timeline": "NOT_MEASURED: no custody backend (MEC05 unpublished).",
+    "security_event_filtering": "NOT_MEASURED: no SOC/SIEM backend (SOC-CTI.01 unpublished).",
+    "memory_after_tour": {
+      "js_heap_used_mib": 5.75,
+      "js_heap_total_mib": 6.37,
+      "dom_nodes": 2030
+    }
+  },
+  "bundle": {
+    "toolchain": "F03 session build (DEV-F03-1): esbuild 0.28.2, tailwindcss 4.3.3, react 19.2.8",
+    "css": {
+      "raw_bytes": 40037,
+      "gzip_bytes": 8213,
+      "files": 1
+    },
+    "live": {
+      "initial_js": {
+        "raw_bytes": 345178,
+        "gzip_bytes": 105193,
+        "files": 12
+      },
+      "all_reachable_js": {
+        "raw_bytes": 425694,
+        "gzip_bytes": 133986,
+        "files": 28
+      },
+      "lazy_chunks": 16
+    },
+    "fixture": {
+      "initial_js": {
+        "raw_bytes": 612169,
+        "gzip_bytes": 162491,
+        "files": 22
+      },
+      "all_reachable_js": {
+        "raw_bytes": 1533958,
+        "gzip_bytes": 428999,
+        "files": 40
+      },
+      "lazy_chunks": 18
+    },
+    "note": "Session esbuild build (minified, ESM, code-split). The canonical Vite build was not executed; its sizes will differ."
+  },
+  "virtualization": "Not used: every table renders one page (≤50 rows) of a server window bounded at 100–200 items."
+}

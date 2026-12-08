@@ -1,0 +1,97 @@
+{
+  "record": "F03_REGRESSION_RESULTS",
+  "generated": "2026-12-08",
+  "reference": {
+    "branch": "feature/veritrace-frontend",
+    "commit": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+    "tree_prototypes_frontend": "f9b23a5f6677381ee879ae29f6a327fe0208d1f0",
+    "files": 362
+  },
+  "historical_reported": {
+    "vitest": "18 files, 499 passed",
+    "playwright": "461 passed, 279 skipped, 0 failed (740 executions)",
+    "source": "docs/cloud/package-a/a04/CLAUDE.A04_ENGINEERING_REPORT.md (feature/veritrace-frontend)"
+  },
+  "reference_source_preservation": {
+    "files_copied": 362,
+    "unchanged": 357,
+    "modified": {
+      "index.html": "now the live console entry; the prototype entry moved verbatim to fixture.html (+ CSP marker)",
+      "src/styles.css": "appended one Cytoscape container rule (F03-FIND-01)",
+      "vite.config.ts": "two entries + loopback API proxy",
+      "playwright.config.ts": "reference suite serves fixture.html at / with the product CSP; ignores live specs",
+      "package.json": "description and four scripts; dependencies unchanged (package-lock.json unchanged)",
+      "tsconfig.json": "includes playwright.live.config.ts",
+      "README.md": "F03 section appended"
+    }
+  },
+  "unit": {
+    "runner": "Vitest API on the Playwright 1.63 runner via tools/session (build-unit.mjs + shims/vitest.mjs)",
+    "reference_dom_free_files": 13,
+    "reference_dom_free_tests": 327,
+    "counts": {
+      "passed": 326,
+      "failed": 1
+    },
+    "not_runnable_in_session": [
+      {
+        "test": "A04 unsupported operations are never successful › returns INDETERMINATE / PLATFORM_UNSUPPORTED (never VALID) when WebCrypto Ed25519 is unavailable",
+        "reason": "uses vi.resetModules; the session adapter refuses it instead of faking module isolation"
+      }
+    ],
+    "reference_dom_files_not_run": {
+      "files": [
+        "src/app/app.test.tsx",
+        "src/components/ui/components.test.tsx",
+        "src/sections/sections.a02.test.tsx",
+        "src/sections/sections.a03.test.tsx",
+        "src/sections/sections.a04.test.tsx"
+      ],
+      "static_test_count": 129,
+      "historical_share": "499 − 327 = 172 tests incl. each.* expansions",
+      "reason": "jsdom and @testing-library are not installable in this session; NOT_RUN, not failed"
+    },
+    "f03_live_tests": {
+      "count": 75,
+      "counts": {
+        "passed": 75
+      }
+    }
+  },
+  "e2e": {
+    "executions": 422,
+    "counts": {
+      "skipped": 271,
+      "passed": 151
+    },
+    "exit_code": 0,
+    "excluded_not_run": {
+      "files": [
+        "e2e/a11y.spec.ts",
+        "e2e/a02-a11y.spec.ts",
+        "e2e/a03-a11y.spec.ts",
+        "e2e/a04-a11y.spec.ts"
+      ],
+      "executions_static_count": 318,
+      "reason": "@axe-core/playwright not installable"
+    },
+    "reconciliation": "422 run here + 318 axe executions = 740 = historical 461 passed + 279 skipped. The 151 executions that ran (non-skipped) equal the historical non-axe passing set; 271 skips are the reference's opt-in screenshot/perf specs (CAPTURE_SCREENSHOTS / MEASURE_PERF).",
+    "corrective_iterations": [
+      {
+        "run": 1,
+        "result": "145 passed, 6 failed, 271 skipped",
+        "cause": "F03-FIND-01: under the PRODUCT CSP (style-src 'self') Cytoscape's injected <style> is blocked; the prototype had only been tested with 'unsafe-inline'."
+      },
+      {
+        "run": "F03 final",
+        "result": "151 passed, 0 failed, 271 skipped",
+        "fix": "rule moved to styles.css + inert marker element; no assertion weakened"
+      },
+      {
+        "run": "publication qualification",
+        "result": "151 passed, 0 failed, 271 skipped"
+      }
+    ]
+  },
+  "assertions_weakened": 0
+}

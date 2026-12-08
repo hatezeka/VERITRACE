@@ -1,0 +1,819 @@
+{
+  "record": "F03_ACCEPTANCE_MATRIX",
+  "generated": "2026-12-08",
+  "baseline": {
+    "branch": "claude/hopeful-ramanujan-wxxgeb",
+    "commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+    "product_tree": "dfb7b9c4973a6e4ac2344c5374614d3c76848a21",
+    "label": "MEC04.02"
+  },
+  "levels": [
+    "Reference UI",
+    "Implemented frontend",
+    "Integrated frontend",
+    "Controlled-fixture qualification",
+    "Genuine runtime qualification",
+    "Independent evaluation",
+    "Formal phase acceptance"
+  ],
+  "level_status": {
+    "Reference UI": "PRESENT (A01–A04, 16 sections)",
+    "Implemented frontend": "PRESENT (live console, 16 sections)",
+    "Integrated frontend": "PARTIAL (2 live, 7 partial, 7 backend unavailable)",
+    "Controlled-fixture qualification": "PASS for runnable suites (laboratory TEST DOUBLE + controlled responses)",
+    "Genuine runtime qualification": "NOT_VERIFIED (no genuine upstream in session)",
+    "Independent evaluation": "NOT_VERIFIED (P38)",
+    "Formal phase acceptance": "NOT_PASSED"
+  },
+  "p33_acceptance_status": "NOT_PASSED — P33 requires sixteen accessible, independently testable dashboard capabilities; 7 sections have no backend and no independent evaluation exists.",
+  "scenario_counts": {
+    "PARTIAL": 14,
+    "PASS": 16,
+    "BLOCKED": 28,
+    "NOT_VERIFIED": 6
+  },
+  "scenario_total": 64,
+  "scenario_fulfilment_ratio_pass_only": 0.25,
+  "targets": {
+    "acceptance_criteria_fulfilment": ">= 99% (NOT MET)",
+    "mandatory_criteria": "100% (NOT MET)",
+    "unresolved_critical_security_defects": "0 known in frontend; F04 review outstanding"
+  },
+  "requirements": [
+    {
+      "id": "OFF-01",
+      "status": "PARTIAL",
+      "basis": "Working console over the integrated laboratory product; genuine Compellio evidence is not available in this session."
+    },
+    {
+      "id": "ARCH-02",
+      "status": "PARTIAL",
+      "basis": "Cryptography and digital-forensics integrity views are live (laboratory); SOC/SIEM, CTI and AI have no backend."
+    },
+    {
+      "id": "ARCH-03",
+      "status": "PARTIAL",
+      "basis": "Sections for M01–M03, M08, M10 (lineage), M12, M22, M23, M24 connected; M04, M09, M11, M13–M21 not."
+    },
+    {
+      "id": "SEC-02",
+      "status": "PASS",
+      "basis": "Test-double, genuine, legacy and inconclusive boundaries preserved in every view; fixture console separated by bundle; browser suite guarded against genuine upstream."
+    }
+  ],
+  "interface": {
+    "id": "IF-31",
+    "status": "PARTIAL",
+    "basis": "Consumed through MEC04.02 laboratory routes; no canonical IF-31 projection endpoint exists."
+  },
+  "f03_criteria": [
+    {
+      "criterion": "Reuse A01–A04 rather than rebuild",
+      "status": "PASS",
+      "evidence": "357/362 files unchanged; design system and components reused by the live console"
+    },
+    {
+      "criterion": "Typed, versioned API client with runtime validation",
+      "status": "PASS",
+      "evidence": "22/22 routes; 75 unit tests"
+    },
+    {
+      "criterion": "Authentication, logout, expiry, revocation",
+      "status": "PASS",
+      "evidence": "live tests: sign-in failure, logout revokes server-side, controlled 401"
+    },
+    {
+      "criterion": "Authorization-aware navigation; server authoritative",
+      "status": "PASS",
+      "evidence": "6-role navigation matrix; no request on unauthorized navigation"
+    },
+    {
+      "criterion": "Tenant cache clearing",
+      "status": "PASS",
+      "evidence": "tenant isolation test; ScopedCache tests"
+    },
+    {
+      "criterion": "Assurance dimensions never collapsed; simulated ≠ genuine",
+      "status": "PASS",
+      "evidence": "assurance.test.ts; 'simulated commitments are never shown as genuine'"
+    },
+    {
+      "criterion": "Original INVALID preserved; requalification linked separately",
+      "status": "PASS",
+      "evidence": "requalification browser test + API cross-check"
+    },
+    {
+      "criterion": "Evidence safe download and no rendering",
+      "status": "PASS",
+      "evidence": "download tests with SHA-256 check"
+    },
+    {
+      "criterion": "Fixture and live modes explicitly separated",
+      "status": "PASS",
+      "evidence": "separate entries; bundle reachability check: 0 fixture modules in live"
+    },
+    {
+      "criterion": "All 16 sections present with evidence-backed classification",
+      "status": "PASS",
+      "evidence": "F03_DASHBOARD_INVENTORY.json"
+    },
+    {
+      "criterion": "Digital forensics, provenance graph, custody connected to MEC05",
+      "status": "BLOCKED",
+      "evidence": "MEC05 was unpublished during implementation; published at ce489385 afterwards and not yet integrated (requirements prepared)"
+    },
+    {
+      "criterion": "SOC/SIEM, CTI, AI, Trust Intelligence live components",
+      "status": "BLOCKED",
+      "evidence": "no backends; reference fixture views only"
+    },
+    {
+      "criterion": "Canonical Vite build, tsc of all TSX, ESLint",
+      "status": "NOT_VERIFIED",
+      "evidence": "packages not installable; session substitutes run instead"
+    },
+    {
+      "criterion": "Original A01–A04 regression (runnable subset)",
+      "status": "PASS",
+      "evidence": "e2e 151/151 non-skipped; unit 326/327 (1 not runnable)"
+    },
+    {
+      "criterion": "Accessibility (automated targeted)",
+      "status": "PARTIAL",
+      "evidence": "targeted checks pass; axe and manual audit outstanding"
+    },
+    {
+      "criterion": "Dependency security",
+      "status": "NOT_VERIFIED",
+      "evidence": "npm audit unavailable; spot review only"
+    },
+    {
+      "criterion": "Zero genuine external writes",
+      "status": "PASS",
+      "evidence": "TEST DOUBLE only; guard in browser suite"
+    },
+    {
+      "criterion": "Browser checksum agreement distinguished from authenticity",
+      "status": "PASS",
+      "evidence": "download messages state checksum agreement is not authenticity; asserted in two live tests"
+    },
+    {
+      "criterion": "No synthetic data shown when live endpoints fail; fixture console unmistakable",
+      "status": "PASS",
+      "evidence": "unavailable test asserts no table and no mock banner; fixture test asserts banner, title and zero product API calls"
+    },
+    {
+      "criterion": "MEC05 frontend integration requirements prepared from published contracts",
+      "status": "PASS",
+      "evidence": "F03_MEC05_INTEGRATION_REQUIREMENTS.md (30 routes, ce489385)"
+    }
+  ],
+  "f03_criteria_counts": {
+    "PASS": 15,
+    "BLOCKED": 2,
+    "NOT_VERIFIED": 2,
+    "PARTIAL": 1
+  },
+  "scenarios": [
+    {
+      "scenario": "BS-M23-006-A",
+      "story": "US-M23-006",
+      "section": "DASH-01",
+      "category": "A",
+      "title": "Provide the Command dashboard section",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Implemented for the connected operations; canonical capabilities without a backend are labelled, not shown."
+    },
+    {
+      "scenario": "BS-M23-006-G",
+      "story": "US-M23-006",
+      "section": "DASH-01",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Shared LiveView states (loading/empty/error/unavailable) exercised on DASH-02/09/10/12, not individually on this section."
+    },
+    {
+      "scenario": "BS-M23-006-C",
+      "story": "US-M23-006",
+      "section": "DASH-01",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigation derives from server-issued operations (6 roles); direct navigation without grant renders denial with no request; server re-authorizes (MEC04.02)."
+    },
+    {
+      "scenario": "BS-M23-006-D",
+      "story": "US-M23-006",
+      "section": "DASH-01",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Uses the same tenant-scoped evidence data verified on DASH-02; not separately exercised."
+    },
+    {
+      "scenario": "BS-M23-007-A",
+      "story": "US-M23-007",
+      "section": "DASH-02",
+      "category": "A",
+      "title": "Provide the Evidence Vault dashboard section",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Implemented for the connected operations; canonical capabilities without a backend are labelled, not shown."
+    },
+    {
+      "scenario": "BS-M23-007-G",
+      "story": "US-M23-007",
+      "section": "DASH-02",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Exercised directly: malformed response."
+    },
+    {
+      "scenario": "BS-M23-007-C",
+      "story": "US-M23-007",
+      "section": "DASH-02",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigation derives from server-issued operations (6 roles); direct navigation without grant renders denial with no request; server re-authorizes (MEC04.02)."
+    },
+    {
+      "scenario": "BS-M23-007-D",
+      "story": "US-M23-007",
+      "section": "DASH-02",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Cross-tenant evidence identifier returns the not-visible state; no tenant-A identifier appears after tenant switch."
+    },
+    {
+      "scenario": "BS-M23-008-A",
+      "story": "US-M23-008",
+      "section": "DASH-03",
+      "category": "A",
+      "title": "Provide the Evidence Provenance dashboard section",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Implemented for the connected operations; canonical capabilities without a backend are labelled, not shown."
+    },
+    {
+      "scenario": "BS-M23-008-G",
+      "story": "US-M23-008",
+      "section": "DASH-03",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Shared LiveView states (loading/empty/error/unavailable) exercised on DASH-02/09/10/12, not individually on this section."
+    },
+    {
+      "scenario": "BS-M23-008-C",
+      "story": "US-M23-008",
+      "section": "DASH-03",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigation derives from server-issued operations (6 roles); direct navigation without grant renders denial with no request; server re-authorizes (MEC04.02)."
+    },
+    {
+      "scenario": "BS-M23-008-D",
+      "story": "US-M23-008",
+      "section": "DASH-03",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Uses the same tenant-scoped evidence data verified on DASH-02; not separately exercised."
+    },
+    {
+      "scenario": "BS-M23-009-A",
+      "story": "US-M23-009",
+      "section": "DASH-04",
+      "category": "A",
+      "title": "Provide the Chain of Custody dashboard section",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-009-G",
+      "story": "US-M23-009",
+      "section": "DASH-04",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-009-C",
+      "story": "US-M23-009",
+      "section": "DASH-04",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-009-D",
+      "story": "US-M23-009",
+      "section": "DASH-04",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-010-A",
+      "story": "US-M23-010",
+      "section": "DASH-05",
+      "category": "A",
+      "title": "Provide the Incident Management dashboard section",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-010-G",
+      "story": "US-M23-010",
+      "section": "DASH-05",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-010-C",
+      "story": "US-M23-010",
+      "section": "DASH-05",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-010-D",
+      "story": "US-M23-010",
+      "section": "DASH-05",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-011-A",
+      "story": "US-M23-011",
+      "section": "DASH-06",
+      "category": "A",
+      "title": "Provide the SOC dashboard section",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-011-G",
+      "story": "US-M23-011",
+      "section": "DASH-06",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-011-C",
+      "story": "US-M23-011",
+      "section": "DASH-06",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-011-D",
+      "story": "US-M23-011",
+      "section": "DASH-06",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-012-A",
+      "story": "US-M23-012",
+      "section": "DASH-07",
+      "category": "A",
+      "title": "Provide the Threat Intelligence dashboard section",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-012-G",
+      "story": "US-M23-012",
+      "section": "DASH-07",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-012-C",
+      "story": "US-M23-012",
+      "section": "DASH-07",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-012-D",
+      "story": "US-M23-012",
+      "section": "DASH-07",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-013-A",
+      "story": "US-M23-013",
+      "section": "DASH-08",
+      "category": "A",
+      "title": "Provide the Artificial Intelligence dashboard section",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-013-G",
+      "story": "US-M23-013",
+      "section": "DASH-08",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-013-C",
+      "story": "US-M23-013",
+      "section": "DASH-08",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-013-D",
+      "story": "US-M23-013",
+      "section": "DASH-08",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-014-A",
+      "story": "US-M23-014",
+      "section": "DASH-09",
+      "category": "A",
+      "title": "Provide the Registry dashboard section",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigate, filter, detail and permitted actions verified against the laboratory API (TEST DOUBLE)."
+    },
+    {
+      "scenario": "BS-M23-014-G",
+      "story": "US-M23-014",
+      "section": "DASH-09",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Exercised directly: controlled 401."
+    },
+    {
+      "scenario": "BS-M23-014-C",
+      "story": "US-M23-014",
+      "section": "DASH-09",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigation derives from server-issued operations (6 roles); direct navigation without grant renders denial with no request; server re-authorizes (MEC04.02)."
+    },
+    {
+      "scenario": "BS-M23-014-D",
+      "story": "US-M23-014",
+      "section": "DASH-09",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "NOT_VERIFIED",
+      "qualification": null,
+      "basis": "Server RLS/uniform-404 verified by backend tests; not exercised in the browser for this section."
+    },
+    {
+      "scenario": "BS-M23-015-A",
+      "story": "US-M23-015",
+      "section": "DASH-10",
+      "category": "A",
+      "title": "Provide the Independent Verification dashboard section",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigate, filter, detail and permitted actions verified against the laboratory API (TEST DOUBLE)."
+    },
+    {
+      "scenario": "BS-M23-015-G",
+      "story": "US-M23-015",
+      "section": "DASH-10",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Exercised directly: backend unavailable."
+    },
+    {
+      "scenario": "BS-M23-015-C",
+      "story": "US-M23-015",
+      "section": "DASH-10",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigation derives from server-issued operations (6 roles); direct navigation without grant renders denial with no request; server re-authorizes (MEC04.02)."
+    },
+    {
+      "scenario": "BS-M23-015-D",
+      "story": "US-M23-015",
+      "section": "DASH-10",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "NOT_VERIFIED",
+      "qualification": null,
+      "basis": "Server RLS/uniform-404 verified by backend tests; not exercised in the browser for this section."
+    },
+    {
+      "scenario": "BS-M23-016-A",
+      "story": "US-M23-016",
+      "section": "DASH-11",
+      "category": "A",
+      "title": "Provide the Reports dashboard section",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Implemented for the connected operations; canonical capabilities without a backend are labelled, not shown."
+    },
+    {
+      "scenario": "BS-M23-016-G",
+      "story": "US-M23-016",
+      "section": "DASH-11",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Shared LiveView states (loading/empty/error/unavailable) exercised on DASH-02/09/10/12, not individually on this section."
+    },
+    {
+      "scenario": "BS-M23-016-C",
+      "story": "US-M23-016",
+      "section": "DASH-11",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigation derives from server-issued operations (6 roles); direct navigation without grant renders denial with no request; server re-authorizes (MEC04.02)."
+    },
+    {
+      "scenario": "BS-M23-016-D",
+      "story": "US-M23-016",
+      "section": "DASH-11",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "NOT_VERIFIED",
+      "qualification": null,
+      "basis": "Server RLS/uniform-404 verified by backend tests; not exercised in the browser for this section."
+    },
+    {
+      "scenario": "BS-M23-017-A",
+      "story": "US-M23-017",
+      "section": "DASH-12",
+      "category": "A",
+      "title": "Provide the Audit dashboard section",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Implemented for the connected operations; canonical capabilities without a backend are labelled, not shown."
+    },
+    {
+      "scenario": "BS-M23-017-G",
+      "story": "US-M23-017",
+      "section": "DASH-12",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Exercised directly: loading state."
+    },
+    {
+      "scenario": "BS-M23-017-C",
+      "story": "US-M23-017",
+      "section": "DASH-12",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigation derives from server-issued operations (6 roles); direct navigation without grant renders denial with no request; server re-authorizes (MEC04.02)."
+    },
+    {
+      "scenario": "BS-M23-017-D",
+      "story": "US-M23-017",
+      "section": "DASH-12",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "NOT_VERIFIED",
+      "qualification": null,
+      "basis": "Server RLS/uniform-404 verified by backend tests; not exercised in the browser for this section."
+    },
+    {
+      "scenario": "BS-M23-018-A",
+      "story": "US-M23-018",
+      "section": "DASH-13",
+      "category": "A",
+      "title": "Provide the Assets dashboard section",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-018-G",
+      "story": "US-M23-018",
+      "section": "DASH-13",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-018-C",
+      "story": "US-M23-018",
+      "section": "DASH-13",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-018-D",
+      "story": "US-M23-018",
+      "section": "DASH-13",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-019-A",
+      "story": "US-M23-019",
+      "section": "DASH-14",
+      "category": "A",
+      "title": "Provide the Organizations dashboard section",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-019-G",
+      "story": "US-M23-019",
+      "section": "DASH-14",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-019-C",
+      "story": "US-M23-019",
+      "section": "DASH-14",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-019-D",
+      "story": "US-M23-019",
+      "section": "DASH-14",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "BLOCKED",
+      "qualification": null,
+      "basis": "No published backend; the section displays no data (verified: unconnected sections test)."
+    },
+    {
+      "scenario": "BS-M23-020-A",
+      "story": "US-M23-020",
+      "section": "DASH-15",
+      "category": "A",
+      "title": "Provide the Users and Roles dashboard section",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Implemented for the connected operations; canonical capabilities without a backend are labelled, not shown."
+    },
+    {
+      "scenario": "BS-M23-020-G",
+      "story": "US-M23-020",
+      "section": "DASH-15",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Shared LiveView states (loading/empty/error/unavailable) exercised on DASH-02/09/10/12, not individually on this section."
+    },
+    {
+      "scenario": "BS-M23-020-C",
+      "story": "US-M23-020",
+      "section": "DASH-15",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigation derives from server-issued operations (6 roles); direct navigation without grant renders denial with no request; server re-authorizes (MEC04.02)."
+    },
+    {
+      "scenario": "BS-M23-020-D",
+      "story": "US-M23-020",
+      "section": "DASH-15",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "NOT_VERIFIED",
+      "qualification": null,
+      "basis": "Server RLS/uniform-404 verified by backend tests; not exercised in the browser for this section."
+    },
+    {
+      "scenario": "BS-M23-021-A",
+      "story": "US-M23-021",
+      "section": "DASH-16",
+      "category": "A",
+      "title": "Provide the System Health dashboard section",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Implemented for the connected operations; canonical capabilities without a backend are labelled, not shown."
+    },
+    {
+      "scenario": "BS-M23-021-G",
+      "story": "US-M23-021",
+      "section": "DASH-16",
+      "category": "G",
+      "title": "Exercise the story's failure or alternate path",
+      "status": "PARTIAL",
+      "qualification": null,
+      "basis": "Shared LiveView states (loading/empty/error/unavailable) exercised on DASH-02/09/10/12, not individually on this section."
+    },
+    {
+      "scenario": "BS-M23-021-C",
+      "story": "US-M23-021",
+      "section": "DASH-16",
+      "category": "C",
+      "title": "Deny the protected action when the operation grant is absent",
+      "status": "PASS",
+      "qualification": "controlled-fixture/laboratory (TEST DOUBLE)",
+      "basis": "Navigation derives from server-issued operations (6 roles); direct navigation without grant renders denial with no request; server re-authorizes (MEC04.02)."
+    },
+    {
+      "scenario": "BS-M23-021-D",
+      "story": "US-M23-021",
+      "section": "DASH-16",
+      "category": "D",
+      "title": "Reject cross-scope reference reuse",
+      "status": "NOT_VERIFIED",
+      "qualification": null,
+      "basis": "Server RLS/uniform-404 verified by backend tests; not exercised in the browser for this section."
+    }
+  ]
+}

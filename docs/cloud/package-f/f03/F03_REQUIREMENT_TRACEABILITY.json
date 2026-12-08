@@ -1,0 +1,487 @@
+{
+  "record": "F03_REQUIREMENT_TRACEABILITY",
+  "generated": "2026-12-08",
+  "phase": "P33",
+  "interface": "IF-31 Dashboard authorized projection",
+  "requirements": [
+    {
+      "id": "OFF-01",
+      "frontend_status": "PARTIAL",
+      "basis": "Working console over the integrated laboratory product; genuine Compellio evidence is not available in this session.",
+      "stories": [
+        "US-M23-006",
+        "US-M23-007",
+        "US-M23-008",
+        "US-M23-009",
+        "US-M23-010",
+        "US-M23-011",
+        "US-M23-012",
+        "US-M23-013",
+        "US-M23-014",
+        "US-M23-015",
+        "US-M23-016",
+        "US-M23-017",
+        "US-M23-018",
+        "US-M23-019",
+        "US-M23-020",
+        "US-M23-021"
+      ]
+    },
+    {
+      "id": "ARCH-02",
+      "frontend_status": "PARTIAL",
+      "basis": "Cryptography and digital-forensics integrity views are live (laboratory); SOC/SIEM, CTI and AI have no backend.",
+      "stories": [
+        "US-M23-006",
+        "US-M23-007",
+        "US-M23-008",
+        "US-M23-009",
+        "US-M23-010",
+        "US-M23-011",
+        "US-M23-012",
+        "US-M23-013",
+        "US-M23-014",
+        "US-M23-015",
+        "US-M23-016",
+        "US-M23-017",
+        "US-M23-018",
+        "US-M23-019",
+        "US-M23-020",
+        "US-M23-021"
+      ]
+    },
+    {
+      "id": "ARCH-03",
+      "frontend_status": "PARTIAL",
+      "basis": "Sections for M01–M03, M08, M10 (lineage), M12, M22, M23, M24 connected; M04, M09, M11, M13–M21 not.",
+      "stories": [
+        "US-M23-006",
+        "US-M23-007",
+        "US-M23-008",
+        "US-M23-009",
+        "US-M23-010",
+        "US-M23-011",
+        "US-M23-012",
+        "US-M23-013",
+        "US-M23-014",
+        "US-M23-015",
+        "US-M23-016",
+        "US-M23-017",
+        "US-M23-018",
+        "US-M23-019",
+        "US-M23-020",
+        "US-M23-021"
+      ]
+    },
+    {
+      "id": "SEC-02",
+      "frontend_status": "PASS",
+      "basis": "Test-double, genuine, legacy and inconclusive boundaries preserved in every view; fixture console separated by bundle; browser suite guarded against genuine upstream.",
+      "stories": [
+        "US-M23-006",
+        "US-M23-007",
+        "US-M23-008",
+        "US-M23-009",
+        "US-M23-010",
+        "US-M23-011",
+        "US-M23-012",
+        "US-M23-013",
+        "US-M23-014",
+        "US-M23-015",
+        "US-M23-016",
+        "US-M23-017",
+        "US-M23-018",
+        "US-M23-019",
+        "US-M23-020",
+        "US-M23-021"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "story": "US-M23-006",
+      "section": "DASH-01",
+      "title": "Provide the Command dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-006-A",
+        "BS-M23-006-G",
+        "BS-M23-006-C",
+        "BS-M23-006-D"
+      ],
+      "implementation": "PARTIALLY_INTEGRATED",
+      "code": [
+        "product/frontend/src/live/sections/CommandLive.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-007",
+      "section": "DASH-02",
+      "title": "Provide the Evidence Vault dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-007-A",
+        "BS-M23-007-G",
+        "BS-M23-007-C",
+        "BS-M23-007-D"
+      ],
+      "implementation": "PARTIALLY_INTEGRATED",
+      "code": [
+        "product/frontend/src/live/sections/EvidenceLive.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-008",
+      "section": "DASH-03",
+      "title": "Provide the Evidence Provenance dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-008-A",
+        "BS-M23-008-G",
+        "BS-M23-008-C",
+        "BS-M23-008-D"
+      ],
+      "implementation": "PARTIALLY_INTEGRATED",
+      "code": [
+        "product/frontend/src/live/sections/ProvenanceLive.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-009",
+      "section": "DASH-04",
+      "title": "Provide the Chain of Custody dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-009-A",
+        "BS-M23-009-G",
+        "BS-M23-009-C",
+        "BS-M23-009-D"
+      ],
+      "implementation": "BACKEND_UNAVAILABLE",
+      "code": [
+        "product/frontend/src/live/sections/UnconnectedSection.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-010",
+      "section": "DASH-05",
+      "title": "Provide the Incident Management dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-010-A",
+        "BS-M23-010-G",
+        "BS-M23-010-C",
+        "BS-M23-010-D"
+      ],
+      "implementation": "BACKEND_UNAVAILABLE",
+      "code": [
+        "product/frontend/src/live/sections/UnconnectedSection.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-011",
+      "section": "DASH-06",
+      "title": "Provide the SOC dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-011-A",
+        "BS-M23-011-G",
+        "BS-M23-011-C",
+        "BS-M23-011-D"
+      ],
+      "implementation": "BACKEND_UNAVAILABLE",
+      "code": [
+        "product/frontend/src/live/sections/UnconnectedSection.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-012",
+      "section": "DASH-07",
+      "title": "Provide the Threat Intelligence dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-012-A",
+        "BS-M23-012-G",
+        "BS-M23-012-C",
+        "BS-M23-012-D"
+      ],
+      "implementation": "BACKEND_UNAVAILABLE",
+      "code": [
+        "product/frontend/src/live/sections/UnconnectedSection.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-013",
+      "section": "DASH-08",
+      "title": "Provide the Artificial Intelligence dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-013-A",
+        "BS-M23-013-G",
+        "BS-M23-013-C",
+        "BS-M23-013-D"
+      ],
+      "implementation": "BACKEND_UNAVAILABLE",
+      "code": [
+        "product/frontend/src/live/sections/UnconnectedSection.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-014",
+      "section": "DASH-09",
+      "title": "Provide the Registry dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-014-A",
+        "BS-M23-014-G",
+        "BS-M23-014-C",
+        "BS-M23-014-D"
+      ],
+      "implementation": "LIVE_LABORATORY",
+      "code": [
+        "product/frontend/src/live/sections/RegistryLive.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-015",
+      "section": "DASH-10",
+      "title": "Provide the Independent Verification dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-015-A",
+        "BS-M23-015-G",
+        "BS-M23-015-C",
+        "BS-M23-015-D"
+      ],
+      "implementation": "LIVE_LABORATORY",
+      "code": [
+        "product/frontend/src/live/sections/VerificationLive.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-016",
+      "section": "DASH-11",
+      "title": "Provide the Reports dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-016-A",
+        "BS-M23-016-G",
+        "BS-M23-016-C",
+        "BS-M23-016-D"
+      ],
+      "implementation": "PARTIALLY_INTEGRATED",
+      "code": [
+        "product/frontend/src/live/sections/ReportsLive.tsx",
+        "product/frontend/src/live/sections/VerificationLive.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-017",
+      "section": "DASH-12",
+      "title": "Provide the Audit dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-017-A",
+        "BS-M23-017-G",
+        "BS-M23-017-C",
+        "BS-M23-017-D"
+      ],
+      "implementation": "PARTIALLY_INTEGRATED",
+      "code": [
+        "product/frontend/src/live/sections/AuditLive.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-018",
+      "section": "DASH-13",
+      "title": "Provide the Assets dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-018-A",
+        "BS-M23-018-G",
+        "BS-M23-018-C",
+        "BS-M23-018-D"
+      ],
+      "implementation": "BACKEND_UNAVAILABLE",
+      "code": [
+        "product/frontend/src/live/sections/UnconnectedSection.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-019",
+      "section": "DASH-14",
+      "title": "Provide the Organizations dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-019-A",
+        "BS-M23-019-G",
+        "BS-M23-019-C",
+        "BS-M23-019-D"
+      ],
+      "implementation": "BACKEND_UNAVAILABLE",
+      "code": [
+        "product/frontend/src/live/sections/UnconnectedSection.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-020",
+      "section": "DASH-15",
+      "title": "Provide the Users and Roles dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-020-A",
+        "BS-M23-020-G",
+        "BS-M23-020-C",
+        "BS-M23-020-D"
+      ],
+      "implementation": "PARTIALLY_INTEGRATED",
+      "code": [
+        "product/frontend/src/live/sections/UsersLive.tsx"
+      ]
+    },
+    {
+      "story": "US-M23-021",
+      "section": "DASH-16",
+      "title": "Provide the System Health dashboard section",
+      "interface": [
+        "IF-31"
+      ],
+      "requirements": [
+        "OFF-01",
+        "ARCH-02",
+        "ARCH-03",
+        "SEC-02"
+      ],
+      "scenarios": [
+        "BS-M23-021-A",
+        "BS-M23-021-G",
+        "BS-M23-021-C",
+        "BS-M23-021-D"
+      ],
+      "implementation": "PARTIALLY_INTEGRATED",
+      "code": [
+        "product/frontend/src/live/sections/HealthLive.tsx"
+      ]
+    }
+  ]
+}
