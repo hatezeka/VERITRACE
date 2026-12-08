@@ -1,0 +1,333 @@
+{
+  "schema": "veritrace.soc-cti.schema-qualification/1",
+  "postgres": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+  "database": "veritrace_upgrade",
+  "results": [
+    {
+      "variant": "base-0001-0005",
+      "baseline": [
+        {
+          "file": "0001_foundation.sql",
+          "sha256": "8e0491185d3b9e0c58c6ae5c9cc61225e2653950af22f7c58da988919550c75c"
+        },
+        {
+          "file": "0002_upstream_kind.sql",
+          "sha256": "0e4e89b82c628ec59595e832e09298cd130ba673d0a050d6577bad331f6c5ac9"
+        },
+        {
+          "file": "0003_chain_binding.sql",
+          "sha256": "d4a56ee52833cc2855adee17545ddad9816e38a716da31e1d11e7b2656b160ba"
+        },
+        {
+          "file": "0004_admin_lookup_grant.sql",
+          "sha256": "ab04bec1832b1b21e3eadef972b4610e8fe20fd89e432fec7fca35ee1920d2d3"
+        },
+        {
+          "file": "0005_registry_requalification.sql",
+          "sha256": "57f5aa1cec6801e9fe327ba85713ae0d35d7dd38d44fbef8f2987b454f70952e"
+        }
+      ],
+      "requirements_sha256": "da60382878a6a2acc9f0ef87152d2e3db6fc9b00f6a0a2c347f7cd6199ce3e84",
+      "ledger_versions_after": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "requirements_registered_in_ledger": false,
+      "soc_cti_tables": 30,
+      "tables_with_forced_rls": 30,
+      "checks": [
+        {
+          "id": "S01",
+          "check": "RLS: tenant B sees none of tenant A's rules",
+          "result": "PASS",
+          "observed": 0
+        },
+        {
+          "id": "S02",
+          "check": "RLS: tenant B cannot insert a row for tenant A",
+          "result": "PASS",
+          "observed": "42501"
+        },
+        {
+          "id": "S03",
+          "check": "Rule approver must differ from preparer (CHECK)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S04",
+          "check": "One ACTIVE version per rule (unique partial index)",
+          "result": "PASS",
+          "observed": "23505"
+        },
+        {
+          "id": "S05",
+          "check": "Detections immutable for runtime role (no UPDATE grant)",
+          "result": "PASS",
+          "observed": "42501"
+        },
+        {
+          "id": "S06",
+          "check": "Detections append-only even for the owner (trigger)",
+          "result": "PASS",
+          "observed": "42501"
+        },
+        {
+          "id": "S07",
+          "check": "Alert dedup key unique per tenant",
+          "result": "PASS",
+          "observed": "23505"
+        },
+        {
+          "id": "S08",
+          "check": "ESCALATED alert requires an incident link",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S09",
+          "check": "STIX identifier prefix must equal type (genuine N07 refused at DB level)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S10",
+          "check": "STIX identifier must be an RFC 4122 UUID (genuine N05)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S11",
+          "check": "CTI object bytes immutable for runtime role",
+          "result": "PASS",
+          "observed": "42501"
+        },
+        {
+          "id": "S12",
+          "check": "CTI lifecycle state remains updatable (column grant)",
+          "result": "PASS",
+          "observed": "UPDATE state permitted"
+        },
+        {
+          "id": "S13",
+          "check": "CTI activation by a distinct reviewer (CHECK)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S14",
+          "check": "No submission state reachable (write admission not authorized)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S15",
+          "check": "external_writes must be 0",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S16",
+          "check": "Outbox accepts SOC kinds and refuses an unlisted write kind",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S17",
+          "check": "Incident decision by a reviewer distinct from the submitter",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S18",
+          "check": "Stream semantics constrained to CONTIGUOUS/UNSEQUENCED",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S19",
+          "check": "Authenticated epoch requires restart evidence reference",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S20",
+          "check": "Events must reference an approved profile version (FK)",
+          "result": "PASS",
+          "observed": "23503"
+        }
+      ],
+      "passed": 20,
+      "total": 20
+    },
+    {
+      "variant": "mec05-0001-0006",
+      "baseline": [
+        {
+          "file": "0001_foundation.sql",
+          "sha256": "8e0491185d3b9e0c58c6ae5c9cc61225e2653950af22f7c58da988919550c75c"
+        },
+        {
+          "file": "0002_upstream_kind.sql",
+          "sha256": "0e4e89b82c628ec59595e832e09298cd130ba673d0a050d6577bad331f6c5ac9"
+        },
+        {
+          "file": "0003_chain_binding.sql",
+          "sha256": "d4a56ee52833cc2855adee17545ddad9816e38a716da31e1d11e7b2656b160ba"
+        },
+        {
+          "file": "0004_admin_lookup_grant.sql",
+          "sha256": "ab04bec1832b1b21e3eadef972b4610e8fe20fd89e432fec7fca35ee1920d2d3"
+        },
+        {
+          "file": "0005_registry_requalification.sql",
+          "sha256": "57f5aa1cec6801e9fe327ba85713ae0d35d7dd38d44fbef8f2987b454f70952e"
+        },
+        {
+          "file": "0006_forensics_provenance_custody.sql",
+          "sha256": "b0dc5e0a44f5d557ef55911994a6fea872ad29670629a065069a40ab088d3360"
+        }
+      ],
+      "requirements_sha256": "da60382878a6a2acc9f0ef87152d2e3db6fc9b00f6a0a2c347f7cd6199ce3e84",
+      "ledger_versions_after": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "requirements_registered_in_ledger": false,
+      "soc_cti_tables": 30,
+      "tables_with_forced_rls": 30,
+      "checks": [
+        {
+          "id": "S01",
+          "check": "RLS: tenant B sees none of tenant A's rules",
+          "result": "PASS",
+          "observed": 0
+        },
+        {
+          "id": "S02",
+          "check": "RLS: tenant B cannot insert a row for tenant A",
+          "result": "PASS",
+          "observed": "42501"
+        },
+        {
+          "id": "S03",
+          "check": "Rule approver must differ from preparer (CHECK)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S04",
+          "check": "One ACTIVE version per rule (unique partial index)",
+          "result": "PASS",
+          "observed": "23505"
+        },
+        {
+          "id": "S05",
+          "check": "Detections immutable for runtime role (no UPDATE grant)",
+          "result": "PASS",
+          "observed": "42501"
+        },
+        {
+          "id": "S06",
+          "check": "Detections append-only even for the owner (trigger)",
+          "result": "PASS",
+          "observed": "42501"
+        },
+        {
+          "id": "S07",
+          "check": "Alert dedup key unique per tenant",
+          "result": "PASS",
+          "observed": "23505"
+        },
+        {
+          "id": "S08",
+          "check": "ESCALATED alert requires an incident link",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S09",
+          "check": "STIX identifier prefix must equal type (genuine N07 refused at DB level)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S10",
+          "check": "STIX identifier must be an RFC 4122 UUID (genuine N05)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S11",
+          "check": "CTI object bytes immutable for runtime role",
+          "result": "PASS",
+          "observed": "42501"
+        },
+        {
+          "id": "S12",
+          "check": "CTI lifecycle state remains updatable (column grant)",
+          "result": "PASS",
+          "observed": "UPDATE state permitted"
+        },
+        {
+          "id": "S13",
+          "check": "CTI activation by a distinct reviewer (CHECK)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S14",
+          "check": "No submission state reachable (write admission not authorized)",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S15",
+          "check": "external_writes must be 0",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S16",
+          "check": "Outbox accepts SOC kinds and refuses an unlisted write kind",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S17",
+          "check": "Incident decision by a reviewer distinct from the submitter",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S18",
+          "check": "Stream semantics constrained to CONTIGUOUS/UNSEQUENCED",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S19",
+          "check": "Authenticated epoch requires restart evidence reference",
+          "result": "PASS",
+          "observed": "23514"
+        },
+        {
+          "id": "S20",
+          "check": "Events must reference an approved profile version (FK)",
+          "result": "PASS",
+          "observed": "23503"
+        }
+      ],
+      "passed": 20,
+      "total": 20
+    }
+  ],
+  "all_passed": true
+}

@@ -1,0 +1,326 @@
+{
+ "schema": "veritrace.soc-cti.acceptance-matrix/1",
+ "package": "SOC-CTI.01",
+ "phase_acceptance_claimed": false,
+ "statuses": {
+  "IMPLEMENTED_LIBRARY_QUALIFIED": "implemented and tested in the reusable library; routes and persistence wiring pending",
+  "IMPLEMENTED_REPLAY_QUALIFIED": "qualified against recorded genuine laboratory exchanges",
+  "INTENT_ONLY_BY_AUTHORIZATION": "external effect intentionally absent",
+  "PARTIAL": "part of the criterion is outstanding; see limits"
+ },
+ "criteria": [
+  {
+   "phase": "P25",
+   "story": "US-M13-001",
+   "criterion": "Bounded, authorized query of normalized events with exact cursor, separate source/receipt clocks, evidence references and labelled coverage; unavailable telemetry never equals zero events",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "HTTP route not wired (Master Engineering)",
+    "in-memory scan; indexed schema specified"
+   ],
+   "tests": [
+    "product/tests/soc/test_p25_events_rules.py::TestIngest::test_query_states_scope_and_coverage",
+    "product/tests/soc/test_p25_events_rules.py::TestIngest::test_query_input_validation",
+    "product/tests/soc/test_p25_events_rules.py::TestNormalization::test_fields_times_attribution_and_digest",
+    "product/tests/soc/test_p25_events_rules.py::TestNormalization::test_skew_and_unknown_clock",
+    "product/tests/soc/test_cross_cutting.py::TestProjections::test_query_view_never_empty_when_coverage_partial"
+   ]
+  },
+  {
+   "phase": "P25",
+   "story": "US-M13-001",
+   "criterion": "Validated normalized event model with source and asset attribution, idempotent intake, conflict retention and parser revisions",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "asset aliases are a profile snapshot; M04 alias history not integrated"
+   ],
+   "tests": [
+    "product/tests/soc/test_p25_events_rules.py::TestNormalization::test_partial_and_absent_fields_never_invented",
+    "product/tests/soc/test_p25_events_rules.py::TestNormalization::test_unsupported_payloads_preserved_not_raised",
+    "product/tests/soc/test_p25_events_rules.py::TestNormalization::test_asset_unresolved",
+    "product/tests/soc/test_p25_events_rules.py::TestIngest::test_idempotent_duplicate_conflict_and_revision",
+    "product/tests/soc/test_p25_events_rules.py::TestIngest::test_profile_version_is_immutable",
+    "product/tests/soc/test_p25_events_rules.py::TestIngest::test_no_profile_is_held_not_dropped",
+    "product/tests/soc/test_p25_events_rules.py::TestNormalization::test_profile_validation"
+   ]
+  },
+  {
+   "phase": "P25",
+   "story": "US-M13-002",
+   "criterion": "Configurable deterministic versioned rules; invalid rules quarantined; scoped evaluation reproducible; missing fields give indeterminate, not negative; integrity verifier outcomes kept as deterministic results",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "rule DSL is a laboratory contract (IF-18 shape unapproved, IR-26)"
+   ],
+   "tests": [
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_valid_definition_canonical",
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_invalid_rules_quarantined",
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_lifecycle_separation_of_duties_and_supersede",
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_manager_cannot_self_approve",
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_three_valued_evaluation",
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_event_detection_alert_chain",
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_missing_field_detection_is_indeterminate_not_alert",
+    "product/tests/soc/test_properties_unknown_input.py::test_three_valued_logic_is_sound",
+    "product/tests/soc/test_properties_unknown_input.py::test_exists_is_a_presence_fact_not_a_value_guess"
+   ]
+  },
+  {
+   "phase": "P25",
+   "story": "US-M13-002",
+   "criterion": "Event correlation over windows; window negatives require complete observable coverage",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [],
+   "tests": [
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_window_aggregate_and_coverage_negative",
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_group_below_threshold_is_indeterminate_without_coverage",
+    "product/tests/soc/test_p25_events_rules.py::TestRules::test_window_bounds_enforced"
+   ]
+  },
+  {
+   "phase": "P25",
+   "story": "US-M14-001",
+   "criterion": "Deduplicated alerts keyed by tenant/rule/version/key/window; repeated observations attach references only; SM-08 lifecycle with reasons, escalation, closure and reopen; stale revisions refused",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [],
+   "tests": [
+    "product/tests/soc/test_p25_alerts_incidents.py::TestAlertCorrelation::test_dedup_attaches_references_only",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestAlertCorrelation::test_distinct_key_and_window_make_distinct_alerts",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestAlertCorrelation::test_redelivered_detection_is_idempotent",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestAlertCorrelation::test_closed_alert_collects_reopen_candidate",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestAlertLifecycle::test_full_path_with_escalation_and_reopen",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestAlertLifecycle::test_implementation_table_equals_specification",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestAlertLifecycle::test_every_invalid_transition_refused",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestAlertLifecycle::test_stale_revision_and_authorization",
+    "product/tests/soc/test_properties_unknown_input.py::test_alert_dedup_is_permutation_invariant"
+   ]
+  },
+  {
+   "phase": "P25",
+   "story": "US-M15-001",
+   "criterion": "Incident SM-09: triage, investigation, review by a distinct reviewer, hold/resume, closure with retained decision, authorized reopening with grounds and case revision",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "M15 routes not wired"
+   ],
+   "tests": [
+    "product/tests/soc/test_p25_alerts_incidents.py::TestIncidents::test_review_close_reopen_preserves_history",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestIncidents::test_self_review_refused",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestIncidents::test_hold_and_resume_rules",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestIncidents::test_implementation_table_equals_specification",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestIncidents::test_every_invalid_transition_refused"
+   ]
+  },
+  {
+   "phase": "P25",
+   "story": "US-M15-002",
+   "criterion": "Attributable, versioned findings with exact evidence references (including MEC05 examinations) and explicit uncertainty; handoff request needs separate custodial approval and releases nothing",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "custody execution belongs to MEC05 (INCIDENT_HANDOFF_REQUEST outbox only)"
+   ],
+   "tests": [
+    "product/tests/soc/test_p25_alerts_incidents.py::TestIncidents::test_findings_require_evidence_and_state",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestIncidents::test_finding_versioning",
+    "product/tests/soc/test_p25_alerts_incidents.py::TestIncidents::test_handoff_is_request_only"
+   ]
+  },
+  {
+   "phase": "P25",
+   "story": "(cross-cutting)",
+   "criterion": "Severity, uncertainty and audit records; evidence references; tenant isolation; authorization derived from the canonical matrix; concurrency",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "audit hash chain verified in memory with the product formula; DB audit via ProductAudit not exercised here"
+   ],
+   "tests": [
+    "product/tests/soc/test_cross_cutting.py::TestAuthorizationMatrix::test_every_operation_is_grantable_and_canonical",
+    "product/tests/soc/test_cross_cutting.py::TestAuthorizationMatrix::test_role_operation_table_snapshot",
+    "product/tests/soc/test_cross_cutting.py::TestAuthorizationMatrix::test_collection_ops_deny_with_403",
+    "product/tests/soc/test_cross_cutting.py::TestTenantIsolation::test_no_cross_tenant_read_or_write",
+    "product/tests/soc/test_cross_cutting.py::TestTenantIsolation::test_tenant_mismatch_inputs_refused",
+    "product/tests/soc/test_cross_cutting.py::TestTenantIsolation::test_audit_chains_are_per_tenant_and_valid",
+    "product/tests/soc/test_cross_cutting.py::TestTenantIsolation::test_audit_tamper_detected",
+    "product/tests/soc/test_cross_cutting.py::TestConcurrency::test_concurrent_ingest_same_observation_single_event",
+    "product/tests/soc/test_cross_cutting.py::TestConcurrency::test_concurrent_triage_exactly_one_wins",
+    "product/tests/soc/test_cross_cutting.py::TestConcurrency::test_concurrent_distinct_ingest_dedups_to_one_alert",
+    "product/tests/soc/test_cross_cutting.py::TestConcurrency::test_repository_port_enforces_expected_revision"
+   ]
+  },
+  {
+   "phase": "P26",
+   "story": "US-M14-002",
+   "criterion": "Pending sequence holes and exact late arrival; delayed, reordered, duplicated, conflicting and unavailable observations distinguished; unauthenticated epochs held",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "Engine H state in memory; persistence schema specified"
+   ],
+   "tests": [
+    "product/tests/soc/test_p26_missing_evidence.py::TestArrivalClassification::test_every_engine_arrival_is_classified",
+    "product/tests/soc/test_p26_missing_evidence.py::TestArrivalClassification::test_reordered_duplicated_conflict",
+    "product/tests/soc/test_p26_missing_evidence.py::TestArrivalClassification::test_delayed_after_deadline_resolves_not_missing",
+    "product/tests/soc/test_p26_missing_evidence.py::TestArrivalClassification::test_unauthenticated_or_unknown_epoch_is_unavailable",
+    "product/tests/soc/engine_h/test_gaps_upstream.py (53 upstream tests)",
+    "product/tests/soc/engine_h/test_engine_h_properties.py (oracle differential)"
+   ]
+  },
+  {
+   "phase": "P26",
+   "story": "US-M14-003",
+   "criterion": "Confirm only observable gaps (authenticated epoch, qualified clock, heartbeat coverage); absent heartbeat never confirmed loss; premature confirmation reopens; authenticated reset; authorized close/revise",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "PD-03/PD-08 (grace, heartbeat cadence) open: explicit inputs only",
+    "OD-H-1..9 open"
+   ],
+   "tests": [
+    "product/tests/soc/test_p26_missing_evidence.py::TestConfirmationRequiresObservableBasis::test_confirmed_only_with_health_clock_epoch",
+    "product/tests/soc/test_p26_missing_evidence.py::TestConfirmationRequiresObservableBasis::test_absent_heartbeat_is_never_missing_evidence",
+    "product/tests/soc/test_p26_missing_evidence.py::TestConfirmationRequiresObservableBasis::test_collector_silence_is_health_signal_only",
+    "product/tests/soc/test_p26_missing_evidence.py::TestConfirmationRequiresObservableBasis::test_heartbeats_alone_never_create_gaps",
+    "product/tests/soc/test_p26_missing_evidence.py::TestConfirmationRequiresObservableBasis::test_unqualified_clock_holds_confirmation",
+    "product/tests/soc/test_p26_missing_evidence.py::TestConfirmationRequiresObservableBasis::test_premature_confirmation_reopens",
+    "product/tests/soc/test_p26_missing_evidence.py::TestConfirmationRequiresObservableBasis::test_authenticated_reset_moves_old_gaps_to_unknown",
+    "product/tests/soc/test_p26_missing_evidence.py::TestAdjudicationAndIsolation::test_close_scope_and_revise_basis_authorized",
+    "product/tests/soc/test_p26_missing_evidence.py::TestAdjudicationAndIsolation::test_tenant_isolation_in_engine_boundary"
+   ]
+  },
+  {
+   "phase": "P26",
+   "story": "US-M14-004",
+   "criterion": "Timing, unusual access, volume and cross-source signals distinct from confirmed loss",
+   "status": "PARTIAL",
+   "limits": [
+    "heartbeat liveness (mechanism E), confirmed-gap and availability-unknown signals, and BEHAVIOR aggregate rules implemented",
+    "statistical mechanisms B-D (cohort timing/volume/cross-source) NOT implemented: PD-08 cohort distributions open; EXP-05 not executed"
+   ],
+   "tests": [
+    "product/tests/soc/test_p26_missing_evidence.py::TestConfirmationRequiresObservableBasis::test_service_emits_evidence_trust_signal_only_for_confirmed",
+    "product/tests/soc/test_p26_missing_evidence.py::TestConfirmationRequiresObservableBasis::test_unknown_produces_availability_signal_not_loss",
+    "product/tests/soc/test_p26_missing_evidence.py::TestAdjudicationAndIsolation::test_coverage_statuses"
+   ]
+  },
+  {
+   "phase": "P27",
+   "story": "US-M16-001",
+   "criterion": "Strict STIX 2.1 admission; exact private versioned assertions with attribution; duplicate vs conflict by RFC 8785 digest; quarantine; older version never current; revocation; validity",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "STIX pattern matching uses a documented equality subset; other valid patterns are kept non-matchable"
+   ],
+   "tests": [
+    "product/tests/soc/test_p27_cti.py::TestStixAdmission::test_valid_indicator_and_observables",
+    "product/tests/soc/test_p27_cti.py::TestStixAdmission::test_invalid_objects_rejected",
+    "product/tests/soc/test_p27_cti.py::TestStixAdmission::test_genuine_lab_negative_fixtures_refused_locally",
+    "product/tests/soc/test_p27_cti.py::TestStixAdmission::test_key_order_does_not_change_digest",
+    "product/tests/soc/test_p27_cti.py::TestStixAdmission::test_pattern_subset",
+    "product/tests/soc/test_p27_cti.py::TestStixAdmission::test_envelope_negatives",
+    "product/tests/soc/test_p27_cti.py::TestCtiLifecycle::test_accept_duplicate_conflict_older",
+    "product/tests/soc/test_p27_cti.py::TestCtiLifecycle::test_activation_supersedes_and_requires_distinct_reviewer",
+    "product/tests/soc/test_p27_cti.py::TestCtiLifecycle::test_source_revocation_and_local_revocation",
+    "product/tests/soc/test_p27_cti.py::TestCtiLifecycle::test_staleness",
+    "product/tests/soc/test_p27_cti.py::TestCtiLifecycle::test_quarantine_and_kind_mismatch"
+   ]
+  },
+  {
+   "phase": "P27",
+   "story": "US-M16-002",
+   "criterion": "Freshness, provenance integrity, corroboration (copies do not compound), relevance and reliability as separate factors; producer confidence separate from source reliability; no aggregate score",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "source reliability is an adjudicated input; no calibration (EXP-09 not executed)"
+   ],
+   "tests": [
+    "product/tests/soc/test_p27_cti.py::TestCtiLifecycle::test_quality_factors_are_separate_and_copies_do_not_compound"
+   ]
+  },
+  {
+   "phase": "P27",
+   "story": "US-M16-003",
+   "criterion": "Event-to-intelligence correlation constrained by tenant, type, exact version state and validity at event time; distinct match entity; foreign indicators never disclosed",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [],
+   "tests": [
+    "product/tests/soc/test_p27_cti.py::TestMatching::test_relevant_match_is_distinct_entity_with_context_detection",
+    "product/tests/soc/test_p27_cti.py::TestMatching::test_out_of_validity_stale_revoked",
+    "product/tests/soc/test_p27_cti.py::TestMatching::test_foreign_tenant_indicator_never_matches_or_discloses",
+    "product/tests/soc/test_p27_cti.py::TestMatching::test_partial_pattern_term_and_retrospective"
+   ]
+  },
+  {
+   "phase": "P28",
+   "story": "US-M17-001",
+   "criterion": "Approved STIX version intent recorded before any effect; separate approver; no automatic resend",
+   "status": "INTENT_ONLY_BY_AUTHORIZATION",
+   "limits": [
+    "genuine submission NOT performed and NOT implemented: approval ends BLOCKED GENUINE_WRITE_NOT_AUTHORIZED; zero external writes"
+   ],
+   "tests": [
+    "product/tests/soc/test_p28_bcbcti.py::TestIntents::test_approval_ends_blocked_and_dispatch_refused",
+    "product/tests/soc/test_p28_bcbcti.py::TestIntents::test_requester_cannot_approve_own_intent",
+    "product/tests/soc/test_p28_bcbcti.py::TestWriteBoundary::test_no_write_path_exists"
+   ]
+  },
+  {
+   "phase": "P28",
+   "story": "US-M17-001",
+   "criterion": "Duplicate/conflict/older-version classification of intents, using the genuine P04.02.02 submission cases",
+   "status": "IMPLEMENTED_LIBRARY_QUALIFIED",
+   "limits": [
+    "upstream digest of a same-version manifest entry is unknown -> BLOCKED, not guessed"
+   ],
+   "tests": [
+    "product/tests/soc/test_p28_bcbcti.py::TestIntents::test_genuine_p04_02_02_cases_classified_locally",
+    "product/tests/soc/test_p28_bcbcti.py::TestIntents::test_upstream_same_version_unknown_digest_blocked"
+   ]
+  },
+  {
+   "phase": "P28",
+   "story": "US-M17-002",
+   "criterion": "Bounded status polling with per-item classification; acknowledgment never success; genuine error wire behaviour handled without resend",
+   "status": "IMPLEMENTED_REPLAY_QUALIFIED",
+   "limits": [
+    "qualified against recorded genuine exchanges and a live loopback server, not the live genuine lab in this session"
+   ],
+   "tests": [
+    "product/tests/soc/test_p28_bcbcti.py::TestStatusFromGenuineRecording::test_pending_then_success_awaits_manifest",
+    "product/tests/soc/test_p28_bcbcti.py::TestStatusFromGenuineRecording::test_duplicate_is_classified_not_success",
+    "product/tests/soc/test_p28_bcbcti.py::TestStatusFromGenuineRecording::test_mixed_envelope_is_partial_per_item",
+    "product/tests/soc/test_p28_bcbcti.py::TestStatusFromGenuineRecording::test_genuine_error_wire_behaviour",
+    "product/tests/soc/test_p28_bcbcti.py::TestStatusFromGenuineRecording::test_bounded_exhaustion",
+    "product/tests/soc/test_p28_bcbcti.py::TestStatusFromGenuineRecording::test_malformed_status_is_ambiguous",
+    "product/tests/soc/test_p28_bcbcti.py::TestWriteBoundary::test_live_loopback_get_only_no_redirect",
+    "product/tests/soc/test_p28_bcbcti.py::TestIntents::test_track_recorded_genuine_submission"
+   ]
+  },
+  {
+   "phase": "P28",
+   "story": "US-M17-003",
+   "criterion": "Exact manifest STIX version association; no latest substitution; content-addressed artifact digest check",
+   "status": "PARTIAL",
+   "limits": [
+    "manifest TAR id/receipt/version observed and receipt cross-checked; Registry TAR and chain verification (M12/M22) NOT performed here -> binding stays INDETERMINATE, never VERIFIED",
+    "recorded paging defect makes manifest completeness INDETERMINATE"
+   ],
+   "tests": [
+    "product/tests/soc/test_p28_bcbcti.py::TestManifestAndBinding::test_binding_exact_version_never_latest",
+    "product/tests/soc/test_p28_bcbcti.py::TestManifestAndBinding::test_recorded_paging_defect_detected",
+    "product/tests/soc/test_p28_bcbcti.py::TestManifestAndBinding::test_genuine_artifacts_verify_by_content_address",
+    "product/tests/soc/test_p28_bcbcti.py::TestManifestAndBinding::test_tampered_recording_refused"
+   ]
+  },
+  {
+   "phase": "P28",
+   "story": "US-M17-004",
+   "criterion": "Private collection access and revocable audience grants; unverified collections blocked",
+   "status": "PARTIAL",
+   "limits": [
+    "audience grants enforced at intent preparation; upstream BCBCTI authentication/tenant enforcement remains gated (private network only)"
+   ],
+   "tests": [
+    "product/tests/soc/test_p28_bcbcti.py::TestIntents::test_audience_must_be_granted_and_revocation_applies",
+    "product/tests/soc/test_p28_bcbcti.py::TestManifestAndBinding::test_unverified_collection_blocked_and_unknown_collection_404",
+    "product/tests/soc/test_p28_bcbcti.py::TestWriteBoundary::test_non_loopback_refused"
+   ]
+  }
+ ]
+}

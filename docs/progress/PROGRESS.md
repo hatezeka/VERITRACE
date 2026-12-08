@@ -121,3 +121,6 @@ enforced.
 
 **Status.** Genuine requalification is still pending with Codex Local; the in-place path was rehearsed on
 the TEST DOUBLE. No phase changed. [MEC04.02 report](../reports/MEC04.02_ENGINEERING_REPORT.md) · [Handoff](../handoff/MEC04.02_CODEX_LOCAL_HANDOFF.md)
+
+
+SOC-CTI.01 (P25–P28, branch `feature/veritrace-soc-cti-engine`, base MEC04.02 `b70c1af`) adds a reusable SOC/SIEM, incident, missing-evidence, CTI and read-only BCBCTI library (`product/src/veritrace_soc`). Engine H and the B02 subset are vendored byte-identical. Results: 352 new tests pass, the full product regression passes 667, and the integrated merge with MEC05, F02, F03 and F04 passes 968 with 1 pre-existing F02 skip. Mutation analysis killed 33 of 34 mutants; the survivor is equivalent and justified. The schema requirements passed 20/20 on PostgreSQL 16.15 over both 0001–0005 and 0001–0006. No route, migration or shared file was changed, and zero external writes were made. P25–P28 are not accepted. US-M14-004, US-M17-003 and US-M17-004 are PARTIAL; US-M17-001 submission is intent-only. [SOC-CTI.01 report](../cloud/soc-cti/SOC_CTI_01_ENGINEERING_REPORT.md) · [Integration contracts](../cloud/soc-cti/SOC_CTI_INTEGRATION_CONTRACTS.md)

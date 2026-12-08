@@ -103,3 +103,10 @@ adds no new workspace blocker.
 - **Disposition approval.** INVALID stays terminal. Accepting
   `REQUALIFIED_BOUND_ORIGINAL_INVALID_RETAINED` needs a developer decision.
 - **Key validity periods.** BLOCKED on PD-04.
+
+## SOC-CTI.01 (P25–P28)
+
+- **Wiring.** Master Engineering must number and apply `docs/cloud/soc-cti/SOC_CTI_SCHEMA_REQUIREMENTS.sql` (0007+, never 0006), append the 37 operations, add the routes and the 7 outbox handlers, and persist the Engine H state. Until then DASH-05/06/07 stay BACKEND_UNAVAILABLE.
+- **P26 policies.** PD-03, PD-08 and OD-H-1..9 are open. CAP-14-03 statistical mechanisms B–D are not implemented, and EXP-05 was not executed.
+- **P28 genuine effects.** No submission is authorized. Bindings stay INDETERMINATE until M12/M22 verify the Registry TAR and chain. The pinned BCBCTI lacks authentication and tenancy, and it accepts invalid STIX (N04/N05/N07/N08), same-version conflicts and older versions. Its paging repeats the first page. All of these are handled locally and recorded in the report.
+- **F04 interaction.** The TAXII media type is needed on the CTI receive route, `json_body` limits must be set explicitly, and production needs PostgreSQL ≥ 16.16 (the lab ran 16.15).

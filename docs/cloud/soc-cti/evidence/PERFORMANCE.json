@@ -1,0 +1,98 @@
+{
+  "bounds": {
+    "cti_lookup_p95_s": 0.0005,
+    "engine_h_evaluate_total_s": 5.0,
+    "engine_h_observe_p95_s": 0.002,
+    "event_query_p95_s": 0.25,
+    "ingest_p95_s": 0.05,
+    "status_classify_p95_s": 0.002,
+    "stix_admit_p95_s": 0.005
+  },
+  "checks": {
+    "cti_lookup_p95_s": 1e-06,
+    "engine_h_evaluate_total_s": 0.0026,
+    "engine_h_observe_p95_s": 0.000127,
+    "event_query_p95_s": 0.005829,
+    "ingest_p95_s": 0.003311,
+    "status_classify_p95_s": 0.000195,
+    "stix_admit_p95_s": 0.000116
+  },
+  "failures": {},
+  "host": {
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "system": "Linux"
+  },
+  "note": "In-memory reference implementation, single process. Bounds are regression guards, not SLAs; the event query is an O(n) scan here and needs the indexed schema in production.",
+  "results": {
+    "cti_lookup": {
+      "max_s": 7.7e-05,
+      "mean_s": 1e-06,
+      "n": 20000,
+      "p50_s": 1e-06,
+      "p95_s": 1e-06,
+      "total_s": 0.0158
+    },
+    "cti_receive_activate_total_s": 0.5152,
+    "engine_h_evaluate_total_s": 0.0026,
+    "engine_h_observe": {
+      "max_s": 0.096855,
+      "mean_s": 8.4e-05,
+      "n": 19791,
+      "p50_s": 7e-05,
+      "p95_s": 0.000127,
+      "total_s": 1.6551
+    },
+    "engine_h_transitions": 208,
+    "event_query": {
+      "max_s": 0.006862,
+      "mean_s": 0.003509,
+      "n": 50,
+      "p50_s": 0.003488,
+      "p95_s": 0.005829,
+      "total_s": 0.1754
+    },
+    "ingest_pipeline": {
+      "max_s": 0.008488,
+      "mean_s": 0.002373,
+      "n": 2000,
+      "p50_s": 0.00233,
+      "p95_s": 0.003311,
+      "total_s": 4.7465
+    },
+    "pipeline_counts": {
+      "alert": 138,
+      "cti_collection": 1,
+      "cti_object": 1000,
+      "detection": 2221,
+      "evaluation": 2000,
+      "event": 2000,
+      "intel_match": 200,
+      "rule": 3,
+      "source_profile": 1
+    },
+    "status_classify": {
+      "max_s": 0.000379,
+      "mean_s": 0.000137,
+      "n": 5000,
+      "p50_s": 0.000127,
+      "p95_s": 0.000195,
+      "total_s": 0.684
+    },
+    "stix_admit": {
+      "max_s": 0.000362,
+      "mean_s": 8.4e-05,
+      "n": 1000,
+      "p50_s": 8.2e-05,
+      "p95_s": 0.000116,
+      "total_s": 0.0843
+    }
+  },
+  "scale": 1.0,
+  "schema": "veritrace.soc-cti.performance/1",
+  "sizes": {
+    "engine_h_observations": 19791,
+    "events": 2000,
+    "indicators": 1000
+  }
+}

@@ -1,0 +1,54 @@
+{
+ "schema": "veritrace.soc-cti.merge-compatibility/1",
+ "candidate_commit": "7c571ca (implementation), checked before the documentation commit",
+ "method": "git merge --no-edit of each published branch into a detached scratch worktree of the candidate; then all four together; F04-INT-01 patch (sha256 ec9b6225c894660d95697f103476f2af850fcbb29d764ba9a6082da443db63b0) applied with --exclude=product/src/veritrace/api.py because its api.py hunk is the known MEC05 conflict owned by Master Engineering",
+ "branches": {
+  "feature/veritrace-mec05-forensics-provenance-custody": "ce489385145c542d5632a876d0c9be9d9988379d",
+  "feature/veritrace-f02-ai-integration": "fa9b4ca1e85147b1796544dba7e382bcf40bc266",
+  "feature/veritrace-f03-product-frontend": "69f62c7fa71ce70e319ec369689d50b9683e9a1c",
+  "feature/veritrace-security-hardening": "8dd8114a4f86de2c3372a22775e127b529de1d2e"
+ },
+ "results": [
+  {
+   "merge": "feature/veritrace-mec05-forensics-provenance-custody",
+   "outcome": "MERGE_CLEAN",
+   "merged_tree_commit": "851b4854ab86e758bd2e751eb808beefa3a7d9ed"
+  },
+  {
+   "merge": "feature/veritrace-f02-ai-integration",
+   "outcome": "MERGE_CLEAN",
+   "merged_tree_commit": "716a2961846e7eaf8b6932b976157f4fc0a22241"
+  },
+  {
+   "merge": "feature/veritrace-f03-product-frontend",
+   "outcome": "MERGE_CLEAN",
+   "merged_tree_commit": "ea9c6a11aa28bc5a25c7d1ad3027fe7271e95b10"
+  },
+  {
+   "merge": "feature/veritrace-security-hardening",
+   "outcome": "MERGE_CLEAN",
+   "merged_tree_commit": "29cf93e3bc54f8ebd6c4b4e35ad61148a61acd53"
+  },
+  {
+   "merge": "ALL_FOUR",
+   "outcome": "MERGE_CLEAN",
+   "merged_tree_commit": "cdb11d9da03fb4d72c0805ce9630ea6d735321a7"
+  }
+ ],
+ "integrated_regression": {
+  "tree": "all four merged + F04 patch (non-api files)",
+  "postgres": "16.15 isolated lab cluster",
+  "passed": 968,
+  "skipped": 1,
+  "failed": 0,
+  "skipped_detail": "tests/f02/test_f02_trust_boundary.py module-level skip 'Engine I not available' (pre-existing on F02; not SOC-CTI.01)",
+  "soc_tests": 352,
+  "f02_tests": 114,
+  "other_product_tests": 503
+ },
+ "defect_found_and_fixed": "Module-name collision: MEC05 tests/engines/c02/helpers.py (stand-in exposing only h) vs vendored upstream helpers.py, and tests/engines/oracles vs engine_h/oracles. Fixed in tests/soc/engine_h/conftest.py by registering the upstream helpers (strict superset, identical h) and the sequence oracle under engine_h_sequence_oracle; re-run above is with the fix.",
+ "not_checked": [
+  "MEC04.03 and MEC06 are unpublished",
+  "F04 api.py hunk (Master Engineering hand merge)"
+ ]
+}

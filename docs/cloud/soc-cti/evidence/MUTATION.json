@@ -1,0 +1,288 @@
+{
+  "schema": "veritrace.soc-cti.mutation/1",
+  "mutants": 34,
+  "killed": 33,
+  "survived": [
+    "M16"
+  ],
+  "survived_equivalent": [
+    "M16"
+  ],
+  "survived_non_equivalent": [],
+  "anchor_errors": [],
+  "results": [
+    {
+      "id": "M01",
+      "file": "rules.py",
+      "description": "3VL: unknown dominates definite false in ALL",
+      "outcome": "KILLED",
+      "seconds": 0.99,
+      "suite_tail": "1 failed, 144 passed in 0.54s"
+    },
+    {
+      "id": "M02",
+      "file": "rules.py",
+      "description": "case folding of observed value removed",
+      "outcome": "KILLED",
+      "seconds": 0.83,
+      "suite_tail": "1 failed, 144 passed in 0.47s"
+    },
+    {
+      "id": "M03",
+      "file": "events.py",
+      "description": "clock skew no longer detected",
+      "outcome": "KILLED",
+      "seconds": 0.66,
+      "suite_tail": "1 failed, 101 passed in 0.35s"
+    },
+    {
+      "id": "M04",
+      "file": "events.py",
+      "description": "ingest tenant check removed",
+      "outcome": "KILLED",
+      "seconds": 0.61,
+      "suite_tail": "1 failed, 16 passed in 0.09s"
+    },
+    {
+      "id": "M05",
+      "file": "events.py",
+      "description": "conflicting raw content treated as duplicate/new",
+      "outcome": "KILLED",
+      "seconds": 0.91,
+      "suite_tail": "1 failed, 118 passed in 0.48s"
+    },
+    {
+      "id": "M06",
+      "file": "alerts.py",
+      "description": "dedup window ignored",
+      "outcome": "KILLED",
+      "seconds": 0.81,
+      "suite_tail": "1 failed, 29 passed in 0.25s"
+    },
+    {
+      "id": "M07",
+      "file": "alerts.py",
+      "description": "closed alert silently re-accumulates",
+      "outcome": "KILLED",
+      "seconds": 0.64,
+      "suite_tail": "1 failed, 31 passed in 0.21s"
+    },
+    {
+      "id": "M08",
+      "file": "alerts.py",
+      "description": "SM-08: untriaged closure allowed",
+      "outcome": "KILLED",
+      "seconds": 0.72,
+      "suite_tail": "1 failed, 33 passed in 0.25s"
+    },
+    {
+      "id": "M09",
+      "file": "incidents.py",
+      "description": "SM-09: self-review allowed",
+      "outcome": "KILLED",
+      "seconds": 0.7,
+      "suite_tail": "1 failed, 55 passed in 0.26s"
+    },
+    {
+      "id": "M10",
+      "file": "incidents.py",
+      "description": "SM-09: reopen without grounds",
+      "outcome": "KILLED",
+      "seconds": 0.81,
+      "suite_tail": "1 failed, 60 passed in 0.36s"
+    },
+    {
+      "id": "M11",
+      "file": "detection.py",
+      "description": "group negative without coverage",
+      "outcome": "KILLED",
+      "seconds": 0.8,
+      "suite_tail": "1 failed, 148 passed in 0.45s"
+    },
+    {
+      "id": "M12",
+      "file": "detection.py",
+      "description": "rule self-approval allowed",
+      "outcome": "KILLED",
+      "seconds": 0.86,
+      "suite_tail": "1 failed, 143 passed in 0.48s"
+    },
+    {
+      "id": "M13",
+      "file": "missing.py",
+      "description": "duplicate observation counted in order",
+      "outcome": "KILLED",
+      "seconds": 0.88,
+      "suite_tail": "1 failed, 150 passed in 0.47s"
+    },
+    {
+      "id": "M14",
+      "file": "missing.py",
+      "description": "UNKNOWN reported as missing evidence",
+      "outcome": "KILLED",
+      "seconds": 0.88,
+      "suite_tail": "1 failed, 161 passed in 0.49s"
+    },
+    {
+      "id": "M15",
+      "file": "missing.py",
+      "description": "unknown health treated as coverage",
+      "outcome": "KILLED",
+      "seconds": 0.62,
+      "suite_tail": "1 failed, 26 passed in 0.20s"
+    },
+    {
+      "id": "M16",
+      "file": "missing.py",
+      "description": "cross-tenant transitions reported",
+      "outcome": "SURVIVED",
+      "seconds": 3.47,
+      "suite_tail": "284 passed in 2.88s",
+      "equivalent_justification": "Engine H evaluate() receives grace decisions and clock qualification only for the caller's tenant, so no other tenant's gap can transition inside that call (PENDING needs a grace decision; UNKNOWN and REOPENED need a qualified clock). The tenant filter is defence in depth and unreachable by design; test_tenant_isolation_in_engine_boundary asserts the invariant itself."
+    },
+    {
+      "id": "M17",
+      "file": "stix.py",
+      "description": "identifier/type mismatch accepted (N07)",
+      "outcome": "KILLED",
+      "seconds": 1.16,
+      "suite_tail": "1 failed, 171 passed in 0.74s"
+    },
+    {
+      "id": "M18",
+      "file": "stix.py",
+      "description": "required properties not enforced (N04)",
+      "outcome": "KILLED",
+      "seconds": 1.01,
+      "suite_tail": "1 failed, 183 passed in 0.56s"
+    },
+    {
+      "id": "M19",
+      "file": "stix.py",
+      "description": "unknown type accepted (N08)",
+      "outcome": "KILLED",
+      "seconds": 0.8,
+      "suite_tail": "1 failed, 172 passed in 0.49s"
+    },
+    {
+      "id": "M20",
+      "file": "cti.py",
+      "description": "same-version conflict treated as duplicate",
+      "outcome": "KILLED",
+      "seconds": 0.88,
+      "suite_tail": "1 failed, 193 passed in 0.51s"
+    },
+    {
+      "id": "M21",
+      "file": "cti.py",
+      "description": "older version can become current",
+      "outcome": "KILLED",
+      "seconds": 1.1,
+      "suite_tail": "1 failed, 193 passed in 0.59s"
+    },
+    {
+      "id": "M22",
+      "file": "cti.py",
+      "description": "CTI self-activation allowed",
+      "outcome": "KILLED",
+      "seconds": 0.92,
+      "suite_tail": "1 failed, 194 passed in 0.53s"
+    },
+    {
+      "id": "M23",
+      "file": "matching.py",
+      "description": "validity window ignored",
+      "outcome": "KILLED",
+      "seconds": 0.96,
+      "suite_tail": "1 failed, 200 passed in 0.56s"
+    },
+    {
+      "id": "M24",
+      "file": "matching.py",
+      "description": "revoked indicator still matches",
+      "outcome": "KILLED",
+      "seconds": 0.93,
+      "suite_tail": "1 failed, 200 passed in 0.55s"
+    },
+    {
+      "id": "M25",
+      "file": "bcbcti.py",
+      "description": "duplicate classified as rejection",
+      "outcome": "KILLED",
+      "seconds": 1.16,
+      "suite_tail": "1 failed, 204 passed in 0.71s"
+    },
+    {
+      "id": "M26",
+      "file": "bcbcti.py",
+      "description": "500 treated as definite rejection",
+      "outcome": "KILLED",
+      "seconds": 1.3,
+      "suite_tail": "1 failed, 206 passed in 0.75s"
+    },
+    {
+      "id": "M27",
+      "file": "bcbcti.py",
+      "description": "paging defect not detected",
+      "outcome": "KILLED",
+      "seconds": 1.23,
+      "suite_tail": "1 failed, 214 passed in 0.74s"
+    },
+    {
+      "id": "M28",
+      "file": "bcbcti.py",
+      "description": "latest version substituted for exact version",
+      "outcome": "KILLED",
+      "seconds": 1.11,
+      "suite_tail": "1 failed, 213 passed in 0.60s"
+    },
+    {
+      "id": "M29",
+      "file": "bcbcti.py",
+      "description": "approval queues an external write",
+      "outcome": "KILLED",
+      "seconds": 2.02,
+      "suite_tail": "1 failed, 226 passed in 1.51s"
+    },
+    {
+      "id": "M30",
+      "file": "bcbcti.py",
+      "description": "non-loopback targets allowed",
+      "outcome": "KILLED",
+      "seconds": 2.22,
+      "suite_tail": "1 failed, 219 passed in 1.72s"
+    },
+    {
+      "id": "M31",
+      "file": "authz.py",
+      "description": "authorization bypass",
+      "outcome": "KILLED",
+      "seconds": 0.42,
+      "suite_tail": "1 failed, 2 passed in 0.05s"
+    },
+    {
+      "id": "M32",
+      "file": "store.py",
+      "description": "optimistic concurrency removed in Tx.update",
+      "outcome": "KILLED",
+      "seconds": 0.59,
+      "suite_tail": "1 failed, 23 passed in 0.16s"
+    },
+    {
+      "id": "M33",
+      "file": "common.py",
+      "description": "strict JSON boundary removed (duplicate keys)",
+      "outcome": "KILLED",
+      "seconds": 0.89,
+      "suite_tail": "1 failed, 105 passed in 0.41s"
+    },
+    {
+      "id": "M34",
+      "file": "bcbcti.py",
+      "description": "intent self-approval",
+      "outcome": "KILLED",
+      "seconds": 2.03,
+      "suite_tail": "1 failed, 227 passed in 1.51s"
+    }
+  ]
+}
