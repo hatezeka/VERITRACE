@@ -1,0 +1,183 @@
+{
+  "schema": "veritrace.mec05.performance-results/1",
+  "scope": "isolated laboratory measurements; not production performance requirements (none are approved)",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_count": 2,
+    "postgresql": "PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "db_pool_size": 8,
+    "process_max_rss_mib": 81.1
+  },
+  "workloads": [
+    {
+      "workload": "W3 evidence association",
+      "definition": "associate 20 evidence items (64 KiB) with one examination",
+      "operations": 20,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 9.617,
+        "p95": 10.714,
+        "max": 11.394,
+        "mean": 9.701
+      },
+      "throughput_ops_per_s": 103.06,
+      "wall_s": 0.211,
+      "python_peak_alloc_mib": 0.32
+    },
+    {
+      "workload": "W1 forensic record processing",
+      "definition": "5 runs of veritrace.examine/v1 over 20 x 64 KiB inputs (hash, type, statistics, manifest and signature check, observations, report artifact, provenance)",
+      "operations": 5,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 360.645,
+        "p95": 388.664,
+        "max": 388.664,
+        "mean": 339.626
+      },
+      "throughput_ops_per_s": 2.94,
+      "wall_s": 1.698,
+      "evidence_per_s": 58.9,
+      "python_peak_alloc_mib": 1.34
+    },
+    {
+      "workload": "W2 case retrieval",
+      "definition": "50 examination detail reads (scope, runs, findings, derived, history)",
+      "operations": 50,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 10.256,
+        "p95": 12.248,
+        "max": 17.108,
+        "mean": 10.588
+      },
+      "throughput_ops_per_s": 94.44,
+      "wall_s": 0.53,
+      "python_peak_alloc_mib": 0.19
+    },
+    {
+      "workload": "W4 provenance graph insertion",
+      "definition": "300 derived_from edges appended to one growing chain (each with an atomic cycle check over the reachable region)",
+      "operations": 300,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 4.822,
+        "p95": 7.015,
+        "max": 10.848,
+        "mean": 5.056
+      },
+      "throughput_ops_per_s": 197.72,
+      "wall_s": 1.518,
+      "python_peak_alloc_mib": 0.08
+    },
+    {
+      "workload": "W4b cycle refusal on a long chain",
+      "definition": "10 cycle-closing edges against the 300-edge chain",
+      "operations": 10,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 131.96,
+        "p95": 180.1,
+        "max": 180.1,
+        "mean": 139.559
+      },
+      "throughput_ops_per_s": 7.17,
+      "wall_s": 1.396,
+      "refused": 10,
+      "python_peak_alloc_mib": 0.97
+    },
+    {
+      "workload": "W5 provenance traversal",
+      "definition": "20 bounded projections from the chain head (depth 64)",
+      "operations": 20,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 83.264,
+        "p95": 87.58,
+        "max": 90.677,
+        "mean": 79.044
+      },
+      "throughput_ops_per_s": 12.65,
+      "wall_s": 1.582,
+      "result": [
+        [
+          "PARTIAL",
+          65
+        ]
+      ],
+      "python_peak_alloc_mib": 0.82
+    },
+    {
+      "workload": "W6 custody transitions",
+      "definition": "25 items x (propose, approve, record) under SM-07 with integrity re-hash and provenance linkage",
+      "operations": 75,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 5.874,
+        "p95": 10.922,
+        "max": 15.809,
+        "mean": 7.033
+      },
+      "throughput_ops_per_s": 142.15,
+      "wall_s": 0.528,
+      "python_peak_alloc_mib": 1.02
+    },
+    {
+      "workload": "W7 concurrent custody requests",
+      "definition": "5 rounds x 8 approved competing successors of one head recorded simultaneously",
+      "operations": 40,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 71.977,
+        "p95": 106.093,
+        "max": 117.107,
+        "mean": 69.846
+      },
+      "throughput_ops_per_s": 36.72,
+      "wall_s": 1.09,
+      "outcomes": {
+        "RECORDED": 5,
+        "CONFLICT": 35,
+        "ERROR": 0
+      },
+      "invariant": "exactly one RECORDED per round",
+      "python_peak_alloc_mib": 1.83
+    },
+    {
+      "workload": "W8 audit retrieval",
+      "definition": "30 filtered audit projections (custody prefix, 200 rows) plus one full hash-chain verification",
+      "operations": 30,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 4.871,
+        "p95": 7.05,
+        "max": 8.637,
+        "mean": 5.087
+      },
+      "throughput_ops_per_s": 90.8,
+      "wall_s": 0.331,
+      "audit_entries": 830,
+      "chain_verification_s": 0.176,
+      "chain_valid": true,
+      "python_peak_alloc_mib": 1.44
+    },
+    {
+      "workload": "W9 verification-package generation",
+      "definition": "10 signed v1 packages (64 KiB originals)",
+      "operations": 10,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 19.686,
+        "p95": 20.467,
+        "max": 20.467,
+        "mean": 19.68
+      },
+      "throughput_ops_per_s": 50.81,
+      "wall_s": 0.197,
+      "python_peak_alloc_mib": 0.56
+    }
+  ],
+  "failures_total": 0
+}

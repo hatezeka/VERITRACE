@@ -1,0 +1,871 @@
+{
+ "clean_install": {
+  "applied": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "fingerprint": {
+   "columns": 189,
+   "constraints": 142,
+   "functions": 5,
+   "indexes": 43,
+   "policies": 16,
+   "sha256": "4bbc7a807d0c3bfa34a4128e0767f4df69da5999fe9a22491eca7db03ae65be1",
+   "triggers": 16
+  },
+  "reapplied": [],
+  "status": {
+   "applied": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "current": true,
+   "drift": [],
+   "head": 6
+  }
+ },
+ "inventory": {
+  "guard_functions": [
+   {
+    "proname": "append_only_guard",
+    "prosecdef": false,
+    "public_exec": false
+   },
+   {
+    "proname": "custody_action_guard",
+    "prosecdef": false,
+    "public_exec": false
+   },
+   {
+    "proname": "custody_chain_guard",
+    "prosecdef": false,
+    "public_exec": false
+   },
+   {
+    "proname": "forensic_assignment_guard",
+    "prosecdef": false,
+    "public_exec": false
+   },
+   {
+    "proname": "forensic_examination_guard",
+    "prosecdef": false,
+    "public_exec": false
+   }
+  ],
+  "keyref": {
+   "columns": [
+    "key_id",
+    "algorithm",
+    "public_key",
+    "purpose",
+    "policy",
+    "state",
+    "created_at"
+   ],
+   "policies": [
+    {
+     "cmd": "INSERT",
+     "policyname": "keyref_owner_register"
+    },
+    {
+     "cmd": "SELECT",
+     "policyname": "keyref_public_read"
+    }
+   ],
+   "runtime_update": false
+  },
+  "runtime_role": {
+   "rolbypassrls": false,
+   "rolcreatedb": false,
+   "rolcreaterole": false,
+   "rolsuper": false
+  },
+  "tables": {
+   "custody_action": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, corrects_action_id) REFERENCES vt.custody_action(tenant_id, action_id)",
+      "name": "custody_action_tenant_id_corrects_action_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, evidence_id) REFERENCES vt.evidence(tenant_id, evidence_id)",
+      "name": "custody_action_tenant_id_evidence_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "custody_action_tenant_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, predecessor_id) REFERENCES vt.custody_action(tenant_id, action_id)",
+      "name": "custody_action_tenant_id_predecessor_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, recipient_id) REFERENCES vt.principal(tenant_id, principal_id)",
+      "name": "custody_action_tenant_id_recipient_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, requested_by) REFERENCES vt.principal(tenant_id, principal_id)",
+      "name": "custody_action_tenant_id_requested_by_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "custody_action_guarded"
+    ],
+    "update_columns": [
+     "authorized_at",
+     "dispute_conflict_id",
+     "disputed_at",
+     "recorded_at",
+     "recorded_by",
+     "state"
+    ]
+   },
+   "custody_approval": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, action_id) REFERENCES vt.custody_action(tenant_id, action_id)",
+      "name": "custody_approval_tenant_id_action_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, approver_id) REFERENCES vt.principal(tenant_id, principal_id)",
+      "name": "custody_approval_tenant_id_approver_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "custody_approval_tenant_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "custody_approval_append_only"
+    ],
+    "update_columns": []
+   },
+   "custody_chain": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, evidence_id) REFERENCES vt.evidence(tenant_id, evidence_id)",
+      "name": "custody_chain_tenant_id_evidence_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "custody_chain_tenant_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, head_action_id) REFERENCES vt.custody_action(tenant_id, action_id)",
+      "name": "custody_chain_tenant_id_head_action_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "custody_chain_guarded"
+    ],
+    "update_columns": [
+     "closed",
+     "head_action_id",
+     "head_revision",
+     "holder_id",
+     "storage_location",
+     "updated_at"
+    ]
+   },
+   "derived_artifact": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, examination_id) REFERENCES vt.forensic_examination(tenant_id, examination_id)",
+      "name": "derived_artifact_tenant_id_examination_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "derived_artifact_tenant_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, run_id) REFERENCES vt.forensic_run(tenant_id, run_id)",
+      "name": "derived_artifact_tenant_id_run_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "derived_artifact_append_only"
+    ],
+    "update_columns": []
+   },
+   "forensic_assignment": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, examination_id) REFERENCES vt.forensic_examination(tenant_id, examination_id)",
+      "name": "forensic_assignment_tenant_id_examination_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "forensic_assignment_tenant_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, principal_id) REFERENCES vt.principal(tenant_id, principal_id)",
+      "name": "forensic_assignment_tenant_id_principal_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "forensic_assignment_guarded"
+    ],
+    "update_columns": [
+     "revoked_at",
+     "revoked_by"
+    ]
+   },
+   "forensic_examination": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "forensic_examination_tenant_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "forensic_examination_guarded"
+    ],
+    "update_columns": [
+     "revision",
+     "status"
+    ]
+   },
+   "forensic_finding": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, examination_id) REFERENCES vt.forensic_examination(tenant_id, examination_id)",
+      "name": "forensic_finding_tenant_id_examination_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "forensic_finding_tenant_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "forensic_finding_append_only"
+    ],
+    "update_columns": []
+   },
+   "forensic_observation": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, evidence_id) REFERENCES vt.evidence(tenant_id, evidence_id)",
+      "name": "forensic_observation_tenant_id_evidence_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "forensic_observation_tenant_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, run_id) REFERENCES vt.forensic_run(tenant_id, run_id)",
+      "name": "forensic_observation_tenant_id_run_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "forensic_observation_append_only"
+    ],
+    "update_columns": []
+   },
+   "forensic_run": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, examination_id) REFERENCES vt.forensic_examination(tenant_id, examination_id)",
+      "name": "forensic_run_tenant_id_examination_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "forensic_run_tenant_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "forensic_run_append_only"
+    ],
+    "update_columns": []
+   },
+   "forensic_scope_item": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, evidence_id) REFERENCES vt.evidence(tenant_id, evidence_id)",
+      "name": "forensic_scope_item_tenant_id_evidence_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, examination_id) REFERENCES vt.forensic_examination(tenant_id, examination_id)",
+      "name": "forensic_scope_item_tenant_id_examination_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "forensic_scope_item_tenant_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "forensic_scope_item_append_only"
+    ],
+    "update_columns": []
+   },
+   "forensic_status_event": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, examination_id) REFERENCES vt.forensic_examination(tenant_id, examination_id)",
+      "name": "forensic_status_event_tenant_id_examination_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "forensic_status_event_tenant_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "forensic_status_event_append_only"
+    ],
+    "update_columns": []
+   },
+   "forensic_timeline": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, examination_id) REFERENCES vt.forensic_examination(tenant_id, examination_id)",
+      "name": "forensic_timeline_tenant_id_examination_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "forensic_timeline_tenant_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "forensic_timeline_append_only"
+    ],
+    "update_columns": []
+   },
+   "prov_conflict": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "prov_conflict_tenant_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "prov_conflict_append_only"
+    ],
+    "update_columns": []
+   },
+   "prov_conflict_review": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, conflict_id) REFERENCES vt.prov_conflict(tenant_id, conflict_id)",
+      "name": "prov_conflict_review_tenant_id_conflict_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "prov_conflict_review_tenant_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "prov_conflict_review_append_only"
+    ],
+    "update_columns": []
+   },
+   "prov_edge": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id, evidence_node_id) REFERENCES vt.prov_node(tenant_id, node_id)",
+      "name": "prov_edge_tenant_id_evidence_node_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "prov_edge_tenant_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, source_node_id) REFERENCES vt.prov_node(tenant_id, node_id)",
+      "name": "prov_edge_tenant_id_source_node_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, target_node_id) REFERENCES vt.prov_node(tenant_id, node_id)",
+      "name": "prov_edge_tenant_id_target_node_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "prov_edge_append_only"
+    ],
+    "update_columns": []
+   },
+   "prov_node": {
+    "force_rls": true,
+    "foreign_keys": [
+     {
+      "definition": "FOREIGN KEY (tenant_id) REFERENCES vt.tenant(tenant_id)",
+      "name": "prov_node_tenant_id_fkey",
+      "tenant_bound": true
+     },
+     {
+      "definition": "FOREIGN KEY (tenant_id, subject_node_id) REFERENCES vt.prov_node(tenant_id, node_id)",
+      "name": "prov_node_tenant_id_subject_node_id_fkey",
+      "tenant_bound": true
+     }
+    ],
+    "policies": [
+     {
+      "cmd": "ALL",
+      "policyname": "tenant_isolation",
+      "qual": "(tenant_id = vt.current_tenant())",
+      "roles": "{public}",
+      "with_check": "(tenant_id = vt.current_tenant())"
+     }
+    ],
+    "public_grants": 0,
+    "rls": true,
+    "runtime_privileges": {
+     "DELETE": false,
+     "INSERT": true,
+     "REFERENCES": false,
+     "SELECT": true,
+     "TRIGGER": false,
+     "TRUNCATE": false,
+     "UPDATE": false
+    },
+    "tenant_id_not_null": true,
+    "triggers": [
+     "prov_node_append_only"
+    ],
+    "update_columns": []
+   }
+  }
+ },
+ "migration_0006_sha256": "b0dc5e0a44f5d557ef55911994a6fea872ad29670629a065069a40ab088d3360",
+ "migrations": [
+  {
+   "name": "foundation",
+   "sha256": "8e0491185d3b9e0c58c6ae5c9cc61225e2653950af22f7c58da988919550c75c",
+   "version": 1
+  },
+  {
+   "name": "upstream_kind",
+   "sha256": "0e4e89b82c628ec59595e832e09298cd130ba673d0a050d6577bad331f6c5ac9",
+   "version": 2
+  },
+  {
+   "name": "chain_binding",
+   "sha256": "d4a56ee52833cc2855adee17545ddad9816e38a716da31e1d11e7b2656b160ba",
+   "version": 3
+  },
+  {
+   "name": "admin_lookup_grant",
+   "sha256": "ab04bec1832b1b21e3eadef972b4610e8fe20fd89e432fec7fca35ee1920d2d3",
+   "version": 4
+  },
+  {
+   "name": "registry_requalification",
+   "sha256": "57f5aa1cec6801e9fe327ba85713ae0d35d7dd38d44fbef8f2987b454f70952e",
+   "version": 5
+  },
+  {
+   "name": "forensics_provenance_custody",
+   "sha256": "b0dc5e0a44f5d557ef55911994a6fea872ad29670629a065069a40ab088d3360",
+   "version": 6
+  }
+ ],
+ "schema": "veritrace.mec05-db-qualification/v1",
+ "summary": {
+  "failures": [],
+  "force_rls_tables": 16,
+  "foreign_keys": 42,
+  "status": "PASS",
+  "tables": 16
+ },
+ "upgrade_from_mec04_02": {
+  "applied": [
+   6
+  ],
+  "baseline_applied": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "data_preserved": true,
+  "drift_after_ledger_tamper": "DETECTED: migration drift detected: changed=[6] unknown=[]",
+  "fingerprint": {
+   "columns": 189,
+   "constraints": 142,
+   "functions": 5,
+   "indexes": 43,
+   "policies": 16,
+   "sha256": "4bbc7a807d0c3bfa34a4128e0767f4df69da5999fe9a22491eca7db03ae65be1",
+   "triggers": 16
+  },
+  "fingerprint_equals_clean_install": true,
+  "historical_ledger_unchanged": true,
+  "reapplied": []
+ }
+}

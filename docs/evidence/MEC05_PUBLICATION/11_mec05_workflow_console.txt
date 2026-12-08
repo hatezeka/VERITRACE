@@ -1,0 +1,37 @@
+[PASS] M1 ready with migrations current: expected=200 CURRENT observed=200 CURRENT
+[PASS] login lab-alpha/forensic: expected=200 observed=200
+[PASS] login lab-alpha/forensic-2: expected=200 observed=200
+[PASS] login lab-alpha/custodian: expected=200 observed=200
+[PASS] login lab-alpha/custodian-2: expected=200 observed=200
+[PASS] login lab-alpha/auditor: expected=200 observed=200
+[PASS] login lab-bravo/forensic: expected=200 observed=200
+[PASS] M2 unseen evidence accepted and sealed: expected=201 observed=201
+[PASS] M3 examination created; replay is idempotent: expected=201/200 same id observed=201/200
+[PASS] M4 evidence associated, examination RUNNING: expected=RUNNING observed=RUNNING
+[PASS] M5 read-only run: digest, type, manifest, embedded time: expected=VALID/PNG/VALID/png-tIME-utc observed=VALID/PNG/VALID/png-tIME-utc
+[PASS] M6 reproduction of the run: expected=REPRODUCED observed=REPRODUCED
+[PASS] M7 derived artifact separately identified: expected=201 own digest observed=201
+[PASS] M8 finding recorded as an assertion: expected=201 DECLARED observed=201 DECLARED
+[PASS] M9 timeline revision published: expected=201 observed=201
+[PASS] M10 unassigned examiner and other tenant see nothing: expected=404/404 observed=404/404
+[PASS] M11 independent review closes the examination: expected=examiner refused / REVIEWED observed=404/REVIEWED
+[PASS] M12 export digest independently recomputed: expected=1c674f207771d315034a09237117b5ec0d1c379886eb32cead78a835c6c0a105 observed=1c674f207771d315034a09237117b5ec0d1c379886eb32cead78a835c6c0a105
+[PASS] M13 custody established (SM-07, separate approver): expected=self 403 / RECORDED observed=403/RECORDED
+[PASS] M14 recipient accepted the handover: expected=holder forensic, chain 2 observed=forensic, 2
+[PASS] M15 stale predecessor refused: expected=409 CUSTODY_CONFLICT observed=409 CUSTODY_CONFLICT
+[PASS] M16 independent custody check (never VERIFIED): expected=INCONCLUSIVE exit 2, all VALID but authenticity observed=INCONCLUSIVE exit 2
+[PASS] M17 provenance: derived artifact -> original: expected=COMPLETE with original observed=COMPLETE
+[PASS] M18 custody chain present in the provenance graph: expected=2 custody nodes observed=2
+[PASS] M19 invalid assertion refused with engine reason: expected=422 SELF_REFERENCE observed=422 SELF_REFERENCE
+[PASS] M20 Engine G snapshot check of the tenant graph: expected=VALID observed=VALID
+[PASS] M21 denied custody attempt is in the audit projection: expected=>=1 observed=1
+[PASS] M22 [TEST DOUBLE] no Registry or chain write by MEC05: expected=0 writes observed=0
+{
+  "steps": 28,
+  "failures": 0,
+  "evidence_id": "59db0ff6-37c5-41a3-a776-7316bd852b99",
+  "examination_id": "ffaffab3-e378-4488-b66b-29d68def14a7",
+  "batch_anchoring": false,
+  "statement": "Synthetic evidence; no Registry or chain write is part of this workflow."
+}
+exit=0

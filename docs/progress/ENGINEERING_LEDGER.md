@@ -122,3 +122,14 @@ implementation; PD-04.
 | Mutation testing | COMPLETED | 10 mutants | 10 killed |
 | Regression | COMPLETED | `MEC05_REGRESSION_RESULTS.json` | 502/502; E2E 42/42; UI 26/26; recovery 14/14; single-TAR 35/35 |
 | Phase acceptance P19–P21 | NOT_VERIFIED | — | independent validation (EXP-07, BB-09/12, P36/P38) pending |
+
+### MEC05.PUBLICATION
+
+| Task | Status | Evidence | Result |
+|---|---|---|---|
+| Identity and baseline verification | COMPLETED | report §1 | tested `9ba1ee17` → final `c24fdda4`, which differs only in ENTITY_COVERAGE; published product tree `8e0b1d30` |
+| Decision mapping | COMPLETED | decision register | §4.1–4.7 → OD-MEC05-01..04, 06, 07; OD-MEC05-05 open; CC-1..CC-4 reported |
+| Database qualification | COMPLETED (lab) | `13_db_qualification.json` | PASS after DR-09 |
+| Regression on exact commit | COMPLETED | `MEC05_PUBLICATION_REGRESSION_RESULTS.json` | 502/502 and all auxiliary gates |
+| Concurrent integration | COMPLETED | `MEC05_CONCURRENT_INTEGRATION_MATRIX.json` | F04 patch conflict in api.py; MEC04.03, SOC-CTI.01 and MEC06 unpublished |
+| Publication | COMPLETED | report §10 | non-force push to the dedicated branch only |

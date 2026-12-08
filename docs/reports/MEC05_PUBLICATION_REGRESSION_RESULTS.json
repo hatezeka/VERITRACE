@@ -1,0 +1,295 @@
+{
+ "schema": "veritrace.mec05.publication-regression-results/1",
+ "date_utc": "2026-12-08",
+ "original_baseline": {
+  "commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+  "product_tree": "dfb7b9c4973a6e4ac2344c5374614d3c76848a21"
+ },
+ "mec05_tested_product_tree": "9ba1ee172b1405f975c217be442cab2cd34c6e8a",
+ "mec05_final_candidate_product_tree": "c24fdda463c5ac03c9718135a2768593ec560b78",
+ "publication_candidate": {
+  "commit": "8b6b5c1a954a167aba0dce967a119eb0f5e4fccf",
+  "tree": "083d354233cb3c02d32b20df60882772649e16c4",
+  "product_tree": "8e0b1d30f4c337f2517955dfb2d3954c28a2ac37",
+  "difference_from_c24fdda4": [
+   "docs/ENTITY_COVERAGE.md (DR-08)",
+   "scripts/mec05_db_qualification.py (new)",
+   "src/veritrace/custody.py (assurance.record_signature)",
+   "src/veritrace/migrations/0006_forensics_provenance_custody.sql (DR-09 trigger)",
+   "tests/test_mec05_database.py (guard-trigger assertion)",
+   "tests/ui/console_walkthrough.mjs (custody check also requires UNSIGNED)",
+   "web/app.js (UNSIGNED and pending-review labels)"
+  ],
+  "note": "The publication commit adds only files outside product/ on top of this commit; its product tree must equal 8e0b1d30 (verified after commit, see MEC05_PUBLICATION_REPORT.md)."
+ },
+ "execution": "git clone of the local repository into /tmp/pub5 and checkout of the exact candidate commit (clean, no uncommitted files); every gate below ran from that clone against the isolated PostgreSQL 16.15 laboratory cluster and the labelled TEST DOUBLE upstream.",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu_count": 2,
+  "postgresql": "PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+  "db_pool_size": 8,
+  "process_max_rss_mib": 81.1
+ },
+ "runs": [
+  {
+   "id": "R1",
+   "command": "cd product && PYTHONPATH=src python3 -m pytest -q tests --junitxml=\u2026",
+   "tests": 502,
+   "passed": 502,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0,
+   "exit_code": 0,
+   "composition": {
+    "baseline_mec04_02": 315,
+    "engine_g_upstream_vendored": 86,
+    "mec05": 101,
+    "mec05_breakdown": {
+     "custody": 21,
+     "forensics": 28,
+     "provenance": 12,
+     "http": 5,
+     "database": 5,
+     "mutation": 10,
+     "verifier": 12,
+     "security_fixes": 8
+    }
+   },
+   "evidence": [
+    "01_pytest_console.txt",
+    "01_pytest_junit.xml"
+   ]
+  },
+  {
+   "id": "R2",
+   "command": "scripts/lab-up.sh fresh --double",
+   "exit_code": 0,
+   "migrations_applied": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "evidence": [
+    "02_lab_up.txt"
+   ]
+  },
+  {
+   "id": "R3",
+   "command": "PYTHONPATH=src python3 scripts/e2e_workflow.py --credentials $LAB_DIR/credentials.json --trust $LAB_DIR/trust.json --out E2E --registry-control http://127.0.0.1:26061",
+   "steps": 42,
+   "passed": 42,
+   "failed": 0,
+   "exit_code": 0,
+   "evidence": [
+    "03_e2e_console.txt",
+    "E2E/"
+   ]
+  },
+  {
+   "id": "R4",
+   "command": "node tests/ui/console_walkthrough.mjs $LAB_DIR/credentials.json UI",
+   "checks": 26,
+   "passed": 26,
+   "failed": 0,
+   "exit_code": 0,
+   "evidence": [
+    "04_ui_console.txt",
+    "UI/"
+   ]
+  },
+  {
+   "id": "R5",
+   "command": "PYTHONPATH=src VERITRACE_ENV_FILE=$LAB_DIR/app.env python3 scripts/recovery_demo.py --credentials $LAB_DIR/credentials.json --out RECOVERY",
+   "steps": 14,
+   "passed": 14,
+   "failed": 0,
+   "exit_code": 0,
+   "evidence": [
+    "05_recovery_console.txt",
+    "RECOVERY/"
+   ]
+  },
+  {
+   "id": "R6",
+   "command": "PYTHONPATH=src VERITRACE_ENV_FILE=$LAB_DIR/app.env python3 scripts/e2e_workflow.py --require-genuine \u2026",
+   "expected_exit": 3,
+   "exit_code": 3,
+   "evidence": [
+    "06_require_genuine_guard.txt"
+   ]
+  },
+  {
+   "id": "R7",
+   "command": "PYTHONPATH=src VERITRACE_ENV_FILE=$LAB_DIR/app.env python3 -m veritrace audit verify --tenant lab-alpha",
+   "exit_code": 0,
+   "result": "valid true, 107 entries",
+   "evidence": [
+    "07_admin_cli_audit_verify.txt"
+   ]
+  },
+  {
+   "id": "R8",
+   "command": "PYTHONPATH=src python3 scripts/keccak_qualification.py --out KECCAK_QUALIFICATION.json",
+   "vectors": 92,
+   "all_passed": true,
+   "exit_code": 0,
+   "evidence": [
+    "08_keccak_qualification_console.txt",
+    "KECCAK_QUALIFICATION.json"
+   ]
+  },
+  {
+   "id": "R9",
+   "command": "VERITRACE_BATCH_ANCHORING=false scripts/lab-up.sh fresh --double; PYTHONPATH=src python3 scripts/e2e_workflow.py --credentials \u2026 --trust \u2026 --out E2E_NO_BATCH",
+   "steps": 35,
+   "passed": 35,
+   "failed": 0,
+   "exit_code": 0,
+   "double_writes": {
+    "tar_posts": 1,
+    "tar_puts": 0,
+    "transactions": 1
+   },
+   "evidence": [
+    "09a_lab_up_no_batch.txt",
+    "09_e2e_no_batch_console.txt",
+    "09b_single_tar_double_writes.txt",
+    "E2E_NO_BATCH/"
+   ]
+  },
+  {
+   "id": "R10",
+   "command": "python3 negative_case_mapping.py 01_pytest_junit.xml",
+   "cases": 23,
+   "all_passed": true,
+   "unique_tests": 35,
+   "evidence": [
+    "10_negative_case_mapping.json",
+    "negative_case_mapping.py"
+   ]
+  },
+  {
+   "id": "R11",
+   "command": "PYTHONPATH=src python3 scripts/mec05_workflow.py --credentials $LAB_DIR/credentials.json --out MEC05_WORKFLOW --registry-control http://127.0.0.1:26061 (single-TAR lab)",
+   "steps": 28,
+   "passed": 28,
+   "failed": 0,
+   "exit_code": 0,
+   "registry_writes_by_mec05": 0,
+   "custody_check": {
+    "disposition": "INCONCLUSIVE",
+    "exit_code": 2,
+    "verified": false
+   },
+   "evidence": [
+    "11_mec05_workflow_console.txt",
+    "MEC05_WORKFLOW/"
+   ]
+  },
+  {
+   "id": "R12",
+   "command": "PYTHONPATH=src VERITRACE_ENV_FILE=$LAB_DIR/app.env python3 scripts/mec05_performance.py --credentials $LAB_DIR/credentials.json --out MEC05_PERFORMANCE_RAW.json",
+   "workloads": 10,
+   "failures": 0,
+   "exit_code": 0,
+   "evidence": [
+    "12_performance_console.txt",
+    "MEC05_PERFORMANCE_RAW.json"
+   ]
+  },
+  {
+   "id": "R13",
+   "command": "PYTHONPATH=src python3 scripts/mec05_db_qualification.py 13_db_qualification.json",
+   "status": "PASS",
+   "tables": 16,
+   "force_rls_tables": 16,
+   "foreign_keys": 42,
+   "failures": [],
+   "exit_code": 0,
+   "migration_0006_sha256": "b0dc5e0a44f5d557ef55911994a6fea872ad29670629a065069a40ab088d3360",
+   "evidence": [
+    "13_db_qualification_console.txt",
+    "13_db_qualification.json"
+   ]
+  },
+  {
+   "id": "R14",
+   "command": "git rev-parse <commit>:<path> for the five vendored Engine G files against abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "identical": 5,
+   "different": 0,
+   "evidence": [
+    "14_engine_g_byte_identity.txt"
+   ]
+  },
+  {
+   "id": "R15",
+   "name": "mutation tests (inside R1)",
+   "mutants": 10,
+   "killed": 10,
+   "survived": 0
+  }
+ ],
+ "auxiliary_inventories_note": "E2E 42, UI 26, recovery 14, single-TAR 35, Keccak 92, negatives 23, MEC05 workflow 28 and mutation 10 overlap with or sit outside the 502 automated tests and are not added to 502. The 23 negatives and the 10 mutants are themselves pytest cases inside the 502.",
+ "test_adjustments_reviewed": [
+  {
+   "test": "test_registry_requalification.test_upgrade_from_published_mec04_01_applies_0005_only",
+   "change": "discovery limited to <= 5 inside try/finally; no assertion removed",
+   "review": "ACCEPTABLE: preserves the 0005-only claim; 0006 has its own upgrade test"
+  },
+  {
+   "test": "test_registry_requalification.test_historical_migrations_0001_to_0004_are_byte_identical",
+   "change": "'0005 is the last migration' now compares migrations below 0006",
+   "review": "ACCEPTABLE: hash and name checks of 0001-0004 unchanged"
+  },
+  {
+   "test": "tests/ui/console_walkthrough.mjs 'unconnected section labelled'",
+   "change": "targets DASH-05 because DASH-04 is connected",
+   "review": "ACCEPTABLE: assertion text unchanged"
+  },
+  {
+   "test": "tests/ui/console_walkthrough.mjs 'custody recorded with holder, approver and recorder shown' (MEC05 check)",
+   "change": "MEC05.PUBLICATION: also requires the UNSIGNED label",
+   "review": "STRENGTHENED"
+  },
+  {
+   "test": "test_mec05_database.test_upgrade_from_published_mec04_02_applies_0006_only (MEC05 test)",
+   "change": "MEC05.PUBLICATION: asserts every MEC05 table has a guard trigger",
+   "review": "STRENGTHENED (DR-09)"
+  }
+ ],
+ "performance_note": "Measurements of one isolated 2-vCPU laboratory run; not SLAs, not capacity claims. MEC05 figures (Xeon 2.10 GHz) are preserved in MEC05_PERFORMANCE_RESULTS.json; these publication figures come from a different host CPU (2.30 GHz).",
+ "performance_p50_ms": {
+  "W3": 9.617,
+  "W1": 360.645,
+  "W2": 10.256,
+  "W4": 4.822,
+  "W4b": 131.96,
+  "W5": 83.264,
+  "W6": 5.874,
+  "W7": 71.977,
+  "W8": 4.871,
+  "W9": 19.686
+ },
+ "concurrency": {
+  "W7": {
+   "RECORDED": 5,
+   "CONFLICT": 35,
+   "ERROR": 0
+  },
+  "invariant": "exactly one RECORDED per round",
+  "tests": [
+   "test_competing_authorized_transfers_record_exactly_one",
+   "test_concurrent_recording_never_yields_two_successors[8]",
+   "test_same_action_recorded_concurrently_is_idempotent",
+   "test_idempotent_proposal_replay_and_conflicting_reuse",
+   "test_approval_replay_and_expiry",
+   "test_rollback_leaves_no_partial_transition"
+  ]
+ },
+ "genuine_external_writes": 0
+}

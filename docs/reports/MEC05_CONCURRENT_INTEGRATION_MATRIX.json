@@ -1,0 +1,168 @@
+{
+ "schema": "veritrace.mec05.concurrent-integration-matrix/1",
+ "date_utc": "2026-12-08",
+ "mec05": {
+  "branch": "feature/veritrace-mec05-forensics-provenance-custody",
+  "base": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+  "candidate_commit": "8b6b5c1a954a167aba0dce967a119eb0f5e4fccf",
+  "product_tree": "8e0b1d30f4c337f2517955dfb2d3954c28a2ac37",
+  "migration_head": "0006_forensics_provenance_custody.sql",
+  "migration_0006_sha256": "b0dc5e0a44f5d557ef55911994a6fea872ad29670629a065069a40ab088d3360"
+ },
+ "method": "git ls-remote origin (authoritative), fetch of each published branch, path-level comparison of every MEC05-changed path against each branch (blob differs from b70c1af), reading the published handoffs, and `git apply --check` of the published F04 patch on a scratch clone of the MEC05 candidate. Unpublished work is not assumed.",
+ "remote_refs_observed": {
+  "main": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "feature/veritrace-v0-foundation": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "claude/hopeful-ramanujan-wxxgeb": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+  "feature/veritrace-security-hardening": "8dd8114a4f86de2c3372a22775e127b529de1d2e",
+  "feature/veritrace-frontend": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+  "research/veritrace-mathematics": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+  "research/veritrace-ml": "800250447c86967e711d4b4567a7fdda19d49846",
+  "research/veritrace-nlp": "0326e45d7c8f8890481ac0e22102191027b1074c",
+  "research/veritrace-llm": "8f69be1a5da6fe73ef46114d6f62912f1ac5cae9",
+  "claude/gifted-faraday-x2pid0": "567c80bb4bc4d697328452c3ce2e17d22b201dd7",
+  "claude/kind-franklin-cn3oby": "a5db5bdf5f2714149a639dceedc87f16fea3ce04",
+  "claude/nice-dirac-5rvncf": "d9cf9f6be93987403505fb8195ddc8d611214b82",
+  "claude/peaceful-ptolemy-gzlkhz": "3339d8b9a01c52b6d999aaa2bf4568354d331b83",
+  "feature/veritrace-mec05-forensics-provenance-custody": "absent before publication"
+ },
+ "shared_documentation_overlap": "Every published branch carries its own docs/progress/PROGRESS.md and BLOCKERS.md (and MEC04 lineage branches ENGINEERING_LEDGER.md). MEC05 appends to these files; integration must merge the appended sections by hand and keep every entry.",
+ "workstreams": [
+  {
+   "id": "MEC04.03",
+   "subject": "negative-verifier correction",
+   "published": false,
+   "branch": null,
+   "accessible": false,
+   "overlapping_files": "unknown (unpublished). Likely candidates by subject: product/src/veritrace_verify/*, product/src/veritrace/registry/*, product/tests/test_*verif*",
+   "semantic_dependencies": {
+    "independent_verification": "MEC05 adds veritrace_verify/custody.py and a custody-check subcommand in veritrace_verify/cli.py; a verifier correction touching cli.py will conflict textually",
+    "migration_sequence": "if MEC04.03 adds a migration it must be 0007 or later (0006 is MEC05)",
+    "acceptance": "the 23 negative cases (N01-N23) must be re-mapped after MEC04.03; MEC05 preserved them 23/23"
+   },
+   "integration_order": "MEC04.03 is a correction of the MEC04 line; integrate it before or with MEC05 and re-run the 23-negative mapping"
+  },
+  {
+   "id": "F04-INT-01",
+   "subject": "security hardening patch",
+   "published": true,
+   "branch": "feature/veritrace-security-hardening",
+   "head": "8dd8114a4f86de2c3372a22775e127b529de1d2e",
+   "base": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+   "patch": "security/f04/patches/F04-INT-01_product_hardening.patch",
+   "patch_sha256": "ec9b6225c894660d95697f103476f2af850fcbb29d764ba9a6082da443db63b0",
+   "branch_file_overlap_with_mec05": [],
+   "branch_paths": "docs/evidence/F04 (34), docs/security/F04 (15), security/f04 (24); no product/ file is changed on the branch",
+   "patch_files": [
+    "product/src/veritrace/identity.py",
+    "product/src/veritrace/strictjson.py (new)",
+    "product/src/veritrace/api.py",
+    "product/src/veritrace/errors.py",
+    "product/src/veritrace/storage.py"
+   ],
+   "patch_overlap_with_mec05": [
+    "product/src/veritrace/api.py"
+   ],
+   "apply_check_on_mec05_candidate": "FAILED for api.py hunk @@ -27 (import line and safe-detail keys: MEC05 already adds 'reason' and 'witness'); identity.py, errors.py, storage.py and strictjson.py apply cleanly (git apply --3way reports clean for identity.py and storage.py). Do not force; merge by hand keeping both.",
+   "semantic_dependencies": {
+    "request_parsing": "all 13 JSON-bodied MEC05 routes use api.json_body and inherit F04 strict JSON, 415 media-type and early 413 once integrated; the MEC05 console and scripts send application/json; empty-body POSTs (record, decline) return {} before the media-type check",
+    "error_detail": "safe_detail must keep MEC05 'reason' and 'witness' and F04 'reason' (union)",
+    "vault_access": "REQUIRED CHANGE: ForensicService._read_original uses Path.stat()/Path.read_bytes() after store.resolve(), bypassing F04 _open_regular (symlink, FIFO and special-file refusal). On integration route it through the F04 opener (or store.read_verified). custody._integrity uses store.verify and forensics derived content uses store.read_verified, which F04 hardens.",
+    "test_interaction": "test_mec05_security_fixes uses a keyring whose objects/staging/packages directories are symlinks; F04 O_NOFOLLOW applies to the final component only, so this should hold, but must be re-run",
+    "signing_key_state": "F04 KEY-REQ-01 (refuse non-ACTIVE or wrong-purpose vt.keyref) is satisfied by MEC05 Keyring.require_registered; PD-04 still open",
+    "authentication": "F04 throttling and bounded scrypt change login behaviour (429); MEC05 tests log in many principals - re-run the full suite",
+    "migration_sequence": "F04 MIG-REQ-02 proposes an optional forward-only '0006' role setting; 0006 is taken by MEC05, so it must become 0007+",
+    "deployment": "ENV-REQ-01: PostgreSQL >= 16.16 (CVE-2026-120154, F04-DEP-01); MEC05 was qualified on 16.15 in the isolated lab only",
+    "open_follow_up": "F04-GW-01 (strictjson in registry/gateway.py) was 'left to MEC05' and is NOT done in MEC05"
+   },
+   "integration_order": "apply F04-INT-01 by hand on the MEC05 tree, fix _read_original, run 502 + F04 44 + mutation + E2E/UI/recovery"
+  },
+  {
+   "id": "F01",
+   "subject": "mathematical engines (Engine G source, OD-G governance)",
+   "published": true,
+   "branch": "research/veritrace-mathematics",
+   "head": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+   "branch_file_overlap_with_mec05": [],
+   "semantic_dependencies": {
+    "engine_g": "MEC05 vendors veritrace_c02 __init__/common/graph byte-identical from this exact commit; any later Engine G change must be re-vendored byte-identical and re-run the 86 upstream tests, the 3 differential seeds and mutation G4",
+    "open_decisions": "OD-G-1..6 remain open and need F01 governance; OD-MEC05-06 product bounds are separate from OD-G-5"
+   },
+   "integration_order": "independent; re-vendor only on a new F01 publication"
+  },
+  {
+   "id": "F02",
+   "subject": "AI prototypes (ML B01, NLP B02, LLM B03)",
+   "published": true,
+   "branches": {
+    "research/veritrace-ml": "800250447c86967e711d4b4567a7fdda19d49846",
+    "research/veritrace-nlp": "0326e45d7c8f8890481ac0e22102191027b1074c",
+    "research/veritrace-llm": "8f69be1a5da6fe73ef46114d6f62912f1ac5cae9"
+   },
+   "branch_file_overlap_with_mec05": [],
+   "semantic_dependencies": {
+    "provenance": "ENT-ML_RESULT, ENT-NLP_RESULT, ENT-LLM_RESULT are deferred; MEC05 provenance has no AI node types and Engine G OD-G-1 endpoint sets would need extension for analytical-result lineage",
+    "forensics": "AI output must never be stored as a tool observation or examiner finding; it would be a separate attributed assertion",
+    "separation": "ML, NLP and LLM stay distinct"
+   },
+   "integration_order": "later phase; no MEC05 dependency"
+  },
+  {
+   "id": "SOC-CTI.01",
+   "subject": "SOC/CTI engineering",
+   "published": false,
+   "branch": null,
+   "accessible": false,
+   "overlapping_files": "unknown (unpublished)",
+   "semantic_dependencies": {
+    "provenance": "MEC05 supports EVENT and INCIDENT node types and reports/correlates_with edges; ENT-EVENT, ENT-ALERT, ENT-INCIDENT, ENT-CTI are deferred",
+    "incident": "case assignment and closure (M15/P25) belong to SOC; MEC05 examinations must be linked, not re-implemented",
+    "migration_sequence": "0007+",
+    "shared_routes": "/api/v1/provenance/* is MEC05's; SOC routes must not reuse /api/v1/forensics/examinations as cases"
+   },
+   "integration_order": "after MEC05"
+  },
+  {
+   "id": "F03",
+   "subject": "React frontend",
+   "published": "PARTIAL: no F03 record is published; the published React base is Package A (A01-A04) on feature/veritrace-frontend",
+   "branch": "feature/veritrace-frontend",
+   "head": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+   "branch_file_overlap_with_mec05": [],
+   "semantic_dependencies": {
+    "adapter": "prototypes/frontend/src/data/adapters/types.ts DataAdapter (A02 ForensicMethods: listEvidence, getEvidence, listProjections, getProjection, listCustody, getCustodyTimeline, listIncidents, getIncident) over synthetic fixtures; a production adapter must call the MEC05 routes",
+    "vocabulary": "CustodyEventVM.action uses ACQUIRED/SEALED/ACCESS_FOR_ANALYSIS/TRANSFER_RELEASE/TRANSFER_RECEIPT/HOLD_APPLIED/CORRECTION; MEC05 uses ESTABLISH/TRANSFER/EXAMINATION_HANDOVER/RETURN/STORAGE_ASSIGNMENT/CLOSE/CORRECTION - pass MEC05 labels through (the VM allows string), never translate TRANSFER into TRANSFER_RECEIPT",
+    "assurance": "transfer.receipt must be 'UNKNOWN' with receiptRef null (PD-02); signature.outcome must be UNSIGNED/INCONCLUSIVE with keyRef null (PD-04)",
+    "incidents": "listIncidents/getIncident have no MEC05 backend and must return 'unavailable' (ENT-INCIDENT deferred)",
+    "projections": "GraphProjectionVM.category 'CASE' must not be used for an examination; MEC05 projections are node-rooted",
+    "states": "ViewResult partial must carry Engine G PARTIAL truncation reasons"
+   },
+   "integration_order": "after MEC05 publication; contract tests per adapter method"
+  },
+  {
+   "id": "MEC06",
+   "subject": "next master engineering continuation",
+   "published": false,
+   "branch": null,
+   "accessible": false,
+   "overlapping_files": "unknown",
+   "semantic_dependencies": {
+    "base": "must start from the published MEC05 commit (or the integrated candidate), not from b70c1af",
+    "migration_sequence": "0007+",
+    "open_items": "OD-MEC05-05, CC-1..CC-4, PD-02, PD-04, OD-G-1..6"
+   },
+   "integration_order": "not started (directive: do not begin MEC06)"
+  }
+ ],
+ "semantic_dependency_axes_mec05_side": {
+  "authentication": "unchanged by MEC05 (identity.py untouched); demo principals forensic-2 and custodian-2 added in cli.py",
+  "authorization": "permissions.py +11 operations on CAP-09-01, CAP-09-02, CAP-10-01, CAP-10-02, CAP-11-01",
+  "request_parsing": "api.json_body (shared)",
+  "vault_access": "storage.resolve/verify/read_verified/writer/commit (shared)",
+  "signing_key_state": "keys.Keyring.require_registered (new), evidence.seal and packages call it",
+  "independent_verification": "veritrace_verify/custody.py (new), veritrace_verify/cli.py custody-check (shared)",
+  "migration_sequence": "0001-0005 byte-identical to b70c1af; 0006 is MEC05",
+  "audit": "audit.append unchanged; api.list_audit gains filters; denied actions committed in separate transactions",
+  "shared_routes": "api.py appends *api_forensics.ROUTES; /api/v1/forensics/*, /api/v1/provenance/*, /api/v1/custody/*, /api/v1/evidence/{id}/custody"
+ }
+}

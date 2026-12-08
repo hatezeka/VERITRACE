@@ -136,3 +136,18 @@ product capabilities in the isolated laboratory.
 
 **Status.** P19, P20 and P21 are **not accepted**. US-M11-002 is blocked by PD-02. No commit or push was made.
 [MEC05 report](../reports/MEC05_ENGINEERING_REPORT.md) · [Handoff](../handoff/MEC05_INTEGRATION_HANDOFF.md)
+
+**MEC05.PUBLICATION** published MEC05 without force to the dedicated branch
+`feature/veritrace-mec05-forensics-provenance-custody`. The qualified commit is `8b6b5c1` (product tree `8e0b1d30`); the base is `b70c1af`.
+
+- **Corrections made during publication.** Each is recorded append-only in the
+  [decision register](../reports/MEC05_DEVELOPER_DECISION_REGISTER.md):
+  - `forensic_status_event` gets an append-only trigger (DR-09). Migration 0006 is now `b0dc5e0a…3360`.
+  - Entities are 26 of 52 = 20 implemented + 6 partial (DR-08).
+  - The console now labels unsigned custody records and examinations pending review.
+- **Regression on a clean clone of the exact commit:** 502/502, E2E 42/42, UI 26/26, recovery 14/14, single-TAR 35/35,
+  MEC05 workflow 28/28, Keccak 92, negatives 23/23, mutation 10/10, DB qualification PASS.
+- **Status.** Developer decisions §4.1–4.7 are mapped to OD-MEC05-01..04, 06 and 07 and conditionally accepted.
+  OD-MEC05-05 and OD-G-1..6 remain OPEN. No acceptance status changed: P19, P20 and P21 are NOT_ACCEPTED.
+
+[Publication report](../reports/MEC05_PUBLICATION_REPORT.md) · [Master handoff](../handoff/MEC05_MASTER_INTEGRATION_HANDOFF.md)

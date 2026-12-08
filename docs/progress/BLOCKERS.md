@@ -112,3 +112,16 @@ adds no new workspace blocker.
 - **Phase ownership.** Incident case assignment and closure belong to P25 (M15).
 - **Open decisions.** OD-G-1 to OD-G-6 (Engine G) and OD-MEC05-01 to OD-MEC05-07 (product readings) need approval.
 - **Publication.** The MEC05 branch is local and uncommitted. Publication needs separate authorization.
+
+**MEC05.PUBLICATION** keeps every blocker above visible and adds the following items:
+
+- **Canonical conflicts CC-1 to CC-4.** See the decision register:
+  - SM-07 "Worker" versus US-M11-001 "named executor";
+  - no canonical ESTABLISH or recovery authority;
+  - recipient recording is not receipt attestation;
+  - an examination is not an incident case.
+- **OD-MEC05-05.** Approval validity is OPEN.
+- **Integration with F04-INT-01.** The published patch does not apply cleanly to MEC05 (`api.py`). In addition,
+  `ForensicService._read_original` must adopt F04's hardened vault opener. F04-GW-01 is still open.
+- **F04-DEP-01.** PostgreSQL 16.15 (CVE-2026-120154) also applies to the MEC05 laboratory.
+- **Publication.** No longer a blocker: MEC05 is published to its dedicated branch. It is not merged and no pull request was opened.
