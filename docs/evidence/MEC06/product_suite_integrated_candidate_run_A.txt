@@ -1,0 +1,32 @@
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 43%]
+........................................................................ [ 57%]
+....................................................................F... [ 71%]
+........................................................................ [ 86%]
+......................................................................   [100%]
+=================================== FAILURES ===================================
+___________________ test_examination_digest_mutant_is_killed ___________________
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...8733f', 'custodian': 'c57e7865-8ba7-479d-8308-86f07c06bbc3', 'orgadmin': '7c0c7da6-2d71-4066-93b0-d314bb79275c', ...}}}
+services = <veritrace.api.Services object at 0x7fd807f0fa10>
+
+    def test_examination_digest_mutant_is_killed(lab_env, services):
+        """F1: the recipe's SHA-256 comparison inverted."""
+>       assert inv_tamper_detected_by_examination(services)
+E       assert False
+E        +  where False = inv_tamper_detected_by_examination(<veritrace.api.Services object at 0x7fd807f0fa10>)
+
+tests/test_mec05_mutation.py:241: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"ts": "2026-12-08T17:54:54.994+00:00", "level": "INFO", "logger": "veritrace.worker", "msg": "work processed", "correlation_id": "work-bfaffa63-ea03-4d7b-ba20-817f53987cd6-1", "fields": {"kind": "SEAL_EVIDENCE", "disposition": "COMPLETED", "note": "SEALED", "recovered": false}}
+{"ts": "2026-12-08T17:54:55.001+00:00", "level": "INFO", "logger": "veritrace.worker", "msg": "work processed", "correlation_id": "work-4a67c0c5-9cfc-4987-b7e0-9cf328b57a61-106", "fields": {"kind": "SEAL_BATCH", "disposition": "COMPLETED", "note": "f27c8ef9-03bf-41a3-9c37-9df116142f33", "recovered": false}}
+{"ts": "2026-12-08T17:54:55.027+00:00", "level": "INFO", "logger": "veritrace.worker", "msg": "work processed", "correlation_id": "work-53d38f02-b3c0-453c-97e2-9b1402856ddb-1", "fields": {"kind": "REGISTRY_COMMIT", "disposition": "COMPLETED", "note": "VERIFIED_INTEGRITY", "recovered": false}}
+------------------------------ Captured log call -------------------------------
+INFO     veritrace.worker:logs.py:65 work processed
+INFO     veritrace.worker:logs.py:65 work processed
+INFO     veritrace.worker:logs.py:65 work processed
+=========================== short test summary info ============================
+FAILED tests/test_mec05_mutation.py::test_examination_digest_mutant_is_killed
+1 failed, 501 passed in 172.36s (0:02:52)
+exit=1
