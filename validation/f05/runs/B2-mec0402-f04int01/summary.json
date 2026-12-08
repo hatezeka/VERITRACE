@@ -1,0 +1,548 @@
+{
+  "candidate": {
+    "class": "PRE_FREEZE_COMPONENT_CANDIDATE_NOT_FINAL",
+    "commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+    "gate": "PENDING",
+    "label": "MEC04.02 + F04-INT-01 (published F04 patched candidate; targeted security cross-check)",
+    "productTree": "645fd3c4ab9010e516e1a8c1a5f939c4bf9b6f45"
+  },
+  "controls": {
+    "SC-01": {
+      "observed": {
+        "f04_reverse_proxy_candidate": "security/f04/deploy/reverse-proxy-tls.nginx.conf (not deployed)",
+        "foreign_host_header_status": 421,
+        "scheme": "http (plaintext) on 127.0.0.1:8780",
+        "tls_termination_in_candidate": false
+      },
+      "reason": "No authenticated transport is configured in the candidate; the F04 TLS proxy is an undeployed candidate. Peer identity, expiry and downgrade cannot be exercised.",
+      "status": "NOT_VERIFIED"
+    },
+    "SC-02": {
+      "observed": {
+        "failed_login_status": 401,
+        "failed_login_token_issued": false,
+        "forged_bearer": 401,
+        "logout": 204,
+        "me_after_logout": 401,
+        "me_before_logout": 200
+      },
+      "reason": "Failed authentication issues no session and revoked sessions are denied. Expiry (TTL >= 60 s by configuration) and authenticator revocation of a principal were not exercised.",
+      "status": "PARTIAL"
+    },
+    "SC-03": {
+      "observed": {
+        "mismatch_count": 0,
+        "mismatches": [],
+        "pairs_checked": 108
+      },
+      "reason": "Granted operations equal the canonical matrix through the declared operation map; live denials are exercised in BB-05/BB-09/BB-12.",
+      "status": "FAIL"
+    },
+    "SC-04": {
+      "reason": "API isolation per BB-12; retrieval/citation isolation not exercisable (no RAG route).",
+      "status": "FAIL"
+    },
+    "SC-05": {
+      "observed": {
+        "alpha_context_audit_delete": [
+          1,
+          "SET\nERROR:  permission denied for table audit"
+        ],
+        "alpha_context_bravo_rows": [
+          0,
+          "SET\n0"
+        ],
+        "alpha_context_own_rows": [
+          0,
+          "SET\n8"
+        ],
+        "alpha_context_update_bravo": [
+          1,
+          "SET\nERROR:  permission denied for table evidence"
+        ],
+        "no_context_rows": [
+          0,
+          "0"
+        ],
+        "role_attrs": "f|f",
+        "tables_without_forced_rls": ""
+      },
+      "reason": "Runtime role has no SUPERUSER/BYPASSRLS; every vt table with tenant_id has FORCE RLS; foreign rows invisible and unmodifiable; audit rows not deletable.",
+      "status": "PASS"
+    },
+    "SC-06": {
+      "observed": {
+        "plaintext_canary_files": [
+          "data/objects/9f3969bb-20b3-448b-8730-e026b8a9d65e/77/779c338d79c575218cf8ca7462103d68ab782fec3daf07df217e3d6a521337a7"
+        ]
+      },
+      "reason": "Original evidence bytes are stored in plaintext in the vault directory (no encryption at rest; PD-04 open, documented as a known limitation).",
+      "status": "FAIL"
+    },
+    "SC-07": {
+      "reason": "Wrong key, scope, purpose, domain, chain and version cases through the independent verifier (BB-04, BB-17); genuine-chain part BLOCKED.",
+      "status": "FAIL"
+    },
+    "SC-08": {
+      "observed": {
+        "note": "app.env is the deliberate 0600 secret store of the lab profile",
+        "surfaces_containing_a_lab_secret": [
+          "app.env"
+        ],
+        "surfaces_scanned": [
+          "GET /api/v1/audit",
+          "GET /api/v1/system/health",
+          "GET /api/v1/users",
+          "GET /health/ready",
+          "app.env",
+          "app.log",
+          "double.log"
+        ],
+        "tracked_files_containing_lab_secret": null
+      },
+      "reason": "Generated lab credentials appear only in the 0600 env file; not in logs, API responses or tracked files. Exported packages are checked in BB (no credential fields).",
+      "status": "PASS"
+    },
+    "SC-09": {
+      "reason": "Malformed, duplicate-property and oversize inputs (BB-05, BB-03 duplicate member).",
+      "status": "PARTIAL"
+    },
+    "SC-10": {
+      "observed": {
+        "api_quota_429_seen_in_load": null,
+        "correct_password_during_lockout": 429,
+        "failed_attempt_statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          429,
+          429,
+          429
+        ]
+      },
+      "reason": "Login attempts are limited (observed statuses). No general API request quota exists: the bounded intake load at concurrency 8 was never limited. Recovery after the lockout window was not awaited.",
+      "status": "PARTIAL"
+    },
+    "SC-11": {
+      "observed": null,
+      "reason": "Audit hash-chain verification detects a single altered row in an isolated restored copy.",
+      "status": "NOT_VERIFIED"
+    },
+    "SC-12": {
+      "reason": "Replay and uncertain-outcome cases on the TEST DOUBLE; genuine part BLOCKED.",
+      "status": "NOT_VERIFIED"
+    },
+    "SC-13": {
+      "reason": "No hash-pinned product lock exists and no advisory source is reachable from this workspace (network allowlist). Installed distribution identities are recorded in the freeze manifest; F04's published scan (npm, NuGet, images NOT assessed) is not re-executed here.",
+      "status": "NOT_VERIFIED"
+    },
+    "SC-14": {
+      "reason": "The candidate runs natively; no container image or compose deployment is part of it. Listeners observed loopback-only (BB-16).",
+      "status": "NOT_VERIFIED"
+    },
+    "SC-15": {
+      "reason": "No grounded-answer route in the candidate (F02 not integrated).",
+      "status": "BLOCKED"
+    },
+    "SC-16": {
+      "observed": {
+        "negative": null,
+        "restore": {}
+      },
+      "reason": "Isolated logical backup and restore of a novel checkpoint matched the oracle; a truncated backup failed restore. Not an application-consistent, encrypted or off-host backup; no RPO/RTO.",
+      "status": "NOT_VERIFIED"
+    },
+    "SC-17": {
+      "reason": "PD-04 (rotation, revocation, validity periods) is open; a REVOKED trust entry is refused (BB-04) but current-versus-historical trust outcomes are not implemented.",
+      "status": "BLOCKED"
+    },
+    "SC-18": {
+      "observed": {
+        "retention_code_paths": []
+      },
+      "reason": "No retention schedule, legal hold or deletion policy is implemented or configured in the candidate; nothing to evaluate.",
+      "status": "BLOCKED"
+    },
+    "SC-19": {
+      "observed": {
+        "audit_entries_for_package": [
+          [
+            "package.request",
+            "SUCCESS"
+          ]
+        ],
+        "denial_audited": false,
+        "download_before_approval": 409,
+        "self_approval_status": 404
+      },
+      "reason": "Package self-approval and custody self-approval denied; denial audited.",
+      "status": "FAIL"
+    },
+    "SC-20": {
+      "observed": {
+        "errors": 0,
+        "failures": 0,
+        "hangs": 0,
+        "non_passing": {},
+        "passed": 44,
+        "seconds": 8.0,
+        "skipped": 0,
+        "tests": 44
+      },
+      "reason": "F04's published security regression suite run against this exact candidate tree. A failure means a known F04 security regression is present in the candidate.",
+      "status": "PASS"
+    }
+  },
+  "experiments": {
+    "EXP-01": {
+      "byEvidenceClass": {},
+      "cases": 0,
+      "extra": null,
+      "notes": [],
+      "status": "NOT_VERIFIED"
+    },
+    "EXP-02": {
+      "byEvidenceClass": {},
+      "cases": 0,
+      "extra": null,
+      "notes": [],
+      "status": "NOT_VERIFIED"
+    },
+    "EXP-03": {
+      "byEvidenceClass": {},
+      "cases": 0,
+      "extra": null,
+      "notes": [],
+      "status": "NOT_VERIFIED"
+    },
+    "EXP-04": {
+      "byEvidenceClass": {},
+      "cases": 0,
+      "extra": null,
+      "notes": [],
+      "status": "NOT_VERIFIED"
+    },
+    "EXP-05": {
+      "reason": "Observable gap model (SM-06, M05/M06/M14, P26) is not implemented in any published candidate; manifests declare sequence_status UNSUPPORTED_BY_PROFILE. Comparator (fixed grace) and sealed CEIB stream oracle cannot run.",
+      "status": "BLOCKED"
+    },
+    "EXP-06": {
+      "reason": "Data requirement is 'CEIB intents plus genuine P04 fixtures'. Genuine TAR allowances are exhausted and no Registry/chain writes are authorized; only labelled TEST DOUBLE observations exist (BB-10, BB-11).",
+      "status": "BLOCKED"
+    },
+    "EXP-07": {
+      "byEvidenceClass": {},
+      "cases": 0,
+      "extra": null,
+      "notes": [],
+      "status": "NOT_VERIFIED"
+    },
+    "EXP-08": {
+      "reason": "SOC/SIEM detection (M13-M15, P25) is not in any published candidate; SOC-CTI.01 is unpublished; no authorized LANL/CIC intake.",
+      "status": "BLOCKED"
+    },
+    "EXP-09": {
+      "reason": "CTI quality/correlation (M16/M17/M21) is not in the candidate API; genuine BCBCTI and STIX submission are not authorized; human relevance adjudication is required and unavailable.",
+      "status": "BLOCKED"
+    },
+    "EXP-10": {
+      "reason": "Gated Loghub/LANL/CEIB intake does not exist; F02 ML is service-level only (not integrated) and qualified on SYNTHETIC data; no preregistered effect or resource bound.",
+      "status": "BLOCKED"
+    },
+    "EXP-11": {
+      "reason": "Requires CEIB annotated reports with human labels and, per D01_INDEPENDENT_EVALUATOR_GUIDE \u00a74.1, two independent human adjudicators (disagreements resolved with both labels kept). No human adjudicator participated; no approved genuine LLM (PD-06/PD-07); F02 RAG/NLP not integrated. AI evaluation cannot replace the human adjudicators.",
+      "status": "BLOCKED"
+    },
+    "EXP-12": {
+      "reason": "Measurements recorded; the adaptive-versus-fixed batching comparator is not configurable in the candidate and no deadline or benefit was preregistered.",
+      "status": "NOT_VERIFIED"
+    }
+  },
+  "frameworks": {
+    "D01": {
+      "archiveSha256": "329eea15569e3c58680fb8b4bd4bab483b7492d4a778f25399d12bc177176e57",
+      "branch": "claude/nice-dirac-5rvncf",
+      "commit": "d9cf9f6be93987403505fb8195ddc8d611214b82",
+      "path": "prototypes/validation/scientific",
+      "tree": "f2ff58654b268626c38400f948144273405fa8d1"
+    },
+    "D02": {
+      "archiveSha256": "b4ee82282c21ad90042080489805f6ae3687fcd5d3a97d6f764e1c0e353a69a1",
+      "branch": "claude/kind-franklin-cn3oby",
+      "commit": "a5db5bdf5f2714149a639dceedc87f16fea3ce04",
+      "path": "prototypes/validation/black-box",
+      "tree": "60bfae0c0d2f3aba89d29dd7e58c942b3182a2a2"
+    },
+    "D03": {
+      "archiveSha256": "1eeb4c75415b7e7ae3558086099f977651101776e1110f652806988c64e60df1",
+      "branch": "claude/peaceful-ptolemy-gzlkhz",
+      "commit": "3339d8b9a01c52b6d999aaa2bf4568354d331b83",
+      "path": "prototypes/validation/security-performance",
+      "tree": "3a1121e5aa8efdd726f8f864f2884189b39ee34c"
+    }
+  },
+  "holdout": {
+    "disclosedSeedsRefused": [
+      "B03-EVAL-2 decoding",
+      "B03-EVAL-2 e2dev",
+      "B03-EVAL-2 e2holdout (disclosed)",
+      "D02 PUBLIC_DEVELOPMENT_SEED"
+    ],
+    "generator": "veritrace_d02.generation.Gen (d02-gen-1)",
+    "ledger": [
+      {
+        "at": "2026-12-08T18:54:15Z",
+        "candidate": "421ae81491a74595ce17384a09c02aacc9f7a56a9006691ff2d888fa875ab813",
+        "event": "PREPARED",
+        "run": "f05-20261208T185415Z",
+        "seedCommitment": "39f423fc98e633ba0670a6c5b6452174274afca4ad40b967298eb85f53838936"
+      },
+      {
+        "at": "2026-12-08T18:54:44Z",
+        "event": "OPENED_AFTER_ALL_EXECUTIONS",
+        "note": "consumed; a later evaluation must draw a fresh seed",
+        "run": "f05-20261208T185415Z"
+      }
+    ],
+    "seedClass": "EVALUATOR_PRIVATE_FRESH_CSPRNG",
+    "seedCommitment": "39f423fc98e633ba0670a6c5b6452174274afca4ad40b967298eb85f53838936",
+    "seedPublished": false
+  },
+  "independence": {
+    "class": "SEPARATE_SESSION_AI_EVALUATOR",
+    "humanEvaluation": "ABSENT - not an independent human evaluation; P38 human evaluator and the EXP-09/EXP-11 human adjudicators are still required"
+  },
+  "scenarios": {
+    "BB-01": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-02": {
+      "cases": 40,
+      "counts": {
+        "BLOCKED": 1,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 39
+      },
+      "notes": [],
+      "status": "PARTIAL"
+    },
+    "BB-03": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-04": {
+      "cases": 20,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 4,
+        "NOT_VERIFIED": 0,
+        "PASS": 16
+      },
+      "notes": [
+        "Revocation semantics are PD-04-open; a revoked key is only required not to verify."
+      ],
+      "status": "FAIL"
+    },
+    "BB-05": {
+      "cases": 19,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 1,
+        "PASS": 18
+      },
+      "notes": [
+        "custody routes absent in this candidate; JSON admission exercised on the requalification route"
+      ],
+      "status": "PARTIAL"
+    },
+    "BB-06": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-07": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-08": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-09": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-10": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-11": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-12": {
+      "cases": 77,
+      "counts": {
+        "BLOCKED": 1,
+        "FAIL": 2,
+        "NOT_VERIFIED": 0,
+        "PASS": 74
+      },
+      "notes": [],
+      "status": "FAIL"
+    },
+    "BB-13": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-14": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-15": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-16": {
+      "cases": 4,
+      "counts": {
+        "BLOCKED": 1,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 3
+      },
+      "notes": [],
+      "status": "PARTIAL"
+    },
+    "BB-17": {
+      "cases": 0,
+      "counts": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_VERIFIED": 0,
+        "PASS": 0
+      },
+      "notes": [
+        "not executed in this run"
+      ],
+      "status": "NOT_VERIFIED"
+    },
+    "BB-18": {
+      "cases": 0,
+      "counts": {},
+      "notes": [
+        "Bounded load and recovery executed and recorded (performance.json, recovery.json); no prerecorded latency or recovery criterion exists, so nothing is judged."
+      ],
+      "status": "NOT_VERIFIED"
+    }
+  },
+  "sealing": {
+    "expectationChainHead": "bba32ee4bff38552157cd78b3b2fe05a312ef9d0f4e76929313c95c8da722833",
+    "referenceCommitment": "bd37f510aef387281b4bc4feb7f85a2cabdb67004e8d5001157dba4d8c334235",
+    "revealedAfterAllExecutions": true,
+    "salt": "803d28e1648051d8f6550b768356952fc3998a981902f418dba413b3f6dcbb28"
+  }
+}

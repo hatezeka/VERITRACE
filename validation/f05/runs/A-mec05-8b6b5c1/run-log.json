@@ -1,0 +1,131 @@
+{
+  "finishedAt": "2026-12-08T18:26:43Z",
+  "harness": "f05-1",
+  "startedAt": "2026-12-08T18:13:20Z",
+  "steps": [
+    {
+      "at": "2026-12-08T18:13:26Z",
+      "rc": 0,
+      "step": "fresh-lab"
+    },
+    {
+      "error": "FileNotFoundError(2, 'No such file or directory')",
+      "ok": false,
+      "seconds": 0.0,
+      "step": "BB-16",
+      "trace": "Traceback (most recent call last):\n  File \"/home/claude/veritrace/validation/f05/f05/cli.py\", line 73, in step\n    r = fn(*args)\n  File \"/home/claude/veritrace/validation/f05/f05/bb/s_ops.py\", line 324, in bb16\n    ss = subprocess.run([\"ss\", \"-ltnH\"], capture_output=True, text=True).stdout.split(\"\\n\")\n         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/subprocess.py\", line 555, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/subprocess.py\", line 1040, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        pass_fds, cwd, env,\n                        ^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n                        gid, gids, uid, umask,\n                        ^^^^^^^^^^^^^^^^^^^^^^\n                        start_new_session, process_group)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/subprocess.py\", line 1992, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: 'ss'\n"
+    },
+    {
+      "ok": true,
+      "seconds": 9.5,
+      "step": "BB-01"
+    },
+    {
+      "ok": true,
+      "seconds": 7.8,
+      "step": "BB-02"
+    },
+    {
+      "ok": true,
+      "seconds": 4.4,
+      "step": "BB-03"
+    },
+    {
+      "ok": true,
+      "seconds": 4.1,
+      "step": "BB-04"
+    },
+    {
+      "ok": true,
+      "seconds": 0.6,
+      "step": "BB-05"
+    },
+    {
+      "ok": true,
+      "seconds": 1.9,
+      "step": "BB-08"
+    },
+    {
+      "ok": true,
+      "seconds": 2.7,
+      "step": "BB-17"
+    },
+    {
+      "ok": true,
+      "seconds": 0.3,
+      "step": "BB-06/07"
+    },
+    {
+      "ok": true,
+      "seconds": 1.1,
+      "step": "BB-09"
+    },
+    {
+      "ok": true,
+      "seconds": 1.4,
+      "step": "BB-12"
+    },
+    {
+      "ok": true,
+      "seconds": 0.0,
+      "step": "BB-13/14/15"
+    },
+    {
+      "ok": true,
+      "seconds": 5.3,
+      "step": "EXP-01"
+    },
+    {
+      "ok": true,
+      "seconds": 0.1,
+      "step": "EXP-02"
+    },
+    {
+      "ok": true,
+      "seconds": 0.2,
+      "step": "EXP-03"
+    },
+    {
+      "ok": true,
+      "seconds": 2.2,
+      "step": "EXP-04"
+    },
+    {
+      "ok": true,
+      "seconds": 1.3,
+      "step": "EXP-07"
+    },
+    {
+      "ok": true,
+      "seconds": 1.8,
+      "step": "SECURITY"
+    },
+    {
+      "ok": true,
+      "seconds": 24.2,
+      "step": "PERFORMANCE"
+    },
+    {
+      "ok": true,
+      "seconds": 73.4,
+      "step": "BB-10"
+    },
+    {
+      "ok": true,
+      "seconds": 63.2,
+      "step": "BB-11"
+    },
+    {
+      "error": "RuntimeError('login lab-alpha/forensic -> 500')",
+      "ok": false,
+      "seconds": 38.7,
+      "step": "RECOVERY",
+      "trace": "Traceback (most recent call last):\n  File \"/home/claude/veritrace/validation/f05/f05/cli.py\", line 73, in step\n    r = fn(*args)\n  File \"/home/claude/veritrace/validation/f05/f05/perf.py\", line 212, in run_recovery\n    body = ctx.c.call(\"GET\", f\"/api/v1/evidence/{eid}/content\", ctx.tok(\"forensic\"))\n                                                                ~~~~~~~^^^^^^^^^^^^\n  File \"/home/claude/veritrace/validation/f05/f05/bb/common.py\", line 49, in tok\n    self._tok[k] = self.c.login(self.creds, tenant, user)\n                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/claude/veritrace/validation/f05/f05/client.py\", line 55, in login\n    raise RuntimeError(f\"login {tenant}/{user} -> {r.status}\")\nRuntimeError: login lab-alpha/forensic -> 500\n"
+    },
+    {
+      "ok": true,
+      "seconds": 552.5,
+      "step": "SC-20"
+    }
+  ]
+}

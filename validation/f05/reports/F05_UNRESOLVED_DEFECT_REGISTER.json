@@ -1,0 +1,292 @@
+{
+  "schema": "veritrace.f05.defect-register/v1",
+  "reportedTo": "Master Engineering",
+  "evaluator": "F05 separate-session AI evaluator (not an independent human evaluation)",
+  "candidates": {
+    "MEC05": "8b6b5c1a954a167aba0dce967a119eb0f5e4fccf / product tree 8e0b1d30f4c337f2517955dfb2d3954c28a2ac37",
+    "MEC04.02+F04-INT-01": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef + ec9b6225... / product tree 645fd3c4ab9010e516e1a8c1a5f939c4bf9b6f45"
+  },
+  "statusVocabulary": "OPEN = reproduced on the named candidate and not fixed in any integrated tree",
+  "defects": [
+    {
+      "id": "DEF-F05-00",
+      "title": "No integrated release candidate exists",
+      "severity": "BLOCKER",
+      "candidates": [
+        "repository state 2026-12-08"
+      ],
+      "evidence": "reports/F05_CANDIDATE_FREEZE_MANIFEST.md section 1; F04 patch git apply --check fails on MEC05 api.py",
+      "expected": "One published integration commit containing MEC04.03, MEC05, F04-INT-01 (hand-merged), Engine G, F02 wiring, F03, SOC-CTI.01 and MEC06 as applicable, with its own integrated regression",
+      "observed": "Four sibling branches from b70c1af (MEC05, F04, F02, F03); MEC04.03, SOC-CTI.01 and MEC06 unpublished; F02 has no API routes or migration",
+      "affects": [
+        "P34",
+        "P36",
+        "P37",
+        "P38",
+        "all BB/EXP/SC final verdicts"
+      ],
+      "owner": "Master Engineering",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-01",
+      "title": "Ambiguous or invalid JSON bodies are accepted and persisted on state-changing routes",
+      "severity": "HIGH",
+      "candidates": [
+        "MEC05"
+      ],
+      "fixedIn": "F04-INT-01 on MEC04.02 only (run B3: all rejected with 400/415); not integrated with MEC05",
+      "reproduction": "Authenticate as lab-alpha custodian; publish one evidence item E. POST /api/v1/evidence/E/custody with Content-Type: application/json, Idempotency-Key: any, body {\"kind\":\"CLOSE\",\"kind\":\"ESTABLISH\",\"reason\":\"ten or more chars\"}. Observed 201 and a new ESTABLISH custody action (last value wins). Same with a NaN literal, 5000-level array nesting, or the same JSON sent as Content-Type text/plain.",
+      "expected": "400/415 and no state change (SC-09, BB-05)",
+      "observed": "201 and custody_actions +1 for each of duplicate-key, NaN, deep nesting and wrong media type",
+      "affects": [
+        "SC-09",
+        "BB-05",
+        "SC-20"
+      ],
+      "relatedIds": [
+        "F04-APP-04",
+        "F04-APP-05"
+      ],
+      "owner": "Master Engineering (integration of F04-INT-01 into MEC05 api.py json_body)",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-02",
+      "title": "Login with a duplicate-key body authenticates as the last username",
+      "severity": "HIGH",
+      "candidates": [
+        "MEC05"
+      ],
+      "fixedIn": "F04-INT-01 on MEC04.02 (run B3: 400)",
+      "reproduction": "POST /api/v1/auth/login, Content-Type application/json, body {\"tenant\":\"lab-alpha\",\"username\":\"forensic\",\"username\":\"auditor\",\"password\":<auditor password>}",
+      "expected": "400 (ambiguous identity rejected before authentication)",
+      "observed": "200 and a session token",
+      "affects": [
+        "SC-02",
+        "SC-09",
+        "BB-05"
+      ],
+      "relatedIds": [
+        "F04-APP-04"
+      ],
+      "owner": "Master Engineering",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-03",
+      "title": "Lone UTF-16 surrogate in a JSON body produces an unhandled 500",
+      "severity": "MEDIUM",
+      "candidates": [
+        "MEC05"
+      ],
+      "fixedIn": "F04-INT-01 on MEC04.02 (run B3: 400)",
+      "reproduction": "POST /api/v1/evidence/E/custody with body {\"kind\":\"ESTABLISH\",\"reason\":\"F05 lone \\ud800 surrogate\"}",
+      "expected": "400 with error.detail.reason",
+      "observed": "500 (unhandled error logged)",
+      "affects": [
+        "SC-09",
+        "BB-05"
+      ],
+      "owner": "Master Engineering",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-04",
+      "title": "Verifier reports a malformed manifest signature encoding as a trust-configuration error (exit 3, no report)",
+      "severity": "MEDIUM",
+      "candidates": [
+        "MEC05",
+        "MEC04.02+F04-INT-01"
+      ],
+      "reproduction": "Take any downloaded package; in manifest/manifest.sig.json set signature_hex to \"zz\" repeated 64 times (or append one hex digit). Re-seal the inventory (RFC 8785) and re-sign it with a package key present in the verifier trust file. Run: python -m veritrace_verify verify pkg.zip --trust trust.json --profile simulated-anchor --format json",
+      "expected": "A package verdict: FAILED (exit 1) or INCONCLUSIVE (exit 2) with manifest_signature INVALID/INDETERMINATE",
+      "observed": "exit 3 'trust configuration error', no report written; bytes.fromhex ValueError in core.py manifest-signature path is caught as a trust error",
+      "affects": [
+        "SC-07",
+        "BB-04",
+        "EXP-03"
+      ],
+      "owner": "Master Engineering (veritrace_verify core.py; P24 exit-code contract)",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-05",
+      "title": "Malformed-length Ed25519 signatures are INDETERMINATE (INCONCLUSIVE) rather than INVALID",
+      "severity": "ADVISORY",
+      "candidates": [
+        "MEC05",
+        "MEC04.02+F04-INT-01"
+      ],
+      "reproduction": "veritrace_math.signature.verify_ed25519(pub32, msg, sig63) -> INDETERMINATE/MALFORMED_INPUT; via the verifier a 63-byte manifest signature gives disposition INCONCLUSIVE (exit 2)",
+      "expected": "D01 oracle classifies a structurally invalid signature as INVALID; the catalog requires only non-acceptance",
+      "observed": "Never accepted (catalog criterion met), but exact-verdict agreement 200/240 (generated cases: all 40 short signatures INDETERMINATE) and 169/181 definite Wycheproof vectors (12 invalid vectors INDETERMINATE); a tampered package can read as 'inconclusive' instead of 'failed'",
+      "affects": [
+        "EXP-03",
+        "BB-04"
+      ],
+      "owner": "Master Engineering / P24 verdict vocabulary decision",
+      "status": "OPEN (decision)"
+    },
+    {
+      "id": "DEF-F05-06",
+      "title": "Verifier rejects JCS-equivalent manifest renderings, contrary to the BB-03 objective",
+      "severity": "LOW",
+      "candidates": [
+        "MEC05",
+        "MEC04.02+F04-INT-01"
+      ],
+      "reproduction": "Replace manifest/manifest.json in a package with a reordered/indented rendering of the same object (canonicalization identical); re-seal and re-sign the inventory with a trusted evaluator package key; verify with --profile simulated-anchor",
+      "expected": "BB-03: 'equivalent canonical JSON stays valid' (H_M = SHA-256(JCS(M)))",
+      "observed": "manifest_integrity INVALID (non-canonical bytes) and manifest_signature INVALID: H_M is computed over the presented bytes, not JCS(M). Fails closed; no invalid manifest accepted",
+      "affects": [
+        "BB-03",
+        "EXP-02"
+      ],
+      "owner": "Master Engineering + specification owner: canonicalize before hashing, or approve and record a strict-canonical-bytes package profile",
+      "status": "OPEN (decision)"
+    },
+    {
+      "id": "DEF-F05-07",
+      "title": "Refused package self-approval is not audited",
+      "severity": "MEDIUM",
+      "candidates": [
+        "MEC05 (run A3)",
+        "MEC04.02+F04-INT-01 (run B3)"
+      ],
+      "reproduction": "As lab-alpha custodian: POST /api/v1/evidence/E/packages -> P; POST /api/v1/packages/P/approve as the same custodian -> 404. As auditor: GET /api/v1/audit and filter resource_id == P",
+      "expected": "SC-19: self-approval denied and logged (a non-SUCCESS package.approve audit entry)",
+      "observed": "Denied (404) but no audit entry for the refused approval; custody self-approval denials are audited",
+      "affects": [
+        "SC-19",
+        "SC-11"
+      ],
+      "owner": "Master Engineering",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-08",
+      "title": "Vault read follows symlinks and blocks forever on a FIFO",
+      "severity": "HIGH",
+      "candidates": [
+        "MEC05"
+      ],
+      "fixedIn": "F04-INT-01 on MEC04.02 (F04 suite 44/44 in run B3); MEC05 ForensicService._read_original also needs _open_regular",
+      "reproduction": "F04 suite against MEC05: tests/test_f04_vault_archive.py::test_vault_read_refuses_a_planted_symlink FAILED; ::test_vault_read_refuses_a_non_regular_file never returns (HANG > 120 s)",
+      "expected": "Symlink/FIFO/special file -> UNAVAILABLE or integrity failure without blocking",
+      "observed": "Symlink followed; FIFO read blocks indefinitely",
+      "affects": [
+        "SC-20",
+        "SC-06",
+        "availability"
+      ],
+      "relatedIds": [
+        "F04-VLT-01",
+        "F04-VLT-02"
+      ],
+      "owner": "Master Engineering",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-09",
+      "title": "Login throttling race and unbounded concurrent password verification",
+      "severity": "MEDIUM",
+      "candidates": [
+        "MEC05"
+      ],
+      "fixedIn": "F04-INT-01 on MEC04.02 (run B3)",
+      "reproduction": "F04 suite against MEC05: test_concurrent_guessing_cannot_exceed_the_failure_limit, test_throttle_inflight_counts_against_limit, test_password_verification_concurrency_is_bounded, test_password_slot_exhaustion_is_refused_not_queued_forever, test_throttle_state_is_bounded_and_expires, test_throttle_key_is_unambiguous_and_fixed_size: FAILED",
+      "expected": "SC-10/SC-02 bounded, race-free limiting",
+      "observed": "6 F04 throttle/verification tests fail",
+      "affects": [
+        "SC-02",
+        "SC-10",
+        "SC-20"
+      ],
+      "relatedIds": [
+        "F04-APP-01",
+        "F04-APP-02",
+        "F04-APP-03"
+      ],
+      "owner": "Master Engineering",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-10",
+      "title": "Original evidence stored in plaintext (no encryption at rest)",
+      "severity": "HIGH",
+      "candidates": [
+        "MEC05",
+        "MEC04.02+F04-INT-01"
+      ],
+      "reproduction": "Submit evidence containing a unique canary; grep -r the canary under $LAB_DIR/data/objects",
+      "expected": "SC-06: no plaintext fixture readable outside the authorized path without a key",
+      "observed": "Canary found verbatim in data/objects/<tenant>/<prefix>/<sha256>",
+      "affects": [
+        "SC-06"
+      ],
+      "relatedIds": [
+        "PD-04",
+        "documented MEC03 limitation"
+      ],
+      "owner": "Developer decision (PD-04) + Master Engineering",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-11",
+      "title": "Evaluated PostgreSQL 16.15 predates the 16.16 security release",
+      "severity": "MEDIUM",
+      "candidates": [
+        "evaluation environment; developer lab reported 16.15 by F04"
+      ],
+      "reproduction": "SHOW server_version -> 16.15",
+      "expected": "PostgreSQL >= 16.16 (F04 ENV-REQ-01)",
+      "observed": "16.15",
+      "affects": [
+        "SC-13",
+        "deployment"
+      ],
+      "relatedIds": [
+        "F04-DEP-01"
+      ],
+      "owner": "Deployment / developer",
+      "status": "OPEN"
+    },
+    {
+      "id": "DEF-F05-12",
+      "title": "No general API request quota",
+      "severity": "LOW",
+      "candidates": [
+        "MEC05",
+        "MEC04.02+F04-INT-01"
+      ],
+      "reproduction": "Bounded closed-loop intake at concurrency 8 (60 requests): no 429",
+      "expected": "SC-10: controlled traffic above quota is limited (quota value not defined by any approved source)",
+      "observed": "Only login attempts are limited",
+      "affects": [
+        "SC-10"
+      ],
+      "owner": "Architecture (define quota) + Master Engineering",
+      "status": "OPEN (requires approved quota)"
+    }
+  ],
+  "harnessDefectsFoundAndCorrected": [
+    "Run A: BB-16 used `ss` (absent) -> /proc/net parsing",
+    "Run A: backup written into a 0700 directory unreachable by the postgres account -> evaluator-owned lab directory; dump/restore failures now abort",
+    "Run A2: SC-19 audit probe relied on server-side outcome filter -> client-side filter on resource and any non-success outcome",
+    "Run B: BB-12 used MEC05-only principal custodian-2 on MEC04.02 -> guarded",
+    "Run B2: BB-12 treated absent routes (405 on pre-MEC05 candidate) as failures -> recorded as NOT_VERIFIED"
+  ],
+  "evidenceRuns": {
+    "final": [
+      "runs/A3-mec05-8b6b5c1",
+      "runs/B3-mec0402-f04int01"
+    ],
+    "superseded": [
+      "runs/A-mec05-8b6b5c1",
+      "runs/A2-mec05-8b6b5c1",
+      "runs/B-mec0402-f04int01",
+      "runs/B2-mec0402-f04int01"
+    ]
+  }
+}
