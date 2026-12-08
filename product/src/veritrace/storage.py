@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import stat
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,8 +43,9 @@ class StagingWriter:
         self.store = store
         self.max_bytes = max_bytes
         self.path = store.staging / f"{uuid.uuid4()}.part"
-        self._fh = open(self.path, "xb")
-        os.chmod(self.path, 0o600)
+        # F04-VLT-02: created exclusively with mode 0600 (no umask window, never through a symlink).
+        fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+        self._fh = os.fdopen(fd, "wb")
         self._h = hashlib.sha256()
         self.size = 0
 
@@ -67,13 +69,43 @@ class StagingWriter:
         self.path.unlink(missing_ok=True)
 
 
-def _hash_file(path: Path) -> tuple[bytes, int]:
+def _open_regular(path: Path):
+    """F04-VLT-01: open a vault object for reading without following a symbolic link at the final path
+    component, and only if it is a regular file. A planted link or special file is an integrity failure.
+    O_NONBLOCK keeps a planted FIFO from blocking the open (it has no effect on regular files) and is
+    cleared once the descriptor is known to be a regular file."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+    except OSError as e:
+        if e.errno == getattr(os, "ELOOP", 40):
+            raise StorageIntegrityError(detail={"reason": "symbolic link"}) from e
+        raise
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise StorageIntegrityError(detail={"reason": "not a regular file"})
+    os.set_blocking(fd, True)
+    return os.fdopen(fd, "rb")
+
+
+def _hash_bounded(fh, expected_size: int) -> tuple[bytes, int]:
     h, n = hashlib.sha256(), 0
-    with open(path, "rb") as fh:
-        while chunk := fh.read(1 << 20):
-            h.update(chunk)
-            n += len(chunk)
+    while n <= expected_size:
+        chunk = fh.read(min(1 << 20, expected_size - n + 1))
+        if not chunk:
+            break
+        h.update(chunk)
+        n += len(chunk)
     return h.digest(), n
+
+
+def _read_verified_file(path: Path, expected_sha256: bytes, expected_size: int | None) -> bytes:
+    with _open_regular(path) as fh:
+        data = fh.read() if expected_size is None else fh.read(expected_size + 1)
+    if expected_size is not None and len(data) != expected_size:
+        raise StorageIntegrityError(detail={"reason": "stored length differs from the record"})
+    if hashlib.sha256(data).digest() != expected_sha256:
+        raise StorageIntegrityError(detail={"reason": "stored digest differs from the record"})
+    return data
 
 
 class ObjectStore:
@@ -106,10 +138,11 @@ class ObjectStore:
             os.fsync(dir_fd)
         finally:
             os.close(dir_fd)
-        os.chmod(dest, 0o400)
-        digest, size = _hash_file(dest)
-        if digest != staged.sha256 or size != staged.size:
-            raise StorageIntegrityError(detail={"expected": sha_hex, "observed": digest.hex()})
+        with _open_regular(dest) as original:
+            digest, size = _hash_bounded(original, staged.size)
+            if digest != staged.sha256 or size != staged.size:
+                raise StorageIntegrityError(detail={"reason": "stored content differs from staging"})
+            os.fchmod(original.fileno(), 0o400)
         return f"obj:{tenant_id}/{sha_hex}"
 
     def resolve(self, ref: str, tenant_id: str) -> Path:
@@ -118,17 +151,16 @@ class ObjectStore:
             raise StorageIntegrityError("storage reference outside tenant scope")
         return self._object_path(m.group(1), m.group(2))
 
-    def read_verified(self, ref: str, tenant_id: str, expected_sha256: bytes) -> bytes:
-        data = self.resolve(ref, tenant_id).read_bytes()
-        if hashlib.sha256(data).digest() != expected_sha256:
-            raise StorageIntegrityError(detail={"ref": ref})
-        return data
+    def read_verified(self, ref: str, tenant_id: str, expected_sha256: bytes, *, expected_size: int | None = None) -> bytes:
+        return _read_verified_file(self.resolve(ref, tenant_id), expected_sha256, expected_size)
 
     def verify(self, ref: str, tenant_id: str, expected_sha256: bytes, expected_size: int) -> bool:
         path = self.resolve(ref, tenant_id)
-        if not path.exists():
+        try:
+            with _open_regular(path) as fh:
+                digest, size = _hash_bounded(fh, expected_size)
+        except FileNotFoundError:
             return False
-        digest, size = _hash_file(path)
         return digest == expected_sha256 and size == expected_size
 
     # packages ---------------------------------------------------------------
@@ -139,8 +171,8 @@ class ObjectStore:
         with open(path, "xb") as fh:
             fh.write(data)
             fh.flush()
+            os.fchmod(fh.fileno(), 0o400)
             os.fsync(fh.fileno())
-        os.chmod(path, 0o400)
         return f"pkg:{tenant_id}/{package_id}.zip"
 
     def package_path(self, ref: str, tenant_id: str) -> Path:
@@ -148,6 +180,9 @@ class ObjectStore:
         if not m or m.group(1) != str(tenant_id):
             raise StorageIntegrityError("package reference outside tenant scope")
         return self.packages / m.group(1) / f"{m.group(2)}.zip"
+
+    def read_package_verified(self, ref: str, tenant_id: str, expected_sha256: bytes, expected_size: int) -> bytes:
+        return _read_verified_file(self.package_path(ref, tenant_id), expected_sha256, expected_size)
 
     def sweep_staging(self, older_than_seconds: int = 3600) -> int:
         """Remove abandoned staging files only (never committed objects)."""

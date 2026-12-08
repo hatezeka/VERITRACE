@@ -185,8 +185,8 @@ def inv_tamper_detected_by_examination(s) -> bool:
     path = stored_path(s, f.tenant_id, eid)
     data = path.read_bytes()
     os.chmod(path, 0o600)
-    path.write_bytes(data[:-1] + b"?")  # same length: only the digest comparison can detect it
     try:
+        path.write_bytes(data[:-1] + bytes((data[-1] ^ 1,)))  # always changes one bit at the same length
         run = s.forensics.run(f, xid, correlation_id="m")
         return [o for o in run["observations"] if o["kind"] == "SHA256_VERIFICATION"][0]["outcome"] == "INVALID"
     finally:

@@ -32,7 +32,9 @@ def test_migrations_0001_to_0005_are_byte_identical_to_mec04_02():
     for name, digest in HISTORICAL.items():
         assert hashlib.sha256((ROOT / "src/veritrace/migrations" / name).read_bytes()).hexdigest() == digest, name
     names = sorted(p.name for p in (ROOT / "src/veritrace/migrations").glob("0*.sql"))
-    assert names == sorted(HISTORICAL) + ["0006_forensics_provenance_custody.sql"]
+    assert names[:6] == sorted(HISTORICAL) + ["0006_forensics_provenance_custody.sql"]
+    assert hashlib.sha256((ROOT / "src/veritrace/migrations" / names[5]).read_bytes()).hexdigest() == \
+        "b0dc5e0a44f5d557ef55911994a6fea872ad29670629a065069a40ab088d3360"
 
 
 def _owner_db(lab_env):
@@ -44,16 +46,15 @@ def _owner_db(lab_env):
                           password=lab_env["secrets"]["VERITRACE_DB_OWNER_PASSWORD"])
 
 
-def test_upgrade_from_published_mec04_02_applies_0006_only(lab_env):
+def test_upgrade_from_published_mec04_02_applies_0006_only(lab_env, monkeypatch):
     from conftest import _psql
     from veritrace.db import migrate
     conn = _owner_db(lab_env)
-    real = migrate.discover
-    try:
-        migrate.discover = lambda: [m for m in real() if m.version <= 5]
+    published = migrate.discover()
+    with monkeypatch.context() as stage:
+        stage.setattr(migrate, "discover", lambda: [m for m in published if m.version <= 5])
         assert migrate.upgrade(conn) == [1, 2, 3, 4, 5]
-    finally:
-        migrate.discover = real
+    monkeypatch.setattr(migrate, "discover", lambda: [m for m in published if m.version <= 6])
     tid, pid, eid = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())
     conn.execute("BEGIN")
     conn.execute("SELECT set_config('veritrace.tenant_id', $1, true)", (tid,))
@@ -102,6 +103,36 @@ def test_upgrade_from_published_mec04_02_applies_0006_only(lab_env):
         migrate.upgrade(conn)
     conn.close()
     _psql("postgres", "DROP DATABASE IF EXISTS veritrace_upgrade WITH (FORCE)")
+
+
+def test_upgrade_from_mec05_preserves_legacy_records_and_applies_tenant_binding(lab_env, monkeypatch, tmp_path):
+    from veritrace import cli
+    from veritrace.db import migrate
+    from veritrace.keys import PURPOSES, Keyring
+
+    conn = _owner_db(lab_env)
+    published = migrate.discover()
+    with monkeypatch.context() as stage:
+        stage.setattr(migrate, "discover", lambda: [m for m in published if m.version <= 6])
+        assert migrate.upgrade(conn) == list(range(1, 7))
+        tenant_id = cli.create_tenant(conn, "retained", "Retained tenant")
+        _, legacy = cli.provision_lab_keys(conn, tmp_path, None)
+    assert migrate.upgrade(conn) == [7]
+    assert migrate.upgrade(conn) == []
+    assert migrate.status(conn)["current"]
+    assert str(conn.execute("SELECT vt.admin_tenant_by_slug('retained') AS id").one()["id"]) == tenant_id
+    _, tenant_keys = cli.provision_lab_keys(conn, tmp_path, tenant_id)
+    assert len(legacy) == len(tenant_keys) == len(PURPOSES)
+    assert not {k["key_id"] for k in legacy} & {k["key_id"] for k in tenant_keys}
+    assert Keyring(tmp_path).public_trust_entries() == legacy
+    cli._tx(conn, tenant_id)
+    assert conn.execute("SELECT count(*) AS n FROM vt.keyref").one()["n"] == 2 * len(PURPOSES)
+    assert conn.execute("SELECT count(*) AS n FROM vt.key_tenant_binding").one()["n"] == len(PURPOSES)
+    meta = conn.execute("SELECT relrowsecurity, relforcerowsecurity FROM pg_class "
+                        "WHERE oid = 'vt.key_tenant_binding'::regclass").one()
+    assert all(meta.values())
+    conn.execute("ROLLBACK")
+    conn.close()
 
 
 def _sqlstate(services, tenant_id, sql, *args) -> str:

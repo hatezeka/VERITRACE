@@ -52,21 +52,15 @@ def lab_env(tmp_path_factory):
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
         pytest.skip(f"cannot create disposable test database: {e}")
     from veritrace.db import migrate, pgwire
-    from veritrace.keys import Keyring, init_keys
     from veritrace import cli
     data = tmp_path_factory.mktemp("data")
     owner = pgwire.connect(host="127.0.0.1", port=55432, user="veritrace_owner", database=TEST_DB,
                            password=sec["VERITRACE_DB_OWNER_PASSWORD"])
     migrate.upgrade(owner)
-    init_keys(data)
-    cli._tx(owner)
-    for e in Keyring(data).public_trust_entries():
-        owner.execute("INSERT INTO vt.keyref (key_id, algorithm, public_key, purpose, policy) VALUES ($1,'Ed25519',$2,$3,$4)",
-                      (e["key_id"], bytes.fromhex(e["public_key_hex"]), e["purpose"], e["policy"]))
-    owner.execute("COMMIT")
     creds = {}
     for slug in ("t-alpha", "t-bravo"):
         tid = cli.create_tenant(owner, slug, slug)
+        cli.provision_lab_keys(owner, data, tid)
         creds[slug] = {"tenant_id": tid}
         for user, _d, roles, kind in cli.DEMO_PRINCIPALS:
             pw = f"pw-{slug}-{user}-0123456789"
@@ -94,7 +88,8 @@ def trust_doc(lab_env, double, kind="TEST_DOUBLE", tenant="t-alpha", key_state="
     net.update(net_over)
     if kind is None:
         net.pop("kind")
-    keys = Keyring(lab_env["data"]).public_trust_entries()
+    alpha = lab_env["creds"]["t-alpha"]["tenant_id"]
+    keys = Keyring(lab_env["data"], alpha).public_trust_entries()
     if tenant is not None:
         keys = [dict(k, tenant_scope=[str(lab_env["creds"][tenant]["tenant_id"])]) for k in keys]
     if key_state is not None:
@@ -146,7 +141,6 @@ def http_app(lab_env, double, tmp_path_factory):
     import uvicorn
     from veritrace.api import create_app
     trust = tmp_path_factory.mktemp("trust") / "trust.json"
-    from veritrace.keys import Keyring
     trust.write_text(json.dumps(trust_doc(lab_env, double)))
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))

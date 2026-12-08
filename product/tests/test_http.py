@@ -111,6 +111,28 @@ def test_full_api_flow_with_producer_hosted_verification(http_app):
     assert st == 200 and v["disposition"] == "VERIFIED_SIMULATED" and v["exit_code"] == 4
     assert v["genuine_anchoring"] is False and v["profile"] == "simulated-anchor"
     assert v["host_kind"] == "PRODUCER_HOSTED_DIAGNOSTIC"
+    assert v["report"]["package"] == {"sha256": hashlib.sha256(zipdata).hexdigest()}
+    assert b"vt-verify-" not in body
+    trust_path = http_app["trust"]
+    original_trust = trust_path.read_bytes()
+    assert v["report"]["trust_configuration_sha256"] == hashlib.sha256(original_trust).hexdigest()
+    try:
+        trust = json.loads(original_trust)
+        for key in trust["signing_keys"]:
+            key["tenant_scope"] = [str(uuid.uuid4())]
+        trust_path.write_text(json.dumps(trust))
+        st, body, _ = call(base, "POST", f"/api/v1/packages/{pid}/verify", c)
+        scoped = json.loads(body)
+        assert st == 200 and scoped["disposition"] == "FAILED" and scoped["exit_code"] == 1
+        assert any(check["reason"] == "KEY_OUT_OF_SCOPE" for check in scoped["report"]["checks"])
+
+        trust_path.write_text("{}")
+        st, body, _ = call(base, "POST", f"/api/v1/packages/{pid}/verify", c)
+        failed = json.loads(body)
+        assert st == 200 and failed["state"] == "FAILED" and failed["exit_code"] == 3
+        assert failed["report"] == {"error": "verifier produced no structured report", "checks": []}
+    finally:
+        trust_path.write_bytes(original_trust)
     st, body, _ = call(base, "GET", "/api/v1/audit", token(base, "t-alpha", "auditor"))
     assert st == 200 and json.loads(body)["chain"]["valid"]
 

@@ -27,14 +27,15 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from . import __version__, api_forensics, audit, logs, permissions
+from . import __version__, api_forensics, audit, logs, permissions, strictjson
 from .config import Settings, load_settings
 from .db import migrate, pgwire
 from .db.pool import Database
-from .errors import BadRequest, DependencyUnavailable, NotVisible, PayloadTooLarge, VeritraceError
+from .errors import (BadRequest, DependencyUnavailable, NotVisible, PayloadTooLarge, UnsupportedMediaType,
+                     VeritraceError)
 from .evidence import EvidenceService, IntakeRequest
 from .identity import IdentityService
-from .keys import Keyring
+from .keys import PURPOSES, KeyNotProvisioned, Keyring
 from .packages import PackageService
 from .registry.gateway import RegistryGateway
 from .storage import ObjectStore
@@ -140,18 +141,25 @@ async def principal(request: Request):
 
 
 async def json_body(request: Request, limit: int = 16 * 1024) -> dict:
-    body = b""
+    """Bound and strictly parse JSON for the historical and MEC05 routes."""
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > limit:
+        raise PayloadTooLarge(detail={"max_bytes": limit})
+    chunks, size = [], 0
     async for chunk in request.stream():
-        body += chunk
-        if len(body) > limit:
+        size += len(chunk)
+        if size > limit:
             raise PayloadTooLarge(detail={"max_bytes": limit})
+        chunks.append(chunk)
+    body = b"".join(chunks)
+    if not body:
+        return {}
+    if not strictjson.is_json_media_type(request.headers.get("content-type")):
+        raise UnsupportedMediaType("Content-Type must be application/json.")
     try:
-        value = json.loads(body or b"{}")
-    except ValueError as e:
-        raise BadRequest("Body must be JSON.") from e
-    if not isinstance(value, dict):
-        raise BadRequest("Body must be a JSON object.")
-    return value
+        return strictjson.loads_object(body)
+    except strictjson.StrictJSONError as e:
+        raise BadRequest("Body must be a single strict JSON object.", detail={"reason": e.reason}) from e
 
 
 def _uuid(value: str) -> str:
@@ -178,8 +186,7 @@ def _readiness(s: Services) -> dict:
         deps["database"] = {"status": "DOWN", "reason": type(e).__name__}
         st = None
     deps["migrations"] = {"status": "UNKNOWN" if st is None else ("CURRENT" if st["current"] else "PENDING")}
-    deps["signing_keys"] = {"status": "PROVISIONED" if s.keyring.available() else "MISSING",
-                            "policy": "LAB_ONLY_NOT_PD04"}
+    deps["signing_keys"] = {"status": "TENANT_SCOPED", "policy": "LAB_ONLY_NOT_PD04"}
     from veritrace_math import jcs as _jcs
     deps["jcs_backend"] = {"status": "UP", "backend": _jcs.JCS_BACKEND}
     if s.settings.registry_configured:
@@ -243,6 +250,14 @@ async def system_health(request: Request):
             r["counts"] = t.q("SELECT * FROM vt.health_counts()")
         with s.db.tenant_tx(p.tenant_id) as t:
             r["audit_chain"] = audit.verify_chain(t, p.tenant_id)
+            keyring = s.keyring.for_tenant(p.tenant_id)
+            try:
+                for purpose in PURPOSES:
+                    keyring.require_registered(t, purpose)
+            except KeyNotProvisioned:
+                r["dependencies"]["signing_keys"]["status"] = "UNAVAILABLE"
+            else:
+                r["dependencies"]["signing_keys"]["status"] = "PROVISIONED"
             r["work_recent"] = t.q("SELECT kind, state, attempts, last_error, updated_at FROM vt.work "
                                    "ORDER BY updated_at DESC LIMIT 25")
         r["metrics_note"] = "Counts are live database aggregates; no synthetic metrics are shown."
@@ -329,10 +344,11 @@ async def evidence_content(request: Request):
 
     def work():
         with s.db.tenant_tx(p.tenant_id) as t:
-            ev = t.one("SELECT storage_ref, raw_sha256, media_type FROM vt.evidence WHERE evidence_id = $1", eid)
+            ev = t.one("SELECT storage_ref, raw_sha256, size_bytes, media_type FROM vt.evidence WHERE evidence_id = $1", eid)
             if ev is None:
                 raise NotVisible()
-            data = s.store.read_verified(ev["storage_ref"], p.tenant_id, ev["raw_sha256"])
+            data = s.store.read_verified(ev["storage_ref"], p.tenant_id, ev["raw_sha256"],
+                                         expected_size=ev["size_bytes"])
             audit.append(t, tenant_id=p.tenant_id, principal_id=p.principal_id, action="evidence.read_original",
                          resource_type="evidence", resource_id=eid, outcome="SUCCESS",
                          correlation_id=request.state.cid, detail={})
@@ -436,8 +452,12 @@ async def package_detail(request: Request):
 
 async def approve_package(request: Request):
     p = await principal(request)
-    permissions.require(p.roles, "package.approve", resource_scoped=True)
-    return J(await run_in_threadpool(svc(request).packages.approve, p, _uuid(request.path_params["package_id"]),
+    package_id = _uuid(request.path_params["package_id"])
+    packages = svc(request).packages
+    if not permissions.allowed(p.roles, "package.approve"):
+        await run_in_threadpool(packages.audit_refused_approval, p, package_id, correlation_id=request.state.cid)
+        raise NotVisible()
+    return J(await run_in_threadpool(packages.approve, p, package_id,
                                      correlation_id=request.state.cid))
 
 

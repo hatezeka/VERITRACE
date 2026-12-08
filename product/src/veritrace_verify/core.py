@@ -63,7 +63,7 @@ class Report:
         self.legacy_scope = profile == "legacy-v0"  # MEC04: MEC03 v0 scope, no receipt/event/genesis binding
         self.package_schema = None
 
-    def add(self, id: str, outcome: str, reason: str, detail: str = "", *, required: bool = True, **observed):
+    def add(self, id: str, outcome: str, reason: str, /, detail: str = "", *, required: bool = True, **observed):
         self.checks.append(Check(id, outcome, reason, required, detail, observed))
         return outcome
 
@@ -87,16 +87,26 @@ class TrustError(ValueError):
     pass
 
 
+def _hex_bytes(value: object, size: int) -> bytes | None:
+    if not isinstance(value, str) or len(value) != size * 2 or not re.fullmatch(r"[0-9A-Fa-f]+", value):
+        return None
+    return bytes.fromhex(value)
+
+
 def load_trust(path: Path) -> tuple[dict, str]:
     data = Path(path).read_bytes()
     try:
         trust = json.loads(data)
     except ValueError as e:
         raise TrustError("trust file is not JSON") from e
-    if trust.get("schema") not in TRUST_SCHEMAS:
+    if not isinstance(trust, dict) or trust.get("schema") not in TRUST_SCHEMAS:
         raise TrustError("unsupported trust schema")
-    for k in trust.get("signing_keys", []):
-        if len(bytes.fromhex(k["public_key_hex"])) != 32 or k.get("algorithm") != "Ed25519":
+    keys, networks = trust.get("signing_keys", []), trust.get("networks", [])
+    if not isinstance(keys, list) or not isinstance(networks, list):
+        raise TrustError("signing keys and networks must be lists")
+    for k in keys:
+        if not isinstance(k, dict) or k.get("algorithm") != "Ed25519" or \
+                _hex_bytes(k.get("public_key_hex"), signature.PUBLIC_KEY_SIZE) is None:
             raise TrustError("malformed trusted key")
         scope = k.get("tenant_scope")
         if scope is not None and (not isinstance(scope, list) or not scope or
@@ -107,8 +117,8 @@ def load_trust(path: Path) -> tuple[dict, str]:
         for f in VALIDITY_FIELDS:
             if k.get(f) is not None and not isinstance(k[f], (str, int)):
                 raise TrustError(f"{f} must be a string or an integer")
-    for n in trust.get("networks", []):
-        if n.get("kind") is not None and n["kind"] not in NETWORK_KINDS:
+    for n in networks:
+        if not isinstance(n, dict) or (n.get("kind") is not None and n["kind"] not in NETWORK_KINDS):
             raise TrustError("network kind must be GENUINE or TEST_DOUBLE")
     return trust, hashlib.sha256(data).hexdigest()
 
@@ -220,10 +230,12 @@ _SCOPE_DETAIL = {
                                 "(package timestamps are not trusted; PD-04 open)"}
 
 
-def _verify_domain(pub: bytes, domain: bytes, payload: bytes, sig_hex: str) -> bool:
+def _verify_domain(pub: bytes, domain: bytes, payload: bytes, sig_hex: object) -> bool:
+    sig = _hex_bytes(sig_hex, signature.SIGNATURE_SIZE)
+    if sig is None:
+        return False
     try:
-        Ed25519PublicKey.from_public_bytes(pub).verify(bytes.fromhex(sig_hex),
-                                                       domain + b"\x00" + hashlib.sha256(payload).digest())
+        Ed25519PublicKey.from_public_bytes(pub).verify(sig, domain + b"\x00" + hashlib.sha256(payload).digest())
         return True
     except (InvalidSignature, ValueError):
         return False
@@ -368,19 +380,33 @@ def verify_package(path: Path, trust: dict, *, profile: str = "anchored", offlin
         r = raw.verify_bytes(original, orig.get("sha256"), expected_size=orig.get("size"))
         rep.add("raw_evidence_integrity", r.outcome.value, r.reason.value, r.detail, sha256=r.observed.get("sha256"))
     try:
-        msig = json.loads(files.get("manifest/manifest.sig.json", b"{}"))
-    except ValueError:
+        msig = jcs.parse_strict(files.get("manifest/manifest.sig.json", b"{}"))
+        if not isinstance(msig, dict):
+            raise ValueError("signature envelope must be an object")
+    except (jcs.JCSError, ValueError):
+        rep.add("manifest_signature", "INVALID", "MALFORMED_INPUT", "signature envelope is malformed")
         msig = {}
-    mpub, mproblem = _trusted_key(trust, msig.get("key_id", ""), "MANIFEST", manifest.get("tenant_id"), profile)
-    hint_keys = json.loads(files.get("keys/public-key-hints.json", b'{"keys":[]}')).get("keys", [])
-    hint = next((k for k in hint_keys if k.get("key_id") == msig.get("key_id")), None)
-    check_key = mpub or (bytes.fromhex(hint["public_key_hex"]) if hint else None)
-    if not msig.get("signature_hex") or check_key is None:
-        rep.add("manifest_signature", "MISSING", "MISSING_REFERENCE", "signature or key material absent")
-    else:
-        r = signature.verify_manifest_signature(check_key, h_m, bytes.fromhex(msig["signature_hex"]))
-        rep.add("manifest_signature", r.outcome.value, r.reason.value, r.detail, key_id=msig.get("key_id"),
-                key_source="trust configuration" if mpub else "package hint (untrusted)")
+    key_id = msig.get("key_id", "")
+    mpub, mproblem = _trusted_key(trust, key_id, "MANIFEST", manifest.get("tenant_id"), profile)
+    if rep.get("manifest_signature") is None:
+        sig = _hex_bytes(msig.get("signature_hex"), signature.SIGNATURE_SIZE)
+        if "signature_hex" in msig and sig is None:
+            rep.add("manifest_signature", "INVALID", "MALFORMED_INPUT", "expected 64 hexadecimal signature bytes")
+        else:
+            check_key = mpub
+            if sig is not None and check_key is None:
+                try:
+                    hints = json.loads(files.get("keys/public-key-hints.json", b"{}")).get("keys", [])
+                    hint = next((k for k in hints if isinstance(k, dict) and k.get("key_id") == key_id), {})
+                    check_key = _hex_bytes(hint.get("public_key_hex"), signature.PUBLIC_KEY_SIZE)
+                except (AttributeError, TypeError, ValueError):
+                    pass
+            if sig is None or check_key is None:
+                rep.add("manifest_signature", "MISSING", "MISSING_REFERENCE", "signature or key material absent")
+            else:
+                r = signature.verify_manifest_signature(check_key, h_m, sig)
+                rep.add("manifest_signature", r.outcome.value, r.reason.value, r.detail, key_id=key_id,
+                        key_source="trust configuration" if mpub else "package hint (untrusted)")
     if mproblem:
         rep.add("manifest_signer_trust", _SCOPE_OUTCOME[mproblem], mproblem, "signing key: " + _SCOPE_DETAIL[mproblem],
                 key_id=msig.get("key_id"), tenant_id=manifest.get("tenant_id"))

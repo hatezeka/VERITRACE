@@ -92,7 +92,6 @@ case "$MODE" in
     start_double
     write_env
     python3 -m veritrace db migrate
-    python3 -m veritrace keys init >/dev/null
     python3 -m veritrace lab bootstrap --credentials-out "$LAB_DIR/credentials.json"
     start ;;
   start) "$HERE/scripts/lab-postgres.sh" start; stop; start_double; write_env; start ;;

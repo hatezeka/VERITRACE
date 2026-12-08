@@ -17,7 +17,7 @@ import datetime as dt
 import hashlib
 import io
 import json
-import os
+import logging
 import subprocess
 import sys
 import tempfile
@@ -35,6 +35,7 @@ from .keys import PACKAGE_DOMAIN, Keyring
 from .storage import ObjectStore
 
 PACKAGE_SCHEMA = "veritrace-lab.verification-package/v1"  # MEC04: adds per-commitment chain-evidence.json
+log = logging.getLogger(__name__)
 _ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 
 LIMITATIONS = [
@@ -80,7 +81,8 @@ class PackageService:
         if ev["state"] != "PUBLISHED" or man is None:
             raise StateNotReady("Evidence must be sealed before a package can be prepared.")
         files: dict[str, bytes] = {}
-        files["evidence/original.bin"] = self.store.read_verified(ev["storage_ref"], tenant_id, ev["raw_sha256"])
+        files["evidence/original.bin"] = self.store.read_verified(ev["storage_ref"], tenant_id, ev["raw_sha256"],
+                                                                 expected_size=ev["size_bytes"])
         files["manifest/manifest.json"] = man["manifest_jcs"]
         files["manifest/manifest.sig.json"] = _dumps({
             "algorithm": "Ed25519", "key_id": man["key_id"], "domain": "VERITRACE/MANIFEST/v1",
@@ -150,7 +152,8 @@ class PackageService:
                 "code_sha256": bind["code_sha256"] if bind else None})
             commitments.append({"subject_type": stype, "path": base, "intent_state": it["state"],
                                 "producer_declared_upstream_kind": it["upstream_kind"]})
-        keys = t.q("SELECT key_id, purpose, public_key FROM vt.keyref ORDER BY key_id")
+        keys = t.q("SELECT key_id, purpose, public_key FROM vt.keyref WHERE key_id IN ($1, $2) ORDER BY key_id",
+                   man["key_id"], ce["key_id"])
         files["keys/public-key-hints.json"] = _dumps({
             "note": "Hints only. Trust comes from the verifier's independent configuration.",
             "keys": [{"key_id": k["key_id"], "purpose": k["purpose"], "public_key_hex": k["public_key"].hex()}
@@ -169,10 +172,9 @@ class PackageService:
         }
         inv_bytes = jcs.canonicalize_value(inventory)
         try:
-            self.keyring.require_registered(t, "PACKAGE")
+            key_id, sig = self.keyring.for_tenant(tenant_id).sign_domain(t, "PACKAGE", PACKAGE_DOMAIN, inv_bytes)
         except KeyNotProvisioned as e:
-            raise StateNotReady("the package signing key is not registered ACTIVE (vt.keyref)") from e
-        key_id, sig = self.keyring.sign_domain("PACKAGE", PACKAGE_DOMAIN, inv_bytes)
+            raise StateNotReady("The package requires an active tenant signing key.") from e
         files["veritrace-package.json"] = inv_bytes
         files["veritrace-package.sig.json"] = _dumps({"algorithm": "Ed25519", "key_id": key_id,
                                                       "domain": "VERITRACE-LAB/PACKAGE/v0",
@@ -212,9 +214,8 @@ class PackageService:
             else:
                 if pk["state"] != "APPROVAL_PENDING":
                     raise StateNotReady()
-                data = self.store.package_path(pk["storage_ref"], principal.tenant_id).read_bytes()
-                if hashlib.sha256(data).digest() != pk["package_sha256"]:
-                    raise RuntimeError("package bytes changed after preparation")
+                self.store.read_package_verified(pk["storage_ref"], principal.tenant_id, pk["package_sha256"],
+                                                 pk["size_bytes"])
                 t.run("UPDATE vt.package SET state = 'APPROVED', approved_by = $2, approved_at = now() "
                       "WHERE package_id = $1", package_id, principal.principal_id)
                 audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
@@ -225,11 +226,23 @@ class PackageService:
             # MEC05 (SC-19, "self-approval denied and logged"): the denial is committed in its own transaction.
             # Before MEC05 it was appended inside the refused transaction and rolled back with it.
             with self.db.tenant_tx(principal.tenant_id) as t:
-                audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
-                             action="package.approve", resource_type="package", resource_id=package_id,
-                             outcome="DENIED", correlation_id=correlation_id, detail={"reason": "SELF_APPROVAL"})
+                self._audit_self_approval(t, principal, package_id, correlation_id)
             raise Forbidden("The requester cannot approve their own package (separation of duties).")
         return self.get(principal.tenant_id, package_id)
+
+    @staticmethod
+    def _audit_self_approval(t, principal, package_id: str, correlation_id: str) -> None:
+        audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
+                     action="package.approve", resource_type="package", resource_id=package_id,
+                     outcome="DENIED", correlation_id=correlation_id, detail={"reason": "SELF_APPROVAL"})
+
+    def audit_refused_approval(self, principal, package_id: str, *, correlation_id: str) -> None:
+        """Capture a requester's own approval attempt that the HTTP permission check refused."""
+        with self.db.tenant_tx(principal.tenant_id) as t:
+            own = t.one("SELECT 1 FROM vt.package WHERE package_id = $1 AND requested_by = $2",
+                        package_id, principal.principal_id)
+            if own is not None:
+                self._audit_self_approval(t, principal, package_id, correlation_id)
 
     def download(self, principal, package_id: str, *, correlation_id: str) -> tuple[bytes, dict]:
         with self.db.tenant_tx(principal.tenant_id) as t:
@@ -238,9 +251,8 @@ class PackageService:
                 raise NotVisible()
             if pk["state"] not in ("APPROVED", "RELEASED"):
                 raise StateNotReady("The package has not been approved for release.")
-            data = self.store.package_path(pk["storage_ref"], principal.tenant_id).read_bytes()
-            if hashlib.sha256(data).digest() != pk["package_sha256"]:
-                raise RuntimeError("package bytes changed after approval")
+            data = self.store.read_package_verified(pk["storage_ref"], principal.tenant_id, pk["package_sha256"],
+                                                   pk["size_bytes"])
             if pk["state"] == "APPROVED":
                 t.run("UPDATE vt.package SET state = 'RELEASED', released_at = now() WHERE package_id = $1", package_id)
             audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
@@ -283,33 +295,39 @@ class PackageService:
             pk = t.one("SELECT * FROM vt.package WHERE package_id = $1", package_id)
             if pk is None:
                 raise NotVisible()
+            data = self.store.read_package_verified(pk["storage_ref"], principal.tenant_id, pk["package_sha256"],
+                                                   pk["size_bytes"])
             run_id = str(uuid.uuid4())
             t.run("INSERT INTO vt.verify_run (run_id, tenant_id, package_id, host_kind, state, requested_by) "
                   "VALUES ($1,$2,$3,'PRODUCER_HOSTED_DIAGNOSTIC','CREATED',$4)", run_id, principal.tenant_id,
                   package_id, principal.principal_id)
-        path = self.store.package_path(pk["storage_ref"], principal.tenant_id)
-        # The diagnostic run trusts the configured keys only for the requesting principal's own tenant (the
-        # package is visible to it under RLS); keys outside that tenant's scope stay out of scope.
-        trust = json.loads(Path(self.trust_file).read_text())
-        for k in trust.get("signing_keys", []):
-            k["tenant_scope"] = [str(principal.tenant_id)]
-        tfd, tpath = tempfile.mkstemp(prefix="vt-trust-", suffix=".json")
-        with os.fdopen(tfd, "w") as fh:
-            json.dump(trust, fh)
+        code = None
         try:
-            proc = subprocess.run([sys.executable, "-s", "-m", "veritrace_verify", "verify", str(path),
-                                   "--trust", tpath, "--profile", self.verify_profile,
-                                   "--format", "json"],
-                                  capture_output=True, timeout=timeout,
-                                  env={"PYTHONPATH": str(Path(__file__).resolve().parents[1]), "PATH": "/usr/bin:/bin"})
-            report = json.loads(proc.stdout) if proc.stdout else {"error": proc.stderr.decode()[-2000:]}
-            state, code = "COMPLETED", proc.returncode
+            # The independent process reads a private copy of the exact bytes checked through the vault opener.
+            with tempfile.TemporaryDirectory(prefix="vt-verify-") as directory:
+                package = Path(directory) / "evidence.zip"
+                trust_copy = Path(directory) / "trust.json"
+                package.write_bytes(data)
+                trust_copy.write_bytes(Path(self.trust_file).read_bytes())
+                proc = subprocess.run([sys.executable, "-s", "-m", "veritrace_verify", "verify", str(package),
+                                       "--trust", str(trust_copy), "--profile", self.verify_profile, "--format", "json"],
+                                      capture_output=True, timeout=timeout,
+                                      env={"PYTHONPATH": str(Path(__file__).resolve().parents[1]), "PATH": "/usr/bin:/bin"})
+            code = proc.returncode
+            report = json.loads(proc.stdout) if proc.stdout else None
+            if not isinstance(report, dict) or not isinstance(report.get("package"), dict) or \
+                    not isinstance(report.get("checks"), list):
+                raise ValueError("verifier output lacks the structured report")
+            report["package"].pop("path", None)
+            state = "COMPLETED"
         except subprocess.TimeoutExpired:
-            report, state, code = {"error": "verifier timed out"}, "ABORTED", None
+            report, state, code = {"error": "verifier timed out", "checks": []}, "ABORTED", None
         except ValueError:
-            report, state, code = {"error": "verifier produced unreadable output"}, "FAILED", proc.returncode
-        finally:
-            os.unlink(tpath)
+            log.warning("Verifier report unavailable (run_id=%s, exit_code=%s)", run_id, code)
+            report, state = {"error": "verifier produced no structured report", "checks": []}, "FAILED"
+        except OSError:
+            log.warning("Verifier could not start (run_id=%s)", run_id)
+            report, state, code = {"error": "could not prepare or run verification", "checks": []}, "FAILED", None
         disposition = report.get("disposition") if isinstance(report, dict) else None
         with self.db.tenant_tx(principal.tenant_id) as t:
             t.run("UPDATE vt.verify_run SET state = $2, disposition = $3, exit_code = $4, report = $5, "

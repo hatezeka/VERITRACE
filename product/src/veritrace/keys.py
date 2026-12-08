@@ -1,9 +1,8 @@
-"""Laboratory signing keys (explicitly scoped; does NOT satisfy PD-04).
+"""Tenant-bound laboratory signing keys.
 
-One Ed25519 key per purpose (MANIFEST, CHECKPOINT, PACKAGE), each a 32-byte seed in
-``<data_dir>/keys/lab-<purpose>.ed25519`` (mode 0600), generated locally, never
-committed, never logged, and never exported except as public keys. Production key
-custody, rotation, revocation and trust distribution remain open under PD-04.
+Each tenant has a separate Ed25519 key per purpose under
+``<data_dir>/tenant-keys/<tenant-id>/keys/`` with seed files at mode 0600.
+Production key custody, rotation, revocation and trust distribution remain open under PD-04.
 
 Signing messages are domain separated:
 * MANIFEST:   b"VERITRACE/MANIFEST/v1" 0x00 H_M           (canonical, Engine F)
@@ -16,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import os
 import secrets
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -86,8 +86,13 @@ def load_key(data_dir: Path, purpose: str) -> LabKey:
 
 
 class Keyring:
-    def __init__(self, data_dir: Path):
-        self.data_dir = Path(data_dir)
+    def __init__(self, data_dir: Path, tenant_id: str | uuid.UUID | None = None):
+        self._root = Path(data_dir)
+        self.tenant_id = str(uuid.UUID(str(tenant_id))) if tenant_id is not None else None
+        self.data_dir = self._root / "tenant-keys" / self.tenant_id if self.tenant_id else self._root
+
+    def for_tenant(self, tenant_id: str | uuid.UUID) -> Keyring:
+        return Keyring(self._root, tenant_id)
 
     def get(self, purpose: str) -> LabKey:
         return load_key(self.data_dir, purpose)
@@ -100,27 +105,30 @@ class Keyring:
         except KeyNotProvisioned:
             return False
 
-    def sign_manifest(self, manifest_sha256: bytes) -> tuple[str, bytes]:
-        key = self.get("MANIFEST")
+    def sign_manifest(self, t, manifest_sha256: bytes) -> tuple[str, bytes]:
+        key = self.require_registered(t, "MANIFEST")
         sig = key.sign(engine_f.manifest_signing_message(manifest_sha256))
         check = engine_f.verify_manifest_signature(key.public_key, manifest_sha256, sig)
         if check.outcome is not Outcome.VALID:  # defensive self-verification through Engine F
             raise RuntimeError("manifest signature self-verification failed")
         return key.key_id, sig
 
-    def sign_domain(self, purpose: str, domain: bytes, payload: bytes) -> tuple[str, bytes]:
-        key = self.get(purpose)
+    def sign_domain(self, t, purpose: str, domain: bytes, payload: bytes) -> tuple[str, bytes]:
+        key = self.require_registered(t, purpose)
         return key.key_id, key.sign(domain_message(domain, payload))
 
-    def require_registered(self, t, purpose: str) -> None:
-        """MEC05: before a laboratory signing operation, the signing key must be registered in vt.keyref with the
-        same public key and purpose and be ACTIVE (closes the MEC04.01 producer key-state finding). PD-04 policy
-        (validity periods, trusted signing time) is not decided here."""
+    def require_registered(self, t, purpose: str) -> LabKey:
+        """Return the exact key whose public material, purpose and tenant assignment match the active row."""
+        if self.tenant_id is None:
+            raise KeyNotProvisioned("laboratory signing requires a tenant-bound key")
         key = self.get(purpose)
-        row = t.one("SELECT state, purpose, public_key FROM vt.keyref WHERE key_id = $1", key.key_id)
+        row = t.one("SELECT k.state, k.purpose, k.public_key FROM vt.keyref AS k "
+                    "JOIN vt.key_tenant_binding AS b USING (key_id) WHERE k.key_id = $1 AND b.tenant_id = $2",
+                    key.key_id, self.tenant_id)
         if row is None or row["state"] != "ACTIVE" or row["purpose"] != purpose or \
                 bytes(row["public_key"]) != key.public_key:
-            raise KeyNotProvisioned(f"laboratory {purpose} key is not registered ACTIVE for this purpose in vt.keyref")
+            raise KeyNotProvisioned(f"laboratory {purpose} key has no matching active tenant registration")
+        return key
 
     def register(self, t) -> None:
         """Record public keys in ENT-KEYREF (idempotent)."""
@@ -129,7 +137,11 @@ class Keyring:
             t.run("INSERT INTO vt.keyref (key_id, algorithm, public_key, purpose, policy) "
                   "VALUES ($1, 'Ed25519', $2, $3, $4) ON CONFLICT (key_id) DO NOTHING",
                   key.key_id, key.public_key, purpose, POLICY)
+            if self.tenant_id:
+                t.run("INSERT INTO vt.key_tenant_binding (key_id, tenant_id) VALUES ($1, $2) "
+                      "ON CONFLICT (key_id) DO NOTHING", key.key_id, self.tenant_id)
+                self.require_registered(t, purpose)
 
     def public_trust_entries(self) -> list[dict]:
-        return [{"key_id": self.get(p).key_id, "purpose": p, "algorithm": "Ed25519",
-                 "public_key_hex": self.get(p).public_key.hex(), "policy": POLICY} for p in PURPOSES]
+        return [{"key_id": k.key_id, "purpose": k.purpose, "algorithm": "Ed25519",
+                 "public_key_hex": k.public_key.hex(), "policy": POLICY} for k in (self.get(p) for p in PURPOSES)]

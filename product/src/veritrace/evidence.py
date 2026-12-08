@@ -140,7 +140,7 @@ class EvidenceService:
     # ------------------------------------------------------------------ sealing
     def seal(self, tenant_id: str, evidence_id: str, *, correlation_id: str) -> str:
         """Returns 'SEALED' when done or 'ALREADY_SEALED'. Raises KeyNotProvisioned to defer."""
-        manifest_key = self.keyring.get("MANIFEST")  # fail early if not provisioned
+        keyring = self.keyring.for_tenant(tenant_id)
         with self.db.tenant_tx(tenant_id) as t:
             ev = t.one("SELECT * FROM vt.evidence WHERE evidence_id = $1 FOR UPDATE", evidence_id)
             if ev is None:
@@ -168,10 +168,7 @@ class EvidenceService:
             }
             manifest_jcs = jcs.canonicalize_value(manifest)
             h_m = hashlib.sha256(manifest_jcs).digest()
-            self.keyring.require_registered(t, "MANIFEST")
-            self.keyring.require_registered(t, "CHECKPOINT")
-            key_id, sig = self.keyring.sign_manifest(h_m)
-            assert key_id == manifest_key.key_id
+            key_id, sig = keyring.sign_manifest(t, h_m)
             manifest_id = str(uuid.uuid4())
             t.run("INSERT INTO vt.manifest (manifest_id, tenant_id, evidence_id, schema_id, manifest_jcs, "
                   "manifest_sha256, signature, key_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
@@ -187,7 +184,7 @@ class EvidenceService:
                           "epoch": ev["epoch"], "position": position, "prev_head": prev_head.hex(),
                           "manifest_sha256": h_m.hex(), "head": head.hex()}
             checkpoint_jcs = jcs.canonicalize_value(checkpoint)
-            ck_key, ck_sig = self.keyring.sign_domain("CHECKPOINT", CHECKPOINT_DOMAIN, checkpoint_jcs)
+            ck_key, ck_sig = keyring.sign_domain(t, "CHECKPOINT", CHECKPOINT_DOMAIN, checkpoint_jcs)
             t.run("INSERT INTO vt.chain_entry (tenant_id, stream_id, epoch, position, manifest_id, prev_head, "
                   "manifest_sha256, head, checkpoint_jcs, checkpoint_sig, key_id) "
                   "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", tenant_id, ev["stream_id"], ev["epoch"], position,

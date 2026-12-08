@@ -201,6 +201,55 @@ def test_verifier_full_binding_simulated_profile(lab_env, double, v1_package, tm
         assert ck[f"commitment_1_evidence_manifest_{stage}"] == ("VALID", "MATCH"), stage
 
 
+@pytest.mark.parametrize("sig_hex,reason", [
+    ("zz" * 64, "MALFORMED_INPUT"),
+    ("0" * 129, "MALFORMED_INPUT"),
+    ("00" * 64, "INVALID_SIGNATURE"),
+])
+def test_verifier_distinguishes_bad_manifest_signature_encodings(lab_env, services, double, v1_package, tmp_path,
+                                                                 sig_hex, reason):
+    import hashlib
+    import zipfile
+
+    from conftest import trust_doc
+    from veritrace.keys import PACKAGE_DOMAIN, Keyring
+    from veritrace_math import jcs
+
+    with zipfile.ZipFile(v1_package) as original:
+        files = {name: original.read(name) for name in original.namelist()}
+    name = "manifest/manifest.sig.json"
+    files[name] = json.dumps(dict(json.loads(files[name]), signature_hex=sig_hex)).encode()
+    inventory_name = "veritrace-package.json"
+    inventory = json.loads(files[inventory_name])
+    component = next(c for c in inventory["components"] if c["path"] == name)
+    component.update(size=len(files[name]), sha256=hashlib.sha256(files[name]).hexdigest())
+    files[inventory_name] = jcs.canonicalize_value(inventory)
+    tenant_id = inventory["subject"]["tenant_id"]
+    with services.db.tenant_tx(tenant_id) as t:
+        key_id, sig = Keyring(lab_env["data"], tenant_id).sign_domain(t, "PACKAGE", PACKAGE_DOMAIN, files[inventory_name])
+    files["veritrace-package.sig.json"] = json.dumps({
+        "algorithm": "Ed25519", "key_id": key_id, "signature_hex": sig.hex(),
+    }).encode()
+    package = tmp_path / "bad-signature.zip"
+    with zipfile.ZipFile(package, "w") as archive:
+        for entry, data in files.items():
+            archive.writestr(entry, data)
+    code, report = run_verifier(package, trust_doc(lab_env, double), tmp_path, "--profile", "simulated-anchor")
+    assert (code, report.get("disposition")) == (1, "FAILED")
+    assert checks(report)["inventory_signature"] == ("VALID", "MATCH")
+    assert checks(report)["component_inventory"] == ("VALID", "MATCH")
+    assert checks(report)["manifest_signature"] == ("INVALID", reason)
+
+
+def test_verifier_reports_malformed_trusted_public_key_as_configuration_error(lab_env, double, v1_package, tmp_path):
+    from conftest import trust_doc
+
+    trust = trust_doc(lab_env, double)
+    trust["signing_keys"][0]["public_key_hex"] = "zz" * 32
+    code, report = run_verifier(v1_package, trust, tmp_path, "--profile", "simulated-anchor")
+    assert (code, report) == (3, {})
+
+
 @pytest.mark.parametrize("net_over,outcome,reason,code", [
     ({"genesis_hash": "0x" + "44" * 32}, "INVALID", "WRONG_GENESIS", 1),
     ({"expected_code_sha256": "55" * 32}, "INVALID", "WRONG_CONTRACT", 1),
@@ -651,14 +700,14 @@ def test_invalid_key_state_is_a_trust_configuration_error(lab_env, double, v1_pa
 
 def test_export_trust_takes_key_state_from_the_key_registry(lab_env, double, monkeypatch, tmp_path):
     from veritrace import cli
-    from veritrace.keys import init_keys
+    from veritrace.keys import Keyring, init_keys
     _cli_env(monkeypatch, lab_env, double)
     alpha = str(lab_env["creds"]["t-alpha"]["tenant_id"])
     out = tmp_path / "trust.json"
     assert cli.main(["verifier", "export-trust", "--tenant-id", alpha, "--out", str(out)]) == 0
     assert {k["key_state"] for k in json.loads(out.read_text())["signing_keys"]} == {"ACTIVE"}
     other = tmp_path / "other-keys"
-    init_keys(other)  # keys that the registry never registered
+    init_keys(Keyring(other, alpha).data_dir)
     monkeypatch.setenv("VERITRACE_DATA_DIR", str(other))
     with pytest.raises(SystemExit, match="not registered consistently"):
         cli.main(["verifier", "export-trust", "--tenant-id", alpha, "--out", str(tmp_path / "t2.json")])

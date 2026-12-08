@@ -45,6 +45,58 @@ def test_unauthenticated_requests_are_refused(http_app):
         assert call(base, m, path, None, body={} if m == "POST" else None)[0] == 401
 
 
+def test_package_self_approval_http_denial_is_durable_without_disclosure(http_app, toks):
+    base = http_app["base"]
+    custodian = toks["custodian"]
+    eid = _ev(base, toks["forensic"])
+    status, package = _j(call(base, "POST", f"/api/v1/evidence/{eid}/packages", custodian))
+    assert status == 201
+    pid = package["package_id"]
+    denied = _j(call(base, "POST", f"/api/v1/packages/{pid}/approve", custodian))
+    missing = _j(call(base, "POST", f"/api/v1/packages/{uuid.uuid4()}/approve", custodian))
+    assert denied[0] == missing[0] == 404
+    assert denied[1]["error"]["code"] == missing[1]["error"]["code"] == "NOT_FOUND"
+    assert _j(call(base, "GET", f"/api/v1/packages/{pid}", custodian))[1]["state"] == "APPROVAL_PENDING"
+    status, audit = _j(call(base, "GET", "/api/v1/audit", toks["auditor"]))
+    assert status == 200 and audit["chain"]["valid"]
+    events = [r for r in audit["items"] if r["resource_id"] == pid and r["action"] == "package.approve"]
+    assert [(r["outcome"], r["detail"]["reason"]) for r in events] == [("DENIED", "SELF_APPROVAL")]
+
+
+@pytest.mark.parametrize("body,reason", [
+    (b'{"kind":"ESTABLISH","reason":"synthetic \\ud800 sample"}', "INVALID_UNICODE"),
+    (b'{"kind":"ESTABLISH","reason":"synthetic sample","reason":"ambiguous sample"}', "DUPLICATE_KEY"),
+    (b'{"kind":"ESTABLISH","reason":"synthetic sample","extra":NaN}', "NON_FINITE_NUMBER"),
+    (b'{"kind":"ESTABLISH","reason":"synthetic sample","extra":1e1000}', "NON_FINITE_NUMBER"),
+    (b'{"kind":"ESTABLISH","reason":"synthetic sample","extra":' + b"[" * 33 + b"]" * 33 + b"}", "TOO_DEEP"),
+])
+def test_custody_rejects_unsupported_json_before_persistence(http_app, toks, body, reason):
+    base = http_app["base"]
+    eid = _ev(base, toks["forensic"])
+    route = f"/api/v1/evidence/{eid}/custody"
+    custodian = toks["custodian"]
+    before = _j(call(base, "GET", route, custodian))
+    status, reply = _j(call(base, "POST", route, custodian, body, {
+        "Idempotency-Key": uuid.uuid4().hex, "Content-Type": "application/json",
+    }))
+    assert status == 400 and reply["error"]["detail"]["reason"] == reason
+    assert _j(call(base, "GET", route, custodian)) == before
+    status, reply = _j(call(base, "POST", route, custodian,
+                            {"kind": "ESTABLISH", "reason": "Synthetic café 🔍 sample"},
+                            {"Idempotency-Key": uuid.uuid4().hex}))
+    assert status == 201 and reply["state"] == "PROPOSED"
+
+
+def test_login_rejects_duplicate_identity_before_credential_processing(http_app):
+    base = http_app["base"]
+    status, reply = _j(call(base, "POST", "/api/v1/auth/login", body=(
+        b'{"tenant":"t-alpha","username":"sample-a","username":"sample-b","password":"invalid-placeholder"}'
+    ), headers={"Content-Type": "application/json"}))
+    assert status == 400 and reply["error"]["detail"]["reason"] == "DUPLICATE_KEY"
+    assert "token" not in reply
+    assert token(base, "t-alpha", "auditor")
+
+
 def test_forensic_workflow_over_http(http_app, toks):
     base = http_app["base"]
     f = toks["forensic"]

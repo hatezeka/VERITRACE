@@ -553,7 +553,22 @@ def test_independent_verifier_rejects_a_wrong_version(lab_env, services, double,
     meta = _export(lab_env, double, monkeypatch, c.tenant_id, iid, tmp_path)
     code, rep = _verify_commitment(trust_doc(lab_env, double), tmp_path, dict(meta, registry_version=2),
                                    "--profile", "simulated-anchor")
-    assert rep.get("disposition") != "VERIFIED_SIMULATED" and code != 4
+    assert (code, rep.get("disposition")) == (1, "FAILED"), rep
+    registry = next(c for c in rep["checks"] if c["id"] == "commitment_1_registry_crosscheck")
+    assert (registry["outcome"], registry["reason"]) == ("INVALID", "REGISTRY_MISMATCH")
+
+
+def test_independent_verifier_returns_structured_verdict_for_registry_404(
+        lab_env, services, double, monkeypatch, tmp_path):
+    c, iid, _ = invalid_calibration(services, double)
+    meta = _export(lab_env, double, monkeypatch, c.tenant_id, iid, tmp_path)
+    monkeypatch.delitem(double.state.tars, meta["tar_id"])
+    code, rep = _verify_commitment(trust_doc(lab_env, double), tmp_path, meta, "--profile", "simulated-anchor")
+    assert (code, rep.get("disposition")) == (1, "FAILED"), rep
+    registry = next(c for c in rep["checks"] if c["id"] == "commitment_1_registry_crosscheck")
+    assert (registry["outcome"], registry["reason"]) == ("INVALID", "REGISTRY_MISMATCH")
+    assert registry["observed"]["version_raw_http_status"] == 404
+    assert not rep["genuine_anchoring"]
 
 
 # ------------------------------------------------------------------ migration 0005

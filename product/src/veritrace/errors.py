@@ -42,6 +42,10 @@ class PayloadTooLarge(VeritraceError):
     status, code, public_message = 413, "PAYLOAD_TOO_LARGE", "The evidence exceeds the configured size bound."
 
 
+class UnsupportedMediaType(VeritraceError):
+    status, code, public_message = 415, "UNSUPPORTED_MEDIA_TYPE", "The request media type is not supported."
+
+
 class RateLimited(VeritraceError):
     status, code, public_message = 429, "RATE_LIMITED", "Too many attempts; try again later."
 

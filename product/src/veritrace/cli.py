@@ -1,7 +1,7 @@
 """VERITRACE operator CLI (isolated-laboratory profile).
 
     python -m veritrace db migrate | db status
-    python -m veritrace keys init
+    python -m veritrace keys init --tenant-id UUID
     python -m veritrace tenant create --slug SLUG --name NAME
     python -m veritrace principal create --tenant SLUG --username U --display D --roles ACT-X[,ACT-Y] [--service]
     python -m veritrace principal set-state --tenant SLUG --username U --state SUSPENDED|ACTIVE|REVOKED
@@ -33,8 +33,9 @@ from pathlib import Path
 from . import logs
 from .config import load_settings
 from .db import migrate, pgwire
+from .db.pool import Tx
 from .identity import hash_password
-from .keys import Keyring, init_keys
+from .keys import KeyNotProvisioned, Keyring, init_keys
 
 DEMO_PRINCIPALS = [
     ("forensic", "Forensic acquisition workstation (lab)", ["ACT-FORENSIC", "ACT-COLLECTOR"], "HUMAN"),
@@ -77,6 +78,24 @@ def create_tenant(conn, slug: str, name: str) -> str:
     return tid
 
 
+def provision_lab_keys(conn, data_dir: Path, tenant_id: str | None) -> tuple[list[str], list[dict]]:
+    keyring = Keyring(data_dir, tenant_id)
+    _tx(conn, keyring.tenant_id)
+    try:
+        if keyring.tenant_id and conn.execute(
+            "SELECT tenant_id FROM vt.tenant WHERE tenant_id = $1", (keyring.tenant_id,)
+        ).one() is None:
+            raise KeyNotProvisioned("Unknown laboratory tenant.")
+        created = init_keys(keyring.data_dir)
+        keyring.register(Tx(conn))
+        public = keyring.public_trust_entries()
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    return created, public
+
+
 def create_principal(conn, tenant_id: str, username: str, display: str, roles: list[str], password: str,
                      kind: str = "HUMAN") -> str:
     pid = str(uuid.uuid4())
@@ -95,7 +114,8 @@ def main(argv: list[str] | None = None) -> int:
     db = sub.add_parser("db").add_subparsers(dest="sub", required=True)
     db.add_parser("migrate")
     db.add_parser("status")
-    sub.add_parser("keys").add_subparsers(dest="sub", required=True).add_parser("init")
+    key_init = sub.add_parser("keys").add_subparsers(dest="sub", required=True).add_parser("init")
+    key_init.add_argument("--tenant-id", help="bind new laboratory signing keys to this tenant UUID")
     tn = sub.add_parser("tenant").add_subparsers(dest="sub", required=True).add_parser("create")
     tn.add_argument("--slug", required=True)
     tn.add_argument("--name", required=True)
@@ -144,19 +164,23 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(migrate.status(conn), default=str))
         return 0
     if args.cmd == "keys":
-        created = init_keys(s.data_dir)
         conn = owner_conn(s)
-        _tx(conn)
-        kr = Keyring(s.data_dir)
-        for e in kr.public_trust_entries():
-            conn.execute("INSERT INTO vt.keyref (key_id, algorithm, public_key, purpose, policy) "
-                         "VALUES ($1,'Ed25519',$2,$3,$4) ON CONFLICT (key_id) DO NOTHING",
-                         (e["key_id"], bytes.fromhex(e["public_key_hex"]), e["purpose"], e["policy"]))
-        conn.execute("COMMIT")
-        print(json.dumps({"created": created, "keys": kr.public_trust_entries()}))
+        try:
+            created, keys = provision_lab_keys(conn, s.data_dir, args.tenant_id)
+        except (ValueError, KeyNotProvisioned) as e:
+            sys.exit(str(e))
+        finally:
+            conn.close()
+        print(json.dumps({"created": created, "keys": keys}))
         return 0
     if args.cmd == "tenant":
-        print(json.dumps({"tenant_id": create_tenant(owner_conn(s), args.slug, args.name)}))
+        conn = owner_conn(s)
+        try:
+            tenant_id = create_tenant(conn, args.slug, args.name)
+            provision_lab_keys(conn, s.data_dir, tenant_id)
+        finally:
+            conn.close()
+        print(json.dumps({"tenant_id": tenant_id}))
         return 0
     if args.cmd == "principal":
         conn = owner_conn(s)
@@ -181,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
         creds = {"profile": "isolated-laboratory", "tenants": {}}
         for slug in (args.tenant, args.second_tenant):
             tid = create_tenant(conn, slug, f"Laboratory tenant {slug}")
+            provision_lab_keys(conn, s.data_dir, tid)
             creds["tenants"][slug] = {"tenant_id": tid, "principals": {}}
             for username, display, roles, kind in DEMO_PRINCIPALS:
                 pw = secrets.token_urlsafe(18)
@@ -193,20 +218,25 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"tenants": list(creds["tenants"]), "credentials_file": str(out)}))
         return 0
     if args.cmd == "verifier":
-        kr = Keyring(s.data_dir)
         tenant_id = str(uuid.UUID(args.tenant_id))
+        kr = Keyring(s.data_dir, tenant_id)
         conn = owner_conn(s)
         _tx(conn, tenant_id)  # the tenant_self RLS policy shows only this tenant's own row
         row = conn.execute("SELECT slug FROM vt.tenant WHERE tenant_id = $1", (tenant_id,)).one()
         # MEC04.01: each key's lifecycle state comes from the authoritative key registry (vt.keyref).
         states = {r["key_id"]: (r["state"], bytes(r["public_key"]).hex(), r["purpose"]) for r in conn.execute(
-            "SELECT key_id, state, public_key, purpose FROM vt.keyref").dicts()}
+            "SELECT k.key_id, k.state, k.public_key, k.purpose FROM vt.keyref AS k "
+            "JOIN vt.key_tenant_binding AS b USING (key_id) WHERE b.tenant_id = $1", (tenant_id,)).dicts()}
         conn.execute("ROLLBACK")
         conn.close()
         if row is None:
             sys.exit(f"unknown tenant {tenant_id}")
+        try:
+            public = kr.public_trust_entries()
+        except KeyNotProvisioned as e:
+            sys.exit(str(e))
         keys = []
-        for k in kr.public_trust_entries():
+        for k in public:
             reg = states.get(k["key_id"])
             if reg is None or reg[1:] != (k["public_key_hex"], k["purpose"]):
                 sys.exit(f"key {k['key_id']} is not registered consistently in vt.keyref; refusing to export trust")

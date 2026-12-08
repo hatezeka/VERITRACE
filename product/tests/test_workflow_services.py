@@ -134,7 +134,7 @@ def test_seal_produces_engine_verifiable_manifest_and_chain(lab_env, services):
     man = d["manifest"]["canonical_json"].encode()
     assert jcs.canonicalize(man) == man
     h = hashlib.sha256(man).digest()
-    pub = services.keyring.get("MANIFEST").public_key
+    pub = services.keyring.for_tenant(p.tenant_id).get("MANIFEST").public_key
     assert signature.verify_manifest_signature(pub, h, bytes.fromhex(d["manifest"]["signature_hex"])).is_valid
     assert hashchain.link(bytes.fromhex(d["chain"]["prev_head"]), h).hex() == d["chain"]["head"]
 

@@ -24,6 +24,7 @@ from veritrace_math import jcs
 from .. import audit, permissions
 from ..errors import BadRequest, Conflict, Forbidden, NotVisible, StateNotReady, VeritraceError
 from ..provenance import ProvenanceService, now_ms, to_ms
+from ..storage import StorageIntegrityError, _open_regular
 from . import examine as X
 
 TRANSITIONS = {("PROPOSED", "RUNNING"), ("RUNNING", "PAUSED"), ("PAUSED", "RUNNING"), ("RUNNING", "COMPLETED"),
@@ -261,15 +262,18 @@ class ForensicService:
 
     # ------------------------------------------------------------------ runs
     def _read_original(self, tenant_id: str, ev: dict) -> tuple[bytes | None, str | None]:
+        limit = X.STAT_BYTES * 8
         try:
-            path = self.store.resolve(ev["storage_ref"], tenant_id)
-        except Exception:  # noqa: BLE001
-            return None, "UNAVAILABLE"
-        if not path.exists():
+            with _open_regular(self.store.resolve(ev["storage_ref"], tenant_id)) as original:
+                data = original.read(limit + 1)
+        except FileNotFoundError:
             return None, "MISSING"
-        if path.stat().st_size > X.STAT_BYTES * 8:
+        except (OSError, StorageIntegrityError):
             return None, "UNAVAILABLE"
-        return path.read_bytes(), None
+        if len(data) > limit:
+            return None, "UNAVAILABLE"
+        # The examination hashes these exact bytes and records a contradiction for a digest mismatch.
+        return data, None
 
     def run(self, p, examination_id: str, *, correlation_id: str, reproduce_run_id: str | None = None) -> dict:
         started = dt.datetime.now(dt.timezone.utc)
@@ -773,7 +777,8 @@ class ForensicService:
             if d is None:
                 raise NotVisible()
             self._exam(t, p, str(d["examination_id"]), write=False)
-            data = self.store.read_verified(d["storage_ref"], p.tenant_id, bytes(d["sha256"]))
+            data = self.store.read_verified(d["storage_ref"], p.tenant_id, bytes(d["sha256"]),
+                                            expected_size=d["size_bytes"])
             audit.append(t, tenant_id=p.tenant_id, principal_id=p.principal_id, action="forensic.derived_read",
                          resource_type="derived_artifact", resource_id=derived_id, outcome="SUCCESS",
                          correlation_id=correlation_id, detail={"sha256": bytes(d["sha256"]).hex()})
