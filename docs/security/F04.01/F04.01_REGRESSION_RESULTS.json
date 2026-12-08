@@ -1,0 +1,66 @@
+{
+  "schema": "veritrace.f04_01.regression-results/v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "baseline": {
+    "branch": "feature/veritrace-f04-shared-limiter",
+    "base_commit": "8dd8114a4f86de2c3372a22775e127b529de1d2e",
+    "product_tree": "dfb7b9c4973a6e4ac2344c5374614d3c76848a21 (unchanged)"
+  },
+  "checks": [
+    {
+      "check": "No tracked file changed relative to the F04 checkpoint",
+      "command": "git diff --name-only 8dd8114a..",
+      "result": "0 files",
+      "status": "PASS"
+    },
+    {
+      "check": "Only new isolated paths added",
+      "result": [
+        "security/f04_01/",
+        "docs/security/F04.01/",
+        "docs/evidence/F04.01/"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check": "Product migrations 0001-0005 on this branch and published 0006 (MEC05) untouched; no competing migration",
+      "result": "no file under product/",
+      "status": "PASS"
+    },
+    {
+      "check": "F04 published evidence intact",
+      "command": "sha256sum -c docs/security/F04/SHA256SUMS",
+      "result": "72/72 OK",
+      "status": "PASS"
+    },
+    {
+      "check": "F04 suite against the F04 patched candidate (b70c1af + F04-INT-01)",
+      "command": "cd security/f04 && VT_PRODUCT_ROOT=<candidate>/product python3 -m pytest -q -p no:cacheprovider tests",
+      "result": "44 passed, exit 0",
+      "evidence": "docs/evidence/F04.01/regression_f04_44.txt",
+      "status": "PASS"
+    },
+    {
+      "check": "F02 and MEC05 published references untouched",
+      "result": "fa9b4ca1 and ce489385 unchanged on the remote; read only with git show",
+      "status": "PASS"
+    },
+    {
+      "check": "Original 315 product tests",
+      "result": "NOT RE-RUN: F04.01 changes no product file; F04.PUBLICATION evidence (315/315) and MEC06.INTEGRATION.01 (reported 552/553, not readable here) stand",
+      "status": "NOT_RERUN_UNCHANGED"
+    },
+    {
+      "check": "Remote references during F04.01",
+      "result": "unchanged except a new branch feature/veritrace-e01-e02-commercialization (another agent); not touched",
+      "status": "PASS"
+    }
+  ],
+  "f04_01_suites": {
+    "functional": "19/19 exit 0",
+    "multiprocess": "10/10 exit 0",
+    "outage": "1/1 exit 0",
+    "mutation": "27/27 killed (final run)"
+  },
+  "genuine_external_writes": 0
+}

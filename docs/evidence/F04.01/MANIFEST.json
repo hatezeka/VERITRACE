@@ -1,0 +1,125 @@
+{
+  "package": "F04.01",
+  "postgresql_runtime": "16.15 (16.16 unavailable in this workspace; AC-20 BLOCKED)",
+  "files": [
+    {
+      "file": "ITERATIONS.txt",
+      "purpose": "Defects found and fixed (ITER-F0..F4)",
+      "command": "hand-written log",
+      "sha256": "087c92a18e78f0bce15d2a2e6ba843c495e2bcb92c25654f81332249a5813b7d",
+      "bytes": 1690
+    },
+    {
+      "file": "final_confirmation.txt",
+      "purpose": "All 30 tests re-run on the exact publication tree (functional 19, multi-process 10, outage 1)",
+      "command": "cd security/f04_01 && python3 -m pytest -q -p no:cacheprovider tests",
+      "sha256": "85629e072afe1d2a980d5f17b79ddb3afc1f5178cf5e4732b3d92a48942cf348",
+      "bytes": 366
+    },
+    {
+      "file": "functional.junit.xml",
+      "purpose": "Single-process functional tests (NOT distributed qualification)",
+      "command": "cd security/f04_01 && python3 -m pytest -q -p no:cacheprovider tests/test_adm_functional.py --junitxml=...",
+      "sha256": "f58d7b2900510dccc7e8d7e17e8534d4f90e9c9a66e7f6c25f4c692ee1f466ce",
+      "bytes": 2521
+    },
+    {
+      "file": "functional.txt",
+      "purpose": "Console output of the functional run",
+      "command": "cd security/f04_01 && python3 -m pytest -q -p no:cacheprovider tests/test_adm_functional.py",
+      "sha256": "d8294a889cf686a836e438cf0ba460c3662a85194d89322659e5b6a1c755f5f1",
+      "bytes": 1916
+    },
+    {
+      "file": "measurements.json",
+      "purpose": "Final laboratory measurements (after ITER-F4)",
+      "command": "python3 -I tools/measure_adm.py --out ...",
+      "sha256": "8ed4902e57b58cacf9a752ec34cc884a2158a0cbeec2f5079bdd3faa19d1844a",
+      "bytes": 7297
+    },
+    {
+      "file": "measurements_run1_before_ITER-F4.json",
+      "purpose": "Superseded measurement run that exposed the lease performance defect; kept for traceability",
+      "command": "python3 -I tools/measure_adm.py --out ...",
+      "sha256": "0c6c422c4ef07d92f5a680b93b960de7c6b6faf028fbbabd083200d8cb5f9210",
+      "bytes": 7304
+    },
+    {
+      "file": "multiprocess.junit.xml",
+      "purpose": "Distributed tests with independent OS processes",
+      "command": "cd security/f04_01 && python3 -m pytest -q -p no:cacheprovider tests/test_adm_multiprocess.py --junitxml=...",
+      "sha256": "8d5dcdda46ad3fe42782a2bc03198e7a09a1c686fe1712f729f5d8ceea7a686f",
+      "bytes": 1357
+    },
+    {
+      "file": "multiprocess.txt",
+      "purpose": "Console output of the distributed run",
+      "command": "cd security/f04_01 && python3 -m pytest -q -p no:cacheprovider tests/test_adm_multiprocess.py",
+      "sha256": "4b518a9265d53fe78b229a2bf11cf2af1749660163a9d3719d87a8c528094d8d",
+      "bytes": 1049
+    },
+    {
+      "file": "mutation_final_console.txt",
+      "purpose": "Console output of the final mutation run",
+      "command": "python3 tools/mutate_adm.py",
+      "sha256": "529742342b1366831db802202ce39d6ac1362d822b9d4c4a7eecc5e8d94cce1e",
+      "bytes": 2529
+    },
+    {
+      "file": "mutation_results_final.json",
+      "purpose": "Final full mutation run: 27/27 killed",
+      "command": "python3 tools/mutate_adm.py --out ...",
+      "sha256": "f8d85a673a7472e0e133d9323823aa27746c38eb0f9976b3612b60d7cad4fe16",
+      "bytes": 11215
+    },
+    {
+      "file": "mutation_results_run1.json",
+      "purpose": "Mutation run 1: 25/27 killed (S14, S19 survived; test gaps)",
+      "command": "python3 tools/mutate_adm.py --out ...",
+      "sha256": "d1b0c22929f824637482e28b5c2c329d28d281e7b785cea1aeaa2ccd78b06205",
+      "bytes": 10998
+    },
+    {
+      "file": "mutation_results_run2.json",
+      "purpose": "Re-run of S14 and S19 after test fixes",
+      "command": "python3 tools/mutate_adm.py --only S14 S19 --out ...",
+      "sha256": "62236477d613b663cd247a3fc54d80f714693611f1f8f1fc49f0dd2b916bbe67",
+      "bytes": 942
+    },
+    {
+      "file": "observations.json",
+      "purpose": "Per-scenario observations recorded by the distributed and outage tests",
+      "command": "written by tests via adm_testing.results",
+      "sha256": "ae8acbf7d75a180ee1580aaaccca94afbf951a40b30fa967b24253a1b39302b2",
+      "bytes": 2357
+    },
+    {
+      "file": "outage.junit.xml",
+      "purpose": "Database outage fail-closed test (dedicated cluster stopped/started)",
+      "command": "cd security/f04_01 && python3 -m pytest -q -p no:cacheprovider tests/test_adm_zz_outage.py --junitxml=...",
+      "sha256": "b11298bdfa81f43cdead10eb2a560e0dd2b5652a28124267ce50ab997cc5df45",
+      "bytes": 354
+    },
+    {
+      "file": "outage.txt",
+      "purpose": "Console output of the outage run",
+      "command": "cd security/f04_01 && python3 -m pytest -q -p no:cacheprovider tests/test_adm_zz_outage.py",
+      "sha256": "63e40e2ddbd1ff7c03277a19b4539403284cdc5636bd5216e5d3d005c6dabf52",
+      "bytes": 721
+    },
+    {
+      "file": "regression_checks.json",
+      "purpose": "F04 checksum, tracked-file, product-tree and protected-ref regression checks",
+      "command": "see ENGINEERING_REPORT section 5",
+      "sha256": "b128138c13bcf0a2da54c313a37f64588b9fbddd454391277995aa6476d15cb8",
+      "bytes": 2204
+    },
+    {
+      "file": "regression_f04_44.txt",
+      "purpose": "Published F04 suite re-run against the candidate",
+      "command": "F04 test suite (44 tests)",
+      "sha256": "d6e8a2d5a4bdc1403e02fe5f420a5905f3fb6b80b7db585ce93201e2bf8eff97",
+      "bytes": 508
+    }
+  ]
+}

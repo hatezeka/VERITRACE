@@ -1,0 +1,642 @@
+{
+  "schema": "veritrace.f04_01.concurrency-results/v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "qualification_kind": "DISTRIBUTED: independent OS processes (python -I probes/adm_proc.py), one PostgreSQL connection each, released together through a start file after all connected",
+  "environment": {
+    "postgresql": "PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "cpus": 2,
+    "python": "3.13.18",
+    "transport": "TCP loopback, SCRAM",
+    "cluster": "dedicated F04.01 cluster, shared_buffers 128MB",
+    "caveat": "Laboratory figures on a 2-vCPU cloud workspace with client and server on one host. They show relative behaviour (serialization cost, contention growth), not production capacity. No production performance guarantee is made."
+  },
+  "multiprocess_tests": {
+    "command": "cd security/f04_01 && tools/adm_cluster.sh init && python3 -m pytest -q -p no:cacheprovider tests/test_adm_multiprocess.py",
+    "exit_code": 0,
+    "tests": 10,
+    "passed": 10,
+    "failed": 0,
+    "error": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "id": "test_adm_multiprocess::test_mp_final_queue_slot",
+        "status": "passed",
+        "seconds": 1.239
+      },
+      {
+        "id": "test_adm_multiprocess::test_mp_final_running_slot",
+        "status": "passed",
+        "seconds": 0.968
+      },
+      {
+        "id": "test_adm_multiprocess::test_mp_same_tenant_byte_budget",
+        "status": "passed",
+        "seconds": 1.34
+      },
+      {
+        "id": "test_adm_multiprocess::test_mp_tenants_share_global_capacity",
+        "status": "passed",
+        "seconds": 1.287
+      },
+      {
+        "id": "test_adm_multiprocess::test_mp_duplicate_submission",
+        "status": "passed",
+        "seconds": 0.836
+      },
+      {
+        "id": "test_adm_multiprocess::test_mp_global_queue_exhaustion",
+        "status": "passed",
+        "seconds": 0.8
+      },
+      {
+        "id": "test_adm_multiprocess::test_mp_worker_sigkill_is_recovered_only_after_proven_termination",
+        "status": "passed",
+        "seconds": 1.743
+      },
+      {
+        "id": "test_adm_multiprocess::test_mp_stopped_worker_keeps_capacity_and_cannot_publish",
+        "status": "passed",
+        "seconds": 4.39
+      },
+      {
+        "id": "test_adm_multiprocess::test_mp_parent_process_crash_mid_admission_rolls_back",
+        "status": "passed",
+        "seconds": 0.267
+      },
+      {
+        "id": "test_adm_multiprocess::test_mp_occupancy_under_bounded_load",
+        "status": "passed",
+        "seconds": 4.692
+      }
+    ]
+  },
+  "outage_test": {
+    "command": "cd security/f04_01 && tools/adm_cluster.sh init && python3 -m pytest -q -p no:cacheprovider tests/test_adm_zz_outage.py",
+    "exit_code": 0,
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "cases": [
+      {
+        "id": "test_adm_zz_outage::test_database_outage_fails_closed_and_recovers",
+        "status": "passed",
+        "seconds": 4.92
+      }
+    ]
+  },
+  "observations": {
+    "database_outage": {
+      "admissions_after_stop": 0,
+      "all_fail_closed": true,
+      "jobs_completed_before_outage": 25,
+      "leases_after_stop": 0,
+      "processes": 8,
+      "seconds_restart_to_capacity_recovered": 1.207,
+      "stop_command_seconds": 0.618
+    },
+    "duplicate_submission": {
+      "bytes_charged": 500,
+      "distinct_ids": 1,
+      "duplicate": 11,
+      "processes": 12,
+      "queued": 1
+    },
+    "final_queue_slot": {
+      "latency": {
+        "max": 231.81,
+        "n": 16,
+        "p50": 122.677,
+        "p95": 222.453
+      },
+      "processes": 16,
+      "refused": 15,
+      "winners": 1
+    },
+    "final_running_slot": {
+      "latency": {
+        "max": 112.026,
+        "n": 12,
+        "p50": 68.197,
+        "p95": 102.036
+      },
+      "processes": 12,
+      "winners": 1
+    },
+    "global_queue_exhaustion": {
+      "attempts": 24,
+      "processes": 12,
+      "queued": 10
+    },
+    "occupancy_bounded_load": {
+      "complete_latency": {
+        "max": 14.315,
+        "n": 419,
+        "p50": 2.639,
+        "p95": 6.195
+      },
+      "jobs_completed": 419,
+      "lease_latency": {
+        "max": 69.771,
+        "n": 419,
+        "p50": 10.47,
+        "p95": 20.541
+      },
+      "producers": 4,
+      "sampled_peak_per_tenant": 2,
+      "sampled_peak_running": 4,
+      "sampler_samples": 82,
+      "submit_latency": {
+        "max": 54.469,
+        "n": 1155,
+        "p50": 9.864,
+        "p95": 18.953
+      },
+      "worker_interval_peak": 4,
+      "workers": 8
+    },
+    "parent_crash": {
+      "crashed_submission_persisted": false,
+      "seconds_until_next_admission": 0.098
+    },
+    "same_tenant_byte_budget": {
+      "accepted": 10,
+      "attempts": 64,
+      "budget": 10000,
+      "charged": 10000,
+      "latency": {
+        "max": 159.693,
+        "n": 64,
+        "p50": 52.566,
+        "p95": 119.63
+      },
+      "processes": 16
+    },
+    "stopped_worker": {
+      "held_while_alive": true,
+      "lease_seconds": 1,
+      "results_rows": 0,
+      "stale_publish_refused": "AUTHORITY_REVOKED_LEASE_EXPIRED"
+    },
+    "tenants_share_global": {
+      "global_max": 4,
+      "leased": 4,
+      "per_tenant": {
+        "aaaaaaaa-0000-4000-8000-000000000001": 3,
+        "bbbbbbbb-0000-4000-8000-000000000002": 1,
+        "cccccccc-0000-4000-8000-000000000003": 0
+      },
+      "processes": 16,
+      "tenant_max": 3
+    },
+    "worker_sigkill_recovery": {
+      "lease_seconds": 1,
+      "new_fence": 2,
+      "old_fence": 1,
+      "seconds_kill_to_capacity_release": 1.106
+    }
+  },
+  "measurements": {
+    "sequential_admission": {
+      "what": "one process, BEGIN + tenant bind + submit + COMMIT over loopback",
+      "latency_ms": {
+        "n": 300,
+        "p50": 1.252,
+        "p95": 1.615,
+        "p99": 3.465,
+        "max": 6.51
+      }
+    },
+    "concurrent_admission": [
+      {
+        "processes": 1,
+        "submissions": 1770,
+        "accepted": 1770,
+        "accepted_per_second": 590.0,
+        "latency_ms": {
+          "n": 1770,
+          "p50": 1.443,
+          "p95": 3.262,
+          "p99": 5.744,
+          "max": 10.057
+        },
+        "contention": {
+          "samples": 67,
+          "mean_lock_waiting_sessions": 0,
+          "max_lock_waiting": 0,
+          "fraction_samples_with_waiters": 0.0
+        },
+        "client_max_rss_kib": 30492
+      },
+      {
+        "processes": 2,
+        "submissions": 2168,
+        "accepted": 2168,
+        "accepted_per_second": 722.7,
+        "latency_ms": {
+          "n": 2168,
+          "p50": 2.429,
+          "p95": 5.625,
+          "p99": 7.519,
+          "max": 14.166
+        },
+        "contention": {
+          "samples": 66,
+          "mean_lock_waiting_sessions": 0.212,
+          "max_lock_waiting": 1,
+          "fraction_samples_with_waiters": 0.212
+        },
+        "client_max_rss_kib": 31132
+      },
+      {
+        "processes": 4,
+        "submissions": 2136,
+        "accepted": 2136,
+        "accepted_per_second": 712.0,
+        "latency_ms": {
+          "n": 2136,
+          "p50": 5.248,
+          "p95": 9.397,
+          "p99": 12.572,
+          "max": 32.013
+        },
+        "contention": {
+          "samples": 66,
+          "mean_lock_waiting_sessions": 2.03,
+          "max_lock_waiting": 3,
+          "fraction_samples_with_waiters": 0.939
+        },
+        "client_max_rss_kib": 31772
+      },
+      {
+        "processes": 8,
+        "submissions": 1837,
+        "accepted": 1837,
+        "accepted_per_second": 612.3,
+        "latency_ms": {
+          "n": 1837,
+          "p50": 12.924,
+          "p95": 20.825,
+          "p99": 27.706,
+          "max": 76.31
+        },
+        "contention": {
+          "samples": 66,
+          "mean_lock_waiting_sessions": 5.515,
+          "max_lock_waiting": 7,
+          "fraction_samples_with_waiters": 0.924
+        },
+        "client_max_rss_kib": 31900
+      },
+      {
+        "processes": 16,
+        "submissions": 1643,
+        "accepted": 1643,
+        "accepted_per_second": 547.7,
+        "latency_ms": {
+          "n": 1643,
+          "p50": 29.422,
+          "p95": 45.585,
+          "p99": 60.379,
+          "max": 156.87
+        },
+        "contention": {
+          "samples": 71,
+          "mean_lock_waiting_sessions": 11.831,
+          "max_lock_waiting": 15,
+          "fraction_samples_with_waiters": 0.859
+        },
+        "client_max_rss_kib": 31900
+      }
+    ],
+    "lease_complete_cycles": [
+      {
+        "workers": 1,
+        "max_running": 8,
+        "work_ms": 0,
+        "jobs_completed": 601,
+        "jobs_per_second": 200.3,
+        "lease_ms": {
+          "n": 601,
+          "p50": 3.095,
+          "p95": 6.612,
+          "p99": 9.647,
+          "max": 20.667
+        },
+        "complete_ms": {
+          "n": 601,
+          "p50": 0.883,
+          "p95": 3.038,
+          "p99": 4.899,
+          "max": 9.209
+        },
+        "occupancy_of_capacity": null,
+        "contention": {
+          "samples": 67,
+          "mean_lock_waiting_sessions": 0,
+          "max_lock_waiting": 0,
+          "fraction_samples_with_waiters": 0.0
+        },
+        "wall_seconds": 3.17
+      },
+      {
+        "workers": 4,
+        "max_running": 8,
+        "work_ms": 0,
+        "jobs_completed": 754,
+        "jobs_per_second": 251.3,
+        "lease_ms": {
+          "n": 754,
+          "p50": 12.489,
+          "p95": 23.853,
+          "p99": 30.893,
+          "max": 42.723
+        },
+        "complete_ms": {
+          "n": 754,
+          "p50": 1.924,
+          "p95": 6.011,
+          "p99": 7.902,
+          "max": 9.676
+        },
+        "occupancy_of_capacity": null,
+        "contention": {
+          "samples": 66,
+          "mean_lock_waiting_sessions": 1.53,
+          "max_lock_waiting": 3,
+          "fraction_samples_with_waiters": 0.894
+        },
+        "wall_seconds": 3.25
+      },
+      {
+        "workers": 8,
+        "max_running": 8,
+        "work_ms": 0,
+        "jobs_completed": 568,
+        "jobs_per_second": 189.3,
+        "lease_ms": {
+          "n": 568,
+          "p50": 39.549,
+          "p95": 53.14,
+          "p99": 62.496,
+          "max": 95.509
+        },
+        "complete_ms": {
+          "n": 568,
+          "p50": 2.063,
+          "p95": 7.475,
+          "p99": 9.235,
+          "max": 14.562
+        },
+        "occupancy_of_capacity": null,
+        "contention": {
+          "samples": 69,
+          "mean_lock_waiting_sessions": 5.333,
+          "max_lock_waiting": 7,
+          "fraction_samples_with_waiters": 0.913
+        },
+        "wall_seconds": 3.47
+      }
+    ],
+    "occupancy_20ms_jobs": [
+      {
+        "workers": 4,
+        "max_running": 4,
+        "work_ms": 20,
+        "jobs_completed": 502,
+        "jobs_per_second": 167.3,
+        "lease_ms": {
+          "n": 502,
+          "p50": 1.379,
+          "p95": 4.504,
+          "p99": 6.928,
+          "max": 21.993
+        },
+        "complete_ms": {
+          "n": 502,
+          "p50": 1.393,
+          "p95": 4.368,
+          "p99": 6.63,
+          "max": 7.899
+        },
+        "occupancy_of_capacity": 0.926,
+        "contention": {
+          "samples": 74,
+          "mean_lock_waiting_sessions": 0,
+          "max_lock_waiting": 0,
+          "fraction_samples_with_waiters": 0.0
+        },
+        "wall_seconds": 3.25
+      },
+      {
+        "workers": 8,
+        "max_running": 4,
+        "work_ms": 20,
+        "jobs_completed": 393,
+        "jobs_per_second": 131.0,
+        "lease_ms": {
+          "n": 393,
+          "p50": 10.11,
+          "p95": 25.291,
+          "p99": 37.639,
+          "max": 47.93
+        },
+        "complete_ms": {
+          "n": 393,
+          "p50": 2.422,
+          "p95": 7.191,
+          "p99": 10.125,
+          "max": 18.405
+        },
+        "occupancy_of_capacity": 0.771,
+        "contention": {
+          "samples": 67,
+          "mean_lock_waiting_sessions": 2.269,
+          "max_lock_waiting": 6,
+          "fraction_samples_with_waiters": 0.687
+        },
+        "wall_seconds": 3.44
+      }
+    ],
+    "crash_recovery": {
+      "lease_seconds": 1,
+      "supervisor_sweep_interval_s": 0.05,
+      "reps": 5,
+      "seconds_sigkill_to_capacity_release": [
+        1.042,
+        1.03,
+        1.03,
+        1.053,
+        1.071
+      ],
+      "mean": 1.045,
+      "max": 1.071,
+      "note": "bounded below by the lease (expiry is required before reaping); then by the sweep interval"
+    },
+    "storage": {
+      "admissions": 2000,
+      "table_bytes": {
+        "admission": 966656,
+        "byte_window": 24576,
+        "decision": 786432,
+        "global_config": 32768,
+        "tenant_quota": 32768
+      },
+      "bytes_per_admission_incl_indexes": 888.8,
+      "decision_rows_per_submit": 1.002
+    }
+  },
+  "measurements_before_ITER_F4": {
+    "lease_complete_cycles": [
+      {
+        "workers": 1,
+        "max_running": 8,
+        "work_ms": 0,
+        "jobs_completed": 31,
+        "jobs_per_second": 10.3,
+        "lease_ms": {
+          "n": 31,
+          "p50": 87.409,
+          "p95": 141.321,
+          "p99": 165.231,
+          "max": 165.231
+        },
+        "complete_ms": {
+          "n": 31,
+          "p50": 1.218,
+          "p95": 4.065,
+          "p99": 5.548,
+          "max": 5.548
+        },
+        "occupancy_of_capacity": null,
+        "contention": {
+          "samples": 63,
+          "mean_lock_waiting_sessions": 0,
+          "max_lock_waiting": 0,
+          "fraction_samples_with_waiters": 0.0
+        },
+        "wall_seconds": 3.21
+      },
+      {
+        "workers": 4,
+        "max_running": 8,
+        "work_ms": 0,
+        "jobs_completed": 35,
+        "jobs_per_second": 11.7,
+        "lease_ms": {
+          "n": 35,
+          "p50": 355.852,
+          "p95": 478.316,
+          "p99": 525.236,
+          "max": 525.236
+        },
+        "complete_ms": {
+          "n": 35,
+          "p50": 3.501,
+          "p95": 7.86,
+          "p99": 8.379,
+          "max": 8.379
+        },
+        "occupancy_of_capacity": null,
+        "contention": {
+          "samples": 71,
+          "mean_lock_waiting_sessions": 2.592,
+          "max_lock_waiting": 3,
+          "fraction_samples_with_waiters": 0.93
+        },
+        "wall_seconds": 3.49
+      },
+      {
+        "workers": 8,
+        "max_running": 8,
+        "work_ms": 0,
+        "jobs_completed": 38,
+        "jobs_per_second": 12.7,
+        "lease_ms": {
+          "n": 38,
+          "p50": 772.673,
+          "p95": 838.48,
+          "p99": 856.933,
+          "max": 856.933
+        },
+        "complete_ms": {
+          "n": 38,
+          "p50": 2.309,
+          "p95": 7.017,
+          "p99": 7.852,
+          "max": 7.852
+        },
+        "occupancy_of_capacity": null,
+        "contention": {
+          "samples": 82,
+          "mean_lock_waiting_sessions": 5.805,
+          "max_lock_waiting": 7,
+          "fraction_samples_with_waiters": 0.915
+        },
+        "wall_seconds": 4.02
+      }
+    ],
+    "occupancy_20ms_jobs": [
+      {
+        "workers": 4,
+        "max_running": 4,
+        "work_ms": 20,
+        "jobs_completed": 32,
+        "jobs_per_second": 10.7,
+        "lease_ms": {
+          "n": 32,
+          "p50": 357.732,
+          "p95": 475.905,
+          "p99": 483.945,
+          "max": 483.945
+        },
+        "complete_ms": {
+          "n": 32,
+          "p50": 6.05,
+          "p95": 10.67,
+          "p99": 13.425,
+          "max": 13.425
+        },
+        "occupancy_of_capacity": 0.07,
+        "contention": {
+          "samples": 67,
+          "mean_lock_waiting_sessions": 2.463,
+          "max_lock_waiting": 3,
+          "fraction_samples_with_waiters": 0.91
+        },
+        "wall_seconds": 3.51
+      },
+      {
+        "workers": 8,
+        "max_running": 4,
+        "work_ms": 20,
+        "jobs_completed": 37,
+        "jobs_per_second": 12.3,
+        "lease_ms": {
+          "n": 37,
+          "p50": 743.231,
+          "p95": 872.94,
+          "p99": 908.506,
+          "max": 908.506
+        },
+        "complete_ms": {
+          "n": 37,
+          "p50": 3.794,
+          "p95": 7.879,
+          "p99": 8.762,
+          "max": 8.762
+        },
+        "occupancy_of_capacity": 0.076,
+        "contention": {
+          "samples": 79,
+          "mean_lock_waiting_sessions": 5.532,
+          "max_lock_waiting": 7,
+          "fraction_samples_with_waiters": 0.899
+        },
+        "wall_seconds": 4.13
+      }
+    ],
+    "cause": "correlated per-row tenant count in lease(): 750,000 heap fetches per lease at 1,500 queued (EXPLAIN ANALYZE)"
+  },
+  "not_distributed": "test_adm_functional.py (19) runs in one process; it establishes semantics only."
+}

@@ -1,0 +1,415 @@
+{
+  "harness": "security/f04_01/tools/mutate_adm.py",
+  "counts": {
+    "KILLED": 27
+  },
+  "mutants": [
+    {
+      "id": "S01",
+      "kind": "sql",
+      "title": "submit: no global lock",
+      "tests": [
+        "tests/test_adm_multiprocess.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_multiprocess.py::test_mp_global_queue_exhaustion"
+      ],
+      "summary": "1 failed, 5 passed in 5.44s",
+      "seconds": 5.8
+    },
+    {
+      "id": "S02",
+      "kind": "sql",
+      "title": "lease: no global lock",
+      "tests": [
+        "tests/test_adm_multiprocess.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_multiprocess.py::test_mp_final_running_slot"
+      ],
+      "summary": "1 failed, 1 passed in 1.85s",
+      "seconds": 2.2
+    },
+    {
+      "id": "S03",
+      "kind": "sql",
+      "title": "lease: DRAINING not counted as running (global)",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_cancellation_of_queued_and_running_jobs"
+      ],
+      "summary": "1 failed, 15 passed in 12.18s",
+      "seconds": 12.5
+    },
+    {
+      "id": "S04",
+      "kind": "sql",
+      "title": "complete: fence not checked",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_expired_lease_keeps_capacity_and_fences_the_old_worker"
+      ],
+      "summary": "1 failed, 11 passed in 6.53s",
+      "seconds": 6.8
+    },
+    {
+      "id": "S05",
+      "kind": "sql",
+      "title": "complete: expired lease accepted",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_expired_lease_keeps_capacity_and_fences_the_old_worker"
+      ],
+      "summary": "1 failed, 11 passed in 5.60s",
+      "seconds": 5.8
+    },
+    {
+      "id": "S06",
+      "kind": "sql",
+      "title": "heartbeat: revives an expired lease",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_expired_lease_keeps_capacity_and_fences_the_old_worker"
+      ],
+      "summary": "1 failed, 11 passed in 5.94s",
+      "seconds": 6.2
+    },
+    {
+      "id": "S07",
+      "kind": "sql",
+      "title": "cancel: tenant filter removed",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_cross_tenant_status_cancel_and_usage_are_denied"
+      ],
+      "summary": "1 failed, 16 passed in 12.95s",
+      "seconds": 13.3
+    },
+    {
+      "id": "S08",
+      "kind": "sql",
+      "title": "status: tenant filter removed",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_cross_tenant_status_cancel_and_usage_are_denied"
+      ],
+      "summary": "1 failed, 16 passed in 11.48s",
+      "seconds": 11.8
+    },
+    {
+      "id": "S09",
+      "kind": "sql",
+      "title": "byte budget ignores the new job's bytes",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_byte_budget_exhaustion_and_window_rollover"
+      ],
+      "summary": "1 failed, 7 passed in 2.60s",
+      "seconds": 2.8
+    },
+    {
+      "id": "S10",
+      "kind": "sql",
+      "title": "idempotency ignores request digest",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_idempotent_submission_and_unique_job_identity"
+      ],
+      "summary": "1 failed, 8 passed in 4.05s",
+      "seconds": 4.3
+    },
+    {
+      "id": "S11",
+      "kind": "sql",
+      "title": "confirm_terminated ignores process start time",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_expired_lease_keeps_capacity_and_fences_the_old_worker"
+      ],
+      "summary": "1 failed, 11 passed in 7.30s",
+      "seconds": 7.6
+    },
+    {
+      "id": "S12",
+      "kind": "sql",
+      "title": "reap releases capacity instead of draining",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_expired_lease_keeps_capacity_and_fences_the_old_worker"
+      ],
+      "summary": "1 failed, 11 passed in 5.60s",
+      "seconds": 5.8
+    },
+    {
+      "id": "S13",
+      "kind": "sql",
+      "title": "missing tenant context defaults to a fixed tenant",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_missing_tenant_context_is_an_error_not_a_default"
+      ],
+      "summary": "1 failed, 4 passed in 0.75s",
+      "seconds": 1.0
+    },
+    {
+      "id": "S14",
+      "kind": "sql",
+      "title": "lease: per-tenant cap removed",
+      "tests": [
+        "tests/test_adm_functional.py",
+        "tests/test_adm_multiprocess.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_capacity_caps_in_one_process"
+      ],
+      "summary": "1 failed, 10 passed in 5.67s",
+      "seconds": 6.0
+    },
+    {
+      "id": "S15",
+      "kind": "sql",
+      "title": "tenant queue bound removed",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_queue_bounds_and_job_size"
+      ],
+      "summary": "1 failed, 6 passed in 1.32s",
+      "seconds": 1.7
+    },
+    {
+      "id": "S16",
+      "kind": "sql",
+      "title": "global queue bound removed",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_queue_bounds_and_job_size"
+      ],
+      "summary": "1 failed, 6 passed in 1.22s",
+      "seconds": 1.6
+    },
+    {
+      "id": "S17",
+      "kind": "sql",
+      "title": "APP granted quota administration",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_runtime_roles_have_no_table_privileges_and_minimal_execute"
+      ],
+      "summary": "1 failed in 0.21s",
+      "seconds": 0.6
+    },
+    {
+      "id": "S18",
+      "kind": "sql",
+      "title": "fixed window (no rollover)",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_byte_budget_exhaustion_and_window_rollover"
+      ],
+      "summary": "1 failed, 7 passed in 4.12s",
+      "seconds": 4.5
+    },
+    {
+      "id": "S19",
+      "kind": "sql",
+      "title": "decision log mutable",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_decision_log_is_append_only_even_for_its_writer"
+      ],
+      "summary": "1 failed, 2 passed in 0.59s",
+      "seconds": 0.9
+    },
+    {
+      "id": "S20",
+      "kind": "sql",
+      "title": "cancel of a running job releases capacity at once",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_cancellation_of_queued_and_running_jobs"
+      ],
+      "summary": "1 failed, 15 passed in 10.70s",
+      "seconds": 11.0
+    },
+    {
+      "id": "S21",
+      "kind": "sql",
+      "title": "lease beyond the run deadline",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_run_deadline_cannot_be_extended_and_is_not_retried"
+      ],
+      "summary": "1 failed, 13 passed in 8.32s",
+      "seconds": 8.6
+    },
+    {
+      "id": "S22",
+      "kind": "sql",
+      "title": "attempts unbounded",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_attempts_are_bounded"
+      ],
+      "summary": "1 failed, 14 passed in 11.07s",
+      "seconds": 11.4
+    },
+    {
+      "id": "P01",
+      "kind": "py",
+      "title": "client swallows database errors (silent fallback)",
+      "tests": [
+        "tests/test_adm_functional.py",
+        "tests/test_adm_zz_outage.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_missing_tenant_context_is_an_error_not_a_default"
+      ],
+      "summary": "1 failed, 4 passed in 1.07s",
+      "seconds": 1.3
+    },
+    {
+      "id": "P02",
+      "kind": "py",
+      "title": "supervisor ignores process start time",
+      "tests": [
+        "tests/test_adm_multiprocess.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_multiprocess.py::test_mp_stopped_worker_keeps_capacity_and_cannot_publish"
+      ],
+      "summary": "1 failed, 7 passed in 10.18s",
+      "seconds": 10.4
+    },
+    {
+      "id": "P03",
+      "kind": "py",
+      "title": "supervisor trusts other hosts",
+      "tests": [
+        "tests/test_adm_multiprocess.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_multiprocess.py::test_mp_occupancy_under_bounded_load"
+      ],
+      "summary": "1 failed, 9 passed in 17.49s",
+      "seconds": 17.8
+    },
+    {
+      "id": "P04",
+      "kind": "py",
+      "title": "quota refusal mapped away from 429",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_queue_bounds_and_job_size"
+      ],
+      "summary": "1 failed, 6 passed in 1.04s",
+      "seconds": 1.3
+    },
+    {
+      "id": "P05",
+      "kind": "py",
+      "title": "set_tenant accepts any string",
+      "tests": [
+        "tests/test_adm_functional.py"
+      ],
+      "status": "KILLED",
+      "exit_code": 1,
+      "killing_test": [
+        "tests/test_adm_functional.py::test_missing_tenant_context_is_an_error_not_a_default"
+      ],
+      "summary": "1 failed, 4 passed in 0.89s",
+      "seconds": 1.2
+    }
+  ]
+}

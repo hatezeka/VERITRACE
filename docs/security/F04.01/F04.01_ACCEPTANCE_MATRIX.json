@@ -1,0 +1,293 @@
+{
+  "schema": "veritrace.f04_01.acceptance-matrix/v1",
+  "generated_at": "2026-12-08T00:00:00Z",
+  "denominator": 26,
+  "counts": {
+    "PASS": 22,
+    "PARTIAL": 2,
+    "FAIL": 0,
+    "BLOCKED": 1,
+    "NOT_VERIFIED": 1
+  },
+  "rule": "DISTRIBUTED evidence only from independent processes; SINGLE_PROCESS results are never counted as distributed qualification. Component status is not product status: nothing here is integrated or deployed.",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "requirement": "Global worker-concurrency limit across processes",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_final_running_slot",
+        "test_adm_multiprocess::test_mp_tenants_share_global_capacity",
+        "test_adm_multiprocess::test_mp_occupancy_under_bounded_load"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-02",
+      "requirement": "Per-tenant worker-concurrency limit",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_tenants_share_global_capacity",
+        "test_adm_functional::test_capacity_caps_in_one_process"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-03",
+      "requirement": "Per-tenant input-byte budget per window",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_same_tenant_byte_budget"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-04",
+      "requirement": "Configurable window accounting on database time, with rollover",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS",
+      "evidence": [
+        "test_adm_functional::test_byte_budget_exhaustion_and_window_rollover"
+      ],
+      "limitation": "Rollover is time-based; exercised in one process."
+    },
+    {
+      "id": "AC-05",
+      "requirement": "Bounded queues (tenant and global)",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_final_queue_slot",
+        "test_adm_multiprocess::test_mp_global_queue_exhaustion",
+        "test_adm_functional::test_queue_bounds_and_job_size"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-06",
+      "requirement": "Unique job identity and idempotent submission",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_duplicate_submission",
+        "test_adm_functional::test_idempotent_submission_and_unique_job_identity"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-07",
+      "requirement": "Durable admission records and auditable decisions (append-only)",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS",
+      "evidence": [
+        "test_adm_functional::test_every_refusal_is_audited_without_payload",
+        "test_adm_functional::test_decision_log_is_append_only_even_for_its_writer"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-08",
+      "requirement": "Leases, heartbeats, ownership and fencing tokens",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_final_running_slot",
+        "test_adm_functional::test_expired_lease_keeps_capacity_and_fences_the_old_worker"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-09",
+      "requirement": "Stale worker cannot publish after authority expires",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_stopped_worker_keeps_capacity_and_cannot_publish",
+        "test_adm_functional::test_refused_completion_rolls_back_the_workers_result"
+      ],
+      "limitation": "Requires the caller to write results in the completion transaction (contract)."
+    },
+    {
+      "id": "AC-10",
+      "requirement": "No capacity reuse while termination is unconfirmed",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_stopped_worker_keeps_capacity_and_cannot_publish",
+        "test_adm_multiprocess::test_mp_worker_sigkill_is_recovered_only_after_proven_termination"
+      ],
+      "limitation": "Proof is same-host only; other hosts stay held (fail closed) until an audited force_release."
+    },
+    {
+      "id": "AC-11",
+      "requirement": "Crash recovery: worker crash and parent (API) crash",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_worker_sigkill_is_recovered_only_after_proven_termination",
+        "test_adm_multiprocess::test_mp_parent_process_crash_mid_admission_rolls_back"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-12",
+      "requirement": "Cancellation (queued and running), authorized by tenant",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS",
+      "evidence": [
+        "test_adm_functional::test_cancellation_of_queued_and_running_jobs"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-13",
+      "requirement": "Timeout: run deadline not extendable; duplicate completion rejected",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS",
+      "evidence": [
+        "test_adm_functional::test_run_deadline_cannot_be_extended_and_is_not_retried",
+        "test_adm_functional::test_expired_lease_keeps_capacity_and_fences_the_old_worker"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-14",
+      "requirement": "Cross-tenant access denied (status, cancel, usage)",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS",
+      "evidence": [
+        "test_adm_functional::test_cross_tenant_status_cancel_and_usage_are_denied"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-15",
+      "requirement": "Unauthorized quota modification denied; admin changes audited",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS",
+      "evidence": [
+        "test_adm_functional::test_direct_table_access_and_quota_modification_are_denied"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-16",
+      "requirement": "Least-privilege database interface",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS",
+      "evidence": [
+        "test_adm_functional::test_runtime_roles_have_no_table_privileges_and_minimal_execute"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-17",
+      "requirement": "Database outage: fail closed, no local fallback, consistent recovery",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED",
+      "evidence": [
+        "test_adm_zz_outage::test_database_outage_fails_closed_and_recovers"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-18",
+      "requirement": "Invalid configuration, missing configuration and missing tenant fail closed",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS",
+      "evidence": [
+        "test_adm_functional::test_invalid_resource_configuration_is_rejected",
+        "test_adm_functional::test_unconfigured_admission_and_unconfigured_tenant_refuse",
+        "test_adm_functional::test_missing_tenant_context_is_an_error_not_a_default"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-19",
+      "requirement": "Untrusted caller-supplied tenant never authorizes",
+      "status": "PARTIAL",
+      "evidence_kind": "STATIC+SINGLE_PROCESS",
+      "evidence": [
+        "no tenant parameter on runtime functions",
+        "test_adm_functional::test_missing_tenant_context_is_an_error_not_a_default"
+      ],
+      "limitation": "As in the product, the runtime role can set veritrace.tenant_id itself; binding from the authenticated principal is the API's duty."
+    },
+    {
+      "id": "AC-20",
+      "requirement": "Qualification on PostgreSQL 16.16 or a later 16.x",
+      "status": "BLOCKED",
+      "evidence_kind": "ENVIRONMENT",
+      "evidence": [
+        "postgres --version: 16.15; apt candidate 16.15; no package network"
+      ],
+      "limitation": "All results are on 16.15. Re-run on 16.16 is required (handoff command). The design removes the CVE-2026-120154 precondition for runtime roles."
+    },
+    {
+      "id": "AC-21",
+      "requirement": "SM-12 canonical lifecycle preserved",
+      "status": "PASS",
+      "evidence_kind": "STATIC",
+      "evidence": [
+        "F04.01_SHARED_LIMITER_CONTRACT.md section 1 mapping; no canonical state added"
+      ],
+      "limitation": null
+    },
+    {
+      "id": "AC-22",
+      "requirement": "F02.01 compatibility",
+      "status": "NOT_VERIFIED",
+      "evidence_kind": "NONE",
+      "evidence": [
+        "F02.01 is not published (no reference on any remote branch)"
+      ],
+      "limitation": "Contract written against the published F02 R1-R9."
+    },
+    {
+      "id": "R7",
+      "requirement": "Shared tenant limits: concurrency, queue depth, byte budget per window",
+      "status": "PARTIAL",
+      "evidence_kind": "DISTRIBUTED (component)",
+      "evidence": [
+        "AC-01..AC-06"
+      ],
+      "limitation": "Component qualified; product and F02.01 integration pending (Master Engineering)."
+    },
+    {
+      "id": "RL-07",
+      "requirement": "Tenant A at quota gets 429 while tenant B is served",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS (component)",
+      "evidence": [
+        "test_adm_functional::test_queue_bounds_and_job_size"
+      ],
+      "limitation": "Product-level route test pending integration."
+    },
+    {
+      "id": "RL-08",
+      "requirement": "N parallel API processes share the limiter with no over-admission",
+      "status": "PASS",
+      "evidence_kind": "DISTRIBUTED (component)",
+      "evidence": [
+        "test_adm_multiprocess::test_mp_final_queue_slot",
+        "test_adm_multiprocess::test_mp_same_tenant_byte_budget",
+        "test_adm_multiprocess::test_mp_global_queue_exhaustion",
+        "test_adm_multiprocess::test_mp_duplicate_submission"
+      ],
+      "limitation": "Up to 16 independent processes on one host and one PostgreSQL primary; product route integration pending."
+    },
+    {
+      "id": "RL-09",
+      "requirement": "Each refusal produces exactly one sanitized audit event",
+      "status": "PASS",
+      "evidence_kind": "SINGLE_PROCESS (component)",
+      "evidence": [
+        "test_adm_functional::test_every_refusal_is_audited_without_payload"
+      ],
+      "limitation": null
+    }
+  ]
+}
