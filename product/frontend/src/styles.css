@@ -181,3 +181,10 @@ h1[tabindex='-1']:focus, main[tabindex='-1']:focus { outline: none; }
   body.a04-printing [role="dialog"] button { display: none !important; }
   body.a04-printing .a04-print-root { color: #000 !important; }
 }
+
+/*
+ * F03 (CSP integration fix, F03-FIND-01): Cytoscape normally injects an inline <style> with this single
+ * rule, which the product CSP (style-src 'self') blocks. The rule ships here instead, and the HTML head
+ * carries an inert element with id "__________cytoscape_stylesheet" so Cytoscape skips the injection.
+ */
+.__________cytoscape_container { position: relative; }

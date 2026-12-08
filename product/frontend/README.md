@@ -85,3 +85,32 @@ e2e/              Playwright specs (navigation, keyboard, axe, responsive, scree
 - Mock actions open a validated form and can only record a *simulated request* in memory. Fixtures are deep-frozen, so no protected state changes.
 - The production adapter (`src/data/adapters/production/`) is an unconfigured placeholder. It makes no requests and returns `unavailable` for every read.
 - No endpoint, host or loopback address is configured anywhere in the prototype.
+
+---
+
+## F03 — Live product console (MEC04.02 integration)
+
+F03 turned this prototype into the product frontend. There are now **two strictly separated applications** built from one source tree:
+
+| Entry | Application | Data |
+| --- | --- | --- |
+| `index.html` → `src/live/main.tsx` | **Live product console** | MEC04.02 product API only (`/api/v1`), validated at runtime. No fixture module is reachable from this bundle (`tools/session/check-separation.mjs`). |
+| `fixture.html` → `src/main.tsx` | A01–A04 **controlled-fixture** reference console | Synthetic data only, with its own banner. Unchanged apart from the CSP fix below. |
+
+Live code lives in `src/live/` (`api/` typed client and contracts, `domain/` assurance, vocabulary, inventory, lineage and list logic, `session.ts`, `ui/`, `sections/`). Integration status of every DASH section is in `src/live/domain/inventory.ts` and is shown in the UI as *Integration: …*, never as a verification result.
+
+```bash
+# Requires the isolated laboratory: product/scripts/lab-up.sh fresh --double  (API on 127.0.0.1:8780)
+npm ci
+npm run build
+npm run preview:live          # live console on http://127.0.0.1:4175 (proxies /api to the loopback API)
+npm run test:live             # live browser suite; refuses to run if the backend declares a genuine upstream
+npm run preview:fixture       # controlled-fixture reference console on http://127.0.0.1:4173
+npm run typecheck:live-core   # strict typecheck of the DOM-free live modules
+```
+
+Security properties: the bearer token is held in memory only (a reload signs you out), never in URLs, storage or cookies; every response is decoded against a declared contract; only idempotent reads are retried (at most twice); evidence and packages are offered only as downloads after an in-browser SHA-256 check and are never rendered; the console runs under the product CSP (`script-src 'self'; style-src 'self'`).
+
+**CSP fix (F03-FIND-01).** Under the product's strict `style-src 'self'`, Cytoscape's injected `<style>` was blocked, failing 6 A02 checks. The single rule now ships in `styles.css`, and both HTML entries carry an inert `#__________cytoscape_stylesheet` element so Cytoscape skips the injection.
+
+The F03 session could not reach the npm registry; see `docs/cloud/package-f/f03/F03_ENGINEERING_REPORT.md` for the substitute toolchain (`tools/session/`) and what was and was not verified.

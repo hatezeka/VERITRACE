@@ -2,7 +2,7 @@
   "name": "veritrace-frontend-prototype",
   "private": true,
   "version": "0.1.0-a01",
-  "description": "VERITRACE A01 frontend prototype (synthetic data only, not a production integration)",
+  "description": "VERITRACE product frontend: LIVE console (index.html, product API) and A01\u2013A04 CONTROLLED_FIXTURE reference (fixture.html)",
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
@@ -15,7 +15,11 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test --trace off",
-    "data:matrix": "node scripts/generate-role-matrix.mjs"
+    "data:matrix": "node scripts/generate-role-matrix.mjs",
+    "preview:fixture": "node tools/preview-server.mjs --port 4173 --root fixture",
+    "preview:live": "node tools/preview-server.mjs --port 4175 --root live",
+    "test:live": "npm run build && playwright test -c playwright.live.config.ts",
+    "typecheck:live-core": "tsc -p tsconfig.live-core.json"
   },
   "dependencies": {
     "cytoscape": "3.35.0",
