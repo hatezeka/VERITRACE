@@ -14,7 +14,10 @@ The first integrated, runnable VERITRACE product. It is part of the full Master 
 | Registry gateway | M12, SM-04, SM-05, P04.03L rules 1–6 | Serialized writer, durable intent before dispatch, not-sent vs uncertain, independent chain reads, checksum-lookup binding, pinned contract code, read-only reconciliation, no blind replay |
 | Packages and verification | M22, M23, SM-13, SM-02 | Deterministic signed ZIP package, separation-of-duties approval, independent CLI `veritrace_verify` |
 | Audit and operations | M23, M24, SM-14 | Hash-chained append-only audit, fenced leases with recovery, live readiness, System Health |
-| Console | DASH-01 to DASH-16 | All 16 sections present: 6 live, 3 partial, 7 labelled not connected (no fictional data) |
+| Forensics, provenance and custody | M09–M11 | Examination evidence filter, Engine G projection and per-evidence custody summary |
+| Collectors and assets | M04, M05, M08 | Authenticated collector enrollment and intake, asset alias resolution and bounded evidence reads |
+| SOC events | M13 | Tenant-scoped reads of stored event revisions with an audit record |
+| Console | DASH-01 to DASH-16 | The server console and the separately built React console. The React dashboard labels each section's availability. |
 
 ## Quick start (Linux x86-64, PostgreSQL 16, CPython 3.12)
 
@@ -42,6 +45,10 @@ node tests/ui/console_walkthrough.mjs "$LAB_DIR/credentials.json" "$LAB_DIR/ui"
 ```
 
 The fresh fixture creates the restricted `veritrace_admission_worker` role used by migration 0010. An existing database needs that role provisioned by its operator before migration. The admission coordinator starts with empty quotas.
+
+## Provenance queries
+
+`GET /api/v1/provenance/nodes/{node_id}/graph` supports optional `receipt_from_ms` and `receipt_to_ms` parameters. Each accepts an inclusive Unix timestamp in milliseconds. The filter uses the receipt time of the current edge assertion and applies before path traversal. Responses include the requested bounds in `receipt_scope` and use one database snapshot for each projection. The optional bounds enter the projection digest. A `PARTIAL` projection still requires a separate continuation contract for paging across requests.
 
 ## Genuine Compellio laboratory
 
@@ -73,6 +80,6 @@ Exit codes: 0 VERIFIED, 1 FAILED (any required INVALID or UNTRUSTED), 2 INCONCLU
 - No encryption at rest for vault objects. PD-04 key custody, rotation and revocation are unresolved.
 - Checkpoint, package and report formats are `v0` laboratory formats.
 - Substitutions for missing dependencies are DEV-MEC03-1 to DEV-MEC03-6 in `docs/governance/MEC03_SCOPED_DEVELOPMENT_EXCEPTION.md`.
-- Implemented entities: 19 of 52 ([coverage](docs/ENTITY_COVERAGE.md)). SOC/SIEM, CTI/BCBCTI, ML, NLP, LLM/RAG, custody, incidents and assets are not yet connected.
+- The [MEC03 entity inventory](docs/ENTITY_COVERAGE.md) records earlier implementation coverage. SOC intake and detection workers, incident and CTI execution, BCBCTI integration and AI job execution remain open.
 
 [Provenance](PROVENANCE.md) · [MEC03 report](../docs/reports/MEC03_ENGINEERING_REPORT.md)

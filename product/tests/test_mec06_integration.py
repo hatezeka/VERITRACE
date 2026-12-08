@@ -49,6 +49,7 @@ def test_forensic_json_admission_preserves_route_contract(http_app):
 
     status, error = submit(raw, "text/plain")
     assert (status, error["error"]["code"]) == (415, "UNSUPPORTED_MEDIA_TYPE")
+    assert error["error"]["detail"]["reason"] == "UNSUPPORTED_MEDIA_TYPE"
     status, error = submit(b'{"title":"Duplicate","title":"Integration","purpose":"controlled fixture"}',
                            "application/json")
     assert status == 400 and error["error"]["detail"]["reason"] == "DUPLICATE_KEY"

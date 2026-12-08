@@ -10,6 +10,8 @@ import uuid
 import pytest
 
 from test_http import call, token
+from test_mec05_provenance import _edge, _nodes
+from test_workflow_services import login
 
 
 def _ev(base, tok, data=None):
@@ -63,8 +65,38 @@ def test_package_self_approval_http_denial_is_durable_without_disclosure(http_ap
     assert [(r["outcome"], r["detail"]["reason"]) for r in events] == [("DENIED", "SELF_APPROVAL")]
 
 
+def test_authenticated_package_approval_refusals_are_audited_without_disclosing_scope(http_app, toks):
+    base = http_app["base"]
+    eid = _ev(base, toks["forensic"])
+    status, package = _j(call(base, "POST", f"/api/v1/evidence/{eid}/packages", toks["custodian"]))
+    assert status == 201
+    package_id = package["package_id"]
+    missing_id = str(uuid.uuid4())
+    route = f"/api/v1/packages/{package_id}/approve"
+    calls = [
+        (route, toks["forensic"], 404, "ROLE_DENIED", None),
+        (f"/api/v1/packages/{missing_id}/approve", toks["forensic"], 404, "ROLE_DENIED", None),
+        (f"/api/v1/packages/{missing_id}/approve", toks["orgadmin"], 404, "NOT_VISIBLE", None),
+    ]
+    assert call(base, "POST", route, toks["orgadmin"])[0] == 200
+    calls.append((route, toks["orgadmin"], 409, "STATE_NOT_READY", package_id))
+    expected = {}
+    for path, bearer, want_status, reason, resource_id in calls:
+        correlation_id = str(uuid.uuid4())
+        status, body = _j(call(base, "POST", path, bearer, headers={"X-Correlation-ID": correlation_id}))
+        assert status == want_status
+        assert body["error"]["code"] == ("NOT_FOUND" if status == 404 else "STATE_NOT_READY")
+        expected[correlation_id] = ("DENIED", reason, resource_id)
+    status, audit = _j(call(base, "GET", "/api/v1/audit?action=package.approve", toks["auditor"]))
+    assert status == 200 and audit["chain"]["valid"]
+    observed = {row["correlation_id"]: (row["outcome"], row["detail"]["reason"], row["resource_id"])
+                for row in audit["items"] if row["correlation_id"] in expected}
+    assert observed == expected
+
+
 @pytest.mark.parametrize("body,reason", [
     (b'{"kind":"ESTABLISH","reason":"synthetic \\ud800 sample"}', "INVALID_UNICODE"),
+    (b'{"kind":"ESTABLISH","reason":"synthetic \xff sample"}', "INVALID_UTF8"),
     (b'{"kind":"ESTABLISH","reason":"synthetic sample","reason":"ambiguous sample"}', "DUPLICATE_KEY"),
     (b'{"kind":"ESTABLISH","reason":"synthetic sample","extra":NaN}', "NON_FINITE_NUMBER"),
     (b'{"kind":"ESTABLISH","reason":"synthetic sample","extra":1e1000}', "NON_FINITE_NUMBER"),
@@ -219,6 +251,35 @@ def test_custody_and_provenance_over_http(http_app, toks):
     assert st == 422 and err["error"]["detail"]["reason"] == "NOT_VISIBLE"
     st, cons = _j(call(base, "GET", "/api/v1/provenance/consistency", toks["auditor"]))
     assert st == 200 and cons["status"] in ("VALID", "INVALID")
+
+
+def test_provenance_receipt_scope_applies_before_traversal(http_app, toks, services):
+    actor = login(services, "t-alpha", "forensic")
+    root, early, inside, unreachable = _nodes(services, actor, 4, kind="ACTIVITY")
+    first = _edge(services, actor, "correlates_with", root, early, receipt_time_ms=100)
+    current = _edge(services, actor, "correlates_with", root, inside, receipt_time_ms=200)
+    _edge(services, actor, "correlates_with", early, unreachable, receipt_time_ms=200)
+    _edge(services, actor, "correlates_with", root, inside, receipt_time_ms=300,
+          edge_id=current["edge_id"], assertion_version=2, basis="EVIDENCE_SUPPORTED")
+
+    base, token_a = http_app["base"], toks["auditor"]
+    route = f"/api/v1/provenance/nodes/{root}/graph?edge_types=correlates_with"
+    status, latest = _j(call(base, "GET", route, token_a))
+    assert status == 200
+    assert {e["edge_id"]: e["assertion_version"] for e in latest["edges"]}[current["edge_id"]] == 2
+    status, filtered = _j(call(base, "GET", route + "&receipt_from_ms=200&receipt_to_ms=300", token_a))
+    assert status == 200
+    assert {n["node_id"] for n in filtered["nodes"]} == {root, inside}
+    assert [(e["edge_id"], e["receipt_time_ms"]) for e in filtered["edges"]] == [(current["edge_id"], 300)]
+    assert filtered["receipt_scope"] == {"from_ms": 200, "to_ms": 300}
+    assert filtered["projection_sha256"] != latest["projection_sha256"]
+    status, exact = _j(call(base, "GET", route + "&receipt_to_ms=100", token_a))
+    assert status == 200
+    assert [e["edge_id"] for e in exact["edges"]] == [first["edge_id"]]
+    assert call(base, "GET", route + "&receipt_to_ms=100", toks["bravo"])[0] == 404
+    for query in ("receipt_from_ms=300&receipt_to_ms=299", "receipt_from_ms=-1", "receipt_to_ms=1e4",
+                  "receipt_to_ms=9007199254740992", "receipt_from_ms=1&receipt_from_ms=2"):
+        assert call(base, "GET", route + "&" + query, token_a)[0] == 400
 
 
 def test_session_revocation_stops_access(http_app):

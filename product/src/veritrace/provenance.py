@@ -30,7 +30,7 @@ from veritrace_c02 import graph as G
 from veritrace_c02.common import Interval, ValidationError
 from veritrace_math import jcs
 
-from . import audit
+from . import audit, permissions
 from .errors import BadRequest, Conflict, NotVisible, VeritraceError
 from .storage import StorageIntegrityError
 
@@ -40,6 +40,15 @@ HYDRATION_MAX_NODES = 20_000        # hard bound on nodes loaded for one travers
 MAX_BUDGET = G.Budget(max_depth=64, max_nodes=5_000, max_fanout=500, max_paths=100)
 INCOMPLETENESS_KINDS = frozenset({"DERIVED_WITHOUT_INPUT"})
 OPEN_DECISIONS = ("OD-G-1", "OD-G-2", "OD-G-3", "OD-G-4", "OD-G-5", "OD-G-6")
+MAX_RECEIPT_MS = 2**53 - 1
+_RECEIPT_FILTER = """
+  ($1::bigint IS NULL AND $2::bigint IS NULL OR
+   (SELECT v.receipt_time_ms FROM vt.prov_edge v
+    WHERE v.tenant_id = e.tenant_id AND v.edge_id = e.edge_id
+    ORDER BY v.assertion_version DESC LIMIT 1)
+   BETWEEN COALESCE($1::bigint, '-9223372036854775808'::bigint)
+       AND COALESCE($2::bigint, '9223372036854775807'::bigint))
+"""
 
 
 class ProvenanceRejected(VeritraceError):
@@ -214,19 +223,18 @@ class ProvenanceService:
             hyd.engine.add_edge(self._engine_edge(r, tenant_id, hyd))
 
     def _reachable(self, t, start: str, edge_types: list[str], reverse: bool, max_depth: int | None,
-                   limit: int) -> list[str]:
+                   limit: int, receipt_scope: tuple[int | None, int | None] = (None, None)) -> list[str]:
         a, b = ("target_node_id", "source_node_id") if reverse else ("source_node_id", "target_node_id")
-        depth_guard = "AND r.depth < $3" if max_depth is not None else ""
         rows = t.q(f"""
             WITH RECURSIVE r(node_id, depth) AS (
-              SELECT $1::uuid, 0
+              SELECT $3::uuid, 0
               UNION
               SELECT e.{b}, r.depth + 1 FROM r JOIN vt.prov_edge e ON e.{a} = r.node_id
-              WHERE e.edge_type = ANY($2::text[]) AND e.assertion_version = 1 {depth_guard}
+              WHERE e.edge_type = ANY($4::text[]) AND e.assertion_version = 1
+                AND ($5::integer IS NULL OR r.depth < $5) AND {_RECEIPT_FILTER}
             )
             SELECT node_id FROM (SELECT node_id, min(depth) AS d FROM r GROUP BY node_id) x
-            ORDER BY d, node_id LIMIT {int(limit)}""",
-                   *((start, tuple(edge_types), max_depth) if max_depth is not None else (start, tuple(edge_types))))
+            ORDER BY d, node_id LIMIT $6""", *receipt_scope, start, tuple(edge_types), max_depth, limit)
         return [str(r["node_id"]) for r in rows]
 
     # ------------------------------------------------------------------ append
@@ -397,7 +405,8 @@ class ProvenanceService:
         return str(r["node_id"]) if r else None
 
     def projection(self, tenant_id: str, start_node_id: str, *, edge_types: list[str], direction: str,
-                   budget: G.Budget, actor_id: str | None = None, correlation_id: str = "") -> dict:
+                   budget: G.Budget, actor_id: str | None = None, correlation_id: str = "",
+                   receipt_scope: tuple[int | None, int | None] = (None, None)) -> dict:
         """Bounded, deterministic API projection (contract veritrace.provenance-projection/v1)."""
         try:
             types = [G.EdgeType(x) for x in edge_types]
@@ -409,18 +418,19 @@ class ProvenanceService:
             uuid.UUID(str(start_node_id))
         except ValueError as e:
             raise NotVisible() from e
-        with self.db.tenant_tx(tenant_id) as t:
+        with self.db.tenant_tx(tenant_id, isolation="REPEATABLE READ") as t:
             if t.one("SELECT 1 AS x FROM vt.prov_node WHERE node_id = $1", start_node_id) is None:
                 raise NotVisible()
             limit = min(HYDRATION_MAX_NODES, budget.max_nodes * (budget.max_fanout + 1) + 1)
             region = self._reachable(t, start_node_id, [x.value for x in types], direction == "reverse",
-                                     budget.max_depth + 1, limit + 1)
+                                     budget.max_depth + 1, limit + 1, receipt_scope)
             hydration_truncated = len(region) > limit
             region = region[:limit]
             hyd = _Hydrated(G.ProvenanceGraph(), {}, {})
             self._load_nodes(t, tenant_id, set(region), hyd, availability_check=True)
-            rows = t.q("SELECT * FROM vt.prov_edge WHERE edge_type = ANY($1::text[]) AND source_node_id = ANY($2::uuid[]) "
-                       "AND target_node_id = ANY($2::uuid[])", tuple(x.value for x in types), tuple(region))
+            rows = t.q("SELECT e.* FROM vt.prov_edge e WHERE e.edge_type = ANY($3::text[]) "
+                       "AND e.source_node_id = ANY($4::uuid[]) AND e.target_node_id = ANY($4::uuid[]) "
+                       f"AND {_RECEIPT_FILTER}", *receipt_scope, tuple(x.value for x in types), tuple(region))
             evid = {str(r["evidence_node_id"]) for r in rows if r["evidence_node_id"]}
             self._load_nodes(t, tenant_id, evid, hyd, availability_check=True)
             self._load_edges(t, tenant_id, rows, hyd)
@@ -428,15 +438,13 @@ class ProvenanceService:
             tr = hyd.engine.traverse(str(tenant_id), start, types, reverse=direction == "reverse", budget=budget)
             node_rows = {str(r["node_id"]): r for r in t.q("SELECT * FROM vt.prov_node WHERE node_id = ANY($1::uuid[])",
                                                            tuple(hyd.by_node[n] for n in tr.nodes))}
-            edge_rows = {str(r["edge_id"]): r for r in rows if str(r["edge_id"]) in set(tr.edges)}
+            versioned_rows = {(str(r["edge_id"]), r["assertion_version"]): r for r in rows}
+            edge_rows = {}
+            for eid in tr.edges:
+                current_edge = hyd.engine.current_edge(str(tenant_id), eid)
+                edge_rows[eid] = versioned_rows[(eid, current_edge.assertion_version)]
             refs = [f"node:{u}" for u in node_rows] + [f"edge:{e}" for e in edge_rows]
             conflicts = self.conflicts_for(t, refs)
-            if actor_id is not None:
-                audit.append(t, tenant_id=tenant_id, principal_id=actor_id, action="provenance.read",
-                             resource_type="prov_node", resource_id=start_node_id, outcome="SUCCESS",
-                             correlation_id=correlation_id or "-",
-                             detail={"nodes": len(node_rows), "edges": len(edge_rows),
-                                     "completeness": tr.completeness.value})
         open_conflict_refs = {r for c in conflicts if c["status"] != "RESOLVED" for r in c["refs"]}
         nodes = []
         for n in tr.nodes:
@@ -472,8 +480,19 @@ class ProvenanceService:
                 "note": ("Edges are attributed assertions, not established facts. PARTIAL means a budget, withheld "
                          "node or bound stopped expansion; unexplored links are not absent. Overlapping intervals "
                          "are never ordered.")}
+        if receipt_scope != (None, None):
+            body["receipt_scope"] = {"from_ms": receipt_scope[0], "to_ms": receipt_scope[1]}
         body["projection_sha256"] = hashlib.sha256(jcs.canonicalize_value(_jsonable(
             {k: v for k, v in body.items() if k not in ("conflicts",)}))).hexdigest()
+        if actor_id is not None:
+            # The audit chain must read its latest committed head after taking its own append lock.
+            with self.db.tenant_tx(tenant_id) as t:
+                audit.append(t, tenant_id=tenant_id, principal_id=actor_id, action="provenance.read",
+                             resource_type="prov_node", resource_id=start_node_id, outcome="SUCCESS",
+                             correlation_id=correlation_id or "-", purpose="provenance.read",
+                             policy_version=permissions.matrix_version(),
+                             detail={"nodes": len(nodes), "edges": len(edges), "completeness": completeness,
+                                     "projection_sha256": body["projection_sha256"]})
         return body
 
     def consistency(self, tenant_id: str) -> dict:

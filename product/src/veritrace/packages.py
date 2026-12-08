@@ -204,16 +204,17 @@ class PackageService:
         return self.get(principal.tenant_id, package_id)
 
     def approve(self, principal, package_id: str, *, correlation_id: str) -> dict:
-        self_approval = False
+        refusal = None
         with self.db.tenant_tx(principal.tenant_id) as t:
             pk = t.one("SELECT * FROM vt.package WHERE package_id = $1 FOR UPDATE", package_id)
             if pk is None:
-                raise NotVisible()
-            if str(pk["requested_by"]) == str(principal.principal_id):
-                self_approval = True
+                refusal = (NotVisible(), "NOT_VISIBLE")
+            elif str(pk["requested_by"]) == str(principal.principal_id):
+                refusal = (Forbidden("The requester cannot approve their own package (separation of duties)."),
+                           "SELF_APPROVAL")
+            elif pk["state"] != "APPROVAL_PENDING":
+                refusal = (StateNotReady(), "STATE_NOT_READY")
             else:
-                if pk["state"] != "APPROVAL_PENDING":
-                    raise StateNotReady()
                 self.store.read_package_verified(pk["storage_ref"], principal.tenant_id, pk["package_sha256"],
                                                  pk["size_bytes"])
                 t.run("UPDATE vt.package SET state = 'APPROVED', approved_by = $2, approved_at = now() "
@@ -222,27 +223,28 @@ class PackageService:
                              action="package.approve", resource_type="package", resource_id=package_id,
                              outcome="SUCCESS", correlation_id=correlation_id,
                              detail={"package_sha256": pk["package_sha256"].hex()})
-        if self_approval:
-            # MEC05 (SC-19, "self-approval denied and logged"): the denial is committed in its own transaction.
-            # Before MEC05 it was appended inside the refused transaction and rolled back with it.
-            with self.db.tenant_tx(principal.tenant_id) as t:
-                self._audit_self_approval(t, principal, package_id, correlation_id)
-            raise Forbidden("The requester cannot approve their own package (separation of duties).")
+            if refusal is not None:
+                self._audit_approval_denial(t, principal, package_id if pk is not None else None,
+                                            correlation_id, refusal[1])
+        if refusal is not None:
+            # Raise after commit so the denial remains in the audit chain.
+            raise refusal[0]
         return self.get(principal.tenant_id, package_id)
 
     @staticmethod
-    def _audit_self_approval(t, principal, package_id: str, correlation_id: str) -> None:
+    def _audit_approval_denial(t, principal, package_id: str | None, correlation_id: str, reason: str) -> None:
         audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
                      action="package.approve", resource_type="package", resource_id=package_id,
-                     outcome="DENIED", correlation_id=correlation_id, detail={"reason": "SELF_APPROVAL"})
+                     outcome="DENIED", correlation_id=correlation_id, detail={"reason": reason})
 
     def audit_refused_approval(self, principal, package_id: str, *, correlation_id: str) -> None:
-        """Capture a requester's own approval attempt that the HTTP permission check refused."""
+        """Record an HTTP role denial while disclosing a resource only to its requester."""
         with self.db.tenant_tx(principal.tenant_id) as t:
             own = t.one("SELECT 1 FROM vt.package WHERE package_id = $1 AND requested_by = $2",
                         package_id, principal.principal_id)
-            if own is not None:
-                self._audit_self_approval(t, principal, package_id, correlation_id)
+            owned = own is not None
+            self._audit_approval_denial(t, principal, package_id if owned else None, correlation_id,
+                                        "SELF_APPROVAL" if owned else "ROLE_DENIED")
 
     def download(self, principal, package_id: str, *, correlation_id: str) -> tuple[bytes, dict]:
         with self.db.tenant_tx(principal.tenant_id) as t:

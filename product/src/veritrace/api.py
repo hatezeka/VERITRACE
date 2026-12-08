@@ -145,7 +145,7 @@ async def principal(request: Request):
 
 
 async def json_body(request: Request, limit: int = 16 * 1024) -> dict:
-    """Bound and strictly parse JSON for the historical and MEC05 routes."""
+    """Bound and strictly parse JSON for product request bodies."""
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
         raise PayloadTooLarge(detail={"max_bytes": limit})
@@ -159,7 +159,8 @@ async def json_body(request: Request, limit: int = 16 * 1024) -> dict:
     if not body:
         return {}
     if not strictjson.is_json_media_type(request.headers.get("content-type")):
-        raise UnsupportedMediaType("Content-Type must be application/json.")
+        raise UnsupportedMediaType("Content-Type must be application/json.",
+                                   detail={"reason": "UNSUPPORTED_MEDIA_TYPE"})
     try:
         return strictjson.loads_object(body)
     except strictjson.StrictJSONError as e:

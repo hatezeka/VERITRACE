@@ -17,7 +17,7 @@ from starlette.routing import Route
 
 from . import permissions
 from .errors import BadRequest, NotVisible, PayloadTooLarge
-from .provenance import budget_from
+from .provenance import MAX_RECEIPT_MS, budget_from
 
 API_VERSION = "mec05.v1"
 
@@ -208,7 +208,25 @@ async def provenance_graph(request: Request):
     budget = budget_from(q)
     return _ok(a, await run_in_threadpool(s.provenance.projection, p.tenant_id, _uuid(request.path_params["nid"]),
                                           edge_types=types, direction=direction, budget=budget,
-                                          actor_id=p.principal_id, correlation_id=cid))
+                                          actor_id=p.principal_id, correlation_id=cid, receipt_scope=_receipt_scope(q)))
+
+
+def _receipt_scope(query) -> tuple[int | None, int | None]:
+    bounds = []
+    for name in ("receipt_from_ms", "receipt_to_ms"):
+        values = query.getlist(name)
+        if not values:
+            bounds.append(None)
+            continue
+        value = values[0]
+        if (len(values) != 1 or len(value) > 16 or not value.isascii() or not value.isdecimal()
+                or int(value) > MAX_RECEIPT_MS):
+            raise BadRequest(f"{name} must be one nonnegative integer Unix timestamp in milliseconds")
+        bounds.append(int(value))
+    start, end = bounds
+    if start is not None and end is not None and start > end:
+        raise BadRequest("receipt_from_ms must not exceed receipt_to_ms")
+    return start, end
 
 
 async def provenance_lookup(request: Request):
