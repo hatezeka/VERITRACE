@@ -1,0 +1,20 @@
+{
+ "observations": {
+  "DEPLOY-DEF-01": {
+   "environment": "PYTHONPATH=/opt/veritrace/product/src",
+   "exit_code": 1,
+   "f04_exec_start": "/usr/bin/python3 -I -m uvicorn --factory veritrace.api:create_app --host 127.0.0.1 --port 8780 --no-server-header --limit-concurrency 64 --timeout-keep-alive 5",
+   "observed": "ModuleNotFoundError: No module named 'veritrace'"
+  },
+  "nginx_reverse_proxy": "NOT_VERIFIED: nginx is not installed in this workspace; not loaded or tested",
+  "systemd_static": {
+   "backup_units_verify_exit": 0,
+   "exposure": 1.1,
+   "status": "STATIC (no PID 1 systemd; unit never started)",
+   "systemd": "systemd 255 (255.4-1ubuntu8.19)",
+   "verify_exit": 0
+  }
+ },
+ "product_root": "/var/tmp/vt-cand/product",
+ "product_src_py_sha256": "f72eabafbd442671fd1664701d160462752430d9870c7f6d2d776ffc0e93dca6"
+}

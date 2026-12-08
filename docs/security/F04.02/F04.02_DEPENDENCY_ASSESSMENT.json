@@ -1,0 +1,202 @@
+{
+ "schema": "veritrace.f0402.dependency-assessment/v1",
+ "generated_at": "2026-12-08T00:00:00Z",
+ "assessed_on": "2026-12-08 (Europe/Berlin), cloud workspace",
+ "baseline": {
+  "f04_publication_commit": "8dd8114a4f86de2c3372a22775e127b529de1d2e",
+  "f04_inventory": "docs/security/F04/F04_DEPENDENCY_INVENTORY.json (unique identities: PyPI 85, npm 562, NuGet 69; product runtime closure 21; images 6)",
+  "f04_vulnerability_register": "docs/security/F04/F04_VULNERABILITY_REGISTER.json (carried; not rewritten)"
+ },
+ "method": {
+  "automated_scanners": "NONE AVAILABLE: pip-audit, osv-scanner, trivy, grype, syft, npm audit and dotnet list --vulnerable are not installed and cannot be installed (package network refused).",
+  "shell_routes_attempted_2026_12_08": {
+   "https://pypi.org/pypi/<pkg>/json": "refused by egress proxy (HTTP 000)",
+   "https://api.osv.dev": "refused by egress proxy (HTTP 000)",
+   "https://registry.npmjs.org": "refused by egress proxy (HTTP 000)",
+   "https://api.nuget.org": "refused by egress proxy (HTTP 000)",
+   "https://www.postgresql.org": "refused by egress proxy (HTTP 000)",
+   "gh api /advisories (GitHub global advisory database)": "403: session bound to repository-scoped endpoints",
+   "gh api repos/hatezeka/VERITRACE/dependabot/alerts": "403: Dependabot alerts are disabled for the repository. Enabling them is an external write and was NOT done."
+  },
+  "used": "Web search and fetch of authoritative pages: vendor advisories (OpenSSL announce list, postgresql.org, python.org, nodejs.org, nextjs.org, Microsoft .NET blog and support policy, pyca/cryptography changelog) and advisory databases (GitHub Advisory Database via OSV/GitLab mirrors, OSV.dev, GitLab Advisory Database, Debian security tracker). Per-identity range comparison by hand for the components listed in 'assessed_components'.",
+  "caveat": "Search-based assessment of named components, not a database query over every identity: absence of a result is not proof of absence. Ecosystems or identities not listed under assessed_components are NOT_VERIFIED, never clean.",
+  "offline_tooling_delivered": "security/f04_02/tools/osv_offline_match.py: exact OSV range evaluation (PEP 440 / SemVer / NuGet) over the F04 inventory; run it against the official per-ecosystem OSV exports where downloads are allowed. Unit-tested on synthetic records only (security/f04_02/tests/test_osv_matcher.py)."
+ },
+ "codex_dependency_handoff": {
+  "reported_claim": "Codex Local reported 490 exact versions checked and 14 advisory records involving two versions.",
+  "status": "NOT_AVAILABLE",
+  "search_performed": "All 18 published branch heads of hatezeka/VERITRACE (including feature/veritrace-f04-shared-limiter df23878 and feature/veritrace-e01-e02-commercialization f5d2d98, both published during this session) were fetched on 2026-12-08 and searched for a dependency handoff ('490 exact/versions/packages/identities', '14 advisor', 'advisory records'); none exists. The developer message does not include the sanitized handoff.",
+  "identities": "NOT_INVENTED: the two affected component identities and the 14 record IDs are unknown to F04.02 and are not guessed.",
+  "reconciliation": "NOT_POSSIBLE: 490 does not equal any F04 inventory count (85 PyPI, 562 npm, 69 NuGet, 716 total, 21 product closure); the scope of Codex's set is unknown.",
+  "required_from_codex_local": [
+   "tool name and version, advisory database name and snapshot time",
+   "the exact list of (ecosystem, name, version) checked, or its SHA-256 and location",
+   "the 14 advisory record IDs, and the two affected (ecosystem, name, version) identities",
+   "for each: affected range, fixed version, reachability notes"
+  ]
+ },
+ "assessed_components": [
+  {
+   "id": "F04-DEP-01",
+   "component": "PostgreSQL server",
+   "status_update": "VENDOR_PATCH_REPORTED_ON_VERITRACE_LAB; CVE_REGRESSION_NOT_EXECUTED; CLOUD_LAB_STILL_16.15",
+   "distinctions": {
+    "vendor_patch_qualification": "Developer reports that Codex Local upgraded VERITRACE-LAB to PostgreSQL 16.16 (minimum fixed PG16 minor for CVE-2026-120154). F04.02 has no Codex report artifact (version output, commands, exit codes) and does not restate it as verified by F04.02.",
+    "specific_cve_regression": "NOT_EXECUTED on 16.16: security/f04/tests/test_f04_db_qualification.py::test_record_cve_2026_120154_exposure has not been run against the upgraded VERITRACE-LAB, so 'side_channel_observed: false' on 16.16 is not evidenced.",
+    "cloud_workspace_cluster": "Observed server_version_num 160015 (Ubuntu 16.15-0ubuntu0.24.04.1) by the F04.02 launcher preflight; cannot be upgraded here (package network refused).",
+    "newer_minor_after_16_16": "No PostgreSQL 16 release after 16.16 was found by search on 2026-12-08."
+   },
+   "new_compensating_control": "F04.02 launcher preflight PF-DB-02 refuses to start the API against server_version_num < 160016 (exit 78, audited). The only bypass is an explicit, audited waiver string naming the CVE; the F04.02 systemd candidate sets none. Runtime evidence: docs/evidence/F04.02/launcher_runtime.json (pg_version_gate).",
+   "closure": "Codex Local runs the F04 DB qualification (8 tests) on VERITRACE-LAB 16.16 and returns the printed observation for both paths."
+  },
+  {
+   "id": "F04-DEP-02",
+   "component": "cryptography 50.0.1 wheel (statically linked OpenSSL 4.0.2)",
+   "advisories_affecting_bundled_openssl_4_0_2": [
+    "CVE-2026-84783 (X.509 extension cache use-after-free under concurrency; fixed 4.0.3)",
+    "10/17/24 Nov 2026 Low set fixed in 4.0.4 (QUIC, AES-GCM-SIV, CMS, TLS 1.3 Suite-B key share, PEM_X509_INFO, DANE client, CRL DP names)",
+    "1 Dec 2026: CVE-2026-120665 ECH name verification bypass (Moderate), CVE-2026-120667 ASN.1 heap overflow above INT_MAX (Moderate), CVE-2026-123780 ECH transcript memory growth (Moderate), CVE-2026-120666 AES-SIV AAD (Low); fixed 4.0.4 / 4.1.1"
+   ],
+   "reachability": "NOT_REACHABLE_FROM_PRODUCT_CODE: the product uses Ed25519 from_private_bytes/from_public_bytes and raw public bytes only (no ASN.1, X.509, TLS, CMS, AES-SIV or ECH through cryptography). F04.02's tls_policy parses the operator-supplied server certificate with cryptography.x509 once at startup (trusted local file).",
+   "upstream_fix": "pyca/cryptography 50.0.2 (2026-09-30) wheels use OpenSSL 4.0.3 (fixes CVE-2026-84783 only). 51.0.0 (2026-12-01) wheels use OpenSSL 4.1.1 (upstream changelog, stored copy 2026-12-03). 51.0.1 is hash-pinned in the in-repository C/D locks; its changelog entry was not observed and its bundled OpenSSL is NOT independently verified (expected >= 4.1.1).",
+   "remediation_candidate": "cryptography==51.0.1 with 62 sha256 pins in security/f04_02/locks/product-runtime.candidate.lock",
+   "status": "UPGRADE_CANDIDATE_PREPARED; INSTALL_AND_REGRESSION_NOT_EXECUTED"
+  },
+  {
+   "id": "F04-DEP-03",
+   "component": "OpenSSL 3.5.9 linked by the workspace Python 3.13.18 ssl module",
+   "reachability_change": "F04 classified this NOT_REACHABLE (no ssl import). The F04.02 TLS listener uses the ssl module, so OpenSSL 3.5.x becomes reachable on hosts that enable it.",
+   "advisories_fixed_in_3_5_10_and_applicability_to_the_listener": {
+    "CVE-2026-35190 TLS 1.3 key-share OOB read": "NOT APPLICABLE: requires SSL_CTX_set_cert_flags with the Suite B flag; neither Python nor tls_policy sets it",
+    "CVE-2026-107493 PEM_X509_INFO_read_bio_ex use-after-free on allocation failure": "LOW: reachable only while loading the operator-supplied client CA file at startup (mutual TLS)",
+    "CVE-2026-84786 DANE client NULL dereference": "NOT APPLICABLE: server only, no DANE",
+    "CVE-2026-121482 relative CRL DP names": "NOT APPLICABLE: no CRL checking configured",
+    "QUIC issues (CVE-2026-107494, CVE-2026-84785, CVE-2026-124709, CVE-2026-88822)": "NOT APPLICABLE: no QUIC",
+    "AES-GCM-SIV / AES-SIV / CMS issues": "NOT APPLICABLE: not used by TLS"
+   },
+   "requirement": "DEP-REQ-04: any host that enables the in-process TLS listener runs OpenSSL >= 3.5.10 (or a distribution build with the fixes backported) before production use.",
+   "status": "OPEN_ENVIRONMENT"
+  },
+  {
+   "id": "F04-DEP-04",
+   "component": "PyJWT 2.15.0 and python-multipart 0.0.32 (unused)",
+   "status": "REMEDIATION_CANDIDATE_PREPARED",
+   "remediation": "Both are absent from security/f04_02/locks/product-runtime.candidate.lock; product source has no jwt import and no form parsing (F04 grep, unchanged)."
+  },
+  {
+   "id": "F04-DEP-05",
+   "component": "diskcache 5.6.3 (B03 runtime, transitive via llama-cpp-python 0.3.38)",
+   "advisory": "CVE-2025-69872 / GHSA-w8v5-vhqr-4h9v (pickle deserialization; affected through 5.6.3)",
+   "upstream_fix": "NONE: GitLab Advisory Database lists no solution, Snyk lists no fixed version, Debian lists the source package unfixed. A Fedora package rebuild (python-diskcache 5.6.3-12) exists; it is a distribution patch, not a PyPI release, and does not apply to the pinned wheel.",
+   "reachability": "NOT_REACHABLE_AS_RECORDED_STATIC (unchanged): the B03 launch commands start llama_cpp.server without --cache; no LlamaDiskCache reference outside the lock. Runtime default not verified by F04.02.",
+   "frozen_candidates": "B03 locks and evaluation candidates were read only; nothing was modified.",
+   "remediation_options": [
+    "B03 owner states the cache flag explicitly in launch configuration (cache disabled) for any future runtime identity",
+    "if a disk cache is ever needed: private 0700 cache directory owned by the service account, never shared or writable by another user",
+    "remove diskcache only with a new B03 runtime identity (not a modification of the frozen candidate)"
+   ],
+   "status": "OPEN_NO_UPSTREAM_FIX"
+  },
+  {
+   "id": "F04-DEP-06",
+   "component": "Product lock hash pinning",
+   "status": "REMEDIATION_CANDIDATE_PREPARED; INSTALL_NOT_EXECUTED",
+   "remediation": "security/f04_02/locks/product-runtime.candidate.lock (14 entries, 14/14 sha256-pinned) and product-test.candidate.lock (5 entries, 5/5), assembled byte-for-byte from the hash-pinned B03 runtime lock (8f69be1a) and C engine locks (abc5b7a4) by tools/build_candidate_lock.py; reproducibility test in tests/test_candidate_lock.py.",
+   "limits": [
+    "versions differ from the installed product environment (starlette 1.7.0->1.10.0, uvicorn 0.54.0->0.55.0, pydantic 2.13.5->2.14.4, pydantic-core 2.46.5->2.50.5, anyio 4.15.1->4.16.0, cryptography 50.0.1->51.0.1, click 8.5.0->8.5.1, idna 3.20->3.21, pycparser 3.0->3.12, typing-inspection 0.4.4->0.4.5): product compatibility NOT_VERIFIED",
+    "source locks were resolved for Python 3.12; CPython 3.13 wheel coverage of each pin set cannot be checked offline",
+    "acceptance: tools/regress_candidate_lock.sh (isolated venv, --require-hashes --only-binary :all:, product + F04 + F04.02 suites)"
+   ]
+  },
+  {
+   "id": "F04-DEP-07",
+   "component": "Container images (6)",
+   "status": "NOT_VERIFIED",
+   "reason": "No container runtime daemon and no image scanner in this workspace. F04's digest and provenance classification is carried unchanged."
+  },
+  {
+   "id": "F0402-DEP-01",
+   "type": "DEPENDENCY",
+   "component": "Compellio Registry DCAP.Web on .NET 8 / ASP.NET Core 8 (registry-packages.lock.json: Microsoft.AspNetCore.Authentication.JwtBearer 8.0.34, Microsoft.EntityFrameworkCore 8.0.34, System.Text.Json 8.0.5)",
+   "finding": ".NET 8 and .NET 9 reached end of support on 10 November 2026; Microsoft provides no further security updates. Microsoft recommends .NET 10 (LTS to November 2028).",
+   "sources": ["https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/", "https://dotnet.microsoft.com/support/policy", "https://support.microsoft.com/help/5135243"],
+   "exposure": "Laboratory-only today (P03.08 .NET 8 laboratory exception). Any production or competition-hosted use of the Registry on .NET 8 runs an unsupported runtime.",
+   "installed_runtime_patch_level": "NOT_VERIFIED (VERITRACE-LAB runtime not observable from this workspace)",
+   "bcbcti": "BCBCTI lock already references .NET 10 packages (Microsoft.AspNetCore.OpenApi 10.0.12).",
+   "severity": "HIGH for any production use; carried as a laboratory exception otherwise",
+   "remediation": "Upstream/Compellio: migrate DCAP.Web to .NET 10. Until then: keep the Registry loopback-only behind the VERITRACE gateway (existing compensating controls; D-REG-05 unauthenticated writes remains open) and record the exception expiry.",
+   "status": "OPEN_UPSTREAM"
+  },
+  {
+   "id": "F0402-DEP-02",
+   "type": "DEPENDENCY",
+   "component": "Node.js",
+   "finding": "Workspace Node 22.23.5 is the patched 22.x release of the 11 November 2026 Node.js security release (11 CVEs for 22.x, including HTTPS heap disclosure CVE-2026-123864 and HTTP/2 issues).",
+   "product_exposure": "Test-only for the VERITRACE product (UI walkthrough).",
+   "explorer_exposure": "The audited Asset Explorer build (Next.js) runs on Node in the native laboratory; that Node version is NOT_VERIFIED.",
+   "requirement": "DEP-REQ-05: Node >= 22.23.5, 24.22.3 or 26.13.1 wherever the Explorer runs.",
+   "status": "WORKSPACE_CURRENT; LAB_NOT_VERIFIED"
+  },
+  {
+   "id": "F0402-DEP-03",
+   "type": "DEPENDENCY",
+   "component": "next 15.5.29 (explorer-packages.lock.json)",
+   "finding": "15.5.29 is the Maintenance-LTS release of the 3 November 2026 Next.js security release (7 advisories). No later Next.js advisory was found by search on 2026-12-08.",
+   "status": "AT_LATEST_PATCHED_RELEASE_FOUND"
+  },
+  {
+   "id": "F0402-DEP-04",
+   "type": "DEPENDENCY",
+   "component": "CPython 3.13.18",
+   "finding": "3.13.18 (25 Oct 2026) is the latest 3.13 security release found; it includes CVE-2026-115557 (eMudhra CA distrust), bundled Expat 2.9.0, the tarfile and tempfile fixes, and the 3.13.16/3.13.17 security content. 3.13 is in source-only security mode.",
+   "status": "CURRENT_AS_FOUND"
+  },
+  {
+   "id": "F0402-DEP-05",
+   "type": "DEPENDENCY",
+   "component": "starlette (installed 1.7.0; candidate 1.10.0)",
+   "advisories_reviewed": {
+    "GHSA-86qp-5c8j-p5mr / CVE-2026-48710 (Host header not validated)": "fixed 1.0.1",
+    "GHSA-wqp7-x3pw-xc5r / CVE-2026-48818 (StaticFiles UNC paths, Windows)": "fixed 1.1.0",
+    "GHSA-jp82-jpqv-5vv3 / CVE-2026-54282 (request.url hostname poisoning)": "fixed 1.3.0",
+    "CVE-2026-54283 (form limits ignored), CVE-2026-48817 (HTTPEndpoint method dispatch)": "fixed version not established by F04.02 search; Debian shipped them together with CVE-2026-54282"
+   },
+   "status": "NO_ESTABLISHED_ADVISORY_AFFECTS_1.7.0_OR_1.10.0",
+   "note": "The product additionally enforces its own Host allow-list (421) and never uses request.form()."
+  },
+  {
+   "id": "F0402-DEP-06",
+   "type": "MODEL_ARTIFACTS",
+   "component": "B03 GGUF models and llama-cpp-python 0.3.38; B01 skops 0.13.0",
+   "findings": {
+    "model_identity": "B03 pins Qwen3-4B-Q4_K_M.gguf and nomic-embed-text-v1.5.f16.gguf by Hugging Face revision and SHA-256 (README, run_eval2.py); B01 loads model.skops through skops.io with a TRUSTED_TYPES allow-list and never loads pickle/joblib.",
+    "llama-cpp-python PYSEC-2026-392 / CVE-2024-34359 (template injection)": "fixed 0.2.72: 0.3.38 not affected",
+    "llama.cpp GGUF parser and server advisories (e.g. CVE-2026-27940 fixed b8146, CVE-2026-43629 KV-cache restore b4882-b9058, 2026-05-15 GGUF parser disclosure)": "NOT_VERIFIED_PER_BUILD: which llama.cpp revision 0.3.38 vendors was not established; compensating controls are pinned model digests, local files, loopback server, no KV-cache state files",
+    "skops CVE-2025-54412 / CVE-2025-54413": "fixed 0.12.0: 0.13.0 not affected",
+    "skops PYSEC-2026-1928": "last affected 0.9: not affected",
+    "skops PYSEC-2026-1925 (Card.get_model joblib fallback)": "range not established; B01 has no skops card or get_model use (static, 0 matches)"
+   },
+   "frozen_candidates": "No historical AI evaluation candidate, lock or model identity was modified.",
+   "status": "IDENTITY_PINNED; PARSER_ADVISORIES_NOT_VERIFIED_PER_BUILD"
+  }
+ ],
+ "ecosystem_coverage": {
+  "PRODUCT_PYTHON_RUNTIME": {"identities": 21, "status": "SEARCH_ASSESSED (F04 + F04.02 starlette/cryptography/PyJWT/multipart re-check); NOT a database scan"},
+  "RESEARCH_AND_AI_PYPI": {"identities": 85, "status": "NOT_RE_ASSESSED except diskcache, llama-cpp-python, skops (above); D03 PyPI JSON result 85/85 carried"},
+  "NPM": {"identities": 562, "status": "NOT_VERIFIED except next (F0402-DEP-03); offline matcher ready"},
+  "NUGET": {"identities": 69, "status": "NOT_VERIFIED per package; runtime end of support recorded (F0402-DEP-01); offline matcher ready"},
+  "NATIVE": {"PostgreSQL": "F04-DEP-01", "OpenSSL (system/linked)": "F04-DEP-03", "OpenSSL (wheel)": "F04-DEP-02", "CPython": "F0402-DEP-04", "Node.js": "F0402-DEP-02", "glibc and other OS packages": "NOT_VERIFIED"},
+  "CONTAINERS": {"images": 6, "status": "NOT_VERIFIED"},
+  "COMPELLIO_RUNTIME": {"status": "F0402-DEP-01 (.NET 8 EOS); NuGet packages NOT_VERIFIED; Anvil/Foundry NOT_RE_ASSESSED"},
+  "MODELS": {"status": "F0402-DEP-06"}
+ },
+ "requirements": {
+  "DEP-REQ-01": "Drop PyJWT and python-multipart from the runtime lock (candidate prepared).",
+  "DEP-REQ-02": "Adopt a hash-pinned runtime lock installed with --require-hashes --only-binary :all: into an isolated venv (candidate prepared; acceptance script provided).",
+  "DEP-REQ-03": "cryptography >= 51.0.0 (wheels with OpenSSL 4.1.1) after install verification of the bundled OpenSSL version.",
+  "DEP-REQ-04": "OpenSSL >= 3.5.10 (or backported fixes) on any host that enables the in-process TLS listener.",
+  "DEP-REQ-05": "Node >= 22.23.5 / 24.22.3 / 26.13.1 wherever the Asset Explorer runs.",
+  "DEP-REQ-06": "PostgreSQL >= 16.16 everywhere, enforced at API start by preflight PF-DB-02.",
+  "DEP-REQ-07": "Run tools/osv_offline_match.py against fresh OSV exports for PyPI, npm and NuGet, and an image scanner against the 6 digests, in an environment with advisory access; publish the dataset hashes with the result."
+ }
+}

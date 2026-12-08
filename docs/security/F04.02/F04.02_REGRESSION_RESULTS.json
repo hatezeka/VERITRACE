@@ -1,0 +1,96 @@
+{
+ "schema": "veritrace.f0402.regression-results/v1",
+ "run_date": "2026-12-08 (Europe/Berlin)",
+ "environment": {
+  "workspace": "Anthropic cloud workspace (2 vCPU, 8 GiB), root, no package network, no Docker daemon, no PID 1 systemd",
+  "python": "3.13.18 (ssl: OpenSSL 3.5.9)",
+  "openssl_cli": "OpenSSL 3.0.13 (Ubuntu; test client only)",
+  "postgresql": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), isolated loopback cluster from product/scripts/lab-postgres.sh",
+  "node": "22.23.5",
+  "systemd_analyze": "255 (255.4-1ubuntu8.19)"
+ },
+ "trees": {
+  "baseline_product": "b70c1af product tree dfb7b9c4973a6e4ac2344c5374614d3c76848a21 (as published on 8dd8114)",
+  "patched_candidate": "8dd8114 + security/f04/patches/F04-INT-01_product_hardening.patch (sha256 ec9b6225...b63b0, git apply --check clean) -> product tree 645fd3c4ab9010e516e1a8c1a5f939c4bf9b6f45 (matches the F04 handoff)"
+ },
+ "results": [
+  {
+   "suite": "product tests (original 315)",
+   "tree": "patched_candidate",
+   "result": "315 passed",
+   "exit": 0,
+   "evidence": "docs/evidence/F04.02/product_315_candidate.txt, .junit.xml",
+   "purpose": "F04 regression reproduced; F04.02 changes no product file"
+  },
+  {
+   "suite": "F04 suite (44)",
+   "tree": "patched_candidate",
+   "result": "44 passed",
+   "exit": 0,
+   "evidence": "docs/evidence/F04.02/f04_44_candidate.txt, .junit.xml"
+  },
+  {
+   "suite": "F04.02 suite (53)",
+   "tree": "patched_candidate",
+   "result": "53 passed",
+   "exit": 0,
+   "evidence": "docs/evidence/F04.02/f0402_suite_candidate.txt, .junit.xml; observations in launcher_runtime.json, tls_policy_handshakes.json, backup_recovery.json, network_restriction_netns.json, deploy_static.json"
+  },
+  {
+   "suite": "F04.02 suite (53)",
+   "tree": "baseline_product",
+   "result": "53 passed",
+   "exit": 0,
+   "evidence": "docs/evidence/F04.02/f0402_suite_baseline.txt, .junit.xml",
+   "note": "the deployment components do not depend on the F04 patch"
+  },
+  {
+   "suite": "F04.02 targeted mutation (20 mutants)",
+   "tree": "patched_candidate",
+   "result": "19 KILLED, 1 SURVIVED (M19: proxy_headers=True not observable through the product), 0 invalid",
+   "control": "no-op mutant in the copied layout: 45 passed (harness validity)",
+   "evidence": "docs/evidence/F04.02/mutation_results.json, mutation_console.txt"
+  },
+  {
+   "suite": "F04 SBOM reproduction",
+   "result": "F04_SBOM_PRODUCT_RUNTIME and F04_SBOM_REPOSITORY_AGGREGATE byte-identical; inventory differs only in the host kernel build string",
+   "evidence": "docs/evidence/F04.02/f04_sbom_reproduction.txt"
+  },
+  {
+   "suite": "F04 SHA256SUMS",
+   "result": "72/72 OK at 8dd8114"
+  },
+  {
+   "suite": "F04.02 candidate lock reproducibility",
+   "result": "rebuilt lock byte-identical (tests/test_candidate_lock.py)"
+  }
+ ],
+ "not_executed": [
+  {
+   "item": "Installation and regression of the hash-pinned lock candidate (starlette 1.10.0, uvicorn 0.55.0, pydantic 2.14.4, cryptography 51.0.1, ...)",
+   "reason": "package network refused",
+   "harness": "security/f04_02/tools/regress_candidate_lock.sh"
+  },
+  {
+   "item": "test_record_cve_2026_120154_exposure on PostgreSQL 16.16 (VERITRACE-LAB)",
+   "reason": "requires Codex Local on the upgraded laboratory"
+  },
+  {
+   "item": "F04 E2E 42, recovery 14 and UI 20 harnesses",
+   "reason": "not re-run: F04.02 changes no product code; the deployment-level runtime checks replace them for the new components"
+  },
+  {
+   "item": "nginx reverse-proxy candidate",
+   "reason": "nginx not installed"
+  },
+  {
+   "item": "systemd units started under PID 1",
+   "reason": "no systemd init in the workspace (static verify/security only)"
+  },
+  {
+   "item": "Container image scan, OSV database scan of npm/NuGet/PyPI",
+   "reason": "no daemon, no scanner, no advisory network"
+  }
+ ],
+ "genuine_external_writes": 0
+}

@@ -1,0 +1,209 @@
+{
+ "summary": {
+  "KILLED": 19,
+  "SURVIVED": 1,
+  "INVALID_MUTANT": 0
+ },
+ "mutants": [
+  {
+   "id": "M01",
+   "file": "src/vt_deploy/preflight.py",
+   "mutation": "'if v >= pg_min_version_num:' -> 'if True:'",
+   "tests": [
+    "test_launcher_runtime.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed in 61.47s (0:01:01)"
+  },
+  {
+   "id": "M02",
+   "file": "src/vt_deploy/preflight.py",
+   "mutation": "'elif pg_waiver and pg_waiver.startswith(\"CVE-2026-120154:\")' -> 'elif True'",
+   "tests": [
+    "test_launcher_runtime.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed in 1.82s"
+  },
+  {
+   "id": "M03",
+   "file": "src/vt_deploy/preflight.py",
+   "mutation": "'r.add(\"PF-SEC-02\", not leaked,' -> 'r.add(\"PF-SEC-02\", True,'",
+   "tests": [
+    "test_launcher_runtime.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 4 passed in 66.27s (0:01:06)"
+  },
+  {
+   "id": "M04",
+   "file": "src/vt_deploy/preflight.py",
+   "mutation": "'if st.st_mode & 0o077:\\n        return False, f\"env file mode' -> 'if st.st_mode & 0o000:\\n        return False, f\"env file mode'",
+   "tests": [
+    "test_launcher_runtime.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 4 passed in 65.18s (0:01:05)"
+  },
+  {
+   "id": "M05",
+   "file": "src/vt_deploy/preflight.py",
+   "mutation": "'if st.st_mode & 0o077:\\n        return False, f\"data directory mode' -> 'if st.st_mode & 0o000:\\n        return False, f\"data directory mode'",
+   "tests": [
+    "test_launcher_runtime.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 4 passed in 65.76s (0:01:05)"
+  },
+  {
+   "id": "M06",
+   "file": "src/vt_deploy/tls_policy.py",
+   "mutation": "'ctx.minimum_version = ssl.TLSVersion.TLSv1_2' -> 'ctx.minimum_version = ssl.TLSVersion.TLSv1'",
+   "tests": [
+    "test_tls_policy.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 12 passed, 13 warnings in 0.40s"
+  },
+  {
+   "id": "M07",
+   "file": "src/vt_deploy/tls_policy.py",
+   "mutation": "'\"ECDHE-ECDSA-CHACHA20-POLY1305\", \"ECDHE-RSA-CHACHA20-POLY1305\",' -> '\"ECDHE-ECDSA-CHACHA20-POLY1305\", \"ECDHE-RSA-CHACHA20-POLY1305\", \"ECDHE-ECDSA-AES128-SHA\",'",
+   "tests": [
+    "test_tls_policy.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 3 passed in 0.18s"
+  },
+  {
+   "id": "M08",
+   "file": "src/vt_deploy/tls_policy.py",
+   "mutation": "'| ssl.OP_NO_RENEGOTIATION | ssl.OP_NO_TICKET' -> '| ssl.OP_NO_RENEGOTIATION'",
+   "tests": [
+    "test_tls_policy.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 12 passed in 0.41s"
+  },
+  {
+   "id": "M09",
+   "file": "src/vt_deploy/tls_policy.py",
+   "mutation": "'if st.st_mode & 0o077:' -> 'if st.st_mode & 0o000:'",
+   "tests": [
+    "test_tls_policy.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 14 passed in 0.44s"
+  },
+  {
+   "id": "M10",
+   "file": "src/vt_deploy/privdrop.py",
+   "mutation": "'info[\"bounding_caps_dropped\"] = _drop_bounding_set()' -> 'info[\"bounding_caps_dropped\"] = 0'",
+   "tests": [
+    "test_launcher_runtime.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 1 passed in 2.20s"
+  },
+  {
+   "id": "M11",
+   "file": "src/vt_deploy/privdrop.py",
+   "mutation": "'    set_no_new_privs()\\n    try:' -> '    try:'",
+   "tests": [
+    "test_launcher_runtime.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed in 1.81s"
+  },
+  {
+   "id": "M12",
+   "file": "src/vt_deploy/deploy_audit.py",
+   "mutation": "'if hashlib.sha256(_canon({k: v for k, v in rec.items() if k != \"hash\"})).hexdigest() != h:' -> 'if False:'",
+   "tests": [
+    "test_deploy_audit.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 1 passed in 0.05s"
+  },
+  {
+   "id": "M13",
+   "file": "src/vt_deploy/deploy_audit.py",
+   "mutation": "'os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC' -> 'os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_CLOEXEC'",
+   "tests": [
+    "test_deploy_audit.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 3 passed in 0.05s"
+  },
+  {
+   "id": "M14",
+   "file": "src/vt_deploy/backup.py",
+   "mutation": "'res[\"checks\"][\"artifact_hashes\"] = all(' -> 'res[\"checks\"][\"artifact_hashes\"] = True or all('",
+   "tests": [
+    "test_backup_recovery.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 1 passed in 3.61s"
+  },
+  {
+   "id": "M15",
+   "file": "src/vt_deploy/backup.py",
+   "mutation": "'if scratch == m[\"database\"]:' -> 'if False:'",
+   "tests": [
+    "test_backup_recovery.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 1 passed in 3.96s"
+  },
+  {
+   "id": "M16",
+   "file": "src/vt_deploy/keyprovider.py",
+   "mutation": "'UNWRAP_STATES = {KeyState.ACTIVE, KeyState.DECRYPT_ONLY}' -> 'UNWRAP_STATES = {KeyState.ACTIVE, KeyState.DECRYPT_ONLY, KeyState.REVOKED}'",
+   "tests": [
+    "test_keyprovider.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 2 passed in 0.04s"
+  },
+  {
+   "id": "M17",
+   "file": "src/vt_deploy/keyprovider.py",
+   "mutation": "'if k[\"wraps\"] >= self.policy.max_wraps_per_kek:' -> 'if k[\"wraps\"] > self.policy.max_wraps_per_kek:'",
+   "tests": [
+    "test_keyprovider.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed, 4 passed in 0.06s"
+  },
+  {
+   "id": "M18",
+   "file": "src/vt_deploy/launcher.py",
+   "mutation": "'limits = privdrop.apply_limits(' -> 'limits = {} or (lambda *_: {})('",
+   "tests": [
+    "test_launcher_runtime.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed in 1.62s"
+  },
+  {
+   "id": "M19",
+   "file": "src/vt_deploy/launcher.py",
+   "mutation": "'server_header=False, proxy_headers=False,' -> 'server_header=False, proxy_headers=True,'",
+   "tests": [
+    "test_launcher_runtime.py"
+   ],
+   "status": "SURVIVED",
+   "pytest": "6 passed in 6.93s"
+  },
+  {
+   "id": "M20",
+   "file": "tools/osv_offline_match.py",
+   "mutation": "'if _cmp(key, version, ev[\"fixed\"]) >= 0:' -> 'if _cmp(key, version, ev[\"fixed\"]) > 0:'",
+   "tests": [
+    "test_osv_matcher.py"
+   ],
+   "status": "KILLED",
+   "pytest": "1 failed in 0.05s"
+  }
+ ]
+}

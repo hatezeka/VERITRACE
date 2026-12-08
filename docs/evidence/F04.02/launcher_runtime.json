@@ -1,0 +1,197 @@
+{
+ "observations": {
+  "audit_sequence": [
+   "LAUNCH",
+   "PREFLIGHT",
+   "WAIVER_IN_EFFECT",
+   "LISTENING",
+   "STOP"
+  ],
+  "graceful_shutdown": {
+   "exit_code": 0,
+   "in_flight_status": 401,
+   "new_connection_refused_during_drain": true,
+   "seconds_from_sigterm_to_exit": 1.27
+  },
+  "mutual_tls_product": {
+   "with_client_cert": 200,
+   "without_client_cert": "refused"
+  },
+  "pg_version_gate": {
+   "PF-DB-02": {
+    "detail": "server_version_num 160015 < 160016 (CVE-2026-120154)",
+    "id": "PF-DB-02",
+    "status": "FAIL"
+   },
+   "exit_code": 78
+  },
+  "preflight": {
+   "checks": [
+    {
+     "detail": "euid 996",
+     "id": "PF-ID-01",
+     "status": "PASS"
+    },
+    {
+     "detail": "NoNewPrivs=1 CapEff=0000000000000000 CapPrm=0000000000000000",
+     "id": "PF-PRIV-01",
+     "status": "PASS"
+    },
+    {
+     "detail": "RLIMIT_CORE=(0, 0) RLIMIT_NOFILE=(4096, 4096) (bound 4096)",
+     "id": "PF-RL-01",
+     "status": "PASS"
+    },
+    {
+     "detail": "umask 0077",
+     "id": "PF-UMASK-01",
+     "status": "PASS"
+    },
+    {
+     "detail": "MALLOC_ARENA_MAX at start = '2'",
+     "id": "PF-ENV-01",
+     "status": "PASS"
+    },
+    {
+     "detail": "bind 127.0.0.1:43849",
+     "id": "PF-NET-01",
+     "status": "PASS"
+    },
+    {
+     "detail": "mode 0600, owner uid 0",
+     "id": "PF-FS-01",
+     "status": "PASS"
+    },
+    {
+     "detail": "0700, service-owned, safe ancestors",
+     "id": "PF-FS-02",
+     "status": "PASS"
+    },
+    {
+     "detail": "key and certificate validated before the privilege drop (0600/0400, root- or service-owned, regular file, unexpired)",
+     "id": "PF-FS-03",
+     "status": "PASS"
+    },
+    {
+     "detail": "database secret length class >=16",
+     "id": "PF-SEC-01",
+     "status": "PASS"
+    },
+    {
+     "detail": "secrets come from the env file only",
+     "id": "PF-SEC-02",
+     "status": "PASS"
+    },
+    {
+     "detail": "db host 127.0.0.1 (client has no TLS)",
+     "id": "PF-DB-01",
+     "status": "PASS"
+    },
+    {
+     "detail": "server_version_num 160015 < 160016; waiver: CVE-2026-120154: isolated cloud laboratory cluster is Ubuntu 16.15-0ubuntu0.24.04.1 and cannot be upgraded here (package network refused); not a production waiver",
+     "id": "PF-DB-02",
+     "status": "WAIVED"
+    }
+   ],
+   "ok": true
+  },
+  "refusals": {
+   "data_dir_0755": {
+    "failed": [
+     "PF-FS-02"
+    ],
+    "reason": "PREFLIGHT_FAILED"
+   },
+   "env_file_0644": {
+    "failed": [
+     "PF-FS-01"
+    ],
+    "reason": "PREFLIGHT_FAILED"
+   },
+   "non_loopback_bind": {
+    "detail": "1 validation error for Settings",
+    "reason": "SETTINGS_INVALID"
+   },
+   "root_without_user": {
+    "exit_code": 77,
+    "stderr": "{\"event\": \"PRIVDROP_FAILED\", \"reason\": \"PRIVDROP_REQUIRED: started as root without a service user\"}"
+   },
+   "secret_in_environment": {
+    "failed": [
+     "PF-SEC-02"
+    ],
+    "reason": "PREFLIGHT_FAILED"
+   },
+   "tls_key_0644": {
+    "reason": "TLS_REFUSED: TLS_KEY_MODE_TOO_OPEN: /tmp/pytest-of-root/pytest-35/test_startup_refusals_fail_clo0/server.key mode 0644 (need 0600 or 0400)"
+   }
+  },
+  "running_service": {
+   "arena": "MALLOC_ARENA_MAX=2",
+   "foreign_host": "421",
+   "limits": {
+    "core": [
+     "0",
+     "0"
+    ],
+    "fsize": [
+     "4294967296",
+     "4294967296"
+    ],
+    "nofile": [
+     "4096",
+     "4096"
+    ],
+    "nproc": [
+     "512",
+     "512"
+    ]
+   },
+   "listen": [
+    "0100007F:AB49"
+   ],
+   "plaintext_on_tls_port": "no HTTP response",
+   "ready": {
+    "dependencies": {
+     "chain_rpc": {
+      "status": "NOT_CONFIGURED"
+     },
+     "database": {
+      "status": "UP"
+     },
+     "jcs_backend": {
+      "backend": "veritrace_math._jcs_serializer/1 (MEC03 substitute for rfc8785==0.1.4)",
+      "status": "UP"
+     },
+     "migrations": {
+      "status": "CURRENT"
+     },
+     "registry": {
+      "status": "NOT_CONFIGURED"
+     },
+     "signing_keys": {
+      "policy": "LAB_ONLY_NOT_PD04",
+      "status": "PROVISIONED"
+     }
+    },
+    "profile": "isolated-laboratory",
+    "ready": true,
+    "version": "0.4.0.dev0+mec04"
+   },
+   "secrets_in_environ": false,
+   "status": {
+    "CapBnd": "0000000000000000",
+    "CapEff": "0000000000000000",
+    "CapPrm": "0000000000000000",
+    "Gid": "995\t995\t995\t995",
+    "Groups": "",
+    "NoNewPrivs": "1",
+    "Seccomp": "0",
+    "Uid": "996\t996\t996\t996",
+    "Umask": "0077"
+   }
+  }
+ },
+ "product_root": "/var/tmp/vt-cand/product",
+ "product_src_py_sha256": "f72eabafbd442671fd1664701d160462752430d9870c7f6d2d776ffc0e93dca6"
+}

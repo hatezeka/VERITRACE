@@ -1,0 +1,9 @@
+F04.02 regression of the published F04 SBOM evidence (2026-12-08, cloud workspace)
+command: python3 security/f04/tools/build_inventory.py --repo . --baseline b70c1af0ba56bfada13df6faade7bfa9e3a850ef --timestamp 2026-12-08T00:00:00Z --out-dir /tmp/inv
+output : {"product_closure": 21, "sources": 20, "unique": {"pypi": 85, "npm": 562, "nuget": 69}, "images": 6, "aggregate_components": 722}
+F04_SBOM_PRODUCT_RUNTIME.cdx.json      IDENTICAL (byte-for-byte)
+F04_SBOM_REPOSITORY_AGGREGATE.cdx.json IDENTICAL (byte-for-byte)
+F04_DEPENDENCY_INVENTORY.json          DIFFERS in exactly one environment-observation field:
+  published: "os": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39"
+  rebuilt  : "os": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39"
+  (host kernel build string of the workspace VM; no package, version, hash or count differs)

@@ -1,0 +1,62 @@
+{
+ "observations": {
+  "backup": {
+   "backup_dir": "/var/backups/vt-f0402/veritrace-veritrace-20261208T174045Z",
+   "manifest_sha256": "914af243e1af86ef77a18d2e2bbb0281ae604e5cc4467227a62e447e396f58dd",
+   "row_counts": {
+    "vt.audit": 6,
+    "vt.batch": 0,
+    "vt.batch_member": 0,
+    "vt.chain_entry": 0,
+    "vt.evidence": 4,
+    "vt.ext_attempt": 0,
+    "vt.ext_bind": 0,
+    "vt.intake": 4,
+    "vt.keyref": 3,
+    "vt.manifest": 0,
+    "vt.membership": 12,
+    "vt.package": 0,
+    "vt.principal": 12,
+    "vt.reg_intent": 0,
+    "vt.reg_requalification": 0,
+    "vt.session": 2,
+    "vt.tenant": 2,
+    "vt.verify_run": 0,
+    "vt.work": 4,
+    "vt_meta.schema_migration": 5
+   },
+   "server_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+   "vault_objects": 4
+  },
+  "limitation": "An attacker able to rewrite the dump, MANIFEST.json and MANIFEST.json.sha256 together defeats these checks; BKP-REQ-03 requires the manifest digest to be stored or signed outside the backup destination.",
+  "scratch_db_dropped": true,
+  "tamper": {
+   "dump_byte_flip": {
+    "artifact_hashes": false,
+    "manifest_hash": true
+   },
+   "manifest_rewritten": {
+    "artifact_hashes": true,
+    "manifest_hash": false
+   },
+   "restore_over_source": "BackupError: SCRATCH_EQUALS_SOURCE: refusing to restore over the source database"
+  },
+  "verify": {
+   "audit_tenants": 2,
+   "backup_dir": "/var/backups/vt-f0402/veritrace-veritrace-20261208T174045Z",
+   "checks": {
+    "artifact_hashes": true,
+    "audit_chains_valid": true,
+    "audit_heads_match": true,
+    "manifest_hash": true,
+    "row_counts_match": true,
+    "vault_objects_content_addressed": true
+   },
+   "ok": true,
+   "restored_row_counts_total": 54,
+   "vault_objects_restored": 4
+  }
+ },
+ "product_root": "/var/tmp/vt-cand/product",
+ "product_src_py_sha256": "f72eabafbd442671fd1664701d160462752430d9870c7f6d2d776ffc0e93dca6"
+}
