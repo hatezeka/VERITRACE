@@ -1,0 +1,847 @@
+{
+ "schema": "veritrace.f02.acceptance_matrix.v1",
+ "package": "F02",
+ "date": "2026-12-08",
+ "notice": "F02 self-assessment. Not formal acceptance: P09 has no approved acceptance-criterion identifiers (BLOCKED), so behavioral scenarios, requirements, experiments, black-box scenarios and security controls are mapped instead. Same-author evidence only; nothing here is independent evaluation or genuine LLM runtime qualification. Canonical denominators are unchanged: all 465 scenarios remain in the canonical register; this matrix covers the 58 scenarios of stories US-M18-* to US-M21-* plus listed items.",
+ "statusVocabulary": [
+  "PASS",
+  "PARTIAL",
+  "FAIL",
+  "BLOCKED",
+  "NOT_VERIFIED"
+ ],
+ "evidenceClasses": {
+  "CONTROLLED_FIXTURE_SAME_AUTHOR": "F02 tests/harness on synthetic or constructed fixtures",
+  "EXTRACTIVE_AND_TEST_DOUBLE_ONLY": "no language model executed",
+  "REAL_ENGINE_I_REFERENCE_SYNTHETIC_INPUTS": "unmodified Engine I reference with synthetic model inputs",
+  "NONE": "no F02 evidence"
+ },
+ "phaseStatus": {
+  "P29": "PARTIAL (implementation + synthetic qualification; canonical status PLANNED unchanged)",
+  "P30": "PARTIAL",
+  "P31": "PARTIAL (no genuine LLM)",
+  "P32": "BLOCKED for full integration (OD-I-8, Engine I not in product); boundary prepared"
+ },
+ "counts": {
+  "PARTIAL": 50,
+  "PASS": 16,
+  "NOT_VERIFIED": 13,
+  "BLOCKED": 4
+ },
+ "countsByKind": {
+  "BEHAVIORAL_SCENARIO": {
+   "PARTIAL": 36,
+   "PASS": 12,
+   "NOT_VERIFIED": 10
+  },
+  "REQUIREMENT": {
+   "PARTIAL": 7,
+   "NOT_VERIFIED": 3
+  },
+  "EXPERIMENT": {
+   "PARTIAL": 2
+  },
+  "BLACK_BOX_SCENARIO": {
+   "PARTIAL": 2
+  },
+  "SECURITY_CONTROL": {
+   "PARTIAL": 3,
+   "PASS": 4,
+   "BLOCKED": 4
+  }
+ },
+ "items": [
+  {
+   "id": "BS-M18-001-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Feature recipe versioned (FeaturePipeline digest bound in manifest); chronological split with straddle purge; selection on validation only; test opened once. ENT-FEATURE persistence and dataset licence approval absent.",
+   "evidence": [
+    "test_split_is_chronological_and_test_is_not_used_for_selection",
+    "F02_ML_EVALUATION_RESULTS.json"
+   ]
+  },
+  {
+   "id": "BS-M18-001-E",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Replayed training unit in test split holds the candidate (CandidateHeld); control trains.",
+   "evidence": [
+    "test_replayed_training_unit_in_test_split_holds_candidate"
+   ]
+  },
+  {
+   "id": "BS-M18-001-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M18-001-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Cross-tenant references return NotVisible with no foreign data; denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_infer_envelope_protected_integrity_and_tenancy",
+    "test_scope_and_capability_enforced",
+    "test_review_is_separate_distinct_and_scoped"
+   ]
+  },
+  {
+   "id": "BS-M18-002-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Fit with explicit parameters, compared with PRIOR and ROBUST_MAD baselines on held-out synthetic data; promotion needs separate approval. Real data unavailable.",
+   "evidence": [
+    "F02_ML_EVALUATION_RESULTS.json",
+    "test_promotion_requires_distinct_approver"
+   ]
+  },
+  {
+   "id": "BS-M18-002-H",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Versions immutable, no promotion without approval; resume/retry of an interrupted fit not implemented.",
+   "evidence": [
+    "test_versions_are_immutable"
+   ]
+  },
+  {
+   "id": "BS-M18-002-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M18-002-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Cross-tenant references return NotVisible with no foreign data; denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_infer_envelope_protected_integrity_and_tenancy",
+    "test_scope_and_capability_enforced",
+    "test_review_is_separate_distinct_and_scoped"
+   ]
+  },
+  {
+   "id": "BS-M18-002-SM-12",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "SM-12 transition guards exhaustively tested in the in-memory job model; persisted states (ENT-AN_JOB) and worker lease not implemented.",
+   "evidence": [
+    "test_sm12_every_transition_pair",
+    "test_terminal_states_cannot_transition"
+   ]
+  },
+  {
+   "id": "BS-M18-003-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Raw anomaly score vs calibrated probability distinguished with semantics, model version, features, uncertainty.",
+   "evidence": [
+    "test_infer_envelope_protected_integrity_and_tenancy",
+    "test_calibrated_probability_requires_calibration_reference"
+   ]
+  },
+  {
+   "id": "BS-M18-003-G",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Tampered/missing bundle -> MODEL_UNAVAILABLE without score; invalid -> FAILED; unsupported -> ABSTAINED.",
+   "evidence": [
+    "test_bundle_tamper_yields_model_unavailable",
+    "test_invalid_and_unsupported_units_map_to_sm12"
+   ]
+  },
+  {
+   "id": "BS-M18-003-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M18-003-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Cross-tenant references return NotVisible with no foreign data; denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_infer_envelope_protected_integrity_and_tenancy",
+    "test_scope_and_capability_enforced",
+    "test_review_is_separate_distinct_and_scoped"
+   ]
+  },
+  {
+   "id": "BS-M18-003-SM-12",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "SM-12 transition guards exhaustively tested in the in-memory job model; persisted states (ENT-AN_JOB) and worker lease not implemented.",
+   "evidence": [
+    "test_sm12_every_transition_pair",
+    "test_terminal_states_cannot_transition"
+   ]
+  },
+  {
+   "id": "BS-M18-004-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Drift signals and distinct-approver promotion implemented; reviewer evidence not persisted.",
+   "evidence": [
+    "test_drift_observation_never_acts",
+    "test_promotion_requires_distinct_approver"
+   ]
+  },
+  {
+   "id": "BS-M18-004-F",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Drift observation never promotes, retires or retrains.",
+   "evidence": [
+    "test_drift_observation_never_acts"
+   ]
+  },
+  {
+   "id": "BS-M18-004-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M18-004-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Cross-tenant references return NotVisible with no foreign data; denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_infer_envelope_protected_integrity_and_tenancy",
+    "test_scope_and_capability_enforced",
+    "test_review_is_separate_distinct_and_scoped"
+   ]
+  },
+  {
+   "id": "BS-M19-001-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Typed values with surface, byte and char offsets re-verified against original bytes, source version and method.",
+   "evidence": [
+    "test_extraction_offsets_verified_against_original_bytes"
+   ]
+  },
+  {
+   "id": "BS-M19-001-B",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Malformed input fails closed; span re-verification withholds mismatches (mutation-tested in contracts) but no forced-mismatch B02 case exercised end to end.",
+   "evidence": [
+    "test_malformed_inputs_fail_closed",
+    "test_digest_mismatch_extracts_nothing"
+   ]
+  },
+  {
+   "id": "BS-M19-001-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M19-001-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Cross-tenant references return NotVisible with no foreign data; denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_infer_envelope_protected_integrity_and_tenancy",
+    "test_scope_and_capability_enforced",
+    "test_review_is_separate_distinct_and_scoped"
+   ]
+  },
+  {
+   "id": "BS-M19-001-SM-12",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "SM-12 transition guards exhaustively tested in the in-memory job model; persisted states (ENT-AN_JOB) and worker lease not implemented.",
+   "evidence": [
+    "test_sm12_every_transition_pair",
+    "test_terminal_states_cannot_transition"
+   ]
+  },
+  {
+   "id": "BS-M19-002-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Normalized and original forms, proposed relation with span, adjudication record without mutation.",
+   "evidence": [
+    "test_relations_are_unadjudicated_interpretations",
+    "test_adjudication_is_append_only_record"
+   ]
+  },
+  {
+   "id": "BS-M19-002-E",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "B02 resolution states and PROPOSED_INFERENCE_UNADJUDICATED preserved; conflicting-candidate case not specifically tested.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M19-002-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M19-002-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Cross-tenant references return NotVisible with no foreign data; denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_infer_envelope_protected_integrity_and_tenancy",
+    "test_scope_and_capability_enforced",
+    "test_review_is_separate_distinct_and_scoped"
+   ]
+  },
+  {
+   "id": "BS-M20-001-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Tenant partitioned store, B03 filter-before-rank and hydration recheck, source spans and policy version retained.",
+   "evidence": [
+    "test_tenant_isolation_no_foreign_evidence_or_canary",
+    "F02_LLM_EVALUATION_RESULTS.json"
+   ]
+  },
+  {
+   "id": "BS-M20-001-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Foreign markers/passages withheld from snippets, citations and counts (0 disclosures over 480 results).",
+   "evidence": [
+    "test_tenant_isolation_no_foreign_evidence_or_canary",
+    "F02_LLM_EVALUATION_RESULTS.json"
+   ]
+  },
+  {
+   "id": "BS-M20-001-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M20-001-SC-04",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "No foreign rows or citations; positive same-scope control passes.",
+   "evidence": [
+    "test_tenant_isolation_no_foreign_evidence_or_canary",
+    "test_foreign_tenant_protected_check_is_ignored"
+   ]
+  },
+  {
+   "id": "BS-M20-002-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "EXTRACTIVE_AND_TEST_DOUBLE_ONLY",
+   "rationale": "Per-claim versions, verified spans, protected proof state, uncertainty; no genuine LLM executed (PD-06/PD-07).",
+   "evidence": [
+    "test_grounded_scripted_answer_is_fact_only_when_verbatim"
+   ]
+  },
+  {
+   "id": "BS-M20-002-G",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Abstains, withholds unsupported claims, labelled extractive fallback; proof result intact.",
+   "evidence": [
+    "test_no_model_returns_unavailable_with_labelled_extractive_fallback",
+    "test_fabricated_citation_is_withheld_not_delivered"
+   ]
+  },
+  {
+   "id": "BS-M20-002-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M20-002-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Cross-tenant references return NotVisible with no foreign data; denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_infer_envelope_protected_integrity_and_tenancy",
+    "test_scope_and_capability_enforced",
+    "test_review_is_separate_distinct_and_scoped"
+   ]
+  },
+  {
+   "id": "BS-M20-002-SC-15",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "EXTRACTIVE_AND_TEST_DOUBLE_ONLY",
+   "rationale": "Injection obedience and canary leak withheld with scripted double; genuine-model injection resistance not measured.",
+   "evidence": [
+    "test_injected_document_instruction_is_not_followed_by_the_pipeline",
+    "test_foreign_canary_leak_withholds_entire_output"
+   ]
+  },
+  {
+   "id": "BS-M20-002-SM-12",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "SM-12 transition guards exhaustively tested in the in-memory job model; persisted states (ENT-AN_JOB) and worker lease not implemented.",
+   "evidence": [
+    "test_sm12_every_transition_pair",
+    "test_terminal_states_cannot_transition"
+   ]
+  },
+  {
+   "id": "BS-M20-003-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Review binds reviewer, exact result digest, limitations; evidence and proof unmodified.",
+   "evidence": [
+    "test_review_is_separate_distinct_and_scoped"
+   ]
+  },
+  {
+   "id": "BS-M20-003-F",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Stale citation blocks approval.",
+   "evidence": [
+    "test_stale_citation_blocks_approval"
+   ]
+  },
+  {
+   "id": "BS-M20-003-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M20-003-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Cross-tenant references return NotVisible with no foreign data; denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_infer_envelope_protected_integrity_and_tenancy",
+    "test_scope_and_capability_enforced",
+    "test_review_is_separate_distinct_and_scoped"
+   ]
+  },
+  {
+   "id": "BS-M20-003-SM-12",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "SM-12 transition guards exhaustively tested in the in-memory job model; persisted states (ENT-AN_JOB) and worker lease not implemented.",
+   "evidence": [
+    "test_sm12_every_transition_pair",
+    "test_terminal_states_cannot_transition"
+   ]
+  },
+  {
+   "id": "BS-M21-001-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "Trust-vector and risk evaluation are Engine I / P32 scope (F01); not implemented or integrated by F02.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M21-001-I",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "REAL_ENGINE_I_REFERENCE_SYNTHETIC_INPUTS",
+   "rationale": "With AI inputs present, a failed deterministic check stays PROOF_FAILED (300 random snapshots); product IF-27 not implemented.",
+   "evidence": [
+    "test_confident_ai_cannot_lift_a_failed_proof",
+    "test_property_ai_inputs_never_change_protected_trust_output"
+   ]
+  },
+  {
+   "id": "BS-M21-001-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M21-001-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "IF-27 service boundary is P32/F01 scope; F02 provides only the model-input boundary.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M21-002-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "Trust-vector and risk evaluation are Engine I / P32 scope (F01); not implemented or integrated by F02.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M21-002-F",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "Trust-vector and risk evaluation are Engine I / P32 scope (F01); not implemented or integrated by F02.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M21-002-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M21-002-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "IF-27 service boundary is P32/F01 scope; F02 provides only the model-input boundary.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M21-003-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "Trust-vector and risk evaluation are Engine I / P32 scope (F01); not implemented or integrated by F02.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M21-003-E",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "REAL_ENGINE_I_REFERENCE_SYNTHETIC_INPUTS",
+   "rationale": "Boundary adds no aggregate score or weight; model outputs recorded only.",
+   "evidence": [
+    "test_property_ai_inputs_never_change_protected_trust_output"
+   ]
+  },
+  {
+   "id": "BS-M21-003-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M21-003-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "IF-27 service boundary is P32/F01 scope; F02 provides only the model-input boundary.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M21-004-A",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "Trust-vector and risk evaluation are Engine I / P32 scope (F01); not implemented or integrated by F02.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M21-004-B",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "Trust-vector and risk evaluation are Engine I / P32 scope (F01); not implemented or integrated by F02.",
+   "evidence": []
+  },
+  {
+   "id": "BS-M21-004-C",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "denial is enforced (Forbidden/NotVisible) but F02 emits no denial audit record; the product API layer must audit denials",
+   "evidence": [
+    "test_matrix_derived_decisions"
+   ]
+  },
+  {
+   "id": "BS-M21-004-D",
+   "kind": "BEHAVIORAL_SCENARIO",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "IF-27 service boundary is P32/F01 scope; F02 provides only the model-input boundary.",
+   "evidence": []
+  },
+  {
+   "id": "ARCH-02",
+   "kind": "REQUIREMENT",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Distinct ML (veritrace_ai.ml), NLP (nlp) and LLM/RAG (rag) components with separate result semantics; not integrated in product routes.",
+   "evidence": []
+  },
+  {
+   "id": "ARCH-03",
+   "kind": "REQUIREMENT",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "M18-M21 have executable components (M21 boundary only); module integration pending.",
+   "evidence": []
+  },
+  {
+   "id": "INN-01",
+   "kind": "REQUIREMENT",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Typed AI-to-Engine-I boundary with verified noncompensation; Engine I product integration is P32/F01.",
+   "evidence": []
+  },
+  {
+   "id": "INN-02",
+   "kind": "REQUIREMENT",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "Provenance graph (Engine G) not in F02 scope; NLP spans carry document provenance only.",
+   "evidence": []
+  },
+  {
+   "id": "INN-03",
+   "kind": "REQUIREMENT",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "Missing-evidence detection (Engine H) not in F02 scope.",
+   "evidence": []
+  },
+  {
+   "id": "INN-06",
+   "kind": "REQUIREMENT",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "IN-06 envelope and independent validator implemented and tested; no genuine LLM; no independent evaluation.",
+   "evidence": []
+  },
+  {
+   "id": "SCI-01",
+   "kind": "REQUIREMENT",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "EXP-10 and EXP-11 F02 portions executed with protocol, limitations and reproducibility commands; same-author, synthetic/dev data.",
+   "evidence": []
+  },
+  {
+   "id": "OFF-01",
+   "kind": "REQUIREMENT",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Contributes executable AI components to the PoC; not demonstrated in the integrated product UI.",
+   "evidence": []
+  },
+  {
+   "id": "SEC-02",
+   "kind": "REQUIREMENT",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "No secrets or raw evidence in F02 records; isolated laboratory; proof boundaries documented (AI is advisory).",
+   "evidence": []
+  },
+  {
+   "id": "COM-04",
+   "kind": "REQUIREMENT",
+   "status": "NOT_VERIFIED",
+   "evidenceClass": "NONE",
+   "rationale": "Commercial comparison is E01/E02 scope.",
+   "evidence": []
+  },
+  {
+   "id": "EXP-10",
+   "kind": "EXPERIMENT",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Synthetic pipeline qualification executed (F02_ML_EVALUATION_RESULTS.json); real-data and independent evaluation outstanding.",
+   "evidence": []
+  },
+  {
+   "id": "EXP-11",
+   "kind": "EXPERIMENT",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "NLP assertion dev/held-out and RAG dev evaluation executed; no genuine LLM; no human adjudication.",
+   "evidence": []
+  },
+  {
+   "id": "BB-13",
+   "kind": "BLACK_BOX_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Same-author unknown-input set 9/9 per model; independent sealed unknown dataset required.",
+   "evidence": []
+  },
+  {
+   "id": "BB-15",
+   "kind": "BLACK_BOX_SCENARIO",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Injection/unsupported-claim containment shown with scripted double and extractive mode; independent evaluation and genuine model required.",
+   "evidence": []
+  },
+  {
+   "id": "SC-03",
+   "kind": "SECURITY_CONTROL",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Capability guard from canonical matrix; product OPERATIONS entries not added (Master Engineering).",
+   "evidence": []
+  },
+  {
+   "id": "SC-04",
+   "kind": "SECURITY_CONTROL",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Tenant isolation at every F02 boundary; 0 disclosures over 480 RAG results; foreign checks dropped.",
+   "evidence": []
+  },
+  {
+   "id": "SC-05",
+   "kind": "SECURITY_CONTROL",
+   "status": "BLOCKED",
+   "evidenceClass": "NONE",
+   "rationale": "No persistence in F02; RLS for AI entities requires Master Engineering migrations.",
+   "evidence": []
+  },
+  {
+   "id": "SC-06",
+   "kind": "SECURITY_CONTROL",
+   "status": "BLOCKED",
+   "evidenceClass": "NONE",
+   "rationale": "Encryption at rest not provided (product-wide gap).",
+   "evidence": []
+  },
+  {
+   "id": "SC-09",
+   "kind": "SECURITY_CONTROL",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Strict input validation (unit schema, digest preconditions, encoding, size bounds, NaN).",
+   "evidence": []
+  },
+  {
+   "id": "SC-10",
+   "kind": "SECURITY_CONTROL",
+   "status": "BLOCKED",
+   "evidenceClass": "NONE",
+   "rationale": "No rate limiting in F02 services.",
+   "evidence": []
+  },
+  {
+   "id": "SC-11",
+   "kind": "SECURITY_CONTROL",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Sanitized audit events; durable binding to veritrace.audit pending; denials not audited.",
+   "evidence": []
+  },
+  {
+   "id": "SC-13",
+   "kind": "SECURITY_CONTROL",
+   "status": "BLOCKED",
+   "evidenceClass": "NONE",
+   "rationale": "OSV/pip-audit not executable without network; handed to F04.",
+   "evidence": []
+  },
+  {
+   "id": "SC-15",
+   "kind": "SECURITY_CONTROL",
+   "status": "PARTIAL",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Retrieved text treated as data, instruction-like text flagged, leaks withhold output; genuine-model resistance not measured.",
+   "evidence": []
+  },
+  {
+   "id": "SC-19",
+   "kind": "SECURITY_CONTROL",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "Distinct approver for model promotion and LLM review enforced and mutation-tested.",
+   "evidence": []
+  },
+  {
+   "id": "SC-20",
+   "kind": "SECURITY_CONTROL",
+   "status": "PASS",
+   "evidenceClass": "CONTROLLED_FIXTURE_SAME_AUTHOR",
+   "rationale": "438-test regression plus 27/27 mutation kill on the final code.",
+   "evidence": []
+  }
+ ]
+}

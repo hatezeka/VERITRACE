@@ -1,0 +1,99 @@
+{
+ "schema": "veritrace.f02.regression_results.v1",
+ "environment": {
+  "python": "3.13.18",
+  "postgres": "16 (laboratory cluster, loopback)",
+  "cpus": 2
+ },
+ "runs": [
+  {
+   "name": "original product suite before F02 files",
+   "command": "cd product && PYTHONPATH=src python3 -m pytest -q tests",
+   "passed": 315,
+   "failed": 0,
+   "exitCode": 0
+  },
+  {
+   "name": "final combined product + F02",
+   "command": "cd product && PYTHONPATH=src VERITRACE_ENGINE_I_SRC=<c02/src>:<c03/src> python3 -m pytest -q tests",
+   "passed": 438,
+   "failed": 0,
+   "exitCode": 0,
+   "composition": {
+    "productOriginal": 315,
+    "f02": 123
+   },
+   "durationSeconds": 146.04
+  },
+  {
+   "name": "first combined attempt (preserved failure)",
+   "exitCode": 2,
+   "result": "4 collection errors: F02 helpers module named conftest shadowed product tests/conftest.py (DEF-F02-TST-01); corrected"
+  },
+  {
+   "name": "B01 research subset (byte-identical code)",
+   "passed": 29,
+   "exitCode": 0,
+   "notExecuted": "6 hypothesis modules"
+  },
+  {
+   "name": "B02 research subset",
+   "passed": 60,
+   "skipped": 3,
+   "exitCode": 0,
+   "notExecuted": "4 hypothesis modules"
+  },
+  {
+   "name": "B03 research subset",
+   "passed": 285,
+   "exitCode": 0,
+   "notExecuted": "4 hypothesis modules"
+  },
+  {
+   "name": "mutation (final)",
+   "killed": 27,
+   "applicable": 27
+  }
+ ],
+ "assertionsWeakened": false,
+ "migrationsChanged": false,
+ "sharedFilesModified": false,
+ "publicationQualification": {
+  "date": "2026-12-08",
+  "candidate": "exact publication candidate (F02 code unchanged since the recorded 438-test run; only scripts/f02_f04_compat_probe.py and records added)",
+  "runs": [
+   {
+    "name": "full product + F02, lab PostgreSQL 16 on 127.0.0.1:55432, Engine I from research/veritrace-mathematics@abc5b7a",
+    "command": "cd product && PYTHONPATH=src VERITRACE_ENGINE_I_SRC=<c02/src>:<c03/src> python3 -m pytest -q tests",
+    "passed": 438,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "durationSeconds": 145.35,
+    "composition": {
+     "productOriginal": 315,
+     "f02": 123
+    }
+   },
+   {
+    "name": "F02 without Engine I runtime",
+    "command": "cd product && PYTHONPATH=src python3 -m pytest -q tests/f02",
+    "passed": 114,
+    "skipped": "1 module (9 tests in test_f02_trust_boundary.py) - 'Engine I not available: VERITRACE_ENGINE_I_SRC not set'",
+    "exitCode": 0,
+    "note": "skipped tests are NOT counted as passed"
+   },
+   {
+    "name": "mutation rerun",
+    "killed": 27,
+    "applicable": 27,
+    "file": "F02_MUTATION_RESULTS_PUBLICATION_RERUN.json"
+   }
+  ],
+  "notExecuted": [
+   "hypothesis-based Package B test modules (hypothesis not installed)",
+   "genuine LLM runtime tests (no runtime)",
+   "F04 ai_guard suite (F04 not merged; compatibility probe only)"
+  ]
+ }
+}

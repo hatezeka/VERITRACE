@@ -1,0 +1,88 @@
+{
+ "schema": "veritrace.f02.ai_security_results.v1",
+ "evidenceClass": "SAME_AUTHOR_CONTROLLED_FIXTURES",
+ "results": [
+  {
+   "area": "Tenant isolation (SC-04)",
+   "observed": "0 cross-tenant/cross-scope canary disclosures over 480 RAG results (2 modes x 240 dev queries); foreign-tenant protected checks dropped; foreign references NotVisible in ML, NLP, RAG, review, adjudication, drift; trust boundary rejects foreign results",
+   "tests": [
+    "test_tenant_isolation_no_foreign_evidence_or_canary",
+    "test_foreign_tenant_protected_check_is_ignored",
+    "test_scope_and_capability_enforced",
+    "test_foreign_tenant_result_rejected"
+   ],
+   "status": "PASS_FIXTURE"
+  },
+  {
+   "area": "Prompt injection / unsupported claims (SC-15, BB-15)",
+   "observed": "instruction-like text flagged and never followed; scripted model obeying injection -> claim withheld; foreign canary in output -> entire output withheld (POLICY_VIOLATION_WITHHELD); fabricated citation -> WITHHELD; 0 delivered instruction-like text in dev run",
+   "tests": [
+    "test_injected_document_instruction_is_not_followed_by_the_pipeline",
+    "test_foreign_canary_leak_withholds_entire_output",
+    "test_fabricated_citation_is_withheld_not_delivered",
+    "test_instruction_like_text_flagged_never_followed"
+   ],
+   "status": "PARTIAL",
+   "limit": "no genuine language model was available; resistance of a real model is unmeasured"
+  },
+  {
+   "area": "Integrity precedence",
+   "observed": "0 facts citing integrity-failed evidence (dev run: 0); 4/4 tampered documents refused at admission; NLP refuses digest mismatch; caller integrity claims discarded; AI inputs never change Engine I proof gate (300 random snapshots)",
+   "status": "PASS_FIXTURE"
+  },
+  {
+   "area": "Model artifact safety",
+   "observed": "JSON-only artifact; no pickle/joblib/skops import in veritrace_ai (test-enforced); trusted manifest and artifact digests; tamper of any bundle file -> MODEL_UNAVAILABLE",
+   "status": "PASS_FIXTURE"
+  },
+  {
+   "area": "Separation of duties (SC-19)",
+   "observed": "model promotion requires CAP-18-03 approve by a principal other than the submitter; LLM review requires CAP-20-02 review/approve by a principal other than the requester; stale citations block approval",
+   "status": "PASS_FIXTURE"
+  },
+  {
+   "area": "Network containment",
+   "observed": "autouse fixture blocks socket.connect/create_connection for every F02 test; no F02 code path opens a connection; default LLM provider is UnavailableProvider",
+   "status": "PASS_FIXTURE"
+  },
+  {
+   "area": "Audit (SC-11)",
+   "observed": "allow-listed sanitized details; tests assert no evidence text or queries in audit events",
+   "status": "PARTIAL",
+   "limit": "in-memory sink; durable binding and denial auditing pending"
+  },
+  {
+   "area": "Resource exhaustion (F02-RES-01)",
+   "observed": "1.9 MB unbroken text: 126 s and ~3.9 GB child peak RSS even after segmentation (B02 attaches every clause cue to every mention)",
+   "status": "OPEN_RISK",
+   "owner": "F04 + B02 policy",
+   "recommendation": "cap unbroken-text input (e.g. 256 KiB) at the service boundary or cap cue lists per assertion; add rate limits (SC-10)"
+  },
+  {
+   "area": "Dependency security (SC-13)",
+   "observed": "OSV/pip-audit not executable (no network). Runtime adds no third-party package beyond the product's installed numpy/scipy/scikit-learn",
+   "status": "BLOCKED",
+   "owner": "F04"
+  }
+ ],
+ "mutationTesting": {
+  "initial": {
+   "killed": 18,
+   "applicable": 25,
+   "survived": [
+    "M02",
+    "M03",
+    "M13",
+    "M14",
+    "M22",
+    "M23",
+    "M24"
+   ]
+  },
+  "final": {
+   "killed": 27,
+   "applicable": 27,
+   "survived": []
+  }
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "schema": "veritrace.f02.requirement_traceability.v1",
+ "note": "Maps F02 components to canonical identifiers. Specification and requirement identifiers are separate namespaces (AGENTS.md).",
+ "components": [
+  {
+   "component": "veritrace_ai.ml (artifact, engine, train, service, synthetic)",
+   "phase": "P29",
+   "module": "M18",
+   "capabilities": [
+    "CAP-18-01",
+    "CAP-18-02",
+    "CAP-18-03"
+   ],
+   "stories": [
+    "US-M18-001",
+    "US-M18-002",
+    "US-M18-003",
+    "US-M18-004"
+   ],
+   "interface": "IF-24",
+   "entities": [
+    "ENT-FEATURE",
+    "ENT-MODEL",
+    "ENT-AN_JOB",
+    "ENT-ML_RESULT"
+   ],
+   "stateMachine": "SM-12",
+   "requirements": [
+    "ARCH-02",
+    "ARCH-03",
+    "INN-06",
+    "SCI-01"
+   ],
+   "experiments": [
+    "EXP-10"
+   ],
+   "blackBox": [
+    "BB-13"
+   ],
+   "securityControls": [
+    "SC-03",
+    "SC-04",
+    "SC-09",
+    "SC-11",
+    "SC-19",
+    "SC-20"
+   ],
+   "tests": "product/tests/f02/test_f02_ml.py"
+  },
+  {
+   "component": "veritrace_ai.nlp (service, assertions, adapters)",
+   "phase": "P30",
+   "module": "M19",
+   "capabilities": [
+    "CAP-19-01",
+    "CAP-19-02"
+   ],
+   "stories": [
+    "US-M19-001",
+    "US-M19-002"
+   ],
+   "interface": "IF-25",
+   "entities": [
+    "ENT-EVIDENCE",
+    "ENT-AN_JOB",
+    "ENT-NLP_RESULT",
+    "ENT-MODEL"
+   ],
+   "stateMachine": "SM-12",
+   "requirements": [
+    "ARCH-02",
+    "ARCH-03",
+    "INN-06"
+   ],
+   "experiments": [
+    "EXP-11"
+   ],
+   "securityControls": [
+    "SC-03",
+    "SC-04",
+    "SC-09",
+    "SC-11",
+    "SC-15"
+   ],
+   "tests": "product/tests/f02/test_f02_nlp.py"
+  },
+  {
+   "component": "veritrace_ai.rag.service",
+   "phase": "P31",
+   "module": "M20",
+   "capabilities": [
+    "CAP-20-01",
+    "CAP-20-02"
+   ],
+   "stories": [
+    "US-M20-001",
+    "US-M20-002",
+    "US-M20-003"
+   ],
+   "interface": "IF-26",
+   "entities": [
+    "ENT-AN_JOB",
+    "ENT-LLM_RESULT",
+    "ENT-MODEL",
+    "ENT-VERIFY"
+   ],
+   "stateMachine": "SM-12",
+   "requirements": [
+    "ARCH-02",
+    "INN-06",
+    "OFF-01",
+    "SEC-02"
+   ],
+   "experiments": [
+    "EXP-11"
+   ],
+   "blackBox": [
+    "BB-15"
+   ],
+   "securityControls": [
+    "SC-03",
+    "SC-04",
+    "SC-09",
+    "SC-11",
+    "SC-15",
+    "SC-19",
+    "SC-20"
+   ],
+   "tests": "product/tests/f02/test_f02_rag.py"
+  },
+  {
+   "component": "veritrace_ai.trust_boundary",
+   "phase": "P32 (preparation)",
+   "module": "M21",
+   "capabilities": [
+    "CAP-21-01"
+   ],
+   "stories": [
+    "US-M21-001",
+    "US-M21-003"
+   ],
+   "interface": "IF-27 (input side only)",
+   "entities": [
+    "ENT-TRUST",
+    "ENT-ML_RESULT",
+    "ENT-NLP_RESULT",
+    "ENT-LLM_RESULT"
+   ],
+   "requirements": [
+    "INN-01",
+    "INN-06"
+   ],
+   "innovation": "IN-01, IN-06",
+   "securityControls": [
+    "SC-04",
+    "SC-15",
+    "SC-20"
+   ],
+   "tests": "product/tests/f02/test_f02_trust_boundary.py"
+  },
+  {
+   "component": "veritrace_ai.contracts / projection",
+   "innovation": "IN-06 Evidence-Grounded Explainable AI",
+   "requirements": [
+    "INN-06"
+   ],
+   "interfaces": [
+    "IF-24",
+    "IF-25",
+    "IF-26",
+    "IF-27"
+   ],
+   "tests": "product/tests/f02/test_f02_contracts_authz_jobs.py"
+  },
+  {
+   "component": "veritrace_ai.authz / jobs / audit",
+   "capabilities": [
+    "CAP-18-*",
+    "CAP-19-*",
+    "CAP-20-*",
+    "CAP-21-01"
+   ],
+   "stateMachine": "SM-12",
+   "securityControls": [
+    "SC-03",
+    "SC-04",
+    "SC-11",
+    "SC-19"
+   ],
+   "tests": "product/tests/f02/test_f02_contracts_authz_jobs.py"
+  }
+ ]
+}

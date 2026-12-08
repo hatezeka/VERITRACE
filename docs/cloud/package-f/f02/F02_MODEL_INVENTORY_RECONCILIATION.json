@@ -1,0 +1,39 @@
+{
+ "schema": "veritrace.f02.model_inventory_reconciliation.v1",
+ "modelFamilies": {
+  "count": 3,
+  "ids": [
+   "ISOLATION_FOREST",
+   "LOGISTIC_REGRESSION",
+   "RANDOM_FOREST"
+  ],
+  "definition": "veritrace_b01.models.build pipelines; unchanged in F02"
+ },
+ "b01HistoricalTrainedInstances": {
+  "count": 6,
+  "definition": "2 profiles (HDFS_v1, BGL) x 3 families, trained on Loghub data at research/veritrace-ml@800250447c86967e711d4b4567a7fdda19d49846",
+  "manifests": {
+   "BGL_ISOLATION_FOREST": "2bf1175f0952b3d53a22cedaa6c889fcef24536d8cc3fc73b6b8be2b3e5df233",
+   "BGL_LOGISTIC_REGRESSION": "5ad70d7485d41a1629713e232d7b1a823fab448871a6a3210c65c640bdec0bcf",
+   "BGL_RANDOM_FOREST": "a0aac5d2aa83775e59de8003ab909f2de03b70998b896d0177c4bc21d82a6244",
+   "HDFS_v1_ISOLATION_FOREST": "346dc8c9e708da87fb20ac77a8bde431a634f4bcc691dac1dd998038a0f69a65",
+   "HDFS_v1_LOGISTIC_REGRESSION": "03d2f35067d13036c0de6477f5623239978db2774adaeb758b58daec6268ff8e",
+   "HDFS_v1_RANDOM_FOREST": "f4d26f5858c9099e7ed7ec3ccb4e28ceead33965ec52b15a3bd6047e4dadadf8"
+  },
+  "binaryArtifacts": "model.skops not committed; not loadable in F02 (no skops); preserved unchanged as historical reference"
+ },
+ "f02TrainedInstances": {
+  "definition": "profile F02_SYNTH_HDFS x 3 families, SYNTHETIC data, laboratory only, not committed, not registered in product; reproducible from seeds",
+  "runs": {
+   "EXP10_D_drift (seed 31337)": 3,
+   "EXP10_N_no_drift (seed 31338)": 3,
+   "tests session fixture (seed 99)": 3,
+   "performance (seed 4242)": 3
+  }
+ },
+ "inferenceConfigurations": {
+  "definition": "per trained instance: decision.json (threshold rule max-F1 on validation, Platt calibrator for LR/RF, guards maxOovShare 0.5 / oovUncertainShare 0.0 / extrapolationMargin 0.5) + b01-abstention-v2 policy bound to the manifest digest",
+  "engine": "veritrace_ai.ml.engine F02InferenceEngine (derived from veritrace_b01.inference)"
+ },
+ "reconciliation": "'six models' (B01) = six trained instances of the same three families; F02 preserves the three families and their protocol, does not replace or retrain the six B01 instances, and adds synthetic laboratory instances that are not product models."
+}

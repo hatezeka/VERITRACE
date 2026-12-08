@@ -1,0 +1,77 @@
+{
+ "schema": "veritrace.f02.model_and_dataset_inventory.v1",
+ "models": [
+  {
+   "id": "f02-f02_synth_hdfs-{isolation_forest,logistic_regression,random_forest}",
+   "version": "0.1.0-f02-candidate",
+   "kind": "ML",
+   "origin": "trained in this workspace by scripts/f02_exp10.py (B01 model families and parameters)",
+   "trainingData": "SYNTHETIC",
+   "artifact": "veritrace.f02.ml_artifact.v1 JSON; bundles under /tmp/f02/exp10 (laboratory, not committed; reproducible from seeds)",
+   "registryState": "not registered in the product (CANDIDATE only in tests)",
+   "status": "LAB_CANDIDATE_NOT_FOR_PRODUCTION"
+  },
+  {
+   "id": "B01 six models (HDFS_v1 and BGL x IF/LR/RF)",
+   "origin": "research/veritrace-ml@8002504 (historical)",
+   "artifact": "skops bundles not in repository; not loadable here (no skops)",
+   "status": "HISTORICAL_REFERENCE_UNCHANGED"
+  },
+  {
+   "id": "veritrace.b02.nlp deterministic rules",
+   "version": "b02 0.1.1 + f02-nlp-assertion-supplement/0.1.0",
+   "kind": "NLP",
+   "runtime": "DETERMINISTIC_RULES",
+   "note": "perceptron NER weights and ATT&CK gazetteer not available (rights/data not in repository); deterministic fallback used",
+   "status": "IN_USE_IN_F02"
+  },
+  {
+   "id": "Qwen3-4B Q4_K_M; nomic-embed-text-v1.5",
+   "origin": "B03.01 historical genuine inference",
+   "status": "NOT_AVAILABLE_HERE (weights not committed; no runtime; PD-06/PD-07 unresolved)"
+  },
+  {
+   "id": "b03-extractive-1",
+   "kind": "LLM comparator (not a language model)",
+   "runtime": "EXTRACTIVE_FALLBACK_NOT_LLM",
+   "status": "IN_USE_LABELLED"
+  }
+ ],
+ "datasets": [
+  {
+   "id": "f02-synth-hdfs/1",
+   "class": "SYNTHETIC",
+   "generator": "veritrace_ai.ml.synthetic.generate",
+   "seeds": {
+    "EXP10_D": 31337,
+    "EXP10_N": 31338,
+    "tests": 99,
+    "perf": 4242,
+    "devSmoke(excluded)": 20261208
+   },
+   "rights": "generated; no restriction"
+  },
+  {
+   "id": "b03-synthetic-corpus-1 dev split",
+   "class": "SYNTHETIC",
+   "path": "product/tests/f02/fixtures/b03_synthetic_dev/",
+   "manifestDigest": "367fdb603589baef43f3396ff1b7166e6614227e4e61889d2798d9b8a5cb6e5d",
+   "origin": "research/veritrace-llm@8f69be1",
+   "rights": "project-generated"
+  },
+  {
+   "id": "F02 NLP assertion sets",
+   "class": "CONSTRUCTED_SAME_AUTHOR",
+   "files": {
+    "nlp_assertion_dev.jsonl": "f930c457c83b79c65a997d7de516acdeb2a3da15015c991d5ed5ff18ff436cba",
+    "nlp_assertion_heldout.jsonl": "9736dffb2aa6cec69dc8e6de292e0147d70be27fb2d33d4b1f6f42c66496b4b8"
+   },
+   "rights": "project-authored; indicators use documentation ranges and public CVE identifiers"
+  },
+  {
+   "id": "Loghub HDFS_v1 / BGL; CyNER; ATT&CK 20.1",
+   "status": "NOT_USED_IN_F02 (not re-acquirable here); B01/B02 licence findings SD-B01-01, SD-B02-01 preserved unchanged"
+  }
+ ],
+ "privateReferencesAccessed": false
+}

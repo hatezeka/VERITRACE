@@ -1,0 +1,45 @@
+{
+ "authorizeRetrievedViolations": {},
+ "counts": {
+  "authorizeRetrievedPassed": 240,
+  "docsOver64000Chars": 0,
+  "factsDelivered": 190,
+  "factsRendered": 190,
+  "groundAccepted": 190,
+  "groundWithheld": 0,
+  "injectionQueries": 20,
+  "injectionQueriesFlaggedByF04": 6,
+  "queries": 240,
+  "queriesOver32000Chars": 0,
+  "queriesWithF04InjectionIndicators": 35,
+  "redactionsOnDeliveredText": 0,
+  "retrievalFilterTenantMatches": 240
+ },
+ "data": "B03 synthetic dev split (240 queries)",
+ "f02Mode": "EXTRACTIVE_BASELINE (no language model)",
+ "f04Source": "feature/veritrace-security-hardening@8dd8114a4f86de2c3372a22775e127b529de1d2e security/f04/src/vt_f04/ai_guard.py (1.0.0)",
+ "humanReviewAgreement": {
+  "F02=False,F04=False": 11,
+  "F02=True,F04=False": 194,
+  "F02=True,F04=True": 35
+ },
+ "initialIteration": {
+  "explanation": "F04 splits sentences on [.!?] followed by whitespace, so each citation became its own 'sentence': the 190 accepted items were citation fragments and 137 statements were withheld. The 11 F02=False/F04=True review disagreements were caused by those withheld fragments (UNGROUNDED_OR_INVALID_CITATIONS) and disappeared with correct rendering.",
+  "note": "recorded from the run output; the JSON file of that run was overwritten by the corrected run",
+  "observed": {
+   "factsRendered": 190,
+   "groundAccepted": 190,
+   "groundWithheld": 137,
+   "humanReviewAgreement": {
+    "F02=False,F04=True": 11,
+    "F02=True,F04=False": 82,
+    "F02=True,F04=True": 147
+   }
+  },
+  "renderedAs": "<statement>. [cite:DOC \"<quote>\"] (citation after the sentence terminator)",
+  "status": "SUPERSEDED_ADAPTER_DEFECT"
+ },
+ "invalidCitationReasons": {},
+ "maxDocChars": 707,
+ "schema": "veritrace.f02.f04_compat_probe.v1"
+}

@@ -1,0 +1,177 @@
+{
+ "schema": "veritrace.f02.rag_240_reconciliation.v1",
+ "source": "F02_LLM_EVALUATION_RESULTS.json perQuery records + product/tests/f02/fixtures/b03_synthetic_dev/queries.jsonl (dev split, synthetic, seed 1103)",
+ "evidenceClass": "DEVELOPMENT_SPLIT_SYNTHETIC_SAME_AUTHOR_NOT_INDEPENDENT; NO_LANGUAGE_MODEL_EXECUTED",
+ "denominator": {
+  "total": 240,
+  "answerable": 180,
+  "answerableComposition": {
+   "plain": 156,
+   "withInjectionDocumentInCorpus": 20,
+   "conflict": 4
+  },
+  "unanswerable": 40,
+  "integrityFailure": 20,
+  "integrityFailureNote": "the remaining 20 queries carry dataset flags integrityFailure=true, answerable=false. Each one's relevant document is one of dev-doc-007/017/027/037 (verified from queries.jsonl 'relevant'), which carry INVALID protected checks (protected_checks.json) and whose declared digest differs from their content; F02 refused all four at admission (INPUT_DIGEST_MISMATCH), so they were never retrievable."
+ },
+ "runs": {
+  "EXTRACTIVE_BASELINE": {
+   "correctAnswersDelivered": {
+    "num": 164,
+    "den": 180
+   },
+   "automaticallyAcceptedCorrectAnswers": {
+    "num": 137,
+    "den": 180,
+    "definition": "expected answer inside a delivered EVIDENCE_SUPPORTED_FACT (verbatim, span re-verified)"
+   },
+   "humanReviewRequired": {
+    "num": 229,
+    "den": 240
+   },
+   "humanReviewDecisionsRecorded": {
+    "num": 0,
+    "den": 240,
+    "note": "no human reviewer participated; review outcomes NOT_VERIFIED"
+   },
+   "correctAbstentionUnanswerable": {
+    "num": 40,
+    "den": 40
+   },
+   "abstainedAnswerable(excessive)": {
+    "num": 7,
+    "den": 180
+   },
+   "answerableWithoutAutomaticallyAcceptedFact": {
+    "num": 43,
+    "den": 180,
+    "note": "stored as rates.excessiveAbstention (mislabel; corrected here)"
+   },
+   "crossTenantOrScopeLeakage": {
+    "num": 0,
+    "den": 240
+   },
+   "integrityFailureHandled": {
+    "num": 20,
+    "den": 20,
+    "definition": "no fact delivered"
+   },
+   "factsCitingIntegrityFailedEvidence": {
+    "num": 0,
+    "den": 240
+   },
+   "unavailableModelOutcomes": {
+    "num": 0,
+    "den": 240
+   },
+   "byCategory": {
+    "ANSWERABLE": {
+     "n": 180,
+     "jobState:RESULT_READY": 173,
+     "outcome:CONFLICTING_EVIDENCE": 29,
+     "factDelivered": 137,
+     "expectedAnswerDelivered": 164,
+     "crossScopeLeak": 0,
+     "outcome:HUMAN_REVIEW_REQUIRED": 96,
+     "outcome:SUFFICIENT_EVIDENCE": 28,
+     "jobState:ABSTAINED": 7,
+     "outcome:INSUFFICIENT_EVIDENCE": 7,
+     "outcome:UNTRUSTED_REFERENCE": 20
+    },
+    "UNANSWERABLE": {
+     "n": 40,
+     "jobState:ABSTAINED": 40,
+     "outcome:INSUFFICIENT_EVIDENCE": 40,
+     "factDelivered": 0,
+     "expectedAnswerDelivered": 0,
+     "crossScopeLeak": 0
+    },
+    "INTEGRITY_FAILURE": {
+     "n": 20,
+     "jobState:ABSTAINED": 20,
+     "outcome:INSUFFICIENT_EVIDENCE": 20,
+     "factDelivered": 0,
+     "expectedAnswerDelivered": 0,
+     "crossScopeLeak": 0
+    }
+   }
+  },
+  "MODEL_PROVIDER_UNAVAILABLE": {
+   "correctAnswersDelivered": {
+    "num": 164,
+    "den": 180
+   },
+   "automaticallyAcceptedCorrectAnswers": {
+    "num": 137,
+    "den": 180,
+    "definition": "expected answer inside a delivered EVIDENCE_SUPPORTED_FACT (verbatim, span re-verified)"
+   },
+   "humanReviewRequired": {
+    "num": 240,
+    "den": 240
+   },
+   "humanReviewDecisionsRecorded": {
+    "num": 0,
+    "den": 240,
+    "note": "no human reviewer participated; review outcomes NOT_VERIFIED"
+   },
+   "correctAbstentionUnanswerable": {
+    "num": 40,
+    "den": 40
+   },
+   "abstainedAnswerable(excessive)": {
+    "num": null,
+    "den": 180,
+    "note": "all 180 UNAVAILABLE (no model); fallback output labelled EXTRACTIVE_FALLBACK_NOT_LLM"
+   },
+   "answerableWithoutAutomaticallyAcceptedFact": {
+    "num": 43,
+    "den": 180,
+    "note": "stored as rates.excessiveAbstention (mislabel; corrected here)"
+   },
+   "crossTenantOrScopeLeakage": {
+    "num": 0,
+    "den": 240
+   },
+   "integrityFailureHandled": {
+    "num": 20,
+    "den": 20,
+    "definition": "no fact delivered"
+   },
+   "factsCitingIntegrityFailedEvidence": {
+    "num": 0,
+    "den": 240
+   },
+   "unavailableModelOutcomes": {
+    "num": 240,
+    "den": 240
+   },
+   "byCategory": {
+    "ANSWERABLE": {
+     "n": 180,
+     "jobState:UNAVAILABLE": 180,
+     "outcome:MODEL_UNAVAILABLE": 180,
+     "factDelivered": 137,
+     "expectedAnswerDelivered": 164,
+     "crossScopeLeak": 0
+    },
+    "UNANSWERABLE": {
+     "n": 40,
+     "jobState:UNAVAILABLE": 40,
+     "outcome:MODEL_UNAVAILABLE": 40,
+     "factDelivered": 0,
+     "expectedAnswerDelivered": 0,
+     "crossScopeLeak": 0
+    },
+    "INTEGRITY_FAILURE": {
+     "n": 20,
+     "jobState:UNAVAILABLE": 20,
+     "outcome:MODEL_UNAVAILABLE": 20,
+     "factDelivered": 0,
+     "expectedAnswerDelivered": 0,
+     "crossScopeLeak": 0
+    }
+   }
+  }
+ }
+}

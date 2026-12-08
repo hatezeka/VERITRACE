@@ -1,0 +1,50 @@
+{
+ "schema": "veritrace.f02.dependency_register.v1",
+ "runtimeInstalled": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.9.1",
+  "pydantic": "2.13.5"
+ },
+ "newThirdPartyPackages": [],
+ "deviations": [
+  {
+   "id": "DEV-F02-01",
+   "item": "skops (B01 artifact format)",
+   "status": "absent; replaced for F02 bundles by pickle-free JSON artifacts with exact differential parity",
+   "impact": "historical B01 skops bundles cannot be loaded here"
+  },
+  {
+   "id": "DEV-F02-02",
+   "item": "scikit-learn version",
+   "status": "1.9.1 installed vs 1.7.2 pinned by B01",
+   "impact": "skops artifacts are tied to the writing version; JSON artifacts are not, but parity is only qualified on 1.9.1"
+  },
+  {
+   "id": "DEV-F02-03",
+   "item": "hypothesis",
+   "status": "absent; property-style tests use seeded generators; hypothesis-based Package B modules not executed"
+  },
+  {
+   "id": "DEV-F02-04",
+   "item": "rfc8785 (Engine I via C01)",
+   "status": "absent; Engine I runs on the product's veritrace_math JCS substitute (existing DEV-MEC03 substitution, differential-tested by MEC03)"
+  },
+  {
+   "id": "DEV-F02-05",
+   "item": "llama-cpp-python / model weights",
+   "status": "absent; no genuine LLM execution"
+  }
+ ],
+ "vulnerabilityScan": {
+  "status": "NOT_EXECUTED",
+  "reason": "no network for OSV / pip-audit",
+  "owner": "F04"
+ },
+ "licences": {
+  "veritrace_b01/b02/b03": "project code (carried unchanged)",
+  "b02 icann_tlds.json": "see THIRD_PARTY_NOTICES on research/veritrace-nlp",
+  "scikit-learn/numpy/scipy": "BSD-3-Clause (installed environment)"
+ }
+}
