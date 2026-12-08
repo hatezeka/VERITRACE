@@ -1,0 +1,302 @@
+{
+ "schema": "veritrace.mec05.acceptance-matrix/1",
+ "candidate": "uncommitted working tree on feature/veritrace-mec05-forensics-provenance-custody (base b70c1af)",
+ "candidate_tree": "acec6a3559d734b4ebe3d5f5e5657639e5c42c93",
+ "candidate_product_tree": "9ba1ee172b1405f975c217be442cab2cd34c6e8a",
+ "statuses": [
+  "PASS",
+  "PARTIAL",
+  "FAIL",
+  "BLOCKED",
+  "NOT_VERIFIED"
+ ],
+ "status_rule": "PASS = implemented, integrated and tested against real PostgreSQL 16 in the isolated laboratory; never independent or formal acceptance.",
+ "counts_all": {
+  "PASS": 29,
+  "BLOCKED": 5,
+  "PARTIAL": 2,
+  "NOT_VERIFIED": 2,
+  "FAIL": 0
+ },
+ "counts_canonical_scenarios": {
+  "PASS": 25,
+  "BLOCKED": 4,
+  "PARTIAL": 1,
+  "FAIL": 0
+ },
+ "canonical_scenario_denominator": 30,
+ "demonstrated_fraction_of_canonical_scenarios": "25/30 PASS (lab scope)",
+ "items": [
+  {
+   "id": "BS-M09-001-A",
+   "criterion": "Exact originals examined; each derivative has its own identity, tool context and source linkage",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_examination_run_preserves_originals_and_is_reproducible; test_registered_derived_artifact_lineage_and_digest_disagreement; mec05_workflow M5-M7"
+  },
+  {
+   "id": "BS-M09-001-I",
+   "criterion": "Mismatch or unavailable original recorded explicitly; no derivative replaces source",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_tampered_or_missing_original_is_detected (INVALID digest, MISSING, PARTIAL run, NOT_REPRODUCED)"
+  },
+  {
+   "id": "BS-M09-001-C",
+   "criterion": "Examination action denied without the operation grant",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_forensic_workflow_over_http (auditor 403 create, orgadmin 403 list, custodian 404 run); denial audit"
+  },
+  {
+   "id": "BS-M09-001-D",
+   "criterion": "Cross-scope reference reuse rejected",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_assignment_controls_access_and_is_revocable; HTTP bravo 404; finding refs outside scope NotVisible"
+  },
+  {
+   "id": "BS-M09-002-A",
+   "criterion": "Timeline revision shows order constraints, clock source and unresolved intervals",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_timeline_orders_only_definite_intervals_and_keeps_disagreement; mec05_workflow M9"
+  },
+  {
+   "id": "BS-M09-002-E",
+   "criterion": "Overlapping clocks or conflicting claims keep both observations and bounds",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "same test: overlapping findings stay unresolved; FORENSIC_CLAIMED_ACQUISITION_TIME conflict retained"
+  },
+  {
+   "id": "BS-M09-002-C",
+   "criterion": "Timeline publication denied without adjudicate grant or assignment",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "_timeline publish requires forensic.adjudicate + assignment; HTTP route requires CAP-09-02 adjudicate"
+  },
+  {
+   "id": "BS-M09-002-D",
+   "criterion": "No cross-tenant timeline or references",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "tenant RLS; test_rls_hides_other_tenants_and_tenant_foreign_keys_hold"
+  },
+  {
+   "id": "BS-M10-001-A",
+   "criterion": "Typed, attributed edges; correlation distinguishable from causal",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_endpoint_types_duplicates_and_versions; projection 'causal' flag; Engine G upstream suite 86/86"
+  },
+  {
+   "id": "BS-M10-001-F",
+   "criterion": "Forbidden or concurrent cycles refused; prior paths intact",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_persisted_dag_acceptance_matches_independent_oracle (3 seeds); test_concurrent_writers_cannot_jointly_close_a_cycle; mutation G1/G4 killed"
+  },
+  {
+   "id": "BS-M10-001-C",
+   "criterion": "Append denied without CAP-10-01 request",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "HTTP auditor 403 on POST /provenance/edges; custody_successor reserved to M11 (400); denials audited"
+  },
+  {
+   "id": "BS-M10-001-D",
+   "criterion": "Foreign or missing endpoints indistinguishable and refused",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_tenant_consistent_edges_and_no_foreign_disclosure; composite tenant FKs (23503)"
+  },
+  {
+   "id": "BS-M10-002-A",
+   "criterion": "Projection keeps exact references and flags disputed, unresolved or truncated paths",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_dispute_conflict_review_lifecycle; test_missing_content_is_unavailable_not_absent; mutation G3 killed"
+  },
+  {
+   "id": "BS-M10-002-B",
+   "criterion": "Bounded partial projection with truncation, withheld links not treated as absent",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_traversal_truncation_is_explicit (DEPTH, FANOUT); W5 PARTIAL at depth 64"
+  },
+  {
+   "id": "BS-M10-002-C",
+   "criterion": "Traversal denied without CAP-10-02 read",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "orgadmin/platform have no provenance.read; route requires grant"
+  },
+  {
+   "id": "BS-M10-002-D",
+   "criterion": "No foreign node disclosed by traversal",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "projection of another tenant's node returns 404"
+  },
+  {
+   "id": "BS-M11-001-A",
+   "criterion": "Custody timeline with exact actor, version, time, approved predecessor and corrections",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_full_lifecycle_and_reconstruction; test_decline_challenge_and_correction; UI 08-chain-of-custody"
+  },
+  {
+   "id": "BS-M11-001-F",
+   "criterion": "Unauthorized or stale transitions refused or disputed without changing prior custody",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_stale_predecessor_is_refused_at_proposal; test_competing_authorized_transfers_record_exactly_one; test_integrity_failure_blocks_recording; test_rollback_leaves_no_partial_transition"
+  },
+  {
+   "id": "BS-M11-001-C",
+   "criterion": "Custody actions denied without grant; self-approval denied and logged",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_separation_of_duties_is_enforced_and_denials_are_audited; HTTP 403/404; mutation C1 killed"
+  },
+  {
+   "id": "BS-M11-001-D",
+   "criterion": "Cross-tenant custody references rejected",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_cross_tenant_and_unknown_items_are_not_visible"
+  },
+  {
+   "id": "BS-M11-001-SM-07",
+   "criterion": "Each guarded SM-07 branch persisted, held or rejected",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "service tests for all transitions; DB trigger refuses others (test_runtime_role_cannot_rewrite_or_delete_history); concurrency 8-way: exactly one RECORDED"
+  },
+  {
+   "id": "BS-M11-002-A",
+   "criterion": "Receipt attestation separate from authorized transfer",
+   "status": "BLOCKED",
+   "scope": "blocked by an unresolved canonical design decision",
+   "evidence": "PD-02 (retention and controlled disclosures) is UNRESOLVED; not implemented, no substitute policy invented"
+  },
+  {
+   "id": "BS-M11-002-G",
+   "criterion": "US-M11-002 scenario G",
+   "status": "BLOCKED",
+   "scope": "blocked by an unresolved canonical design decision",
+   "evidence": "PD-02 (retention and controlled disclosures) is UNRESOLVED; not implemented, no substitute policy invented"
+  },
+  {
+   "id": "BS-M11-002-C",
+   "criterion": "US-M11-002 scenario C",
+   "status": "BLOCKED",
+   "scope": "blocked by an unresolved canonical design decision",
+   "evidence": "PD-02 (retention and controlled disclosures) is UNRESOLVED; not implemented, no substitute policy invented"
+  },
+  {
+   "id": "BS-M11-002-D",
+   "criterion": "US-M11-002 scenario D",
+   "status": "BLOCKED",
+   "scope": "blocked by an unresolved canonical design decision",
+   "evidence": "PD-02 (retention and controlled disclosures) is UNRESOLVED; not implemented, no substitute policy invented"
+  },
+  {
+   "id": "BS-M23-001-A",
+   "criterion": "Attributable audit projection of custody decisions including denied attempts",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_audit_projection_filters_and_pagination; mec05_workflow M21"
+  },
+  {
+   "id": "BS-M23-001-I",
+   "criterion": "Corrupted exported audit reference or conflicting attribution flagged",
+   "status": "PARTIAL",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "in-database chain tamper is detected by verify_chain (existing); verification of an exported audit extract is not implemented"
+  },
+  {
+   "id": "BS-M23-001-C",
+   "criterion": "Audit read denied without CAP-23-01",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "forensic GET /api/v1/audit 403"
+  },
+  {
+   "id": "BS-M23-001-D",
+   "criterion": "No cross-tenant audit rows",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "tenant-scoped audit under RLS"
+  },
+  {
+   "id": "BS-M23-001-SC-11",
+   "criterion": "Audit chain flags mismatch; denied effects retained",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "denials committed separately (custody, forensic, provenance, package self-approval fix); chain VALID after regression"
+  },
+  {
+   "id": "MEC05-X1",
+   "criterion": "Engine G reused without modification",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "byte-identical vendored files (sha256 recorded); upstream suite 86/86 on the vendored copy"
+  },
+  {
+   "id": "MEC05-X2",
+   "criterion": "Migration 0006 forward-only; 0001-0005 byte-identical; FORCE RLS; least privilege",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "test_mec05_database (5 tests); clean upgrade [6], reapply [], drift refused"
+  },
+  {
+   "id": "MEC05-X3",
+   "criterion": "Published MEC04.02 functionality preserved",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "315/315 original tests; E2E 42/42; single-TAR 35/35; recovery 14/14; UI 20 original checks pass (one retargeted, 6 added); Keccak 92/92"
+  },
+  {
+   "id": "MEC05-X4",
+   "criterion": "Mutation tests for critical graph and custody invariants",
+   "status": "PASS",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "10/10 mutants killed"
+  },
+  {
+   "id": "MEC05-X5",
+   "criterion": "Independent verification of custody records",
+   "status": "PARTIAL",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "veritrace_verify custody-check re-derives digests, SoD, SM-07 consistency and chain; authenticity INDETERMINATE (unsigned records); verification packages not yet extended"
+  },
+  {
+   "id": "MEC05-X6",
+   "criterion": "Forensic case assignment and closure as incident (M15/P25)",
+   "status": "BLOCKED",
+   "scope": "phase ownership",
+   "evidence": "M15 owns case assignment and closure; P19 implements the examination scope only"
+  },
+  {
+   "id": "MEC05-X7",
+   "criterion": "EXP-07 and BB-09/BB-12 independent evaluation",
+   "status": "NOT_VERIFIED",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "not executed; requires the independent validation tracks (P36/P38)"
+  },
+  {
+   "id": "MEC05-X8",
+   "criterion": "Formal acceptance of P19, P20, P21",
+   "status": "NOT_VERIFIED",
+   "scope": "tested against real PostgreSQL 16 in the isolated laboratory with synthetic evidence; not independently accepted",
+   "evidence": "no independent acceptance; phase statuses unchanged (PLANNED)"
+  }
+ ],
+ "phase_status": {
+  "P19": "NOT_ACCEPTED (implemented in lab; independent verification pending)",
+  "P20": "NOT_ACCEPTED",
+  "P21": "NOT_ACCEPTED (US-M11-002 BLOCKED by PD-02)"
+ }
+}

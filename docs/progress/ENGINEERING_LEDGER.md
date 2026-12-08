@@ -108,3 +108,17 @@ implementation; PD-04.
 | Regression | COMPLETED | `MEC04.02_REGRESSION_RESULTS.json` | 315/315 (244 baseline), E2E 42/42, UI 20/20, recovery 14/14, single-TAR 35/35, guard exit 3, Keccak 92/92 |
 | Canonical disposition of a requalified intent | BLOCKED | — | Needs developer approval; product reports `REQUALIFIED_*_ORIGINAL_INVALID_RETAINED` |
 | Genuine requalification | NOT_VERIFIED | — | Codex Local, in place, no replacement calibration |
+
+## Continuation 08 — MEC05 (local, uncommitted; snapshot product tree `9ba1ee17…`)
+
+| Task | Status | Evidence | Result |
+|---|---|---|---|
+| P19–P21 obligation extraction | COMPLETED | `MEC05_REQUIREMENT_TRACEABILITY.json` | 7 stories, 30 scenarios, SM-07, IF-11/12/13/30; denominator unchanged |
+| P19 digital forensics | IMPLEMENTED (lab) | 28 tests, workflow M3–M12 | examinations, runs, observations, findings, derived artifacts, timeline, export |
+| P20 provenance graph | IMPLEMENTED (lab) | 12 tests + 86 upstream Engine G tests | Engine G byte-identical; persisted; oracle-equal DAG decisions; concurrent cycle guard |
+| P21 chain of custody | IMPLEMENTED (lab) | 21 tests, 12 verifier tests | SM-07 in service and database; 8-way concurrency gives exactly 1 recorded |
+| US-M11-002 receipt attestation | BLOCKED | — | PD-02 unresolved |
+| Migration 0006 | COMPLETED (lab) | 5 database tests | forward-only; FORCE RLS; least privilege; 0001–0005 byte-identical |
+| Mutation testing | COMPLETED | 10 mutants | 10 killed |
+| Regression | COMPLETED | `MEC05_REGRESSION_RESULTS.json` | 502/502; E2E 42/42; UI 26/26; recovery 14/14; single-TAR 35/35 |
+| Phase acceptance P19–P21 | NOT_VERIFIED | — | independent validation (EXP-07, BB-09/12, P36/P38) pending |

@@ -1,0 +1,94 @@
+{
+  "schema": "veritrace-lab.custody-check-report/v1",
+  "checks": [
+    {
+      "id": "schema",
+      "outcome": "VALID",
+      "detail": "veritrace.custody-timeline/v1",
+      "observed": {}
+    },
+    {
+      "id": "evidence_bytes",
+      "outcome": "VALID",
+      "detail": "supplied original matches the custody record's exact version digest",
+      "observed": {
+        "observed_sha256": "4d5366523f2190606212e095ee909a31bc3d4ed80eedc797d528104c05736e30"
+      }
+    },
+    {
+      "id": "single_exact_version",
+      "outcome": "VALID",
+      "detail": "every action names the same evidence version",
+      "observed": {
+        "mismatched": []
+      }
+    },
+    {
+      "id": "request_digests",
+      "outcome": "VALID",
+      "detail": "each action's request digest re-derived (RFC 8785 JCS, SHA-256)",
+      "observed": {
+        "mismatched": []
+      }
+    },
+    {
+      "id": "separation_of_duties",
+      "outcome": "VALID",
+      "detail": "approver differs from requester and recipient",
+      "observed": {
+        "violations": []
+      }
+    },
+    {
+      "id": "approval_binding",
+      "outcome": "VALID",
+      "detail": "recorded actions carry an APPROVED decision bound to the exact request digest",
+      "observed": {
+        "violations": []
+      }
+    },
+    {
+      "id": "named_executor",
+      "outcome": "VALID",
+      "detail": "the named executor recorded each action",
+      "observed": {
+        "violations": []
+      }
+    },
+    {
+      "id": "recorded_chain",
+      "outcome": "VALID",
+      "detail": "one establishment, linear predecessors, no two recorded successors, head is the chain end",
+      "observed": {
+        "forks": {},
+        "chain_length": 2
+      }
+    },
+    {
+      "id": "temporal_order",
+      "outcome": "VALID",
+      "detail": "approval precedes recording; recording times do not decrease along the chain (server clock, untrusted)",
+      "observed": {
+        "violations": []
+      }
+    },
+    {
+      "id": "disputes_retained",
+      "outcome": "VALID",
+      "detail": "every DISPUTED action references its retained conflict record",
+      "observed": {
+        "disputed": []
+      }
+    },
+    {
+      "id": "authenticity",
+      "outcome": "INDETERMINATE",
+      "detail": "Custody records are unsigned application assertions: no signature, trusted time or external attestation binds them (custody attestation encoding and PD-04 are open). Internal consistency and digest binding can be checked; authenticity cannot. This check never reports VERIFIED.",
+      "observed": {}
+    }
+  ],
+  "disposition": "INCONCLUSIVE",
+  "exit_code": 2,
+  "verified": false,
+  "scope": "Custody records are unsigned application assertions: no signature, trusted time or external attestation binds them (custody attestation encoding and PD-04 are open). Internal consistency and digest binding can be checked; authenticity cannot. This check never reports VERIFIED."
+}

@@ -1,0 +1,395 @@
+{
+ "schema": "veritrace.mec05.requirement-traceability/1",
+ "sources": [
+  "docs/architecture/ENGINEERING_ROADMAP.json (P19, P20, P21)",
+  "docs/product/STORY_PHASE_ALLOCATION.csv",
+  "docs/product/USER_STORY_REGISTER.json",
+  "docs/product/STORY_BEHAVIORAL_SCENARIOS.json",
+  "docs/product/STATE_MACHINE_SPECIFICATION.md (SM-07)",
+  "docs/product/DOMAIN_ENTITY_CATALOG.json",
+  "docs/product/INTERNAL_INTERFACE_SPECIFICATION.md (IF-11, IF-12, IF-13, IF-30)",
+  "docs/product/ROLE_CAPABILITY_MATRIX.csv",
+  "docs/product/FUNCTIONAL_MODULE_SPECIFICATION.md (M09, M10, M11)",
+  "docs/research/EVIDENCE_PROVENANCE_GRAPH_MODEL.md (IN-02)"
+ ],
+ "phase_acceptance_criteria": {
+  "P19": "Independently verify the phase deliverable against its linked requirements and retain dated evidence: Reproducible forensic examination and metadata verification.",
+  "P20": "Independently verify the phase deliverable against its linked requirements and retain dated evidence: Typed temporal relationships and query evidence.",
+  "P21": "Independently verify the phase deliverable against its linked requirements and retain dated evidence: Authenticated custody events and audit trail."
+ },
+ "denominator_note": "The canonical denominator is unchanged: 7 stories allocated to P19-P21, 31 behavioral scenarios, 3 phase acceptance criteria. No requirement was added.",
+ "stories": [
+  {
+   "story": "US-M09-001",
+   "phase": "P19",
+   "capability": "CAP-09-01",
+   "requirements": [
+    "ARCH-02",
+    "INN-02",
+    "SEC-02",
+    "ARCH-03"
+   ],
+   "scenarios": [
+    "BS-M09-001-A",
+    "BS-M09-001-I",
+    "BS-M09-001-C",
+    "BS-M09-001-D"
+   ],
+   "interfaces": [
+    "IF-11"
+   ],
+   "entities": [
+    "ENT-FORENSIC",
+    "ENT-EVIDENCE",
+    "ENT-DERIVED",
+    "ENT-PROV_NODE",
+    "ENT-CUSTODY",
+    "ENT-INCIDENT"
+   ],
+   "permissions": {
+    "ACT-FORENSIC": "prepare",
+    "ACT-CUSTODIAN": "review",
+    "ACT-INCIDENT": "read",
+    "ACT-AUDITOR": "read",
+    "ACT-WORKER": "execute (not used)"
+   },
+   "state_transitions": "ENT-FORENSIC lifecycle (M09): PROPOSED, RUNNING, PAUSED, COMPLETED, FAILED, REVIEWED (no canonical SM table; transitions are a product reading, OD-MEC05-01)",
+   "existing_before_mec05": [
+    "ENT-EVIDENCE (vt.evidence)",
+    "vault ObjectStore read_verified",
+    "sealed manifests and lab keys",
+    "audit chain"
+   ],
+   "implemented": [
+    "vt.forensic_examination/assignment/scope_item/status_event",
+    "vt.forensic_run (versioned, immutable)",
+    "vt.forensic_observation (tool observations)",
+    "vt.derived_artifact (ENT-DERIVED)",
+    "recipe veritrace.examine/v1 (bounded, read-only)",
+    "reproduction runs",
+    "examiner assignment and independent review"
+   ],
+   "missing": [
+    "ENT-INCIDENT linkage (P25, M15)",
+    "derived review/release/withdrawal lifecycle",
+    "redaction",
+    "additional tool profiles beyond veritrace.examine/v1"
+   ],
+   "tests": [
+    "product/tests/test_mec05_forensics.py",
+    "product/tests/test_mec05_http.py",
+    "product/tests/test_mec05_mutation.py::F1"
+   ]
+  },
+  {
+   "story": "US-M09-002",
+   "phase": "P19",
+   "capability": "CAP-09-02",
+   "requirements": [
+    "OFF-01",
+    "ARCH-02",
+    "INN-02"
+   ],
+   "scenarios": [
+    "BS-M09-002-A",
+    "BS-M09-002-E",
+    "BS-M09-002-C",
+    "BS-M09-002-D"
+   ],
+   "interfaces": [
+    "IF-11"
+   ],
+   "entities": [
+    "ENT-FORENSIC",
+    "ENT-DERIVED",
+    "ENT-EVENT",
+    "ENT-PROV_NODE",
+    "ENT-PROV_EDGE",
+    "ENT-INCIDENT",
+    "ENT-CONFLICT"
+   ],
+   "permissions": {
+    "ACT-FORENSIC": "adjudicate",
+    "ACT-INCIDENT": "read",
+    "ACT-CUSTODIAN": "read",
+    "ACT-AUDITOR": "read"
+   },
+   "state_transitions": "none (timeline revisions append)",
+   "existing_before_mec05": [
+    "intake receipt time and claimed acquisition time"
+   ],
+   "implemented": [
+    "vt.forensic_timeline revisions with content digest",
+    "interval order only when definitely_before (Engine G Interval)",
+    "unresolved pairs retained",
+    "conflicts for contradictory times",
+    "vt.forensic_finding assertions with revisions"
+   ],
+   "missing": [
+    "ENT-EVENT normalized events (M06, later phase)",
+    "incident-scoped timelines (P25)"
+   ],
+   "tests": [
+    "product/tests/test_mec05_forensics.py::test_timeline_orders_only_definite_intervals_and_keeps_disagreement"
+   ]
+  },
+  {
+   "story": "US-M10-001",
+   "phase": "P20",
+   "capability": "CAP-10-01",
+   "requirements": [
+    "INN-02",
+    "ARCH-02",
+    "SEC-02",
+    "ARCH-03"
+   ],
+   "scenarios": [
+    "BS-M10-001-A",
+    "BS-M10-001-F",
+    "BS-M10-001-C",
+    "BS-M10-001-D"
+   ],
+   "interfaces": [
+    "IF-12"
+   ],
+   "entities": [
+    "ENT-PROV_NODE",
+    "ENT-PROV_EDGE",
+    "ENT-CONFLICT",
+    "ENT-EVIDENCE",
+    "ENT-DERIVED",
+    "ENT-CUSTODY"
+   ],
+   "permissions": {
+    "ACT-FORENSIC": "request",
+    "ACT-CTI": "request",
+    "ACT-CUSTODIAN": "request",
+    "ACT-INCIDENT": "request",
+    "ACT-WORKER": "execute"
+   },
+   "state_transitions": "ENT-PROV_EDGE: proposed, appended, disputed, superseded (append-only)",
+   "existing_before_mec05": [
+    "Engine G (Package C) in-memory reference only"
+   ],
+   "implemented": [
+    "Engine G vendored byte-identical (abc5b7a)",
+    "vt.prov_node / prov_edge / prov_conflict / prov_conflict_review",
+    "per-tenant advisory-lock guard against concurrent cycles",
+    "binding unique index",
+    "composite tenant foreign keys",
+    "custody_successor reserved to M11"
+   ],
+   "missing": [
+    "approval of OD-G-1..6 endpoint/support semantics",
+    "maintained reachability index (OD-G-5)"
+   ],
+   "tests": [
+    "product/tests/test_mec05_provenance.py",
+    "product/tests/engines/c02/test_graph_upstream.py",
+    "product/tests/test_mec05_mutation.py::G1,G2,G4"
+   ]
+  },
+  {
+   "story": "US-M10-002",
+   "phase": "P20",
+   "capability": "CAP-10-02",
+   "requirements": [
+    "INN-02",
+    "SEC-02"
+   ],
+   "scenarios": [
+    "BS-M10-002-A",
+    "BS-M10-002-B",
+    "BS-M10-002-C",
+    "BS-M10-002-D"
+   ],
+   "interfaces": [
+    "IF-12"
+   ],
+   "entities": [
+    "ENT-PROV_NODE",
+    "ENT-PROV_EDGE",
+    "ENT-CONFLICT",
+    "ENT-VERIFY",
+    "ENT-EXT_BIND"
+   ],
+   "permissions": {
+    "ACT-FORENSIC": "read",
+    "ACT-INCIDENT": "read",
+    "ACT-CTI": "read",
+    "ACT-CUSTODIAN": "read",
+    "ACT-AUDITOR": "read",
+    "ACT-VERIFIER": "verify (offline; not implemented)"
+   },
+   "state_transitions": "none",
+   "existing_before_mec05": [],
+   "implemented": [
+    "bounded projection API veritrace.provenance-projection/v1",
+    "explicit truncation (DEPTH, FANOUT, NODE_BUDGET, HYDRATION_BOUND)",
+    "support status with persisted conflicts",
+    "projection-time content availability",
+    "Engine G snapshot consistency check"
+   ],
+   "missing": [
+    "verifier-side disclosed graph slice (ACT-VERIFIER)",
+    "verified_by / anchored_to population from ENT-VERIFY and ENT-EXT_BIND",
+    "EXP-07 hand-labelled precision/recall"
+   ],
+   "tests": [
+    "product/tests/test_mec05_provenance.py",
+    "product/tests/test_mec05_http.py",
+    "product/tests/test_mec05_mutation.py::G3"
+   ]
+  },
+  {
+   "story": "US-M11-001",
+   "phase": "P21",
+   "capability": "CAP-11-01",
+   "requirements": [
+    "INN-02",
+    "INN-04",
+    "ARCH-03",
+    "SEC-02"
+   ],
+   "scenarios": [
+    "BS-M11-001-A",
+    "BS-M11-001-F",
+    "BS-M11-001-C",
+    "BS-M11-001-D",
+    "BS-M11-001-SM-07"
+   ],
+   "interfaces": [
+    "IF-13"
+   ],
+   "entities": [
+    "ENT-CUSTODY",
+    "ENT-APPROVAL",
+    "ENT-PROV_EDGE",
+    "ENT-EVIDENCE",
+    "ENT-CONFLICT",
+    "ENT-AUDIT"
+   ],
+   "permissions": {
+    "ACT-CUSTODIAN": "request, approve",
+    "ACT-FORENSIC": "request",
+    "ACT-INCIDENT": "request",
+    "ACT-AUDITOR": "read",
+    "ACT-WORKER": "execute (not used)",
+    "ACT-VERIFIER": "verify (custody-check)"
+   },
+   "state_transitions": "SM-07: PROPOSED->AUTHORIZED/REJECTED; AUTHORIZED->RECORDED/DISPUTED; RECORDED->DISPUTED; DISPUTED->PROPOSED [successor]",
+   "existing_before_mec05": [],
+   "implemented": [
+    "vt.custody_action (SM-07 enforced in DB trigger and service)",
+    "vt.custody_chain head row lock + revision",
+    "vt.custody_approval (ENT-APPROVAL, custody scope)",
+    "integrity re-hash gate at recording",
+    "idempotent proposals",
+    "custody_successor provenance edges",
+    "veritrace_verify custody-check"
+   ],
+   "missing": [
+    "signed custody attestation (encoding open; PD-04)"
+   ],
+   "tests": [
+    "product/tests/test_mec05_custody.py",
+    "product/tests/test_mec05_database.py",
+    "product/tests/test_mec05_verifier.py",
+    "product/tests/test_mec05_mutation.py::C1-C5"
+   ]
+  },
+  {
+   "story": "US-M11-002",
+   "phase": "P21",
+   "capability": "CAP-11-02",
+   "requirements": [
+    "INN-02",
+    "INN-04",
+    "SEC-02"
+   ],
+   "scenarios": [
+    "BS-M11-002-A",
+    "BS-M11-002-G",
+    "BS-M11-002-C",
+    "BS-M11-002-D"
+   ],
+   "interfaces": [
+    "IF-13"
+   ],
+   "entities": [
+    "ENT-CUSTODY",
+    "ENT-PACKAGE",
+    "ENT-GRANT",
+    "ENT-APPROVAL",
+    "ENT-AUDIT",
+    "ENT-VERIFY"
+   ],
+   "permissions": {
+    "ACT-CUSTODIAN": "request, approve",
+    "ACT-ORG-ADMIN": "approve",
+    "ACT-VERIFIER": "observe"
+   },
+   "state_transitions": "none listed",
+   "existing_before_mec05": [
+    "package approval/release (CAP-23-02)"
+   ],
+   "implemented": [],
+   "missing": [
+    "receipt attestation separate from transfer: BLOCKED by PD-02 (retention and controlled disclosures, UNRESOLVED)"
+   ],
+   "tests": []
+  },
+  {
+   "story": "US-M23-001",
+   "phase": "P21",
+   "capability": "CAP-23-01",
+   "requirements": [
+    "ARCH-03",
+    "ARCH-05",
+    "SEC-02"
+   ],
+   "scenarios": [
+    "BS-M23-001-A",
+    "BS-M23-001-I",
+    "BS-M23-001-C",
+    "BS-M23-001-D",
+    "BS-M23-001-SC-11"
+   ],
+   "interfaces": [
+    "IF-30"
+   ],
+   "entities": [
+    "ENT-AUDIT",
+    "ENT-CUSTODY",
+    "ENT-GRANT",
+    "ENT-APPROVAL",
+    "ENT-VERIFY",
+    "ENT-REPORT"
+   ],
+   "permissions": {
+    "ACT-AUDITOR": "read",
+    "ACT-ORG-ADMIN": "read",
+    "ACT-CUSTODIAN": "read",
+    "ACT-SOC-MANAGER": "read",
+    "ACT-PLATFORM": "observe"
+   },
+   "state_transitions": "none",
+   "existing_before_mec05": [
+    "vt.audit hash chain, GET /api/v1/audit"
+   ],
+   "implemented": [
+    "audit filters (action prefix, outcome, resource) with seq cursor",
+    "durable denial records for custody, forensic and package self-approval",
+    "examination audit history"
+   ],
+   "missing": [
+    "ENT-REPORT versioned reports",
+    "retention review (PD-02)"
+   ],
+   "tests": [
+    "product/tests/test_mec05_http.py::test_audit_projection_filters_and_pagination",
+    "product/tests/test_mec05_security_fixes.py"
+   ]
+  }
+ ]
+}

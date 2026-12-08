@@ -1,0 +1,196 @@
+{
+ "schema": "veritrace.mec05.regression-results/1",
+ "baseline_commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+ "baseline_product_tree": "dfb7b9c4973a6e4ac2344c5374614d3c76848a21",
+ "candidate": "uncommitted working tree (not committed: no commit authorization); snapshot tree acec6a3559d734b4ebe3d5f5e5657639e5c42c93, product tree 9ba1ee172b1405f975c217be442cab2cd34c6e8a, extracted with git archive into a clean directory",
+ "environment": "cloud Linux, 2 vCPU Xeon 2.10 GHz; Python 3.13.18; PostgreSQL 16.15 lab cluster (real ACLs, RLS, triggers); labelled TEST DOUBLE upstream; Go 1.24.7 and OpenSSL for Keccak references; Playwright with Chrome",
+ "runs": [
+  {
+   "id": "R1",
+   "name": "pytest",
+   "tests": 502,
+   "passed": 502,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0,
+   "exit_code": 0,
+   "composition": {
+    "baseline_mec04_02": 315,
+    "baseline_all_passing": true,
+    "engine_g_upstream_vendored": 86,
+    "new_mec05": 101,
+    "new_breakdown": {
+     "custody": 21,
+     "forensics": 28,
+     "provenance": 12,
+     "http": 5,
+     "database": 5,
+     "mutation": 10,
+     "verifier": 12,
+     "security_fixes": 8
+    }
+   }
+  },
+  {
+   "id": "R2",
+   "name": "lab-up fresh --double",
+   "exit_code": 0,
+   "migrations_applied": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "id": "R3",
+   "name": "E2E (with --registry-control)",
+   "steps": 42,
+   "passed": 42,
+   "failed": 0,
+   "exit_code": 0
+  },
+  {
+   "id": "R4",
+   "name": "UI walkthrough",
+   "checks": 26,
+   "passed": 26,
+   "failed": 0,
+   "exit_code": 0,
+   "note": "20 MEC04.02 checks preserved (the unconnected-section check now targets DASH-05 because DASH-04 is connected) plus 6 MEC05 checks"
+  },
+  {
+   "id": "R5",
+   "name": "recovery",
+   "steps": 14,
+   "passed": 14,
+   "failed": 0,
+   "exit_code": 0
+  },
+  {
+   "id": "R6",
+   "name": "single-TAR E2E (VERITRACE_BATCH_ANCHORING=false)",
+   "steps": 35,
+   "passed": 35,
+   "failed": 0,
+   "exit_code": 0,
+   "double_writes": {
+    "tar_posts": 1,
+    "tar_puts": 0,
+    "transactions": 1
+   }
+  },
+  {
+   "id": "R7",
+   "name": "--require-genuine guard",
+   "expected_exit": 3,
+   "exit_code": 3
+  },
+  {
+   "id": "R8",
+   "name": "admin CLI audit verify --tenant lab-alpha",
+   "exit_code": 0,
+   "result": "valid true"
+  },
+  {
+   "id": "R9",
+   "name": "Keccak qualification",
+   "exit_code": 0,
+   "vectors": 92
+  },
+  {
+   "id": "R10",
+   "name": "23 MEC04 negative cases",
+   "cases": 23,
+   "all_passed": true
+  },
+  {
+   "id": "R11",
+   "name": "MEC05 workflow over HTTP (single-TAR lab, --registry-control)",
+   "steps": 28,
+   "passed": 28,
+   "failed": 0,
+   "exit_code": 0,
+   "mec05_steps": "M1-M22",
+   "registry_writes_by_mec05": 0
+  },
+  {
+   "id": "R12",
+   "name": "MEC05 performance workloads",
+   "workloads": 10,
+   "failures": 0,
+   "exit_code": 0
+  },
+  {
+   "id": "R13",
+   "name": "mutation tests",
+   "mutants": 10,
+   "killed": 10,
+   "survived": 0
+  }
+ ],
+ "changed_existing_tests": [
+  {
+   "test": "test_registry_requalification.test_upgrade_from_published_mec04_01_applies_0005_only",
+   "change": "0005-step assertions now run with discovery limited to <= 5; no assertion removed; 0006 has its own test"
+  },
+  {
+   "test": "test_registry_requalification.test_historical_migrations_0001_to_0004_are_byte_identical",
+   "change": "the exact '0005 is the last migration' list check now compares the migrations below 0006; the 0001-0004 hash and name checks are unchanged"
+  },
+  {
+   "test": "tests/ui/console_walkthrough.mjs 'unconnected section labelled'",
+   "change": "targets DASH-05 instead of DASH-04 because DASH-04 is now connected; the assertion text is unchanged"
+  }
+ ],
+ "failed_and_corrected_during_session": [
+  {
+   "n": 1,
+   "what": "lab PostgreSQL had stopped between sessions (21 skips)",
+   "fix": "cluster restarted; skips never counted as passes"
+  },
+  {
+   "n": 2,
+   "what": "ZIP fixture stored members uncompressed (ZipInfo default), so the compression-ratio flag was not exercised",
+   "fix": "fixture sets ZIP_DEFLATED; product unchanged"
+  },
+  {
+   "n": 3,
+   "what": "provenance dispute test used synthetic nodes without stored content, which the product correctly reports UNRESOLVED",
+   "fix": "test uses real evidence and a derived artifact"
+  },
+  {
+   "n": 4,
+   "what": "vendored Engine G test conftest shadowed the product conftest (9 collection errors)",
+   "fix": "conftest removed; the vendored suite imports its helper by path"
+  },
+  {
+   "n": 5,
+   "what": "tenant-wide consistency assertions failed after mutation and tamper tests deliberately persisted cycles",
+   "fix": "corrupting fixtures confined to t-bravo; Engine G 'DERIVED_WITHOUT_INPUT' reported as incomplete provenance, not corruption; assertions scoped to each test's nodes plus a whole-tenant VALID check on t-alpha"
+  },
+  {
+   "n": 6,
+   "what": "examination digest mutant survived because the size check also caught the tamper",
+   "fix": "same-length tamper so only the digest comparison can detect it; mutant now killed"
+  },
+  {
+   "n": 7,
+   "what": "key-state tests tried to UPDATE vt.keyref, which admits inserts only (no UPDATE policy)",
+   "fix": "tests use an unregistered keyring; decision table unit-tested"
+  },
+  {
+   "n": 8,
+   "what": "MEC05 workflow zero-write step failed with batch anchoring on, because intake itself anchors batches (MEC04 behaviour)",
+   "fix": "the step runs only in the single-TAR configuration and says so otherwise"
+  },
+  {
+   "n": 9,
+   "what": "migration test needed git to compare 0002/0005 and skipped in a clean copy",
+   "fix": "all five historical migration hashes pinned"
+  }
+ ],
+ "integrity": "docs/evidence/MEC05/SHA256SUMS"
+}

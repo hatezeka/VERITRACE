@@ -121,3 +121,18 @@ enforced.
 
 **Status.** Genuine requalification is still pending with Codex Local; the in-place path was rehearsed on
 the TEST DOUBLE. No phase changed. [MEC04.02 report](../reports/MEC04.02_ENGINEERING_REPORT.md) · [Handoff](../handoff/MEC04.02_CODEX_LOCAL_HANDOFF.md)
+
+**MEC05 (local branch `feature/veritrace-mec05-forensics-provenance-custody`, uncommitted)** implemented the P19–P21
+product capabilities in the isolated laboratory.
+
+- **Forensics.** Examinations with assigned investigators and independent review, and read-only reproducible runs.
+  Tool observations, examiner findings, derived artifacts and timeline revisions are separate records.
+- **Provenance.** The provenance graph is persisted on PostgreSQL using the unmodified Package C Engine G.
+- **Custody.** SM-07 custody uses a separate approver, a predecessor lock and an integrity gate.
+- **Migration 0006.** Adds 7 canonical entities, bringing the total to 26 of 52.
+
+**Regression:** 502/502 tests, E2E 42/42, UI 26/26, recovery 14/14, single-TAR 35/35, MEC05 workflow 28/28, and
+10 of 10 mutants killed.
+
+**Status.** P19, P20 and P21 are **not accepted**. US-M11-002 is blocked by PD-02. No commit or push was made.
+[MEC05 report](../reports/MEC05_ENGINEERING_REPORT.md) · [Handoff](../handoff/MEC05_INTEGRATION_HANDOFF.md)

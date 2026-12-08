@@ -103,3 +103,12 @@ adds no new workspace blocker.
 - **Disposition approval.** INVALID stays terminal. Accepting
   `REQUALIFIED_BOUND_ORIGINAL_INVALID_RETAINED` needs a developer decision.
 - **Key validity periods.** BLOCKED on PD-04.
+
+**MEC05** adds no new workspace blocker. It makes the following existing blockers visible for P19–P21:
+
+- **PD-02** blocks US-M11-002 (receipt attestation for disclosure) and retention.
+- **PD-04** leaves custody and examination records unsigned. The independent `custody-check` therefore never
+  reports VERIFIED.
+- **Phase ownership.** Incident case assignment and closure belong to P25 (M15).
+- **Open decisions.** OD-G-1 to OD-G-6 (Engine G) and OD-MEC05-01 to OD-MEC05-07 (product readings) need approval.
+- **Publication.** The MEC05 branch is local and uncommitted. Publication needs separate authorization.

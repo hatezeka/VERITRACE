@@ -1,0 +1,117 @@
+{
+ "schema": "veritrace.mec05.database-inventory/1",
+ "catalog": "docs/product/DOMAIN_ENTITY_CATALOG.json (52 entities)",
+ "baseline": {
+  "source": "product/docs/ENTITY_COVERAGE.md at b70c1af (MEC03 inventory, unchanged through MEC04.02)",
+  "implemented": 16,
+  "partial": 3,
+  "total": 19
+ },
+ "verification": "Re-checked against migrations 0001-0005 at b70c1af: 19 is accurate. vt.reg_requalification (0005) is a linked observation of ENT-REG_INTENT, not a separate catalog entity.",
+ "mec05_added": [
+  {
+   "entity": "ENT-FORENSIC",
+   "status": "IMPLEMENTED",
+   "tables": [
+    "vt.forensic_examination",
+    "vt.forensic_status_event",
+    "vt.forensic_assignment",
+    "vt.forensic_scope_item",
+    "vt.forensic_run",
+    "vt.forensic_observation",
+    "vt.forensic_finding",
+    "vt.forensic_timeline"
+   ]
+  },
+  {
+   "entity": "ENT-DERIVED",
+   "status": "PARTIAL",
+   "tables": [
+    "vt.derived_artifact"
+   ],
+   "limits": "created only; review, release, withdrawal by revision and redaction deferred",
+   "status_before_publication_correction": "IMPLEMENTED"
+  },
+  {
+   "entity": "ENT-PROV_NODE",
+   "status": "PARTIAL",
+   "tables": [
+    "vt.prov_node"
+   ],
+   "limits": "registered only; tombstone/withheld projection under policy deferred",
+   "status_before_publication_correction": "IMPLEMENTED"
+  },
+  {
+   "entity": "ENT-PROV_EDGE",
+   "status": "IMPLEMENTED",
+   "tables": [
+    "vt.prov_edge"
+   ]
+  },
+  {
+   "entity": "ENT-CONFLICT",
+   "status": "IMPLEMENTED",
+   "tables": [
+    "vt.prov_conflict",
+    "vt.prov_conflict_review"
+   ]
+  },
+  {
+   "entity": "ENT-CUSTODY",
+   "status": "IMPLEMENTED",
+   "tables": [
+    "vt.custody_action",
+    "vt.custody_chain"
+   ]
+  },
+  {
+   "entity": "ENT-APPROVAL",
+   "status": "PARTIAL",
+   "tables": [
+    "vt.custody_approval"
+   ],
+   "limits": "custody decisions only; generic M03 approvals deferred"
+  }
+ ],
+ "after": {
+  "implemented": 20,
+  "partial": 6,
+  "deferred": 26,
+  "total_implemented_or_partial": 26
+ },
+ "migration": "0006_forensics_provenance_custody.sql (forward-only)",
+ "controls": {
+  "row_level_security": "ENABLE + FORCE on all 16 new tables; tenant_isolation policy with WITH CHECK",
+  "runtime_role_grants": "SELECT, INSERT on all; UPDATE only on forensic_examination(status, revision), forensic_assignment(revoked_by, revoked_at), custody_action(state, authorized_at, recorded_by, recorded_at, disputed_at, dispute_conflict_id), custody_chain(head_action_id, head_revision, holder_id, storage_location, closed, updated_at); no DELETE, TRUNCATE or REFERENCES",
+  "guards": "append-only triggers on 12 tables; SM-07 transition trigger; examination lifecycle trigger; custody head trigger (one recorded successor per revision); guard functions revoked from PUBLIC; no new SECURITY DEFINER function",
+  "integrity": "composite (tenant_id, id) foreign keys for every cross-record reference; binding unique index on prov_edge; unique recorded successor per predecessor; unique idempotency keys per tenant",
+  "indexes": [
+   "forensic_examination_tenant",
+   "forensic_assignment_active (partial unique)",
+   "forensic_observation_evidence",
+   "derived_artifact_examination",
+   "prov_edge_binding (partial unique)",
+   "prov_edge_out",
+   "prov_edge_in",
+   "prov_conflict_refs (GIN)",
+   "prov_conflict_review_conflict",
+   "custody_one_successor (partial unique)",
+   "custody_action_evidence"
+  ]
+ },
+ "verified_by": [
+  "test_mec05_database.py (5 tests)",
+  "test_upgrade_from_published_mec04_02_applies_0006_only",
+  "lab-up fresh applies [1..6]"
+ ],
+ "after_before_publication_correction": {
+  "implemented": 22,
+  "partial": 4,
+  "deferred": 26,
+  "total_implemented_or_partial": 26
+ },
+ "publication_corrections": [
+  "DR-08 (MEC05.PUBLICATION): ENT-DERIVED and ENT-PROV_NODE reclassified PARTIAL by the baseline lifecycle rule; 26 covered = 20 implemented + 6 partial.",
+  "DR-09 (MEC05.PUBLICATION): the earlier statement 'append-only triggers on 12 tables' was inaccurate for the tested candidate (11; vt.forensic_status_event had none). Migration 0006 now adds forensic_status_event_append_only; the statement is accurate for the published candidate."
+ ]
+}
