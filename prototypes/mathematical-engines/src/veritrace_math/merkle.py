@@ -18,6 +18,19 @@ RFC 6962/9162 vectors). The VERITRACE profile (`from_manifest_digests`,
 `veritrace_leaf_hash`) requires each leaf datum to be an exactly-32-byte H_Mi.
 Binding of tree scope, tenant, batch sequence, algorithm and checkpoint into an
 anchored manifest is NOT implemented (schema unspecified; PD-08 / P17).
+
+F01 correction (F01-MRK-01..06, docs/cloud/package-f/f01/F01_DISCREPANCY_REGISTER.json).
+Verifiers are now total over hostile inputs and bounded before any proof node is
+decoded:
+  * sizes and indices must be ``int`` but not ``bool``, with 0 <= value <= 2**64 - 1
+    (RFC 9162 tree_size / leaf_index are uint64);
+  * a proof must be a ``list`` or ``tuple`` (an unordered or one-shot container
+    cannot carry an ordered audit path);
+  * an inclusion proof longer than ceil(log2(tree_size)) and a consistency proof
+    longer than ceil(log2(second_size)) + 1 nodes is rejected before decoding;
+  * a missing trusted consistency root is MISSING, as for inclusion;
+  * no verifier raises for any input; every failure is a CheckResult.
+Tree construction, proof generation and the RFC 9162 algorithms are unchanged.
 """
 
 from __future__ import annotations
@@ -107,6 +120,8 @@ class MerkleTree:
 
     def inclusion_proof(self, index: int) -> list[bytes]:
         """Ordered (leaf-to-root) audit path for `index`."""
+        if isinstance(index, bool) or not isinstance(index, int):
+            raise TypeError("leaf index must be an integer")
         if not 0 <= index < self._size:
             raise IndexError(f"leaf index {index} outside tree of size {self._size}")
         path: list[bytes] = []
@@ -128,6 +143,8 @@ class MerkleTree:
     def consistency_proof(self, old_size: int) -> list[bytes]:
         """RFC 9162 section 2.1.4.1 PROOF(m, D[n]) for 0 < m <= n."""
         n = self._size
+        if isinstance(old_size, bool) or not isinstance(old_size, int):
+            raise TypeError("old size must be an integer")
         if not 0 < old_size <= n:
             raise ValueError(f"old size must satisfy 0 < m <= {n}, got {old_size}")
         out: list[bytes] = []
@@ -150,18 +167,48 @@ class MerkleTree:
         return out
 
 
-def _parse_nodes(proof: Sequence[object]) -> list[bytes]:
+MAX_TREE_SIZE = 2**64 - 1  # RFC 9162 section 2.1: tree_size is a uint64
+
+
+class ProofBoundExceeded(ValueError):
+    """A proof is longer than any valid proof for the stated tree size."""
+
+
+def _require_uint64(name: str, value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name} must be an integer")
+    if not 0 <= value <= MAX_TREE_SIZE:
+        raise ValueError(f"{name} outside the RFC 9162 uint64 range")
+    return value
+
+
+def max_inclusion_proof_length(tree_size: int) -> int:
+    """Upper bound ceil(log2(tree_size)) on an RFC 9162 inclusion proof (0 for size 1)."""
+    return (tree_size - 1).bit_length() if tree_size > 0 else 0
+
+
+def max_consistency_proof_length(second_size: int) -> int:
+    """Upper bound ceil(log2(second_size)) + 1 on an RFC 9162 consistency proof."""
+    return (second_size - 1).bit_length() + 1 if second_size > 0 else 0
+
+
+def _parse_nodes(proof: Sequence[object], max_len: int | None = None) -> list[bytes]:
     if proof is None:
         return []
-    if isinstance(proof, (bytes, str)):
-        raise MalformedDigest("proof must be a sequence of nodes")
+    if not isinstance(proof, (list, tuple)):
+        raise MalformedDigest("proof must be a list or tuple of 32-byte nodes")
+    if max_len is not None and len(proof) > max_len:
+        raise ProofBoundExceeded(f"proof has {len(proof)} nodes; at most {max_len} are possible for the stated size")
     return [parse_digest(p) for p in proof]  # type: ignore[arg-type]
 
 
 def root_from_inclusion_proof(leaf_index: int, tree_size: int, leaf: bytes, proof: Sequence[bytes]) -> bytes:
     """RFC 9162 section 2.1.3.2. Raises ValueError for structurally invalid proofs."""
-    if not isinstance(leaf_index, int) or not isinstance(tree_size, int) or isinstance(leaf_index, bool):
+    if (not isinstance(leaf_index, int) or not isinstance(tree_size, int)
+            or isinstance(leaf_index, bool) or isinstance(tree_size, bool)):
         raise ValueError("index and size must be integers")
+    if leaf_index > MAX_TREE_SIZE or tree_size > MAX_TREE_SIZE:
+        raise ValueError("index or size outside the RFC 9162 uint64 range")
     if leaf_index < 0 or tree_size <= 0 or leaf_index >= tree_size:
         raise ValueError("leaf index outside tree")
     fn, sn, r = leaf_index, tree_size - 1, leaf
@@ -195,8 +242,15 @@ def verify_inclusion(
     except MalformedDigest as e:
         return result(check, Outcome.INDETERMINATE, Reason.MALFORMED_REFERENCE, f"root: {e}")
     try:
+        _require_uint64("leaf index", leaf_index)
+        _require_uint64("tree size", tree_size)
+    except ValueError as e:
+        return result(check, Outcome.INVALID, Reason.INVALID_PROOF, str(e))
+    try:
         leaf = parse_digest(leaf_hash_value)  # type: ignore[arg-type]
-        nodes = _parse_nodes(proof)
+        nodes = _parse_nodes(proof, max_inclusion_proof_length(tree_size))
+    except ProofBoundExceeded as e:
+        return result(check, Outcome.INVALID, Reason.INVALID_PROOF, str(e), tree_size=tree_size)
     except MalformedDigest as e:
         return result(check, Outcome.INVALID, Reason.INVALID_PROOF, f"malformed proof element: {e}")
     try:
@@ -269,13 +323,22 @@ def verify_consistency(
     *, first_size: int, second_size: int, first_root: bytes | str, second_root: bytes | str, proof: Sequence[object]
 ) -> CheckResult:
     check = "merkle_consistency"
+    if first_root is None or second_root is None:
+        return result(check, Outcome.MISSING, Reason.MISSING_REFERENCE, "no trusted root supplied for both sizes")
     try:
         r1 = parse_digest(first_root)  # type: ignore[arg-type]
         r2 = parse_digest(second_root)  # type: ignore[arg-type]
     except MalformedDigest as e:
         return result(check, Outcome.INDETERMINATE, Reason.MALFORMED_REFERENCE, str(e))
     try:
-        nodes = _parse_nodes(proof)
+        _require_uint64("first size", first_size)
+        _require_uint64("second size", second_size)
+    except ValueError as e:
+        return result(check, Outcome.INVALID, Reason.INVALID_PROOF, str(e))
+    try:
+        nodes = _parse_nodes(proof, max_consistency_proof_length(second_size))
+    except ProofBoundExceeded as e:
+        return result(check, Outcome.INVALID, Reason.INVALID_PROOF, str(e), second_size=second_size)
     except MalformedDigest as e:
         return result(check, Outcome.INVALID, Reason.INVALID_PROOF, f"malformed proof element: {e}")
     try:

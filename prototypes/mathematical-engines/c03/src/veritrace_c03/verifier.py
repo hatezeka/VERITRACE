@@ -22,6 +22,21 @@ PROTOTYPE INPUT MODEL: `VerificationPackage` is a labelled in-memory model. It i
 format, archive layout, wire schema, CLI or exit-code allocation (all owned by P24). The signed
 checkpoint encoding (C01-07) and custody attestation encoding are NOT implemented. No live Registry,
 RPC or blockchain read is performed: `external_live_read` is never VALID.
+
+F01 additions (MEC04 obligations O1, O2 and discrepancy F01-K-01; all opt-in policy fields whose
+defaults reproduce the C03 behaviour exactly):
+  * O1  `manifest_raw_digest_pointer`: an RFC 6901 JSON Pointer (e.g. "/original/sha256") binding the
+        raw digest at a nested member, for schema-aware manifests such as veritrace.evidence-manifest/v1.
+  * O2  `require_canonical_manifest_bytes`: when True, manifest bytes that are not already their own
+        RFC 8785 canonical form are INVALID, because byte-level commitments (Registry, package digest)
+        would otherwise bind a different byte string than the one that was signed.
+  * F01-K-01 `trusted_expected_version_index`: the expected Registry version index taken from the
+        independently selected policy. The C03 rule compared the observed index with the PACKAGE's
+        `expected_version_index`, a producer assertion a forger controls; when the policy value is set
+        it is used and the package value is recorded only as a producer assertion.
+  * O3  declaration: Engine K remains an OFFLINE comparator. Receipt, transaction, event, genesis-at-read
+        and confirmation evidence (MEC04 contract section 2) are not modelled; `external_live_read` stays
+        UNAVAILABLE and the product verifier is the only implementation of those checks.
 """
 
 from __future__ import annotations
@@ -161,10 +176,23 @@ class VerificationPolicy:
     sequence_epoch: EpochRecord | None = None
     sequence_checkpoint: TrustedCheckpoint | None = None
     traversal_budget: Budget | None = None
+    manifest_raw_digest_pointer: str | None = None  # F01 O1: RFC 6901 pointer
+    require_canonical_manifest_bytes: bool = False  # F01 O2
+    trusted_expected_version_index: int | None = None  # F01-K-01
 
     def __post_init__(self) -> None:
         require_id(self.policy_id, "policy_id")
         require_id(self.version, "version")
+        if self.manifest_raw_digest_pointer is not None:
+            if self.manifest_raw_digest_field is not None:
+                raise ValidationError("name either manifest_raw_digest_field or manifest_raw_digest_pointer, not both")
+            if not isinstance(self.manifest_raw_digest_pointer, str) or not self.manifest_raw_digest_pointer.startswith("/"):
+                raise ValidationError("manifest_raw_digest_pointer must be an RFC 6901 pointer starting with '/'")
+        if not isinstance(self.require_canonical_manifest_bytes, bool):
+            raise ValidationError("require_canonical_manifest_bytes must be bool")
+        v = self.trusted_expected_version_index
+        if v is not None and (isinstance(v, bool) or not isinstance(v, int) or v < 0):
+            raise ValidationError("trusted_expected_version_index must be a non-negative int")
         unknown = set(self.required_checks) - set(ALL_CHECKS)
         if unknown:
             raise ValidationError(f"unknown required checks: {sorted(unknown)}")
@@ -307,7 +335,33 @@ def _check_manifest(x: _Ctx) -> None:
         reason = R.MALFORMED_INPUT if isinstance(e, jcs.MalformedJSON) else R.UNSUPPORTED_REPRESENTATION
         x.add(check("manifest_digest", Outcome.INDETERMINATE, reason, str(e)))
         return
+    if x.policy.require_canonical_manifest_bytes and jcs.canonicalize(p.manifest_bytes) != bytes(p.manifest_bytes):
+        x.add(check("manifest_digest", Outcome.INVALID, R.CONTENT_MISMATCH,
+                    "manifest bytes are not their own RFC 8785 canonical form (policy requires canonical bytes)",
+                    representationCanonical=False))
+        return
     x.add(from_c01(jcs.verify_jcs_digest(p.manifest_bytes, p.claimed_manifest_digest), name="manifest_digest"))
+
+
+_MISSING = object()
+
+
+def _json_pointer(doc: Any, pointer: str) -> Any:
+    """RFC 6901 evaluation over parsed JSON; returns _MISSING when a reference token does not resolve."""
+    cur = doc
+    for raw_tok in pointer.split("/")[1:]:
+        tok = raw_tok.replace("~1", "/").replace("~0", "~")
+        if isinstance(cur, dict):
+            if tok not in cur:
+                return _MISSING
+            cur = cur[tok]
+        elif isinstance(cur, list):
+            if tok == "-" or not tok.isdigit() or (len(tok) > 1 and tok[0] == "0") or int(tok) >= len(cur):
+                return _MISSING
+            cur = cur[int(tok)]
+        else:
+            return _MISSING
+    return cur
 
 
 def _check_raw(x: _Ctx) -> None:
@@ -316,13 +370,22 @@ def _check_raw(x: _Ctx) -> None:
         x.add(x.absent("raw_sha256", "original evidence bytes (withheld or absent)"))
         return
     field_name = x.policy.manifest_raw_digest_field
-    if field_name is None:
+    pointer = x.policy.manifest_raw_digest_pointer
+    if field_name is None and pointer is None:
         x.add(check("raw_sha256", Outcome.INDETERMINATE, R.CONTRACT_UNRESOLVED,
                     "policy names no manifest field binding the raw digest (manifest schema is P16-owned)"))
         return
     if not isinstance(x.manifest, dict):
         x.add(check("raw_sha256", Outcome.INDETERMINATE, R.MISSING_REFERENCE,
                     "no parseable manifest to supply the expected raw digest"))
+        return
+    if pointer is not None:
+        expected = _json_pointer(x.manifest, pointer)
+        if expected is _MISSING:
+            x.add(check("raw_sha256", Outcome.INDETERMINATE, R.MALFORMED_REFERENCE,
+                        f"manifest has no member at {pointer!r}"))
+            return
+        x.add(from_c01(raw.verify_bytes(p.evidence_bytes, expected), name="raw_sha256"))
         return
     if field_name not in x.manifest:
         x.add(check("raw_sha256", Outcome.INDETERMINATE, R.MALFORMED_REFERENCE,
@@ -625,14 +688,14 @@ def _check_external(x: _Ctx) -> list[Check]:
             x.add(ok("external_chain_identity", chainId=ext.chain_id, basis=ref.basis))
     if ref is None:
         x.add(check("external_contract_binding", Outcome.MISSING, R.MISSING_REFERENCE, "no trusted contract reference"))
-    elif ext.contract_address is None or ext.version_index is None or x.pkg.expected_version_index is None:
+    elif ext.contract_address is None or ext.version_index is None or _expected_index(x) is None:
         x.add(check("external_contract_binding", Outcome.MISSING, R.MISSING_EVIDENCE,
                     "contract address, observed version index or expected version index absent"))
     elif ext.contract_address.lower() != ref.contract_address:
         x.add(check("external_contract_binding", Outcome.INVALID, R.WRONG_CHAIN, "contract address differs"))
-    elif ext.version_index != x.pkg.expected_version_index:
+    elif ext.version_index != _expected_index(x):
         x.add(check("external_contract_binding", Outcome.INVALID, R.WRONG_VERSION,
-                    f"observed index {ext.version_index} != expected {x.pkg.expected_version_index}"))
+                    f"observed index {ext.version_index} != expected {_expected_index(x)}"))
     elif not trusted_source:
         x.add(check("external_contract_binding", Outcome.UNTRUSTED, R.UNTRUSTED_OBSERVATION,
                     "binding asserted by the package"))
@@ -652,6 +715,13 @@ def _check_external(x: _Ctx) -> list[Check]:
                       "on-chain checksum asserted by the package, not observed from a trusted reference")
         x.add(c)
     return info
+
+
+def _expected_index(x: _Ctx) -> int | None:
+    """F01-K-01: prefer the independently selected policy value over the package's producer assertion."""
+    if x.policy.trusted_expected_version_index is not None:
+        return x.policy.trusted_expected_version_index
+    return x.pkg.expected_version_index
 
 
 def _check_live(x: _Ctx) -> None:
