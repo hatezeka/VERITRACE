@@ -6,6 +6,14 @@ verbatim, so that simulated, fallback or unavailable AI output can never be show
   banner         mandatory text for non-live runtimes and synthetic training data
 It omits native payloads, prompts and raw model text; spans are references (evidence, version, offsets) that
 the UI resolves through the evidence API under the reader's own grant.
+
+F02.01 (BR-F03-08, GAP-F02-BR08-01) adds ``inputDigest`` with an explicit ``inputDigestKind`` so that a digest is
+never shown as something it is not:
+  NLP  EVIDENCE_BYTES            the SHA-256 of the extracted evidence version (from the vault record)
+  LLM  QUERY_TEXT                the SHA-256 of the query; ``evidenceDigests`` lists the cited inputs' digests
+  ML   ML_EVIDENCE_BINDING       the ``bindingDigest`` of ``veritrace.f02.ml_evidence_binding.v1``; ``evidenceBinding``
+                                 shows source-evidence digests separately from the derived-feature digest
+  ML   ML_JOB_INPUT_UNBOUND      no vault binding was supplied: the job input digest (unit and references) only
 """
 
 from __future__ import annotations
@@ -18,6 +26,35 @@ _RUNTIME = {"GENUINE_MODEL": "LIVE_MODEL", "DETERMINISTIC_RULES": "RULE_BASED",
             "UNAVAILABLE": "NO_MODEL_EXECUTED"}
 _BADGE = {"EVIDENCE_SUPPORTED_FACT": "Quoted from evidence", "TEXTUAL_ASSERTION": "Source claims",
           "MODEL_INTERPRETATION": "AI interpretation - review required", "WITHHELD": "Withheld"}
+
+
+def _input_digest(result: Mapping) -> dict:
+    d, native = result["discipline"], result.get("native") or {}
+    refs = result.get("inputRefs") or []
+    if d == "NLP":
+        return {"inputDigest": refs[0].get("sha256") if refs else None, "inputDigestKind": "EVIDENCE_BYTES",
+                "evidenceDigests": [r.get("sha256") for r in refs]}
+    if d == "LLM":
+        return {"inputDigest": (native.get("result") or native).get("queryDigest"), "inputDigestKind": "QUERY_TEXT",
+                "evidenceDigests": sorted({r.get("sha256") for r in refs if r.get("sha256")})}
+    b = native.get("evidenceBinding")
+    if b:
+        fr = b["featureRepresentation"]
+        return {"inputDigest": b["bindingDigest"], "inputDigestKind": "ML_EVIDENCE_BINDING",
+                "evidenceDigests": [s["sha256"] for s in b["sourceEvidence"]],
+                "evidenceBinding": {
+                    "schema": b["schema"], "bindingDigest": b["bindingDigest"],
+                    "sourceEvidence": [{k: s[k] for k in ("evidenceId", "evidenceVersion", "sha256", "authority")}
+                                       for s in b["sourceEvidence"]],
+                    "unitDigest": b["unit"]["digest"], "unitDerivationVerified": b["unit"]["derivation"]["verified"],
+                    "featureDigest": fr["digest"], "featureDigestLabel": "Derived features - not the evidence digest",
+                    "featureSchemaVersion": fr["schemaVersion"], "transformationId": b["transformation"]["id"],
+                    "modelId": b["model"]["modelId"], "modelVersion": b["model"]["version"],
+                    "inferenceConfigurationDigest": b["inferenceConfiguration"]["digest"]},
+                "bindingProfile": native.get("bindingProfile")}
+    return {"inputDigest": native.get("inputDigest"), "inputDigestKind": "ML_JOB_INPUT_UNBOUND",
+            "evidenceDigests": [], "bindingStatus": native.get("bindingStatus"),
+            "bindingProfile": native.get("bindingProfile")}
 
 
 def to_frontend(result: Mapping) -> dict:
@@ -60,5 +97,6 @@ def to_frontend(result: Mapping) -> dict:
         "protectedIntegrity": [{"evidenceId": p.get("evidenceId"), "kind": p.get("kind"), "outcome": p.get("outcome")}
                                for p in result["protectedIntegrity"]],
         "findings": findings, "limitations": list(result["limitations"]),
+        **_input_digest(result),
         "authority": "Advisory only - does not change verification, custody or authorization.",
     }

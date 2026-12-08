@@ -18,6 +18,17 @@ Reuses ``veritrace_b02.pipeline.NLPPipeline`` unchanged and adds:
   * mapping to the IN-06 envelope: mentions are TEXTUAL_ASSERTION (never fact), relations are
     MODEL_INTERPRETATION with ``PROPOSED_INFERENCE_UNADJUDICATED`` and require review.
 Text from the document is never executed or followed; instruction-like spans are flagged as data.
+
+F02.01 (F02_NLP_RESOURCE_BOUNDARY_REQUIREMENT.md R1, R2, R5 and the output bound) adds ``NLPLimits``:
+  * R1: the admitted byte size is checked before any byte is decoded (``NLP_INPUT_TOO_LARGE``), after the
+    unchanged absolute 2 MiB ceiling (``DOCUMENT_TOO_LARGE``);
+  * the decoded character count is bounded (``NLP_DECODED_TEXT_LIMIT``);
+  * R2: long unbroken runs are segmented (published behaviour) or refused (``NLP_UNBROKEN_TEXT_LIMIT``);
+  * R5 and the output bound are checked incrementally, chunk by chunk and finding by finding, so that a
+    dense document is abandoned before its intermediate results accumulate (``NLP_ENTITY_LIMIT``,
+    ``NLP_OUTPUT_LIMIT``); nothing is silently truncated and no partial result is returned.
+Time (R3), memory (R4), concurrency and queueing (R6) cannot be enforced from inside the extraction; they are
+enforced by ``veritrace_ai.nlp.worker.NLPWorkerGateway``, the only entry point intended for exposure.
 """
 
 from __future__ import annotations
@@ -37,6 +48,8 @@ from ..audit import AuditSink, MemoryAuditSink
 from ..contracts import BLOCKING_OUTCOMES, build_result, canonical_json, require_valid, sha256_hex, span_support
 from ..jobs import AnalysisJob
 from . import assertions as supp
+from .limits import (LAB_PROVISIONAL, NLP_DECODED_TEXT_LIMIT, NLP_ENTITY_LIMIT, NLP_INPUT_TOO_LARGE,
+                     NLP_OUTPUT_LIMIT, NLP_UNBROKEN_TEXT_LIMIT, NLPLimitError, NLPLimits)
 
 SERVICE_VERSION = "f02-nlp-service/0.1.0"
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
@@ -88,14 +101,45 @@ def chunk_bounds(text: str, max_chars: int) -> list[tuple[int, int]]:
     return out
 
 
+def _json_size(value) -> int:
+    return len(canonical_json(value))
+
+
+class _Budget:
+    """Running R5 and output-size accounting for one extraction (no document text is retained here)."""
+
+    def __init__(self, limits: NLPLimits):
+        self.limits, self.mentions, self.relations, self.bytes = limits, 0, 0, 0
+
+    def add_part(self, part: dict) -> None:
+        lim = self.limits
+        self.mentions += len(part["mentions"])
+        self.relations += len(part["relations"])
+        if self.mentions > lim.max_mentions or self.relations > lim.max_relations:
+            raise NLPLimitError(NLP_ENTITY_LIMIT, mentions=self.mentions, relations=self.relations)
+        for item in (*part["mentions"], *part["relations"]):
+            if len(item.get("assertion", {}).get("cues", [])) > lim.max_cues_per_assertion:
+                raise NLPLimitError(NLP_ENTITY_LIMIT, cues=len(item["assertion"]["cues"]))
+        self.charge(_json_size({k: v for k, v in part.items() if k != "job"}))
+
+    def charge(self, n: int) -> None:
+        self.bytes += n
+        if self.bytes > self.limits.max_output_bytes:
+            raise NLPLimitError(NLP_OUTPUT_LIMIT, outputBytes=self.bytes)
+
+
 class NLPService:
     def __init__(self, pipeline: NLPPipeline | None = None, audit: AuditSink | None = None, *,
-                 chunk_threshold_chars: int = 100_000, chunk_max_chars: int = 50_000, max_unbroken_chars: int = 2_000):
+                 chunk_threshold_chars: int = 100_000, chunk_max_chars: int = 50_000, max_unbroken_chars: int | None = None,
+                 limits: NLPLimits | None = None):
         self.pipeline = pipeline or NLPPipeline.from_paths(None, None, None, config=PipelineConfig())
         self.audit = audit or MemoryAuditSink()
+        self.limits = limits or LAB_PROVISIONAL
         self.chunk_threshold_chars = chunk_threshold_chars
         self.chunk_max_chars = chunk_max_chars
-        self.max_unbroken_chars = max_unbroken_chars
+        # The published keyword keeps its meaning; when omitted, the R2 limit supplies the segment length.
+        self.max_unbroken_chars = max_unbroken_chars if max_unbroken_chars is not None else \
+            self.limits.max_unbroken_run_chars
 
     def plan_chunks(self, text: str) -> list[tuple[int, int]] | None:
         """None = process whole; otherwise contiguous chunk bounds covering ``text`` exactly once."""
@@ -111,15 +155,20 @@ class NLPService:
         return out
 
     # ------------------------------------------------------------------ extraction
-    def _run_b02(self, text: str, doc_id: str, source_ref: str) -> tuple[dict, list[dict], bool]:
+    def _run_b02(self, text: str, doc_id: str, source_ref: str,
+                 budget: _Budget | None = None) -> tuple[dict, list[dict], bool]:
         """Return (representative native result, mentions/relations remapped, chunked flag)."""
         plan = self.plan_chunks(text)
         if plan is None:
             r = self.pipeline.process(text, doc_id=doc_id, source_ref=source_ref)
+            if budget is not None:
+                budget.add_part(r)
             return r, [r], False
         parts = []
         for i, (s, e) in enumerate(plan):
             r = self.pipeline.process(text[s:e], doc_id=f"{doc_id}#c{i}", source_ref=source_ref)
+            if budget is not None:
+                budget.add_part(r)  # R5 / output bound per chunk: abandon before results accumulate
             bshift = len(text[:s].encode("utf-8"))
             for m in r["mentions"]:
                 m["start"] += s
@@ -171,16 +220,28 @@ class NLPService:
         if len(content) > MAX_DOCUMENT_BYTES:
             job.to("FAILED", "DOCUMENT_TOO_LARGE")
             return self._finish(ctx, job, ref, None, [], checks, ["DOCUMENT_TOO_LARGE"], t0, chunked=False)
+        lim = self.limits
+        if len(content) > lim.max_input_bytes:  # R1: before any byte is decoded
+            return self._refuse(ctx, job, ref, checks, t0, NLPLimitError(NLP_INPUT_TOO_LARGE, inputBytes=len(content)))
         try:
             text = bytes(content).decode("utf-8", "strict")
         except UnicodeDecodeError:
             job.to("FAILED", "UNSUPPORTED_ENCODING")
             return self._finish(ctx, job, ref, None, [], checks, ["UNSUPPORTED_ENCODING"], t0, chunked=False)
-        if text.startswith("﻿"):
+        if text.startswith("\ufeff"):
             job.to("FAILED", "BYTE_ORDER_MARK_NOT_SUPPORTED_BY_OFFSET_CONTRACT")
             return self._finish(ctx, job, ref, None, [], checks, ["BYTE_ORDER_MARK_NOT_SUPPORTED_BY_OFFSET_CONTRACT"],
                                 t0, chunked=False)
-        head, parts, chunked = self._run_b02(text, eid, f"evidence:{eid}@{ever}")
+        if len(text) > lim.max_decoded_chars:
+            return self._refuse(ctx, job, ref, checks, t0, NLPLimitError(NLP_DECODED_TEXT_LIMIT, decodedChars=len(text)))
+        if lim.unbroken_policy == "REFUSE" and longest_unbroken_run(text) > lim.max_unbroken_run_chars:
+            return self._refuse(ctx, job, ref, checks, t0,
+                                NLPLimitError(NLP_UNBROKEN_TEXT_LIMIT, longestRun=longest_unbroken_run(text)))
+        budget = _Budget(lim)
+        try:
+            head, parts, chunked = self._run_b02(text, eid, f"evidence:{eid}@{ever}", budget)
+        except NLPLimitError as e:
+            return self._refuse(ctx, job, ref, checks, t0, e)
         status = head["status"] if not chunked else ("FAILED" if any(p["status"] == "FAILED" for p in parts) else
                                                      "PARTIAL" if any(p["status"] == "PARTIAL" for p in parts) else
                                                      "RESULT_READY")
@@ -197,10 +258,30 @@ class NLPService:
             job.to("ABSTAINED", "B02_ABSTAINED")
         else:
             job.to("RESULT_READY", status)
-        findings = self._findings(text, parts, eid, ever, job.job_id) if job.state == "RESULT_READY" else []
+        if job.state == "RESULT_READY":
+            try:
+                findings = self._findings(text, parts, eid, ever, job.job_id, budget)
+            except NLPLimitError as e:
+                parts = head = None  # release the intermediate results before the refusal is built
+                return self._refuse(ctx, job, ref, checks, t0, e, ready=True)
+        else:
+            findings = []
         return self._finish(ctx, job, ref, (head, parts), findings, checks, reasons, t0, chunked=chunked, text=text)
 
-    def _findings(self, text: str, parts: list[dict], eid: str, ever: str, job_id: str) -> list[dict]:
+    def _refuse(self, ctx, job, ref, checks, t0, err: NLPLimitError, *, ready: bool = False) -> dict:
+        """Explicit resource-limit refusal: FAILED with the limit reason, no findings, no partial native result.
+        A job already marked RESULT_READY is not yet visible to anyone; it is rebuilt as a FAILED job record with
+        the same identity so that the SM-12 history stays valid (RESULT_READY cannot become FAILED)."""
+        if ready:
+            job = AnalysisJob(job.tenant_id, job.discipline, job.operation, job.requested_by, job.input_digest,
+                              job.policy_version, job_id=job.job_id)
+            job.start()
+        job.to("FAILED", err.reason)
+        return self._finish(ctx, job, ref, None, [], checks, [err.reason], t0, chunked=False,
+                            limit={"reason": err.reason, "observed": dict(err.counts), "limits": self.limits.as_dict()})
+
+    def _findings(self, text: str, parts: list[dict], eid: str, ever: str, job_id: str,
+                  budget: _Budget | None = None) -> list[dict]:
         findings: list[dict] = []
         encoded = text.encode("utf-8")
         for p in parts:
@@ -231,6 +312,8 @@ class NLPService:
                                                                                          **annotations},
                     "inInstructionLikeText": in_instr, "factuality": "TEXTUAL_ASSERTION_UNVERIFIED",
                     "supports": [sup]})
+                if budget is not None:
+                    budget.charge(_json_size(findings[-1]))
             for r in p["relations"]:
                 es = r["evidenceSpan"]
                 sup = span_support(eid, ever, text, es["charStart"], es["charEnd"], byte_start=es["byteStart"],
@@ -247,9 +330,12 @@ class NLPService:
                                             "cues": e["supplementCues"]},
                     "method": r["methodId"], "confidence": r["confidence"],
                     "confidenceSemantics": r["confidenceSemantics"], "supports": [sup]})
+                if budget is not None:
+                    budget.charge(_json_size(findings[-1]))
         return findings
 
-    def _finish(self, ctx, job, ref, native, findings, checks, reasons, t0, *, chunked: bool, text: str | None = None):
+    def _finish(self, ctx, job, ref, native, findings, checks, reasons, t0, *, chunked: bool, text: str | None = None,
+                limit: dict | None = None):
         blocked = any(c.get("outcome") in BLOCKING_OUTCOMES for c in checks)
         head, parts = native if native else (None, [])
         withheld = sum(1 for f in findings if f["findingClass"] == "WITHHELD")
@@ -269,7 +355,9 @@ class NLPService:
                       "components": comps, "chunks": len(parts), "chunked": chunked,
                       "rejectedCandidates": sum(len(p.get("rejectedCandidates", [])) for p in parts),
                       "documentReferences": [d for p in parts for d in p.get("documentReferences", [])][:500],
-                      "instructionLikeText": [s for p in parts for s in p["document"].get("instructionLikeText", [])]}
+                      "instructionLikeText": [s for p in parts for s in p["document"].get("instructionLikeText", [])],
+                      "resourceLimits": {"approval": self.limits.approval, "limiterScope": self.limits.limiter_scope,
+                                         "refusal": limit}}
         limitations = ["Extracted entities and relations are textual assertions of the source, not verified intelligence.",
                        "Statistical NER and ATT&CK gazetteer are unavailable in this build; deterministic rules only "
                        "(unseen names are under-detected)."]

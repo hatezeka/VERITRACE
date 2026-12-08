@@ -8,6 +8,15 @@
   ``veritrace.b01.result.v1`` result.
 * Protected deterministic outcomes are taken from the caller's verification records, never from the
   unit body: a unit-supplied ``integrity_outcome`` is replaced by the protected value.
+* F02.01 (BR-F03-08): every result carries ``native.inputDigest`` (the job's input digest) and, when vault
+  evidence records are supplied, ``native.evidenceBinding`` (``veritrace.f02.ml_evidence_binding.v1``, see
+  ``binding.py``). With ``require_evidence_binding=True`` (the setting for any product route) an inference
+  without an authoritative binding is FAILED with ``EVIDENCE_BINDING_MISSING``.
+* F02.01.PUBLICATION: every result names its binding profile in ``native.bindingProfile``:
+  ``MANDATORY_EVIDENCE_BINDING`` or ``HISTORICAL_COMPATIBILITY_UNBOUND_PERMITTED`` (the published F02
+  default, kept so that historical callers and results stay reproducible). An integrated product profile must
+  be built with ``veritrace_ai.profiles.integrated_ml_service`` and must pass every ML result through
+  ``veritrace_ai.profiles.require_bound_ml_result``; neither accepts the historical profile.
 """
 
 from __future__ import annotations
@@ -27,7 +36,8 @@ from ..audit import AuditSink, MemoryAuditSink
 from ..contracts import (BLOCKING_OUTCOMES, build_result, feature_support, require_valid, sha256_hex,
                          canonical_json)
 from ..jobs import AnalysisJob
-from .engine import ENGINE_VERSION, F02InferenceEngine
+from . import binding as B
+from .engine import ENGINE_VERSION, SCHEMA as UNIT_SCHEMA, F02InferenceEngine
 
 MODEL_STATES = ("CANDIDATE", "VALIDATED", "APPROVED", "RETIRED", "DISABLED")
 _LIFECYCLE = {"CANDIDATE": {"VALIDATED", "DISABLED"}, "VALIDATED": {"APPROVED", "DISABLED"},
@@ -106,10 +116,16 @@ _STATE_TO_JOB = {"NORMAL": "RESULT_READY", "ANOMALOUS": "RESULT_READY", "UNCERTA
 
 
 class MLService:
-    def __init__(self, registry: ModelRegistry, audit: AuditSink | None = None, *, allow_trial_models: bool = False):
+    def __init__(self, registry: ModelRegistry, audit: AuditSink | None = None, *, allow_trial_models: bool = False,
+                 require_evidence_binding: bool = False):
         self.registry = registry
         self.audit = audit or registry.audit
         self.allow_trial_models = allow_trial_models
+        if not isinstance(require_evidence_binding, bool):  # "false" or 0 must not silently select a mode
+            raise TypeError("require_evidence_binding must be a bool")
+        self.require_evidence_binding = require_evidence_binding
+        self.binding_profile = (B.PROFILE_MANDATORY if require_evidence_binding
+                                else B.PROFILE_HISTORICAL_COMPATIBILITY)
         self._engines: dict[tuple[str, str, str], F02InferenceEngine] = {}
 
     def _engine(self, m: RegisteredModel) -> F02InferenceEngine:
@@ -120,7 +136,13 @@ class MLService:
         return self._engines[key]
 
     def infer(self, ctx: authz.AIRequestContext, *, model_id: str, version: str, unit: dict,
-              input_refs: list[Mapping], protected_checks: list[Mapping] = ()) -> dict:
+              input_refs: list[Mapping], protected_checks: list[Mapping] = (),
+              evidence_records: list[Mapping] | None = None, evidence_contents: Mapping[str, bytes] | None = None,
+              unit_derivation: str | None = None) -> dict:
+        """``evidence_records``: the vault records ({evidenceId, evidenceVersion, tenantId, sha256}) of the
+        referenced evidence, read by the caller from the evidence vault under the same tenant transaction. They,
+        not ``input_refs``, are the authority for source digests. ``evidence_contents`` optionally carries the
+        stored bytes (re-hashed); ``unit_derivation`` names a verifiable unit derivation (``UNIT_JSON_V1``)."""
         t0 = time.perf_counter()
         authz.require(ctx, "ai.ml.infer")
         for r in input_refs:
@@ -141,12 +163,29 @@ class MLService:
             input_digest = sha256_hex(canonical_json({"unit": u, "refs": input_refs}))
         except (TypeError, ValueError):  # NaN/Infinity or non-JSON values: the engine will return INVALID
             input_digest = "NON_CANONICAL_INPUT:" + sha256_hex(repr(u).encode("utf-8", "backslashreplace"))
+        sources = unit_rec = None
+        refusal = None
+        if evidence_records is not None or self.require_evidence_binding:
+            try:  # NotVisible (foreign tenant) propagates before any job exists
+                sources = B.source_evidence(ctx.tenant_id, input_refs, evidence_records, evidence_contents)
+                unit_rec = B.unit_record(u if isinstance(u, dict) else {}, sources, unit_derivation, evidence_contents)
+            except B.BindingError as e:
+                refusal = e.reason
         job = AnalysisJob(ctx.tenant_id, "ML", "ai.ml.infer", ctx.principal_id, input_digest, m.version)
         job.start()
         eng = self._engine(m)
-        native = eng.predict(u)
-        job.to(_STATE_TO_JOB[native["state"]], native["state"])
-        result = self._envelope(ctx, job, m, eng, native, input_refs, checks, t0)
+        if refusal:
+            native = {"schema": "veritrace.f02.ml_binding_refusal.v1", "state": "BINDING_REFUSED",
+                      "reason_codes": [refusal], "authority": "ADVISORY_ONLY"}
+            job.to("FAILED", refusal)
+            binding = None
+        else:
+            native = eng.predict(u)
+            job.to(_STATE_TO_JOB[native["state"]], native["state"])
+            binding = self._binding(m, eng, native, u, sources, unit_rec) if sources is not None else None
+        result = self._envelope(ctx, job, m, eng, native, input_refs, checks, t0, binding=binding,
+                                binding_status=("REFUSED:" + refusal) if refusal else
+                                ("BOUND" if binding else "NOT_BOUND_NO_VAULT_RECORDS"))
         require_valid(result)
         self.audit.emit(tenant_id=ctx.tenant_id, principal_id=ctx.principal_id, action="ai.ml.infer", outcome=job.state,
                         detail={"jobId": job.job_id, "modelId": m.model_id, "modelVersion": m.version,
@@ -155,8 +194,23 @@ class MLService:
                                 "evidenceIds": sorted(ids)})
         return result
 
+    def _binding(self, m: RegisteredModel, eng: F02InferenceEngine, native: dict, u: dict, sources, unit_rec) -> dict:
+        manifest = eng.manifest or {}
+        scored = native["state"] in ("NORMAL", "ANOMALOUS", "UNCERTAIN")
+        features = eng.featurize([u])[0] if scored else None
+        return B.build_binding(
+            sources=sources, unit=unit_rec, features=features,
+            feature_names=eng.pipeline.feature_names if eng.pipeline else [],
+            feature_schema="veritrace.b01.feature-pipeline.v1", unit_schema=UNIT_SCHEMA,
+            pipeline_sha256=manifest.get("featurePipelineSha256"), engine=ENGINE_VERSION,
+            model={"modelId": m.model_id, "version": m.version, "manifestSha256": m.manifest_sha256,
+                   "artifactSha256": manifest.get("artifactSha256"), "algorithm": manifest.get("algorithm")},
+            inference_config={"policyId": native.get("policy_id"), "policyVersion": native.get("policy_version"),
+                              "policySha256": m.policy_sha256, "threshold": native.get("threshold"),
+                              "scoreSemantics": native.get("score_semantics")})
+
     def _envelope(self, ctx, job, m: RegisteredModel, eng: F02InferenceEngine, native: dict, input_refs, checks,
-                  t0) -> dict:
+                  t0, *, binding: dict | None = None, binding_status: str = "NOT_BOUND_NO_VAULT_RECORDS") -> dict:
         state = native["state"]
         blocked = any(c.get("outcome") in BLOCKING_OUTCOMES for c in checks)
         findings = []
@@ -207,7 +261,9 @@ class MLService:
                           "priority": "ELEVATED" if (blocked or state in ("ANOMALOUS", "UNCERTAIN")) else "ROUTINE",
                           "consequential": False},
             evidence_state=ev_state, protected_integrity=checks,
-            native={"schema": native["schema"], "digest": sha256_hex(canonical_json(native)), "result": native},
+            native={"schema": native["schema"], "digest": sha256_hex(canonical_json(native)), "result": native,
+                    "inputDigest": job.input_digest, "evidenceBinding": binding, "bindingStatus": binding_status,
+                    "bindingProfile": self.binding_profile},
             reason_codes=native.get("reason_codes", []),
             timing={"seconds": round(time.perf_counter() - t0, 6)})
 

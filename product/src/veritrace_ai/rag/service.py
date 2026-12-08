@@ -13,6 +13,11 @@ injection detector, extractive comparator and ``review_result``) and adds:
     extractive fallback (``EXTRACTIVE_FALLBACK_NOT_LLM``) mapped as such - never as LLM output;
   * IN-06 envelope mapping with independent re-verification of every cited span against stored text;
   * review as a separate action by a distinct principal with a current grant (SC-19; US-M20-003).
+
+F02.01: the F04 ``ai_guard`` 1.0.0 adapter (``guard.py``) is enabled by default (``ai_guard=True``): bounded query,
+tenant filter and post-retrieval authorization before any context or model call, F04 grounding plus a claim-support
+check on every delivered claim, redaction, and F02-or-F04 human review. A non-simulated provider is refused while
+adapter step 2 (``wrap_untrusted`` on the provider context) is not eligible.
 """
 
 from __future__ import annotations
@@ -31,9 +36,12 @@ from veritrace_b03.pipeline import GroundedPipeline, GroundedQuery, PIPELINE_VER
 from veritrace_b03.providers import ModelProvider, UnavailableProvider
 from veritrace_b03.review import review_result
 
+import secrets
+
 from .. import authz
 from ..audit import AuditSink, MemoryAuditSink
 from ..contracts import build_result, check_support, require_valid, seal, span_support
+from . import guard as GA
 
 SERVICE_VERSION = "f02-rag-service/0.1.0"
 _CLASS = {"OBSERVED_FACT": "EVIDENCE_SUPPORTED_FACT", "REPORTED_CLAIM": "TEXTUAL_ASSERTION",
@@ -58,7 +66,8 @@ def _version_int(v: Any) -> int:
 
 class RAGService:
     def __init__(self, provider: ModelProvider | None = None, audit: AuditSink | None = None, *,
-                 extractive_fallback: bool = True, canaries: Mapping[str, Iterable[str]] | None = None):
+                 extractive_fallback: bool = True, canaries: Mapping[str, Iterable[str]] | None = None,
+                 ai_guard: bool = True):
         self.provider = provider or UnavailableProvider()
         self.audit = audit or MemoryAuditSink()
         self.extractive_fallback = extractive_fallback
@@ -66,6 +75,7 @@ class RAGService:
         self._stores: dict[str, EvidenceStore] = {}
         self._pipes: dict[str, GroundedPipeline] = {}
         self._lock = threading.Lock()
+        self._G = GA.load_guard() if ai_guard else None  # fails closed (GuardUnavailable) on a digest mismatch
 
     def _store(self, tenant: str) -> EvidenceStore:
         with self._lock:
@@ -74,6 +84,9 @@ class RAGService:
                 self._pipes[tenant] = GroundedPipeline(self._stores[tenant], provider=self.provider,
                                                        canaries=self.canaries,
                                                        extractive_fallback=self.extractive_fallback)
+                if self._G is not None:  # adapter step 1: authorize every hit before context or model
+                    pipe = self._pipes[tenant]
+                    pipe.retriever = GA.GuardedRetriever(pipe.retriever, tenant, self._G)
             return self._stores[tenant]
 
     def runtime_status(self) -> dict:
@@ -116,8 +129,24 @@ class RAGService:
                 k: int | None = None, protected_checks: list[Mapping] = (), mode: str = "MODEL") -> dict:
         t0 = time.perf_counter()
         authz.require(ctx, "ai.llm.explain")
+        if self._G is not None:
+            try:
+                self._G.bound_input(query if isinstance(query, str) else "")
+            except self._G.GuardViolation as e:
+                return self._guard_failure(ctx, e.code, t0)
+            ident = self.provider.identity()
+            if mode == "MODEL" and self.provider.available()[0] and not ident.simulated:
+                # Adapter step 2 (wrap_untrusted on provider context) is not eligible yet: no genuine model runs
+                # with the guard enabled until it is implemented and the new runtime identity is evaluated.
+                return self._guard_failure(ctx, "WRAP_UNTRUSTED_NOT_IMPLEMENTED_FOR_PROVIDER", t0)
         store = self._store(ctx.tenant_id)
         pipe = self._pipes[ctx.tenant_id]
+        if not isinstance(query, str) or not query.strip() or len(query) > pipe.limits.max_query_chars \
+                or (k is not None and not 1 <= k <= 100):
+            # F02-RAG-DEF-01 (found in F02.01): B03 reports REQUESTED -> FAILED for a rejected query, which is not an
+            # SM-12 transition, so the published path raised EnvelopeError. Refuse explicitly instead.
+            return self._refusal(ctx, t0, history=["REQUESTED", "ABSTAINED"], reason_codes=["INVALID_REQUEST",
+                                 "QUERY_REJECTED"], policy="b03-query-bounds", review=False)
         checks = []
         for c in protected_checks:
             if c.get("tenantId") != ctx.tenant_id:
@@ -126,7 +155,12 @@ class RAGService:
                                          _version_int(c["evidenceVersion"]), str(c["kind"]),
                                          IntegrityOutcome(c["outcome"]), str(c.get("source", "PRODUCT_VERIFICATION"))))
         auth = _b03_auth(ctx)
-        native = pipe.run(auth, GroundedQuery(query_id, query, consequential, k), checks, mode=mode)
+        try:
+            native = pipe.run(auth, GroundedQuery(query_id, query, consequential, k), checks, mode=mode)
+        except Exception as e:  # noqa: BLE001 - only guard violations are handled; everything else propagates
+            if self._G is not None and isinstance(e, self._G.GuardViolation):
+                return self._guard_failure(ctx, e.code, t0)
+            raise
         result = self._envelope(ctx, auth, store, native, checks, consequential, mode, t0)
         self.audit.emit(tenant_id=ctx.tenant_id, principal_id=ctx.principal_id, action="ai.llm.explain",
                         outcome=result["jobState"],
@@ -163,6 +197,44 @@ class RAGService:
                         [s for s in sups if s["verified"]]})
         return out
 
+    def _guard_failure(self, ctx, code: str, t0) -> dict:
+        """SM-12 FAILED result for a guard violation: no findings, no inputs disclosed, one security audit event."""
+        result = self._refusal(ctx, t0, history=["REQUESTED", "QUEUED", "RUNNING", "FAILED"],
+                               reason_codes=["AI_GUARD_VIOLATION", f"F04:{code}"], policy="f04-ai-guard", review=True,
+                               native_guard={**GA.identity(), "violation": code}, emit=False)
+        self.audit.emit(tenant_id=ctx.tenant_id, principal_id=ctx.principal_id, action="ai.llm.guard_violation",
+                        outcome="DENIED", detail={"jobId": result["jobId"], "reasonCodes": [f"F04:{code}"], "denied": True})
+        self.audit.emit(tenant_id=ctx.tenant_id, principal_id=ctx.principal_id, action="ai.llm.explain",
+                        outcome="FAILED", detail={"jobId": result["jobId"], "reasonCodes": result["reasonCodes"],
+                                                  "resultDigest": result["resultDigest"], "runtime": "UNAVAILABLE"})
+        return result
+
+    def _refusal(self, ctx, t0, *, history: list[str], reason_codes: list[str], policy: str, review: bool,
+                 native_guard: dict | None = None, emit: bool = True) -> dict:
+        """A result for a request refused before retrieval or generation: no findings, no inputs disclosed."""
+        job_id = f"ajob-llm-refused-{secrets.token_hex(8)}"
+        result = build_result(
+            discipline="LLM", capability="CAP-20-02", tenant_id=ctx.tenant_id, job_id=job_id,
+            requested_by=ctx.principal_id, state_history=history,
+            model={"kind": "LLM", "modelId": "none", "version": "n/a", "runtime": "UNAVAILABLE",
+                   "trainingData": "NOT_APPLICABLE", "simulated": False, "service": SERVICE_VERSION},
+            input_refs=[], findings=[], confidence={"value": None, "semantics": "NONE", "calibrated": False},
+            uncertainty={}, limitations=["Refused before any retrieval or model output was produced."],
+            decision_policy={"policyId": policy, "version": GA.GUARD_VERSION if native_guard else SERVICE_VERSION,
+                             "outcome": "REFUSED"},
+            human_review={"required": review, "reasons": ["AI_GUARD_VIOLATION"] if review else [],
+                          "consequential": False, "approvalIsSeparateAction": True,
+                          "priority": "ELEVATED" if review else "ROUTINE"},
+            evidence_state="NOT_APPLICABLE", protected_integrity=[],
+            native={"schema": "veritrace.f02.rag_refusal.v1", "digest": None, "guard": native_guard},
+            reason_codes=reason_codes, timing={"seconds": round(time.perf_counter() - t0, 6)})
+        require_valid(result)
+        if emit:
+            self.audit.emit(tenant_id=ctx.tenant_id, principal_id=ctx.principal_id, action="ai.llm.explain",
+                            outcome=result["jobState"], detail={"jobId": job_id, "reasonCodes": reason_codes,
+                                                                "resultDigest": result["resultDigest"]})
+        return result
+
     def _envelope(self, ctx, auth, store, native, checks, consequential, mode, t0) -> dict:
         job_id = f"ajob-llm-{native['queryDigest'][:16]}-{native['resultDigest'][:8]}"
         gen = native.get("generation") or {}
@@ -194,6 +266,20 @@ class RAGService:
             d = store.get(auth, h.get("documentId"), h.get("documentVersion")) if h.get("documentId") else None
             if d is not None:
                 refs[(d.document_id, str(d.version))] = d
+        guard = None
+        if self._G is not None:  # adapter steps 3 and 4 (and 5 below)
+            texts = {k: d.text for k, d in refs.items()}
+            guard = GA.apply_to_findings(self._G, findings, texts, ctx.tenant_id)
+            b03_flags = [fl.get("pattern") if isinstance(fl, dict) else str(fl)
+                         for b in ((native.get("context") or {}).get("blocks") or [])
+                         for fl in (b.get("instructionLikeTextFlags") or [])]
+            guard["reviewReasons"] = GA.review_reasons(self._G, guard, texts, b03_flags)
+            g = guard.pop("grounding")
+            guard.update(GA.identity(), groundingAccepted=len(g.accepted), groundingWithheld=len(g.withheld),
+                         invalidCitations=sorted(x.split(":", 1)[1] for x in g.invalid_citations),
+                         redactions=sorted(set(guard["redactions"])),
+                         step2WrapUntrusted="NOT_ELIGIBLE_NO_PROVIDER_PD06_PD07",
+                         retrievedChunksAuthorized=getattr(self._pipes[ctx.tenant_id].retriever, "last_checked", None))
         input_refs = [{"evidenceId": d.document_id, "evidenceVersion": str(d.version), "tenantId": d.tenant_id,
                        "sha256": d.declared_sha256, "role": "RETRIEVED_OR_CITED"} for d in refs.values()]
         prot = [{"checkId": c.check_id, "tenantId": c.tenant_id, "evidenceId": c.document_id,
@@ -215,6 +301,8 @@ class RAGService:
             review_reasons.append("INTEGRITY_FAILURE_PRESENT")
         if consequential:
             review_reasons.append("CONSEQUENTIAL_USE")
+        if guard and guard["reviewReasons"]:  # step 5: required review = F02 OR F04
+            review_reasons += [f"F04:{r}" for r in guard["reviewReasons"]]
         hist = list(native["jobStateHistory"])
         limitations = list(native.get("limitations", []))
         if runtime == "UNAVAILABLE":
@@ -244,7 +332,7 @@ class RAGService:
                           "approvalIsSeparateAction": True,
                           "priority": "ELEVATED" if consequential or "INTEGRITY_FAILURE_PRESENT" in review_reasons else "ROUTINE"},
             evidence_state=ev_state, protected_integrity=prot,
-            native={"schema": native["schema"], "digest": native["resultDigest"], "result": native},
+            native={"schema": native["schema"], "digest": native["resultDigest"], "result": native, "guard": guard},
             reason_codes=outcomes, timing={"seconds": round(time.perf_counter() - t0, 6)})
         require_valid(result, sources={k: d.text for k, d in refs.items()})
         return result
