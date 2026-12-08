@@ -117,6 +117,7 @@ def test_upgrade_from_mec05_preserves_legacy_records_and_applies_tenant_binding(
         assert migrate.upgrade(conn) == list(range(1, 7))
         tenant_id = cli.create_tenant(conn, "retained", "Retained tenant")
         _, legacy = cli.provision_lab_keys(conn, tmp_path, None)
+    monkeypatch.setattr(migrate, "discover", lambda: [m for m in published if m.version <= 7])
     assert migrate.upgrade(conn) == [7]
     assert migrate.upgrade(conn) == []
     assert migrate.status(conn)["current"]

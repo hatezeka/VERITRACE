@@ -14,10 +14,11 @@ from __future__ import annotations
 import hashlib
 import os
 import re
-import stat
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+
+from vt_mec06 import vault_io
 
 from .errors import PayloadTooLarge, VeritraceError
 
@@ -69,22 +70,23 @@ class StagingWriter:
         self.path.unlink(missing_ok=True)
 
 
-def _open_regular(path: Path):
-    """F04-VLT-01: open a vault object for reading without following a symbolic link at the final path
-    component, and only if it is a regular file. A planted link or special file is an integrity failure.
-    O_NONBLOCK keeps a planted FIFO from blocking the open (it has no effect on regular files) and is
-    cleared once the descriptor is known to be a regular file."""
+def _open_regular(root: Path, path: Path):
+    """Open a regular vault object through the MEC06 directory-descriptor checks."""
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
-    except OSError as e:
-        if e.errno == getattr(os, "ELOOP", 40):
-            raise StorageIntegrityError(detail={"reason": "symbolic link"}) from e
-        raise
-    if not stat.S_ISREG(os.fstat(fd).st_mode):
-        os.close(fd)
-        raise StorageIntegrityError(detail={"reason": "not a regular file"})
-    os.set_blocking(fd, True)
-    return os.fdopen(fd, "rb")
+        parts = path.relative_to(root).parts
+        root_fd = vault_io.open_root(root)
+        try:
+            parent_fd = vault_io.walk_dirs(root_fd, parts[:-1])
+            try:
+                return vault_io.open_regular_at(parent_fd, parts[-1])
+            finally:
+                os.close(parent_fd)
+        finally:
+            os.close(root_fd)
+    except vault_io.VaultMissing as e:
+        raise FileNotFoundError(path.name) from e
+    except vault_io.VaultError as e:
+        raise StorageIntegrityError(detail={"reason": e.reason}) from e
 
 
 def _hash_bounded(fh, expected_size: int) -> tuple[bytes, int]:
@@ -98,8 +100,8 @@ def _hash_bounded(fh, expected_size: int) -> tuple[bytes, int]:
     return h.digest(), n
 
 
-def _read_verified_file(path: Path, expected_sha256: bytes, expected_size: int | None) -> bytes:
-    with _open_regular(path) as fh:
+def _read_verified_file(root: Path, path: Path, expected_sha256: bytes, expected_size: int | None) -> bytes:
+    with _open_regular(root, path) as fh:
         data = fh.read() if expected_size is None else fh.read(expected_size + 1)
     if expected_size is not None and len(data) != expected_size:
         raise StorageIntegrityError(detail={"reason": "stored length differs from the record"})
@@ -138,7 +140,7 @@ class ObjectStore:
             os.fsync(dir_fd)
         finally:
             os.close(dir_fd)
-        with _open_regular(dest) as original:
+        with _open_regular(self.root, dest) as original:
             digest, size = _hash_bounded(original, staged.size)
             if digest != staged.sha256 or size != staged.size:
                 raise StorageIntegrityError(detail={"reason": "stored content differs from staging"})
@@ -152,12 +154,14 @@ class ObjectStore:
         return self._object_path(m.group(1), m.group(2))
 
     def read_verified(self, ref: str, tenant_id: str, expected_sha256: bytes, *, expected_size: int | None = None) -> bytes:
-        return _read_verified_file(self.resolve(ref, tenant_id), expected_sha256, expected_size)
+        return _read_verified_file(self.root, self.resolve(ref, tenant_id), expected_sha256, expected_size)
+
+    def open_original(self, ref: str, tenant_id: str):
+        return _open_regular(self.root, self.resolve(ref, tenant_id))
 
     def verify(self, ref: str, tenant_id: str, expected_sha256: bytes, expected_size: int) -> bool:
-        path = self.resolve(ref, tenant_id)
         try:
-            with _open_regular(path) as fh:
+            with self.open_original(ref, tenant_id) as fh:
                 digest, size = _hash_bounded(fh, expected_size)
         except FileNotFoundError:
             return False
@@ -182,7 +186,7 @@ class ObjectStore:
         return self.packages / m.group(1) / f"{m.group(2)}.zip"
 
     def read_package_verified(self, ref: str, tenant_id: str, expected_sha256: bytes, expected_size: int) -> bytes:
-        return _read_verified_file(self.package_path(ref, tenant_id), expected_sha256, expected_size)
+        return _read_verified_file(self.root, self.package_path(ref, tenant_id), expected_sha256, expected_size)
 
     def sweep_staging(self, older_than_seconds: int = 3600) -> int:
         """Remove abandoned staging files only (never committed objects)."""

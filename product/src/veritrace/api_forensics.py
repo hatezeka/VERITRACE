@@ -65,7 +65,13 @@ async def create_examination(request: Request):
 
 async def list_examinations(request: Request):
     a, p, s, _ = await _ctx(request, "forensic.read", scoped=False)
-    return _ok(a, {"items": await run_in_threadpool(s.forensics.list, p)})
+    evidence = request.query_params.get("evidence_id")
+    evidence_id = _uuid(evidence) if evidence is not None else None
+    items = await run_in_threadpool(s.forensics.list, p, evidence_id=evidence_id)
+    result = {"items": items}
+    if evidence_id is not None:
+        result.update(evidence_filter=evidence_id, limit_reached=len(items) == 200)
+    return _ok(a, result)
 
 
 async def examination_detail(request: Request):
@@ -327,6 +333,11 @@ async def custody_timeline(request: Request):
     return _ok(a, await run_in_threadpool(s.custody.timeline, p, _uuid(request.path_params["evidence_id"])))
 
 
+async def custody_summary(request: Request):
+    a, p, s, _ = await _ctx(request, "custody.read")
+    return _ok(a, await run_in_threadpool(s.custody.summary, p, _uuid(request.path_params["evidence_id"])))
+
+
 async def custody_pending(request: Request):
     a, p, s, _ = await _ctx(request, "custody.read", scoped=False)
     return _ok(a, {"items": await run_in_threadpool(s.custody.pending, p)})
@@ -397,6 +408,7 @@ ROUTES = [
     Route("/api/v1/provenance/consistency", provenance_consistency),
     Route("/api/v1/evidence/{evidence_id}/custody", propose_custody, methods=["POST"]),
     Route("/api/v1/evidence/{evidence_id}/custody", custody_timeline, methods=["GET"]),
+    Route("/api/v1/evidence/{evidence_id}/custody/summary", custody_summary),
     Route("/api/v1/custody/actions", custody_pending),
     Route("/api/v1/custody/actions/{aid}", custody_action),
     Route("/api/v1/custody/actions/{aid}/decision", custody_decide, methods=["POST"]),

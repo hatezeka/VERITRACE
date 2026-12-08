@@ -28,4 +28,4 @@ e5bdbbfcad56cc05c12eb11bb5dbb20654ee1497e9188220754124be7fac12b9  registry.py
 
 ## Runtime dependencies (as installed; no network installs were possible)
 
-Python 3.13.18, starlette 1.7.0, uvicorn 0.54.0, pydantic 2.13.5, cryptography 50.0.1, pytest 9.1.1, PostgreSQL 16 server binaries, Node 22.23.5 (oracle and UI test only), Playwright 1.63.0 with Google Chrome (UI test only). `requirements.lock` lists the exact Python versions used.
+The historical MEC03 run used Python 3.13.18, starlette 1.7.0, uvicorn 0.54.0, pydantic 2.13.5, cryptography 50.0.1, pytest 9.1.1, PostgreSQL 16 server binaries, Node 22.23.5 for the oracle and UI, and Playwright 1.63.0 with Chrome. The current product lock records the hash-pinned F04.02 candidate qualified on CPython 3.12 Linux.

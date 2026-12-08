@@ -9,7 +9,6 @@
 from __future__ import annotations
 
 import uuid
-from pathlib import Path
 
 import pytest
 
@@ -24,13 +23,13 @@ def _unregistered_services(lab_env, double, tmp_path):
     from conftest import make_settings
     from veritrace.api import Services
     from veritrace.keys import Keyring, init_keys
-    import shutil
     d = tmp_path / "data"
     d.mkdir()
-    for sub in ("objects", "staging", "packages"):  # same vault content, different (unregistered) keys
-        (d / sub).symlink_to(Path(lab_env["data"]) / sub)
-    init_keys(Keyring(d, lab_env["creds"]["t-alpha"]["tenant_id"]).data_dir)
-    return Services(make_settings(lab_env, double, data_dir=d))
+    keys = Keyring(d)
+    init_keys(keys.for_tenant(lab_env["creds"]["t-alpha"]["tenant_id"]).data_dir)
+    services = Services(make_settings(lab_env, double))
+    services.keyring = services.evidence.keyring = services.packages.keyring = keys
+    return services
 
 
 class _Row:

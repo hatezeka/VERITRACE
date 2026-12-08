@@ -144,11 +144,35 @@ def test_forensic_workflow_over_http(http_app, toks):
     assert st == 200 and {"forensic.create", "forensic.run"} <= {h["action"] for h in hist["items"]}
 
 
+def test_examination_filter_and_last_examiner_refusal_over_http(http_app, toks):
+    base, examiner = http_app["base"], toks["forensic"]
+    eid = _ev(base, examiner)
+    collection = "/api/v1/forensics/examinations"
+    exams = []
+    for title in ("Matches evidence", "Different scope"):
+        status, exam = _j(call(base, "POST", collection, examiner, {"title": title, "purpose": "contract"},
+                               {"Idempotency-Key": uuid.uuid4().hex}))
+        assert status == 201
+        exams.append(exam["examination_id"])
+    assert call(base, "POST", f"{collection}/{exams[0]}/evidence", examiner, {"evidence_id": eid})[0] == 200
+    filtered = f"{collection}?evidence_id={eid}"
+    status, listing = _j(call(base, "GET", filtered, examiner))
+    assert status == 200 and listing["evidence_filter"] == eid and listing["limit_reached"] is False
+    assert [item["examination_id"] for item in listing["items"]] == [exams[0]]
+    assert _j(call(base, "GET", filtered, toks["forensic-2"]))[1]["items"] == []
+    assert _j(call(base, "GET", filtered, toks["bravo"]))[1]["items"] == []
+    status, refusal = _j(call(base, "POST", f"{collection}/{exams[0]}/assignments", examiner,
+                             {"username": "forensic", "revoke": True}))
+    assert status == 409 and refusal["error"]["detail"]["reason"] == "LAST_EXAMINER"
+
+
 def test_custody_and_provenance_over_http(http_app, toks):
     base = http_app["base"]
     eid = _ev(base, toks["forensic"])
     c1, c2, f = toks["custodian"], toks["custodian-2"], toks["forensic"]
     path = f"/api/v1/evidence/{eid}/custody"
+    status, summary = _j(call(base, "GET", path + "/summary", toks["auditor"]))
+    assert status == 200 and summary["chain_state"] == "UNESTABLISHED" and summary["action_counts"] == {}
     assert call(base, "POST", path, c1, {"kind": "ESTABLISH", "reason": "initial custody over http"})[0] == 400  # key
     st, a = _j(call(base, "POST", path, c1, {"kind": "ESTABLISH", "reason": "initial custody over http"},
                     {"Idempotency-Key": uuid.uuid4().hex}))
@@ -167,6 +191,10 @@ def test_custody_and_provenance_over_http(http_app, toks):
     assert st == 200 and r["state"] == "RECORDED"
     st, tl = _j(call(base, "GET", path, toks["auditor"]))
     assert st == 200 and tl["schema"] == "veritrace.custody-timeline/v1" and tl["recorded_chain"] == [aid]
+    st, summary = _j(call(base, "GET", path + "/summary", toks["auditor"]))
+    assert st == 200 and summary["chain_state"] == "OPEN" and summary["head_action_id"] == aid
+    assert summary["head_revision"] == 1 and summary["action_counts"] == {"RECORDED": 1}
+    assert call(base, "GET", path + "/summary", toks["bravo"])[0] == 404
     assert call(base, "GET", path, toks["bravo"])[0] == 404
     assert call(base, "GET", path, toks["orgadmin"])[0] == 404
     # stale predecessor over HTTP is a typed conflict

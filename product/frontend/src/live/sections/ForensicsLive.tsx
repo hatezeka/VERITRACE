@@ -540,20 +540,22 @@ function ExportHistory({ ex }: { ex: Examination }) {
   );
 }
 
-/**
- * "Examinations using this evidence" on an evidence item. No server filter by evidence id exists (BR-F0301-03), so
- * the console checks the details of at most MAX_SCAN examinations that have evidence and says how many it checked.
- */
+/** Prefer the server's scoped filter and retain a bounded read for historical backends. */
 export const MAX_SCAN = 25;
 export function ExaminationsForEvidence({ evidenceId }: { evidenceId: string }) {
   const store = useStore();
   const can = store.can('forensic.read');
   const load = useLive(can ? `forensic:by-evidence:${evidenceId}` : null, async (signal) => {
-    const list = await store.endpoints.listExaminations({ signal });
-    const candidates = list.filter((x) => x.evidence_count > 0);
+    const result = await store.endpoints.examinationsForEvidence(evidenceId, { signal });
+    if (result.evidence_filter === evidenceId) {
+      return { source: 'server' as const, hits: result.items, limitReached: result.limit_reached === true };
+    }
+    if (result.evidence_filter !== null) throw new Error('The examination filter response names a different evidence item.');
+    const candidates = result.items.filter((x) => x.evidence_count > 0);
     const scanned = candidates.slice(0, MAX_SCAN);
     const details = await Promise.all(scanned.map((x) => store.endpoints.examination(x.examination_id, { signal })));
-    return { visible: list.length, candidates: candidates.length, scanned: scanned.length, hits: details.filter((d) => d.evidence_scope.some((s) => s.evidence_id === evidenceId)) };
+    return { source: 'historical' as const, visible: result.items.length, candidates: candidates.length,
+      scanned: scanned.length, hits: details.filter((d) => d.evidence_scope.some((s) => s.evidence_id === evidenceId)) };
   });
   if (!can) return null;
   return (
@@ -561,10 +563,12 @@ export function ExaminationsForEvidence({ evidenceId }: { evidenceId: string }) 
       <LiveView uniformDenial load={load} what="examinations">
         {(r) => (
           <div className="flex flex-col gap-2 text-[13px]" data-testid="exams-for-evidence">
-            {r.hits.length === 0 ? <p className="text-ink-3">None found among the examinations checked.</p> : (
+            {r.hits.length === 0 ? <p className="text-ink-3">No matching examination found.</p> : (
               <ul className="flex flex-col gap-1">{r.hits.map((h) => <li key={h.examination_id}><a className="text-accent underline" href={forensicsHref(h.examination_id)}>{h.title}</a> · <Badge vocab={EXAMINATION_STATUS} value={h.status} /></li>)}</ul>
             )}
-            <p className="text-[12px] text-ink-3">Checked {r.scanned} of {r.candidates} examination(s) with evidence ({r.visible} visible to you).{r.scanned < r.candidates ? ' The result is partial: there is no server filter by evidence id.' : ''}</p>
+            {r.source === 'historical' ? (
+              <p className="text-[12px] text-ink-3">Checked {r.scanned} of {r.candidates} examination(s) with evidence ({r.visible} visible to you).{r.scanned < r.candidates ? ' This older server only supports a partial search.' : ''}</p>
+            ) : r.limitReached && <p className="text-[12px] text-ink-3">The server returned its maximum of 200 matches.</p>}
           </div>
         )}
       </LiveView>

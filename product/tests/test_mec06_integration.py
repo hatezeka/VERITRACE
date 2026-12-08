@@ -88,6 +88,48 @@ def test_forensic_input_is_bounded_and_tenant_scoped(tmp_path, monkeypatch):
     assert reader._read_original(tenant, {"storage_ref": reference}) == (None, "UNAVAILABLE")
 
 
+def test_vault_reads_refuse_linked_parent_directory(tmp_path):
+    store = ObjectStore(tmp_path / "vault")
+    tenant = str(uuid.uuid4())
+    data = b"regular original under synthetic fixture root"
+    writer = store.writer(128)
+    writer.write(data)
+    staged = writer.finish()
+    ref = store.commit(tenant, staged)
+    original = store.resolve(ref, tenant)
+    directory = original.parent
+    moved = directory.with_name(directory.name + "-retained")
+    directory.rename(moved)
+    directory.symlink_to(moved, target_is_directory=True)
+    with pytest.raises(StorageIntegrityError):
+        store.read_verified(ref, tenant, staged.sha256, expected_size=len(data))
+    assert ForensicService(None, store, None)._read_original(tenant, {"storage_ref": ref}) == (None, "UNAVAILABLE")
+    assert (moved / original.name).read_bytes() == data
+
+
+def test_collector_vault_forward_migration_from_tenant_signer_checkpoint(lab_env, monkeypatch):
+    from test_mec05_database import _owner_db
+    from veritrace import cli
+    from veritrace.db import migrate
+
+    conn = _owner_db(lab_env)
+    published = migrate.discover()
+    with monkeypatch.context() as stage:
+        stage.setattr(migrate, "discover", lambda: [m for m in published if m.version <= 7])
+        assert migrate.upgrade(conn) == list(range(1, 8))
+        tenant = cli.create_tenant(conn, "mec06-retained", "Retained tenant")
+    monkeypatch.setattr(migrate, "discover", lambda: [m for m in published if m.version <= 8])
+    assert migrate.upgrade(conn) == [8]
+    assert migrate.upgrade(conn) == []
+    assert str(conn.execute("SELECT vt.admin_tenant_by_slug('mec06-retained') AS id").one()["id"]) == tenant
+    state = migrate.status(conn)
+    assert state["current"] and state["applied"] == list(range(1, 9))
+    guard = conn.execute("SELECT relrowsecurity, relforcerowsecurity FROM pg_class "
+                         "WHERE oid = 'vt.collector_enrollment'::regclass").one()
+    assert all(guard.values())
+    conn.close()
+
+
 def test_forensic_reader_refuses_fifo_without_waiting(tmp_path):
     store = ObjectStore(tmp_path)
     tenant = str(uuid.uuid4())

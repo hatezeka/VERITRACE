@@ -1,0 +1,36 @@
+{
+ "schema": "veritrace.f02-01.f04-component-provenance/1",
+ "note": "Byte-identical, pinned copies of the F04 reusable AI guard and its tests. They are not modified here; a change must come from a new F04 component version. veritrace_ai.rag.guard verifies the SHA-256 before importing and fails closed on a mismatch.",
+ "source": {
+  "branch": "feature/veritrace-security-hardening",
+  "commit": "8dd8114a4f86de2c3372a22775e127b529de1d2e",
+  "components_manifest": "security/f04/COMPONENTS.json",
+  "licence": "LicenseRef-VERITRACE-Private (project-authored)"
+ },
+ "files": [
+  {
+   "path": "src/vt_f04/ai_guard.py",
+   "from": "security/f04/src/vt_f04/ai_guard.py",
+   "component": "ai_guard",
+   "version": "1.0.0",
+   "sha256": "e4df33a9b47616db69f492ee4acdac3465109b7d3368ec4bd8ddd28fad531bc1",
+   "gitBlob": "e24ef7f46e8fcc35a3d1077abdbb5cfff680fe88"
+  },
+  {
+   "path": "src/vt_f04/__init__.py",
+   "from": "security/f04/src/vt_f04/__init__.py",
+   "sha256": "2d847271fef665bd8cd4e52fb982d96826020efcd91f9fe08b09070ee917f9be",
+   "gitBlob": "9b67384c6f538941d41d48432a3f9788869f0eaf"
+  },
+  {
+   "path": "tests/f02/test_f04_ai_guard_pinned.py",
+   "from": "security/f04/tests/test_f04_ai_guard.py",
+   "sha256": "3a83cdb5931923e99ec31af76b210fb892ac15e00ccd04c5cfa4d8b1b4619708",
+   "gitBlob": "4e9afcf5dcdfb43d419e2815b3595991ac6dae9f"
+  }
+ ],
+ "not_copied": [
+  "security/f04/src/vt_f04/vault_guard.py (not used by F02; needs cryptography)",
+  "security/f04/src/vt_f04/inventory.py"
+ ]
+}

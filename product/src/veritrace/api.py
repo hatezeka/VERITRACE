@@ -26,8 +26,10 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
+from vt_admission.client import AdmissionStore
 
-from . import __version__, api_forensics, audit, logs, permissions, strictjson
+from . import __version__, api_forensics, api_soc, audit, logs, permissions, strictjson
+from .ai_inputs import VaultMLInputs
 from .config import Settings, load_settings
 from .db import migrate, pgwire
 from .db.pool import Database
@@ -66,6 +68,8 @@ class Services:
                            password=s.db_app_password.get_secret_value(), size=s.db_pool_size)
         self.store = ObjectStore(s.data_dir)
         self.keyring = Keyring(s.data_dir)
+        self.admission = AdmissionStore()
+        self.ml_inputs = VaultMLInputs(self.db, self.store, max_bytes=s.max_evidence_bytes)
         self.identity = IdentityService(self.db, session_ttl=s.session_ttl_seconds, max_failures=s.login_max_failures,
                                         lockout_seconds=s.login_lockout_seconds)
         self.evidence = EvidenceService(self.db, self.store, self.keyring)
@@ -507,6 +511,10 @@ async def list_audit(request: Request):
             chain = audit.verify_chain(t, p.tenant_id)
         for r in rows:
             r["entry_hash"] = r["entry_hash"].hex()
+            detail = r["detail"] if isinstance(r["detail"], dict) else {}
+            for key in ("purpose", "policy_version"):
+                value = detail.get(key)
+                r[key] = value if isinstance(value, str) else None
         out = {"items": rows, "chain": chain}
         if any(x is not None for x in (prefix, outcome, resource, before)) or limit != 200:
             out["next_before_seq"] = rows[-1]["seq"] if len(rows) == limit else None
@@ -529,6 +537,7 @@ async def list_users(request: Request):
 
 # ------------------------------------------------------------------ app
 def create_app(settings: Settings | None = None, *, start_worker: bool | None = None) -> Starlette:
+    from vt_mec06.http import ROUTES as collector_asset_vault_routes
     s = settings or load_settings()
 
     @asynccontextmanager
@@ -570,6 +579,8 @@ def create_app(settings: Settings | None = None, *, start_worker: bool | None = 
         Route("/api/v1/users", list_users),
         Route("/api/v1/system/health", system_health),
         *api_forensics.ROUTES,
+        *collector_asset_vault_routes,
+        *api_soc.ROUTES,
     ]
     if WEB_DIR.exists():
         api.append(Mount("/", app=StaticFiles(directory=str(WEB_DIR), html=True), name="web"))

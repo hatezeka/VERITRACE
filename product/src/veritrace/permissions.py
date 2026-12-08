@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import functools
+import hashlib
 from importlib import resources
 
 from .errors import Forbidden, NotVisible
@@ -62,6 +63,12 @@ def allowed(roles: list[str] | tuple[str, ...], operation: str) -> bool:
     cap, verbs = OPERATIONS[operation]
     grants = matrix()
     return any((role, cap, verb) in grants for role in roles for verb in verbs)
+
+
+@functools.cache
+def matrix_version() -> str:
+    snapshot = resources.files("veritrace.data").joinpath("ROLE_CAPABILITY_MATRIX.csv").read_bytes()
+    return "sha256:" + hashlib.sha256(snapshot).hexdigest()
 
 
 def operations_for(roles: list[str]) -> list[str]:

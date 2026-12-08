@@ -101,7 +101,6 @@ export const INVENTORY: readonly SectionInventory[] = [
     dependencies: [
       { owner: 'Master Engineering', requirement: 'Server-side pagination and filtering for GET /api/v1/evidence (currently fixed LIMIT 100).' },
       { owner: 'MEC06', requirement: 'Encrypted vault objects, retention and holds (PD-02).' },
-      { owner: 'Master Engineering / MEC05', requirement: 'A server filter for examinations by evidence id (BR-F0301-03); the console resolves "examinations using this evidence" over a bounded window.' },
     ],
     limitation: 'The list returns at most the 100 most recent items; filtering and paging happen in the browser over that window. Derived forensic objects are stored by MEC05 (laboratory); vault encryption at rest, retention and holds are still absent.',
     tests: ['live-console › evidence vault list, filter, detail and digests', 'live-console › evidence submission with progress, replay and conflict', 'live-console › original download is an attachment, never rendered',

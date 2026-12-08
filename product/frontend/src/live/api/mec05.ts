@@ -14,7 +14,7 @@
  *   unexpected value is shown as unrecognised, never as success.
  */
 import {
-  DecodeError, arr, bool, code, int, isoTime, json, literal, nullable, obj, opt, sha256hex, str, uuid,
+  DecodeError, arr, bool, code, int, isoTime, json, literal, nullable, obj, opt, record, sha256hex, str, uuid,
   type Decoded, type Decoder,
 } from './decode';
 
@@ -92,7 +92,11 @@ export const ExaminationCreated = v1({ ...ExaminationShape, replayed: bool });
 
 export const ExaminationListItem = obj({ examination_id: uuid, title: str, status: code, revision: int, created_at: isoTime, evidence_count: int, run_count: int });
 export type ExaminationListItem = Decoded<typeof ExaminationListItem>;
-export const ExaminationList = v1({ items: arr(ExaminationListItem, 200) });
+export const ExaminationList = v1({
+  items: arr(ExaminationListItem, 200),
+  evidence_filter: opt(uuid),
+  limit_reached: opt(bool),
+});
 
 const Observation = obj({
   observation_id: uuid, evidence_id: opt(uuid), ordinal: int, kind: code, outcome: code, value: opt(json), clock_source: opt(str),
@@ -210,6 +214,11 @@ export const CustodyTimeline = v1({
   assurance: Assurance,
 });
 export type CustodyTimeline = Decoded<typeof CustodyTimeline>;
+
+export const CustodySummary = v1({
+  evidence_id: uuid, chain_state: code, head_action_id: opt(uuid), head_revision: int,
+  action_counts: record(int),
+});
 
 /**
  * Independent custody-check report (CLI output, `python -m veritrace_verify custody-check`). It is never served by

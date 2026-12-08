@@ -24,7 +24,7 @@ from veritrace_math import jcs
 from .. import audit, permissions
 from ..errors import BadRequest, Conflict, Forbidden, NotVisible, StateNotReady, VeritraceError
 from ..provenance import ProvenanceService, now_ms, to_ms
-from ..storage import StorageIntegrityError, _open_regular
+from ..storage import StorageIntegrityError
 from . import examine as X
 
 TRANSITIONS = {("PROPOSED", "RUNNING"), ("RUNNING", "PAUSED"), ("PAUSED", "RUNNING"), ("RUNNING", "COMPLETED"),
@@ -175,7 +175,8 @@ class ForensicService:
                 active = t.one("SELECT count(*) AS n FROM vt.forensic_assignment WHERE examination_id = $1 "
                                "AND revoked_at IS NULL", examination_id)["n"]
                 if active <= 1:
-                    raise _Denied(Conflict("an examination keeps at least one assigned examiner"), "LAST_EXAMINER",
+                    raise _Denied(Conflict("an examination keeps at least one assigned examiner",
+                                           detail={"reason": "LAST_EXAMINER"}), "LAST_EXAMINER",
                                   "forensic_examination", examination_id)
                 t.run("UPDATE vt.forensic_assignment SET revoked_by = $3, revoked_at = now() WHERE examination_id = $1 "
                       "AND principal_id = $2 AND revoked_at IS NULL", examination_id, str(target["principal_id"]),
@@ -264,7 +265,7 @@ class ForensicService:
     def _read_original(self, tenant_id: str, ev: dict) -> tuple[bytes | None, str | None]:
         limit = X.STAT_BYTES * 8
         try:
-            with _open_regular(self.store.resolve(ev["storage_ref"], tenant_id)) as original:
+            with self.store.open_original(ev["storage_ref"], tenant_id) as original:
                 data = original.read(limit + 1)
         except FileNotFoundError:
             return None, "MISSING"
@@ -714,16 +715,19 @@ class ForensicService:
             "lifecycle_history": history, "disclaimer": DISCLAIMER,
         })
 
-    def list(self, p) -> list[dict]:
+    def list(self, p, *, evidence_id: str | None = None) -> list[dict]:
         with self.db.tenant_tx(p.tenant_id) as t:
             sees_all = permissions.allowed(p.roles, "forensic.review") or permissions.allowed(p.roles,
                                                                                                "forensic.read_any")
             rows = t.q("SELECT e.examination_id, e.title, e.status, e.revision, e.created_at, "
                        "(SELECT count(*) FROM vt.forensic_scope_item s WHERE s.examination_id = e.examination_id) AS "
                        "evidence_count, (SELECT count(*) FROM vt.forensic_run r WHERE r.examination_id = e.examination_id) "
-                       "AS run_count FROM vt.forensic_examination e WHERE $1 OR EXISTS (SELECT 1 FROM "
+                       "AS run_count FROM vt.forensic_examination e WHERE ($1 OR EXISTS (SELECT 1 FROM "
                        "vt.forensic_assignment a WHERE a.examination_id = e.examination_id AND a.principal_id = $2 "
-                       "AND a.revoked_at IS NULL) ORDER BY e.created_at DESC LIMIT 200", sees_all, p.principal_id)
+                       "AND a.revoked_at IS NULL)) AND ($3::uuid IS NULL OR EXISTS (SELECT 1 FROM "
+                       "vt.forensic_scope_item s WHERE s.examination_id = e.examination_id AND s.evidence_id = $3)) "
+                       "ORDER BY e.created_at DESC, e.examination_id DESC LIMIT 200",
+                       sees_all, p.principal_id, evidence_id)
         return _jsonable(rows)
 
     def run_detail(self, p, examination_id: str, run_id: str) -> dict:

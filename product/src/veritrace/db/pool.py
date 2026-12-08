@@ -25,14 +25,17 @@ class Tx:
     def __init__(self, conn: pgwire.Connection):
         self._conn = conn
 
+    def execute(self, sql: str, params: Sequence[Any] = ()):
+        return self._conn.execute(sql, params)
+
     def q(self, sql: str, *params: Any) -> list[dict[str, Any]]:
-        return self._conn.execute(sql, params).dicts()
+        return self.execute(sql, params).dicts()
 
     def one(self, sql: str, *params: Any) -> dict[str, Any] | None:
-        return self._conn.execute(sql, params).one()
+        return self.execute(sql, params).one()
 
     def run(self, sql: str, *params: Any) -> int:
-        return self._conn.execute(sql, params).rowcount
+        return self.execute(sql, params).rowcount
 
 
 class Database:

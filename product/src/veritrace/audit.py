@@ -29,8 +29,13 @@ def _entry(seq: int, tenant_id: Any, occurred_at: dt.datetime, principal_id: Any
 
 
 def append(t, *, tenant_id, principal_id, action: str, resource_type: str | None, resource_id: str | None,
-           outcome: str, correlation_id: str, detail: dict | None = None) -> None:
-    detail = detail or {}
+           outcome: str, correlation_id: str, detail: dict | None = None, purpose: str | None = None,
+           policy_version: str | None = None) -> None:
+    detail = dict(detail or {})
+    if purpose is not None:
+        detail["purpose"] = purpose
+    if policy_version is not None:
+        detail["policy_version"] = policy_version
     occurred_at = dt.datetime.now(dt.timezone.utc)
     if tenant_id is None:
         seq, prev = 0, GENESIS

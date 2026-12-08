@@ -407,6 +407,23 @@ class CustodyService:
                 raise NotVisible()
             return self._action_view(t, action_id)
 
+    def summary(self, p, evidence_id: str) -> dict:
+        """Return one evidence item's current custody counters without loading its action history."""
+        evidence_id = self._uuid(evidence_id)
+        with self.db.tenant_tx(p.tenant_id, isolation="REPEATABLE READ") as t:
+            evidence = t.one("SELECT c.head_action_id, c.head_revision, c.closed FROM vt.evidence e "
+                             "LEFT JOIN vt.custody_chain c ON c.tenant_id = e.tenant_id AND c.evidence_id = e.evidence_id "
+                             "WHERE e.evidence_id = $1", evidence_id)
+            if evidence is None:
+                raise NotVisible()
+            rows = t.q("SELECT state, count(*) AS n FROM vt.custody_action "
+                       "WHERE evidence_id = $1 GROUP BY state ORDER BY state", evidence_id)
+        head = evidence["head_action_id"]
+        state = "CLOSED" if evidence["closed"] else "OPEN" if head else "UNESTABLISHED"
+        return {"evidence_id": evidence_id, "chain_state": state, "head_action_id": str(head) if head else None,
+                "head_revision": evidence["head_revision"] or 0,
+                "action_counts": {row["state"]: row["n"] for row in rows}}
+
     def timeline(self, p, evidence_id: str) -> dict:
         """Historical custody reconstruction: every action (including refused, rejected and disputed ones), the
         recorded chain walked from the head through predecessors, holders over time and open conflicts."""

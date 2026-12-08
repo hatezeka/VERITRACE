@@ -16,24 +16,32 @@ The first integrated, runnable VERITRACE product. It is part of the full Master 
 | Audit and operations | M23, M24, SM-14 | Hash-chained append-only audit, fenced leases with recovery, live readiness, System Health |
 | Console | DASH-01 to DASH-16 | All 16 sections present: 6 live, 3 partial, 7 labelled not connected (no fictional data) |
 
-## Quick start (Linux, PostgreSQL 16, Python 3.12+)
+## Quick start (Linux x86-64, PostgreSQL 16, CPython 3.12)
+
+Use a new directory for the synthetic fixture. The runtime and test locks have been qualified using an offline, hash-checked wheel installation.
 
 ```bash
 cd product
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --require-hashes --only-binary :all: -r requirements.lock -r requirements-test.lock
+export LAB_DIR="$(mktemp -d)"
 scripts/lab-up.sh fresh --double        # cluster, DB, migrations, keys, two tenants, TEST DOUBLE, app on 127.0.0.1:8780
 ```
 
-Generated credentials are written to `/var/tmp/veritrace-lab/credentials.json` (mode 0600). Open `http://127.0.0.1:8780/` and sign in to `lab-alpha` as `forensic` (submit), `custodian` (register, package, verify), `orgadmin` (approve) or `auditor` (audit, health).
+Generated credentials are written to `$LAB_DIR/credentials.json` (mode 0600). Open `http://127.0.0.1:8780/` and sign in to `lab-alpha` as `forensic` (submit), `custodian` (register, package, verify), `orgadmin` (approve) or `auditor` (audit, health).
 
 ```bash
-python3 scripts/e2e_workflow.py --credentials /var/tmp/veritrace-lab/credentials.json \
-  --trust /var/tmp/veritrace-lab/trust.json --out /tmp/e2e --registry-control http://127.0.0.1:26061
+python3 scripts/e2e_workflow.py --credentials "$LAB_DIR/credentials.json" \
+  --trust "$LAB_DIR/trust.json" --out "$LAB_DIR/e2e" --registry-control http://127.0.0.1:26061
 ```
 
 ```bash
-PYTHONPATH=src python3 -m pytest -q tests                      # 153 tests (real PostgreSQL + TEST DOUBLE)
-node tests/ui/console_walkthrough.mjs /var/tmp/veritrace-lab/credentials.json /tmp/ui   # Playwright + Chrome
+PYTHONPATH=src python3 -m pytest -q tests
+node tests/ui/console_walkthrough.mjs "$LAB_DIR/credentials.json" "$LAB_DIR/ui"
 ```
+
+The fresh fixture creates the restricted `veritrace_admission_worker` role used by migration 0010. An existing database needs that role provisioned by its operator before migration. The admission coordinator starts with empty quotas.
 
 ## Genuine Compellio laboratory
 

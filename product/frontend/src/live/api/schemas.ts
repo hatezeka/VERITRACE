@@ -357,6 +357,8 @@ export const AuditEntry = obj({
   outcome: code,
   correlation_id: opt(str),
   detail: opt(json),
+  purpose: opt(str),
+  policy_version: opt(str),
   entry_hash: sha256hex,
 });
 export type AuditEntry = Decoded<typeof AuditEntry>;

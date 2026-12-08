@@ -34,6 +34,7 @@ CHECKPOINT_SCHEMA = "veritrace-lab.chain-checkpoint/v0"
 _SOURCE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 _REPLAY = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 _MEDIA = re.compile(r"^[a-z0-9!#$&^_.+-]{1,63}/[a-z0-9!#$&^_.+-]{1,63}$")
+_STREAM = re.compile(r"[A-Za-z0-9._:-]{1,64}")
 
 
 @dataclass
@@ -43,6 +44,8 @@ class IntakeRequest:
     media_type: str
     original_name: str | None
     acquired_at: dt.datetime | None
+    stream_id: str = "default"
+    epoch: int = 1
 
     def validate(self) -> None:
         if not _SOURCE.match(self.source_id):
@@ -54,6 +57,9 @@ class IntakeRequest:
         if self.original_name is not None and (len(self.original_name) > 255 or any(
                 ord(c) < 0x20 or c in "/\\" for c in self.original_name)):
             raise BadRequest("original_name is invalid")
+        if not isinstance(self.stream_id, str) or not _STREAM.fullmatch(self.stream_id) or \
+                type(self.epoch) is not int or not 1 <= self.epoch <= 2 ** 31 - 1:
+            raise BadRequest("stream_id or epoch is invalid")
 
 
 def _receipt(row: dict, *, replayed: bool) -> dict:
@@ -116,10 +122,11 @@ class EvidenceService:
                       intake_id, principal.tenant_id, req.source_id, req.replay_key, principal.principal_id,
                       staged.sha256, staged.size, evidence_id, received_at)
                 t.run("INSERT INTO vt.evidence (evidence_id, tenant_id, intake_id, source_id, media_type, original_name,"
-                      " raw_sha256, size_bytes, storage_ref, acquired_at, received_at, created_by, state) "
-                      "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'DURABLE')",
+                      " raw_sha256, size_bytes, storage_ref, acquired_at, received_at, created_by, state, stream_id, "
+                      "epoch) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'DURABLE',$13,$14)",
                       evidence_id, principal.tenant_id, intake_id, req.source_id, req.media_type, req.original_name,
-                      staged.sha256, staged.size, storage_ref, req.acquired_at, received_at, principal.principal_id)
+                      staged.sha256, staged.size, storage_ref, req.acquired_at, received_at, principal.principal_id,
+                      req.stream_id, req.epoch)
                 t.run("INSERT INTO vt.work (work_id, tenant_id, kind, subject_id, state) "
                       "VALUES ($1,$2,'SEAL_EVIDENCE',$3,'QUEUED')", work_id, principal.tenant_id, evidence_id)
                 audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,

@@ -62,6 +62,7 @@ export const ROUTES = [
   { key: 'provenance.consistency', method: 'GET', path: '/provenance/consistency', operation: 'provenance.read' },
   { key: 'custody.propose', method: 'POST', path: '/evidence/{evidence_id}/custody', operation: 'custody.request' },
   { key: 'custody.timeline', method: 'GET', path: '/evidence/{evidence_id}/custody', operation: 'custody.read' },
+  { key: 'custody.summary', method: 'GET', path: '/evidence/{evidence_id}/custody/summary', operation: 'custody.read' },
   { key: 'custody.pending', method: 'GET', path: '/custody/actions', operation: 'custody.read' },
   { key: 'custody.action', method: 'GET', path: '/custody/actions/{aid}', operation: 'custody.read' },
   { key: 'custody.decide', method: 'POST', path: '/custody/actions/{aid}/decision', operation: 'custody.approve' },
@@ -70,7 +71,7 @@ export const ROUTES = [
   { key: 'custody.challenge', method: 'POST', path: '/custody/actions/{aid}/challenge', operation: 'custody.approve' },
 ] as const;
 /** Number of routes defined in each backend module (checked against the source in inventory.test.ts). */
-export const ROUTE_SOURCES = { 'api.py': 22, 'api_forensics.py': 30 } as const;
+export const ROUTE_SOURCES = { 'api.py': 22, 'api_forensics.py': 31 } as const;
 export const isMec05Route = (key: RouteKey): boolean => ROUTES.findIndex((r) => r.key === key) >= ROUTE_SOURCES['api.py'];
 export type RouteKey = (typeof ROUTES)[number]['key'];
 
@@ -124,6 +125,8 @@ export function createEndpoints(api: ApiClient) {
 
     // ---------------------------------------------------------------- MEC05 forensics (IF-11)
     listExaminations: (o?: RequestOptions) => api.get('/forensics/examinations', M.ExaminationList, o).then((r) => r.items),
+    examinationsForEvidence: (evidenceId: string, o?: RequestOptions) =>
+      api.get('/forensics/examinations', M.ExaminationList, { ...o, query: { ...o?.query, evidence_id: evidenceId } }),
     examination: (eid: string, o?: RequestOptions) => api.get(`/forensics/examinations/${id(eid)}`, M.ExaminationDetail, o),
     /** Idempotency-Key is required: the caller generates one per form instance and keeps it on retry. */
     createExamination: (body: { title: string; purpose: string }, idempotencyKey: string, o: RequestOptions = {}) =>
@@ -170,6 +173,8 @@ export function createEndpoints(api: ApiClient) {
 
     // ---------------------------------------------------------------- MEC05 custody (IF-13)
     custodyTimeline: (evidenceId: string, o?: RequestOptions) => api.get(`/evidence/${id(evidenceId)}/custody`, M.CustodyTimeline, o),
+    custodySummary: (evidenceId: string, o?: RequestOptions) =>
+      api.get(`/evidence/${id(evidenceId)}/custody/summary`, M.CustodySummary, o),
     proposeCustody: (evidenceId: string, body: CustodyProposal, idempotencyKey: string, o: RequestOptions = {}) =>
       api.post(`/evidence/${id(evidenceId)}/custody`, body, M.CustodyActionResponse, { ...o, headers: { ...o.headers, 'Idempotency-Key': idemKey(idempotencyKey) } }),
     openCustodyActions: (o?: RequestOptions) => api.get('/custody/actions', M.CustodyActionList, o).then((r) => r.items),
