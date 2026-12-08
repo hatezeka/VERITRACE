@@ -1,0 +1,68 @@
+# VERITRACE API - F04 DEPLOYMENT HARDENING CANDIDATE (not a production approval).
+# Status: candidate only. Validated with `systemd-analyze verify` and `systemd-analyze security` in the F04
+# cloud workspace; never started on the developer's machine or the genuine Linux laboratory.
+# Paths are placeholders for an operator-approved layout. Secrets come only from the EnvironmentFile (0600).
+[Unit]
+Description=VERITRACE API (isolated-laboratory profile, F04 hardening candidate)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=veritrace
+Group=veritrace
+WorkingDirectory=/opt/veritrace/product
+EnvironmentFile=/etc/veritrace/veritrace.env
+# F04-APP-03: bound glibc malloc arenas so freed 32 MiB scrypt buffers are reused (measured: 993 MiB growth at
+# 32 concurrent logins on the baseline, 161 MiB with the candidate bound and two arenas).
+Environment=MALLOC_ARENA_MAX=2
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONPATH=/opt/veritrace/product/src
+ExecStart=/usr/bin/python3 -I -m uvicorn --factory veritrace.api:create_app --host 127.0.0.1 --port 8780 --no-server-header --limit-concurrency 64 --timeout-keep-alive 5
+UMask=0077
+Restart=on-failure
+RestartSec=5
+
+# Filesystem
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/veritrace
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RemoveIPC=true
+
+# Privileges
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+RestrictNamespaces=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @mount @debug @cpu-emulation @obsolete @raw-io @reboot @swap
+SystemCallErrorNumber=EPERM
+
+# Network: loopback only (TLS terminates at the reverse proxy; PostgreSQL and the Registry are loopback)
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+# Resource limits
+MemoryMax=1536M
+TasksMax=256
+LimitNOFILE=4096
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

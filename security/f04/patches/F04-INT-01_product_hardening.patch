@@ -1,0 +1,429 @@
+diff --git a/product/src/veritrace/api.py b/product/src/veritrace/api.py
+index e40af27..c697dfd 100644
+--- a/product/src/veritrace/api.py
++++ b/product/src/veritrace/api.py
+@@ -27,11 +27,12 @@ from starlette.responses import JSONResponse, Response
+ from starlette.routing import Mount, Route
+ from starlette.staticfiles import StaticFiles
+ 
+-from . import __version__, audit, logs, permissions
++from . import __version__, audit, logs, permissions, strictjson
+ from .config import Settings, load_settings
+ from .db import migrate, pgwire
+ from .db.pool import Database
+-from .errors import BadRequest, DependencyUnavailable, NotVisible, PayloadTooLarge, VeritraceError
++from .errors import (BadRequest, DependencyUnavailable, NotVisible, PayloadTooLarge, UnsupportedMediaType,
++                     VeritraceError)
+ from .evidence import EvidenceService, IntakeRequest
+ from .identity import IdentityService
+ from .keys import Keyring
+@@ -114,7 +115,7 @@ class Envelope(BaseHTTPMiddleware):
+ def _error_response(e: VeritraceError, cid: str) -> J:
+     body = {"error": {"code": e.code, "message": e.message, "correlation_id": cid}}
+     safe_detail = {k: v for k, v in e.detail.items() if k in (
+-        "max_bytes", "quarantined_intake_id", "original_evidence_id", "dependency")}
++        "max_bytes", "quarantined_intake_id", "original_evidence_id", "dependency", "reason")}
+     if safe_detail:
+         body["error"]["detail"] = safe_detail
+     headers = {"WWW-Authenticate": "Bearer"} if e.status == 401 else None
+@@ -133,18 +134,25 @@ async def principal(request: Request):
+ 
+ 
+ async def json_body(request: Request, limit: int = 16 * 1024) -> dict:
+-    body = b""
++    """F04 (F04-APP-04/05): bounded, media-type-checked, strict JSON object body."""
++    declared = request.headers.get("content-length")
++    if declared and declared.isdigit() and int(declared) > limit:
++        raise PayloadTooLarge(detail={"max_bytes": limit})
++    chunks, size = [], 0
+     async for chunk in request.stream():
+-        body += chunk
+-        if len(body) > limit:
++        size += len(chunk)
++        if size > limit:
+             raise PayloadTooLarge(detail={"max_bytes": limit})
++        chunks.append(chunk)
++    body = b"".join(chunks)
++    if not body:
++        return {}
++    if not strictjson.is_json_media_type(request.headers.get("content-type")):
++        raise UnsupportedMediaType("Content-Type must be application/json.")
+     try:
+-        value = json.loads(body or b"{}")
+-    except ValueError as e:
+-        raise BadRequest("Body must be JSON.") from e
+-    if not isinstance(value, dict):
+-        raise BadRequest("Body must be a JSON object.")
+-    return value
++        return strictjson.loads_object(body)
++    except strictjson.StrictJSONError as e:
++        raise BadRequest("Body must be a single strict JSON object.", detail={"reason": e.reason}) from e
+ 
+ 
+ def _uuid(value: str) -> str:
+diff --git a/product/src/veritrace/errors.py b/product/src/veritrace/errors.py
+index 516fd44..eeb9387 100644
+--- a/product/src/veritrace/errors.py
++++ b/product/src/veritrace/errors.py
+@@ -42,6 +42,10 @@ class PayloadTooLarge(VeritraceError):
+     status, code, public_message = 413, "PAYLOAD_TOO_LARGE", "The evidence exceeds the configured size bound."
+ 
+ 
++class UnsupportedMediaType(VeritraceError):
++    status, code, public_message = 415, "UNSUPPORTED_MEDIA_TYPE", "The request media type is not supported."
++
++
+ class RateLimited(VeritraceError):
+     status, code, public_message = 429, "RATE_LIMITED", "Too many attempts; try again later."
+ 
+diff --git a/product/src/veritrace/identity.py b/product/src/veritrace/identity.py
+index 90bf4f2..34aa910 100644
+--- a/product/src/veritrace/identity.py
++++ b/product/src/veritrace/identity.py
+@@ -21,6 +21,7 @@ import secrets
+ import threading
+ import time
+ import uuid
++from collections import OrderedDict, deque
+ from dataclasses import dataclass, field
+ 
+ from . import audit
+@@ -74,26 +75,89 @@ class Principal:
+     expires_at: dt.datetime
+ 
+ 
++# F04-APP-03: each scrypt verification allocates 128*r*n = 32 MiB and runs outside the GIL, so concurrent
++# unauthenticated logins scale memory linearly with the request thread pool. Verification is bounded to
++# HASH_CONCURRENCY at a time; a caller that cannot obtain a slot within HASH_SLOT_WAIT_SECONDS is refused (429).
++HASH_CONCURRENCY = 4
++HASH_SLOT_WAIT_SECONDS = 10.0
++_HASH_SLOTS = threading.BoundedSemaphore(HASH_CONCURRENCY)
++
++
++def _bounded_verify(password: str, encoded: str | None) -> bool:
++    if not _HASH_SLOTS.acquire(timeout=HASH_SLOT_WAIT_SECONDS):
++        raise RateLimited()
++    try:
++        return verify_password(password, encoded)
++    finally:
++        _HASH_SLOTS.release()
++
++
++def throttle_key(tenant_slug: str, username: str) -> bytes:
++    """Fixed-size key (32 bytes) whatever the submitted lengths; the pair is length-prefixed, so no
++    two distinct (tenant, username) pairs share a key."""
++    t, u = tenant_slug.encode("utf-8", "surrogatepass"), username.encode("utf-8", "surrogatepass")
++    return hashlib.sha256(len(t).to_bytes(4, "big") + t + u).digest()
++
++
+ @dataclass
+ class _Throttle:
+-    failures: dict[tuple[str, str], list[float]] = field(default_factory=dict)
++    """Failed-login limiter (F04-APP-01, F04-APP-02).
++
++    * ``acquire`` counts the attempt as in flight *before* the password is checked, under the same lock
++      that reads the failure count. N concurrent attempts can no longer all pass a check that only
++      counted completed failures (baseline: 20 of 20 concurrent guesses were evaluated with a limit of 5).
++    * State is bounded: expired windows are pruned and at most ``max_keys`` keys are kept. Eviction
++      removes the least recently failed key. ``max_keys`` is sized above the number of keys the bounded
++      verification rate can create within one window, so a live key is not evicted in practice; the
++      remaining limitation is recorded in the F04 report.
++    """
++
++    max_keys: int = 65536
++    failures: "OrderedDict[bytes, deque[float]]" = field(default_factory=OrderedDict)
++    inflight: dict[bytes, int] = field(default_factory=dict)
+     lock: threading.Lock = field(default_factory=threading.Lock)
+ 
+-    def check(self, key: tuple[str, str], limit: int, window: int) -> None:
++    def _recent(self, key: bytes, now: float, window: float) -> deque | None:
++        q = self.failures.get(key)
++        if q is None:
++            return None
++        while q and now - q[0] >= window:
++            q.popleft()
++        if not q:
++            del self.failures[key]
++            return None
++        return q
++
++    def acquire(self, key: bytes, limit: int, window: float) -> None:
+         now = time.monotonic()
+         with self.lock:
+-            recent = [t for t in self.failures.get(key, []) if now - t < window]
+-            self.failures[key] = recent
+-            if len(recent) >= limit:
++            q = self._recent(key, now, window)
++            if (len(q) if q else 0) + self.inflight.get(key, 0) >= limit:
+                 raise RateLimited()
++            self.inflight[key] = self.inflight.get(key, 0) + 1
+ 
+-    def fail(self, key: tuple[str, str]) -> None:
++    def release(self, key: bytes, *, failed: bool, limit: int, window: float) -> None:
++        now = time.monotonic()
+         with self.lock:
+-            self.failures.setdefault(key, []).append(time.monotonic())
+-
+-    def clear(self, key: tuple[str, str]) -> None:
++            n = self.inflight.get(key, 0) - 1
++            if n > 0:
++                self.inflight[key] = n
++            else:
++                self.inflight.pop(key, None)
++            if not failed:
++                self.failures.pop(key, None)
++                return
++            q = self._recent(key, now, window)
++            if q is None:
++                q = self.failures[key] = deque(maxlen=max(limit, 1))
++            q.append(now)
++            self.failures.move_to_end(key)
++            while len(self.failures) > self.max_keys:
++                self.failures.popitem(last=False)
++
++    def tracked_keys(self) -> int:
+         with self.lock:
+-            self.failures.pop(key, None)
++            return len(self.failures)
+ 
+ 
+ class IdentityService:
+@@ -105,15 +169,22 @@ class IdentityService:
+         self._throttle = _Throttle()
+ 
+     def login(self, tenant_slug: str, username: str, password: str, *, correlation_id: str) -> tuple[str, Principal]:
+-        key = (tenant_slug, username)
+-        self._throttle.check(key, self.max_failures, self.lockout_seconds)
+-        with self.db.tx() as t:
+-            row = t.one("SELECT * FROM vt.auth_login_lookup($1, $2)", tenant_slug, username)
+-        ok = verify_password(password, row["password_hash"] if row else None)
+-        active = bool(row) and row["principal_state"] == "ACTIVE" and row["tenant_state"] == "ACTIVE" \
+-            and row["membership_state"] == "ACTIVE" and bool(row["roles"])
+-        if not (ok and active):
+-            self._throttle.fail(key)
++        key = throttle_key(tenant_slug, username)
++        self._throttle.acquire(key, self.max_failures, self.lockout_seconds)
++        failed = True
++        try:
++            with self.db.tx() as t:
++                row = t.one("SELECT * FROM vt.auth_login_lookup($1, $2)", tenant_slug, username)
++            ok = _bounded_verify(password, row["password_hash"] if row else None)
++            active = bool(row) and row["principal_state"] == "ACTIVE" and row["tenant_state"] == "ACTIVE" \
++                and row["membership_state"] == "ACTIVE" and bool(row["roles"])
++            failed = not (ok and active)
++        except BaseException:
++            failed = False  # an overload refusal or dependency fault is not evidence of a wrong password
++            raise
++        finally:
++            self._throttle.release(key, failed=failed, limit=self.max_failures, window=self.lockout_seconds)
++        if failed:
+             tenant_id = row["tenant_id"] if row else None
+             with self.db.tx(tenant_id=tenant_id) as t:
+                 audit.append(t, tenant_id=tenant_id, principal_id=row["principal_id"] if row else None,
+@@ -121,7 +192,6 @@ class IdentityService:
+                              correlation_id=correlation_id,
+                              detail={"reason": "invalid_credentials_or_inactive"})
+             raise Unauthenticated("Invalid credentials.")
+-        self._throttle.clear(key)
+         token = TOKEN_PREFIX + secrets.token_urlsafe(32)
+         session_id = str(uuid.uuid4())
+         expires = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=self.session_ttl)
+diff --git a/product/src/veritrace/storage.py b/product/src/veritrace/storage.py
+index 88679b5..50180a6 100644
+--- a/product/src/veritrace/storage.py
++++ b/product/src/veritrace/storage.py
+@@ -14,6 +14,7 @@ from __future__ import annotations
+ import hashlib
+ import os
+ import re
++import stat
+ import uuid
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -42,8 +43,9 @@ class StagingWriter:
+         self.store = store
+         self.max_bytes = max_bytes
+         self.path = store.staging / f"{uuid.uuid4()}.part"
+-        self._fh = open(self.path, "xb")
+-        os.chmod(self.path, 0o600)
++        # F04-VLT-02: created exclusively with mode 0600 (no umask window, never through a symlink).
++        fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
++        self._fh = os.fdopen(fd, "wb")
+         self._h = hashlib.sha256()
+         self.size = 0
+ 
+@@ -67,9 +69,27 @@ class StagingWriter:
+         self.path.unlink(missing_ok=True)
+ 
+ 
++def _open_regular(path: Path):
++    """F04-VLT-01: open a vault object for reading without following a symbolic link at the final path
++    component, and only if it is a regular file. A planted link or special file is an integrity failure.
++    O_NONBLOCK keeps a planted FIFO from blocking the open (it has no effect on regular files) and is
++    cleared once the descriptor is known to be a regular file."""
++    try:
++        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
++    except OSError as e:
++        if e.errno == getattr(os, "ELOOP", 40):
++            raise StorageIntegrityError(detail={"reason": "symbolic link"}) from e
++        raise
++    if not stat.S_ISREG(os.fstat(fd).st_mode):
++        os.close(fd)
++        raise StorageIntegrityError(detail={"reason": "not a regular file"})
++    os.set_blocking(fd, True)
++    return os.fdopen(fd, "rb")
++
++
+ def _hash_file(path: Path) -> tuple[bytes, int]:
+     h, n = hashlib.sha256(), 0
+-    with open(path, "rb") as fh:
++    with _open_regular(path) as fh:
+         while chunk := fh.read(1 << 20):
+             h.update(chunk)
+             n += len(chunk)
+@@ -119,14 +139,15 @@ class ObjectStore:
+         return self._object_path(m.group(1), m.group(2))
+ 
+     def read_verified(self, ref: str, tenant_id: str, expected_sha256: bytes) -> bytes:
+-        data = self.resolve(ref, tenant_id).read_bytes()
++        with _open_regular(self.resolve(ref, tenant_id)) as fh:
++            data = fh.read()
+         if hashlib.sha256(data).digest() != expected_sha256:
+             raise StorageIntegrityError(detail={"ref": ref})
+         return data
+ 
+     def verify(self, ref: str, tenant_id: str, expected_sha256: bytes, expected_size: int) -> bool:
+         path = self.resolve(ref, tenant_id)
+-        if not path.exists():
++        if not os.path.lexists(path):
+             return False
+         digest, size = _hash_file(path)
+         return digest == expected_sha256 and size == expected_size
+diff --git a/product/src/veritrace/strictjson.py b/product/src/veritrace/strictjson.py
+new file mode 100644
+index 0000000..02023cd
+--- /dev/null
++++ b/product/src/veritrace/strictjson.py
+@@ -0,0 +1,122 @@
++"""Strict JSON request-body parsing (F04 / SC-09, CAP input validation).
++
++Python's ``json`` module accepts inputs that two conforming parsers can read differently, or that
++no RFC 8259 parser should accept. For request bodies the API therefore rejects, with 400:
++
++* duplicate object member names (``{"tenant":"a","tenant":"b"}``: last-wins is parser specific);
++* ``NaN``, ``Infinity`` and ``-Infinity``, and numbers that overflow to a non-finite float;
++* integers with more than ``MAX_INT_DIGITS`` digits;
++* a UTF-8 byte order mark, invalid UTF-8, and lone UTF-16 surrogates in strings (``"\\ud800"``);
++* nesting deeper than ``MAX_DEPTH``.
++
++The mathematical engines keep their own strict JCS parser (``veritrace_math.jcs.parse_strict``); this
++module does not change it and is not used for manifests or Registry bodies.
++"""
++
++from __future__ import annotations
++
++import json
++import math
++from typing import Any
++
++MAX_DEPTH = 32
++MAX_INT_DIGITS = 20
++
++
++class StrictJSONError(ValueError):
++    """The body is not acceptable JSON. ``reason`` is a stable, non-revealing code."""
++
++    def __init__(self, reason: str):
++        super().__init__(reason)
++        self.reason = reason
++
++
++def _pairs(pairs: list[tuple[str, Any]]) -> dict:
++    out: dict = {}
++    for k, v in pairs:
++        if k in out:
++            raise StrictJSONError("DUPLICATE_KEY")
++        out[k] = v
++    return out
++
++
++def _constant(name: str):
++    raise StrictJSONError("NON_FINITE_NUMBER")
++
++
++def _float(text: str) -> float:
++    value = float(text)
++    if not math.isfinite(value):
++        raise StrictJSONError("NON_FINITE_NUMBER")
++    return value
++
++
++def _int(text: str) -> int:
++    if len(text.lstrip("-")) > MAX_INT_DIGITS:
++        raise StrictJSONError("INTEGER_TOO_LARGE")
++    return int(text)
++
++
++def _check(value: Any, max_depth: int) -> None:
++    """Iterative depth and string check (no recursion, so no RecursionError on hostile input)."""
++    stack = [(value, 1)]
++    while stack:
++        v, depth = stack.pop()
++        if isinstance(v, (dict, list)):
++            if depth > max_depth:
++                raise StrictJSONError("TOO_DEEP")
++            items = v.items() if isinstance(v, dict) else enumerate(v)
++            for k, child in items:
++                if isinstance(k, str):
++                    _check_str(k)
++                stack.append((child, depth + 1))
++        elif isinstance(v, str):
++            _check_str(v)
++
++
++def _check_str(s: str) -> None:
++    try:
++        s.encode("utf-8", "strict")
++    except UnicodeEncodeError as e:  # lone surrogate from a \\uD8xx escape
++        raise StrictJSONError("INVALID_UNICODE") from e
++
++
++def loads(body: bytes, *, max_depth: int = MAX_DEPTH) -> Any:
++    if body.startswith(b"\xef\xbb\xbf"):
++        raise StrictJSONError("BYTE_ORDER_MARK")
++    try:
++        text = body.decode("utf-8", "strict")
++    except UnicodeDecodeError as e:
++        raise StrictJSONError("INVALID_UTF8") from e
++    try:
++        value = json.loads(text, object_pairs_hook=_pairs, parse_constant=_constant, parse_float=_float,
++                           parse_int=_int)
++    except StrictJSONError:
++        raise
++    except (ValueError, RecursionError) as e:
++        raise StrictJSONError("MALFORMED") from e
++    _check(value, max_depth)
++    return value
++
++
++def loads_object(body: bytes, *, max_depth: int = MAX_DEPTH) -> dict:
++    value = loads(body, max_depth=max_depth)
++    if not isinstance(value, dict):
++        raise StrictJSONError("NOT_AN_OBJECT")
++    return value
++
++
++def is_json_media_type(content_type: str | None) -> bool:
++    """``application/json`` with no parameter, or with ``charset=utf-8`` only."""
++    if not content_type:
++        return False
++    parts = [p.strip() for p in content_type.split(";")]
++    if parts[0].lower() != "application/json":
++        return False
++    for p in parts[1:]:
++        if not p:
++            continue
++        name, _, val = p.partition("=")
++        if name.strip().lower() != "charset" or val.strip().strip('"').lower() != "utf-8":
++            return False
++    return True

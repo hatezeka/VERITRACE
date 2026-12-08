@@ -1,0 +1,37 @@
+{
+  "schema": "veritrace.f04.components/v1",
+  "licence": "LicenseRef-VERITRACE-Private (project-authored; no third-party code vendored)",
+  "activation": "NONE. No product module imports vt_f04. Integration requires the owning package's decision and the contract in docs/security/F04/F04_COMPONENT_INTEGRATION_CONTRACTS.md.",
+  "components": {
+    "ai_guard": {
+      "version": "1.0.0",
+      "file": "src/vt_f04/ai_guard.py",
+      "sha256": "e4df33a9b47616db69f492ee4acdac3465109b7d3368ec4bd8ddd28fad531bc1",
+      "tests": "tests/test_f04_ai_guard.py",
+      "intended_owner": "F02 / M20 LLM-RAG",
+      "controls": "SC-15, SC-04, SC-08",
+      "restrictions": [
+        "Heuristic injection indicators; prompt injection is not eliminated."
+      ]
+    },
+    "vault_guard": {
+      "version": "1.0.0",
+      "file": "src/vt_f04/vault_guard.py",
+      "sha256": "593ef6db89eb853eece973b3931284c6e38c9169a1ad810276d139485d6ad671",
+      "tests": "tests/test_f04_vault_archive.py",
+      "intended_owner": "MEC06 Evidence Vault / Master Engineering",
+      "controls": "SC-09, SC-06 (candidate only)",
+      "restrictions": [
+        "EnvelopeCipher is an encryption-at-rest CANDIDATE: no key lifecycle; BLOCKED on PD-04; must not be described or used as production protection."
+      ]
+    },
+    "inventory": {
+      "version": "1.0.0",
+      "file": "src/vt_f04/inventory.py",
+      "sha256": "a46b43d50614bf9d1cdaabb4a15025aa444fe8bc7f00e4b1d92d3f8f679baa7b",
+      "tests": "tools/build_inventory.py (byte-reproducible output)",
+      "intended_owner": "Master Engineering / P10 / P35",
+      "controls": "SC-13"
+    }
+  }
+}
