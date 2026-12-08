@@ -1,0 +1,254 @@
+{
+  "record": "P10_ENTRY_POINT_EXECUTION",
+  "executedAt": "2026-12-08 (Europe/Berlin), Claude Cloud session workspace",
+  "python": "3.13.18",
+  "platform": "linux",
+  "host": {
+    "postgresql": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+    "node": "22.23.5",
+    "npm": "10.9.9",
+    "dotnet": "absent"
+  },
+  "network": "package indexes and proxies disabled for every suite",
+  "reproducibility": "EP-01 and EP-09 were each executed twice from fresh extractions; EP-09 used a new disposable PostgreSQL cluster per run (separate LAB_DIR), both clusters stopped and deleted afterwards.",
+  "results": [
+    {
+      "id": "EP-01-linux-lab-commitment",
+      "ref": "claude/hopeful-ramanujan-wxxgeb",
+      "path": "infrastructure/compellio/linux-lab",
+      "command": "python3 -m unittest -v test_registry_commitment",
+      "commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+      "pathTree": "f4c7e6461b7e87bbaf61525a0f85a4f6f76fc1cc",
+      "hostVersions": {},
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.05,
+      "summary": "OK",
+      "logSha256": "75419edbd58582202b48bbdb26c195ba6325a059c9ed673aa26fd8e3fedc4db3",
+      "logBytes": 1634
+    },
+    {
+      "id": "EP-01-linux-lab-commitment#run2",
+      "ref": "claude/hopeful-ramanujan-wxxgeb",
+      "path": "infrastructure/compellio/linux-lab",
+      "command": "python3 -m unittest -v test_registry_commitment",
+      "commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef",
+      "pathTree": "f4c7e6461b7e87bbaf61525a0f85a4f6f76fc1cc",
+      "hostVersions": {},
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.05,
+      "summary": "OK",
+      "logSha256": "75419edbd58582202b48bbdb26c195ba6325a059c9ed673aa26fd8e3fedc4db3",
+      "logBytes": 1634
+    },
+    {
+      "id": "EP-02-math-engines",
+      "ref": "research/veritrace-mathematics",
+      "path": "prototypes/mathematical-engines",
+      "command": "python3 -m pytest -q -p no:cacheprovider",
+      "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+      "pathTree": "f44e5861ce49e9ace4479efa4a32855154a1a4c2",
+      "hostVersions": {
+        "pytest": "9.1.1",
+        "hypothesis": null,
+        "rfc8785": null,
+        "cryptography": "50.0.1"
+      },
+      "status": "PREREQUISITE_MISSING",
+      "missing": [
+        "python:hypothesis",
+        "python:rfc8785"
+      ],
+      "note": "requirements.txt pins cryptography==51.0.1 and rfc8785==0.1.4 with hashes; requirements-dev.txt pins hypothesis 6.170.28 and coverage 7.18.0. Documented result: 589 tests."
+    },
+    {
+      "id": "EP-03-b01-ml",
+      "ref": "research/veritrace-ml",
+      "path": "prototypes/artificial-intelligence/b01-ml",
+      "command": "python3 -m pytest -q -p no:cacheprovider",
+      "commit": "800250447c86967e711d4b4567a7fdda19d49846",
+      "pathTree": "7d284666ee4a94e7022f6efd1f6fca118124c895",
+      "hostVersions": {
+        "pytest": "9.1.1",
+        "numpy": "2.5.3",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "skops": null
+      },
+      "status": "PREREQUISITE_MISSING",
+      "missing": [
+        "python:skops"
+      ],
+      "note": "requirements-dev.lock pins numpy 2.3.5, scipy 1.16.3, scikit-learn 1.7.2 and skops 0.13.0 with hashes."
+    },
+    {
+      "id": "EP-04-b02-nlp",
+      "ref": "research/veritrace-nlp",
+      "path": "prototypes/artificial-intelligence/b02-nlp",
+      "command": "python3 -m pytest -q -p no:cacheprovider",
+      "commit": "0326e45d7c8f8890481ac0e22102191027b1074c",
+      "pathTree": "39e25fc48834f98f13d4653aff507e608b5d6afc",
+      "hostVersions": {
+        "pytest": "9.1.1",
+        "hypothesis": null
+      },
+      "status": "PREREQUISITE_MISSING",
+      "missing": [
+        "python:hypothesis"
+      ],
+      "note": "requirements-dev.lock pins hypothesis (test-only property tests)."
+    },
+    {
+      "id": "EP-05-b03-llm-rag",
+      "ref": "research/veritrace-llm",
+      "path": "prototypes/artificial-intelligence/b03-llm-rag",
+      "command": "python3 -m pytest -q -p no:cacheprovider tests",
+      "commit": "8f69be1a5da6fe73ef46114d6f62912f1ac5cae9",
+      "pathTree": "6a71aa91529942747d4a749f4387fbf5b076cef0",
+      "hostVersions": {
+        "pytest": "9.1.1",
+        "hypothesis": null
+      },
+      "status": "PREREQUISITE_MISSING",
+      "missing": [
+        "python:hypothesis"
+      ],
+      "note": "requirements-dev.lock pins hypothesis (test-only property tests)."
+    },
+    {
+      "id": "EP-06-d01-scientific",
+      "ref": "claude/nice-dirac-5rvncf",
+      "path": "prototypes/validation/scientific",
+      "command": "PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider",
+      "commit": "d9cf9f6be93987403505fb8195ddc8d611214b82",
+      "pathTree": "f2ff58654b268626c38400f948144273405fa8d1",
+      "hostVersions": {
+        "pytest": "9.1.1",
+        "hypothesis": null,
+        "cryptography": "50.0.1"
+      },
+      "status": "PREREQUISITE_MISSING",
+      "missing": [
+        "python:hypothesis"
+      ],
+      "note": "requirements.lock pins cryptography==51.0.1; the host has a different cryptography version, recorded in the result."
+    },
+    {
+      "id": "EP-07-d02-black-box",
+      "ref": "claude/kind-franklin-cn3oby",
+      "path": "prototypes/validation/black-box",
+      "command": "PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider",
+      "commit": "a5db5bdf5f2714149a639dceedc87f16fea3ce04",
+      "pathTree": "60bfae0c0d2f3aba89d29dd7e58c942b3182a2a2",
+      "hostVersions": {
+        "pytest": "9.1.1",
+        "cryptography": "50.0.1",
+        "rfc8785": null
+      },
+      "status": "PREREQUISITE_MISSING",
+      "missing": [
+        "python:rfc8785"
+      ],
+      "note": ""
+    },
+    {
+      "id": "EP-08-d03-security-performance",
+      "ref": "claude/peaceful-ptolemy-gzlkhz",
+      "path": "prototypes/validation/security-performance",
+      "command": "PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider tests",
+      "commit": "3339d8b9a01c52b6d999aaa2bf4568354d331b83",
+      "pathTree": "3a1121e5aa8efdd726f8f864f2884189b39ee34c",
+      "hostVersions": {
+        "pytest": "9.1.1",
+        "cryptography": "50.0.1",
+        "rfc8785": null,
+        "hypothesis": null
+      },
+      "status": "PREREQUISITE_MISSING",
+      "missing": [
+        "python:rfc8785",
+        "python:hypothesis"
+      ],
+      "note": ""
+    },
+    {
+      "id": "EP-09-product-mec05",
+      "ref": "feature/veritrace-mec05-forensics-provenance-custody",
+      "path": "product",
+      "command": "LAB_DIR=$VT_LAB_DIR bash scripts/lab-postgres.sh init && LAB_DIR=$VT_LAB_DIR bash scripts/lab-postgres.sh start && LAB_DIR=$VT_LAB_DIR PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider tests",
+      "commit": "ce489385145c542d5632a876d0c9be9d9988379d",
+      "pathTree": "8e0b1d30f4c337f2517955dfb2d3954c28a2ac37",
+      "hostVersions": {
+        "pytest": "9.1.1",
+        "starlette": "1.7.0",
+        "uvicorn": "0.54.0",
+        "pydantic": "2.13.5",
+        "cryptography": "50.0.1",
+        "jwt": "2.15.0",
+        "multipart": "0.0.32"
+      },
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 176.34,
+      "summary": "502 passed in 175.30s (0:02:55)",
+      "logSha256": "e77c2607b684345a27828bf5dcfb5d5b5d0e41be5d5a06f8253d9bd97157366e",
+      "logBytes": 698
+    },
+    {
+      "id": "EP-09-product-mec05#run2",
+      "ref": "feature/veritrace-mec05-forensics-provenance-custody",
+      "path": "product",
+      "command": "LAB_DIR=$VT_LAB_DIR bash scripts/lab-postgres.sh init && LAB_DIR=$VT_LAB_DIR bash scripts/lab-postgres.sh start && LAB_DIR=$VT_LAB_DIR PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider tests",
+      "commit": "ce489385145c542d5632a876d0c9be9d9988379d",
+      "pathTree": "8e0b1d30f4c337f2517955dfb2d3954c28a2ac37",
+      "hostVersions": {
+        "pytest": "9.1.1",
+        "starlette": "1.7.0",
+        "uvicorn": "0.54.0",
+        "pydantic": "2.13.5",
+        "cryptography": "50.0.1",
+        "jwt": "2.15.0",
+        "multipart": "0.0.32"
+      },
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 174.08,
+      "summary": "502 passed in 173.12s (0:02:53)",
+      "logSha256": "2bcd87f654cb907592ecf5967e303beaffdf6fd6bcf4ddd17b31d7be9ab0d16b",
+      "logBytes": 703
+    },
+    {
+      "id": "EP-10-frontend-prototype",
+      "ref": "feature/veritrace-frontend",
+      "path": "prototypes/frontend",
+      "command": "npm ci --offline && npm test -- --run",
+      "commit": "25e2f4cb1f4e4f5a7f584fdad79c97e4aef4a8e4",
+      "pathTree": "f9b23a5f6677381ee879ae29f6a327fe0208d1f0",
+      "hostVersions": {},
+      "status": "PREREQUISITE_MISSING",
+      "missing": [
+        "dir:prototypes/frontend/node_modules"
+      ],
+      "note": "package-lock.json is present; npm ci needs the registry or a populated offline cache."
+    },
+    {
+      "id": "EP-11-product-frontend",
+      "ref": "feature/veritrace-f03-product-frontend",
+      "path": "product/frontend",
+      "command": "npm ci --offline && npm test -- --run",
+      "commit": "69f62c7fa71ce70e319ec369689d50b9683e9a1c",
+      "pathTree": "f61b289ad294d8cd3fc0f7d0332c65867612cfea",
+      "hostVersions": {},
+      "status": "PREREQUISITE_MISSING",
+      "missing": [
+        "dir:product/frontend/node_modules"
+      ],
+      "note": "package-lock.json is present; npm ci needs the registry or a populated offline cache."
+    }
+  ],
+  "counts": {
+    "PASS": 4,
+    "PREREQUISITE_MISSING": 9
+  }
+}

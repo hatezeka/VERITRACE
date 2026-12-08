@@ -1,0 +1,613 @@
+{
+  "record": "P02_P04_CRITERION_EVIDENCE_MAP",
+  "status": "PREPARED — recommendations only. No canonical status, count or ledger entry is changed by this record.",
+  "sources": {
+    "B": {
+      "ref": "main / feature/veritrace-v0-foundation",
+      "commit": "28968c9e35f5a7b7231825e94e3bf8bea0950558"
+    },
+    "C01": {
+      "ref": "claude/gifted-faraday-x2pid0 (CLAUDE.CORE.COMPELLIO.01 and CLAUDE.CORE.P06 support packages)",
+      "commit": "567c80bb4bc4d697328452c3ce2e17d22b201dd7"
+    },
+    "L": {
+      "ref": "claude/hopeful-ramanujan-wxxgeb (P04.03L, MEC03-MEC04.02)",
+      "commit": "b70c1af0ba56bfada13df6faade7bfa9e3a850ef"
+    },
+    "M5": {
+      "ref": "feature/veritrace-mec05-forensics-provenance-custody (MEC05)",
+      "commit": "ce489385145c542d5632a876d0c9be9d9988379d"
+    },
+    "F2": {
+      "ref": "feature/veritrace-f02-ai-integration (F02)",
+      "commit": "fa9b4ca1e85147b1796544dba7e382bcf40bc266"
+    },
+    "F3": {
+      "ref": "feature/veritrace-f03-product-frontend (F03)",
+      "commit": "69f62c7fa71ce70e319ec369689d50b9683e9a1c"
+    },
+    "PC": {
+      "ref": "research/veritrace-mathematics (Package C)",
+      "commit": "abc5b7a4b4e5594502e04742524b4d075ae79ffb"
+    },
+    "D1": {
+      "ref": "claude/nice-dirac-5rvncf (D01)",
+      "commit": "d9cf9f6be93987403505fb8195ddc8d611214b82"
+    },
+    "F4": {
+      "ref": "feature/veritrace-security-hardening (F04)",
+      "commit": "8dd8114a4f86de2c3372a22775e127b529de1d2e"
+    }
+  },
+  "canonicalCounts": {
+    "P02": "28 PASS / 2 PARTIAL (30)",
+    "P03": "25 PASS / 11 PARTIAL (36)",
+    "P04": "16 canonical cases: 4 PASS / 10 FAIL / 1 PARTIAL / 1 UNEXECUTED",
+    "contractOccurrences": "19: 10 RESOLVED_NATIVE / 9 OPEN"
+  },
+  "P02": [
+    {
+      "id": "AC-P02-18",
+      "criterion": "BCBCTI API contracts and exact wire semantics",
+      "canonical": "PARTIAL",
+      "canonicalBasis": "Eight route records; response errors and page boundaries pending",
+      "canonicalSource": "B:docs/reports/P02.00_ENGINEERING_REPORT.md#acceptance-criteria",
+      "newEvidence": [
+        "C01:docs/cloud/core-support/compellio/evidence/C01/C01_BCBCTI_RESULTS.json (NEG, STATUS, PAGE, OBJ on selected image 8c486b99, Production and Development)",
+        "C01:docs/cloud/core-support/compellio/evidence/C01/C01_CTI_ENV_Production.json and C01_CTI_ENV_Development.json",
+        "L:docs/reports/P04.03L_ENGINEERING_REPORT.md E7 (unpatched pinned source 0670c345, Linux)",
+        "B:docs/evidence/P04.02.02/TAXII_READ_CONTRACT.json (native, compatibility-patched build)"
+      ],
+      "candidate": "PASS_CANDIDATE",
+      "conditions": [
+        "V0-02 (Codex D3)",
+        "V0-03 ledger semantics"
+      ],
+      "preserved": [
+        "EXT-CTI-01..07 and D-CTI-01..04 remain recorded defects and move to P04/P09 blockers, not P02 analysis gaps",
+        "CTI08.1 behaves differently on the patched native build (sanitized 404) and the unpatched image (500)"
+      ]
+    },
+    {
+      "id": "AC-P02-23",
+      "criterion": "Compose and image provenance",
+      "canonical": "PARTIAL",
+      "canonicalBasis": "Defaults analyzed; exact digest/architecture unresolved",
+      "canonicalSource": "B:docs/reports/P02.00_ENGINEERING_REPORT.md#acceptance-criteria",
+      "newEvidence": [
+        "C01:docs/cloud/core-support/compellio/COMPELLIO_ARTIFACT_PROVENANCE.json (Registry 65/65 /app files identical to 341ddd7a; BCBCTI 16/16 vs rc.3 44f6ecc7, 15/16 vs P02 pin 0670c345 with only appsettings.json differing; SLSA unsigned)",
+        "L:docs/reports/P04.03L_ENGINEERING_REPORT.md provenance (Registry image IL-equivalent 306/306 to a Debug build of the pin; Debug image is D-REG-09)",
+        "C01:docs/cloud/core-support/compellio/evidence/C01/C01_PORT_PUBLICATION.json (C01-PORT finding, SD-C01-03)"
+      ],
+      "candidate": "REMAINS_PARTIAL",
+      "conditions": [
+        "V0-04 unsigned publisher provenance residual",
+        "V0-07 BCBCTI integrated exception (Codex D7)",
+        "V0-12 Asset Explorer artifact identity (no official image exists)",
+        "V0-13 compose publication design (SD-C01-03)"
+      ],
+      "preserved": [
+        "Digest and architecture are now resolved for Registry, BCBCTI and Anvil on linux/amd64 only",
+        "No Explorer image was substituted"
+      ]
+    }
+  ],
+  "P03": [
+    {
+      "id": "AC-P03-05",
+      "title": "Docker Engine",
+      "canonicalGap": "Restore approved storage and validate the Engine execution path.",
+      "windowsSpecific": true,
+      "newEvidence": "Cloud Engine 29.9.3 executed the locked images (supporting only).",
+      "candidate": "REMAINS_PARTIAL",
+      "conditions": [
+        "Windows storage restoration obligations (V0-11)"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-06",
+      "title": "Engine-backed Compose",
+      "canonicalGap": "Verify both approved Engine-backed profiles after recovery.",
+      "windowsSpecific": true,
+      "newEvidence": "C01 standalone and integrated cloud profiles ran with selected digests; same-host 28/28 repeat.",
+      "candidate": "REMAINS_PARTIAL",
+      "conditions": [
+        "V0-11",
+        "V0-13: canonical publication pattern is not created on Engine 29.9.3 (C01-PORT)"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-07",
+      "title": "WSL runtime",
+      "canonicalGap": "Verify healthy backend operation after approved recovery.",
+      "windowsSpecific": true,
+      "newEvidence": "None applicable.",
+      "candidate": "REMAINS_PARTIAL",
+      "conditions": [
+        "V0-11"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-12",
+      "title": "Container image identities",
+      "canonicalGap": "Record matching identities for the BCBCTI image and genuine, security-patched Explorer container.",
+      "windowsSpecific": false,
+      "newEvidence": "BCBCTI 8c486b99: lock digest, SLSA subject, 16/16 rc.3 rebuild, code-identical to pin (C01). Explorer: no official image.",
+      "candidate": "REMAINS_PARTIAL (BCBCTI half evidenced)",
+      "conditions": [
+        "V0-07 (D7)",
+        "V0-12 Explorer artifact identity"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-14",
+      "title": "Effective port contracts",
+      "canonicalGap": "Verify approved Windows-to-container host publication and exact port isolation.",
+      "windowsSpecific": true,
+      "newEvidence": "C01 lab has zero published ports by design; C01-PORT shows the canonical pattern is silently not published.",
+      "candidate": "REMAINS_PARTIAL; new blocking observation",
+      "conditions": [
+        "V0-11",
+        "V0-13"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-15",
+      "title": "Project-specific networks",
+      "canonicalGap": "Verify the integrated Engine-backed network.",
+      "windowsSpecific": false,
+      "newEvidence": "C01-NET: internal network with exactly the three services, name resolution, egress blocked; project-scoped names confirmed with a second project.",
+      "candidate": "PASS_CANDIDATE",
+      "conditions": [
+        "V0-01 cloud-lab scope (D1)"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-16",
+      "title": "Dedicated persistent volumes",
+      "canonicalGap": "Verify persistent integrated container mounts and state.",
+      "windowsSpecific": false,
+      "newEvidence": "C01-RST: three project-labelled volumes; 12/12 state properties unchanged after recreation.",
+      "candidate": "PASS_CANDIDATE",
+      "conditions": [
+        "V0-01"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-23",
+      "title": "Runtime and source API comparison",
+      "canonicalGap": "CTI status, pagination, limits, fault and selected-image evidence remain pending.",
+      "windowsSpecific": false,
+      "newEvidence": "C01-CTI-STATUS, C01-CTI-PAGE, C01-R09 (limit 30,000,000 bytes), C01-R11 fault, CTI 500 matrix in both environments, all on selected images, compared against source.",
+      "candidate": "PASS_CANDIDATE",
+      "conditions": [
+        "V0-02 (D2); independent of V0-01"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-24",
+      "title": "Standalone-to-integrated transition",
+      "canonicalGap": "Complete the Engine-backed transition with approved protection and verified service bindings.",
+      "windowsSpecific": false,
+      "newEvidence": "C01: standalone written first (67 versions), BCBCTI added, index 76 = 76 blocks, bindings 9/9.",
+      "candidate": "PASS_CANDIDATE",
+      "conditions": [
+        "V0-01",
+        "V0-07 (D7)",
+        "'approved protection' is an owner judgment"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-29",
+      "title": "Effective network bindings",
+      "canonicalGap": "Verify the container bind, forwarding and topology.",
+      "windowsSpecific": true,
+      "newEvidence": "Container binds and topology recorded (C01_TOPOLOGY.json); no forwarding by design.",
+      "candidate": "REMAINS_PARTIAL",
+      "conditions": [
+        "V0-11",
+        "V0-13"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    },
+    {
+      "id": "AC-P03-30",
+      "title": "Persistence and restart readiness",
+      "canonicalGap": "Exercise approved same-state restart and integrated recovery.",
+      "windowsSpecific": false,
+      "newEvidence": "C01-RST same-state restart 12/12; C01-R11 chain-outage recovery; repeated in a second project on the same host.",
+      "candidate": "PASS_CANDIDATE",
+      "conditions": [
+        "V0-01",
+        "interrupted-write recovery stays under T02 (V0-10)"
+      ],
+      "canonical": "PARTIAL",
+      "canonicalSource": "B:docs/evidence/P04.01/P03_ACCEPTANCE_REASSESSMENT.md; B:docs/evidence/P04.02/P03_ACCEPTANCE_DELTA.md",
+      "cloudSource": "C01:docs/cloud/core-support/compellio/P03_CLOUD_ACCEPTANCE_MATRIX.json"
+    }
+  ],
+  "P03_unchanged_pass": "25 PASS criteria are not reassessed. AC-P03-27 is corroborated by BCBCTI-originated writes and 9/9 bindings on the selected image.",
+  "P04": [
+    {
+      "case": "J01-J09, J12",
+      "objective": "Registry commitment vs independent RFC 8785 digest",
+      "canonical": "9 FAIL (J01, J02, J03, J05, J06, J07, J08, J09, J12)",
+      "newEvidence": [
+        "C01-J17 reproduced 17/17 on the selected image; C01-JCS FAIL vs J assertions, reference implementation 15/15",
+        "L E1: 19/19 lexical root slice, JCS 2/12, canonicalized route = raw"
+      ],
+      "candidate": "FAIL_PRESERVED — measures the pinned upstream; no re-execution can change it",
+      "conditions": [
+        "V0-08 Registry representation policy and J-case disposition (SD-C01-01)"
+      ],
+      "canonicalSource": "B:docs/evidence/P04.02.02/EXPERIMENT_INVENTORY.md; B:docs/evidence/P04.01/EXPERIMENT_OUTCOMES.md"
+    },
+    {
+      "case": "J04",
+      "objective": "Already-canonical input matches chain",
+      "canonical": "PASS",
+      "newEvidence": [],
+      "candidate": "PASS (unchanged)",
+      "conditions": [],
+      "canonicalSource": "B:docs/evidence/P04.02.02/EXPERIMENT_INVENTORY.md; B:docs/evidence/P04.01/EXPERIMENT_OUTCOMES.md"
+    },
+    {
+      "case": "J10, J11",
+      "objective": "Local JCS boundary rejects duplicate names and non-finite numbers",
+      "canonical": "PASS (VERITRACE boundary)",
+      "newEvidence": [
+        "C01: the Registry itself accepted and committed J10 and J11-1 (EXT-REG-04/05); NaN rejected"
+      ],
+      "candidate": "PASS (unchanged); upstream acceptance recorded as defects",
+      "conditions": [
+        "V0-08 keeps the internal boundary mandatory"
+      ],
+      "canonicalSource": "B:docs/evidence/P04.02.02/EXPERIMENT_INVENTORY.md; B:docs/evidence/P04.01/EXPERIMENT_OUTCOMES.md"
+    },
+    {
+      "case": "V01",
+      "objective": "TAR create plus two versions, index binding, adverse wrong index",
+      "canonical": "PASS",
+      "newEvidence": [
+        "C01-R01 PASS on selected image",
+        "L E3: index = version − 1 fails after a silent update failure (D-REG-01/02); REG04.1 contract correction"
+      ],
+      "candidate": "PASS (unchanged); contract text needs the checksum-lookup correction",
+      "conditions": [
+        "V0-06 for E3 evidence weight"
+      ],
+      "canonicalSource": "B:docs/evidence/P04.02.02/EXPERIMENT_INVENTORY.md; B:docs/evidence/P04.01/EXPERIMENT_OUTCOMES.md"
+    },
+    {
+      "case": "T01",
+      "objective": "STIX submit, 202, terminal success, manifest binding, artifact and chain verification",
+      "canonical": "FAIL (historical, Windows FileSystem provider)",
+      "newEvidence": [
+        "B P04.02.01 fresh T01 PASS on patched native build (block 19)",
+        "L E7 PASS 6/6 on unpatched pinned source (Linux); artifact URL 404",
+        "C01-T01X PARTIAL on selected image (in-run FAIL preserved; evaluator defect VT-C01-01 corrected read-only by C01-CTI-BIND)"
+      ],
+      "candidate": "FAIL_PRESERVED; current-runtime PASS possible only by owner rule",
+      "conditions": [
+        "V0-09 re-execution rule",
+        "V0-07 runtime selection"
+      ],
+      "canonicalSource": "B:docs/evidence/P04.02.02/EXPERIMENT_INVENTORY.md; B:docs/evidence/P04.01/EXPERIMENT_OUTCOMES.md"
+    },
+    {
+      "case": "T02",
+      "objective": "Newer version, historical bindings, invalid input, controlled interruption, retry reconciliation",
+      "canonical": "PARTIAL",
+      "newEvidence": [
+        "B P04.02.02: versions and bindings PASS; conflicting, older and invalid admitted",
+        "C01-CTI-VER and C01-CTI-NEG FAIL on selected image (not T02: no interruption)",
+        "C01 protocol C02-T02I ready, not executed, not authorized"
+      ],
+      "candidate": "PARTIAL; interruption unexecuted; sequential assertions FAIL on every available BCBCTI runtime",
+      "conditions": [
+        "V0-10 authorize C02-T02I",
+        "V0-07 runtime selection",
+        "V0-09"
+      ],
+      "canonicalSource": "B:docs/evidence/P04.02.02/EXPERIMENT_INVENTORY.md; B:docs/evidence/P04.01/EXPERIMENT_OUTCOMES.md"
+    },
+    {
+      "case": "W01",
+      "objective": "Producer inventory, coordinated admission of two serialized intents, ambiguous-response reconciliation",
+      "canonical": "UNEXECUTED",
+      "newEvidence": [
+        "L E5 (concurrency, OBTAINED_OUTSIDE_APPROVED_PROTOCOL) shows acknowledged-write loss D-REG-03",
+        "C01 protocol C02-W01 ready, not executed, not authorized"
+      ],
+      "candidate": "UNEXECUTED",
+      "conditions": [
+        "V0-10 authorize C02-W01 (not W01C)",
+        "V0-06 for E5 weight"
+      ],
+      "canonicalSource": "B:docs/evidence/P04.02.02/EXPERIMENT_INVENTORY.md; B:docs/evidence/P04.01/EXPERIMENT_OUTCOMES.md"
+    }
+  ],
+  "P04_supporting_open": {
+    "X06 independent export": "OPEN: selected BCBCTI has no export and artifact URLs 404 (C01 x06); product package verification exists only against the TEST DOUBLE",
+    "B10/X04 gateway and tenant principals": "OPEN: no configured tenant gateway in the Compellio labs",
+    "X02 second network": "OPEN",
+    "X05 coordinated restart": "C01-RST covers same-state container restart; coordinated restart under T02/W01 remains"
+  },
+  "contractLedger": [
+    {
+      "id": "REG01.1",
+      "title": "wire errors and limits",
+      "canonical": "OPEN",
+      "newEvidence": "C01-R09 (Development mode) and L E2 (locked image) agree",
+      "candidate": "RESOLVED_SELECTED_IMAGE candidate",
+      "caveat": "Production-mode error bodies unmeasured; E2 oversize cases outside protocol",
+      "conditions": [
+        "V0-03",
+        "V0-06"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG01.2",
+      "title": "image provenance",
+      "canonical": "OPEN",
+      "newEvidence": "C01 65/65 rebuild; L IL 306/306; both unsigned",
+      "candidate": "DISAGREEMENT: C01 resolve with residual; L keep OPEN",
+      "caveat": "Canonical closure text requires authenticated source-to-build evidence",
+      "conditions": [
+        "V0-04"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG01.3",
+      "title": "effective checksum contract",
+      "canonical": "RESOLVED_NATIVE",
+      "newEvidence": "C01-J17, L E1 reproduce on image",
+      "candidate": "RESOLVED_NATIVE + selected-image reproduction",
+      "caveat": "Official RFC 8785 discrepancy open",
+      "conditions": [
+        "V0-08"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG02.1",
+      "title": "wire encoding of TAR ID",
+      "canonical": "RESOLVED_NATIVE",
+      "newEvidence": "L E8 literal and percent-encoded parity",
+      "candidate": "unchanged",
+      "caveat": "",
+      "conditions": [],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG03.1",
+      "title": "chain failure wire mapping",
+      "canonical": "OPEN",
+      "newEvidence": "C01-R11 create during outage: 500 + orphan; L E3 update during outage: silent 201 (protocol deviation, PROVISIONAL)",
+      "candidate": "DISAGREEMENT: C01 open-narrowed; L resolved-provisional",
+      "caveat": "Requires D-5 or a protocol-conformant re-run",
+      "conditions": [
+        "V0-06",
+        "V0-10"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG03.2",
+      "title": "effective checksum contract",
+      "canonical": "RESOLVED_NATIVE",
+      "newEvidence": "L E1/E3",
+      "candidate": "unchanged",
+      "caveat": "",
+      "conditions": [
+        "V0-08"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG04.1",
+      "title": "envelope-to-chain index binding",
+      "canonical": "RESOLVED_NATIVE",
+      "newEvidence": "L E3: version − 1 breaks after silent failure",
+      "candidate": "RESOLVED_NATIVE with contract correction (bind by checksum)",
+      "caveat": "Correction rests on E3 evidence",
+      "conditions": [
+        "V0-06"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG05.1",
+      "title": "receipt lookup parity",
+      "canonical": "RESOLVED_NATIVE",
+      "newEvidence": "L E8",
+      "candidate": "unchanged",
+      "caveat": "",
+      "conditions": [],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG06.1",
+      "title": "result size and performance bounds",
+      "canonical": "OPEN",
+      "newEvidence": "C01-R04 (sized to 76 TARs; find up to 66 matches, ~1.13 MB); L E4 (108 payloads, 75–130 ms)",
+      "candidate": "DISAGREEMENT: C01 resolve; L open",
+      "caveat": "Canonical closure needs an approved fixture-sizing envelope; none exists",
+      "conditions": [
+        "V0-05"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG07.1",
+      "title": "wire text media and exact bytes",
+      "canonical": "RESOLVED_NATIVE",
+      "newEvidence": "L MEC04.02 attributes the genuine calibration's INVALID verdict to a JSON-first Accept on both raw routes (quoted JSON string); text/plain returns exact bytes; the genuine Codex Local artifacts are unpublished",
+      "candidate": "RESOLVED_NATIVE; media-negotiation scope sharpened",
+      "caveat": "Genuine Codex Local artifacts not published",
+      "conditions": [
+        "EVIDENCE REQUEST ER-01"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG08.1",
+      "title": "effective checksum contract",
+      "canonical": "RESOLVED_NATIVE",
+      "newEvidence": "C01/L: canonicalized route = raw",
+      "candidate": "unchanged",
+      "caveat": "Official discrepancy open",
+      "conditions": [
+        "V0-08"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG10.1",
+      "title": "wire text media and exact bytes",
+      "canonical": "RESOLVED_NATIVE",
+      "newEvidence": "as REG07.1",
+      "candidate": "unchanged; same media caveat",
+      "caveat": "",
+      "conditions": [
+        "ER-01"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "REG11.1",
+      "title": "effective checksum contract",
+      "canonical": "RESOLVED_NATIVE",
+      "newEvidence": "L E8",
+      "candidate": "unchanged",
+      "caveat": "",
+      "conditions": [],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "CTI01.1",
+      "title": "error envelope",
+      "canonical": "OPEN",
+      "newEvidence": "C01-CTI-NEG, C01-CTI-ENV",
+      "candidate": "Characterized-defective (EXT-CTI-01)",
+      "caveat": "Status depends on ledger semantics",
+      "conditions": [
+        "V0-03",
+        "V0-07"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "CTI01.2",
+      "title": "complete STIX validation semantics",
+      "canonical": "OPEN",
+      "newEvidence": "C01-CTI-NEG: 4 invalid objects committed",
+      "candidate": "Characterized-defective (EXT-CTI-02)",
+      "caveat": "",
+      "conditions": [
+        "V0-03",
+        "V0-07"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "CTI02.1",
+      "title": "missing status wire behavior",
+      "canonical": "OPEN",
+      "newEvidence": "C01-CTI-STATUS; L E7",
+      "candidate": "Characterized-defective (EXT-CTI-05)",
+      "caveat": "",
+      "conditions": [
+        "V0-03",
+        "V0-07"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "CTI03.1",
+      "title": "page boundary and error wire formatting",
+      "canonical": "OPEN",
+      "newEvidence": "C01-CTI-PAGE",
+      "candidate": "Characterized-defective (EXT-CTI-06)",
+      "caveat": "",
+      "conditions": [
+        "V0-03",
+        "V0-07"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "CTI04.1",
+      "title": "page boundary and error wire formatting",
+      "canonical": "OPEN",
+      "newEvidence": "C01-CTI-PAGE, C01-CTI-OBJ",
+      "candidate": "Characterized-defective (EXT-CTI-03/06)",
+      "caveat": "",
+      "conditions": [
+        "V0-03",
+        "V0-07"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    },
+    {
+      "id": "CTI08.1",
+      "title": "unknown collection wire behavior",
+      "canonical": "RESOLVED_NATIVE (patched build only)",
+      "newEvidence": "C01 and L E7: unpatched returns 500",
+      "candidate": "Depends on runtime selection",
+      "caveat": "",
+      "conditions": [
+        "V0-07"
+      ],
+      "canonicalSource": "B:docs/integrations/runtime/OPEN_CONTRACT_EVIDENCE.md"
+    }
+  ],
+  "candidateCounts": {
+    "P02": {
+      "ifV0-02": "29 PASS / 1 PARTIAL",
+      "toReach30": "V0-04, V0-07, V0-12, V0-13"
+    },
+    "P03": {
+      "ifV0-01andV0-02": "30 PASS / 6 PARTIAL (15, 16, 23, 24, 30 promoted; 05, 06, 07, 12, 14, 29 remain)",
+      "ifOnlyV0-02": "26 PASS / 10 PARTIAL",
+      "ifNone": "25 PASS / 11 PARTIAL"
+    },
+    "P04": "No decision changes the 10 historical FAILs. P04 PASSED requires an owner disposition rule (V0-08, V0-09) plus executed T02 interruption and W01 (V0-10).",
+    "ledger": {
+      "ifV0-03characterizedAndV0-04V0-05asRecommended": "18 resolved / 1 open (REG03.1 until C02-T02I under V0-10, or V0-06 accepts E3)",
+      "ifV0-03conformanceReading (C01 count)": "13 resolved / 6 open (REG03.1, CTI01.1, CTI01.2, CTI02.1, CTI03.1, CTI04.1)",
+      "unchangedUntilDecided": "10 resolved / 9 open"
+    }
+  }
+}

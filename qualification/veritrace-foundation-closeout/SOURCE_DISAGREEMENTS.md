@@ -1,0 +1,18 @@
+# Source disagreements found during closure preparation
+
+Logged per AGENTS.md (version, location, impact, escalation) before any interpretation. None is resolved here; each points to the owner decision that resolves it.
+
+| ID | Sources in disagreement (version, location) | Impact | Escalation |
+|---|---|---|---|
+| SD-QC-01 | C01 `COMPELLIO_ARTIFACT_PROVENANCE.json` (BCBCTI image 8c486b99 is 16/16 identical to rc.3 and code-identical to the pin; only `appsettings.json` differs) vs P04.03L report ("The BCBCTI locked image (rc.3) does not match the pin, so no exact-image claim is possible") | Decides whether the selected BCBCTI image can stand for the P02 pin | V0-07 (D7). C01 made the byte comparison; P04.03L did not exercise the image |
+| SD-QC-02 | C01 P02 reassessment (REG01.2 resolve with "unsigned" residual) vs P04.03L (REG01.2 OPEN, authenticated builder missing) vs canonical closure text ("authenticated source-to-build evidence") | Ledger count and AC-P02-23 | V0-04 |
+| SD-QC-03 | C01 (REG03.1 open, narrowed; create during outage → 500) vs P04.03L (REG03.1 RESOLVED, held PROVISIONAL; update during outage → silent 201, evidence obtained outside protocol) | Different operations, both true; the acceptance basis differs | V0-06, V0-10 |
+| SD-QC-04 | C01 (REG06.1 resolve) vs P04.03L (open, no approved envelope) vs canonical closure text ("bounded approved fixture sizing") | REG06.1 cannot resolve without an approved envelope | V0-05 |
+| SD-QC-05 | Ledger vocabulary: P04.03L "a resolved occurrence can still describe defective behaviour" vs C01 `remainOpenEvidenceCompleteDefect` for CTI01.1–CTI04.1 | 5 occurrences flip with the reading | V0-03 |
+| SD-QC-06 | C01 lists the root-scalar Registry test as not executed because it is destructive; P04.03L E6 executed it on a discarded instance (string root → persistent 500) | E6 is valid as a finding; its acceptance weight is the D-5 question | V0-06 |
+| SD-QC-07 | Brief labels vs canonical PD titles: "receipt attestation PD-02", "collector enrollment PD-03", "hosting policy PD-07"; key custody and trusted time under PD-04; production confirmation with no PD | Register uses the canonical text and states the mapping | Decision register header |
+| SD-QC-08 | Roadmap `ENGINEERING_ROADMAP.json` status fields (P06, P07, P08 "PLANNED"; P05 "DESIGN_RECONCILED"; P03/P04 "BLOCKED") vs phase reports (P07 34/34, P08 36/36 PASS; P05 gate PASSED) and the brief (P01, P05, P07, P08 formally accepted) | The roadmap JSON is stale; tooling that reads it would report wrong phase states | Codex to reconcile the roadmap status fields when recording acceptances |
+| SD-QC-09 | P04.01 reassessment ends "24 PASS and 12 PARTIAL"; P04.02 delta and every later record use 25/11 after AC-P03-27 moved to PASS | None (sequential update); noted so readers do not double count | None |
+| SD-QC-10 | `BLOCKERS.md` P04.01 paragraph says "nine occurrences have resolved native evidence and ten retain open"; the ledger and later reports say 10 resolved / 9 open after CTI08.1 resolved natively in P04.02.01 | None (sequential update) | None |
+| SD-QC-11 | Research prototypes pin `cryptography==51.0.1` (hash-locked); product `requirements.lock` pins `cryptography==50.0.1` without hashes | Two cryptographic stacks in one product line; product lock is not hash-verifiable | V0-16 |
+| SD-QC-12 | C01 says "Codex remains the acceptance owner for P02–P04"; the brief states the project owner keeps final decision authority | Register addresses every decision to the project owner, with Codex as executing owner where records name it | Decision register |

@@ -1,0 +1,50 @@
+# CANDIDATE ONLY — not installed under .github/workflows and therefore inert.
+# Adoption requires owner approval (decision V0-16) and coordination with every
+# branch owner, because the repository has no shared CI today.
+#
+# Purpose: P10 clean-checkout qualification of the foundation on every change to
+# canonical documentation or laboratory infrastructure. Read-only: no secrets,
+# no package installation, no network beyond the checkout itself.
+name: foundation-qualification (candidate)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "infrastructure/**"
+      - "AGENTS.md"
+      - "README.md"
+      - "qualification/veritrace-foundation-closeout/p10/tools/**"
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Pin to a reviewed full commit SHA before adoption; a tag is mutable.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # GIT-01 needs the baseline commit for the ancestry check
+          persist-credentials: false
+      - name: Toolchain
+        run: bash qualification/veritrace-foundation-closeout/p10/tools/bootstrap_check.sh --json toolchain.json || true
+      - name: Foundation qualification
+        run: |
+          python3 -I qualification/veritrace-foundation-closeout/p10/tools/qualify_foundation.py \
+            --repo . --out foundation.json --exclude-prefix qualification/
+      - name: P09 baseline is reproducible from the canonical registers
+        run: |
+          python3 -I qualification/veritrace-foundation-closeout/p09/build_acceptance_baseline.py --repo . --out-dir /tmp/p09
+          cmp /tmp/p09/P09_ACCEPTANCE_TRACEABILITY.csv qualification/veritrace-foundation-closeout/p09/P09_ACCEPTANCE_TRACEABILITY.csv
+          cmp /tmp/p09/P09_ACCEPTANCE_BASELINE.json qualification/veritrace-foundation-closeout/p09/P09_ACCEPTANCE_BASELINE.json
+      - uses: actions/upload-artifact@v4   # pin to a reviewed commit SHA before adoption
+        if: always()
+        with:
+          name: foundation-qualification
+          path: |
+            toolchain.json
+            foundation.json

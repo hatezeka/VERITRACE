@@ -1,0 +1,78 @@
+# CANDIDATE ONLY — inert until the owner approves decision V0-16 and branch owners
+# agree. It runs the declared test entry points from their pinned commits.
+#
+# Provisioning: every Python suite installs from its own hash-locked file
+# (--require-hashes). That needs package-index egress for the runner or a
+# pre-built, hash-verified wheelhouse supplied as a protected artifact. Without
+# one of those the suites are PREREQUISITE_MISSING (see results/ENTRY_POINT_RESULTS.json).
+# No job uses secrets, Compellio services, a chain or external writes.
+name: entry-points (candidate)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-suites:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: EP-01-linux-lab-commitment, ref: claude/hopeful-ramanujan-wxxgeb, path: infrastructure/compellio/linux-lab, locks: "" }
+          - { id: EP-02-math-engines, ref: research/veritrace-mathematics, path: prototypes/mathematical-engines, locks: "requirements.txt requirements-dev.txt" }
+          - { id: EP-03-b01-ml, ref: research/veritrace-ml, path: prototypes/artificial-intelligence/b01-ml, locks: "requirements-dev.lock" }
+          - { id: EP-04-b02-nlp, ref: research/veritrace-nlp, path: prototypes/artificial-intelligence/b02-nlp, locks: "requirements-dev.lock" }
+          - { id: EP-05-b03-llm-rag, ref: research/veritrace-llm, path: prototypes/artificial-intelligence/b03-llm-rag, locks: "requirements-dev.lock" }
+          - { id: EP-06-d01-scientific, ref: claude/nice-dirac-5rvncf, path: prototypes/validation/scientific, locks: "requirements.lock requirements-dev.lock" }
+          - { id: EP-07-d02-black-box, ref: claude/kind-franklin-cn3oby, path: prototypes/validation/black-box, locks: "requirements.lock requirements-dev.lock" }
+          - { id: EP-08-d03-security-performance, ref: claude/peaceful-ptolemy-gzlkhz, path: prototypes/validation/security-performance, locks: "requirements.lock requirements-dev.lock" }
+    steps:
+      - uses: actions/checkout@v4   # pin to a reviewed commit SHA before adoption
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-python@v5   # pin to a reviewed commit SHA before adoption
+        with: { python-version: "3.12" }
+      - name: Provision from the suite's own hash-locked files
+        run: |
+          python -m venv /tmp/venv
+          git fetch origin "${{ matrix.ref }}"
+          for f in ${{ matrix.locks }}; do
+            git show "origin/${{ matrix.ref }}:${{ matrix.path }}/$f" > "/tmp/$f"
+            /tmp/venv/bin/pip install --require-hashes --only-binary :all: --no-deps -r "/tmp/$f"
+          done
+          /tmp/venv/bin/pip install pytest==9.1.1   # only where the suite's lock omits it; record the version
+      - name: Run the declared entry point
+        run: |
+          PATH=/tmp/venv/bin:$PATH python -I qualification/veritrace-foundation-closeout/p10/tools/run_entry_points.py \
+            --repo . --manifest qualification/veritrace-foundation-closeout/p10/entry_points.json \
+            --work /tmp/vt-entry --out "/tmp/${{ matrix.id }}.json" --only "${{ matrix.id }}"
+          python - <<'PY'
+          import json, sys
+          r = json.load(open("/tmp/${{ matrix.id }}.json"))["results"][0]
+          print(r["status"], r.get("summary"))
+          sys.exit(0 if r["status"] == "PASS" else 1)
+          PY
+
+  product-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4   # pin to a reviewed commit SHA before adoption
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: PostgreSQL 16 binaries
+        run: sudo apt-get install -y postgresql-16
+      - name: Product dependencies from product/requirements.lock (versions only; no hashes in that lock)
+        run: |
+          git fetch origin feature/veritrace-mec05-forensics-provenance-custody
+          git show origin/feature/veritrace-mec05-forensics-provenance-custody:product/requirements.lock | grep '==' > /tmp/product.lock
+          python3 -m pip install --user -r /tmp/product.lock
+      - name: Product suite on a disposable loopback cluster (TEST DOUBLE only)
+        run: |
+          sudo -E env "PATH=$PATH" VT_LAB_DIR=/var/tmp/veritrace-lab-ci python3 -I \
+            qualification/veritrace-foundation-closeout/p10/tools/run_entry_points.py \
+            --repo . --manifest qualification/veritrace-foundation-closeout/p10/entry_points.json \
+            --work /tmp/vt-entry --out /tmp/EP-09.json --only EP-09-product-mec05
+          python3 -c "import json,sys;r=json.load(open('/tmp/EP-09.json'))['results'][0];print(r['status'],r.get('summary'));sys.exit(r['status']!='PASS')"
