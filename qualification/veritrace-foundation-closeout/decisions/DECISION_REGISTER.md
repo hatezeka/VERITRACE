@@ -57,7 +57,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** P03 25/11 → 30/6 together with V0-02.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-02 Evidence sufficiency for AC-P02-18 and AC-P03-23 (Codex D2, D3)
 
@@ -82,7 +82,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** P02 28/2 → 29/1; P03 +1.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-03 Contract-ledger semantics of RESOLVED (C01 vs P04.03L vocabularies)
 
@@ -107,7 +107,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** CTI01.1, CTI01.2, CTI02.1, CTI03.1, CTI04.1 become resolved-as-characterized; ledger 18/1 with V0-04/V0-05, or 13/6 under the second reading.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-04 REG01.2 provenance without a publisher signature (Codex D5; P04.03L REG01.2)
 
@@ -133,7 +133,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** REG01.2 resolved with residual; AC-P02-23 narrows.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-05 REG06.1 laboratory sizing envelope (C01 D4 vs P04.03L)
 
@@ -159,7 +159,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** REG06.1 resolved for the laboratory envelope.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-06 Acceptance weight of evidence obtained outside the approved protocol (P04.03L D-5)
 
@@ -184,7 +184,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** REG03.1 stays OPEN until V0-10 executes; REG04.1 correction is re-confirmed in the same run.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-07 Authoritative BCBCTI runtime and integrated exception (Codex D6 (SD-C01-02), D7)
 
@@ -210,7 +210,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** CTI items characterized on A; AC-P03-12 BCBCTI half and AC-P03-24 condition met.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-08 Registry representation policy and J01–J12 disposition (Codex D9 (SD-C01-01); P04.03L D-2)
 
@@ -235,7 +235,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** Allows a P04 disposition without re-scoring history.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-09 Re-execution rule for historically failed or partial canonical cases (new)
 
@@ -260,7 +260,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** T01 can carry CURRENT_PASS only from a conforming run on the selected runtime; on A the artifact-URL 404 (EXT-CTI-04) needs a disposition because retrieval fails while digest binding passes.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-10 Authorize the remaining state-changing P04 experiments (Codex D10)
 
@@ -286,7 +286,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** Completes the last unexecuted canonical case and the T02 remainder.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-11 Windows-specific P03 criteria and storage restoration (P03.05 prerequisites)
 
@@ -312,7 +312,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** P03 30/6 → 35/1 after A and V0-13 (AC-P03-12 remains until V0-12).
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-12 Asset Explorer artifact identity (ASSET_EXPLORER_PROVENANCE; AC-P03-12; AC-P02-23)
 
@@ -338,7 +338,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** AC-P03-12 and the Explorer part of AC-P02-23 can close.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-13 Compose host-publication design (SD-C01-03) (Codex D8)
 
@@ -364,7 +364,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** Unblocks AC-P03-14/29 and the compose part of AC-P02-23.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-14 AC-P06-09 disposition (P06.01; P07.00 exception; CLAUDE.CORE.P06)
 
@@ -391,7 +391,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** P06 stays 31/1 until an answer or witnessed result exists; V0.0 closure becomes conditional on the carry-forward.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-15 P09 acceptance identifiers and policy-dependent thresholds (new; F02 notes no AC-P09 identifiers)
 
@@ -417,7 +417,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** P09 can be accepted once P04 closes, without the policy decisions of Part A.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 ### V0-16 P10 provisioning, CI and integration line (new)
 
@@ -442,7 +442,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Effect if approved.** P10 can be accepted after the candidates run green on the approved runner.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority.
+**Decision owner.** Project owner (the developer) — final decision authority.
 
 
 ## Part A — policy decisions
@@ -475,7 +475,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** BS-M01-001-* and BS-M01-002-* scenarios; BB-12; revoke a human session and a worker credential and observe denial on the next request in tenant and worker contexts; expired and suspended principals denied; cross-tenant access returns the uniform 404.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-02 Receipt attestation (PD-02 (receipt-attestation part))
 
@@ -505,7 +505,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** US-M11-002 scenarios; tampered acknowledgement INVALID; acknowledgement by a non-recipient UNTRUSTED; transfer without acknowledgement shows RECORDED/UNKNOWN, never ATTESTED; cross-tenant acknowledgement rejected.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-03 Collector enrollment (PD-03)
 
@@ -535,7 +535,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** US-M05-* and US-M14-002/003 scenarios; unenrolled collector rejected; out-of-scope stream rejected; replayed sequence detected; gap fixtures produce the declared outcome per profile.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-04 Key custody, validity, trusted time, rotation and revocation (PD-04)
 
@@ -565,7 +565,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** Historical-compatibility vectors across a rotation; revoked-before-anchor INVALID/UNTRUSTED, anchored-before-revocation VALID, unanchored INDETERMINATE; tampered trust bundle rejected; rollback to an older bundle detected.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-05 Retention and recovery targets (PD-02 (retention part) + PD-05)
 
@@ -595,7 +595,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** Hold blocks expiry; expiry deletes payload but commitment still verifies with payload MISSING; restore from backup reproduces evidence digests and audit chain; crash after acknowledgement loses nothing.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-06 Model policy (PD-06)
 
@@ -625,7 +625,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** EXP-10/EXP-11 held-out results per discipline; abstention on out-of-distribution fixtures; drift alarm on shifted fixture; no single model reused across disciplines without its own evaluation.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-07 Hosting policy (PD-07)
 
@@ -655,7 +655,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** Cross-tenant retrieval attempt returns nothing; confidential item routed only to local model; external dispatch refused without opt-in; cache isolation test across tenants.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-08 Gap and batch timing policy (PD-08)
 
@@ -685,7 +685,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** Preregistered comparison windows; deadline met under the measured service-time quantile; partial batch sealed or held per OD-J-6.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-09 Mathematical and detection policy obligations (Package C open decisions; detection rule catalog)
 
@@ -715,7 +715,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** Package C property tests extended to approved rules; precedence table test; INDETERMINATE completeness when no trusted end boundary exists.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-10 OD-I-8 Engine I input contract for genuine AI observations (OD-I-8)
 
@@ -745,7 +745,7 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** The F02 9 boundary tests; property test extended to GENUINE_OBSERVATION; replay test of input_digest; unknown resultDigest refused.
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).
 
 ### DR-11 Production confirmation policy (Q11 (P02) — no PD)
 
@@ -775,4 +775,4 @@ Part B lists the decisions that sit on the shortest path to closing V0.0. Part A
 
 **Required acceptance tests.** Reorg simulation reverts an unconfirmed anchor to PENDING; finalized anchor stays VERIFIED; producer-supplied block ignored by the verifier; wrong-network fingerprint rejected (X02).
 
-**Decision owner.** Project owner (Hata Zeka) — final decision authority. On V0.0 critical path: no (under V0-15).
+**Decision owner.** Project owner (the developer) — final decision authority. On V0.0 critical path: no (under V0-15).

@@ -1,0 +1,114 @@
+{
+  "record": "PUBLICATION_REVIEW",
+  "package": "qualification/veritrace-foundation-closeout",
+  "branch": "qualification/veritrace-foundation-closeout",
+  "baseCommit": "28968c9e35f5a7b7231825e94e3bf8bea0950558",
+  "reviewedOn": "2026-12-08 (Europe/Berlin)",
+  "authorization": "Conditional publication to the dedicated branch after evidence and security review, as authorized by the developer in the FOUNDATION.CLOSEOUT brief.",
+  "scope": {
+    "pathsWritten": [
+      "qualification/veritrace-foundation-closeout/"
+    ],
+    "canonicalFilesChanged": 0,
+    "otherBranchesChanged": 0,
+    "sharedCiChanged": false,
+    "externalWrites": 0,
+    "vendorOrCompellioContact": false,
+    "statusPromotions": 0
+  },
+  "checks": [
+    {
+      "id": "PR-01",
+      "check": "No tracked file outside the package differs from the baseline",
+      "result": "PASS",
+      "evidence": "git diff 28968c9..HEAD -- . ':(exclude)qualification' is empty"
+    },
+    {
+      "id": "PR-02",
+      "check": "Fresh clone of the branch passes the foundation qualifier with the package excluded from content checks",
+      "result": "PASS",
+      "evidence": {
+        "summary": {
+          "PASS": 31,
+          "INFO": 1,
+          "NOT_PRESENT": 1
+        },
+        "manifestExcludingPackage": {
+          "files": 293,
+          "manifestSha256": "ae342f0867aeb66a38895a16a2bffab7275a654991e722e7504e800e1039ddfa"
+        },
+        "note": "manifest equals the baseline manifest ae342f08…, so canonical content is byte-identical"
+      }
+    },
+    {
+      "id": "PR-03",
+      "check": "Secret scan over every tracked file, package included (PEM keys, cloud and GitHub tokens, credential assignments, Anvil development keys)",
+      "result": "PASS",
+      "evidence": "SEC-01 PASS on the branch clone; positive control with a planted Anvil key detected 1/1 on a scratch clone"
+    },
+    {
+      "id": "PR-04",
+      "check": "All package JSON parses and every relative link inside the package resolves",
+      "result": "PASS"
+    },
+    {
+      "id": "PR-05",
+      "check": "P09 baseline regenerates byte-identically from the canonical registers",
+      "result": "PASS"
+    },
+    {
+      "id": "PR-06",
+      "check": "Every file cited by the package exists at the commit named for its alias",
+      "result": "PASS",
+      "evidence": "EVIDENCE_INDEX.json: 60 files hashed, 0 missing"
+    },
+    {
+      "id": "PR-07",
+      "check": "Every quoted canonical passage appears verbatim in its source",
+      "result": "PASS",
+      "evidence": "49 quoted passages checked; one paraphrase rendered as a quote was corrected to the source field name"
+    },
+    {
+      "id": "PR-08",
+      "check": "TEST DOUBLE and GENUINE labels preserved; no genuine claim from test-double runs",
+      "result": "PASS",
+      "evidence": "EP-09 recorded as TEST DOUBLE only; genuine block-2 run requested, not assumed"
+    },
+    {
+      "id": "PR-09",
+      "check": "No binaries, logs, credentials, database dumps or laboratory state in the package",
+      "result": "PASS"
+    },
+    {
+      "id": "PR-10",
+      "check": "No personal data beyond role names",
+      "result": "PASS"
+    }
+  ],
+  "findingsFixedDuringReview": [
+    {
+      "id": "RV-01",
+      "finding": "The first version of qualify_foundation.py embedded the ten public Anvil development private keys as literals; its own secret scan flagged 10 hits on the branch.",
+      "fix": "Keys replaced by SHA-256 fingerprints; the scan matches 64-hex tokens by fingerprint. Positive control detected a planted key."
+    },
+    {
+      "id": "RV-02",
+      "finding": "A C01 JSON field name was shown as a quotation in SOURCE_DISAGREEMENTS.md.",
+      "fix": "Rendered as the field name remainOpenEvidenceCompleteDefect."
+    },
+    {
+      "id": "RV-03",
+      "finding": "The REG07.1 note stated the genuine raw-route finding as directly observed; the genuine artifacts are unpublished.",
+      "fix": "Reworded as MEC04.02's attribution with ER-01 requested."
+    },
+    {
+      "id": "RV-04",
+      "finding": "REG06.1 sizing figures conflated registry size and find-response size.",
+      "fix": "Stated separately: sized to 76 TARs; find up to 66 matches, ~1.13 MB."
+    }
+  ],
+  "residuals": [
+    "CI candidates reference actions by tag; they must be pinned to reviewed commit SHAs before adoption (they are inert today).",
+    "SRC-01 cannot run in a clean checkout until the official artifacts are supplied out of band (ER-02)."
+  ]
+}
