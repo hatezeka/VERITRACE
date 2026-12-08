@@ -30,6 +30,7 @@ from veritrace_math import jcs, merkle
 from . import __version__, audit
 from .db.pool import Database
 from .errors import Forbidden, NotVisible, StateNotReady
+from .keys import KeyNotProvisioned
 from .keys import PACKAGE_DOMAIN, Keyring
 from .storage import ObjectStore
 
@@ -167,6 +168,10 @@ class PackageService:
             "limitations": LIMITATIONS,
         }
         inv_bytes = jcs.canonicalize_value(inventory)
+        try:
+            self.keyring.require_registered(t, "PACKAGE")
+        except KeyNotProvisioned as e:
+            raise StateNotReady("the package signing key is not registered ACTIVE (vt.keyref)") from e
         key_id, sig = self.keyring.sign_domain("PACKAGE", PACKAGE_DOMAIN, inv_bytes)
         files["veritrace-package.json"] = inv_bytes
         files["veritrace-package.sig.json"] = _dumps({"algorithm": "Ed25519", "key_id": key_id,
@@ -197,26 +202,33 @@ class PackageService:
         return self.get(principal.tenant_id, package_id)
 
     def approve(self, principal, package_id: str, *, correlation_id: str) -> dict:
+        self_approval = False
         with self.db.tenant_tx(principal.tenant_id) as t:
             pk = t.one("SELECT * FROM vt.package WHERE package_id = $1 FOR UPDATE", package_id)
             if pk is None:
                 raise NotVisible()
             if str(pk["requested_by"]) == str(principal.principal_id):
+                self_approval = True
+            else:
+                if pk["state"] != "APPROVAL_PENDING":
+                    raise StateNotReady()
+                data = self.store.package_path(pk["storage_ref"], principal.tenant_id).read_bytes()
+                if hashlib.sha256(data).digest() != pk["package_sha256"]:
+                    raise RuntimeError("package bytes changed after preparation")
+                t.run("UPDATE vt.package SET state = 'APPROVED', approved_by = $2, approved_at = now() "
+                      "WHERE package_id = $1", package_id, principal.principal_id)
+                audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
+                             action="package.approve", resource_type="package", resource_id=package_id,
+                             outcome="SUCCESS", correlation_id=correlation_id,
+                             detail={"package_sha256": pk["package_sha256"].hex()})
+        if self_approval:
+            # MEC05 (SC-19, "self-approval denied and logged"): the denial is committed in its own transaction.
+            # Before MEC05 it was appended inside the refused transaction and rolled back with it.
+            with self.db.tenant_tx(principal.tenant_id) as t:
                 audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
                              action="package.approve", resource_type="package", resource_id=package_id,
                              outcome="DENIED", correlation_id=correlation_id, detail={"reason": "SELF_APPROVAL"})
-                raise Forbidden("The requester cannot approve their own package (separation of duties).")
-            if pk["state"] != "APPROVAL_PENDING":
-                raise StateNotReady()
-            data = self.store.package_path(pk["storage_ref"], principal.tenant_id).read_bytes()
-            if hashlib.sha256(data).digest() != pk["package_sha256"]:
-                raise RuntimeError("package bytes changed after preparation")
-            t.run("UPDATE vt.package SET state = 'APPROVED', approved_by = $2, approved_at = now() "
-                  "WHERE package_id = $1", package_id, principal.principal_id)
-            audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
-                         action="package.approve", resource_type="package", resource_id=package_id,
-                         outcome="SUCCESS", correlation_id=correlation_id,
-                         detail={"package_sha256": pk["package_sha256"].hex()})
+            raise Forbidden("The requester cannot approve their own package (separation of duties).")
         return self.get(principal.tenant_id, package_id)
 
     def download(self, principal, package_id: str, *, correlation_id: str) -> tuple[bytes, dict]:

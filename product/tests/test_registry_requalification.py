@@ -569,7 +569,8 @@ def test_historical_migrations_0001_to_0004_are_byte_identical():
         assert hashlib.sha256((ROOT / "src/veritrace/migrations" / name).read_bytes()).hexdigest() == digest, name
     names = sorted(p.name for p in (ROOT / "src/veritrace/migrations").glob("0*.sql"))
     assert names[:4] == ["0001_foundation.sql", "0002_upstream_kind.sql", "0003_chain_binding.sql",
-                         "0004_admin_lookup_grant.sql"] and names[4:] == ["0005_registry_requalification.sql"]
+                         "0004_admin_lookup_grant.sql"] and \
+        [n for n in names[4:] if n < "0006"] == ["0005_registry_requalification.sql"]  # MEC05 adds 0006+
 
 
 def test_upgrade_from_published_mec04_01_applies_0005_only(lab_env):
@@ -591,30 +592,36 @@ def test_upgrade_from_published_mec04_01_applies_0005_only(lab_env):
     conn.execute("SELECT set_config('veritrace.tenant_id', $1, true)", (tid,))
     conn.execute("INSERT INTO vt.tenant (tenant_id, slug, display_name) VALUES ($1,'kept5','kept5')", (tid,))
     conn.execute("COMMIT")
-    assert migrate.upgrade(conn) == [5]
-    assert migrate.upgrade(conn) == []
-    st = migrate.status(conn)
-    assert st["current"] and st["head"] == 5 and st["applied"] == [1, 2, 3, 4, 5]
-    assert str(conn.execute("SELECT vt.admin_tenant_by_slug('kept5') AS t").one()["t"]) == tid
-    rls = conn.execute("SELECT relrowsecurity AND relforcerowsecurity AS ok FROM pg_class "
-                       "WHERE oid = 'vt.reg_requalification'::regclass").one()
-    assert rls["ok"] is True
-    priv = conn.execute(
-        "SELECT has_table_privilege('veritrace_app','vt.reg_requalification','SELECT') AS s, "
-        "has_table_privilege('veritrace_app','vt.reg_requalification','INSERT') AS i, "
-        "has_table_privilege('veritrace_app','vt.reg_requalification','DELETE') AS d, "
-        "has_table_privilege('veritrace_app','vt.reg_requalification','TRUNCATE') AS tr, "
-        "has_column_privilege('veritrace_app','vt.reg_requalification','outcome','UPDATE') AS uo, "
-        "has_column_privilege('veritrace_app','vt.reg_requalification','ref_tar_id','UPDATE') AS ur, "
-        "has_column_privilege('veritrace_app','vt.reg_requalification','reason','UPDATE') AS ue, "
-        "has_function_privilege('public','vt.requalification_guard()','EXECUTE') AS pub").one()
-    assert (priv["s"], priv["i"], priv["uo"]) == (True, True, True)
-    assert not any((priv["d"], priv["tr"], priv["ur"], priv["ue"], priv["pub"]))
-    super_ = conn.execute("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = 'veritrace_app'").one()
-    assert not super_["rolsuper"] and not super_["rolbypassrls"]
-    conn.execute("UPDATE vt_meta.schema_migration SET sha256 = 'tampered' WHERE version = 5")
-    with pytest.raises(migrate.MigrationError, match="drift"):
-        migrate.upgrade(conn)
+    # MEC05: this test pins the MEC04.01 -> 0005 step; 0006 is covered by
+    # test_mec05_database.test_upgrade_from_published_mec04_02_applies_0006_only.
+    migrate.discover = lambda: [m for m in real() if m.version <= 5]
+    try:
+        assert migrate.upgrade(conn) == [5]
+        assert migrate.upgrade(conn) == []
+        st = migrate.status(conn)
+        assert st["current"] and st["head"] == 5 and st["applied"] == [1, 2, 3, 4, 5]
+        assert str(conn.execute("SELECT vt.admin_tenant_by_slug('kept5') AS t").one()["t"]) == tid
+        rls = conn.execute("SELECT relrowsecurity AND relforcerowsecurity AS ok FROM pg_class "
+                           "WHERE oid = 'vt.reg_requalification'::regclass").one()
+        assert rls["ok"] is True
+        priv = conn.execute(
+            "SELECT has_table_privilege('veritrace_app','vt.reg_requalification','SELECT') AS s, "
+            "has_table_privilege('veritrace_app','vt.reg_requalification','INSERT') AS i, "
+            "has_table_privilege('veritrace_app','vt.reg_requalification','DELETE') AS d, "
+            "has_table_privilege('veritrace_app','vt.reg_requalification','TRUNCATE') AS tr, "
+            "has_column_privilege('veritrace_app','vt.reg_requalification','outcome','UPDATE') AS uo, "
+            "has_column_privilege('veritrace_app','vt.reg_requalification','ref_tar_id','UPDATE') AS ur, "
+            "has_column_privilege('veritrace_app','vt.reg_requalification','reason','UPDATE') AS ue, "
+            "has_function_privilege('public','vt.requalification_guard()','EXECUTE') AS pub").one()
+        assert (priv["s"], priv["i"], priv["uo"]) == (True, True, True)
+        assert not any((priv["d"], priv["tr"], priv["ur"], priv["ue"], priv["pub"]))
+        super_ = conn.execute("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = 'veritrace_app'").one()
+        assert not super_["rolsuper"] and not super_["rolbypassrls"]
+        conn.execute("UPDATE vt_meta.schema_migration SET sha256 = 'tampered' WHERE version = 5")
+        with pytest.raises(migrate.MigrationError, match="drift"):
+            migrate.upgrade(conn)
+    finally:
+        migrate.discover = real
     conn.close()
     _psql("postgres", "DROP DATABASE IF EXISTS veritrace_upgrade WITH (FORCE)")
 

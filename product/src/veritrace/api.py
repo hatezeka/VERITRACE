@@ -27,7 +27,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from . import __version__, audit, logs, permissions
+from . import __version__, api_forensics, audit, logs, permissions
 from .config import Settings, load_settings
 from .db import migrate, pgwire
 from .db.pool import Database
@@ -70,6 +70,13 @@ class Services:
         self.evidence = EvidenceService(self.db, self.store, self.keyring)
         self.gateway = RegistryGateway(self.db, s)
         self.packages = PackageService(self.db, self.store, self.keyring, s.verifier_trust_file, s.upstream_kind)
+        # MEC05: P19 forensics, P20 provenance (Engine G), P21 custody
+        from .custody import CustodyService
+        from .forensics import ForensicService
+        from .provenance import ProvenanceService
+        self.provenance = ProvenanceService(self.db, self.store)
+        self.forensics = ForensicService(self.db, self.store, self.provenance)
+        self.custody = CustodyService(self.db, self.store, self.provenance)
         self.worker = Worker(self.db, self.evidence, self.gateway, lease_seconds=s.worker_lease_seconds,
                              poll_seconds=s.worker_poll_seconds,
                              registry_auto_anchor_batches=s.registry_configured and s.batch_anchoring)
@@ -114,7 +121,7 @@ class Envelope(BaseHTTPMiddleware):
 def _error_response(e: VeritraceError, cid: str) -> J:
     body = {"error": {"code": e.code, "message": e.message, "correlation_id": cid}}
     safe_detail = {k: v for k, v in e.detail.items() if k in (
-        "max_bytes", "quarantined_intake_id", "original_evidence_id", "dependency")}
+        "max_bytes", "quarantined_intake_id", "original_evidence_id", "dependency", "reason", "witness")}
     if safe_detail:
         body["error"]["detail"] = safe_detail
     headers = {"WWW-Authenticate": "Bearer"} if e.status == 401 else None
@@ -457,14 +464,33 @@ async def list_audit(request: Request):
     permissions.require(p.roles, "audit.read")
     s = svc(request)
 
+    q = request.query_params
+    # MEC05 (US-M23-001): optional bounded filters and a seq cursor; without parameters the response is unchanged.
+    prefix, outcome, resource = q.get("action_prefix"), q.get("outcome"), q.get("resource_id")
+    try:
+        before = int(q["before_seq"]) if q.get("before_seq") else None
+        limit = int(q.get("limit", "200"))
+    except ValueError as e:
+        raise BadRequest("before_seq and limit must be integers") from e
+    if not 1 <= limit <= 200 or (prefix is not None and not 1 <= len(prefix) <= 64) or \
+            (outcome is not None and outcome not in ("SUCCESS", "DENIED", "FAILED", "NOT_FOUND", "CONFLICT", "PENDING")) \
+            or (resource is not None and not 1 <= len(resource) <= 64):
+        raise BadRequest("invalid audit filter")
+
     def work():
         with s.db.tenant_tx(p.tenant_id) as t:
             rows = t.q("SELECT seq, occurred_at, principal_id, action, resource_type, resource_id, outcome, "
-                       "correlation_id, detail, entry_hash FROM vt.audit ORDER BY seq DESC LIMIT 200")
+                       "correlation_id, detail, entry_hash FROM vt.audit WHERE ($1::text IS NULL OR left(action, length($1)) = $1) "
+                       "AND ($2::text IS NULL OR outcome = $2) AND ($3::text IS NULL OR resource_id = $3) "
+                       "AND ($4::bigint IS NULL OR seq < $4) ORDER BY seq DESC LIMIT " + str(limit),
+                       prefix if prefix else None, outcome, resource, before)
             chain = audit.verify_chain(t, p.tenant_id)
         for r in rows:
             r["entry_hash"] = r["entry_hash"].hex()
-        return {"items": rows, "chain": chain}
+        out = {"items": rows, "chain": chain}
+        if any(x is not None for x in (prefix, outcome, resource, before)) or limit != 200:
+            out["next_before_seq"] = rows[-1]["seq"] if len(rows) == limit else None
+        return out
     return J(await run_in_threadpool(work))
 
 
@@ -523,6 +549,7 @@ def create_app(settings: Settings | None = None, *, start_worker: bool | None = 
         Route("/api/v1/audit", list_audit),
         Route("/api/v1/users", list_users),
         Route("/api/v1/system/health", system_health),
+        *api_forensics.ROUTES,
     ]
     if WEB_DIR.exists():
         api.append(Mount("/", app=StaticFiles(directory=str(WEB_DIR), html=True), name="web"))

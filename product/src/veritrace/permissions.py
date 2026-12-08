@@ -35,6 +35,18 @@ OPERATIONS: dict[str, tuple[str, frozenset[str]]] = {
     "audit.read": ("CAP-23-01", frozenset({"read", "observe"})),
     "health.read": ("CAP-24-02", frozenset({"observe", "read", "manage"})),
     "identity.read": ("CAP-03-01", frozenset({"read"})),
+    # MEC05 (P19-P21). Each operation names its canonical capability and the matrix verbs that permit it.
+    "forensic.prepare": ("CAP-09-01", frozenset({"prepare"})),        # create, run, derive, find (assigned)
+    "forensic.review": ("CAP-09-01", frozenset({"review"})),          # independent review / closure
+    "forensic.read_any": ("CAP-09-01", frozenset({"read"})),          # auditor / incident scoped read
+    "forensic.read": ("CAP-09-01", frozenset({"prepare", "review", "read"})),
+    "forensic.adjudicate": ("CAP-09-02", frozenset({"adjudicate"})),  # publish a timeline revision
+    "forensic.timeline_read": ("CAP-09-02", frozenset({"adjudicate", "read"})),
+    "provenance.append": ("CAP-10-01", frozenset({"request"})),
+    "provenance.read": ("CAP-10-02", frozenset({"read"})),
+    "custody.request": ("CAP-11-01", frozenset({"request"})),
+    "custody.approve": ("CAP-11-01", frozenset({"approve"})),
+    "custody.read": ("CAP-11-01", frozenset({"request", "approve", "read"})),
 }
 
 

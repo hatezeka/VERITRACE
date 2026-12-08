@@ -5,8 +5,8 @@
 const SECTIONS = [
   ["DASH-01", "Command", "Overview", "partial", "M21, M23"],
   ["DASH-02", "Evidence Vault", "Evidence", "live", "M08"],
-  ["DASH-03", "Evidence Provenance", "Evidence", "partial", "M10"],
-  ["DASH-04", "Chain of Custody", "Evidence", "off", "M11"],
+  ["DASH-03", "Evidence Provenance", "Evidence", "live", "M10"],
+  ["DASH-04", "Chain of Custody", "Evidence", "live", "M11"],
   ["DASH-05", "Incident Management", "Operations", "off", "M15"],
   ["DASH-06", "SOC", "Operations", "off", "M13, M14"],
   ["DASH-07", "Threat Intelligence", "Operations", "off", "M16, M17"],
@@ -60,6 +60,14 @@ const TONE = {
   RECEIPT_UNAVAILABLE: "warn", REORGANIZED_OR_CONTRADICTORY: "warn", INCOMPLETE_PINS: "warn", NOT_EVALUATED: "neutral",
   TRANSACTION_REVERTED: "bad", REVERTED: "bad", WRONG_GENESIS: "bad", WRONG_TRANSACTION: "bad", WRONG_EVENT: "bad",
   WRONG_VERSION: "bad", WRONG_CONTRACT: "bad", REGISTRY_MISMATCH: "bad", DIFFERS_FROM_PIN: "bad", MATCHES_PIN: "ok",
+  // MEC05: assertions and observations are never shown as verified facts.
+  PROPOSED: "info", RUNNING: "info", PAUSED: "info", REVIEWED: "neutral", PARTIAL: "warn", DECLARED: "neutral",
+  EVIDENCE_SUPPORTED: "neutral", CONFLICTED: "warn", UNRESOLVED: "warn", EXTERNAL_PENDING: "info", OPEN: "warn",
+  UNDER_REVIEW: "info", RESOLVED: "neutral", REOPENED: "warn", AUTHORIZED: "info", RECORDED: "neutral",
+  DISPUTED: "warn", CONSISTENT: "neutral", NOT_ESTABLISHED: "neutral", COMPLETE: "neutral", OBSERVED: "neutral",
+  UNSUPPORTED: "warn", NOT_APPLICABLE: "neutral", REPRODUCED: "neutral", NOT_REPRODUCED: "warn",
+  REQUALIFIED_SIMULATED: "warn", REQUALIFIED_BOUND: "info", STILL_INVALID: "bad", REFERENCE_CONFLICT: "bad",
+  REQUALIFIED_SIMULATED_ORIGINAL_INVALID_RETAINED: "warn", REQUALIFIED_BOUND_ORIGINAL_INVALID_RETAINED: "info",
 };
 const badge = (s) => h("span", { class: `badge b-${TONE[s] || "neutral"}` }, s ?? "—");
 // Evidence observed only against the labelled TEST DOUBLE is never shown with a positive tone.
@@ -190,8 +198,48 @@ async function vault() {
     h("thead", {}, h("tr", {}, ...["Evidence", "Source", "Name", "SHA-256 (exact bytes)", "Bytes", "State", "External commitment", "Received"].map((x) => h("th", {}, x)))),
     h("tbody", {}, rows.length ? rows : h("tr", {}, h("td", { colspan: 8, class: "muted" }, "No evidence in your authorized scope."))))),
     h("div", { id: "detail" }));
+  if (can("forensic.read")) wrap.append(await forensicPanel());
   if (state.selected) setTimeout(() => showEvidence(state.selected), 0);
   return wrap;
+}
+
+// MEC05 (M09): forensic examinations and their separately derived artifacts.
+async function forensicPanel() {
+  const items = (await api("GET", "/api/v1/forensics/examinations")).items;
+  const rows = items.map((x) => h("tr", { class: "click", "data-examination": x.examination_id, onclick: () => examinationDetail(x.examination_id) },
+    h("td", { class: "mono" }, short(x.examination_id, 8)), h("td", {}, x.title), h("td", {}, badge(x.status)),
+    h("td", {}, x.evidence_count), h("td", {}, x.run_count), h("td", {}, fmt(x.created_at))));
+  return h("div", { class: "card", id: "forensics" }, h("h2", {}, "Forensic examinations (M09)"),
+    h("div", { class: "muted" }, "Examinations you are assigned to, or all examinations for review and audit roles. Tool observations, examiner findings and derived artifacts are separate records; a finding is an assertion, not a verified fact."),
+    h("table", {}, h("thead", {}, h("tr", {}, ...["Examination", "Title", "Status", "Evidence", "Runs", "Created"].map((x) => h("th", {}, x)))),
+      h("tbody", {}, rows.length ? rows : h("tr", {}, h("td", { colspan: 6, class: "muted" }, "No examinations in your authorized scope.")))),
+    h("div", { id: "examination" }));
+}
+
+async function examinationDetail(id) {
+  const box = document.getElementById("examination");
+  let d;
+  try { d = await api("GET", `/api/v1/forensics/examinations/${id}`); } catch (e) { return box.replaceChildren(errorBox(e)); }
+  const runs = [];
+  for (const r of d.runs.slice(-3)) runs.push(await api("GET", `/api/v1/forensics/examinations/${id}/runs/${r.run_id}`));
+  box.replaceChildren(h("div", { class: "card", id: "examination-detail" }, h("h2", {}, `${d.title} `, badge(d.status), ` revision ${d.revision}`),
+    h("div", { class: "muted" }, d.disclaimer),
+    ["COMPLETED", "FAILED"].includes(d.status) ? notice("Pending independent review: a different principal with the CAP-09-01 review grant must review this examination. Completion is not review or acceptance.", "") : null,
+    h("h2", {}, "Evidence scope (digest fixed at association)"),
+    h("table", {}, h("tbody", {}, ...d.evidence_scope.map((e) => h("tr", {}, h("td", { class: "mono" }, short(e.evidence_id, 8)), h("td", { class: "mono" }, short(e.sha256_fixed, 24)))))),
+    h("h2", {}, "Runs and tool observations"),
+    ...runs.map((r) => h("div", {}, h("div", {}, `Run v${r.run_version} `, badge(r.status), ` ${r.tool.name} ${r.tool.version} · output ${short(r.output_sha256, 16)}`,
+      r.reproduction_outcome ? [" · reproduction ", badge(r.reproduction_outcome)] : ""),
+      h("table", { class: "observations" }, h("tbody", {}, ...r.observations.map((o) => h("tr", {}, h("td", {}, o.kind), h("td", {}, badge(o.outcome)),
+        h("td", { class: "muted mono" }, o.clock_source || ""), h("td", { class: "muted mono" }, short(JSON.stringify(o.value), 90)))))))),
+    h("h2", {}, "Examiner findings (assertions)"),
+    d.findings.length ? h("table", {}, h("tbody", {}, ...d.findings.map((f) => h("tr", {}, h("td", {}, `r${f.revision}`), h("td", {}, f.statement),
+      h("td", {}, badge(f.support_status)), h("td", { class: "muted" }, `uncertainty: ${f.uncertainty}`))))) : h("div", { class: "muted" }, "No findings recorded."),
+    h("h2", {}, "Derived artifacts (separate from originals)"),
+    d.derived_artifacts.length ? h("table", {}, h("tbody", {}, ...d.derived_artifacts.map((x) => h("tr", {}, h("td", { class: "mono" }, short(x.derived_id, 8)),
+      h("td", {}, x.transformation), h("td", { class: "mono" }, short(x.sha256, 16)), h("td", { class: "muted" }, x.parents.map((p) => `${p.type}:${short(p.id, 8)}`).join(", ")))))) : h("div", { class: "muted" }, "None."),
+    h("h2", {}, "Lifecycle history"),
+    h("div", { class: "muted" }, d.lifecycle_history.map((x) => `r${x.revision} ${x.from_status || "∅"}→${x.to_status}`).join(" · "))));
 }
 
 function uploadCard() {
@@ -248,21 +296,103 @@ async function showEvidence(id) {
     d.manifest ? h("details", {}, h("summary", {}, "Canonical manifest (exact RFC 8785 bytes)"), h("pre", {}, d.manifest.canonical_json)) : null));
 }
 
-// ------------------------------------------------------------------ DASH-03 Provenance (partial)
+// ------------------------------------------------------------------ DASH-03 Provenance (M10, Engine G)
 async function provenance() {
-  const wrap = h("div", {}, notice("Partial: shows the cryptographic lineage of each evidence item (exact bytes → manifest → " +
-    "epoch chain → Merkle batch → external commitments). The M10 typed provenance graph is not connected.", "info"));
+  const wrap = h("div", {}, notice("Typed provenance from the persistent Engine G graph. Edges are attributed assertions with a computed support status; " +
+    "PARTIAL means a budget or unavailable content stopped expansion (unexplored links are not absent). The cryptographic lineage of each item is shown below it.", "info"));
   const items = (await api("GET", "/api/v1/evidence")).items.slice(0, 20);
+  const graph = h("div", { id: "graph" });
+  if (can("provenance.read")) {
+    const cons = await api("GET", "/api/v1/provenance/consistency").catch(() => null);
+    if (cons) wrap.append(h("div", { class: "card" }, "Graph snapshot check (Engine G): ", badge(cons.status),
+      ` · ${cons.nodes} nodes · ${cons.edges} edges · ${cons.violations.length} violations · ${cons.incomplete_provenance.length} incomplete`));
+  }
+  wrap.append(graph);
   for (const e of items) {
     const d = await api("GET", `/api/v1/evidence/${e.evidence_id}`);
     const steps = [["original", short(d.raw_sha256, 16)], ["manifest", short(d.manifest?.sha256, 16)],
       ["chain", d.chain ? `#${d.chain.position} ${short(d.chain.head, 10)}` : "—"],
       ["batch", d.batch ? `${short(d.batch.root, 10)} (${d.batch.state})` : "—"],
       ...d.registry_intents.map((i) => [i.subject_type === "MERKLE_BATCH" ? "batch TAR" : "manifest TAR", i.state])];
-    wrap.append(h("div", { class: "card" }, h("div", { class: "mono" }, d.evidence_id),
+    const btn = can("provenance.read") ? h("button", { class: "btn secondary", "data-graph": e.evidence_id, onclick: () => showGraph(e.evidence_id) }, "Typed provenance") : null;
+    wrap.append(h("div", { class: "card" }, h("div", { class: "row" }, h("span", { class: "mono" }, d.evidence_id), btn),
       h("div", { class: "row" }, ...steps.map(([k, v]) => h("span", {}, h("span", { class: "muted" }, k + ": "), TONE[v] ? badge(v) : h("span", { class: "mono" }, v), " → ")))));
   }
   return wrap;
+}
+
+async function showGraph(evidenceId) {
+  const box = document.getElementById("graph");
+  let node;
+  try { node = await api("GET", `/api/v1/provenance/lookup?type=EVIDENCE&key=${evidenceId}`); }
+  catch (e) { return box.replaceChildren(e.status === 404 ? notice("No typed provenance has been recorded for this item yet (it has not entered an examination or custody).", "info") : errorBox(e)); }
+  const g = await api("GET", `/api/v1/provenance/nodes/${node.node_id}/graph?direction=reverse&edge_types=derived_from,custody_successor,correlates_with,reports`);
+  const label = (id) => { const n = g.nodes.find((x) => x.node_id === id); return n ? `${n.type}:${short(n.key, 10)}` : short(id, 8); };
+  box.replaceChildren(h("div", { class: "card", id: "graph-view" }, h("h2", {}, "Typed provenance (reverse from evidence) ", badge(g.completeness)),
+    g.truncated.length ? notice(`Truncated: ${g.truncated.map((t) => t.reason).join(", ")}`, "") : null,
+    h("table", { id: "graph-edges" }, h("thead", {}, h("tr", {}, ...["Edge", "Source", "Target", "Support", "Basis", "Actor"].map((x) => h("th", {}, x)))),
+      h("tbody", {}, ...(g.edges.length ? g.edges.map((x) => h("tr", {}, h("td", {}, x.type), h("td", { class: "mono" }, label(x.source)), h("td", { class: "mono" }, label(x.target)),
+        h("td", {}, badge(x.support_status)), h("td", {}, x.confidence_basis), h("td", { class: "mono" }, short(x.asserting_actor, 8))))
+        : [h("tr", {}, h("td", { colspan: 6, class: "muted" }, "No typed links in the chosen scope (not evidence that none exist)."))]))),
+    g.conflicts.length ? h("div", {}, h("h2", {}, "Competing claims"), ...g.conflicts.map((c) => h("div", {}, badge(c.status), ` ${c.category}: ${c.detail}`))) : null,
+    h("div", { class: "muted mono" }, `projection ${short(g.projection_sha256, 16)} · engine ${g.engine}`)));
+}
+
+// ------------------------------------------------------------------ DASH-04 Chain of Custody (M11, SM-07)
+async function custodyView() {
+  const wrap = h("div", {}, notice("Custody actions follow SM-07: a separate custodian approves, the named executor records against the expected predecessor, and refusals or contradictions remain as disputes. Custody and evidence integrity are separate assurance dimensions. Receipt attestation for external disclosure is blocked by PD-02.", "info"));
+  if (!can("custody.read")) return wrap;
+  const pending = (await api("GET", "/api/v1/custody/actions")).items;
+  wrap.append(h("div", { class: "card" }, h("h2", {}, "Open custody actions"),
+    h("table", { id: "custody-pending" }, h("tbody", {}, ...(pending.length ? pending.map((a) => h("tr", {},
+      h("td", {}, a.kind), h("td", {}, badge(a.state)), h("td", { class: "mono" }, short(a.evidence_id, 8)),
+      h("td", {}, `${a.requested_by.username} → ${a.recipient?.username || "—"}`), h("td", {}, custodyActions(a))))
+      : [h("tr", {}, h("td", { class: "muted" }, "No proposed or authorized actions."))])))));
+  const items = (await api("GET", "/api/v1/evidence")).items.slice(0, 50);
+  wrap.append(h("div", { class: "card" }, h("table", {}, h("tbody", {}, ...items.map((e) => h("tr", { class: "click", "data-custody": e.evidence_id, onclick: () => custodyDetail(e.evidence_id) },
+    h("td", { class: "mono" }, short(e.evidence_id, 8)), h("td", {}, e.source_id), h("td", { class: "mono" }, short(e.raw_sha256, 16))))))), h("div", { id: "custody" }));
+  return wrap;
+}
+
+function custodyActions(a) {
+  const out = h("span");
+  const act = (label, fn) => h("button", { class: "btn secondary", onclick: async () => { try { await fn(); render(); } catch (e) { out.replaceChildren(errorBox(e)); } } }, label);
+  const me = state.me.principal_id;
+  if (a.state === "PROPOSED" && can("custody.approve") && me !== a.requested_by.principal_id && me !== a.recipient?.principal_id) {
+    out.append(act("Approve", () => api("POST", `/api/v1/custody/actions/${a.action_id}/decision`, { decision: "APPROVED", reason: "approved in the laboratory console" })),
+      act("Deny", () => api("POST", `/api/v1/custody/actions/${a.action_id}/decision`, { decision: "DENIED", reason: "denied in the laboratory console" })));
+  }
+  const executor = ["TRANSFER", "EXAMINATION_HANDOVER", "RETURN"].includes(a.kind) || (a.kind === "CORRECTION" && a.recipient) ? a.recipient?.principal_id : a.requested_by.principal_id;
+  if (a.state === "AUTHORIZED" && executor === me) out.append(act("Record", () => api("POST", `/api/v1/custody/actions/${a.action_id}/record`)));
+  return out;
+}
+
+async function custodyDetail(id) {
+  const box = document.getElementById("custody");
+  let t;
+  try { t = await api("GET", `/api/v1/evidence/${id}/custody`); } catch (e) { return box.replaceChildren(errorBox(e)); }
+  const out = h("div");
+  const propose = can("custody.request") && !t.head.closed && (t.status === "NOT_ESTABLISHED" || t.head.holder === state.me.username) ?
+    h("button", { class: "btn", id: "custody-propose", onclick: async () => {
+      const body = t.status === "NOT_ESTABLISHED" ? { kind: "ESTABLISH", reason: "custody established in the laboratory console" } : null;
+      if (!body) return out.replaceChildren(notice("Transfers are proposed through the API with a named recipient (IF-13).", "info"));
+      try {
+        const r = await fetch(`/api/v1/evidence/${id}/custody`, { method: "POST", body: JSON.stringify(body),
+          headers: { Authorization: `Bearer ${state.token}`, "Content-Type": "application/json", "Idempotency-Key": "ui-" + crypto.randomUUID() } });
+        if (!r.ok) throw Object.assign(new Error((await r.json()).error.message), { status: r.status });
+        custodyDetail(id);
+      } catch (e) { out.replaceChildren(errorBox(e)); } } }, t.status === "NOT_ESTABLISHED" ? "Propose establishment" : "Propose next action") : null;
+  box.replaceChildren(h("div", { class: "card", id: "custody-detail" }, h("h2", {}, "Custody of ", h("span", { class: "mono" }, short(id, 8)), " ", badge(t.status)),
+    h("div", { class: "kv" }, ...[["Exact version SHA-256", t.evidence_sha256], ["Head", t.head.action_id || "—"], ["Revision", t.head.revision], ["Holder", t.head.holder || "—"],
+      ["Storage", t.head.storage_location || "—"], ["Closed", t.head.closed ? "yes" : "no"], ["Receipt attestation", t.assurance.receipt_attestation], ["Record signature", t.assurance.record_signature]]
+      .flatMap(([k, v]) => [h("div", { class: "k" }, k), h("div", { class: "mono" }, v)])),
+    h("table", { id: "custody-actions" }, h("thead", {}, h("tr", {}, ...["Action", "State", "Requested by", "Approved by", "Recorded by", "Predecessor", "Recorded"].map((x) => h("th", {}, x)))),
+      h("tbody", {}, ...(t.actions.length ? t.actions.map((a) => h("tr", {}, h("td", {}, a.kind), h("td", {}, badge(a.state)), h("td", {}, a.requested_by.username),
+        h("td", {}, a.approval ? `${a.approval.approver.username} (${a.approval.decision})` : "—"), h("td", {}, a.recorded_by?.username || "—"),
+        h("td", { class: "mono" }, short(a.predecessor_id, 8)), h("td", {}, fmt(a.recorded_at))))
+        : [h("tr", {}, h("td", { colspan: 7, class: "muted" }, "No custody actions recorded for this exact version."))]))),
+    t.conflicts.length ? h("div", {}, h("h2", {}, "Disputes"), ...t.conflicts.map((c) => h("div", {}, badge(c.status), ` ${c.category}: ${c.detail}`))) : null,
+    h("br"), propose, out));
 }
 
 // ------------------------------------------------------------------ DASH-09 Registry
@@ -310,6 +440,13 @@ async function intentDetail(id) {
         h("td", {}, `index ${b.chain_index ?? "—"}`), h("td", {}, `block ${b.block_number ?? "—"}`), h("td", { class: "mono" }, short(b.tx_hash, 14) || "—"),
         h("td", {}, b.receipt_status ? simBadge(b.receipt_status, sim) : "—"), h("td", {}, b.log_index ?? "—"),
         h("td", {}, b.confirmation_status ? badge(b.confirmation_status) : "—", ` ${b.confirmations ?? ""}`)); }))), h("br"), recon, out,
+    h("h2", {}, "Read-only requalification (MEC04.02)"),
+    h("div", { class: "kv" }, h("div", { class: "k" }, "Product disposition"), h("div", {}, badge(d.disposition?.product_disposition)),
+      h("div", { class: "k" }, "Genuine"), h("div", {}, d.disposition?.genuine ? "yes" : "no")),
+    (d.requalifications || []).length ? h("table", { id: "requalifications" }, h("tbody", {}, ...d.requalifications.map((q) => h("tr", {},
+      h("td", {}, fmt(q.started_at)), h("td", {}, badge(q.outcome || q.status)), h("td", { class: "muted" }, q.classification || ""),
+      h("td", {}, `dispatches ${q.dispatches_before}→${q.dispatches_after ?? "…"}`), h("td", { class: "muted" }, `original ${q.original_state}`)))))
+      : h("div", { class: "muted" }, "No requalification records. The original verdict is never rewritten."),
     h("details", {}, h("summary", {}, "Exact submitted payload"), h("pre", {}, d.payload))));
 }
 
@@ -389,7 +526,7 @@ async function health() {
     h("div", { class: "card" }, h("h2", {}, "Audit chain"), badge(r.audit_chain.valid ? "VALID" : "INVALID"), ` ${r.audit_chain.entries} entries`));
 }
 
-const VIEWS = { "DASH-01": command, "DASH-02": vault, "DASH-03": provenance, "DASH-09": registry, "DASH-10": packagesView,
+const VIEWS = { "DASH-01": command, "DASH-02": vault, "DASH-03": provenance, "DASH-04": custodyView, "DASH-09": registry, "DASH-10": packagesView,
   "DASH-11": packagesView, "DASH-12": auditView, "DASH-15": users, "DASH-16": health };
 
 render();

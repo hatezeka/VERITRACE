@@ -112,6 +112,16 @@ class Keyring:
         key = self.get(purpose)
         return key.key_id, key.sign(domain_message(domain, payload))
 
+    def require_registered(self, t, purpose: str) -> None:
+        """MEC05: before a laboratory signing operation, the signing key must be registered in vt.keyref with the
+        same public key and purpose and be ACTIVE (closes the MEC04.01 producer key-state finding). PD-04 policy
+        (validity periods, trusted signing time) is not decided here."""
+        key = self.get(purpose)
+        row = t.one("SELECT state, purpose, public_key FROM vt.keyref WHERE key_id = $1", key.key_id)
+        if row is None or row["state"] != "ACTIVE" or row["purpose"] != purpose or \
+                bytes(row["public_key"]) != key.public_key:
+            raise KeyNotProvisioned(f"laboratory {purpose} key is not registered ACTIVE for this purpose in vt.keyref")
+
     def register(self, t) -> None:
         """Record public keys in ENT-KEYREF (idempotent)."""
         for purpose in PURPOSES:

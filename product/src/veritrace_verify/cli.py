@@ -10,6 +10,9 @@ Exit 0 under the default 'anchored' profile requires a v1 package, every anchori
 with pinned genesis, runtime and creation code, a successful receipt, exactly one bound commitment event,
 matching Registry receipt routes and the network's approved confirmation policy. Packages accepted: v0
 (``veritrace-lab.verification-package/v0``) and v1 (``.../v1``); trust: ``veritrace.verifier-trust/v0`` and v1.
+
+Also ``custody-check --timeline FILE [--evidence FILE]`` (MEC05): internal consistency and digest binding of an
+exported custody timeline; exit 1 FAILED, 2 INCONCLUSIVE (best possible: custody records are unsigned).
 """
 
 from __future__ import annotations
@@ -41,10 +44,18 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--profile", choices=("anchored", "simulated-anchor"), default="anchored")
     c.add_argument("--format", choices=("text", "json"), default="text")
     c.add_argument("--out", type=Path)
+    k = sub.add_parser("custody-check", help="independently check an exported custody timeline (never VERIFIED)")
+    k.add_argument("--timeline", type=Path, required=True)
+    k.add_argument("--evidence", type=Path, help="exact original bytes of the evidence version")
+    k.add_argument("--format", choices=("text", "json"), default="text")
+    k.add_argument("--out", type=Path)
     try:
         args = ap.parse_args(argv)
     except SystemExit as e:
         return 64 if e.code else 0
+    if args.cmd == "custody-check":
+        from .custody import main_check
+        return main_check(args.timeline, args.evidence, args.format, args.out)
     if args.cmd == "verify-commitment":
         return _verify_commitment(args)
     if args.cmd != "verify":

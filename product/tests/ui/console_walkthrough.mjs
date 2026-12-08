@@ -53,6 +53,8 @@ await page.waitForSelector('#evidence-detail');
 await page.waitForFunction(() => document.querySelector('#evidence-detail')?.textContent.includes('PUBLISHED'));
 await page.screenshot({ path: `${out}/01-evidence-vault-forensic.png`, fullPage: true });
 check('forensic cannot request commitment (no CAP-12-01 request)', (await page.locator('#register').count()) === 0);
+// MEC05: forensic examinations panel (M09) is a live projection with an explicit empty state
+check('forensic examinations panel shown (M09)', (await page.textContent('#forensics')).includes('Forensic examinations (M09)'));
 await logout();
 
 // 2. custodian registers the commitment via the gateway and prepares a package
@@ -88,6 +90,8 @@ check('binding shows receipt/event evidence labelled TEST DOUBLE', regText.inclu
   regText.includes('MEC04_V1') && regText.includes('CONFIRMED_LAB_POLICY'));
 check('network trust pins and laboratory confirmation rule disclosed', regText.includes('LAB_ANVIL_INCLUSION') &&
   regText.includes('not production finality') && regText.includes('MATCHES_PIN'));
+check('requalification records and disposition projected (MEC04.02)', regText.includes('Read-only requalification') &&
+  regText.includes('original verdict is never rewritten'));
 await go('DASH-02'); await page.click(`[data-evidence="${evidenceId}"]`); await page.waitForSelector('#package');
 await page.click('#package');
 await page.waitForSelector('text=prepared');
@@ -120,9 +124,44 @@ check('verifier shows VERIFIED_SIMULATED and no genuine anchoring', verText.incl
 check('producer-hosted run labelled', verText.includes('PRODUCER_HOSTED_DIAGNOSTIC'));
 check('simulated anchoring checks never rendered green', (await page.locator('#checks tr:has(td.mono:text-matches("^commitment_|^evidence_anchored")) .b-ok').count()) === 0);
 await page.screenshot({ path: `${out}/04-independent-verification.png`, fullPage: true });
-await go('DASH-04');
+// MEC05: DASH-04 is now connected; the unconnected-section check moves to DASH-05 (Incident Management, M15).
+await go('DASH-05');
 check('unconnected section labelled, no fictional data', (await page.textContent('main')).includes('not connected to a backend'));
 await page.screenshot({ path: `${out}/05-unconnected-section.png`, fullPage: true });
+// MEC05: chain of custody (SM-07) through the console: propose, independent approval, recording
+await go('DASH-04');
+await page.click(`[data-custody="${evidenceId}"]`);
+await page.waitForSelector('#custody-propose');
+await page.click('#custody-propose');
+await page.waitForFunction(() => document.querySelector('#custody-detail')?.textContent.includes('PROPOSED'));
+await go('DASH-04');
+const ownPending = await page.textContent('#custody-pending');
+check('custodian is offered no approval of their own custody proposal', ownPending.includes('PROPOSED') && !ownPending.includes('Approve'));
+await logout();
+await login('custodian-2');
+await go('DASH-04');
+await page.locator('#custody-pending button:text("Approve")').first().click();
+await page.waitForTimeout(600);
+await go('DASH-04');
+check('a distinct custodian approved the custody action', (await page.textContent('#custody-pending')).includes('AUTHORIZED'));
+await logout();
+await login('custodian');
+await go('DASH-04');
+await page.locator('#custody-pending button:text("Record")').first().click();
+await page.waitForTimeout(600);
+await go('DASH-04');
+await page.click(`[data-custody="${evidenceId}"]`);
+await page.waitForFunction(() => document.querySelector('#custody-detail')?.textContent.includes('RECORDED'));
+const cust = await page.textContent('#custody-detail');
+check('custody recorded with holder, approver and recorder shown', cust.includes('custodian-2 (APPROVED)') && cust.includes('CONSISTENT') && cust.includes('UNSIGNED'));
+await page.screenshot({ path: `${out}/08-chain-of-custody.png`, fullPage: true });
+await go('DASH-03');
+await page.click(`[data-graph="${evidenceId}"]`);
+await page.waitForSelector('#graph-view');
+const gv = await page.textContent('#graph-view');
+check('typed provenance projection rendered without fabricated links', gv.includes('COMPLETE') &&
+  gv.includes('not evidence that none exist') && (await page.locator('#graph-edges .b-ok').count()) === 0);
+await page.screenshot({ path: `${out}/09-typed-provenance.png`, fullPage: true });
 await logout();
 
 // 5. auditor: audit chain and system health

@@ -168,6 +168,8 @@ class EvidenceService:
             }
             manifest_jcs = jcs.canonicalize_value(manifest)
             h_m = hashlib.sha256(manifest_jcs).digest()
+            self.keyring.require_registered(t, "MANIFEST")
+            self.keyring.require_registered(t, "CHECKPOINT")
             key_id, sig = self.keyring.sign_manifest(h_m)
             assert key_id == manifest_key.key_id
             manifest_id = str(uuid.uuid4())

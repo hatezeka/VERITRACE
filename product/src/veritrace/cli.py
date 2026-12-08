@@ -43,6 +43,10 @@ DEMO_PRINCIPALS = [
     ("auditor", "Security auditor (lab)", ["ACT-AUDITOR"], "HUMAN"),
     ("platform", "Platform administrator (lab)", ["ACT-PLATFORM"], "HUMAN"),
     ("collector-01", "Automated collector (lab)", ["ACT-COLLECTOR"], "SERVICE"),
+    # MEC05: second examiner and second custodian, so separation of duties (requester, approver, recipient,
+    # reviewer) can be exercised with distinct identities.
+    ("forensic-2", "Second forensic examiner (lab)", ["ACT-FORENSIC"], "HUMAN"),
+    ("custodian-2", "Second evidence custodian (lab)", ["ACT-CUSTODIAN"], "HUMAN"),
 ]
 
 
