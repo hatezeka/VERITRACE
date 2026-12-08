@@ -64,6 +64,9 @@ export const test = base.extend<{ problems: string[] }>({
       const t = m.text();
       if (m.type() !== 'error' && m.type() !== 'warning') return;
       if (/^Failed to load resource: the server responded with a status of (4\d\d|50[234])/.test(t)) return;
+      // F0301-FIND-01: Cytoscape 3.x prints this advisory (a console *warning*, not an error or CSP violation) because
+      // the reused A02 GraphCanvas sets wheelSensitivity 0.25 by design. It is the only warning text exempted.
+      if (m.type() === 'warning' && t.startsWith('You have set a custom wheel sensitivity.')) return;
       problems.push(`${m.type()}: ${t.slice(0, 300)}`);
     });
     page.on('pageerror', (e) => problems.push(`pageerror: ${e.message.slice(0, 300)}`));

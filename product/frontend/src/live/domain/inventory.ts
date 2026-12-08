@@ -7,8 +7,10 @@
  * F03 engineering inventory labels, not product statuses, and are shown in the UI only as integration
  * status ("Integration: …"), never as a verification outcome.
  *
- * Baseline: MEC04.02 (b70c1af0ba56bfada13df6faade7bfa9e3a850ef, product tree dfb7b9c4…). MEC05 was not
- * published when F03 ran, so no MEC05 endpoint is used.
+ * Baseline: MEC04.02 (b70c1af0ba56bfada13df6faade7bfa9e3a850ef, product tree dfb7b9c4…) plus, since F03.01, the
+ * published MEC05 candidate (ce489385145c542d5632a876d0c9be9d9988379d, product tree 8e0b1d30…, mec05.v1). The MEC05
+ * classifications were recalculated against the COMPLETE canonical capability statements
+ * (docs/product/PRODUCT_CAPABILITY_REGISTER.json), not against the routes that happen to exist.
  */
 import type { RouteKey } from '../api/endpoints';
 
@@ -39,7 +41,15 @@ export interface SectionInventory {
   dependencies: ReadonlyArray<{ owner: string; requirement: string }>;
   limitation: string;
   tests: readonly string[];
+  /**
+   * Capabilities presented as a nested sub-view that are NOT in this section's canonical capability list. They do
+   * not change the canonical classification. Only DASH-02 uses this (Digital Forensics, decision AD-F03-01).
+   */
+  supporting?: ReadonlyArray<{ id: string; status: CapabilityStatus; note: string; decision: string }>;
 }
+
+/** AD-F03-01 (authorized for the scoped laboratory UI, 2026-12-08): Digital Forensics is a nested Evidence Vault view. */
+export const AD_F03_01 = 'AD-F03-01: Digital Forensics is a nested Evidence Vault section; the sixteen canonical dashboard sections are unchanged and examinations are never incident cases (DASH-05).';
 
 const cap = (id: string, status: CapabilityStatus, note: string) => ({ id, status, note });
 
@@ -68,51 +78,92 @@ export const INVENTORY: readonly SectionInventory[] = [
       cap('CAP-08-02', 'CONNECTED', 'Exact-version metadata, digests and audited original retrieval.'),
       cap('CAP-08-03', 'NOT_AVAILABLE', 'Retention and holds are blocked by PD-02.'),
     ],
-    routes: ['evidence.list', 'evidence.detail', 'evidence.submit', 'evidence.content', 'registry.request', 'package.request'],
-    visibleWith: ['evidence.read', 'evidence.submit'],
+    routes: ['evidence.list', 'evidence.detail', 'evidence.submit', 'evidence.content', 'registry.request', 'package.request',
+      'forensic.list', 'forensic.detail', 'forensic.create', 'forensic.assign', 'forensic.scope', 'forensic.transition', 'forensic.run', 'forensic.run_detail',
+      'forensic.finding', 'forensic.derived', 'forensic.derived_content', 'forensic.timeline_preview', 'forensic.timeline_publish', 'forensic.export', 'forensic.history'],
+    visibleWith: ['evidence.read', 'evidence.submit', 'forensic.read'],
     actions: [
       { route: 'evidence.submit', operation: 'evidence.submit', label: 'Submit evidence' },
       { route: 'evidence.content', operation: 'evidence.read_original', label: 'Download original (audited)' },
       { route: 'registry.request', operation: 'registry.request', label: 'Request Registry commitment' },
       { route: 'package.request', operation: 'package.request', label: 'Prepare verification package' },
+      { route: 'forensic.create', operation: 'forensic.prepare', label: 'Register forensic examination' },
+      { route: 'forensic.assign', operation: 'forensic.prepare', label: 'Assign or revoke examiner' },
+      { route: 'forensic.scope', operation: 'forensic.prepare', label: 'Add evidence to examination scope (digest fixed)' },
+      { route: 'forensic.transition', operation: 'forensic.prepare', label: 'Change examination status (REVIEWED needs forensic.review)' },
+      { route: 'forensic.run', operation: 'forensic.prepare', label: 'Start or reproduce run' },
+      { route: 'forensic.finding', operation: 'forensic.prepare', label: 'Record finding (examiner assertion)' },
+      { route: 'forensic.derived', operation: 'forensic.prepare', label: 'Register derived artifact' },
+      { route: 'forensic.derived_content', operation: 'forensic.read', label: 'Download derived artifact (checksum agreement only)' },
+      { route: 'forensic.timeline_publish', operation: 'forensic.adjudicate', label: 'Publish timeline revision' },
+      { route: 'forensic.export', operation: 'forensic.read', label: 'Download examination export (no original bytes)' },
     ],
     dependencies: [
       { owner: 'Master Engineering', requirement: 'Server-side pagination and filtering for GET /api/v1/evidence (currently fixed LIMIT 100).' },
-      { owner: 'MEC06', requirement: 'Encrypted vault objects, derived objects, retention and holds (PD-02).' },
+      { owner: 'MEC06', requirement: 'Encrypted vault objects, retention and holds (PD-02).' },
+      { owner: 'Master Engineering / MEC05', requirement: 'A server filter for examinations by evidence id (BR-F0301-03); the console resolves "examinations using this evidence" over a bounded window.' },
     ],
-    limitation: 'The list returns at most the 100 most recent items; filtering and paging happen in the browser over that window.',
-    tests: ['live-console › evidence vault list, filter, detail and digests', 'live-console › evidence submission with progress, replay and conflict', 'live-console › original download is an attachment, never rendered'],
+    limitation: 'The list returns at most the 100 most recent items; filtering and paging happen in the browser over that window. Derived forensic objects are stored by MEC05 (laboratory); vault encryption at rest, retention and holds are still absent.',
+    tests: ['live-console › evidence vault list, filter, detail and digests', 'live-console › evidence submission with progress, replay and conflict', 'live-console › original download is an attachment, never rendered',
+      'mec05-console › forensic examination lifecycle (create, replay, idempotency conflict, scope, run, reproduce, finding, derived, timeline, export)',
+      'mec05-console › stale revision 409 and reviewer is not an examiner'],
+    supporting: [
+      { id: 'CAP-09-01', status: 'PARTIAL', decision: 'AD-F03-01', note: 'Examination registration, assignments, fixed-digest scope, reproducible runs with tool observations, derived artifacts with lineage, independent review and export are connected (laboratory). Incident linkage waits for P25; unsupported-examination stop/resume is server-only.' },
+      { id: 'CAP-09-02', status: 'PARTIAL', decision: 'AD-F03-01', note: 'Timeline preview and published revisions order only what intervals permit; findings are unsigned examiner assertions (PD-04), so "signed/reviewed findings" is not met.' },
+    ],
   },
   {
     id: 'DASH-03', name: 'Evidence Provenance', slug: 'evidence-provenance', integration: 'PARTIALLY_INTEGRATED', fixtureReference: 'A02',
     capabilities: [
-      cap('CAP-10-01', 'NOT_AVAILABLE', 'Typed provenance append (M10/Engine G) is MEC05 scope; MEC05 is unpublished.'),
-      cap('CAP-10-02', 'PARTIAL', 'Integrity lineage only: evidence → manifest → chain position → Merkle batch → Registry intents → chain bindings, from actual fields.'),
+      cap('CAP-10-01', 'CONNECTED', 'Typed append with Engine G validation: APPENDED, DUPLICATE, CONFLICT or a 422 rejection with reason and witness; disputes create conflicts without rewriting the graph; conflict review with raiser separation (laboratory).'),
+      cap('CAP-10-02', 'PARTIAL', 'Bounded projection with depth, node and fan-out budgets, direction and edge types, PARTIAL completeness with truncation reasons, unavailable nodes, conflicts and projection digest. Missing: time scope, and a snapshot/checkpoint token for authorized continuation of a PARTIAL projection (BR-F0301-01). No list-projections route.'),
     ],
-    routes: ['evidence.list', 'evidence.detail', 'registry.intent'],
-    visibleWith: ['evidence.read'],
-    actions: [],
-    dependencies: [{ owner: 'MEC05', requirement: 'Published Engine G provenance graph API (nodes, typed edges, conflicts, bounded traversal, truncation).' }],
-    limitation: 'This is the integrity lineage the product records, not the M10 typed provenance graph. No edge is inferred; every link comes from a stored identifier.',
-    tests: ['live-console › provenance lineage uses only stored identifiers'],
+    routes: ['evidence.list', 'evidence.detail', 'registry.intent', 'provenance.lookup', 'provenance.graph', 'provenance.append', 'provenance.dispute', 'provenance.conflicts', 'provenance.review', 'provenance.consistency'],
+    visibleWith: ['evidence.read', 'provenance.read'],
+    actions: [
+      { route: 'provenance.append', operation: 'provenance.append', label: 'Assert typed edge' },
+      { route: 'provenance.dispute', operation: 'provenance.append', label: 'Dispute edge' },
+      { route: 'provenance.review', operation: 'provenance.append', label: 'Review conflict (not by its raiser)' },
+    ],
+    dependencies: [
+      { owner: 'MEC05 / F01 (Engine G)', requirement: 'Snapshot or checkpoint continuation of PARTIAL projections and a time-scope filter (BR-F0301-01).' },
+      { owner: 'MEC05', requirement: 'A list-projections route; until it exists the console shows "unavailable — no list route" (BR-F0301-02).' },
+    ],
+    limitation: 'Engine G projection from the MEC05 laboratory: edges are attributed assertions, not facts. PARTIAL is not proof of absence. The MEC04.02 integrity lineage remains available beside it and is computed only from stored identifiers.',
+    tests: ['live-console › provenance lineage uses only stored identifiers',
+      'mec05-console › projection with PARTIAL truncation reasons, conflicted edge and table alternative',
+      'mec05-console › Engine G 422 rejection shows reason; custody_successor is never offered'],
   },
   {
-    id: 'DASH-04', name: 'Chain of Custody', slug: 'chain-of-custody', integration: 'BACKEND_UNAVAILABLE', fixtureReference: 'A02',
+    id: 'DASH-04', name: 'Chain of Custody', slug: 'chain-of-custody', integration: 'PARTIALLY_INTEGRATED', fixtureReference: 'A02',
     capabilities: [
-      cap('CAP-11-01', 'NOT_AVAILABLE', 'Custody records are MEC05 scope (unpublished). Reported MEC05 custody records are unsigned; independent custody check is INCONCLUSIVE.'),
-      cap('CAP-11-02', 'NOT_AVAILABLE', 'Transfer approval and receipt attestation; attestation is blocked by PD-02.'),
+      cap('CAP-11-01', 'PARTIAL', 'Attributable custody actions against the expected predecessor with idempotency, distinct approval, named executor, decline, challenge and correction are connected (laboratory). Records are UNSIGNED (PD-04) and the independent custody check is INCONCLUSIVE at best, so "verify" is not met.'),
+      cap('CAP-11-02', 'PARTIAL', 'Distinct approval with optional expiry is connected. Receipt attestation is BLOCKED (PD-02); package-transfer binding and observed receipt are not implemented.'),
     ],
-    routes: [], visibleWith: [], actions: [],
-    dependencies: [{ owner: 'MEC05', requirement: 'Published custody API (history, holder, proposal, handover, approval, rejection, dispute, closure, corrections) and custody-check outcome.' }],
-    limitation: 'No custody backend is published. Nothing is displayed as custody data.',
-    tests: ['live-console › unconnected sections show no data and state the dependency'],
+    routes: ['custody.timeline', 'custody.propose', 'custody.pending', 'custody.action', 'custody.decide', 'custody.record', 'custody.decline', 'custody.challenge', 'evidence.list'],
+    visibleWith: ['custody.read'],
+    actions: [
+      { route: 'custody.propose', operation: 'custody.request', label: 'Propose custody action' },
+      { route: 'custody.decide', operation: 'custody.approve', label: 'Approve or deny (not a party)' },
+      { route: 'custody.record', operation: 'custody.request', label: 'Record (named executor)' },
+      { route: 'custody.decline', operation: 'custody.request', label: 'Decline (named recipient)' },
+      { route: 'custody.challenge', operation: 'custody.approve', label: 'Challenge recorded action (not a party)' },
+    ],
+    dependencies: [
+      { owner: 'PD-04 (P16/P24)', requirement: 'Per-record custody signatures; until then every record is UNSIGNED and custody-check is INCONCLUSIVE at best.' },
+      { owner: 'PD-02 (P18/P21/P35)', requirement: 'Receipt attestation of external disclosure (CC-3 BLOCKED).' },
+      { owner: 'MEC05', requirement: 'Per-evidence custody summary route; GET /custody/actions lists open actions only (BR-F0301-04).' },
+    ],
+    limitation: 'Custody records are unsigned application assertions (PD-04). Receipt attestation is BLOCKED (PD-02). The open-actions list is not a per-evidence summary. Holders come only from the custody timeline, never from the audit log.',
+    tests: ['mec05-console › custody establish, distinct approval, record, transfer, decline, challenge and correction',
+      'mec05-console › UNSIGNED and PD-02 labels; custody check never verified'],
   },
   ...(['DASH-05', 'DASH-06', 'DASH-07', 'DASH-08'] as const).map((id): SectionInventory => {
     const d = {
       'DASH-05': { name: 'Incident Management', slug: 'incident-management', ref: 'A02' as const, caps: ['CAP-15-01', 'CAP-15-02'], owner: 'SOC-CTI.01', req: 'Incident lifecycle and correlation API (P25).' },
       'DASH-06': { name: 'SOC', slug: 'soc', ref: 'A03' as const, caps: ['CAP-13-01', 'CAP-13-02', 'CAP-14-01', 'CAP-14-02'], owner: 'SOC-CTI.01', req: 'Security event query, detection and alert API.' },
       'DASH-07': { name: 'Threat Intelligence', slug: 'threat-intelligence', ref: 'A03' as const, caps: ['CAP-16-01', 'CAP-16-02', 'CAP-16-03', 'CAP-17-02'], owner: 'SOC-CTI.01', req: 'Indicator/STIX API and BCBCTI submission status (no genuine submissions authorized).' },
-      'DASH-08': { name: 'Artificial Intelligence', slug: 'artificial-intelligence', ref: 'A03' as const, caps: ['CAP-18-02', 'CAP-18-03', 'CAP-19-01', 'CAP-19-02', 'CAP-20-01', 'CAP-20-02'], owner: 'F02', req: 'ML/NLP/LLM inference API with model identity, citations, abstention and runtime availability.' },
+      'DASH-08': { name: 'Artificial Intelligence', slug: 'artificial-intelligence', ref: 'A03' as const, caps: ['CAP-18-02', 'CAP-18-03', 'CAP-19-01', 'CAP-19-02', 'CAP-20-01', 'CAP-20-02'], owner: 'F02', req: 'Served ML/NLP/LLM routes (F02 fa9b4ca publishes the veritrace.f02.ai_projection.v1 library contract only; the F03.01 decoder is prepared in src/live/api/f02.ts and is not bound). Input digest gap GAP-F02-BR08-01 remains.' },
     }[id];
     return {
       id, name: d.name, slug: d.slug, integration: 'BACKEND_UNAVAILABLE', fixtureReference: d.ref,
@@ -176,15 +227,15 @@ export const INVENTORY: readonly SectionInventory[] = [
   {
     id: 'DASH-12', name: 'Audit', slug: 'audit', integration: 'PARTIALLY_INTEGRATED', fixtureReference: 'A04',
     capabilities: [
-      cap('CAP-23-01', 'PARTIAL', 'Security audit trail with hash-chain verification; custody audit absent.'),
-      cap('CAP-11-01', 'NOT_AVAILABLE', 'Custody actions are MEC05 scope (unpublished).'),
+      cap('CAP-23-01', 'PARTIAL', 'Security and custody audit trail with server-side filters (action prefix, outcome, resource) and a before_seq cursor, committed denials, and server hash-chain verification. Purpose and policy-version fields are not in the audit entry contract (BR-F0301-05).'),
+      cap('CAP-11-01', 'PARTIAL', 'Custody actions appear in the audit trail. The custody capability itself stays PARTIAL: records are unsigned (PD-04) and custody verification is INCONCLUSIVE at best.'),
     ],
     routes: ['audit.list'],
     visibleWith: ['audit.read'],
     actions: [],
-    dependencies: [{ owner: 'Master Engineering', requirement: 'Audit pagination/filtering server-side (currently the newest 200 entries).' }],
-    limitation: 'Newest 200 entries only; filtering happens in the browser over that window.',
-    tests: ['live-console › audit chain status and entries'],
+    dependencies: [{ owner: 'Master Engineering', requirement: 'Purpose and policy-version fields in audit entries (BR-F0301-05).' }],
+    limitation: 'Server-filtered pages of at most 200 entries with a cursor. Holders are never derived from audit entries.',
+    tests: ['live-console › audit chain status and entries', 'mec05-console › audit server filters and cursor show custody entries and NOT_FOUND outcome'],
   },
   {
     id: 'DASH-13', name: 'Assets', slug: 'assets', integration: 'BACKEND_UNAVAILABLE', fixtureReference: 'A01',

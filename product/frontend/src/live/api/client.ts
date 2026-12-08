@@ -25,7 +25,8 @@ export type ApiErrorKind =
   | 'NOT_VISIBLE' // 404: absent or not visible in this tenant (deliberately indistinguishable)
   | 'CONFLICT' // 409: replay/state conflict
   | 'PAYLOAD_TOO_LARGE' // 413
-  | 'BAD_REQUEST' // 400/422
+  | 'BAD_REQUEST' // 400
+  | 'REJECTED' // 422: well-formed but refused by a domain rule (MEC05 PROVENANCE_REJECTED carries reason and witness)
   | 'UNAVAILABLE' // 502/503/504 or network failure
   | 'SERVER_ERROR' // other 5xx
   | 'MALFORMED_RESPONSE' // response did not match the declared contract
@@ -52,7 +53,8 @@ export function kindForStatus(status: number): ApiErrorKind {
   if (status === 404) return 'NOT_VISIBLE';
   if (status === 409) return 'CONFLICT';
   if (status === 413) return 'PAYLOAD_TOO_LARGE';
-  if (status === 400 || status === 422) return 'BAD_REQUEST';
+  if (status === 400) return 'BAD_REQUEST';
+  if (status === 422) return 'REJECTED';
   if (status === 502 || status === 503 || status === 504) return 'UNAVAILABLE';
   return 'SERVER_ERROR';
 }
@@ -64,6 +66,7 @@ const SAFE_MESSAGE: Record<ApiErrorKind, string> = {
   CONFLICT: 'The request conflicts with the current state.',
   PAYLOAD_TOO_LARGE: 'The submission exceeds the permitted size.',
   BAD_REQUEST: 'The request was rejected as invalid.',
+  REJECTED: 'The request was refused by a validation rule. Nothing was recorded.',
   UNAVAILABLE: 'The product service is unavailable.',
   SERVER_ERROR: 'The operation could not be completed.',
   MALFORMED_RESPONSE: 'The service returned a response that does not match the expected contract. Nothing from it is shown.',
@@ -208,6 +211,26 @@ export class ApiClient {
 
   async get<T>(path: string, decoder: Decoder<T>, opts: RequestOptions = {}): Promise<T> {
     return this.parse(await this.send('GET', path, undefined, opts, false), decoder);
+  }
+
+  /**
+   * GET that returns both the decoded value and the body exactly as received. Used only where the user downloads
+   * the server's document (for example a forensic export); the decoded value is what the UI renders.
+   */
+  async getWithRaw<T>(path: string, decoder: Decoder<T>, opts: RequestOptions = {}): Promise<{ data: T; raw: unknown }> {
+    const res = await this.send('GET', path, undefined, opts, false);
+    let raw: unknown;
+    try {
+      raw = await res.json();
+    } catch {
+      throw new ApiError('MALFORMED_RESPONSE', SAFE_MESSAGE.MALFORMED_RESPONSE, res.status, null, res.headers.get('x-correlation-id'));
+    }
+    try {
+      return { data: decode(decoder, raw), raw };
+    } catch (e) {
+      const where = e instanceof DecodeError ? ` (${e.path || 'root'}: expected ${e.expected})` : '';
+      throw new ApiError('MALFORMED_RESPONSE', SAFE_MESSAGE.MALFORMED_RESPONSE + where, res.status, null, res.headers.get('x-correlation-id'));
+    }
   }
 
   async post<T>(path: string, body: unknown, decoder: Decoder<T>, opts: RequestOptions = {}): Promise<{ status: number; data: T }> {

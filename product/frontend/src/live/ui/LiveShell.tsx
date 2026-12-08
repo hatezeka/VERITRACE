@@ -19,10 +19,12 @@ const ReportsLive = lazy(() => import('../sections/ReportsLive').then((m) => ({ 
 const AuditLive = lazy(() => import('../sections/AuditLive').then((m) => ({ default: m.AuditLive })));
 const UsersLive = lazy(() => import('../sections/UsersLive').then((m) => ({ default: m.UsersLive })));
 const HealthLive = lazy(() => import('../sections/HealthLive').then((m) => ({ default: m.HealthLive })));
+const CustodyLive = lazy(() => import('../sections/CustodyLive').then((m) => ({ default: m.CustodyLive })));
 
 const VIEWS: Record<string, ComponentType<{ detail: string | null; params: URLSearchParams }>> = {
   command: CommandLive, 'evidence-vault': EvidenceLive, 'evidence-provenance': ProvenanceLive, registry: RegistryLive,
   'independent-verification': VerificationLive, reports: ReportsLive, audit: AuditLive, 'users-and-roles': UsersLive, 'system-health': HealthLive,
+  'chain-of-custody': CustodyLive,
 };
 
 /** A connected section is listed only when the principal holds one of its read operations (server-issued). */
@@ -95,7 +97,7 @@ function Nav({ active, onNavigate }: { active: string; onNavigate?: () => void }
           </ul>
         </div>
       </div>
-      <p className="border-t border-line px-4 py-2.5 text-[10.5px] text-ink-3">Master Architecture V3.0 · P33 live console (F03) · MEC04.02 API</p>
+      <p className="border-t border-line px-4 py-2.5 text-[10.5px] text-ink-3">Master Architecture V3.0 · P33 live console (F03.01) · MEC04.02 + MEC05 (mec05.v1) API</p>
     </nav>
   );
 }

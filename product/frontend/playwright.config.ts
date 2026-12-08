@@ -7,7 +7,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: /live-console|live-perf|live-a11y/,
+  testIgnore: /live-console|live-perf|live-a11y|mec05-console/,
   fullyParallel: true,
   workers: 2,
   reporter: [['list']],

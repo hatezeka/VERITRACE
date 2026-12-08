@@ -355,7 +355,8 @@ export type AuditEntry = Decoded<typeof AuditEntry>;
 /** audit.verify_chain(): `{valid, entries, head}` or, when broken, `{valid: false, entries, first_invalid_seq}`. */
 export const AuditChain = obj({ valid: bool, entries: int, head: opt(sha256hex), first_invalid_seq: opt(int) });
 export type AuditChain = Decoded<typeof AuditChain>;
-export const AuditList = obj({ items: arr(AuditEntry, 1000), chain: AuditChain });
+/** `next_before_seq` is present only when a server filter was sent (MEC05 IF-30); it is the cursor for the next page. */
+export const AuditList = obj({ items: arr(AuditEntry, 1000), chain: AuditChain, next_before_seq: opt(int) });
 
 export const UserRow = obj({
   username: str,

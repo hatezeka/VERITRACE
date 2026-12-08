@@ -89,7 +89,11 @@ export function useLive<T>(key: string | null, fetcher: (signal: AbortSignal) =>
 }
 
 // ------------------------------------------------------------------ states
-export function LiveError({ error, onRetry, what }: { error: ApiError; onRetry?: () => void; what: string }) {
+export function LiveError({ error, onRetry, what, uniformDenial = false }: { error: ApiError; onRetry?: () => void; what: string; uniformDenial?: boolean }) {
+  // MEC05 views (C8): 403 and 404 are presented identically, for hidden, foreign, missing and malformed ids alike.
+  if (uniformDenial && (error.kind === 'FORBIDDEN' || error.kind === 'NOT_VISIBLE')) {
+    return <div data-testid="denied-or-not-found"><DeniedState title="Denied or not found">{what} is not available to you: the server refused the request, or it does not exist or is not visible in your tenant. These cases are not distinguished.</DeniedState></div>;
+  }
   switch (error.kind) {
     case 'FORBIDDEN':
       return <DeniedState title="Not authorized for your role">The server refused this view for your current role ({error.serverCode ?? 'FORBIDDEN'}). Authorization is decided by the server.</DeniedState>;
@@ -104,9 +108,9 @@ export function LiveError({ error, onRetry, what }: { error: ApiError; onRetry?:
   }
 }
 
-export function LiveView<T>({ load, what, children, empty, lines = 4 }: { load: Load<T> & { reload: () => void }; what: string; children: (data: T) => ReactNode; empty?: (data: T) => boolean; lines?: number }) {
+export function LiveView<T>({ load, what, children, empty, lines = 4, uniformDenial = false }: { load: Load<T> & { reload: () => void }; what: string; children: (data: T) => ReactNode; empty?: (data: T) => boolean; lines?: number; uniformDenial?: boolean }) {
   if (load.status === 'loading') return <Skeleton lines={lines} label={`Loading ${what}`} />;
-  if (load.status === 'error') return <LiveError error={load.error} onRetry={load.reload} what={what} />;
+  if (load.status === 'error') return <LiveError error={load.error} onRetry={load.reload} what={what} uniformDenial={uniformDenial} />;
   if (empty?.(load.data)) return <EmptyState title={`No ${what} in your current tenant`} />;
   return <>{children(load.data)}</>;
 }

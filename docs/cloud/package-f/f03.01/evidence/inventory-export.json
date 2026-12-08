@@ -1,0 +1,1226 @@
+{
+  "inventory": [
+    {
+      "id": "DASH-01",
+      "name": "Command",
+      "slug": "command",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixtureReference": "A01",
+      "capabilities": [
+        {
+          "id": "CAP-21-01",
+          "status": "NOT_AVAILABLE",
+          "note": "Engine I multidimensional trust outcomes are not exposed by the product API."
+        },
+        {
+          "id": "CAP-21-02",
+          "status": "NOT_AVAILABLE",
+          "note": "Independent risk representation is not exposed by the product API."
+        },
+        {
+          "id": "CAP-23-03",
+          "status": "PARTIAL",
+          "note": "Live counts of evidence, commitment classes, packages and verification dispositions only."
+        }
+      ],
+      "routes": [
+        "evidence.list",
+        "registry.intents",
+        "package.list"
+      ],
+      "visibleWith": [
+        "evidence.read",
+        "registry.read",
+        "package.read"
+      ],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "F01 / Master Engineering",
+          "requirement": "Engine I trust-outcome projection (per-dimension, no aggregate score)."
+        },
+        {
+          "owner": "SOC-CTI.01",
+          "requirement": "Incident and alert summaries for the command overview."
+        }
+      ],
+      "limitation": "Shows only counts the caller may read. No trust score, risk level or incident summary is shown because none is exposed.",
+      "tests": [
+        "live-console › command shows only live counts and labels missing summaries"
+      ]
+    },
+    {
+      "id": "DASH-02",
+      "name": "Evidence Vault",
+      "slug": "evidence-vault",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixtureReference": "A02",
+      "capabilities": [
+        {
+          "id": "CAP-08-01",
+          "status": "PARTIAL",
+          "note": "Original objects are published with read-back verification; encryption at rest and derived objects are not implemented (MEC03 known limitation)."
+        },
+        {
+          "id": "CAP-08-02",
+          "status": "CONNECTED",
+          "note": "Exact-version metadata, digests and audited original retrieval."
+        },
+        {
+          "id": "CAP-08-03",
+          "status": "NOT_AVAILABLE",
+          "note": "Retention and holds are blocked by PD-02."
+        }
+      ],
+      "routes": [
+        "evidence.list",
+        "evidence.detail",
+        "evidence.submit",
+        "evidence.content",
+        "registry.request",
+        "package.request",
+        "forensic.list",
+        "forensic.detail",
+        "forensic.create",
+        "forensic.assign",
+        "forensic.scope",
+        "forensic.transition",
+        "forensic.run",
+        "forensic.run_detail",
+        "forensic.finding",
+        "forensic.derived",
+        "forensic.derived_content",
+        "forensic.timeline_preview",
+        "forensic.timeline_publish",
+        "forensic.export",
+        "forensic.history"
+      ],
+      "visibleWith": [
+        "evidence.read",
+        "evidence.submit",
+        "forensic.read"
+      ],
+      "actions": [
+        {
+          "route": "evidence.submit",
+          "operation": "evidence.submit",
+          "label": "Submit evidence"
+        },
+        {
+          "route": "evidence.content",
+          "operation": "evidence.read_original",
+          "label": "Download original (audited)"
+        },
+        {
+          "route": "registry.request",
+          "operation": "registry.request",
+          "label": "Request Registry commitment"
+        },
+        {
+          "route": "package.request",
+          "operation": "package.request",
+          "label": "Prepare verification package"
+        },
+        {
+          "route": "forensic.create",
+          "operation": "forensic.prepare",
+          "label": "Register forensic examination"
+        },
+        {
+          "route": "forensic.assign",
+          "operation": "forensic.prepare",
+          "label": "Assign or revoke examiner"
+        },
+        {
+          "route": "forensic.scope",
+          "operation": "forensic.prepare",
+          "label": "Add evidence to examination scope (digest fixed)"
+        },
+        {
+          "route": "forensic.transition",
+          "operation": "forensic.prepare",
+          "label": "Change examination status (REVIEWED needs forensic.review)"
+        },
+        {
+          "route": "forensic.run",
+          "operation": "forensic.prepare",
+          "label": "Start or reproduce run"
+        },
+        {
+          "route": "forensic.finding",
+          "operation": "forensic.prepare",
+          "label": "Record finding (examiner assertion)"
+        },
+        {
+          "route": "forensic.derived",
+          "operation": "forensic.prepare",
+          "label": "Register derived artifact"
+        },
+        {
+          "route": "forensic.derived_content",
+          "operation": "forensic.read",
+          "label": "Download derived artifact (checksum agreement only)"
+        },
+        {
+          "route": "forensic.timeline_publish",
+          "operation": "forensic.adjudicate",
+          "label": "Publish timeline revision"
+        },
+        {
+          "route": "forensic.export",
+          "operation": "forensic.read",
+          "label": "Download examination export (no original bytes)"
+        }
+      ],
+      "dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Server-side pagination and filtering for GET /api/v1/evidence (currently fixed LIMIT 100)."
+        },
+        {
+          "owner": "MEC06",
+          "requirement": "Encrypted vault objects, retention and holds (PD-02)."
+        },
+        {
+          "owner": "Master Engineering / MEC05",
+          "requirement": "A server filter for examinations by evidence id (BR-F0301-03); the console resolves \"examinations using this evidence\" over a bounded window."
+        }
+      ],
+      "limitation": "The list returns at most the 100 most recent items; filtering and paging happen in the browser over that window. Derived forensic objects are stored by MEC05 (laboratory); vault encryption at rest, retention and holds are still absent.",
+      "tests": [
+        "live-console › evidence vault list, filter, detail and digests",
+        "live-console › evidence submission with progress, replay and conflict",
+        "live-console › original download is an attachment, never rendered",
+        "mec05-console › forensic examination lifecycle (create, replay, idempotency conflict, scope, run, reproduce, finding, derived, timeline, export)",
+        "mec05-console › stale revision 409 and reviewer is not an examiner"
+      ],
+      "supporting": [
+        {
+          "id": "CAP-09-01",
+          "status": "PARTIAL",
+          "decision": "AD-F03-01",
+          "note": "Examination registration, assignments, fixed-digest scope, reproducible runs with tool observations, derived artifacts with lineage, independent review and export are connected (laboratory). Incident linkage waits for P25; unsupported-examination stop/resume is server-only."
+        },
+        {
+          "id": "CAP-09-02",
+          "status": "PARTIAL",
+          "decision": "AD-F03-01",
+          "note": "Timeline preview and published revisions order only what intervals permit; findings are unsigned examiner assertions (PD-04), so \"signed/reviewed findings\" is not met."
+        }
+      ]
+    },
+    {
+      "id": "DASH-03",
+      "name": "Evidence Provenance",
+      "slug": "evidence-provenance",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixtureReference": "A02",
+      "capabilities": [
+        {
+          "id": "CAP-10-01",
+          "status": "CONNECTED",
+          "note": "Typed append with Engine G validation: APPENDED, DUPLICATE, CONFLICT or a 422 rejection with reason and witness; disputes create conflicts without rewriting the graph; conflict review with raiser separation (laboratory)."
+        },
+        {
+          "id": "CAP-10-02",
+          "status": "PARTIAL",
+          "note": "Bounded projection with depth, node and fan-out budgets, direction and edge types, PARTIAL completeness with truncation reasons, unavailable nodes, conflicts and projection digest. Missing: time scope, and a snapshot/checkpoint token for authorized continuation of a PARTIAL projection (BR-F0301-01). No list-projections route."
+        }
+      ],
+      "routes": [
+        "evidence.list",
+        "evidence.detail",
+        "registry.intent",
+        "provenance.lookup",
+        "provenance.graph",
+        "provenance.append",
+        "provenance.dispute",
+        "provenance.conflicts",
+        "provenance.review",
+        "provenance.consistency"
+      ],
+      "visibleWith": [
+        "evidence.read",
+        "provenance.read"
+      ],
+      "actions": [
+        {
+          "route": "provenance.append",
+          "operation": "provenance.append",
+          "label": "Assert typed edge"
+        },
+        {
+          "route": "provenance.dispute",
+          "operation": "provenance.append",
+          "label": "Dispute edge"
+        },
+        {
+          "route": "provenance.review",
+          "operation": "provenance.append",
+          "label": "Review conflict (not by its raiser)"
+        }
+      ],
+      "dependencies": [
+        {
+          "owner": "MEC05 / F01 (Engine G)",
+          "requirement": "Snapshot or checkpoint continuation of PARTIAL projections and a time-scope filter (BR-F0301-01)."
+        },
+        {
+          "owner": "MEC05",
+          "requirement": "A list-projections route; until it exists the console shows \"unavailable — no list route\" (BR-F0301-02)."
+        }
+      ],
+      "limitation": "Engine G projection from the MEC05 laboratory: edges are attributed assertions, not facts. PARTIAL is not proof of absence. The MEC04.02 integrity lineage remains available beside it and is computed only from stored identifiers.",
+      "tests": [
+        "live-console › provenance lineage uses only stored identifiers",
+        "mec05-console › projection with PARTIAL truncation reasons, conflicted edge and table alternative",
+        "mec05-console › Engine G 422 rejection shows reason; custody_successor is never offered"
+      ]
+    },
+    {
+      "id": "DASH-04",
+      "name": "Chain of Custody",
+      "slug": "chain-of-custody",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixtureReference": "A02",
+      "capabilities": [
+        {
+          "id": "CAP-11-01",
+          "status": "PARTIAL",
+          "note": "Attributable custody actions against the expected predecessor with idempotency, distinct approval, named executor, decline, challenge and correction are connected (laboratory). Records are UNSIGNED (PD-04) and the independent custody check is INCONCLUSIVE at best, so \"verify\" is not met."
+        },
+        {
+          "id": "CAP-11-02",
+          "status": "PARTIAL",
+          "note": "Distinct approval with optional expiry is connected. Receipt attestation is BLOCKED (PD-02); package-transfer binding and observed receipt are not implemented."
+        }
+      ],
+      "routes": [
+        "custody.timeline",
+        "custody.propose",
+        "custody.pending",
+        "custody.action",
+        "custody.decide",
+        "custody.record",
+        "custody.decline",
+        "custody.challenge",
+        "evidence.list"
+      ],
+      "visibleWith": [
+        "custody.read"
+      ],
+      "actions": [
+        {
+          "route": "custody.propose",
+          "operation": "custody.request",
+          "label": "Propose custody action"
+        },
+        {
+          "route": "custody.decide",
+          "operation": "custody.approve",
+          "label": "Approve or deny (not a party)"
+        },
+        {
+          "route": "custody.record",
+          "operation": "custody.request",
+          "label": "Record (named executor)"
+        },
+        {
+          "route": "custody.decline",
+          "operation": "custody.request",
+          "label": "Decline (named recipient)"
+        },
+        {
+          "route": "custody.challenge",
+          "operation": "custody.approve",
+          "label": "Challenge recorded action (not a party)"
+        }
+      ],
+      "dependencies": [
+        {
+          "owner": "PD-04 (P16/P24)",
+          "requirement": "Per-record custody signatures; until then every record is UNSIGNED and custody-check is INCONCLUSIVE at best."
+        },
+        {
+          "owner": "PD-02 (P18/P21/P35)",
+          "requirement": "Receipt attestation of external disclosure (CC-3 BLOCKED)."
+        },
+        {
+          "owner": "MEC05",
+          "requirement": "Per-evidence custody summary route; GET /custody/actions lists open actions only (BR-F0301-04)."
+        }
+      ],
+      "limitation": "Custody records are unsigned application assertions (PD-04). Receipt attestation is BLOCKED (PD-02). The open-actions list is not a per-evidence summary. Holders come only from the custody timeline, never from the audit log.",
+      "tests": [
+        "mec05-console › custody establish, distinct approval, record, transfer, decline, challenge and correction",
+        "mec05-console › UNSIGNED and PD-02 labels; custody check never verified"
+      ]
+    },
+    {
+      "id": "DASH-05",
+      "name": "Incident Management",
+      "slug": "incident-management",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixtureReference": "A02",
+      "capabilities": [
+        {
+          "id": "CAP-15-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-15-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        }
+      ],
+      "routes": [],
+      "visibleWith": [],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "SOC-CTI.01",
+          "requirement": "Incident lifecycle and correlation API (P25)."
+        }
+      ],
+      "limitation": "No backend is published. The controlled-fixture reference view exists separately and is never mixed into the live console.",
+      "tests": [
+        "live-console › unconnected sections show no data and state the dependency"
+      ]
+    },
+    {
+      "id": "DASH-06",
+      "name": "SOC",
+      "slug": "soc",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixtureReference": "A03",
+      "capabilities": [
+        {
+          "id": "CAP-13-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-13-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-14-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-14-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        }
+      ],
+      "routes": [],
+      "visibleWith": [],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "SOC-CTI.01",
+          "requirement": "Security event query, detection and alert API."
+        }
+      ],
+      "limitation": "No backend is published. The controlled-fixture reference view exists separately and is never mixed into the live console.",
+      "tests": [
+        "live-console › unconnected sections show no data and state the dependency"
+      ]
+    },
+    {
+      "id": "DASH-07",
+      "name": "Threat Intelligence",
+      "slug": "threat-intelligence",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixtureReference": "A03",
+      "capabilities": [
+        {
+          "id": "CAP-16-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-16-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-16-03",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-17-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No SOC-CTI.01 API is published in the qualified product."
+        }
+      ],
+      "routes": [],
+      "visibleWith": [],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "SOC-CTI.01",
+          "requirement": "Indicator/STIX API and BCBCTI submission status (no genuine submissions authorized)."
+        }
+      ],
+      "limitation": "No backend is published. The controlled-fixture reference view exists separately and is never mixed into the live console.",
+      "tests": [
+        "live-console › unconnected sections show no data and state the dependency"
+      ]
+    },
+    {
+      "id": "DASH-08",
+      "name": "Artificial Intelligence",
+      "slug": "artificial-intelligence",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixtureReference": "A03",
+      "capabilities": [
+        {
+          "id": "CAP-18-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-18-03",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-19-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-19-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-20-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        },
+        {
+          "id": "CAP-20-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No F02 API is published in the qualified product."
+        }
+      ],
+      "routes": [],
+      "visibleWith": [],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "F02",
+          "requirement": "Served ML/NLP/LLM routes (F02 fa9b4ca publishes the veritrace.f02.ai_projection.v1 library contract only; the F03.01 decoder is prepared in src/live/api/f02.ts and is not bound). Input digest gap GAP-F02-BR08-01 remains."
+        }
+      ],
+      "limitation": "No backend is published. The controlled-fixture reference view exists separately and is never mixed into the live console.",
+      "tests": [
+        "live-console › unconnected sections show no data and state the dependency"
+      ]
+    },
+    {
+      "id": "DASH-09",
+      "name": "Registry",
+      "slug": "registry",
+      "integration": "LIVE_LABORATORY",
+      "fixtureReference": "A03",
+      "capabilities": [
+        {
+          "id": "CAP-12-01",
+          "status": "CONNECTED",
+          "note": "Commitment request with durable intent (laboratory; genuine writes are not authorized in F03)."
+        },
+        {
+          "id": "CAP-12-02",
+          "status": "CONNECTED",
+          "note": "TAR id, version, receipt id and transaction references from stored bindings."
+        },
+        {
+          "id": "CAP-12-03",
+          "status": "CONNECTED",
+          "note": "Attempts timeline, ambiguous outcomes, read-only reconciliation."
+        },
+        {
+          "id": "CAP-12-04",
+          "status": "CONNECTED",
+          "note": "Per-dimension assurance, chain bindings, read-only requalification with original INVALID retained."
+        }
+      ],
+      "routes": [
+        "registry.intents",
+        "registry.intent",
+        "registry.reconcile",
+        "registry.requalify",
+        "batch.list"
+      ],
+      "visibleWith": [
+        "registry.read"
+      ],
+      "actions": [
+        {
+          "route": "registry.reconcile",
+          "operation": "registry.reconcile",
+          "label": "Queue read-only reconciliation"
+        },
+        {
+          "route": "registry.requalify",
+          "operation": "registry.requalify",
+          "label": "Requalify read-only"
+        }
+      ],
+      "dependencies": [
+        {
+          "owner": "Codex Local",
+          "requirement": "Publication of the genuine MEC04.02 laboratory evidence (block 2 transaction, REQUALIFIED_BOUND record) for a recorded-evidence view."
+        }
+      ],
+      "limitation": "Live laboratory integration. In this session the upstream is the labelled TEST DOUBLE; genuine results appear only when the deployment declares GENUINE_LAB.",
+      "tests": [
+        "live-console › registry intents, assurance dimensions and bindings",
+        "live-console › requalification is a separate linked record; original INVALID retained",
+        "live-console › simulated commitments are never shown as genuine"
+      ]
+    },
+    {
+      "id": "DASH-10",
+      "name": "Independent Verification",
+      "slug": "independent-verification",
+      "integration": "LIVE_LABORATORY",
+      "fixtureReference": "A04",
+      "capabilities": [
+        {
+          "id": "CAP-22-01",
+          "status": "CONNECTED",
+          "note": "Producer-hosted diagnostic run of the independent verifier with per-check results."
+        },
+        {
+          "id": "CAP-22-02",
+          "status": "CONNECTED",
+          "note": "Anchored/simulated-anchor profiles; genuine anchoring only with a declared GENUINE network."
+        },
+        {
+          "id": "CAP-22-03",
+          "status": "CONNECTED",
+          "note": "Released package download with server-declared SHA-256 checked in the browser, verifier identity and CLI reproduction command."
+        }
+      ],
+      "routes": [
+        "package.list",
+        "package.detail",
+        "package.approve",
+        "package.verify",
+        "package.download"
+      ],
+      "visibleWith": [
+        "package.read",
+        "package.verify"
+      ],
+      "actions": [
+        {
+          "route": "package.approve",
+          "operation": "package.approve",
+          "label": "Approve package (separation of duties)"
+        },
+        {
+          "route": "package.verify",
+          "operation": "package.verify",
+          "label": "Run verifier (diagnostic)"
+        },
+        {
+          "route": "package.download",
+          "operation": "package.release",
+          "label": "Download package"
+        }
+      ],
+      "dependencies": [
+        {
+          "owner": "F01 / Master Engineering",
+          "requirement": "Package format alignment for in-browser (A04) verification of laboratory v0 packages."
+        }
+      ],
+      "limitation": "The in-console run is producer-hosted and labelled as a diagnostic. Recipient-side verification uses the CLI on the downloaded package.",
+      "tests": [
+        "live-console › package lifecycle: prepare, server-side separation of duties, approve, verify, download"
+      ]
+    },
+    {
+      "id": "DASH-11",
+      "name": "Reports",
+      "slug": "reports",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixtureReference": "A04",
+      "capabilities": [
+        {
+          "id": "CAP-23-02",
+          "status": "CONNECTED",
+          "note": "Scoped evidence package preparation and release review."
+        },
+        {
+          "id": "CAP-23-03",
+          "status": "NOT_AVAILABLE",
+          "note": "Incident, trust and audit reports are not exposed."
+        },
+        {
+          "id": "CAP-23-05",
+          "status": "NOT_AVAILABLE",
+          "note": "Competition/adoption dossier is not exposed."
+        }
+      ],
+      "routes": [
+        "package.list",
+        "package.detail"
+      ],
+      "visibleWith": [
+        "package.read"
+      ],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Report entity API (ENT-REPORT lifecycle) for incident, trust and audit reports."
+        }
+      ],
+      "limitation": "Only verification packages are reports in MEC04.02.",
+      "tests": [
+        "live-console › reports lists packages only and labels missing report types"
+      ]
+    },
+    {
+      "id": "DASH-12",
+      "name": "Audit",
+      "slug": "audit",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixtureReference": "A04",
+      "capabilities": [
+        {
+          "id": "CAP-23-01",
+          "status": "PARTIAL",
+          "note": "Security and custody audit trail with server-side filters (action prefix, outcome, resource) and a before_seq cursor, committed denials, and server hash-chain verification. Purpose and policy-version fields are not in the audit entry contract (BR-F0301-05)."
+        },
+        {
+          "id": "CAP-11-01",
+          "status": "PARTIAL",
+          "note": "Custody actions appear in the audit trail. The custody capability itself stays PARTIAL: records are unsigned (PD-04) and custody verification is INCONCLUSIVE at best."
+        }
+      ],
+      "routes": [
+        "audit.list"
+      ],
+      "visibleWith": [
+        "audit.read"
+      ],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Purpose and policy-version fields in audit entries (BR-F0301-05)."
+        }
+      ],
+      "limitation": "Server-filtered pages of at most 200 entries with a cursor. Holders are never derived from audit entries.",
+      "tests": [
+        "live-console › audit chain status and entries",
+        "mec05-console › audit server filters and cursor show custody entries and NOT_FOUND outcome"
+      ]
+    },
+    {
+      "id": "DASH-13",
+      "name": "Assets",
+      "slug": "assets",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixtureReference": "A01",
+      "capabilities": [
+        {
+          "id": "CAP-04-01",
+          "status": "NOT_AVAILABLE",
+          "note": "No asset API."
+        },
+        {
+          "id": "CAP-04-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No asset alias API."
+        },
+        {
+          "id": "CAP-05-01",
+          "status": "NOT_AVAILABLE",
+          "note": "Collector enrolment is MEC06 scope."
+        }
+      ],
+      "routes": [],
+      "visibleWith": [],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "MEC06 / Master Engineering",
+          "requirement": "Asset registry and collector enrolment API."
+        }
+      ],
+      "limitation": "No backend is published.",
+      "tests": [
+        "live-console › unconnected sections show no data and state the dependency"
+      ]
+    },
+    {
+      "id": "DASH-14",
+      "name": "Organizations",
+      "slug": "organizations",
+      "integration": "BACKEND_UNAVAILABLE",
+      "fixtureReference": "A01",
+      "capabilities": [
+        {
+          "id": "CAP-02-01",
+          "status": "PARTIAL",
+          "note": "Only the signed-in tenant slug is known (from /auth/me)."
+        },
+        {
+          "id": "CAP-02-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No membership management API."
+        },
+        {
+          "id": "CAP-03-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No policy API."
+        }
+      ],
+      "routes": [],
+      "visibleWith": [],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Organization/tenant metadata and membership API."
+        }
+      ],
+      "limitation": "Only the current tenant context is shown (in the header). No organization data exists to display.",
+      "tests": [
+        "live-console › unconnected sections show no data and state the dependency"
+      ]
+    },
+    {
+      "id": "DASH-15",
+      "name": "Users and Roles",
+      "slug": "users-and-roles",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixtureReference": "A01",
+      "capabilities": [
+        {
+          "id": "CAP-01-01",
+          "status": "CONNECTED",
+          "note": "Authentication and session scoping (login, logout, expiry, revocation)."
+        },
+        {
+          "id": "CAP-01-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No identity lifecycle (enrol, suspend, revoke) API."
+        },
+        {
+          "id": "CAP-02-02",
+          "status": "NOT_AVAILABLE",
+          "note": "No membership management API."
+        },
+        {
+          "id": "CAP-03-01",
+          "status": "CONNECTED",
+          "note": "Server-issued effective operations for the signed-in principal."
+        },
+        {
+          "id": "CAP-03-02",
+          "status": "PARTIAL",
+          "note": "Separation of duties is enforced on package approval; no general SoD view."
+        }
+      ],
+      "routes": [
+        "identity.users",
+        "auth.me"
+      ],
+      "visibleWith": [
+        "identity.read"
+      ],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "Master Engineering",
+          "requirement": "Identity lifecycle and membership API."
+        }
+      ],
+      "limitation": "Read-only principal list and the signed-in principal’s effective operations.",
+      "tests": [
+        "live-console › users and effective operations"
+      ]
+    },
+    {
+      "id": "DASH-16",
+      "name": "System Health",
+      "slug": "system-health",
+      "integration": "PARTIALLY_INTEGRATED",
+      "fixtureReference": "A04",
+      "capabilities": [
+        {
+          "id": "CAP-24-01",
+          "status": "NOT_AVAILABLE",
+          "note": "Environment preparation is not a runtime view."
+        },
+        {
+          "id": "CAP-24-02",
+          "status": "CONNECTED",
+          "note": "Live readiness, work queue states and recent jobs."
+        },
+        {
+          "id": "CAP-24-03",
+          "status": "CONNECTED",
+          "note": "Registry/RPC upstream kind, pins and genesis observation."
+        },
+        {
+          "id": "CAP-24-04",
+          "status": "NOT_AVAILABLE",
+          "note": "Backup/restore status is not exposed by the API."
+        }
+      ],
+      "routes": [
+        "system.health"
+      ],
+      "visibleWith": [
+        "health.read"
+      ],
+      "actions": [],
+      "dependencies": [
+        {
+          "owner": "Codex Local / Master Engineering",
+          "requirement": "Backup and restore status projection."
+        }
+      ],
+      "limitation": "Live dependency and queue state only.",
+      "tests": [
+        "live-console › system health shows upstream kind and pins"
+      ]
+    }
+  ],
+  "counts": {
+    "LIVE_GENUINE": 0,
+    "LIVE_LABORATORY": 2,
+    "PARTIALLY_INTEGRATED": 8,
+    "CONTROLLED_FIXTURE": 0,
+    "BACKEND_UNAVAILABLE": 6,
+    "NOT_IMPLEMENTED": 0
+  },
+  "routes": [
+    {
+      "key": "auth.login",
+      "method": "POST",
+      "path": "/auth/login",
+      "operation": null
+    },
+    {
+      "key": "auth.logout",
+      "method": "POST",
+      "path": "/auth/logout",
+      "operation": null
+    },
+    {
+      "key": "auth.me",
+      "method": "GET",
+      "path": "/auth/me",
+      "operation": null
+    },
+    {
+      "key": "evidence.list",
+      "method": "GET",
+      "path": "/evidence",
+      "operation": "evidence.read"
+    },
+    {
+      "key": "evidence.submit",
+      "method": "POST",
+      "path": "/evidence",
+      "operation": "evidence.submit"
+    },
+    {
+      "key": "evidence.detail",
+      "method": "GET",
+      "path": "/evidence/{evidence_id}",
+      "operation": "evidence.read"
+    },
+    {
+      "key": "evidence.content",
+      "method": "GET",
+      "path": "/evidence/{evidence_id}/content",
+      "operation": "evidence.read_original"
+    },
+    {
+      "key": "registry.request",
+      "method": "POST",
+      "path": "/evidence/{evidence_id}/commitments",
+      "operation": "registry.request"
+    },
+    {
+      "key": "package.request",
+      "method": "POST",
+      "path": "/evidence/{evidence_id}/packages",
+      "operation": "package.request"
+    },
+    {
+      "key": "registry.intents",
+      "method": "GET",
+      "path": "/registry/intents",
+      "operation": "registry.read"
+    },
+    {
+      "key": "registry.intent",
+      "method": "GET",
+      "path": "/registry/intents/{intent_id}",
+      "operation": "registry.read"
+    },
+    {
+      "key": "registry.reconcile",
+      "method": "POST",
+      "path": "/registry/intents/{intent_id}/reconcile",
+      "operation": "registry.reconcile"
+    },
+    {
+      "key": "registry.requalify",
+      "method": "POST",
+      "path": "/registry/intents/{intent_id}/requalifications",
+      "operation": "registry.requalify"
+    },
+    {
+      "key": "batch.list",
+      "method": "GET",
+      "path": "/batches",
+      "operation": "batch.read"
+    },
+    {
+      "key": "package.list",
+      "method": "GET",
+      "path": "/packages",
+      "operation": "package.read"
+    },
+    {
+      "key": "package.detail",
+      "method": "GET",
+      "path": "/packages/{package_id}",
+      "operation": "package.read"
+    },
+    {
+      "key": "package.approve",
+      "method": "POST",
+      "path": "/packages/{package_id}/approve",
+      "operation": "package.approve"
+    },
+    {
+      "key": "package.download",
+      "method": "GET",
+      "path": "/packages/{package_id}/download",
+      "operation": "package.release"
+    },
+    {
+      "key": "package.verify",
+      "method": "POST",
+      "path": "/packages/{package_id}/verify",
+      "operation": "package.verify"
+    },
+    {
+      "key": "audit.list",
+      "method": "GET",
+      "path": "/audit",
+      "operation": "audit.read"
+    },
+    {
+      "key": "identity.users",
+      "method": "GET",
+      "path": "/users",
+      "operation": "identity.read"
+    },
+    {
+      "key": "system.health",
+      "method": "GET",
+      "path": "/system/health",
+      "operation": "health.read"
+    },
+    {
+      "key": "forensic.create",
+      "method": "POST",
+      "path": "/forensics/examinations",
+      "operation": "forensic.prepare"
+    },
+    {
+      "key": "forensic.list",
+      "method": "GET",
+      "path": "/forensics/examinations",
+      "operation": "forensic.read"
+    },
+    {
+      "key": "forensic.detail",
+      "method": "GET",
+      "path": "/forensics/examinations/{eid}",
+      "operation": "forensic.read"
+    },
+    {
+      "key": "forensic.assign",
+      "method": "POST",
+      "path": "/forensics/examinations/{eid}/assignments",
+      "operation": "forensic.prepare"
+    },
+    {
+      "key": "forensic.scope",
+      "method": "POST",
+      "path": "/forensics/examinations/{eid}/evidence",
+      "operation": "forensic.prepare"
+    },
+    {
+      "key": "forensic.transition",
+      "method": "POST",
+      "path": "/forensics/examinations/{eid}/transitions",
+      "operation": "forensic.prepare"
+    },
+    {
+      "key": "forensic.run",
+      "method": "POST",
+      "path": "/forensics/examinations/{eid}/runs",
+      "operation": "forensic.prepare"
+    },
+    {
+      "key": "forensic.run_detail",
+      "method": "GET",
+      "path": "/forensics/examinations/{eid}/runs/{rid}",
+      "operation": "forensic.read"
+    },
+    {
+      "key": "forensic.finding",
+      "method": "POST",
+      "path": "/forensics/examinations/{eid}/findings",
+      "operation": "forensic.prepare"
+    },
+    {
+      "key": "forensic.derived",
+      "method": "POST",
+      "path": "/forensics/examinations/{eid}/derived",
+      "operation": "forensic.prepare"
+    },
+    {
+      "key": "forensic.timeline_preview",
+      "method": "GET",
+      "path": "/forensics/examinations/{eid}/timeline",
+      "operation": "forensic.timeline_read"
+    },
+    {
+      "key": "forensic.timeline_publish",
+      "method": "POST",
+      "path": "/forensics/examinations/{eid}/timeline",
+      "operation": "forensic.adjudicate"
+    },
+    {
+      "key": "forensic.export",
+      "method": "GET",
+      "path": "/forensics/examinations/{eid}/export",
+      "operation": "forensic.read"
+    },
+    {
+      "key": "forensic.history",
+      "method": "GET",
+      "path": "/forensics/examinations/{eid}/history",
+      "operation": "forensic.read"
+    },
+    {
+      "key": "forensic.derived_content",
+      "method": "GET",
+      "path": "/forensics/derived/{did}/content",
+      "operation": "forensic.read"
+    },
+    {
+      "key": "provenance.graph",
+      "method": "GET",
+      "path": "/provenance/nodes/{nid}/graph",
+      "operation": "provenance.read"
+    },
+    {
+      "key": "provenance.lookup",
+      "method": "GET",
+      "path": "/provenance/lookup",
+      "operation": "provenance.read"
+    },
+    {
+      "key": "provenance.append",
+      "method": "POST",
+      "path": "/provenance/edges",
+      "operation": "provenance.append"
+    },
+    {
+      "key": "provenance.dispute",
+      "method": "POST",
+      "path": "/provenance/edges/{edge}/disputes",
+      "operation": "provenance.append"
+    },
+    {
+      "key": "provenance.conflicts",
+      "method": "GET",
+      "path": "/provenance/conflicts",
+      "operation": "provenance.read"
+    },
+    {
+      "key": "provenance.review",
+      "method": "POST",
+      "path": "/provenance/conflicts/{cid}/reviews",
+      "operation": "provenance.append"
+    },
+    {
+      "key": "provenance.consistency",
+      "method": "GET",
+      "path": "/provenance/consistency",
+      "operation": "provenance.read"
+    },
+    {
+      "key": "custody.propose",
+      "method": "POST",
+      "path": "/evidence/{evidence_id}/custody",
+      "operation": "custody.request"
+    },
+    {
+      "key": "custody.timeline",
+      "method": "GET",
+      "path": "/evidence/{evidence_id}/custody",
+      "operation": "custody.read"
+    },
+    {
+      "key": "custody.pending",
+      "method": "GET",
+      "path": "/custody/actions",
+      "operation": "custody.read"
+    },
+    {
+      "key": "custody.action",
+      "method": "GET",
+      "path": "/custody/actions/{aid}",
+      "operation": "custody.read"
+    },
+    {
+      "key": "custody.decide",
+      "method": "POST",
+      "path": "/custody/actions/{aid}/decision",
+      "operation": "custody.approve"
+    },
+    {
+      "key": "custody.record",
+      "method": "POST",
+      "path": "/custody/actions/{aid}/record",
+      "operation": "custody.request"
+    },
+    {
+      "key": "custody.decline",
+      "method": "POST",
+      "path": "/custody/actions/{aid}/decline",
+      "operation": "custody.request"
+    },
+    {
+      "key": "custody.challenge",
+      "method": "POST",
+      "path": "/custody/actions/{aid}/challenge",
+      "operation": "custody.approve"
+    }
+  ]
+}

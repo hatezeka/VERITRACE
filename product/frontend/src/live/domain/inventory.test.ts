@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { INVENTORY, integrationCounts } from './inventory';
-import { ROUTES } from '../api/endpoints';
+import { ROUTES, ROUTE_SOURCES } from '../api/endpoints';
 import { SECTIONS } from '../../app/sections';
 
 describe('DASH inventory', () => {
@@ -42,19 +42,75 @@ describe('DASH inventory', () => {
   });
 });
 
-describe('route table matches the MEC04.02 backend (product/src/veritrace/api.py)', () => {
-  const api = fs.readFileSync(fileURLToPath(new URL('../../../../src/veritrace/api.py', import.meta.url)), 'utf8');
-  const backend = new Set<string>();
-  for (const m of api.matchAll(/Route\("(\/api\/v1[^"]+)",\s*\w+(?:,\s*methods=\["(\w+)"\])?\)/g)) backend.add(`${m[2] ?? 'GET'} ${m[1]}`);
-  it('every frontend route exists in the backend with the same method', () => {
-    expect(backend.size).toBe(22);
-    for (const r of ROUTES) expect(backend.has(`${r.method} /api/v1${r.path}`)).toBe(true);
+describe('route table matches the backend: api.py (MEC04.02, 22) + api_forensics.py (MEC05, 30) — C1', () => {
+  const here = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
+  const api = fs.readFileSync(here('../../../../src/veritrace/api.py'), 'utf8');
+  // The F03.01 branch keeps the MEC04.02 backend tree unchanged (no shared backend file is modified). MEC05 routes are
+  // read from the integrated tree when present, otherwise from the pinned, digest-recorded snapshot of ce489385.
+  const integrated = here('../../../../src/veritrace/api_forensics.py');
+  const snapshot = here('../api/__contract__/mec05/api_forensics.py.txt');
+  const forensics = fs.readFileSync(fs.existsSync(integrated) ? integrated : snapshot, 'utf8');
+  const parse = (src: string) => {
+    const out = new Set<string>();
+    for (const m of src.matchAll(/Route\("(\/api\/v1[^"]+)",\s*\w+(?:,\s*methods=\["(\w+)"\])?\)/g)) out.add(`${m[2] ?? 'GET'} ${m[1]}`);
+    return out;
+  };
+  const mec04 = parse(api);
+  const mec05 = parse(forensics);
+  const backend = new Set([...mec04, ...mec05]);
+  const fe = new Set(ROUTES.map((r) => `${r.method} /api/v1${r.path}`));
+  it('backend route counts are 22 + 30 and match ROUTE_SOURCES', () => {
+    expect(mec04.size).toBe(ROUTE_SOURCES['api.py']);
+    expect(mec05.size).toBe(ROUTE_SOURCES['api_forensics.py']);
+    expect(ROUTES.length).toBe(52);
   });
-  it('every backend product route is bound by the frontend', () => {
-    const fe = new Set(ROUTES.map((r) => `${r.method} /api/v1${r.path}`));
-    for (const b of backend) expect(fe.has(b)).toBe(true);
+  it('every frontend route exists in the backend with the same method', () => {
+    for (const r of ROUTES) expect(`${r.key}:${backend.has(`${r.method} /api/v1${r.path}`)}`).toBe(`${r.key}:true`);
+  });
+  it('every backend route (MEC04.02 and MEC05) is bound by the frontend; none silently ignored', () => {
+    for (const b of backend) expect(`${b}:${fe.has(b)}`).toBe(`${b}:true`);
   });
   it('operations match the permission checks in the backend handlers', () => {
-    for (const r of ROUTES.filter((x) => x.operation)) expect(api).toContain(`"${r.operation}"`);
+    for (const r of ROUTES.filter((x) => x.operation)) expect(`${r.key}:${api.includes(`"${r.operation}"`) || forensics.includes(`"${r.operation}"`)}`).toBe(`${r.key}:true`);
+  });
+  it('the MEC05 snapshot is the pinned published file (digest recorded in MANIFEST.json)', async () => {
+    const manifest = JSON.parse(fs.readFileSync(here('../api/__contract__/mec05/MANIFEST.json'), 'utf8')) as { files: Record<string, { sha256: string }> };
+    const { createHash } = await import('node:crypto');
+    for (const [rel, f] of Object.entries(manifest.files)) {
+      const digest = createHash('sha256').update(fs.readFileSync(here(`../api/__contract__/${rel}`))).digest('hex');
+      expect(`${rel}:${digest}`).toBe(`${rel}:${f.sha256}`);
+    }
+    if (fs.existsSync(integrated)) {
+      const live = createHash('sha256').update(fs.readFileSync(integrated)).digest('hex');
+      expect(`api_forensics.py drift:${live}`).toBe(`api_forensics.py drift:${manifest.files['mec05/api_forensics.py.txt']!.sha256}`);
+    }
+  });
+});
+
+describe('MEC05 placement (AD-F03-01) and navigation operations (C5)', () => {
+  const inv = (id: string) => INVENTORY.find((s) => s.id === id)!;
+  it('Digital Forensics is a supporting capability of DASH-02, never an incident case (DASH-05)', () => {
+    expect(inv('DASH-02').supporting?.map((c) => c.id)).toEqual(['CAP-09-01', 'CAP-09-02']);
+    expect(inv('DASH-02').supporting?.every((c) => c.decision === 'AD-F03-01')).toBe(true);
+    expect(inv('DASH-05').routes.length).toBe(0);
+    for (const s of INVENTORY) if (s.id !== 'DASH-02') expect(s.routes.some((r) => r.startsWith('forensic.'))).toBe(false);
+  });
+  it('visibility operations follow the MEC05 grants', () => {
+    expect(inv('DASH-02').visibleWith).toContain('forensic.read');
+    expect(inv('DASH-03').visibleWith).toContain('provenance.read');
+    expect(inv('DASH-04').visibleWith).toEqual(['custody.read']);
+  });
+  it('custody and provenance are not LIVE: unsigned records, blocked attestation, no projection continuation', () => {
+    expect(inv('DASH-03').integration).toBe('PARTIALLY_INTEGRATED');
+    expect(inv('DASH-04').integration).toBe('PARTIALLY_INTEGRATED');
+    expect(inv('DASH-12').integration).toBe('PARTIALLY_INTEGRATED');
+  });
+  it('a MEC05 capability (CAP-09/10/11) has the same status in every section that presents it', () => {
+    const seen = new Map<string, string>();
+    for (const s of INVENTORY) for (const c of [...s.capabilities, ...(s.supporting ?? [])].filter((x) => /^CAP-(09|10|11)-/.test(x.id))) {
+      const prev = seen.get(c.id);
+      if (prev) expect(`${s.id}:${c.id}:${c.status}`).toBe(`${s.id}:${c.id}:${prev}`);
+      else seen.set(c.id, c.status);
+    }
   });
 });

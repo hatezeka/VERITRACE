@@ -1,5 +1,6 @@
 import { ArrowDown } from 'lucide-react';
 import { href } from '../../app/router';
+import { ProvenanceGraphPanel, ProvenanceTenantPanels } from './ProvenanceGraphLive';
 import { inventoryFor } from '../domain/inventory';
 import { buildLineage, MAX_INTENT_NODES, type LineageEdge, type LineageNode } from '../domain/lineage';
 import { intentHeadline } from '../domain/assurance';
@@ -11,11 +12,23 @@ import { Alert } from '../../components/ui/Alert';
 
 const INV = inventoryFor('DASH-03');
 
-export function ProvenanceLive({ detail }: { detail: string | null }) {
+export function ProvenanceLive({ detail, params }: { detail: string | null; params: URLSearchParams }) {
+  const store = useStore();
+  const graph = store.can('provenance.read');
+  const view = params.get('view') === 'lineage' || !graph ? 'lineage' : 'graph';
   return (
     <div className="flex flex-col gap-4">
-      <SectionHeader inv={INV} />
-      {detail ? <LineageView id={detail} /> : <Chooser />}
+      <SectionHeader inv={INV}>
+        {detail && graph && (
+          <nav aria-label="Provenance views" className="flex flex-wrap gap-1 border-b border-line" data-testid="provenance-subnav">
+            <a href={href('evidence-provenance', detail)} aria-current={view === 'graph' ? 'page' : undefined} className={`px-3 py-1.5 text-[13px] ${view === 'graph' ? 'border-b-2 border-accent text-ink-1' : 'text-ink-3 hover:text-ink-1'}`}>Engine G provenance graph (MEC05)</a>
+            <a href={href('evidence-provenance', detail, { view: 'lineage' })} aria-current={view === 'lineage' ? 'page' : undefined} className={`px-3 py-1.5 text-[13px] ${view === 'lineage' ? 'border-b-2 border-accent text-ink-1' : 'text-ink-3 hover:text-ink-1'}`}>Integrity lineage (MEC04.02)</a>
+          </nav>
+        )}
+      </SectionHeader>
+      {detail
+        ? (view === 'graph' ? <ProvenanceGraphPanel evidenceId={detail} params={params} /> : <LineageView id={detail} />)
+        : <>{store.can('evidence.read') && <Chooser />}{graph && <ProvenanceTenantPanels />}</>}
     </div>
   );
 }

@@ -19,11 +19,14 @@ import { FormField } from '../../components/ui/FormField';
 import { Pagination } from '../../components/ui/Pagination';
 import { Dialog } from '../../components/ui/Dialog';
 import { KeyValue } from '../../components/forensic/Forensic';
+import { ExaminationsForEvidence, FORENSICS_VIEW, ForensicsLive, ForensicsSubnav } from './ForensicsLive';
 
 const INV = inventoryFor('DASH-02');
 type Result = { tone: 'success' | 'error' | 'warning' | 'info'; title: string; body: ReactNode } | null;
 
-export function EvidenceLive({ detail }: { detail: string | null }) {
+export function EvidenceLive({ detail, params }: { detail: string | null; params: URLSearchParams }) {
+  // AD-F03-01: Digital Forensics is a nested Evidence Vault view (?view=examinations), not a 17th section.
+  if (params.get('view') === FORENSICS_VIEW) return <ForensicsLive detail={detail} params={params} />;
   return detail ? <EvidenceDetailView id={detail} /> : <EvidenceList />;
 }
 
@@ -39,7 +42,7 @@ function EvidenceList() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SectionHeader inv={INV} />
+      <SectionHeader inv={INV}>{store.can('forensic.read') && <ForensicsSubnav active="evidence" />}</SectionHeader>
       {store.can('evidence.submit') && <SubmitPanel onSubmitted={() => load.reload()} />}
       {!canRead ? <NoAccess operation="evidence.read" /> : (
         <LiveView load={load} what="evidence">
@@ -195,6 +198,7 @@ function EvidenceDetailView({ id }: { id: string }) {
         <a href={href('evidence-vault')} className="inline-flex w-fit items-center gap-1 text-[13px] text-accent hover:underline"><ArrowLeft aria-hidden="true" size={14} /> Evidence inventory</a>
       </SectionHeader>
       <LiveView load={load} what="This evidence item" lines={8}>{(ev) => <EvidenceBody ev={ev} reload={load.reload} />}</LiveView>
+      <RelatedMec05 evidenceId={id} />
     </div>
   );
 }
@@ -332,5 +336,24 @@ function EvidenceBody({ ev, reload }: { ev: EvidenceDetail; reload: () => void }
         <p className="mt-2 text-[13px] text-ink-2">The request is sent once and is never retried automatically.</p>
       </Dialog>
     </div>
+  );
+}
+
+/** Links from an evidence item to its MEC05 views; each is shown only when the principal holds the read operation. */
+function RelatedMec05({ evidenceId }: { evidenceId: string }) {
+  const store = useStore();
+  const links = [
+    store.can('custody.read') ? { to: href('chain-of-custody', evidenceId), label: 'Chain of custody (unsigned records, PD-04)' } : null,
+    store.can('provenance.read') ? { to: href('evidence-provenance', evidenceId), label: 'Engine G provenance graph' } : null,
+  ].filter((x): x is { to: string; label: string } => x !== null);
+  return (
+    <>
+      {links.length > 0 && (
+        <nav aria-label="Related views" className="flex flex-wrap gap-3 text-[13px]" data-testid="related-mec05">
+          {links.map((l) => <a key={l.to} className="text-accent underline" href={l.to}>{l.label}</a>)}
+        </nav>
+      )}
+      <ExaminationsForEvidence evidenceId={evidenceId} />
+    </>
   );
 }

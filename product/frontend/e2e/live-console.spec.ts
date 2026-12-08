@@ -41,12 +41,13 @@ test.describe('live-console', () => {
     expect(problems).toEqual([]);
   });
 
+  // F03.01 (C5): six-role matrix recalculated from the MEC05 laboratory grants (custody.read now lists DASH-04).
   const NAV: Record<string, string[]> = {
-    custodian: ['DASH-01', 'DASH-02', 'DASH-03', 'DASH-09', 'DASH-10', 'DASH-11', 'DASH-12'],
-    auditor: ['DASH-01', 'DASH-02', 'DASH-03', 'DASH-09', 'DASH-10', 'DASH-11', 'DASH-12', 'DASH-15', 'DASH-16'],
+    custodian: ['DASH-01', 'DASH-02', 'DASH-03', 'DASH-04', 'DASH-09', 'DASH-10', 'DASH-11', 'DASH-12'],
+    auditor: ['DASH-01', 'DASH-02', 'DASH-03', 'DASH-04', 'DASH-09', 'DASH-10', 'DASH-11', 'DASH-12', 'DASH-15', 'DASH-16'],
     orgadmin: ['DASH-01', 'DASH-10', 'DASH-11', 'DASH-12', 'DASH-15'],
     platform: ['DASH-12', 'DASH-16'],
-    forensic: ['DASH-01', 'DASH-02', 'DASH-03', 'DASH-10', 'DASH-11'],
+    forensic: ['DASH-01', 'DASH-02', 'DASH-03', 'DASH-04', 'DASH-10', 'DASH-11'],
     'collector-01': ['DASH-02'],
   };
   for (const [user, expected] of Object.entries(NAV)) {
@@ -55,7 +56,7 @@ test.describe('live-console', () => {
       const live = await page.locator('nav[aria-label="Dashboard sections"] a[data-section]:not([data-integration="BACKEND_UNAVAILABLE"])').evaluateAll((as) => as.map((a) => a.getAttribute('data-section')));
       expect(live).toEqual(expected);
       const off = await page.getByTestId('nav-unconnected').locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('data-section')));
-      expect(off).toEqual(['DASH-04', 'DASH-05', 'DASH-06', 'DASH-07', 'DASH-08', 'DASH-13', 'DASH-14']);
+      expect(off).toEqual(['DASH-05', 'DASH-06', 'DASH-07', 'DASH-08', 'DASH-13', 'DASH-14']);
       expect(problems).toEqual([]);
     });
   }
@@ -240,18 +241,26 @@ test.describe('live-console', () => {
     await go(page, '#/audit');
     await expect(page.getByTestId('audit-chain')).toContainText('Audit hash chain verified by the server');
     await expect(page.getByRole('table', { name: 'Audit entries' }).locator('tbody tr').first()).toBeVisible();
-    await page.getByLabel('Action').selectOption('auth.login');
+    // F03.01 (C2): the filter is applied by the server, not over a browser window.
+    const req = page.waitForRequest((r) => r.url().includes('/api/v1/audit?') && r.url().includes('action_prefix=auth.login'));
+    await page.getByLabel('Action prefix').fill('auth.login');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await req;
+    await expect(page.getByRole('table', { name: 'Audit entries' }).locator('tbody tr').first()).toContainText('auth.login');
     const actions = await page.getByRole('table', { name: 'Audit entries' }).locator('tbody tr td:nth-child(3)').allTextContents();
     expect(actions.length).toBeGreaterThan(0);
     expect(new Set(actions)).toEqual(new Set(['auth.login']));
     expect(problems).toEqual([]);
   });
 
-  test('users and effective operations', async ({ page, problems }) => {
+  test('users and effective operations', async ({ page, request, problems }) => {
+    // F03.01: the MEC05 laboratory adds forensic-2 and custodian-2; the expected count comes from the API, not a constant.
+    const users = (await apiGet<{ items: unknown[] }>(request, await apiToken(request, 'lab-alpha', 'orgadmin'), '/users')).items;
+    expect(users.length).toBe(8);
     await login(page, 'orgadmin');
     await go(page, '#/users-and-roles');
     await expect(page.getByTestId('effective-operations')).toContainText('package.approve');
-    await expect(page.getByRole('table', { name: 'Principals' }).locator('tbody tr')).toHaveCount(6);
+    await expect(page.getByRole('table', { name: 'Principals' }).locator('tbody tr')).toHaveCount(users.length);
     expect(problems).toEqual([]);
   });
 
@@ -279,7 +288,7 @@ test.describe('live-console', () => {
     const items = (await apiGet<{ items: Ev[] }>(request, tok, '/evidence')).items;
     const ev = await apiGet<{ evidence_id: string; manifest: unknown; batch: unknown; registry_intents: unknown[] }>(request, tok, `/evidence/${items[items.length - 1].evidence_id}`);
     await login(page, 'custodian');
-    await go(page, `#/evidence-provenance/${ev.evidence_id}`);
+    await go(page, `#/evidence-provenance/${ev.evidence_id}?view=lineage`);
     const kinds = await page.getByTestId('lineage').locator('[data-node-kind]').evaluateAll((ls) => ls.map((l) => l.getAttribute('data-node-kind')));
     expect(kinds.slice(0, 3)).toEqual(['EVIDENCE', 'SOURCE', 'MANIFEST']);
     expect(kinds.filter((k) => k === 'REGISTRY_INTENT').length).toBe(ev.registry_intents.length);
@@ -297,7 +306,7 @@ test.describe('live-console', () => {
 
   test('unconnected sections show no data and state the dependency', async ({ page, problems }) => {
     await login(page, 'auditor');
-    for (const slug of ['chain-of-custody', 'incident-management', 'soc', 'threat-intelligence', 'artificial-intelligence', 'assets', 'organizations']) {
+    for (const slug of ['incident-management', 'soc', 'threat-intelligence', 'artificial-intelligence', 'assets', 'organizations']) {
       await go(page, `#/${slug}`);
       await expect(page.getByTestId('unconnected-section')).toBeVisible();
       await expect(page.locator('main [data-integration=BACKEND_UNAVAILABLE]')).toBeVisible();
@@ -416,7 +425,7 @@ test.describe('live-console', () => {
 
   test('loading state is shown while a request is pending (controlled delay)', async ({ page, problems }) => {
     await login(page, 'auditor');
-    await page.route('**/api/v1/audit', async (r) => { await new Promise((res) => setTimeout(res, 1500)); await r.continue(); });
+    await page.route('**/api/v1/audit**', async (r) => { await new Promise((res) => setTimeout(res, 1500)); await r.continue(); });
     await go(page, '#/audit');
     await expect(page.getByRole('status', { name: /Loading audit entries/ }).or(page.getByText('Loading audit entries'))).toBeVisible();
     await expect(page.getByTestId('audit-chain')).toBeVisible({ timeout: 10_000 });
@@ -453,7 +462,8 @@ test.describe('live-console accessibility and layout', () => {
 
   test('semantics: one h1, named controls, text status labels, captioned tables', async ({ page, problems }) => {
     await login(page, 'auditor');
-    for (const slug of ['command', 'evidence-vault', 'registry', 'independent-verification', 'audit', 'users-and-roles', 'system-health', 'soc']) {
+    // F03.01 adds the MEC05 views (custody, examinations, provenance landing) to the targeted semantics check.
+    for (const slug of ['command', 'evidence-vault', 'registry', 'independent-verification', 'audit', 'users-and-roles', 'system-health', 'soc', 'chain-of-custody', 'evidence-vault?view=examinations', 'evidence-provenance']) {
       await go(page, `#/${slug}`);
       await page.waitForLoadState('networkidle');
       const r = await page.evaluate(() => {
@@ -475,7 +485,7 @@ test.describe('live-console accessibility and layout', () => {
   test('contrast: rendered text meets WCAG AA against its effective background', async ({ page, problems }) => {
     await login(page, 'auditor');
     const failures: string[] = [];
-    for (const slug of ['evidence-vault', 'registry', 'audit', 'system-health', 'chain-of-custody']) {
+    for (const slug of ['evidence-vault', 'registry', 'audit', 'system-health', 'chain-of-custody', 'evidence-vault?view=examinations', 'evidence-provenance']) {
       await go(page, `#/${slug}`);
       await page.waitForLoadState('networkidle');
       const f = await page.evaluate(() => {
@@ -512,7 +522,7 @@ test.describe('live-console accessibility and layout', () => {
     test(`responsive: no page-level horizontal overflow (${vp.name})`, async ({ page, problems }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await login(page, 'auditor');
-      for (const slug of ['command', 'evidence-vault', 'registry', 'independent-verification', 'audit', 'system-health', 'soc']) {
+      for (const slug of ['command', 'evidence-vault', 'registry', 'independent-verification', 'audit', 'system-health', 'soc', 'chain-of-custody', 'evidence-vault?view=examinations', 'evidence-provenance']) {
         await go(page, `#/${slug}`);
         await page.waitForLoadState('networkidle');
         const { scroll, client } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));

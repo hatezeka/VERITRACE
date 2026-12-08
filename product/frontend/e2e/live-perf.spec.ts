@@ -75,14 +75,15 @@ test('live console performance (laboratory)', async ({ page, browser, problems }
 
   // Controlled full-window workloads (contract-valid responses at the server's maximum window size).
   const evidence = { items: Array.from({ length: 100 }, (_, i) => ({ evidence_id: uuid(), source_id: `perf-host-${i % 7}`, media_type: 'application/octet-stream', original_name: null, raw_sha256: hex(), size_bytes: 1000 + i, state: i % 9 === 0 ? 'QUARANTINED' : 'PUBLISHED', received_at: iso(i), sealed_at: iso(i), upstream_kind: 'TEST_DOUBLE', evidence_profile: 'MEC04_V1', intent_id: uuid(), registry_status: ['SIMULATED_COMMITMENT_TEST_DOUBLE', 'FAILED', 'RECONCILIATION_REQUIRED', 'LOCAL_ONLY'][i % 4] })) };
-  const audit = { items: Array.from({ length: 200 }, (_, i) => ({ seq: 200 - i, occurred_at: iso(i), principal_id: uuid(), action: ['auth.login', 'evidence.submit', 'registry.request', 'package.verify'][i % 4], resource_type: 'evidence', resource_id: uuid(), outcome: i % 11 === 0 ? 'DENIED' : 'SUCCESS', correlation_id: crypto.randomBytes(16).toString('hex'), detail: {}, entry_hash: hex() })), chain: { valid: true, entries: 200, head: hex() } };
+  // F03.01: audit is server-paged (MEC05 IF-30). The controlled response is one 50-entry server page with a cursor.
+  const audit = { next_before_seq: 151, items: Array.from({ length: 50 }, (_, i) => ({ seq: 200 - i, occurred_at: iso(i), principal_id: uuid(), action: ['auth.login', 'evidence.submit', 'registry.request', 'package.verify'][i % 4], resource_type: 'evidence', resource_id: uuid(), outcome: i % 11 === 0 ? 'DENIED' : 'SUCCESS', correlation_id: crypto.randomBytes(16).toString('hex'), detail: {}, entry_hash: hex() })), chain: { valid: true, entries: 200, head: hex() } };
   await page.route('**/api/v1/evidence', (r) => r.request().method() === 'GET' ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(evidence) }) : r.continue());
-  await page.route('**/api/v1/audit', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(audit) }));
+  await page.route('**/api/v1/audit**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(audit) }));
   // New session => new cache epoch, so the full-window responses (not the earlier live ones) are rendered.
   await page.getByRole('button', { name: 'Sign out' }).click();
   await login(page, 'auditor');
   const big: Record<string, unknown> = {};
-  for (const [slug, sel, rows] of [['evidence-vault', 'table caption:text("Evidence items")', 100], ['audit', 'table caption:text("Audit entries")', 200]] as const) {
+  for (const [slug, sel, rows] of [['evidence-vault', 'table caption:text("Evidence items")', 100], ['audit', 'table caption:text("Audit entries")', 50]] as const) {
     const render: number[] = []; const filter: number[] = []; const page50: number[] = [];
     for (let i = 0; i < SAMPLES; i++) {
       await go(page, '#/command');
@@ -91,12 +92,21 @@ test('live console performance (laboratory)', async ({ page, browser, problems }
       await page.evaluate((s) => { window.location.hash = s; }, `/${slug}`);
       await page.locator(sel).first().waitFor({ state: 'attached' });
       render.push((await page.evaluate(() => performance.now())) - t0);
-      const search = slug === 'audit' ? page.getByLabel('Search audit entries', { exact: true }) : page.getByLabel('Search by identifier, source, digest or media type', { exact: true });
-      const f0 = await page.evaluate(() => performance.now());
-      await search.fill(slug === 'audit' ? audit.items[7].correlation_id : 'perf-host-3');
-      await page.waitForFunction(() => (document.querySelector('main table tbody')?.children.length ?? 0) < 25);
-      filter.push((await page.evaluate(() => performance.now())) - f0);
-      await search.fill('');
+      if (slug === 'audit') {
+        // Server filter round trip (controlled response): apply → request → render.
+        const f0 = await page.evaluate(() => performance.now());
+        await page.getByLabel('Action prefix').fill(`auth.${i}`);
+        await Promise.all([page.waitForRequest((q) => q.url().includes(`action_prefix=auth.${i}`)), page.getByRole('button', { name: 'Apply' }).click()]);
+        await page.locator('main table tbody tr').nth(49).waitFor({ state: 'attached' });
+        filter.push((await page.evaluate(() => performance.now())) - f0);
+      } else {
+        const search = page.getByLabel('Search by identifier, source, digest or media type', { exact: true });
+        const f0 = await page.evaluate(() => performance.now());
+        await search.fill('perf-host-3');
+        await page.waitForFunction(() => (document.querySelector('main table tbody')?.children.length ?? 0) < 25);
+        filter.push((await page.evaluate(() => performance.now())) - f0);
+        await search.fill('');
+      }
       if (slug === 'evidence-vault') {
         const p0 = await page.evaluate(() => performance.now());
         await page.getByLabel('Rows per page').selectOption('50');
@@ -105,11 +115,11 @@ test('live console performance (laboratory)', async ({ page, browser, problems }
       }
     }
     const domRows = await page.locator('main table tbody tr').count();
-    big[slug] = { window_rows: rows, rendered_rows_max: domRows, route_render_ms: stats(render), text_filter_ms: stats(filter), ...(page50.length ? { switch_to_50_rows_ms: stats(page50) } : {}) };
+    big[slug] = { window_rows: rows, rendered_rows_max: domRows, route_render_ms: stats(render), [slug === 'audit' ? 'server_filter_round_trip_ms' : 'text_filter_ms']: stats(filter), ...(page50.length ? { switch_to_50_rows_ms: stats(page50) } : {}) };
   }
   out.full_window_controlled_ms = { note: 'First sample includes the (controlled) fetch; later samples render from the 15 s session cache, i.e. measure rendering of the full window.', ...big };
-  out.provenance_graph = 'Integrity lineage only (bounded to 16 intents); M10 graph unavailable — not measured as a graph workload.';
-  out.custody_timeline = 'NOT_MEASURED: no custody backend (MEC05 unpublished).';
+  out.provenance_graph = 'F03.01: Engine G projection measured separately (mec05-perf.json, MEASURE_PERF in mec05-console.spec.ts).';
+  out.custody_timeline = 'F03.01: measured separately (mec05-perf.json).';
   out.security_event_filtering = 'NOT_MEASURED: no SOC/SIEM backend (SOC-CTI.01 unpublished).';
 
   const cdp = await page.context().newCDPSession(page);

@@ -179,4 +179,5 @@ export const AUDIT_OUTCOME: Vocabulary = {
   FAILED: m('Failed', 'invalid', 'The action failed.'),
   PENDING: m('Pending', 'pending', 'Accepted for later processing.'),
   CONFLICT: m('Conflict', 'missing', 'The action conflicted with existing state.'),
+  NOT_FOUND: m('Not found', 'neutral', 'The requested resource did not exist or was not visible to the caller (MEC05 records refused lookups).'),
 };

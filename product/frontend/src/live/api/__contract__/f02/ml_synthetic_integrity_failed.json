@@ -1,0 +1,71 @@
+{
+ "authority": "Advisory only - does not change verification, custody or authorization.",
+ "banners": [
+  "Model trained on synthetic data - laboratory qualification only.",
+  "Evidence integrity verification failed - AI output cannot change that result."
+ ],
+ "confidence": {
+  "calibrated": true,
+  "semantics": "CALIBRATED_PROBABILITY",
+  "value": 0.028375279191920715
+ },
+ "discipline": "ML",
+ "evidenceState": "INTEGRITY_FAILED",
+ "findings": [
+  {
+   "assertion": null,
+   "badge": "AI interpretation - review required",
+   "citations": [],
+   "class": "MODEL_INTERPRETATION",
+   "entityType": null,
+   "features": [
+    {
+     "name": "cnt::dfs.DataNode$DataXceiver|INFO|Receiving block <BLK> src: <IP> dest: <IP>",
+     "value": 2.0
+    },
+    {
+     "name": "cnt::dfs.DataNode$PacketResponder|INFO|Received block <BLK> of size <*> from <IP>",
+     "value": 2.0
+    },
+    {
+     "name": "cnt::dfs.DataNode$PacketResponder|INFO|PacketResponder <*> for block <BLK> terminating",
+     "value": 2.0
+    }
+   ],
+   "id": "ajob-ml-8990394716117457:ml-state",
+   "predicate": null,
+   "producer": "MODEL",
+   "text": "ML_STATE:NORMAL"
+  }
+ ],
+ "humanReview": {
+  "consequential": false,
+  "priority": "ELEVATED",
+  "reasons": [
+   "MODEL_INTERPRETATION_ADVISORY",
+   "INTEGRITY_FAILURE_PRESENT"
+  ],
+  "required": true
+ },
+ "jobId": "ajob-ml-8990394716117457",
+ "jobState": "RESULT_READY",
+ "limitations": [
+  "An anomaly score or state is not evidence of compromise.",
+  "Calibrated probabilities are cohort-specific and valid only for the declared training profile.",
+  "Model trained on SYNTHETIC data: pipeline qualification only, not real-data performance."
+ ],
+ "model": {
+  "id": "lr",
+  "version": "1"
+ },
+ "protectedIntegrity": [
+  {
+   "evidenceId": "e1",
+   "kind": "RAW_SHA256",
+   "outcome": "INVALID"
+  }
+ ],
+ "resultDigest": "8b9daa15b5e6b26e28be37bf352c0c9d0353545504533f1b0e91017b0e301862",
+ "runtimeLabel": "LIVE_MODEL",
+ "schema": "veritrace.f02.ai_projection.v1"
+}

@@ -7,7 +7,7 @@ import { defineConfig, devices } from 'playwright/test';
 const chrome = { launchOptions: { executablePath: process.env.F03_CHROME ?? '/usr/bin/google-chrome' } };
 export default defineConfig({
   testDir: '../../e2e',
-  testIgnore: [/(^|\/)(a11y|a02-a11y|a03-a11y|a04-a11y)\.spec\.ts$/, /live-(console|perf)\.spec\.ts$/],
+  testIgnore: [/(^|\/)(a11y|a02-a11y|a03-a11y|a04-a11y)\.spec\.ts$/, /live-(console|perf)\.spec\.ts$/, /mec05-console\.spec\.ts$/],
   fullyParallel: true,
   workers: 2,
   reporter: [['list'], ['json', { outputFile: '../../test-results/regression-e2e.json' }]],

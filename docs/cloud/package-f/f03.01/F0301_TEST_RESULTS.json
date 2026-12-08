@@ -1,0 +1,103 @@
+{
+ "record": "F0301_TEST_RESULTS",
+ "generated": "2026-12-08",
+ "backend_under_test": {
+  "branch": "feature/veritrace-mec05-forensics-provenance-custody",
+  "commit": "ce489385145c542d5632a876d0c9be9d9988379d",
+  "qualified_product_tree": "8e0b1d30f4c337f2517955dfb2d3954c28a2ac37",
+  "api_version": "mec05.v1"
+ },
+ "laboratory": "isolated laboratory, PostgreSQL 16.15 (F04-DEP-01 requires >= 16.16 for deployment), labelled Registry/RPC TEST DOUBLE; zero genuine external writes",
+ "toolchain": "SESSION SUBSTITUTE (DEV-F03-1): esbuild + Tailwind compile + host React 19.2.8; Playwright 1.63 runner with host Chrome 158. NOT standard build qualification.",
+ "unit": {
+  "f03_live": {
+   "passed": 155
+  },
+  "a01_a04_reference_dom_free": {
+   "passed": 326,
+   "failed": 1
+  },
+  "not_runnable": [
+   "A04 unsupported operations are never successful › returns INDETERMINATE / PLATFORM_UNSUPPORTED (never VALID) when WebCrypto Ed25519 is unavailable"
+  ]
+ },
+ "browser_live": {
+  "live-console.spec.ts": {
+   "passed": 38
+  },
+  "mec05-console.spec.ts": {
+   "passed": 12,
+   "skipped": 2
+  },
+  "live-perf.spec.ts (opt-in; run separately)": {
+   "skipped": 1
+  }
+ },
+ "browser_regression_a01_a04": {
+  "skipped": 271,
+  "passed": 151
+ },
+ "mec05_tests": [
+  {
+   "title": "mec05-console › forensic examination lifecycle (create, replay, idempotency conflict, scope, run, reproduce, finding, derived, timeline, export)",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › stale revision 409 and reviewer is not an examiner",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › projection with PARTIAL truncation reasons, conflicted edge and table alternative",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › Engine G 422 rejection shows reason; custody_successor is never offered",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › custody establish, distinct approval, record, transfer, decline, challenge and correction",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › examiner assignment and revocation, edge dispute and conflict review from the console",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › UNSIGNED and PD-02 labels; custody check never verified",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › collection 403 and resource 404 are shown identically (controlled response for the 403)",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › backend failure shows an unavailable state, never substitute data (controlled response)",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › cross-tenant evidence id is not found for custody and provenance",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console › audit server filters and cursor show custody entries and committed denials",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console accessibility, layout, screenshots and performance › MEC05 detail views: one h1, named controls, captioned tables, no overflow at 1440 and 320 px",
+   "status": "passed"
+  },
+  {
+   "title": "mec05-console accessibility, layout, screenshots and performance › screenshots of the MEC05 views (opt-in)",
+   "status": "skipped"
+  },
+  {
+   "title": "mec05-console accessibility, layout, screenshots and performance › performance of the MEC05 views (opt-in, laboratory)",
+   "status": "skipped"
+  }
+ ],
+ "opt_in_runs": {
+  "screenshots": "9 PNG in evidence/screenshots (CAPTURE_SCREENSHOTS)",
+  "mec05_performance": "evidence/test-results/mec05-perf.json",
+  "live_performance": "evidence/test-results/live-perf.json"
+ }
+}
