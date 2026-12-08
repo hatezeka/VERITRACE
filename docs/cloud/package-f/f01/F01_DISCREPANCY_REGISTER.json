@@ -1,0 +1,397 @@
+{
+ "register": "F01 discrepancy register",
+ "reference": "research/veritrace-mathematics@abc5b7a4b4e5594502e04742524b4d075ae79ffb",
+ "code_commit": "beb67c0fba42d1381fa6d4e60a8e7ef99a14a423",
+ "entries": [
+  {
+   "id": "F01-NUM-01",
+   "engine": "B",
+   "family": "numeric admission",
+   "status": "CONFIRMED_CORRECTED",
+   "title": "Integer admission depended on token syntax",
+   "observed": "C01 rejected 9007199254740993 but silently rounded 9007199254740993.0, 9007199254740993e0 and 90071992547409930e-1 to 9007199254740992 (01a). Conversely it rejected the integer spelling 100000000000000000000000 while admitting 1E23/1E30 with the same value (01b).",
+   "cause": "_parse_int and _parse_float applied different rules; the int rule compared the token string with the JCS rendering instead of comparing values.",
+   "resolution": "Default profile F01-INTEGER-VALUE/1: the C01 integer rule applied to the exact decimal value of every token. C01-LEGACY/0 kept for reproducing preserved evidence.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_b_numeric_admission.py"
+   ],
+   "residual": "OD-JCS-1 ratification by the P16 owner."
+  },
+  {
+   "id": "F01-NUM-02",
+   "engine": "B",
+   "family": "numeric admission",
+   "status": "CONFIRMED_NOT_A_DEFECT",
+   "title": "Excess-precision decimals (RFC 7493 s2.2 example) are admitted",
+   "observed": "3.141592653589793238462643383279 canonicalizes to 3.141592653589793.",
+   "cause": "RFC 8785 maps every number to a double; its own conformance vector requires 333333333.33333329 -> 333333333.3333333.",
+   "resolution": "Kept. The stricter shortest-round-trip rule was tried as F01-EXP-01 and REJECTED (fails the RFC 8785 vector and 2 historical C01 assertions). Producer guidance only: VERITRACE manifests should emit shortest renderings.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_b_numeric_admission.py::test_f01_exp_01_shortest_roundtrip_rule_fails_rfc8785_conformance_vector"
+   ],
+   "residual": "P16 manifest schema may restrict number emission."
+  },
+  {
+   "id": "F01-NUM-03",
+   "engine": "B",
+   "family": "numeric admission",
+   "status": "CONFIRMED_CORRECTED",
+   "title": "Well-formed integer over 4300 digits classified as malformed JSON",
+   "observed": "MalformedJSON / MALFORMED_INPUT for valid JSON.",
+   "cause": "Python int() digit limit raised ValueError inside the parse hook.",
+   "resolution": "UnsupportedValue / UNSUPPORTED_REPRESENTATION in both profiles. Classification only; never VALID before or after.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_b_numeric_admission.py::test_num03_digit_limit_is_unsupported_not_malformed_in_both_profiles"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-NUM-04",
+   "engine": "B",
+   "family": "numeric admission",
+   "status": "CONFIRMED_NOT_A_DEFECT",
+   "title": "Distinct decimal values can share one commitment",
+   "observed": "1152921504606846976 and 1152921504606847000 both canonicalize to 1152921504606847000.",
+   "cause": "Inherent in RFC 8785 (value -> double). Exactly-representable and shortest spellings are both admitted by design.",
+   "resolution": "Kept; documented. The commitment binds the double, not the decimal spelling.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_b_numeric_admission.py::test_admitted_boundaries"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-JCS-01",
+   "engine": "B",
+   "family": "JSON canonicalization",
+   "status": "QUALIFIED_SUBSTITUTE",
+   "title": "Pinned rfc8785==0.1.4 not exercised in the F01 workspace",
+   "observed": "Package index unreachable; the product MEC03 serializer substitute was used.",
+   "cause": "Workspace network policy.",
+   "resolution": "Substitute vs independent V8 oracle: 50,000 random doubles and 3,000 random documents, 0 mismatches; Cyberphone vectors pass; all 589 historical C01 tests pass.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_b_backend_differential.py"
+   ],
+   "residual": "Re-run the F01 and C01 suites with the genuine rfc8785==0.1.4 (NOT_VERIFIED here)."
+  },
+  {
+   "id": "F01-JCS-02",
+   "engine": "K",
+   "family": "JSON canonicalization",
+   "status": "RESOLVED_BY_F01_DECISION",
+   "mec04": "O2 / case L3",
+   "title": "Verifier acceptance of a non-canonical manifest representation",
+   "observed": "Engine K accepted a whitespace-reserialized manifest with the same JCS value; the product required canonical stored bytes.",
+   "cause": "Engine K binds the JCS value; the product also binds byte-level commitments (Registry raw bytes, package digest).",
+   "resolution": "F01 decision: when any byte-level commitment is in scope, stored manifest bytes MUST equal their RFC 8785 canonical form. Engine K policy field require_canonical_manifest_bytes; the historical value-only behaviour remains the default for offline, value-only profiles.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_ck_obligations.py::test_o2_non_canonical_manifest_representation"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-JCS-03",
+   "engine": "C",
+   "family": "JSON canonicalization / Registry representation",
+   "status": "RATIFIED",
+   "mec04": "O6",
+   "title": "Registry checksum representation",
+   "observed": "Over 17 genuine P04.01 commitments: REGISTRY_STORED_TEXT 17/17, ORIGINAL_BYTES 16/17, RFC8785_CANONICAL 2/17.",
+   "cause": "Pinned Registry hashes the lexical root slice (P04.03L); Guide v1.1 claims RFC 8785.",
+   "resolution": "Lemma (tested): for any payload admitted under P04.03L (no outer JSON whitespace, well-formed), root_slice(p) = p, so REGISTRY_STORED_TEXT = ORIGINAL_BYTES. Holds for 16/16 admitted genuine payloads; the single exception is configuration-change, which admission refuses. F01 ratifies REGISTRY_STORED_TEXT; RFC8785_CANONICAL is not the Registry representation.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_ck_obligations.py::test_o6_registry_stored_text_ratification_over_17_genuine_commitments"
+   ],
+   "residual": "The documentary Compellio Guide discrepancy is external and stays recorded."
+  },
+  {
+   "id": "F01-MRK-01",
+   "engine": "E",
+   "family": "Merkle-proof bounds",
+   "status": "CONFIRMED_CORRECTED",
+   "title": "verify_consistency raised TypeError for non-integer sizes",
+   "observed": "first_size=7.0, '11' or None escaped as uncaught TypeError.",
+   "cause": "No type validation.",
+   "resolution": "INVALID / INVALID_PROOF; verifiers are total.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_e_proof_bounds.py::test_verifiers_are_total_over_hostile_inputs"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-MRK-02",
+   "engine": "E",
+   "family": "Merkle-proof bounds",
+   "status": "CONFIRMED_CORRECTED",
+   "title": "Booleans accepted as tree size / index",
+   "observed": "tree_size=True verified as size 1; consistency True->True VALID.",
+   "cause": "bool is an int subclass.",
+   "resolution": "bool refused for every size and index.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_e_proof_bounds.py::test_booleans_are_not_sizes_or_indices"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-MRK-03",
+   "engine": "E",
+   "family": "Merkle-proof bounds",
+   "status": "CONFIRMED_CORRECTED",
+   "title": "Unbounded proof length decoded before rejection",
+   "observed": "A 2,000,000-node proof for size 7 was fully decoded (0.2 s) before 'extraneous node'.",
+   "cause": "No length bound before decoding.",
+   "resolution": "Inclusion <= ceil(log2 n); consistency <= ceil(log2 n)+1, checked before decoding. Bounds proven sound and tight against the RFC 9162 oracle for all n <= 260.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_e_proof_bounds.py::test_bounds_are_sound_and_tight_against_the_oracle",
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_e_proof_bounds.py::test_oversized_proof_rejected_before_any_node_is_decoded"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-MRK-04",
+   "engine": "E",
+   "family": "Merkle-proof bounds",
+   "status": "CONFIRMED_CORRECTED",
+   "title": "Sizes above the RFC 9162 uint64 range accepted",
+   "observed": "tree_size=2**64 and 2**10000 processed.",
+   "cause": "Arbitrary-precision ints.",
+   "resolution": "0 <= size, index <= 2**64-1.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_e_proof_bounds.py::test_uint64_range"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-MRK-05",
+   "engine": "E",
+   "family": "Merkle-proof bounds",
+   "status": "CONFIRMED_CORRECTED",
+   "title": "Unordered / one-shot containers accepted as proofs",
+   "observed": "set, dict and generator proofs were accepted (a set has no defined order).",
+   "cause": "Any iterable accepted.",
+   "resolution": "list or tuple only.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_e_proof_bounds.py::test_unordered_or_one_shot_containers_refused"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-MRK-06",
+   "engine": "E",
+   "family": "Merkle-proof bounds",
+   "status": "CONFIRMED_CORRECTED",
+   "title": "Missing trusted consistency root reported as malformed",
+   "observed": "INDETERMINATE / MALFORMED_REFERENCE instead of MISSING.",
+   "cause": "Vocabulary inconsistency with verify_inclusion.",
+   "resolution": "MISSING / MISSING_REFERENCE.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_e_proof_bounds.py::test_missing_consistency_root_is_missing"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-CRY-01",
+   "engine": "F",
+   "family": "cryptographic reference",
+   "status": "CONFIRMED_CORRECTED",
+   "severity": "HIGH",
+   "title": "Non-canonical Ed25519 public keys accepted; an all-zero S then verifies arbitrary messages",
+   "observed": "With cryptography 50.0.1 / OpenSSL 4.0.2, public keys encoding y in {p, p+1} (and x=0 with the sign bit set) verified signatures R||0 for every tested message. RFC 8032 s5.1.3 requires decoding to fail.",
+   "cause": "OpenSSL reduces y mod p and does not reject the negative-zero x encoding.",
+   "resolution": "Engine F checks RFC 8032 canonical encoding of A and R and S < L before OpenSSL. Wycheproof 210/210 unchanged; independent RFC 8032 reference agrees on all 210.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_crypto_reference.py::test_noncanonical_public_key_never_verifies",
+    "prototypes/mathematical-engines/f01/tests/test_f01_crypto_reference.py::test_negative_zero_x_encodings_refused"
+   ],
+   "residual": "The product copy of signature.py (byte-identical to the reference) carries the defect until re-vendored. Exploitation needs such a key to be trusted by the tenant key store. Behaviour on the pinned OpenSSL 4.1.1 is NOT_VERIFIED; the Engine F check makes the result backend-independent."
+  },
+  {
+   "id": "F01-CRY-02",
+   "engine": "F",
+   "family": "cryptographic reference",
+   "status": "OPEN_DECISION",
+   "decision": "OD-ED-1 / PD-04",
+   "title": "Small-order and mixed-order key policy",
+   "observed": "The canonical identity key with R=identity, S=0 verifies any message (cofactorless RFC 8032 permits it). Mixed-order keys verify iff k = 0 mod 8 (cofactorless) and always under cofactored verification.",
+   "cause": "RFC 8032 leaves the key policy to the application.",
+   "resolution": "NOT DECIDED by F01. Independent reference exposes policy options COFACTORLESS_STRICT (= Engine F), COFACTORED_STRICT and STRICT_NO_SMALL_ORDER for the PD-04 owner.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_crypto_reference.py::test_od_ed_1_small_order_identity_key_is_documented_not_decided",
+    "prototypes/mathematical-engines/f01/tests/test_f01_crypto_reference.py::test_mixed_order_key_cofactored_vs_cofactorless_divergence_is_exact"
+   ],
+   "residual": "PD-04."
+  },
+  {
+   "id": "F01-CRY-03",
+   "engine": "product Keccak",
+   "family": "cryptographic reference",
+   "status": "QUALIFIED",
+   "title": "Duplicated Keccak-256 is not independent",
+   "observed": "veritrace/registry/keccak.py and veritrace_verify/keccak.py are byte-identical (same SHA-256).",
+   "cause": "Copy, not an independent implementation.",
+   "resolution": "Independent F01 reference (constants derived from the LFSR and rotation walk, not copied). Known answers pass; 3-way agreement on 1,000 messages including every length 0-299; distinct from SHA3-256.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_crypto_reference.py::test_product_keccak_copies_agree_with_independent_reference"
+   ],
+   "residual": "Consolidating to one primitive is Master Engineering scope."
+  },
+  {
+   "id": "F01-CRY-04",
+   "engine": "F",
+   "family": "cryptographic reference",
+   "status": "ENVIRONMENT_LIMITATION",
+   "title": "Workspace crypto stack differs from the pin",
+   "observed": "cryptography 50.0.1 / OpenSSL 4.0.2 (pinned: 51.0.1 / 4.1.1). Same as F04-DEP-02.",
+   "cause": "Package network unavailable.",
+   "resolution": "Recorded; all F01 crypto results are for 4.0.2.",
+   "evidence": [
+    "docs/cloud/package-f/f01/F01_TEST_RESULTS.json#/environment"
+   ],
+   "residual": "F04-DEP-02."
+  },
+  {
+   "id": "F01-K-01",
+   "engine": "K",
+   "family": "verifier trust model",
+   "status": "CONFIRMED_CORRECTED",
+   "mec04": "O5 (part)",
+   "title": "Expected version index taken from the package (producer assertion)",
+   "observed": "A forged package declaring expected index = observed index 5 made external_contract_binding VALID.",
+   "cause": "_check_external compared with pkg.expected_version_index.",
+   "resolution": "Policy field trusted_expected_version_index; when set, the package value is ignored. Default preserved for historical tests; the F01 product-comparator policy sets 0 (product observes index 0 in the creation event).",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_ck_obligations.py::test_k01_package_declared_expected_index_cannot_vouch_for_itself"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-K-02",
+   "engine": "K",
+   "family": "verifier binding",
+   "status": "RESOLVED",
+   "mec04": "O1",
+   "title": "Schema-aware nested raw-digest binding",
+   "observed": "Engine K bound H_E only through a top-level member.",
+   "cause": "Prototype schema.",
+   "resolution": "RFC 6901 pointer policy field; /original/sha256 for veritrace.evidence-manifest/v1.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_ck_obligations.py::test_o1_nested_binding_verifies_tamper_and_absence"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-K-03",
+   "engine": "K",
+   "family": "verifier scope",
+   "status": "DECLARED",
+   "mec04": "O3",
+   "title": "Receipt / transaction / event / confirmation evidence",
+   "observed": "ExternalClaim has no such fields; no live read.",
+   "cause": "Offline prototype.",
+   "resolution": "Declared: Engine K remains an offline comparator; the product verifier is the sole implementation of MEC04 contract s2. external_live_read stays UNAVAILABLE.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_ck_obligations.py::test_o3_engine_k_is_declared_an_offline_comparator"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-K-04",
+   "engine": "K",
+   "family": "outcome vocabulary",
+   "status": "RESOLVED",
+   "mec04": "O4",
+   "title": "Untrusted signer (L5) and untrusted network (E4)",
+   "observed": "L5: Engine K UNRESOLVED (TRUST_NOT_CONFIGURED). E4: Engine K INVALID / WRONG_CHAIN; product UNTRUSTED_NETWORK.",
+   "cause": "L5: the MEC04 harness configured no key store (Engine K already yields UNTRUSTED with a configured store). E4: vocabulary choice.",
+   "resolution": "Normative rules O4-1..3 with a recorded adapter; alignment never crosses the failure / non-failure boundary (property test, 3,000 cases).",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_ck_obligations.py::test_o4_l5_aligns_when_a_trust_store_is_configured",
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_ck_obligations.py::test_o4_alignment_never_crosses_the_failure_boundary"
+   ],
+   "residual": null
+  },
+  {
+   "id": "F01-K-05",
+   "engine": "K",
+   "family": "verifier trust model",
+   "status": "POSITION_RECORDED",
+   "mec04": "O5",
+   "title": "Address pin vs code-identity pin; key validity binding",
+   "observed": "Engine K pins an address and binds tenant + validity; the product pins runtime/creation code, takes the address from the TAR identifier and binds tenant only.",
+   "cause": "Different trust anchors.",
+   "resolution": "F01 position: anchor = (chain id, genesis, runtime and creation code identity); address derived from the authenticated TAR; version index observed, never declared (F01-K-01). Key validity binding stays with PD-04.",
+   "evidence": [],
+   "residual": "PD-04 (validity periods) - not decided by F01."
+  },
+  {
+   "id": "F01-G-01",
+   "engine": "G (MEC05 integration)",
+   "family": "graph qualification",
+   "status": "CONFIRMED_AVAILABILITY_LIMITATION",
+   "title": "MEC05 cycle-budget pre-check refuses before Engine G validation",
+   "observed": "Under budget pressure (cap 3, 9,600 proposals): 186 edges Engine G would append are refused, and 116 idempotent duplicate/conflict retries are refused. 611 refusals agree in outcome but differ in reason.",
+   "cause": "MEC05 refuses when the region reachable from the target exceeds the budget, before Engine G's O(1) shortcut and its own validation.",
+   "resolution": "No false acceptance. Recorded for OD-G-5 and the MEC05 owner; recommendation in the contract. Engine G not changed.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_g_mec05_qualification.py"
+   ],
+   "residual": "OD-G-5 OPEN; product change belongs to the MEC05 owner."
+  },
+  {
+   "id": "F01-G-02",
+   "engine": "G (MEC05 integration)",
+   "family": "graph qualification",
+   "status": "CONFIRMED_SOUND_DIVERGENCE",
+   "title": "MEC05 appends where Engine G's own budget would refuse",
+   "observed": "67 proposals: Engine G refused with CYCLE_CHECK_BUDGET_EXCEEDED, MEC05 appended. An independent unbounded reachability oracle confirms none closes a cycle.",
+   "cause": "MEC05 enumerates the whole (small) region; Engine G counts BFS-visited nodes in the full graph.",
+   "resolution": "Sound. Recorded for OD-G-5.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_g_mec05_qualification.py"
+   ],
+   "residual": "OD-G-5 OPEN."
+  },
+  {
+   "id": "F01-I-01",
+   "engine": "I",
+   "family": "noncompensation",
+   "status": "CONFIRMED_DOCUMENTATION_DISCREPANCY",
+   "title": "Model inputs do change part of the Engine I output",
+   "observed": "An uncalibrated ML input adds a MEASUREMENT_SCOPE uncertainty component and changes U factors and input_digest. States, rules, proof gate, interpretation and unresolved set are unchanged.",
+   "cause": "_uncertainty() reads inp.models; input projection includes models.",
+   "resolution": "No engine change (OD-I-8 open). F02's statement 'excluded from ... U state computation' is true for the U STATE only. Input to the OD-I-8 recommendation.",
+   "evidence": [
+    "prototypes/mathematical-engines/f01/tests/test_f01_od_i_8_options.py::test_strict_projection_shows_where_options_differ"
+   ],
+   "residual": "OD-I-8."
+  },
+  {
+   "id": "F01-HT-01",
+   "engine": "J (historical test)",
+   "family": "historical test obligation",
+   "status": "CONFIRMED_TEST_ORACLE_DEFECT",
+   "title": "test_conservation_and_scope_isolation expects DUPLICATE without comparing the admitted digest",
+   "observed": "Falsifying sequence: the original is refused, a conflicting variant is held, then the original is re-submitted. Engine J correctly returns CONFLICT; the test expects DUPLICATE. Failing at the reference commit and at the F01 head.",
+   "cause": "The oracle keys on identity only.",
+   "resolution": "Engine J correct. Historical test preserved UNCHANGED (still failing); corrected oracle added in F01 (400 sequences, the situation reproduced and predicted).",
+   "evidence": [
+    "prototypes/mathematical-engines/c03/tests/test_batching.py::test_conservation_and_scope_isolation",
+    "prototypes/mathematical-engines/f01/tests/test_f01_engine_j_dryrun.py::test_corrected_conservation_oracle_including_the_historical_falsifying_case"
+   ],
+   "residual": "Found by the F01 compatibility generator, not by the historical Hypothesis runs."
+  },
+  {
+   "id": "F01-HT-02",
+   "engine": "C01/C02/C03 (historical guards)",
+   "family": "historical test obligation",
+   "status": "EXPECTED_BY_DESIGN",
+   "title": "Session isolation guards fail once C01 files change",
+   "observed": "c02 test_no_c01_tracked_file_differs_from_baseline and c03 test_only_the_authorized_readme_line_differs_in_c01_and_c02 fail at the F01 head; both pass at the reference commit.",
+   "cause": "They assert that the C02/C03 sessions left C01 files untouched. F01 changes jcs.py, merkle.py and signature.py by design.",
+   "resolution": "Preserved unchanged; recorded, not suppressed.",
+   "evidence": [
+    "docs/cloud/package-f/f01/F01_TEST_RESULTS.json#/head"
+   ],
+   "residual": null
+  }
+ ]
+}

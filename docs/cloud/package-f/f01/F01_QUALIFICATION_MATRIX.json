@@ -1,0 +1,172 @@
+{
+ "matrix": "F01 engine-by-engine qualification",
+ "code_commit": "beb67c0fba42d1381fa6d4e60a8e7ef99a14a423",
+ "results": "F01_TEST_RESULTS.json",
+ "legend": {
+  "QUALIFIED": "historical suite + F01 tests pass against the actual implementation",
+  "PREPARED_FOR_INTEGRATION": "adapter and contract tested; engine not integrated in the product",
+  "PREPARED_DRY_RUN_ONLY": "no genuine write possible through the adapter"
+ },
+ "not_claimed": [
+  "any canonical phase completion (P16, P17, P20, P22, P24, P26, P32)",
+  "genuine Compellio verification",
+  "production security approval",
+  "approval of PD-04, PD-08, OD-I-8, OD-G-1..6, OD-ED-1"
+ ],
+ "engines": [
+  {
+   "engine": "A",
+   "name": "Raw evidence hashing",
+   "reference": "src/veritrace_math/raw.py",
+   "f01_change": "none",
+   "qualification": "QUALIFIED",
+   "evidence": "C01 suite 589/589 at reference and head (raw KATs, coreutils, bit flips, bounds).",
+   "product": "INTEGRATED (byte-identical copy)",
+   "product_action": "none",
+   "blockers": []
+  },
+  {
+   "engine": "B",
+   "name": "Canonical JSON (RFC 8785) and H_M",
+   "reference": "src/veritrace_math/jcs.py",
+   "f01_change": "CORRECTED: F01-NUM-01, F01-NUM-03 (default admission F01-INTEGER-VALUE/1; C01-LEGACY/0 kept)",
+   "qualification": "QUALIFIED_WITH_SUBSTITUTE_BACKEND",
+   "evidence": "C01 589/589 at head; F01 48 admission tests + 3 backend differential tests (50,000 doubles, 3,000 documents vs V8, 0 mismatches); Cyberphone vectors; mutants M-B1..4 killed.",
+   "product": "INTEGRATED (MEC03 adaptation of the reference)",
+   "product_action": "Re-vendor jcs.py from the F01 branch, keeping the MEC03 serializer fallback block; re-run product JCS tests.",
+   "blockers": [
+    "OD-JCS-1 ratification (P16)",
+    "genuine rfc8785==0.1.4 run NOT_VERIFIED in the F01 workspace"
+   ]
+  },
+  {
+   "engine": "C",
+   "name": "Registry representation",
+   "reference": "src/veritrace_math/registry.py",
+   "f01_change": "none (O6 ratification only)",
+   "qualification": "QUALIFIED_AND_RATIFIED",
+   "evidence": "REGISTRY_STORED_TEXT 17/17 genuine P04.01 commitments; identity lemma holds for 16/16 admitted payloads; lemma property over 2,000 random payloads.",
+   "product": "ALTERNATIVE IMPLEMENTATION (P04.03L root-slice rule + MEC04.02 exact-byte raw routes) - agrees 17/17",
+   "product_action": "none; contract below",
+   "blockers": [
+    "Compellio Guide v1.1 documentary discrepancy (external)"
+   ]
+  },
+  {
+   "engine": "D",
+   "name": "Hash chains",
+   "reference": "src/veritrace_math/hashchain.py",
+   "f01_change": "none",
+   "qualification": "QUALIFIED",
+   "evidence": "C01 suite 589/589 at reference and head.",
+   "product": "INTEGRATED (byte-identical copy)",
+   "product_action": "none",
+   "blockers": [
+    "OD-CHAIN-1 (no framing; open)",
+    "C01-07 signed checkpoint encoding"
+   ]
+  },
+  {
+   "engine": "E",
+   "name": "Merkle trees (RFC 9162)",
+   "reference": "src/veritrace_math/merkle.py",
+   "f01_change": "CORRECTED: F01-MRK-01..06",
+   "qualification": "QUALIFIED",
+   "evidence": "C01 589/589 at head; F01 10 bound tests (oracle n<=260 soundness/tightness, all proofs n<70 still valid, 8,000 hostile-input totality calls); mutants M-E1..5 killed.",
+   "product": "INTEGRATED (byte-identical copy of the reference)",
+   "product_action": "Re-vendor merkle.py byte-identical; re-run product Merkle and package tests.",
+   "blockers": [
+    "OD-MERKLE-1 (size not authenticated by proof)",
+    "OD-MERKLE-2"
+   ]
+  },
+  {
+   "engine": "F",
+   "name": "Digital signatures (Ed25519)",
+   "reference": "src/veritrace_math/signature.py",
+   "f01_change": "CORRECTED: F01-CRY-01 (RFC 8032 canonical encodings, S < L)",
+   "qualification": "QUALIFIED_FOR_OPENSSL_4.0.2",
+   "evidence": "Wycheproof 210/210 and independent RFC 8032 reference agree on all 210; non-canonical keys rejected (38 cases); mixed-order classification exact; mutants M-F1..3 killed.",
+   "product": "INTEGRATED (byte-identical copy - carries F01-CRY-01 until re-vendored)",
+   "product_action": "PRIORITY: re-vendor signature.py byte-identical.",
+   "blockers": [
+    "OD-ED-1 / PD-04 key policy",
+    "F04-DEP-02 (pinned OpenSSL 4.1.1 not run here)"
+   ]
+  },
+  {
+   "engine": "G",
+   "name": "Provenance graph",
+   "reference": "c02/src/veritrace_c02/graph.py",
+   "f01_change": "none",
+   "qualification": "QUALIFIED_AGAINST_MEC05",
+   "evidence": "C02 245/245 at reference; F01 MEC05-hydration differential: 7,200/7,200 identical decisions at the product budget; under budget pressure 980 divergences, all budget accounting, 0 cycles closed (independent unbounded oracle); mutants M-G1..2 killed.",
+   "product": "INTEGRATED by MEC05 (byte-identical copy + hydration)",
+   "product_action": "none required; F01-G-01 recommendation to the MEC05 owner",
+   "blockers": [
+    "OD-G-1..6 OPEN (not decided by F01)"
+   ]
+  },
+  {
+   "engine": "H",
+   "name": "Missing evidence detection",
+   "reference": "c02/src/veritrace_c02/gaps.py",
+   "f01_change": "none (adapter f01/src/veritrace_f01/h_soc.py)",
+   "qualification": "PREPARED_FOR_INTEGRATION",
+   "evidence": "C02 245/245 at reference; F01 13 SOC adapter tests (replay = DUPLICATE, digest change = CONFLICT, foreign tenant refused, no implicit grace, heartbeat-gated confirmation, 200-run partition property); mutants M-H1..2 killed (M-H2 survived run 1, test strengthened).",
+   "product": "NOT INTEGRATED",
+   "product_action": "Integrate per contract H",
+   "blockers": [
+    "PD-08 grace / heartbeat / clock parameters",
+    "persistence (ENT-GAP, ENT-EPOCH, ENT-OBSERVATION) under RLS",
+    "authenticated epoch evidence source"
+   ]
+  },
+  {
+   "engine": "I",
+   "name": "Multidimensional trust",
+   "reference": "c03/src/veritrace_c03/trust.py",
+   "f01_change": "none (identity f66480274eaf... unchanged; F02 loads this exact file)",
+   "qualification": "PREPARED_FOR_INTEGRATION; OD-I-8 OPEN",
+   "evidence": "C03 suite at reference; F01 16 OD-I-8 comparison tests (1,500 snapshots per option, all four proof gates); mutants M-I1..3 killed; F01-I-01 recorded.",
+   "product": "NOT INTEGRATED (F02 boundary loads the reference via VERITRACE_ENGINE_I_SRC)",
+   "product_action": "Integrate per contract I after OD-I-8",
+   "blockers": [
+    "OD-I-8",
+    "EXP-09/10/11 calibration",
+    "persistence of ENT-TRUST",
+    "OD-I-1..7"
+   ]
+  },
+  {
+   "engine": "J",
+   "name": "Adaptive batching",
+   "reference": "c03/src/veritrace_c03/batching.py",
+   "f01_change": "none (adapter f01/src/veritrace_f01/j_dryrun.py)",
+   "qualification": "PREPARED_DRY_RUN_ONLY",
+   "evidence": "C03 at reference (1 historical oracle defect F01-HT-01, engine correct); F01 7 tests: genuine mode unconstructible, MATCHED refused, 450 random runs with deadline bound, Merkle proofs and conservation; corrected oracle; mutants M-J1..2 killed.",
+   "product": "NOT INTEGRATED; genuine anchoring disabled",
+   "product_action": "Integrate per contract J; keep VERITRACE_BATCH_ANCHORING=false for genuine runs",
+   "blockers": [
+    "PD-08 policy and parameters",
+    "measured Compellio confirmation-time / cost distributions",
+    "durable outbox",
+    "no additional genuine write authorized"
+   ]
+  },
+  {
+   "engine": "K",
+   "name": "Independent verification",
+   "reference": "c03/src/veritrace_c03/verifier.py",
+   "f01_change": "EXTENDED: opt-in O1 pointer, O2 canonical bytes, F01-K-01 trusted version index (defaults unchanged)",
+   "qualification": "QUALIFIED_AS_OFFLINE_COMPARATOR",
+   "evidence": "C03 at head: all verifier tests pass; F01 16 obligation tests incl. 17 genuine commitments; mutants M-K1..4 killed.",
+   "product": "ALTERNATIVE IMPLEMENTATION (veritrace_verify, MEC04/MEC04.02)",
+   "product_action": "Use product_comparator_policy() for differential runs",
+   "blockers": [
+    "PD-04 key validity binding",
+    "P24 package format (BR-F03-14)"
+   ]
+  }
+ ]
+}
