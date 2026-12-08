@@ -1,0 +1,317 @@
+{
+ "schema": "veritrace.f02-01.nlp-resource-measurement/1",
+ "impl": "candidate",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memTotalKiB": 8216312,
+  "machine": "x86_64"
+ },
+ "workload": {
+  "kinds": {
+   "prose": "APT28 exploited CVE-2023-23397 against the mail server. Researchers suspect APT29 exploited CVE-2021-44228. Analysts confirmed beaconing to 203.0.113.50 from host web-01. FIN7 did not use CVE-2017-11882. ",
+   "unbroken": "APT28 exploited CVE-2023-23397 and suspected FIN7 used 198.51.100.4 and possibly evil.example ",
+   "unicode_unbroken": "\u00dcn\u00efc\u00f6d\u00e9 APT28 \u00ebxpl\u00f6\u00eft\u00ebd CVE-2023-23397 \u2713 \u6771\u4eac \u30b5\u30fc\u30d0\u30fc FIN7 198.51.100.4 "
+  },
+  "sizesBytes": [
+   10000,
+   100000,
+   262144,
+   262145,
+   500000,
+   1900000
+  ],
+  "construction": "unit repeated and truncated to size (UTF-8 boundary respected)"
+ },
+ "safetyCap": null,
+ "limits": {
+  "max_input_bytes": 262144,
+  "max_decoded_chars": 262144,
+  "max_unbroken_run_chars": 2000,
+  "unbroken_policy": "SEGMENT",
+  "max_job_seconds": 60.0,
+  "max_worker_bytes": 805306368,
+  "max_worker_cpu_seconds": 90,
+  "max_mentions": 20000,
+  "max_relations": 20000,
+  "max_cues_per_assertion": 256,
+  "max_output_bytes": 33554432,
+  "max_concurrent_workers": 2,
+  "max_queue_depth": 4,
+  "max_queue_wait_seconds": 30.0,
+  "max_tenant_concurrent_jobs": 1,
+  "limiter_scope": "PER_PROCESS",
+  "approval": "LABORATORY_PROVISIONAL_NOT_APPROVED"
+ },
+ "rows": [
+  {
+   "kind": "prose",
+   "bytes": 10000,
+   "elapsedSeconds": 0.316,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 442,
+   "workerPeakRssMiB": 25.2,
+   "workerSeconds": 0.208,
+   "workerTermination": "EXITED",
+   "spawned": true
+  },
+  {
+   "kind": "prose",
+   "bytes": 100000,
+   "elapsedSeconds": 0.968,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 4413,
+   "workerPeakRssMiB": 57.3,
+   "workerSeconds": 0.833,
+   "workerTermination": "EXITED",
+   "spawned": true
+  },
+  {
+   "kind": "prose",
+   "bytes": 262144,
+   "elapsedSeconds": 2.562,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 11566,
+   "workerPeakRssMiB": 123.1,
+   "workerSeconds": 2.185,
+   "workerTermination": "EXITED",
+   "spawned": true
+  },
+  {
+   "kind": "prose",
+   "bytes": 262145,
+   "elapsedSeconds": 0.03,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "workerTermination": null,
+   "spawned": false
+  },
+  {
+   "kind": "prose",
+   "bytes": 500000,
+   "elapsedSeconds": 0.001,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "workerTermination": null,
+   "spawned": false
+  },
+  {
+   "kind": "prose",
+   "bytes": 1900000,
+   "elapsedSeconds": 0.002,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "workerTermination": null,
+   "spawned": false
+  },
+  {
+   "kind": "unbroken",
+   "bytes": 10000,
+   "elapsedSeconds": 1.036,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 531,
+   "workerPeakRssMiB": 75.1,
+   "workerSeconds": 0.933,
+   "workerTermination": "EXITED",
+   "spawned": true
+  },
+  {
+   "kind": "unbroken",
+   "bytes": 100000,
+   "elapsedSeconds": 6.533,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_OUTPUT_LIMIT"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": 105.2,
+   "workerSeconds": 6.53,
+   "workerTermination": "EXITED",
+   "spawned": true
+  },
+  {
+   "kind": "unbroken",
+   "bytes": 262144,
+   "elapsedSeconds": 7.463,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_OUTPUT_LIMIT"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": 128.6,
+   "workerSeconds": 7.459,
+   "workerTermination": "EXITED",
+   "spawned": true
+  },
+  {
+   "kind": "unbroken",
+   "bytes": 262145,
+   "elapsedSeconds": 0.001,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "workerTermination": null,
+   "spawned": false
+  },
+  {
+   "kind": "unbroken",
+   "bytes": 500000,
+   "elapsedSeconds": 0.001,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "workerTermination": null,
+   "spawned": false
+  },
+  {
+   "kind": "unbroken",
+   "bytes": 1900000,
+   "elapsedSeconds": 0.003,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "workerTermination": null,
+   "spawned": false
+  },
+  {
+   "kind": "unicode_unbroken",
+   "bytes": 10000,
+   "elapsedSeconds": 0.874,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 449,
+   "workerPeakRssMiB": 80.1,
+   "workerSeconds": 0.855,
+   "workerTermination": "EXITED",
+   "spawned": true
+  },
+  {
+   "kind": "unicode_unbroken",
+   "bytes": 100000,
+   "elapsedSeconds": 8.324,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 4494,
+   "workerPeakRssMiB": 79.5,
+   "workerSeconds": 8.215,
+   "workerTermination": "EXITED",
+   "spawned": true
+  },
+  {
+   "kind": "unicode_unbroken",
+   "bytes": 262144,
+   "elapsedSeconds": 22.433,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 11781,
+   "workerPeakRssMiB": 111.0,
+   "workerSeconds": 22.18,
+   "workerTermination": "EXITED",
+   "spawned": true
+  },
+  {
+   "kind": "unicode_unbroken",
+   "bytes": 262145,
+   "elapsedSeconds": 0.001,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "workerTermination": null,
+   "spawned": false
+  },
+  {
+   "kind": "unicode_unbroken",
+   "bytes": 500000,
+   "elapsedSeconds": 0.001,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "workerTermination": null,
+   "spawned": false
+  },
+  {
+   "kind": "unicode_unbroken",
+   "bytes": 1900000,
+   "elapsedSeconds": 0.002,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "workerTermination": null,
+   "spawned": false
+  }
+ ]
+}

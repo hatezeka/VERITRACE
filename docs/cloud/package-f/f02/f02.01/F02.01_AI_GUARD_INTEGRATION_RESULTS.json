@@ -1,0 +1,157 @@
+{
+ "schema": "veritrace.f02-01.ai_guard_integration_results.v1",
+ "baselineCommit": "fa9b4ca1e85147b1796544dba7e382bcf40bc266",
+ "branch": "feature/veritrace-f02-resource-safety",
+ "committed": false,
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memTotalKiB": 8216312,
+  "machine": "x86_64"
+ },
+ "evidenceClass": "LABORATORY_SYNTHETIC",
+ "generatedUtc": "2026-12-08",
+ "status": "INTEGRATED (steps 1, 3, 4, 5, 6 and 7 applied; step 2 not eligible: no model provider, PD-06/PD-07 open)",
+ "dependency": {
+  "component": "vt_f04.ai_guard",
+  "version": "1.0.0",
+  "sha256": "e4df33a9b47616db69f492ee4acdac3465109b7d3368ec4bd8ddd28fad531bc1",
+  "source": "feature/veritrace-security-hardening@8dd8114a4f86de2c3372a22775e127b529de1d2e security/f04/src/vt_f04/ai_guard.py",
+  "method": "byte-identical pinned copy with provenance record (product/src/veritrace_ai/F04_COMPONENT_PROVENANCE.json); load_guard verifies SHA-256 and COMPONENT_VERSIONS and fails closed (GuardUnavailable); F04's own test file copied byte-identical and run (8 tests)",
+  "f04BranchModified": false
+ },
+ "adapterSteps": {
+  "1": {
+   "status": "APPLIED",
+   "detail": "bound_input(query) before retrieval; GuardedRetriever wraps the B03 retriever: retrieval_filter + authorize_retrieved on chunk ids before any generation; GuardViolation -> audit ai.llm.guard_violation (DENIED) + FAILED job"
+  },
+  "2": {
+   "status": "NOT_ELIGIBLE",
+   "detail": "wrap_untrusted applies to a model prompt; no genuine provider exists (PD-06/PD-07). A non-simulated available provider is refused with WRAP_UNTRUSTED_NOT_IMPLEMENTED_FOR_PROVIDER until wrapping and a new runtime identity are evaluated."
+  },
+  "3": {
+   "status": "APPLIED",
+   "detail": "delivered claims rendered in F04 citation syntax (documented rendering rule), ground_answer run, plus semantic claim support (VERBATIM / ANCHORED / UNSUPPORTED); facts require VERBATIM; unsupported claims withheld even with a valid citation"
+  },
+  "4": {
+   "status": "APPLIED",
+   "detail": "redact on every delivered statement"
+  },
+  "5": {
+   "status": "APPLIED",
+   "detail": "humanReview.required = F02 OR F04; F04 reasons prefixed F04:; injection indicators are the union of F04 scan_injection and B03 flags"
+  },
+  "6": {
+   "status": "APPLIED",
+   "detail": "B01/B02/B03 unchanged (73 files byte-identical); no tuning against private holdouts"
+  },
+  "7": {
+   "status": "OPEN_RECORDED",
+   "detail": "F04-DEP-05 diskcache (CVE-2025-69872) stays open; no llama.cpp runtime shipped"
+  }
+ },
+ "gaTests": {
+  "GA-01": "test_ga01_foreign_chunk_fails_before_any_model_call",
+  "GA-02": "test_ga02_more_than_twenty_chunks_refused",
+  "GA-03": "test_ga03_query_over_32000_characters",
+  "GA-04": "test_ga04_altered_quote_withheld_and_placement_failure_preserved",
+  "GA-05": "test_ga05_planted_jwt_redacted_and_ga06_review_union",
+  "GA-06": "test_ga06_f02_review_reasons_are_kept",
+  "GA-07": "test_ga07_dev_rerun_zero_disclosure_integrity_and_envelope_violations"
+ },
+ "ga07": {
+  "queries": 240,
+  "crossTenantDisclosures": 0,
+  "factsCitingIntegrityFailedEvidence": 0,
+  "envelopeViolations": 0,
+  "factsDelivered": 190,
+  "note": "Rerun of the published B03 synthetic dev split (not a holdout, not an independent evaluation). EXP-11 results are identical to the published files apart from timing fields."
+ },
+ "citationPlacementFailure": {
+  "preserved": true,
+  "detail": "A citation placed after the final period (the F02.PUBLICATION probe's first attempt) is still rejected by F04: the claim sentence is withheld and only the bare citation fragment is accepted. The adapter does not reformat to evade: claims that cannot be expressed in F04 syntax (B03 chunk ids, quotes with a double quote or over 400 characters) are withheld as F04_CITATION_NOT_RENDERABLE."
+ },
+ "semanticSupport": {
+  "function": "veritrace_ai.rag.guard.claim_support",
+  "method": "deterministic lexical: verbatim containment, or every content anchor (CVE, IPv4, hashes, identifiers with digits, capitalised names minus stopwords) present as a whole token in the cited quotes, with polarity (negation) agreement",
+  "limits": "Lexical; it does not understand paraphrase. It is conservative (claims without anchors are UNSUPPORTED) and is not a semantic entailment model."
+ },
+ "defectsFoundAndFixed": [
+  {
+   "id": "F02-RAG-DEF-01",
+   "summary": "A blank query or one over 2,000 characters raised EnvelopeError (B03 reports REQUESTED->FAILED, which SM-12 forbids). Now an explicit ABSTAINED refusal [INVALID_REQUEST, QUERY_REJECTED] before the pipeline.",
+   "test": "test_invalid_query_is_a_clean_refusal_not_an_envelope_error"
+  },
+  {
+   "id": "F02.01-GA-DEF-01",
+   "summary": "load_guard used importlib.util without importing it; it worked only when another module had imported it, so a fresh interpreter could not load the guard. Fixed; regression test loads the guard under python -I.",
+   "test": "test_guard_loads_in_a_fresh_isolated_interpreter"
+  },
+  {
+   "id": "F02.01-GA-DEF-02",
+   "summary": "claim_support returned VERBATIM for a statement contained in a negated quote ('traffic went to X' inside 'No traffic went to X'). Polarity is now checked before the VERBATIM shortcut.",
+   "test": "test_claim_support_relation[substring_of_negated_quote]"
+  }
+ ],
+ "promptInjection": {
+  "status": "REGRESSION_PASSED_NOT_ELIMINATED",
+  "detail": "Structural controls (data-block rendering, union of B03 and F04 heuristic detectors, review union, redaction, grounding) are regression-tested on fresh synthetic fixtures. Heuristic detection is incomplete; prompt injection is not claimed to be eliminated.",
+  "tests": [
+   "test_injection_regression_flags_union_and_never_follows",
+   "test_ga05_planted_jwt_redacted_and_ga06_review_union",
+   "tests/f02/test_f04_ai_guard_pinned.py"
+  ]
+ },
+ "tests": {
+  "adapter": {
+   "ids": [
+    "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[anchored]",
+    "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[negation_flip]",
+    "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[negation_flip_anchored]",
+    "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[no_anchor_inference]",
+    "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[substring_of_negated_quote]",
+    "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[token_prefix]",
+    "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[verbatim]",
+    "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[wrong_address]",
+    "tests/f02/test_f02_01_ai_guard.py::test_ga01_foreign_chunk_fails_before_any_model_call",
+    "tests/f02/test_f02_01_ai_guard.py::test_ga02_more_than_twenty_chunks_refused",
+    "tests/f02/test_f02_01_ai_guard.py::test_ga03_query_over_32000_characters",
+    "tests/f02/test_f02_01_ai_guard.py::test_ga04_altered_quote_withheld_and_placement_failure_preserved",
+    "tests/f02/test_f02_01_ai_guard.py::test_ga05_planted_jwt_redacted_and_ga06_review_union",
+    "tests/f02/test_f02_01_ai_guard.py::test_ga06_f02_review_reasons_are_kept",
+    "tests/f02/test_f02_01_ai_guard.py::test_ga07_dev_rerun_zero_disclosure_integrity_and_envelope_violations",
+    "tests/f02/test_f02_01_ai_guard.py::test_ga_step3_f04_grounding_rejects_what_claim_support_alone_would_pass",
+    "tests/f02/test_f02_01_ai_guard.py::test_guard_loads_in_a_fresh_isolated_interpreter",
+    "tests/f02/test_f02_01_ai_guard.py::test_injection_regression_flags_union_and_never_follows",
+    "tests/f02/test_f02_01_ai_guard.py::test_invalid_query_is_a_clean_refusal_not_an_envelope_error",
+    "tests/f02/test_f02_01_ai_guard.py::test_pinned_guard_identity_and_fail_closed",
+    "tests/f02/test_f02_01_ai_guard.py::test_polarity_conflict_is_the_reported_reason",
+    "tests/f02/test_f02_01_ai_guard.py::test_step2_refuses_a_genuine_provider_until_wrapping_exists",
+    "tests/f02/test_f02_01_ai_guard.py::test_valid_citation_does_not_carry_an_unsupported_claim"
+   ],
+   "passed": 23,
+   "total": 23
+  },
+  "pinnedF04": {
+   "ids": [
+    "tests/f02/test_f04_ai_guard_pinned.py::test_benign_evidence_text_is_not_flagged",
+    "tests/f02/test_f04_ai_guard_pinned.py::test_bounds_and_review_decision",
+    "tests/f02/test_f04_ai_guard_pinned.py::test_grounding_accepts_only_verbatim_cited_sentences",
+    "tests/f02/test_f04_ai_guard_pinned.py::test_injection_indicators_detected_in_synthetic_corpus",
+    "tests/f02/test_f04_ai_guard_pinned.py::test_redaction_of_sensitive_values",
+    "tests/f02/test_f04_ai_guard_pinned.py::test_retrieval_requires_tenant_and_rejects_foreign_documents",
+    "tests/f02/test_f04_ai_guard_pinned.py::test_tool_policy_is_deny_by_default",
+    "tests/f02/test_f04_ai_guard_pinned.py::test_untrusted_wrapping_cannot_be_closed_by_content"
+   ],
+   "passed": 8,
+   "total": 8
+  }
+ },
+ "openItems": [
+  "Step 2 (wrap_untrusted) when a provider is approved; it changes the runtime identity, which must be evaluated separately.",
+  "F04-DEP-05 diskcache stays open.",
+  "claim_support is lexical; a reviewed semantic method needs its own evaluation.",
+  "When retrieval moves to PostgreSQL, apply retrieval_filter in SQL (Master Engineering)."
+ ]
+}

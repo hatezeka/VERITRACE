@@ -1,0 +1,1342 @@
+{
+ "conditions": {
+  "D_drift": {
+   "baselines": {
+    "PRIOR_ALWAYS_NORMAL": {
+     "accuracy": 0.92,
+     "balanced_accuracy": 0.5,
+     "confusion": {
+      "fn": 72,
+      "fp": 0,
+      "tn": 828,
+      "tp": 0
+     },
+     "f1": null,
+     "fnr": 1.0,
+     "fpr": 0.0,
+     "macro_f1": null,
+     "n": 900,
+     "note": "constant prevalence 0.0631; predicts NORMAL",
+     "per_class": {
+      "anomaly": {
+       "f1": null,
+       "precision": null,
+       "recall": 0.0,
+       "support": 72
+      },
+      "normal": {
+       "f1": 0.9583333333333334,
+       "precision": 0.92,
+       "recall": 1.0,
+       "support": 828
+      }
+     },
+     "precision": null,
+     "prevalence": 0.08,
+     "recall": 0.0,
+     "weighted_f1": null
+    },
+    "ROBUST_MAD_3_5": {
+     "accuracy": 0.33666666666666667,
+     "balanced_accuracy": 0.595108695652174,
+     "confusion": {
+      "fn": 7,
+      "fp": 590,
+      "tn": 238,
+      "tp": 65
+     },
+     "f1": 0.17881705639614856,
+     "fnr": 0.09722222222222222,
+     "fpr": 0.7125603864734299,
+     "macro_f1": 0.31121654310953745,
+     "n": 900,
+     "per_class": {
+      "anomaly": {
+       "f1": 0.17881705639614856,
+       "precision": 0.09923664122137404,
+       "recall": 0.9027777777777778,
+       "support": 72
+      },
+      "normal": {
+       "f1": 0.44361602982292636,
+       "precision": 0.9714285714285714,
+       "recall": 0.28743961352657005,
+       "support": 828
+      }
+     },
+     "precision": 0.09923664122137404,
+     "prevalence": 0.08,
+     "recall": 0.9027777777777778,
+     "weighted_f1": 0.42243211194878416
+    }
+   },
+   "driftAfter": 0.85,
+   "jsonVsSklearnMaxAbsDiff": {
+    "ISOLATION_FOREST": 0.0,
+    "LOGISTIC_REGRESSION": 2.7755575615628914e-17,
+    "RANDOM_FOREST": 3.3306690738754696e-16
+   },
+   "models": {
+    "ISOLATION_FOREST": {
+     "abstentionMargin": 0.0023500800228826507,
+     "allUnitsThresholded": {
+      "accuracy": 0.9266666666666666,
+      "balanced_accuracy": 0.8206521739130435,
+      "confusion": {
+       "fn": 22,
+       "fp": 44,
+       "tn": 784,
+       "tp": 50
+      },
+      "f1": 0.6024096385542169,
+      "fnr": 0.3055555555555556,
+      "fpr": 0.05314009661835749,
+      "macro_f1": 0.7810089808438159,
+      "n": 900,
+      "per_class": {
+       "anomaly": {
+        "f1": 0.6024096385542169,
+        "precision": 0.5319148936170213,
+        "recall": 0.6944444444444444,
+        "support": 72
+       },
+       "normal": {
+        "f1": 0.9596083231334149,
+        "precision": 0.9727047146401985,
+        "recall": 0.9468599033816425,
+        "support": 828
+       }
+      },
+      "precision": 0.5319148936170213,
+      "prevalence": 0.08,
+      "recall": 0.6944444444444444,
+      "weighted_f1": 0.9310324283670791
+     },
+     "batchSeconds": 1.0048,
+     "batchUnits": 900,
+     "bundleManifestSha256": "7babeeb26e21e21494767997adfcf6036fc4e234ab9da1e9cd1894a5f5bc06f8",
+     "hardNegativeOrNormalFpr": 0.014492753623188406,
+     "latencySingleUnitSeconds": {
+      "n": 300,
+      "p50": 0.009052439999777562,
+      "p95": 0.00958876780009632,
+      "p99": 0.010080277080269297
+     },
+     "marginSpace": "score",
+     "peakTracedMemoryBytes": 2322682,
+     "policySha256": "978df835bb6f7be9d9b0ba44b55fdacc704f16efa237f9fe57b5ef31fa07f4b6",
+     "prAuc": 0.6724809372041093,
+     "recallByAnomalyKind": {
+      "EXCEPTION": 0.3125,
+      "INCOMPLETE": 0.5,
+      "RETRY_STORM": 0.47368421052631576,
+      "UNDER_REPLICATED": 0.13333333333333333
+     },
+     "rocAuc": 0.8957997852925389,
+     "scoreSemantics": "UNCALIBRATED_ANOMALY_SCORE (higher = more isolated; not a probability)",
+     "selective": {
+      "abstentionRate": 0.5577777777777778,
+      "anomalies": 72,
+      "anomaliesMissedAsNormal": 11,
+      "anomaliesNotDecided": 39,
+      "classConditionalAbstention": {
+       "anomaly": 0.5416666666666666,
+       "normal": 0.5591787439613527
+      },
+      "classConditionalNotDecided": {
+       "anomaly": 0.5416666666666666,
+       "normal": 0.5591787439613527
+      },
+      "classConditionalUnsupported": {
+       "anomaly": 0.0,
+       "normal": 0.0
+      },
+      "counts": {
+       "ANOMALOUS": 34,
+       "INVALID": 0,
+       "MODEL_UNAVAILABLE": 0,
+       "NORMAL": 364,
+       "UNCERTAIN": 502,
+       "UNSUPPORTED": 0
+      },
+      "coverage": 0.44222222222222224,
+      "decidedConfusion": {
+       "fn": 11,
+       "fp": 12,
+       "tn": 353,
+       "tp": 22
+      },
+      "decidedPrecision": 0.6470588235294118,
+      "decidedRecall": 0.6666666666666666,
+      "endToEndFnr": 0.6944444444444444,
+      "endToEndFpr": 0.014492753623188406,
+      "endToEndRecall": 0.3055555555555556,
+      "normals": 828,
+      "selectiveRisk": 0.05778894472361809,
+      "units": 900,
+      "unsupportedRate": 0.0
+     },
+     "threshold": 0.5612072270526774,
+     "throughputUnitsPerSecond": 895.7,
+     "validationF1": 0.6714285714285714
+    },
+    "LOGISTIC_REGRESSION": {
+     "abstentionMargin": 0.1,
+     "allUnitsThresholded": {
+      "accuracy": 0.9688888888888889,
+      "balanced_accuracy": 0.8245772946859904,
+      "confusion": {
+       "fn": 25,
+       "fp": 3,
+       "tn": 825,
+       "tp": 47
+      },
+      "f1": 0.7704918032786886,
+      "fnr": 0.3472222222222222,
+      "fpr": 0.0036231884057971015,
+      "macro_f1": 0.8769026358467341,
+      "n": 900,
+      "per_class": {
+       "anomaly": {
+        "f1": 0.7704918032786886,
+        "precision": 0.94,
+        "recall": 0.6527777777777778,
+        "support": 72
+       },
+       "normal": {
+        "f1": 0.9833134684147796,
+        "precision": 0.9705882352941176,
+        "recall": 0.9963768115942029,
+        "support": 828
+       }
+      },
+      "precision": 0.94,
+      "prevalence": 0.08,
+      "recall": 0.6527777777777778,
+      "weighted_f1": 0.9662877352038923
+     },
+     "batchSeconds": 1.1029,
+     "batchUnits": 900,
+     "bundleManifestSha256": "55d1b8bed2ffeb4dbddb641242469e44fe9555c2ccc9d09d7ca967b791c1951a",
+     "calibration": {
+      "brier": 0.02372054463828211,
+      "ece": 0.02140679918519284
+     },
+     "hardNegativeOrNormalFpr": 0.0036231884057971015,
+     "latencySingleUnitSeconds": {
+      "n": 300,
+      "p50": 0.00023950900003910647,
+      "p95": 0.0003673392001473985,
+      "p99": 0.0005382604899750726
+     },
+     "marginSpace": "logit",
+     "peakTracedMemoryBytes": 2348425,
+     "policySha256": "f38d646470b9542146e0e29a49edc6384f3ab4f9545b485a6f4fc0ab531407da",
+     "prAuc": 0.8417425448983195,
+     "recallByAnomalyKind": {
+      "EXCEPTION": 0.3125,
+      "INCOMPLETE": 0.5,
+      "RETRY_STORM": 0.5263157894736842,
+      "UNDER_REPLICATED": 0.4
+     },
+     "rocAuc": 0.9009242485238862,
+     "scoreSemantics": "CALIBRATED_PROBABILITY (Platt on calibration split; cohort-specific)",
+     "selective": {
+      "abstentionRate": 0.5555555555555556,
+      "anomalies": 72,
+      "anomaliesMissedAsNormal": 6,
+      "anomaliesNotDecided": 39,
+      "classConditionalAbstention": {
+       "anomaly": 0.5416666666666666,
+       "normal": 0.5567632850241546
+      },
+      "classConditionalNotDecided": {
+       "anomaly": 0.5416666666666666,
+       "normal": 0.5567632850241546
+      },
+      "classConditionalUnsupported": {
+       "anomaly": 0.0,
+       "normal": 0.0
+      },
+      "counts": {
+       "ANOMALOUS": 30,
+       "INVALID": 0,
+       "MODEL_UNAVAILABLE": 0,
+       "NORMAL": 370,
+       "UNCERTAIN": 500,
+       "UNSUPPORTED": 0
+      },
+      "coverage": 0.4444444444444444,
+      "decidedConfusion": {
+       "fn": 6,
+       "fp": 3,
+       "tn": 364,
+       "tp": 27
+      },
+      "decidedPrecision": 0.9,
+      "decidedRecall": 0.8181818181818182,
+      "endToEndFnr": 0.625,
+      "endToEndFpr": 0.0036231884057971015,
+      "endToEndRecall": 0.375,
+      "normals": 828,
+      "selectiveRisk": 0.0225,
+      "units": 900,
+      "unsupportedRate": 0.0
+     },
+     "threshold": 0.3778995362438719,
+     "throughputUnitsPerSecond": 816.0,
+     "validationF1": 0.9133858267716536
+    },
+    "RANDOM_FOREST": {
+     "abstentionMargin": 0.5,
+     "allUnitsThresholded": {
+      "accuracy": 0.9844444444444445,
+      "balanced_accuracy": 0.9027777777777778,
+      "confusion": {
+       "fn": 14,
+       "fp": 0,
+       "tn": 828,
+       "tp": 58
+      },
+      "f1": 0.8923076923076924,
+      "fnr": 0.19444444444444445,
+      "fpr": 0.0,
+      "macro_f1": 0.9419622293873791,
+      "n": 900,
+      "per_class": {
+       "anomaly": {
+        "f1": 0.8923076923076924,
+        "precision": 1.0,
+        "recall": 0.8055555555555556,
+        "support": 72
+       },
+       "normal": {
+        "f1": 0.9916167664670659,
+        "precision": 0.9833729216152018,
+        "recall": 1.0,
+        "support": 828
+       }
+      },
+      "precision": 1.0,
+      "prevalence": 0.08,
+      "recall": 0.8055555555555556,
+      "weighted_f1": 0.983672040534316
+     },
+     "batchSeconds": 1.1858,
+     "batchUnits": 900,
+     "bundleManifestSha256": "35738e5e455ba06f031a986519eaadea78b5191340b93912c621223e16d6b5f6",
+     "calibration": {
+      "brier": 0.02000998807203007,
+      "ece": 0.04610544696237355
+     },
+     "hardNegativeOrNormalFpr": 0.0,
+     "latencySingleUnitSeconds": {
+      "n": 300,
+      "p50": 0.0066134045000580954,
+      "p95": 0.007461542349756201,
+      "p99": 0.008319222770023765
+     },
+     "marginSpace": "logit",
+     "peakTracedMemoryBytes": 2343007,
+     "policySha256": "e783791ea911d648d85e3f17e5849d6efbf598e885657977e258de99c438c6ca",
+     "prAuc": 0.8952005030349313,
+     "recallByAnomalyKind": {
+      "EXCEPTION": 0.3125,
+      "INCOMPLETE": 0.5,
+      "RETRY_STORM": 0.5263157894736842,
+      "UNDER_REPLICATED": 0.4
+     },
+     "rocAuc": 0.9388419216317767,
+     "scoreSemantics": "CALIBRATED_PROBABILITY (Platt on calibration split; cohort-specific)",
+     "selective": {
+      "abstentionRate": 0.5577777777777778,
+      "anomalies": 72,
+      "anomaliesMissedAsNormal": 6,
+      "anomaliesNotDecided": 39,
+      "classConditionalAbstention": {
+       "anomaly": 0.5416666666666666,
+       "normal": 0.5591787439613527
+      },
+      "classConditionalNotDecided": {
+       "anomaly": 0.5416666666666666,
+       "normal": 0.5591787439613527
+      },
+      "classConditionalUnsupported": {
+       "anomaly": 0.0,
+       "normal": 0.0
+      },
+      "counts": {
+       "ANOMALOUS": 27,
+       "INVALID": 0,
+       "MODEL_UNAVAILABLE": 0,
+       "NORMAL": 371,
+       "UNCERTAIN": 502,
+       "UNSUPPORTED": 0
+      },
+      "coverage": 0.44222222222222224,
+      "decidedConfusion": {
+       "fn": 6,
+       "fp": 0,
+       "tn": 365,
+       "tp": 27
+      },
+      "decidedPrecision": 1.0,
+      "decidedRecall": 0.8181818181818182,
+      "endToEndFnr": 0.625,
+      "endToEndFpr": 0.0,
+      "endToEndRecall": 0.375,
+      "normals": 828,
+      "selectiveRisk": 0.01507537688442211,
+      "units": 900,
+      "unsupportedRate": 0.0
+     },
+     "threshold": 0.40726083703985994,
+     "throughputUnitsPerSecond": 759.0,
+     "validationF1": 0.9105691056910569
+    }
+   },
+   "seed": 31337,
+   "split": {
+    "anomalies": {
+     "calibration": 44,
+     "test": 72,
+     "train": 227,
+     "validation": 64
+    },
+    "boundaries": [
+     1700078544.0,
+     1700097929.0,
+     1700110840.0
+    ],
+    "counts": {
+     "calibration": 600,
+     "test": 900,
+     "train": 3600,
+     "validation": 900
+    },
+    "crossSplitDuplicateContent": 0,
+    "method": "veritrace_b01.split.chronological_split",
+    "purged": 0
+   },
+   "trainSecondsAllModels": 1.92,
+   "unknownInputs": {
+    "ISOLATION_FOREST": {
+     "cases": [
+      {
+       "case": "U1-other-profile",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U2-all-unseen-templates",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U3-extreme-volume",
+       "expected": [
+        "UNCERTAIN",
+        "UNSUPPORTED"
+       ],
+       "observed": "UNCERTAIN",
+       "pass": true
+      },
+      {
+       "case": "U4-unknown-field",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U5-empty-events",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U6-bad-time",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U7-not-object",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U8-majority-unseen",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U9-oversized-message",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      }
+     ],
+     "passed": 9,
+     "total": 9
+    },
+    "LOGISTIC_REGRESSION": {
+     "cases": [
+      {
+       "case": "U1-other-profile",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U2-all-unseen-templates",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U3-extreme-volume",
+       "expected": [
+        "UNCERTAIN",
+        "UNSUPPORTED"
+       ],
+       "observed": "UNCERTAIN",
+       "pass": true
+      },
+      {
+       "case": "U4-unknown-field",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U5-empty-events",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U6-bad-time",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U7-not-object",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U8-majority-unseen",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U9-oversized-message",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      }
+     ],
+     "passed": 9,
+     "total": 9
+    },
+    "RANDOM_FOREST": {
+     "cases": [
+      {
+       "case": "U1-other-profile",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U2-all-unseen-templates",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U3-extreme-volume",
+       "expected": [
+        "UNCERTAIN",
+        "UNSUPPORTED"
+       ],
+       "observed": "UNCERTAIN",
+       "pass": true
+      },
+      {
+       "case": "U4-unknown-field",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U5-empty-events",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U6-bad-time",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U7-not-object",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U8-majority-unseen",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U9-oversized-message",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      }
+     ],
+     "passed": 9,
+     "total": 9
+    }
+   }
+  },
+  "N_no_drift": {
+   "baselines": {
+    "PRIOR_ALWAYS_NORMAL": {
+     "accuracy": 0.94,
+     "balanced_accuracy": 0.5,
+     "confusion": {
+      "fn": 54,
+      "fp": 0,
+      "tn": 846,
+      "tp": 0
+     },
+     "f1": null,
+     "fnr": 1.0,
+     "fpr": 0.0,
+     "macro_f1": null,
+     "n": 900,
+     "note": "constant prevalence 0.0722; predicts NORMAL",
+     "per_class": {
+      "anomaly": {
+       "f1": null,
+       "precision": null,
+       "recall": 0.0,
+       "support": 54
+      },
+      "normal": {
+       "f1": 0.9690721649484536,
+       "precision": 0.94,
+       "recall": 1.0,
+       "support": 846
+      }
+     },
+     "precision": null,
+     "prevalence": 0.06,
+     "recall": 0.0,
+     "weighted_f1": null
+    },
+    "ROBUST_MAD_3_5": {
+     "accuracy": 0.69,
+     "balanced_accuracy": 0.7657604412923562,
+     "confusion": {
+      "fn": 8,
+      "fp": 271,
+      "tn": 575,
+      "tp": 46
+     },
+     "f1": 0.24797843665768196,
+     "fnr": 0.14814814814814814,
+     "fpr": 0.3203309692671395,
+     "macro_f1": 0.5263685045429767,
+     "n": 900,
+     "per_class": {
+      "anomaly": {
+       "f1": 0.24797843665768196,
+       "precision": 0.14511041009463724,
+       "recall": 0.8518518518518519,
+       "support": 54
+      },
+      "normal": {
+       "f1": 0.8047585724282714,
+       "precision": 0.9862778730703259,
+       "recall": 0.6796690307328606,
+       "support": 846
+      }
+     },
+     "precision": 0.14511041009463724,
+     "prevalence": 0.06,
+     "recall": 0.8518518518518519,
+     "weighted_f1": 0.7713517642820361
+    }
+   },
+   "driftAfter": 1.0,
+   "jsonVsSklearnMaxAbsDiff": {
+    "ISOLATION_FOREST": 0.0,
+    "LOGISTIC_REGRESSION": 2.7755575615628914e-17,
+    "RANDOM_FOREST": 3.3306690738754696e-16
+   },
+   "models": {
+    "ISOLATION_FOREST": {
+     "abstentionMargin": 0.0022685672233164244,
+     "allUnitsThresholded": {
+      "accuracy": 0.9211111111111111,
+      "balanced_accuracy": 0.9060283687943262,
+      "confusion": {
+       "fn": 6,
+       "fp": 65,
+       "tn": 781,
+       "tp": 48
+      },
+      "f1": 0.5748502994011976,
+      "fnr": 0.1111111111111111,
+      "fpr": 0.0768321513002364,
+      "macro_f1": 0.7656860192658161,
+      "n": 900,
+      "per_class": {
+       "anomaly": {
+        "f1": 0.5748502994011976,
+        "precision": 0.4247787610619469,
+        "recall": 0.8888888888888888,
+        "support": 54
+       },
+       "normal": {
+        "f1": 0.9565217391304348,
+        "precision": 0.9923761118170267,
+        "recall": 0.9231678486997635,
+        "support": 846
+       }
+      },
+      "precision": 0.4247787610619469,
+      "prevalence": 0.06,
+      "recall": 0.8888888888888888,
+      "weighted_f1": 0.9336214527466806
+     },
+     "batchSeconds": 0.9234,
+     "batchUnits": 900,
+     "bundleManifestSha256": "c10ddc80dc60260385f6079f41246d5dc9f23c44318ef172f840179682a516a4",
+     "hardNegativeOrNormalFpr": 0.07565011820330969,
+     "latencySingleUnitSeconds": {
+      "n": 300,
+      "p50": 0.006604016500205034,
+      "p95": 0.008273351999832814,
+      "p99": 0.008768471599860274
+     },
+     "marginSpace": "score",
+     "peakTracedMemoryBytes": 2400804,
+     "policySha256": "76cfd97080eb87b2d9c313d8656474573a176c19354fcd5d8c53cf1a270d4faa",
+     "prAuc": 0.6480159938068859,
+     "recallByAnomalyKind": {
+      "EXCEPTION": 0.9375,
+      "INCOMPLETE": 1.0,
+      "RETRY_STORM": 1.0,
+      "UNDER_REPLICATED": 0.7272727272727273
+     },
+     "rocAuc": 0.9456483670431661,
+     "scoreSemantics": "UNCALIBRATED_ANOMALY_SCORE (higher = more isolated; not a probability)",
+     "selective": {
+      "abstentionRate": 0.0044444444444444444,
+      "anomalies": 54,
+      "anomaliesMissedAsNormal": 5,
+      "anomaliesNotDecided": 1,
+      "classConditionalAbstention": {
+       "anomaly": 0.018518518518518517,
+       "normal": 0.0035460992907801418
+      },
+      "classConditionalNotDecided": {
+       "anomaly": 0.018518518518518517,
+       "normal": 0.0035460992907801418
+      },
+      "classConditionalUnsupported": {
+       "anomaly": 0.0,
+       "normal": 0.0
+      },
+      "counts": {
+       "ANOMALOUS": 112,
+       "INVALID": 0,
+       "MODEL_UNAVAILABLE": 0,
+       "NORMAL": 784,
+       "UNCERTAIN": 4,
+       "UNSUPPORTED": 0
+      },
+      "coverage": 0.9955555555555555,
+      "decidedConfusion": {
+       "fn": 5,
+       "fp": 64,
+       "tn": 779,
+       "tp": 48
+      },
+      "decidedPrecision": 0.42857142857142855,
+      "decidedRecall": 0.9056603773584906,
+      "endToEndFnr": 0.11111111111111116,
+      "endToEndFpr": 0.07565011820330969,
+      "endToEndRecall": 0.8888888888888888,
+      "normals": 846,
+      "selectiveRisk": 0.07700892857142858,
+      "units": 900,
+      "unsupportedRate": 0.0
+     },
+     "threshold": 0.5121678985561988,
+     "throughputUnitsPerSecond": 974.6,
+     "validationF1": 0.6593406593406593
+    },
+    "LOGISTIC_REGRESSION": {
+     "abstentionMargin": 0.0,
+     "allUnitsThresholded": {
+      "accuracy": 0.9911111111111112,
+      "balanced_accuracy": 0.9779353821907013,
+      "confusion": {
+       "fn": 2,
+       "fp": 6,
+       "tn": 840,
+       "tp": 52
+      },
+      "f1": 0.9285714285714286,
+      "fnr": 0.037037037037037035,
+      "fpr": 0.0070921985815602835,
+      "macro_f1": 0.9619160460392688,
+      "n": 900,
+      "per_class": {
+       "anomaly": {
+        "f1": 0.9285714285714286,
+        "precision": 0.896551724137931,
+        "recall": 0.9629629629629629,
+        "support": 54
+       },
+       "normal": {
+        "f1": 0.995260663507109,
+        "precision": 0.997624703087886,
+        "recall": 0.9929078014184397,
+        "support": 846
+       }
+      },
+      "precision": 0.896551724137931,
+      "prevalence": 0.06,
+      "recall": 0.9629629629629629,
+      "weighted_f1": 0.9912593094109682
+     },
+     "batchSeconds": 0.8796,
+     "batchUnits": 900,
+     "bundleManifestSha256": "e916ee49934b6c9601ec22c61c752e163c0c985723c225a5a09bad5e1ec9d65e",
+     "calibration": {
+      "brier": 0.0055342457937687,
+      "ece": 0.014025924685346237
+     },
+     "hardNegativeOrNormalFpr": 0.0070921985815602835,
+     "latencySingleUnitSeconds": {
+      "n": 300,
+      "p50": 0.0001753910005390935,
+      "p95": 0.00021139010009392224,
+      "p99": 0.00025111108006967695
+     },
+     "marginSpace": "logit",
+     "peakTracedMemoryBytes": 2426825,
+     "policySha256": "ca414328d8f36028732cd0c09e84bea7512f5fe5b3228f6ae9aa82ef2cbe1a0d",
+     "prAuc": 0.957736287786158,
+     "recallByAnomalyKind": {
+      "EXCEPTION": 1.0,
+      "INCOMPLETE": 1.0,
+      "RETRY_STORM": 1.0,
+      "UNDER_REPLICATED": 1.0
+     },
+     "rocAuc": 0.9843052272130286,
+     "scoreSemantics": "CALIBRATED_PROBABILITY (Platt on calibration split; cohort-specific)",
+     "selective": {
+      "abstentionRate": 0.0,
+      "anomalies": 54,
+      "anomaliesMissedAsNormal": 2,
+      "anomaliesNotDecided": 0,
+      "classConditionalAbstention": {
+       "anomaly": 0.0,
+       "normal": 0.0
+      },
+      "classConditionalNotDecided": {
+       "anomaly": 0.0,
+       "normal": 0.0
+      },
+      "classConditionalUnsupported": {
+       "anomaly": 0.0,
+       "normal": 0.0
+      },
+      "counts": {
+       "ANOMALOUS": 58,
+       "INVALID": 0,
+       "MODEL_UNAVAILABLE": 0,
+       "NORMAL": 842,
+       "UNCERTAIN": 0,
+       "UNSUPPORTED": 0
+      },
+      "coverage": 1.0,
+      "decidedConfusion": {
+       "fn": 2,
+       "fp": 6,
+       "tn": 840,
+       "tp": 52
+      },
+      "decidedPrecision": 0.896551724137931,
+      "decidedRecall": 0.9629629629629629,
+      "endToEndFnr": 0.03703703703703709,
+      "endToEndFpr": 0.0070921985815602835,
+      "endToEndRecall": 0.9629629629629629,
+      "normals": 846,
+      "selectiveRisk": 0.008888888888888889,
+      "units": 900,
+      "unsupportedRate": 0.0
+     },
+     "threshold": 0.3341264273486068,
+     "throughputUnitsPerSecond": 1023.2,
+     "validationF1": 0.896
+    },
+    "RANDOM_FOREST": {
+     "abstentionMargin": 0.25,
+     "allUnitsThresholded": {
+      "accuracy": 0.9911111111111112,
+      "balanced_accuracy": 0.9779353821907013,
+      "confusion": {
+       "fn": 2,
+       "fp": 6,
+       "tn": 840,
+       "tp": 52
+      },
+      "f1": 0.9285714285714286,
+      "fnr": 0.037037037037037035,
+      "fpr": 0.0070921985815602835,
+      "macro_f1": 0.9619160460392688,
+      "n": 900,
+      "per_class": {
+       "anomaly": {
+        "f1": 0.9285714285714286,
+        "precision": 0.896551724137931,
+        "recall": 0.9629629629629629,
+        "support": 54
+       },
+       "normal": {
+        "f1": 0.995260663507109,
+        "precision": 0.997624703087886,
+        "recall": 0.9929078014184397,
+        "support": 846
+       }
+      },
+      "precision": 0.896551724137931,
+      "prevalence": 0.06,
+      "recall": 0.9629629629629629,
+      "weighted_f1": 0.9912593094109682
+     },
+     "batchSeconds": 1.0955,
+     "batchUnits": 900,
+     "bundleManifestSha256": "a81b624980e4563af4f02f2fd23fedc70084fd09965dd8ba8cbdc7176f5f5f9a",
+     "calibration": {
+      "brier": 0.007724926788740764,
+      "ece": 0.01926598201022147
+     },
+     "hardNegativeOrNormalFpr": 0.0035460992907801418,
+     "latencySingleUnitSeconds": {
+      "n": 300,
+      "p50": 0.006682086000182608,
+      "p95": 0.007727073150545038,
+      "p99": 0.008123166060386211
+     },
+     "marginSpace": "logit",
+     "peakTracedMemoryBytes": 2421415,
+     "policySha256": "4d3349fd6ad4fea53d90eaa2f6c642e8b03e3ecb92cc19b4b5be00a07764f082",
+     "prAuc": 0.9581873637048192,
+     "recallByAnomalyKind": {
+      "EXCEPTION": 0.9375,
+      "INCOMPLETE": 1.0,
+      "RETRY_STORM": 1.0,
+      "UNDER_REPLICATED": 1.0
+     },
+     "rocAuc": 0.9743236143945364,
+     "scoreSemantics": "CALIBRATED_PROBABILITY (Platt on calibration split; cohort-specific)",
+     "selective": {
+      "abstentionRate": 0.01,
+      "anomalies": 54,
+      "anomaliesMissedAsNormal": 2,
+      "anomaliesNotDecided": 1,
+      "classConditionalAbstention": {
+       "anomaly": 0.018518518518518517,
+       "normal": 0.009456264775413711
+      },
+      "classConditionalNotDecided": {
+       "anomaly": 0.018518518518518517,
+       "normal": 0.009456264775413711
+      },
+      "classConditionalUnsupported": {
+       "anomaly": 0.0,
+       "normal": 0.0
+      },
+      "counts": {
+       "ANOMALOUS": 54,
+       "INVALID": 0,
+       "MODEL_UNAVAILABLE": 0,
+       "NORMAL": 837,
+       "UNCERTAIN": 9,
+       "UNSUPPORTED": 0
+      },
+      "coverage": 0.99,
+      "decidedConfusion": {
+       "fn": 2,
+       "fp": 3,
+       "tn": 835,
+       "tp": 51
+      },
+      "decidedPrecision": 0.9444444444444444,
+      "decidedRecall": 0.9622641509433962,
+      "endToEndFnr": 0.05555555555555558,
+      "endToEndFpr": 0.0035460992907801418,
+      "endToEndRecall": 0.9444444444444444,
+      "normals": 846,
+      "selectiveRisk": 0.005611672278338945,
+      "units": 900,
+      "unsupportedRate": 0.0
+     },
+     "threshold": 0.4494569543419099,
+     "throughputUnitsPerSecond": 821.6,
+     "validationF1": 0.8780487804878049
+    }
+   },
+   "seed": 31338,
+   "split": {
+    "anomalies": {
+     "calibration": 37,
+     "test": 54,
+     "train": 260,
+     "validation": 67
+    },
+    "boundaries": [
+     1700078507.0,
+     1700098439.0,
+     1700111733.0
+    ],
+    "counts": {
+     "calibration": 599,
+     "test": 900,
+     "train": 3600,
+     "validation": 900
+    },
+    "crossSplitDuplicateContent": 0,
+    "method": "veritrace_b01.split.chronological_split",
+    "purged": 1
+   },
+   "trainSecondsAllModels": 1.767,
+   "unknownInputs": {
+    "ISOLATION_FOREST": {
+     "cases": [
+      {
+       "case": "U1-other-profile",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U2-all-unseen-templates",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U3-extreme-volume",
+       "expected": [
+        "UNCERTAIN",
+        "UNSUPPORTED"
+       ],
+       "observed": "UNCERTAIN",
+       "pass": true
+      },
+      {
+       "case": "U4-unknown-field",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U5-empty-events",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U6-bad-time",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U7-not-object",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U8-majority-unseen",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U9-oversized-message",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      }
+     ],
+     "passed": 9,
+     "total": 9
+    },
+    "LOGISTIC_REGRESSION": {
+     "cases": [
+      {
+       "case": "U1-other-profile",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U2-all-unseen-templates",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U3-extreme-volume",
+       "expected": [
+        "UNCERTAIN",
+        "UNSUPPORTED"
+       ],
+       "observed": "UNCERTAIN",
+       "pass": true
+      },
+      {
+       "case": "U4-unknown-field",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U5-empty-events",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U6-bad-time",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U7-not-object",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U8-majority-unseen",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U9-oversized-message",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      }
+     ],
+     "passed": 9,
+     "total": 9
+    },
+    "RANDOM_FOREST": {
+     "cases": [
+      {
+       "case": "U1-other-profile",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U2-all-unseen-templates",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U3-extreme-volume",
+       "expected": [
+        "UNCERTAIN",
+        "UNSUPPORTED"
+       ],
+       "observed": "UNCERTAIN",
+       "pass": true
+      },
+      {
+       "case": "U4-unknown-field",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U5-empty-events",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U6-bad-time",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U7-not-object",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      },
+      {
+       "case": "U8-majority-unseen",
+       "expected": [
+        "UNSUPPORTED"
+       ],
+       "observed": "UNSUPPORTED",
+       "pass": true
+      },
+      {
+       "case": "U9-oversized-message",
+       "expected": [
+        "INVALID"
+       ],
+       "observed": "INVALID",
+       "pass": true
+      }
+     ],
+     "passed": 9,
+     "total": 9
+    }
+   }
+  }
+ },
+ "environment": {
+  "cpus": 2,
+  "numpy": "2.5.3",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1"
+ },
+ "evidenceClass": "SYNTHETIC_PIPELINE_QUALIFICATION_SAME_AUTHOR_NOT_INDEPENDENT",
+ "experiment": "EXP-10 (ML portion)",
+ "finishedUtc": "2026-12-08T08:28:24Z",
+ "hypotheses": {
+  "H1_parity": true,
+  "H2_guards": true,
+  "H3_drift_lowers_coverage": true,
+  "H4_baselines_reported": true
+ },
+ "protocol": "docs/cloud/package-f/f02/F02_EXP10_PROTOCOL.md",
+ "schema": "veritrace.f02.exp10_results.v1",
+ "startedUtc": "2026-12-08T08:27:59Z"
+}

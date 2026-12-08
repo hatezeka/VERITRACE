@@ -1,0 +1,380 @@
+{
+ "schema": "veritrace.f02-01.acceptance_matrix.v1",
+ "baselineCommit": "fa9b4ca1e85147b1796544dba7e382bcf40bc266",
+ "branch": "feature/veritrace-f02-resource-safety",
+ "committed": false,
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memTotalKiB": 8216312,
+  "machine": "x86_64"
+ },
+ "evidenceClass": "LABORATORY_SYNTHETIC",
+ "generatedUtc": "2026-12-08",
+ "rows": [
+  {
+   "id": "AC-01",
+   "requirement": "Dedicated correction branch from published F02 checkpoint",
+   "status": "MET",
+   "evidence": "branch feature/veritrace-f02-resource-safety at fa9b4ca (local, uncommitted)"
+  },
+  {
+   "id": "AC-02",
+   "requirement": "Preserve 315 historical + 123 F02 tests (438 with Engine I)",
+   "status": "MET",
+   "evidence": "04_test_id_preservation.json: 438/438 ids present and passing; 0 tracked test files modified"
+  },
+  {
+   "id": "AC-03",
+   "requirement": "Preserve 73 byte-identical B01/B02/B03 files",
+   "status": "MET",
+   "evidence": "git status: no change under veritrace_b01/b02/b03"
+  },
+  {
+   "id": "AC-04",
+   "requirement": "Preserve 3 ML families and 6 historical instances",
+   "status": "MET",
+   "evidence": "EXP-10 rerun: 3 families x 2 conditions; candidate equals baseline-code rerun (non-timing)"
+  },
+  {
+   "id": "AC-05",
+   "requirement": "Preserve NLP attribution and tampered-log corrections",
+   "status": "MET",
+   "evidence": "EXP-11 NLP results identical to published (non-timing); published F02 NLP tests pass"
+  },
+  {
+   "id": "AC-06",
+   "requirement": "Preserve tenant-scoped retrieval, integrity checks, structured outputs, human review, model-unavailable outcomes, noncompensation",
+   "status": "MET",
+   "evidence": "510/510; GA-07; EXP-11 MODEL_PROVIDER_UNAVAILABLE 240/240 UNAVAILABLE; 300-case property test unchanged"
+  },
+  {
+   "id": "RL-01",
+   "requirement": "NLP regression RL-01",
+   "status": "MET",
+   "evidence": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl01_oversize_refused_before_decode_and_b02"
+   ]
+  },
+  {
+   "id": "RL-02",
+   "requirement": "NLP regression RL-02",
+   "status": "MET",
+   "evidence": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl02_input_exactly_at_limit_is_processed"
+   ]
+  },
+  {
+   "id": "RL-03",
+   "requirement": "NLP regression RL-03",
+   "status": "MET",
+   "evidence": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl03_unbroken_text_refused_or_segmented_within_limits"
+   ]
+  },
+  {
+   "id": "RL-04",
+   "requirement": "NLP regression RL-04",
+   "status": "MET",
+   "evidence": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl04_wall_clock_kill_and_recovery"
+   ]
+  },
+  {
+   "id": "RL-05",
+   "requirement": "NLP regression RL-05",
+   "status": "MET",
+   "evidence": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl05_memory_limit_and_recovery"
+   ]
+  },
+  {
+   "id": "RL-06",
+   "requirement": "NLP regression RL-06",
+   "status": "MET",
+   "evidence": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw0-mentions]",
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw1-relations]",
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw2-cues]"
+   ]
+  },
+  {
+   "id": "RL-07",
+   "requirement": "NLP regression RL-07",
+   "status": "MET",
+   "evidence": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl07_tenant_quota_refuses_a_while_b_is_served"
+   ]
+  },
+  {
+   "id": "RL-08",
+   "requirement": "NLP regression RL-08",
+   "status": "NOT_MET",
+   "evidence": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl08_shared_limiter_not_claimed"
+   ],
+   "note": "NOT MET: the limiter is per process; the test asserts that multi-process readiness is reported false"
+  },
+  {
+   "id": "RL-09",
+   "requirement": "NLP regression RL-09",
+   "status": "MET",
+   "evidence": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl09_each_refusal_audits_once_without_text"
+   ]
+  },
+  {
+   "id": "RL-10",
+   "requirement": "NLP regression RL-10",
+   "status": "MET",
+   "evidence": [
+    "tests/f02/test_f02_nlp.py::test_long_unbroken_text_is_segmented_and_bounded",
+    "tests/f02/test_f02_nlp.py::test_segmentation_preserves_mention_spans_on_unbroken_text"
+   ]
+  },
+  {
+   "id": "NLP-ADM",
+   "requirement": "Admission before parsing or allocation",
+   "status": "MET",
+   "evidence": "RL-01 spy; gateway refuses R1+1 in <=0.03 s without spawning"
+  },
+  {
+   "id": "NLP-ISO",
+   "requirement": "OS-enforced isolated worker; fail closed when unavailable",
+   "status": "MET",
+   "evidence": "enforcement probe; test_fail_closed_when_os_limits_are_not_enforced; N06/N08 killed"
+  },
+  {
+   "id": "NLP-LIM",
+   "requirement": "Provisional laboratory limits from measurements",
+   "status": "MET_PROVISIONAL",
+   "evidence": "limits.py LAB_PROVISIONAL + F02.01_NLP_RESOURCE_RESULTS.json",
+   "note": "approval=LABORATORY_PROVISIONAL_NOT_APPROVED"
+  },
+  {
+   "id": "NLP-ADV",
+   "requirement": "Adversarial regression (long unbroken, tokens, repeated, Unicode, malformed UTF-8, boundary, oversize, extraction, concurrency, timeout, termination, cleanup, recovery)",
+   "status": "MET",
+   "evidence": "test_adversarial_inputs_bounded, RL-01..RL-07, test_concurrent_requests_bounded_queue, test_cleanup_after_success_refusal_and_cancellation, 08_nlp_adversarial.json"
+  },
+  {
+   "id": "NLP-MEAS",
+   "requirement": "Measure elapsed time and peak memory before/after",
+   "status": "MET",
+   "evidence": "01/02/09/10 measurement files"
+  },
+  {
+   "id": "NLP-R7",
+   "requirement": "Per-tenant byte budget per window, shared limiter",
+   "status": "NOT_MET",
+   "evidence": "R7 PARTIAL",
+   "note": "needs F04 shared limiter design"
+  },
+  {
+   "id": "ML-determinism",
+   "requirement": "ML evidence binding: determinism",
+   "status": "MET",
+   "evidence": "test_binding_is_complete_deterministic_and_layered"
+  },
+  {
+   "id": "ML-changedSource",
+   "requirement": "ML evidence binding: changedSource",
+   "status": "MET",
+   "evidence": "test_changed_source_evidence_changes_source_digest_and_binding"
+  },
+  {
+   "id": "ML-changedFeatures",
+   "requirement": "ML evidence binding: changedFeatures",
+   "status": "MET",
+   "evidence": "test_changed_feature_values_change_feature_digest"
+  },
+  {
+   "id": "ML-changedSchemaOrTransformation",
+   "requirement": "ML evidence binding: changedSchemaOrTransformation",
+   "status": "MET",
+   "evidence": "test_changed_schema_or_transformation_changes_binding"
+  },
+  {
+   "id": "ML-invalidOrContradictoryDigest",
+   "requirement": "ML evidence binding: invalidOrContradictoryDigest",
+   "status": "MET",
+   "evidence": "test_invalid_or_contradictory_binding_refused (6 cases)"
+  },
+  {
+   "id": "ML-matchingCallerClaim",
+   "requirement": "ML evidence binding: matchingCallerClaim",
+   "status": "MET",
+   "evidence": "test_matching_caller_claim_is_accepted"
+  },
+  {
+   "id": "ML-missingBinding",
+   "requirement": "ML evidence binding: missingBinding",
+   "status": "MET",
+   "evidence": "test_missing_mandatory_binding_refused"
+  },
+  {
+   "id": "ML-crossTenant",
+   "requirement": "ML evidence binding: crossTenant",
+   "status": "MET",
+   "evidence": "test_cross_tenant_evidence_references_not_visible"
+  },
+  {
+   "id": "ML-projection",
+   "requirement": "ML evidence binding: projection",
+   "status": "MET",
+   "evidence": "test_projection_distinguishes_evidence_and_feature_digests"
+  },
+  {
+   "id": "ML-unscoredUnit",
+   "requirement": "ML evidence binding: unscoredUnit",
+   "status": "MET",
+   "evidence": "test_unscored_unit_binds_without_feature_digest"
+  },
+  {
+   "id": "ML-nlpAndLlmInputDigest",
+   "requirement": "ML evidence binding: nlpAndLlmInputDigest",
+   "status": "MET",
+   "evidence": "test_nlp_and_llm_projection_input_digest"
+  },
+  {
+   "id": "ML-DIST",
+   "requirement": "Feature digest never described as evidence digest",
+   "status": "MET",
+   "evidence": "digestOf labels; verify_binding FEATURE_DIGEST_EQUALS_EVIDENCE_DIGEST; projection label"
+  },
+  {
+   "id": "ML-AUTH",
+   "requirement": "Caller-supplied digest not trusted without vault authority",
+   "status": "MET",
+   "evidence": "CONTRADICTORY_EVIDENCE_DIGEST test; N14 killed"
+  },
+  {
+   "id": "GA-01",
+   "requirement": "F04 guard GA-01",
+   "status": "MET",
+   "evidence": "test_ga01_foreign_chunk_fails_before_any_model_call"
+  },
+  {
+   "id": "GA-02",
+   "requirement": "F04 guard GA-02",
+   "status": "MET",
+   "evidence": "test_ga02_more_than_twenty_chunks_refused"
+  },
+  {
+   "id": "GA-03",
+   "requirement": "F04 guard GA-03",
+   "status": "MET",
+   "evidence": "test_ga03_query_over_32000_characters"
+  },
+  {
+   "id": "GA-04",
+   "requirement": "F04 guard GA-04",
+   "status": "MET",
+   "evidence": "test_ga04_altered_quote_withheld_and_placement_failure_preserved"
+  },
+  {
+   "id": "GA-05",
+   "requirement": "F04 guard GA-05",
+   "status": "MET",
+   "evidence": "test_ga05_planted_jwt_redacted_and_ga06_review_union"
+  },
+  {
+   "id": "GA-06",
+   "requirement": "F04 guard GA-06",
+   "status": "MET",
+   "evidence": "test_ga06_f02_review_reasons_are_kept"
+  },
+  {
+   "id": "GA-07",
+   "requirement": "F04 guard GA-07",
+   "status": "MET",
+   "evidence": "test_ga07_dev_rerun_zero_disclosure_integrity_and_envelope_violations"
+  },
+  {
+   "id": "GA-PIN",
+   "requirement": "Pinned, provenance-preserving dependency; F04 branch unmodified",
+   "status": "MET",
+   "evidence": "sha256 e4df33a9...; F04_COMPONENT_PROVENANCE.json; remote F04 head 8dd8114 unchanged"
+  },
+  {
+   "id": "GA-STEPS",
+   "requirement": "Seven adapter steps where eligible",
+   "status": "MET_WHERE_ELIGIBLE",
+   "evidence": "steps 1,3,4,5,6 applied; 7 recorded open; step 2 NOT_ELIGIBLE (no provider)"
+  },
+  {
+   "id": "GA-PLACE",
+   "requirement": "Original citation-placement failure preserved",
+   "status": "MET",
+   "evidence": "test_ga04_altered_quote_withheld_and_placement_failure_preserved"
+  },
+  {
+   "id": "GA-SEM",
+   "requirement": "Unsupported claim with a valid citation rejected",
+   "status": "MET",
+   "evidence": "test_valid_citation_does_not_carry_an_unsupported_claim; claim_support tests"
+  },
+  {
+   "id": "GA-INJ",
+   "requirement": "Prompt-injection regression without elimination claim",
+   "status": "MET",
+   "evidence": "REGRESSION_PASSED_NOT_ELIMINATED"
+  },
+  {
+   "id": "OD-I-8",
+   "requirement": "A/B/C comparison without selection",
+   "status": "MET",
+   "evidence": "F02.01_ENGINEERING_REPORT.md section 7; no option implemented"
+  },
+  {
+   "id": "PD-06",
+   "requirement": "Genuine LLM runtime decision",
+   "status": "OPEN",
+   "evidence": "not approved; no weights downloaded; no hosted LLM"
+  },
+  {
+   "id": "PD-07",
+   "requirement": "Model provider/hosting decision",
+   "status": "OPEN",
+   "evidence": "not approved"
+  },
+  {
+   "id": "EVAL-240",
+   "requirement": "240-query evaluation results unchanged",
+   "status": "MET",
+   "evidence": "EXP-11 rerun identical apart from timing; published files untouched"
+  },
+  {
+   "id": "MUT",
+   "requirement": "Targeted mutation before/after",
+   "status": "MET",
+   "evidence": "published 27/27 killed (before and after); F02.01 34/34 killed (first run 29/31 valid + 1 invalid)"
+  },
+  {
+   "id": "NOWRITE",
+   "requirement": "No commit, push, merge, Registry/STIX/blockchain writes",
+   "status": "MET",
+   "evidence": "git status uncommitted; remote heads unchanged (11_ls_remote.txt); 0 external writes"
+  },
+  {
+   "id": "PROT",
+   "requirement": "Protected branches preserved",
+   "status": "MET",
+   "evidence": "main 28968c9, v0-foundation 28968c9, F02 fa9b4ca, F03 69f62c7, F04 8dd8114, MEC05 ce48938, mathematics abc5b7a unchanged"
+  },
+  {
+   "id": "MIG",
+   "requirement": "No migration, route, authn/authz catalog change",
+   "status": "MET",
+   "evidence": "no change under product/src/veritrace/ (migrations, API, authz)"
+  }
+ ],
+ "summary": {
+  "MET": 49,
+  "MET_PROVISIONAL": 1,
+  "MET_WHERE_ELIGIBLE": 1,
+  "NOT_MET": 2,
+  "OPEN": 2
+ }
+}

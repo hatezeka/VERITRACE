@@ -1,0 +1,129 @@
+{
+ "schema": "veritrace.f02-01.nlp-resource-measurement/1",
+ "impl": "baseline",
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memTotalKiB": 8216312,
+  "machine": "x86_64"
+ },
+ "workload": {
+  "kinds": {
+   "many_tokens": "a b c d e f g h ",
+   "repeated_pattern": "CVE-2023-23397 ",
+   "entity_dense": "APT28 CVE-2023-23397 198.51.100.4 FIN7 APT29 CVE-2021-44228 203.0.113.50 "
+  },
+  "sizesBytes": [
+   100000,
+   262144
+  ],
+  "construction": "unit repeated and truncated to size (UTF-8 boundary respected)"
+ },
+ "safetyCap": {
+  "addressSpaceBytes": 3221225472,
+  "seconds": 180
+ },
+ "limits": null,
+ "rows": [
+  {
+   "kind": "many_tokens",
+   "bytes": 100000,
+   "elapsedSeconds": 0.202,
+   "peakRssMiB": 22.1,
+   "exit": 0,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "NO_SUPPORTED_ENTITIES_FOUND",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 0,
+   "inProcessSeconds": 0.071
+  },
+  {
+   "kind": "many_tokens",
+   "bytes": 262144,
+   "elapsedSeconds": 0.253,
+   "peakRssMiB": 23.1,
+   "exit": 0,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "NO_SUPPORTED_ENTITIES_FOUND",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 0,
+   "inProcessSeconds": 0.138
+  },
+  {
+   "kind": "repeated_pattern",
+   "bytes": 100000,
+   "elapsedSeconds": 9.748,
+   "peakRssMiB": 68.5,
+   "exit": 0,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "NO_SUPPORTED_ENTITIES_FOUND",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 6666,
+   "inProcessSeconds": 9.618
+  },
+  {
+   "kind": "repeated_pattern",
+   "bytes": 262144,
+   "elapsedSeconds": 24.349,
+   "peakRssMiB": 144.1,
+   "exit": 0,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 17476,
+   "inProcessSeconds": 24.222
+  },
+  {
+   "kind": "entity_dense",
+   "bytes": 100000,
+   "elapsedSeconds": 12.864,
+   "peakRssMiB": 96.3,
+   "exit": 0,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 9589,
+   "inProcessSeconds": 12.74
+  },
+  {
+   "kind": "entity_dense",
+   "bytes": 262144,
+   "elapsedSeconds": 35.888,
+   "peakRssMiB": 191.1,
+   "exit": 0,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "LONG_UNBROKEN_TEXT_SEGMENTED",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 25137,
+   "inProcessSeconds": 35.728
+  }
+ ]
+}

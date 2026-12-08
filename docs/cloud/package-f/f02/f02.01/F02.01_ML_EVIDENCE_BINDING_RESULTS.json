@@ -1,0 +1,110 @@
+{
+ "schema": "veritrace.f02-01.ml_evidence_binding_results.v1",
+ "baselineCommit": "fa9b4ca1e85147b1796544dba7e382bcf40bc266",
+ "branch": "feature/veritrace-f02-resource-safety",
+ "committed": false,
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memTotalKiB": 8216312,
+  "machine": "x86_64"
+ },
+ "evidenceClass": "LABORATORY_SYNTHETIC",
+ "generatedUtc": "2026-12-08",
+ "requirement": "BR-F03-08 / GAP-F02-BR08-01",
+ "status": "IMPLEMENTED (binding schema veritrace.f02.ml_evidence_binding.v1); mandatory mode available, default off for published compatibility",
+ "bindingSchema": {
+  "id": "veritrace.f02.ml_evidence_binding.v1",
+  "fields": {
+   "sourceEvidence[]": "evidenceId, evidenceVersion, tenantId, sha256 (digestOf ORIGINAL_EVIDENCE_BYTES), authority VAULT_RECORD or VAULT_RECORD_AND_VERIFIED_BYTES",
+   "unit": "unitSchema, unitDigest (canonical JSON of the unit as scored), derivation {method, verified}",
+   "featureRepresentation": "digest = SHA-256 of float64 little-endian row (digestOf DERIVED_FEATURE_VECTOR_NOT_EVIDENCE), encoding, dimension, schemaVersion, featureNamesDigest, status",
+   "transformation": "id veritrace_b01.features.FeaturePipeline.transform_counts@8002504, unitSchema, featurePipelineSha256, engine",
+   "model": "modelId, version, manifestSha256, artifact digests",
+   "inferenceConfiguration": "decision policy id, version, digest, threshold; digest over the canonical configuration",
+   "bindingDigest": "SHA-256 over all of the above (canonical JSON, bindingDigest excluded)"
+  }
+ },
+ "authorityRules": [
+  "Evidence digests come from the tenant's vault records, never from the caller's reference.",
+  "A caller-supplied sha256 is accepted only when it equals the vault record; otherwise CONTRADICTORY_EVIDENCE_DIGEST.",
+  "Supplied evidence bytes are re-hashed; mismatch gives EVIDENCE_BYTES_MISMATCH.",
+  "A record or reference of another tenant raises NotVisible (no existence disclosure).",
+  "UNIT_JSON_V1 derivation is verified by re-parsing the evidence bytes; an unknown method is refused (UNSUPPORTED_UNIT_DERIVATION); no stated derivation is recorded as verified=false.",
+  "verify_binding rejects a feature digest equal to an evidence digest (FEATURE_DIGEST_EQUALS_EVIDENCE_DIGEST)."
+ ],
+ "refusalReasons": [
+  "EVIDENCE_BINDING_MISSING",
+  "INVALID_EVIDENCE_DIGEST",
+  "CONTRADICTORY_EVIDENCE_DIGEST",
+  "EVIDENCE_BYTES_MISMATCH",
+  "UNIT_DERIVATION_MISMATCH",
+  "UNSUPPORTED_UNIT_DERIVATION"
+ ],
+ "requiredTestCoverage": {
+  "determinism": "test_binding_is_complete_deterministic_and_layered",
+  "changedSource": "test_changed_source_evidence_changes_source_digest_and_binding",
+  "changedFeatures": "test_changed_feature_values_change_feature_digest",
+  "changedSchemaOrTransformation": "test_changed_schema_or_transformation_changes_binding",
+  "invalidOrContradictoryDigest": "test_invalid_or_contradictory_binding_refused (6 cases)",
+  "matchingCallerClaim": "test_matching_caller_claim_is_accepted",
+  "missingBinding": "test_missing_mandatory_binding_refused",
+  "crossTenant": "test_cross_tenant_evidence_references_not_visible",
+  "projection": "test_projection_distinguishes_evidence_and_feature_digests",
+  "unscoredUnit": "test_unscored_unit_binds_without_feature_digest",
+  "nlpAndLlmInputDigest": "test_nlp_and_llm_projection_input_digest"
+ },
+ "tests": {
+  "ids": [
+   "tests/f02/test_f02_01_ml_binding.py::test_binding_is_complete_deterministic_and_layered",
+   "tests/f02/test_f02_01_ml_binding.py::test_changed_feature_values_change_feature_digest",
+   "tests/f02/test_f02_01_ml_binding.py::test_changed_schema_or_transformation_changes_binding",
+   "tests/f02/test_f02_01_ml_binding.py::test_changed_source_evidence_changes_source_digest_and_binding",
+   "tests/f02/test_f02_01_ml_binding.py::test_cross_tenant_evidence_references_not_visible",
+   "tests/f02/test_f02_01_ml_binding.py::test_invalid_or_contradictory_binding_refused[bytes_mismatch-EVIDENCE_BYTES_MISMATCH]",
+   "tests/f02/test_f02_01_ml_binding.py::test_invalid_or_contradictory_binding_refused[contradictory_claim-CONTRADICTORY_EVIDENCE_DIGEST]",
+   "tests/f02/test_f02_01_ml_binding.py::test_invalid_or_contradictory_binding_refused[invalid_record_digest-INVALID_EVIDENCE_DIGEST]",
+   "tests/f02/test_f02_01_ml_binding.py::test_invalid_or_contradictory_binding_refused[record_missing-EVIDENCE_BINDING_MISSING]",
+   "tests/f02/test_f02_01_ml_binding.py::test_invalid_or_contradictory_binding_refused[unit_not_derived-UNIT_DERIVATION_MISMATCH]",
+   "tests/f02/test_f02_01_ml_binding.py::test_invalid_or_contradictory_binding_refused[unknown_derivation-UNSUPPORTED_UNIT_DERIVATION]",
+   "tests/f02/test_f02_01_ml_binding.py::test_matching_caller_claim_is_accepted",
+   "tests/f02/test_f02_01_ml_binding.py::test_missing_mandatory_binding_refused",
+   "tests/f02/test_f02_01_ml_binding.py::test_nlp_and_llm_projection_input_digest",
+   "tests/f02/test_f02_01_ml_binding.py::test_projection_distinguishes_evidence_and_feature_digests",
+   "tests/f02/test_f02_01_ml_binding.py::test_unscored_unit_binds_without_feature_digest"
+  ],
+  "passed": 16,
+  "total": 16
+ },
+ "projection": {
+  "inputDigestKind": {
+   "ML": "ML_EVIDENCE_BINDING (bindingDigest) or ML_JOB_INPUT_UNBOUND",
+   "NLP": "EVIDENCE_BYTES",
+   "LLM": "QUERY_TEXT"
+  },
+  "evidenceBinding": "summary for the frontend: sourceEvidence, featureDigest with label 'Derived features - not the evidence digest', unitDerivationVerified, modelId/version"
+ },
+ "compatibility": {
+  "defaultMode": "MLService(require_evidence_binding=False): without vault records the result is labelled NOT_BOUND_NO_VAULT_RECORDS / ML_JOB_INPUT_UNBOUND (published behaviour, explicitly labelled).",
+  "productSetting": "Master Engineering should construct MLService(require_evidence_binding=True) for product routes.",
+  "exp10Rerun": "EXP-10 on the candidate equals EXP-10 on the unmodified baseline code in this environment for every metric, threshold and digest (only timing and a 1e-16 JSON-vs-sklearn difference vary). The published file differs from both in the last bit of the RANDOM_FOREST threshold (environment), so policy/bundle digests of that family differ from the published values; the published results are not modified."
+ },
+ "families": {
+  "count": 3,
+  "names": [
+   "LOGISTIC_REGRESSION",
+   "ISOLATION_FOREST",
+   "RANDOM_FOREST"
+  ],
+  "historicalInstances": 6,
+  "conditions": [
+   "N_no_drift",
+   "D_drift"
+  ]
+ },
+ "evidence": [
+  "evidence/12_exp10_rerun.json",
+  "evidence/12b_exp10_baseline_code_rerun.json"
+ ]
+}

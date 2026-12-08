@@ -1,0 +1,1256 @@
+{
+ "schema": "veritrace.f02-01.nlp_resource_results.v1",
+ "baselineCommit": "fa9b4ca1e85147b1796544dba7e382bcf40bc266",
+ "branch": "feature/veritrace-f02-resource-safety",
+ "committed": false,
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memTotalKiB": 8216312,
+  "machine": "x86_64"
+ },
+ "evidenceClass": "LABORATORY_SYNTHETIC",
+ "generatedUtc": "2026-12-08",
+ "status": "BOUNDED_IN_ISOLATED_WORKER_LABORATORY_PROVISIONAL_LIMITS; RL-08 NOT MET (per-process limiter)",
+ "implementation": {
+  "files": [
+   "product/src/veritrace_ai/nlp/limits.py",
+   "product/src/veritrace_ai/nlp/worker.py",
+   "product/src/veritrace_ai/nlp/service.py (modified)"
+  ],
+  "entryPoint": "veritrace_ai.nlp.worker.NLPWorkerGateway.extract(ctx, evidence=, content=, protected_checks=, cancel=)",
+  "order": [
+   "authorization and evidence grant (parent)",
+   "R1 byte admission before decode (parent, no spawn)",
+   "OS-enforcement probe (fail closed: NLP_RESOURCE_ENFORCEMENT_UNAVAILABLE)",
+   "R6/R7 admission (bounded queue, per-tenant concurrency; refusal = HTTP 429, one DENIED audit event)",
+   "fresh `python -I -B` worker, own session/process group, RLIMIT_AS/CPU/FSIZE/NOFILE/CORE set before exec, private 0700 work dir",
+   "worker: R1 again, decode, BOM, decoded-character bound, R2 unbroken policy, B02 per chunk with R5 and output accounting per chunk",
+   "parent: wall clock enforced by polling wait4 and killpg(SIGKILL); cancellation the same way",
+   "parent: re-validates tenant, requester, evidence, validate_result and exactly one audit event; work dir removed in finally"
+  ],
+  "notCooperative": "R3 and R4 are enforced by the parent process and the kernel (setrlimit), not by checks inside B02."
+ },
+ "limits": {
+  "max_input_bytes": 262144,
+  "max_decoded_chars": 262144,
+  "max_unbroken_run_chars": 2000,
+  "unbroken_policy": "SEGMENT",
+  "max_job_seconds": 60.0,
+  "max_worker_bytes": 805306368,
+  "max_worker_cpu_seconds": 90,
+  "max_mentions": 20000,
+  "max_relations": 20000,
+  "max_cues_per_assertion": 256,
+  "max_output_bytes": 33554432,
+  "max_concurrent_workers": 2,
+  "max_queue_depth": 4,
+  "max_queue_wait_seconds": 30.0,
+  "max_tenant_concurrent_jobs": 1,
+  "limiter_scope": "PER_PROCESS",
+  "approval": "LABORATORY_PROVISIONAL_NOT_APPROVED"
+ },
+ "limitsApproval": "LABORATORY_PROVISIONAL_NOT_APPROVED (laboratory threshold experimentation only; production budgets need F04 and developer approval)",
+ "enforcementProbe": {
+  "enforced": true,
+  "mechanism": "setrlimit(RLIMIT_AS, RLIMIT_CPU, RLIMIT_FSIZE, RLIMIT_NOFILE, RLIMIT_CORE) in the forked child; probe exit 3",
+  "platform": "linux"
+ },
+ "exposureReadiness": {
+  "singleProcessExposureReady": true,
+  "multiProcessExposureReady": false,
+  "reason": "RL-08: the R6/R7 limiter is per process; N API processes would admit N times the limits. A shared limiter (F04 design) is required before more than one process serves NLP. Limits are not approved."
+ },
+ "requirements": {
+  "R1": {
+   "status": "IMPLEMENTED",
+   "where": "gateway before decode and before spawn; again in the service before decode"
+  },
+  "R2": {
+   "status": "IMPLEMENTED",
+   "policy": "SEGMENT (published behaviour) by default; REFUSE selectable; the choice is a policy decision"
+  },
+  "R3": {
+   "status": "IMPLEMENTED",
+   "where": "parent wall clock + killpg SIGKILL; RLIMIT_CPU as a second bound"
+  },
+  "R4": {
+   "status": "IMPLEMENTED",
+   "where": "RLIMIT_AS in the worker; probe proves enforcement or the gateway fails closed"
+  },
+  "R5": {
+   "status": "IMPLEMENTED",
+   "where": "per chunk during B02 assembly and per finding; refusal NLP_ENTITY_LIMIT; no truncation"
+  },
+  "R6": {
+   "status": "IMPLEMENTED_IN_PROCESS",
+   "detail": "NLP never runs in the caller process; bounded semaphore of workers and bounded queue with wait timeout. Waiting jobs are not persisted as SM-12 QUEUED: that needs vt.work leases (Master Engineering)."
+  },
+  "R7": {
+   "status": "PARTIAL",
+   "detail": "per-tenant concurrent-job quota and global queue depth implemented per process (429 NLP_TENANT_QUOTA / NLP_QUEUE_FULL). Not implemented: per-tenant queue depth, per-tenant byte budget per time window, shared (distributed) limiter."
+  },
+  "R8": {
+   "status": "IMPLEMENTED",
+   "detail": "one sanitized audit event per refusal (reason codes, sizes, job id, no text) and a per-process refusal counter (NLPWorkerGateway.metrics()); export to a metrics backend is a Master Engineering item"
+  },
+  "R9": {
+   "status": "IMPLEMENTED",
+   "detail": "single code path for every caller; RAG imports nothing from the NLP package (test_r9_rag_has_no_nlp_bypass)"
+  }
+ },
+ "regression": [
+  {
+   "id": "RL-01",
+   "tests": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl01_oversize_refused_before_decode_and_b02"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": true,
+   "observed": "R1+1 byte: FAILED NLP_INPUT_TOO_LARGE; decode and B02 never reached (spy); gateway spawns no worker"
+  },
+  {
+   "id": "RL-02",
+   "tests": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl02_input_exactly_at_limit_is_processed"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": true,
+   "observed": "exactly R1 bytes processed (RESULT_READY)"
+  },
+  {
+   "id": "RL-03",
+   "tests": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl03_unbroken_text_refused_or_segmented_within_limits"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": true,
+   "observed": "1.9 MB unbroken text refused at admission (R1); within R1, SEGMENT and REFUSE policies both bounded"
+  },
+  {
+   "id": "RL-04",
+   "tests": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl04_wall_clock_kill_and_recovery"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": true,
+   "observed": "1 s test wall clock: process group SIGKILL, FAILED NLP_PROCESSING_TIME_LIMIT, no findings, no leftover process or directory, next job succeeds"
+  },
+  {
+   "id": "RL-05",
+   "tests": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl05_memory_limit_and_recovery"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": true,
+   "observed": "160 MiB test address-space limit: FAILED NLP_MEMORY_LIMIT, next job succeeds"
+  },
+  {
+   "id": "RL-06",
+   "tests": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw0-mentions]",
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw1-relations]",
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw2-cues]"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": true,
+   "observed": "mentions, relations and cues over limit: FAILED NLP_ENTITY_LIMIT, no truncation"
+  },
+  {
+   "id": "RL-07",
+   "tests": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl07_tenant_quota_refuses_a_while_b_is_served"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": true,
+   "observed": "tenant A at quota: NLPAdmissionRefused (HTTP 429, NLP_TENANT_QUOTA) while tenant B is served"
+  },
+  {
+   "id": "RL-08",
+   "tests": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl08_shared_limiter_not_claimed"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": false,
+   "observed": "NOT MET: the limiter is per process; the test asserts that multi-process readiness is reported false"
+  },
+  {
+   "id": "RL-09",
+   "tests": [
+    "tests/f02/test_f02_01_nlp_resource.py::test_rl09_each_refusal_audits_once_without_text"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": true,
+   "observed": "exactly one sanitized audit event per refusal, no document text; R8 refusal metric counted per reason"
+  },
+  {
+   "id": "RL-10",
+   "tests": [
+    "tests/f02/test_f02_nlp.py::test_long_unbroken_text_is_segmented_and_bounded",
+    "tests/f02/test_f02_nlp.py::test_segmentation_preserves_mention_spans_on_unbroken_text"
+   ],
+   "result": "TEST_PASSED",
+   "requirementMet": true,
+   "observed": "test_long_unbroken_text_is_segmented_and_bounded and test_segmentation_preserves_mention_spans_on_unbroken_text pass unchanged"
+  }
+ ],
+ "newTests": {
+  "ids": [
+   "tests/f02/test_f02_01_nlp_resource.py::test_adversarial_inputs_bounded[malformed_utf8]",
+   "tests/f02/test_f02_01_nlp_resource.py::test_adversarial_inputs_bounded[many_tokens]",
+   "tests/f02/test_f02_01_nlp_resource.py::test_adversarial_inputs_bounded[repeated_pattern]",
+   "tests/f02/test_f02_01_nlp_resource.py::test_adversarial_inputs_bounded[unicode_heavy]",
+   "tests/f02/test_f02_01_nlp_resource.py::test_cleanup_after_success_refusal_and_cancellation",
+   "tests/f02/test_f02_01_nlp_resource.py::test_concurrent_requests_bounded_queue",
+   "tests/f02/test_f02_01_nlp_resource.py::test_decoded_text_limit",
+   "tests/f02/test_f02_01_nlp_resource.py::test_digest_mismatch_and_authorization_checked_in_parent",
+   "tests/f02/test_f02_01_nlp_resource.py::test_fail_closed_when_os_limits_are_not_enforced",
+   "tests/f02/test_f02_01_nlp_resource.py::test_inconsistent_worker_output_is_rejected",
+   "tests/f02/test_f02_01_nlp_resource.py::test_limits_are_provisional_validated_and_configurable",
+   "tests/f02/test_f02_01_nlp_resource.py::test_output_limit_during_finding_assembly",
+   "tests/f02/test_f02_01_nlp_resource.py::test_r9_rag_has_no_nlp_bypass",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl01_oversize_refused_before_decode_and_b02",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl02_input_exactly_at_limit_is_processed",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl03_unbroken_text_refused_or_segmented_within_limits",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl04_wall_clock_kill_and_recovery",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl05_memory_limit_and_recovery",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw0-mentions]",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw1-relations]",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw2-cues]",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl07_tenant_quota_refuses_a_while_b_is_served",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl08_shared_limiter_not_claimed",
+   "tests/f02/test_f02_01_nlp_resource.py::test_rl09_each_refusal_audits_once_without_text",
+   "tests/f02/test_f02_01_nlp_resource.py::test_worker_digest_mismatch_extracts_nothing"
+  ],
+  "passed": 25,
+  "total": 25
+ },
+ "measurements": {
+  "method": "Each workload in a fresh child process. Before: published F02 NLPService (fa9b4ca) under a 3 GiB safety cap and 180 s, which protect the shared workspace and are not part of the published code. After: NLPWorkerGateway with LAB_PROVISIONAL limits. Peak memory = ru_maxrss from wait4. Elapsed includes interpreter start-up.",
+  "beforeAfter": [
+   {
+    "workload": "prose",
+    "inputBytes": 10000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 442,
+     "elapsedSeconds": 0.253,
+     "peakRssMiB": 26.8
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 442,
+     "elapsedSeconds": 0.316,
+     "workerPeakRssMiB": 25.2,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "prose",
+    "inputBytes": 100000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 4413,
+     "elapsedSeconds": 0.805,
+     "peakRssMiB": 62.6
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 4413,
+     "elapsedSeconds": 0.968,
+     "workerPeakRssMiB": 57.3,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "prose",
+    "inputBytes": 262144,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 11566,
+     "elapsedSeconds": 1.659,
+     "peakRssMiB": 111.5
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 11566,
+     "elapsedSeconds": 2.562,
+     "workerPeakRssMiB": 123.1,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "prose",
+    "inputBytes": 262145,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 11566,
+     "elapsedSeconds": 1.761,
+     "peakRssMiB": 111.8
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.03,
+     "workerPeakRssMiB": null,
+     "workerSpawned": false,
+     "workerTermination": null
+    }
+   },
+   {
+    "workload": "prose",
+    "inputBytes": 500000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 22058,
+     "elapsedSeconds": 3.064,
+     "peakRssMiB": 192.2
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.001,
+     "workerPeakRssMiB": null,
+     "workerSpawned": false,
+     "workerTermination": null
+    }
+   },
+   {
+    "workload": "prose",
+    "inputBytes": 1900000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 83823,
+     "elapsedSeconds": 13.624,
+     "peakRssMiB": 669.2
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.002,
+     "workerPeakRssMiB": null,
+     "workerSpawned": false,
+     "workerTermination": null
+    }
+   },
+   {
+    "workload": "unbroken",
+    "inputBytes": 10000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 531,
+     "elapsedSeconds": 1.009,
+     "peakRssMiB": 43.9
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 531,
+     "elapsedSeconds": 1.036,
+     "workerPeakRssMiB": 75.1,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "unbroken",
+    "inputBytes": 100000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "NO_SUPPORTED_ENTITIES_FOUND",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 5306,
+     "elapsedSeconds": 7.806,
+     "peakRssMiB": 231.7
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_OUTPUT_LIMIT"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 6.533,
+     "workerPeakRssMiB": 105.2,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "unbroken",
+    "inputBytes": 262144,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 13912,
+     "elapsedSeconds": 21.589,
+     "peakRssMiB": 515.4
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_OUTPUT_LIMIT"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 7.463,
+     "workerPeakRssMiB": 128.6,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "unbroken",
+    "inputBytes": 262145,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 13912,
+     "elapsedSeconds": 22.414,
+     "peakRssMiB": 515.4
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.001,
+     "workerPeakRssMiB": null,
+     "workerSpawned": false,
+     "workerTermination": null
+    }
+   },
+   {
+    "workload": "unbroken",
+    "inputBytes": 500000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 26531,
+     "elapsedSeconds": 41.68,
+     "peakRssMiB": 964.4
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.001,
+     "workerPeakRssMiB": null,
+     "workerSpawned": false,
+     "workerTermination": null
+    }
+   },
+   {
+    "workload": "unbroken",
+    "inputBytes": 1900000,
+    "before": {
+     "status": "SAFETY_CAP_REACHED",
+     "reasonCodes": [],
+     "findings": null,
+     "elapsedSeconds": 141.905,
+     "peakRssMiB": 2734.6
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.003,
+     "workerPeakRssMiB": null,
+     "workerSpawned": false,
+     "workerTermination": null
+    }
+   },
+   {
+    "workload": "unicode_unbroken",
+    "inputBytes": 10000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 449,
+     "elapsedSeconds": 0.906,
+     "peakRssMiB": 24.7
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 449,
+     "elapsedSeconds": 0.874,
+     "workerPeakRssMiB": 80.1,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "unicode_unbroken",
+    "inputBytes": 100000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 4494,
+     "elapsedSeconds": 8.246,
+     "peakRssMiB": 52.4
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 4494,
+     "elapsedSeconds": 8.324,
+     "workerPeakRssMiB": 79.5,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "unicode_unbroken",
+    "inputBytes": 262144,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 11781,
+     "elapsedSeconds": 19.896,
+     "peakRssMiB": 111.6
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 11781,
+     "elapsedSeconds": 22.433,
+     "workerPeakRssMiB": 111.0,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "unicode_unbroken",
+    "inputBytes": 262145,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 11781,
+     "elapsedSeconds": 20.809,
+     "peakRssMiB": 111.6
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.001,
+     "workerPeakRssMiB": null,
+     "workerSpawned": false,
+     "workerTermination": null
+    }
+   },
+   {
+    "workload": "unicode_unbroken",
+    "inputBytes": 500000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 22471,
+     "elapsedSeconds": 40.446,
+     "peakRssMiB": 173.9
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.001,
+     "workerPeakRssMiB": null,
+     "workerSpawned": false,
+     "workerTermination": null
+    }
+   },
+   {
+    "workload": "unicode_unbroken",
+    "inputBytes": 1900000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 85393,
+     "elapsedSeconds": 152.935,
+     "peakRssMiB": 603.3
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.002,
+     "workerPeakRssMiB": null,
+     "workerSpawned": false,
+     "workerTermination": null
+    }
+   },
+   {
+    "workload": "many_tokens",
+    "inputBytes": 100000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "NO_SUPPORTED_ENTITIES_FOUND",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.202,
+     "peakRssMiB": 22.1
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "NO_SUPPORTED_ENTITIES_FOUND",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.234,
+     "workerPeakRssMiB": 21.3,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "many_tokens",
+    "inputBytes": 262144,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "NO_SUPPORTED_ENTITIES_FOUND",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.253,
+     "peakRssMiB": 23.1
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "NO_SUPPORTED_ENTITIES_FOUND",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 0.268,
+     "workerPeakRssMiB": 22.8,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "repeated_pattern",
+    "inputBytes": 100000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "NO_SUPPORTED_ENTITIES_FOUND",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 6666,
+     "elapsedSeconds": 9.748,
+     "peakRssMiB": 68.5
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "NO_SUPPORTED_ENTITIES_FOUND",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 6666,
+     "elapsedSeconds": 10.141,
+     "workerPeakRssMiB": 67.7,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "repeated_pattern",
+    "inputBytes": 262144,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 17476,
+     "elapsedSeconds": 24.349,
+     "peakRssMiB": 144.1
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_OUTPUT_LIMIT"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 23.305,
+     "workerPeakRssMiB": 78.5,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "entity_dense",
+    "inputBytes": 100000,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 9589,
+     "elapsedSeconds": 12.864,
+     "peakRssMiB": 96.3
+    },
+    "after": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 9589,
+     "elapsedSeconds": 13.934,
+     "workerPeakRssMiB": 85.7,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   },
+   {
+    "workload": "entity_dense",
+    "inputBytes": 262144,
+    "before": {
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "LONG_UNBROKEN_TEXT_SEGMENTED",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 25137,
+     "elapsedSeconds": 35.888,
+     "peakRssMiB": 191.1
+    },
+    "after": {
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_ENTITY_LIMIT"
+     ],
+     "findings": 0,
+     "elapsedSeconds": 24.06,
+     "workerPeakRssMiB": 68.5,
+     "workerSpawned": true,
+     "workerTermination": "EXITED"
+    }
+   }
+  ],
+  "summary": {
+   "maxAdmittedWorkerPeakRssMiB": 128.6,
+   "maxAdmittedElapsedSeconds": 24.06,
+   "maxBeforePeakRssMiB": 2734.6,
+   "maxBeforeElapsedSeconds": 152.935,
+   "admissionRefusalLatencyMaxSeconds": 0.03,
+   "beforeSafetyCapReached": [
+    "unbroken 1900000"
+   ]
+  },
+  "functionalConsequences": {
+   "note": "Inputs that the published code processed and the bounded gateway refuses (explicit FAILED with a reason, never truncated). This is the cost of the laboratory limits and must be weighed when budgets are approved.",
+   "cases": [
+    {
+     "workload": "prose",
+     "inputBytes": 262145,
+     "beforeFindings": 11566,
+     "afterReason": [
+      "NLP_INPUT_TOO_LARGE"
+     ]
+    },
+    {
+     "workload": "prose",
+     "inputBytes": 500000,
+     "beforeFindings": 22058,
+     "afterReason": [
+      "NLP_INPUT_TOO_LARGE"
+     ]
+    },
+    {
+     "workload": "prose",
+     "inputBytes": 1900000,
+     "beforeFindings": 83823,
+     "afterReason": [
+      "NLP_INPUT_TOO_LARGE"
+     ]
+    },
+    {
+     "workload": "unbroken",
+     "inputBytes": 100000,
+     "beforeFindings": 5306,
+     "afterReason": [
+      "NLP_OUTPUT_LIMIT"
+     ]
+    },
+    {
+     "workload": "unbroken",
+     "inputBytes": 262144,
+     "beforeFindings": 13912,
+     "afterReason": [
+      "NLP_OUTPUT_LIMIT"
+     ]
+    },
+    {
+     "workload": "unbroken",
+     "inputBytes": 262145,
+     "beforeFindings": 13912,
+     "afterReason": [
+      "NLP_INPUT_TOO_LARGE"
+     ]
+    },
+    {
+     "workload": "unbroken",
+     "inputBytes": 500000,
+     "beforeFindings": 26531,
+     "afterReason": [
+      "NLP_INPUT_TOO_LARGE"
+     ]
+    },
+    {
+     "workload": "unicode_unbroken",
+     "inputBytes": 262145,
+     "beforeFindings": 11781,
+     "afterReason": [
+      "NLP_INPUT_TOO_LARGE"
+     ]
+    },
+    {
+     "workload": "unicode_unbroken",
+     "inputBytes": 500000,
+     "beforeFindings": 22471,
+     "afterReason": [
+      "NLP_INPUT_TOO_LARGE"
+     ]
+    },
+    {
+     "workload": "unicode_unbroken",
+     "inputBytes": 1900000,
+     "beforeFindings": 85393,
+     "afterReason": [
+      "NLP_INPUT_TOO_LARGE"
+     ]
+    },
+    {
+     "workload": "repeated_pattern",
+     "inputBytes": 262144,
+     "beforeFindings": 17476,
+     "afterReason": [
+      "NLP_OUTPUT_LIMIT"
+     ]
+    },
+    {
+     "workload": "entity_dense",
+     "inputBytes": 262144,
+     "beforeFindings": 25137,
+     "afterReason": [
+      "NLP_ENTITY_LIMIT"
+     ]
+    }
+   ]
+  },
+  "operating": {
+   "rows": [
+    {
+     "case": "malformed_utf8",
+     "bytes": 33,
+     "elapsedSeconds": 0.196,
+     "status": "FAILED",
+     "reasonCodes": [
+      "UNSUPPORTED_ENCODING"
+     ],
+     "findings": 0,
+     "workerPeakRssMiB": 20.6,
+     "workerSeconds": 0.123,
+     "termination": "EXITED",
+     "spawned": true
+    },
+    {
+     "case": "boundary_at_R1_prose",
+     "bytes": 262144,
+     "elapsedSeconds": 2.167,
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "PROCESSED_IN_BOUNDED_CHUNKS",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 10281,
+     "workerPeakRssMiB": 94.7,
+     "workerSeconds": 1.902,
+     "termination": "EXITED",
+     "spawned": true
+    },
+    {
+     "case": "boundary_R1_plus_1_prose",
+     "bytes": 262145,
+     "elapsedSeconds": 0.037,
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "workerPeakRssMiB": null,
+     "workerSeconds": null,
+     "termination": null,
+     "spawned": false
+    },
+    {
+     "case": "oversized_16MiB",
+     "bytes": 16777216,
+     "elapsedSeconds": 0.03,
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_INPUT_TOO_LARGE"
+     ],
+     "findings": 0,
+     "workerPeakRssMiB": null,
+     "workerSeconds": null,
+     "termination": null,
+     "spawned": false
+    },
+    {
+     "case": "forced_wall_clock_kill_1s",
+     "bytes": 262144,
+     "elapsedSeconds": 1.083,
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_PROCESSING_TIME_LIMIT"
+     ],
+     "findings": 0,
+     "workerPeakRssMiB": 58.6,
+     "workerSeconds": 1.014,
+     "termination": "KILLED_WALL_CLOCK",
+     "spawned": true
+    },
+    {
+     "case": "recovery_after_kill",
+     "bytes": 10000,
+     "elapsedSeconds": 0.198,
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 393,
+     "workerPeakRssMiB": 58.6,
+     "workerSeconds": 0.186,
+     "termination": "EXITED",
+     "spawned": true
+    },
+    {
+     "case": "forced_memory_limit_160MiB",
+     "bytes": 262144,
+     "elapsedSeconds": 8.268,
+     "status": "FAILED",
+     "reasonCodes": [
+      "NLP_MEMORY_LIMIT"
+     ],
+     "findings": 0,
+     "workerPeakRssMiB": 136.2,
+     "workerSeconds": 8.179,
+     "termination": "EXITED",
+     "spawned": true
+    },
+    {
+     "case": "recovery_after_memory_limit",
+     "bytes": 10000,
+     "elapsedSeconds": 0.217,
+     "status": "RESULT_READY",
+     "reasonCodes": [
+      "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+      "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+     ],
+     "findings": 393,
+     "workerPeakRssMiB": 59.1,
+     "workerSeconds": 0.205,
+     "termination": "EXITED",
+     "spawned": true
+    },
+    {
+     "case": "cancellation_after_0.5s",
+     "bytes": 200000,
+     "elapsedSeconds": 0.514,
+     "status": "CANCELLED",
+     "reasonCodes": [
+      "CANCELLED_BY_REQUEST"
+     ],
+     "findings": 0,
+     "workerPeakRssMiB": 59.6,
+     "workerSeconds": 0.511,
+     "termination": "KILLED_CANCELLED",
+     "spawned": true
+    }
+   ],
+   "concurrency": {
+    "requests": 6,
+    "wallSeconds": 1.889,
+    "outcomes": [
+     {
+      "case": "concurrent_0_tenant-a",
+      "bytes": 100000,
+      "elapsedSeconds": 0.936,
+      "status": "RESULT_READY",
+      "reasonCodes": [
+       "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+       "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+      ],
+      "findings": 3923,
+      "workerPeakRssMiB": 61.1,
+      "workerSeconds": 0.795,
+      "termination": "EXITED",
+      "spawned": true
+     },
+     {
+      "case": "concurrent_1_tenant-b",
+      "bytes": 100000,
+      "elapsedSeconds": 0.996,
+      "status": "RESULT_READY",
+      "reasonCodes": [
+       "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+       "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+      ],
+      "findings": 3923,
+      "workerPeakRssMiB": 61.2,
+      "workerSeconds": 0.792,
+      "termination": "EXITED",
+      "spawned": true
+     },
+     {
+      "case": "concurrent_2_tenant-c",
+      "bytes": 100000,
+      "elapsedSeconds": 1.879,
+      "status": "RESULT_READY",
+      "reasonCodes": [
+       "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+       "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+      ],
+      "findings": 3923,
+      "workerPeakRssMiB": 114.2,
+      "workerSeconds": 0.782,
+      "termination": "EXITED",
+      "spawned": true
+     },
+     {
+      "case": "concurrent_3_tenant-a",
+      "bytes": 100000,
+      "elapsedSeconds": 0.0,
+      "status": "ADMISSION_REFUSED_429",
+      "reasonCodes": [
+       "NLP_TENANT_QUOTA"
+      ]
+     },
+     {
+      "case": "concurrent_4_tenant-b",
+      "bytes": 100000,
+      "elapsedSeconds": 0.0,
+      "status": "ADMISSION_REFUSED_429",
+      "reasonCodes": [
+       "NLP_TENANT_QUOTA"
+      ]
+     },
+     {
+      "case": "concurrent_5_tenant-c",
+      "bytes": 100000,
+      "elapsedSeconds": 0.0,
+      "status": "ADMISSION_REFUSED_429",
+      "reasonCodes": [
+       "NLP_TENANT_QUOTA"
+      ]
+     }
+    ],
+    "admitted": 3,
+    "refused429": 3,
+    "maxWorkerPeakRssMiB": 114.2
+   },
+   "cleanup": {
+    "leftoverWorkDirs": [],
+    "leftoverWorkerProcesses": []
+   },
+   "metrics": {
+    "nlpRefusalsByReason": {
+     "CANCELLED_BY_REQUEST": 1,
+     "NLP_INPUT_TOO_LARGE": 2,
+     "NLP_TENANT_QUOTA": 3
+    },
+    "scope": "PER_PROCESS"
+   }
+  }
+ },
+ "limitations": [
+  "Laboratory workloads on 2 CPUs / 8 GB; not an enterprise-scale qualification.",
+  "Limits are provisional and unapproved; the 32 MiB output bound refuses dense unbroken text above about 60 KB.",
+  "RLIMIT_AS bounds virtual address space, not RSS; a cgroup memory.max would be the stronger production control (not available in this workspace).",
+  "The limiter is per process (RL-08 not met); per-tenant byte budgets are not implemented.",
+  "Admission refusals create no job record; waiting jobs are not visible as SM-12 QUEUED."
+ ],
+ "evidence": [
+  "evidence/01_nlp_before.json",
+  "evidence/02_nlp_after.json",
+  "evidence/08_nlp_adversarial.json",
+  "evidence/09_nlp_adv_before.json",
+  "evidence/10_nlp_adv_after.json"
+ ]
+}

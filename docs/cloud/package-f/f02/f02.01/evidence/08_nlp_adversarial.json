@@ -1,0 +1,253 @@
+{
+ "schema": "veritrace.f02-01.nlp_adversarial_measurements.v1",
+ "limits": {
+  "max_input_bytes": 262144,
+  "max_decoded_chars": 262144,
+  "max_unbroken_run_chars": 2000,
+  "unbroken_policy": "SEGMENT",
+  "max_job_seconds": 60.0,
+  "max_worker_bytes": 805306368,
+  "max_worker_cpu_seconds": 90,
+  "max_mentions": 20000,
+  "max_relations": 20000,
+  "max_cues_per_assertion": 256,
+  "max_output_bytes": 33554432,
+  "max_concurrent_workers": 2,
+  "max_queue_depth": 4,
+  "max_queue_wait_seconds": 30.0,
+  "max_tenant_concurrent_jobs": 1,
+  "limiter_scope": "PER_PROCESS",
+  "approval": "LABORATORY_PROVISIONAL_NOT_APPROVED"
+ },
+ "enforcement": {
+  "enforced": true,
+  "mechanism": "setrlimit(RLIMIT_AS, RLIMIT_CPU, RLIMIT_FSIZE, RLIMIT_NOFILE, RLIMIT_CORE) in the forked child; probe exit 3",
+  "platform": "linux"
+ },
+ "rows": [
+  {
+   "case": "malformed_utf8",
+   "bytes": 33,
+   "elapsedSeconds": 0.196,
+   "status": "FAILED",
+   "reasonCodes": [
+    "UNSUPPORTED_ENCODING"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": 20.6,
+   "workerSeconds": 0.123,
+   "termination": "EXITED",
+   "spawned": true
+  },
+  {
+   "case": "boundary_at_R1_prose",
+   "bytes": 262144,
+   "elapsedSeconds": 2.167,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "PROCESSED_IN_BOUNDED_CHUNKS",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 10281,
+   "workerPeakRssMiB": 94.7,
+   "workerSeconds": 1.902,
+   "termination": "EXITED",
+   "spawned": true
+  },
+  {
+   "case": "boundary_R1_plus_1_prose",
+   "bytes": 262145,
+   "elapsedSeconds": 0.037,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "termination": null,
+   "spawned": false
+  },
+  {
+   "case": "oversized_16MiB",
+   "bytes": 16777216,
+   "elapsedSeconds": 0.03,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_INPUT_TOO_LARGE"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": null,
+   "workerSeconds": null,
+   "termination": null,
+   "spawned": false
+  },
+  {
+   "case": "forced_wall_clock_kill_1s",
+   "bytes": 262144,
+   "elapsedSeconds": 1.083,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_PROCESSING_TIME_LIMIT"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": 58.6,
+   "workerSeconds": 1.014,
+   "termination": "KILLED_WALL_CLOCK",
+   "spawned": true
+  },
+  {
+   "case": "recovery_after_kill",
+   "bytes": 10000,
+   "elapsedSeconds": 0.198,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 393,
+   "workerPeakRssMiB": 58.6,
+   "workerSeconds": 0.186,
+   "termination": "EXITED",
+   "spawned": true
+  },
+  {
+   "case": "forced_memory_limit_160MiB",
+   "bytes": 262144,
+   "elapsedSeconds": 8.268,
+   "status": "FAILED",
+   "reasonCodes": [
+    "NLP_MEMORY_LIMIT"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": 136.2,
+   "workerSeconds": 8.179,
+   "termination": "EXITED",
+   "spawned": true
+  },
+  {
+   "case": "recovery_after_memory_limit",
+   "bytes": 10000,
+   "elapsedSeconds": 0.217,
+   "status": "RESULT_READY",
+   "reasonCodes": [
+    "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+    "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+   ],
+   "findings": 393,
+   "workerPeakRssMiB": 59.1,
+   "workerSeconds": 0.205,
+   "termination": "EXITED",
+   "spawned": true
+  },
+  {
+   "case": "cancellation_after_0.5s",
+   "bytes": 200000,
+   "elapsedSeconds": 0.514,
+   "status": "CANCELLED",
+   "reasonCodes": [
+    "CANCELLED_BY_REQUEST"
+   ],
+   "findings": 0,
+   "workerPeakRssMiB": 59.6,
+   "workerSeconds": 0.511,
+   "termination": "KILLED_CANCELLED",
+   "spawned": true
+  }
+ ],
+ "concurrency": {
+  "requests": 6,
+  "wallSeconds": 1.889,
+  "outcomes": [
+   {
+    "case": "concurrent_0_tenant-a",
+    "bytes": 100000,
+    "elapsedSeconds": 0.936,
+    "status": "RESULT_READY",
+    "reasonCodes": [
+     "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+     "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+    ],
+    "findings": 3923,
+    "workerPeakRssMiB": 61.1,
+    "workerSeconds": 0.795,
+    "termination": "EXITED",
+    "spawned": true
+   },
+   {
+    "case": "concurrent_1_tenant-b",
+    "bytes": 100000,
+    "elapsedSeconds": 0.996,
+    "status": "RESULT_READY",
+    "reasonCodes": [
+     "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+     "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+    ],
+    "findings": 3923,
+    "workerPeakRssMiB": 61.2,
+    "workerSeconds": 0.792,
+    "termination": "EXITED",
+    "spawned": true
+   },
+   {
+    "case": "concurrent_2_tenant-c",
+    "bytes": 100000,
+    "elapsedSeconds": 1.879,
+    "status": "RESULT_READY",
+    "reasonCodes": [
+     "DICTIONARY_UNAVAILABLE_DETERMINISTIC_FALLBACK",
+     "STATISTICAL_MODEL_UNAVAILABLE_DETERMINISTIC_FALLBACK"
+    ],
+    "findings": 3923,
+    "workerPeakRssMiB": 114.2,
+    "workerSeconds": 0.782,
+    "termination": "EXITED",
+    "spawned": true
+   },
+   {
+    "case": "concurrent_3_tenant-a",
+    "bytes": 100000,
+    "elapsedSeconds": 0.0,
+    "status": "ADMISSION_REFUSED_429",
+    "reasonCodes": [
+     "NLP_TENANT_QUOTA"
+    ]
+   },
+   {
+    "case": "concurrent_4_tenant-b",
+    "bytes": 100000,
+    "elapsedSeconds": 0.0,
+    "status": "ADMISSION_REFUSED_429",
+    "reasonCodes": [
+     "NLP_TENANT_QUOTA"
+    ]
+   },
+   {
+    "case": "concurrent_5_tenant-c",
+    "bytes": 100000,
+    "elapsedSeconds": 0.0,
+    "status": "ADMISSION_REFUSED_429",
+    "reasonCodes": [
+     "NLP_TENANT_QUOTA"
+    ]
+   }
+  ],
+  "admitted": 3,
+  "refused429": 3,
+  "maxWorkerPeakRssMiB": 114.2
+ },
+ "cleanup": {
+  "leftoverWorkDirs": [],
+  "leftoverWorkerProcesses": []
+ },
+ "metrics": {
+  "nlpRefusalsByReason": {
+   "CANCELLED_BY_REQUEST": 1,
+   "NLP_INPUT_TOO_LARGE": 2,
+   "NLP_TENANT_QUOTA": 3
+  },
+  "scope": "PER_PROCESS"
+ },
+ "laboratoryOnly": true
+}

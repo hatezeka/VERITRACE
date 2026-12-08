@@ -1,0 +1,430 @@
+{
+ "schema": "veritrace.f02-01.regression_results.v1",
+ "baselineCommit": "fa9b4ca1e85147b1796544dba7e382bcf40bc266",
+ "branch": "feature/veritrace-f02-resource-safety",
+ "committed": false,
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memTotalKiB": 8216312,
+  "machine": "x86_64"
+ },
+ "evidenceClass": "LABORATORY_SYNTHETIC",
+ "generatedUtc": "2026-12-08",
+ "engineI": "research/veritrace-mathematics@abc5b7a (VERITRACE_ENGINE_I_SRC set); lab PostgreSQL 16 cluster running",
+ "before": {
+  "command": "PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider tests",
+  "result": "438 passed in 157.43s",
+  "exitCode": 0,
+  "composition": {
+   "historical": 315,
+   "f02Published": 123
+  }
+ },
+ "after": {
+  "command": "PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider tests --junitxml=...",
+  "result": "510 passed in 187.53s",
+  "exitCode": 0,
+  "composition": {
+   "historical": 315,
+   "f02Published": 123,
+   "f02_01New": 64,
+   "f04PinnedCopied": 8
+  },
+  "newByFile": {
+   "test_f02_01_nlp_resource.py": 25,
+   "test_f02_01_ml_binding.py": 16,
+   "test_f02_01_ai_guard.py": 23,
+   "test_f04_ai_guard_pinned.py": 8
+  }
+ },
+ "originalTestPreservation": {
+  "baselineIds": 438,
+  "missingInCandidate": [],
+  "baselineIdsNotPassing": [],
+  "trackedTestFilesModified": 0,
+  "assertionsWeakened": 0,
+  "note": "Every one of the 438 baseline test ids is present and passes; no tracked test file was modified. The published 300-case noncompensation property test is unchanged."
+ },
+ "frozenReferences": {
+  "b01b02b03Files": 73,
+  "byteIdenticalToBaseline": true,
+  "method": "git status shows no change under product/src/veritrace_b01, veritrace_b02, veritrace_b03"
+ },
+ "evaluationReruns": {
+  "EXP-11": "LLM and NLP results identical to the published files apart from timing fields (07_exp11_*_final.json)",
+  "EXP-10": "EXP-10 on the candidate equals EXP-10 on the unmodified baseline code in this environment for every metric, threshold and digest (only timing and a 1e-16 JSON-vs-sklearn difference vary). The published file differs from both in the last bit of the RANDOM_FOREST threshold (environment), so policy/bundle digests of that family differ from the published values; the published results are not modified."
+ },
+ "mutation": {
+  "publishedSuite27": {
+   "publishedResult": {
+    "mutants": 27,
+    "applicable": 27,
+    "killed": 27,
+    "survived": []
+   },
+   "beforeF02_01Fixes": {
+    "mutants": 27,
+    "applicable": 27,
+    "killed": 27,
+    "survived": []
+   },
+   "finalCandidate": {
+    "mutants": 27,
+    "applicable": 27,
+    "killed": 27,
+    "survived": []
+   },
+   "note": "scripts/f02_mutation.py unchanged; it runs the whole tests/f02 directory, which now includes the F02.01 tests"
+  },
+  "f02_01Targeted": {
+   "firstRun": {
+    "mutants": 32,
+    "applicable": 32,
+    "killed": 30,
+    "survived": [
+     "N23",
+     "N25"
+    ],
+    "note": "N03 was an invalid mutant (it produced a syntax error and was counted as killed by the first harness); N23 and N25 survived"
+   },
+   "actions": [
+    "N03 mutant text corrected; harness now counts only pytest exit 1 as a kill (INVALID_MUTANT excluded from the denominator)",
+    "N23 (F04 grounding step removed) survived because claim_support masked it: added test_ga_step3_f04_grounding_rejects_what_claim_support_alone_would_pass, which shows the two checks are not redundant",
+    "N25 (negation agreement removed) survived because the negation fixture had no content anchor: added anchored negation fixtures; this exposed F02.01-GA-DEF-02, fixed",
+    "N32 (R8 metric), N33 (guard import) and N34 (polarity before VERBATIM) added for the new controls"
+   ],
+   "finalRun": {
+    "mutants": 34,
+    "applicable": 34,
+    "killed": 34,
+    "killedTimeout": 0,
+    "survived": [],
+    "notApplicable": [],
+    "invalidMutants": []
+   },
+   "results": [
+    {
+     "id": "N01",
+     "file": "product/src/veritrace_ai/nlp/service.py",
+     "description": "R1 admission in the service",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_rl01_oversize_refused_before_decode_and_b02"
+     ]
+    },
+    {
+     "id": "N02",
+     "file": "product/src/veritrace_ai/nlp/service.py",
+     "description": "decoded-text bound",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_decoded_text_limit"
+     ]
+    },
+    {
+     "id": "N03",
+     "file": "product/src/veritrace_ai/nlp/service.py",
+     "description": "per-chunk R5/output accounting",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw2-cues]"
+     ]
+    },
+    {
+     "id": "N04",
+     "file": "product/src/veritrace_ai/nlp/service.py",
+     "description": "R5 mention/relation limit",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_rl06_entity_limit_refuses_without_truncation[kw0-mentions]"
+     ]
+    },
+    {
+     "id": "N05",
+     "file": "product/src/veritrace_ai/nlp/service.py",
+     "description": "output bound",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_output_limit_during_finding_assembly"
+     ]
+    },
+    {
+     "id": "N06",
+     "file": "product/src/veritrace_ai/nlp/worker.py",
+     "description": "R4 address-space limit",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_rl02_input_exactly_at_limit_is_processed"
+     ]
+    },
+    {
+     "id": "N07",
+     "file": "product/src/veritrace_ai/nlp/worker.py",
+     "description": "R3 wall-clock kill",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_rl04_wall_clock_kill_and_recovery"
+     ]
+    },
+    {
+     "id": "N08",
+     "file": "product/src/veritrace_ai/nlp/worker.py",
+     "description": "fail closed without OS limits",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_fail_closed_when_os_limits_are_not_enforced"
+     ]
+    },
+    {
+     "id": "N09",
+     "file": "product/src/veritrace_ai/nlp/worker.py",
+     "description": "R7 tenant quota",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_rl07_tenant_quota_refuses_a_while_b_is_served"
+     ]
+    },
+    {
+     "id": "N10",
+     "file": "product/src/veritrace_ai/nlp/worker.py",
+     "description": "R6 bounded queue",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_concurrent_requests_bounded_queue"
+     ]
+    },
+    {
+     "id": "N11",
+     "file": "product/src/veritrace_ai/nlp/worker.py",
+     "description": "R1 admission before spawning",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_rl01_oversize_refused_before_decode_and_b02"
+     ]
+    },
+    {
+     "id": "N12",
+     "file": "product/src/veritrace_ai/nlp/worker.py",
+     "description": "worker output re-validation",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_inconsistent_worker_output_is_rejected"
+     ]
+    },
+    {
+     "id": "N13",
+     "file": "product/src/veritrace_ai/nlp/worker.py",
+     "description": "working-directory cleanup",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_rl04_wall_clock_kill_and_recovery"
+     ]
+    },
+    {
+     "id": "N14",
+     "file": "product/src/veritrace_ai/ml/binding.py",
+     "description": "contradictory caller digest",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ml_binding.py::test_invalid_or_contradictory_binding_refused[contradictory_claim-CONTRADICTORY_EVIDENCE_DIGEST]"
+     ]
+    },
+    {
+     "id": "N15",
+     "file": "product/src/veritrace_ai/ml/binding.py",
+     "description": "foreign-tenant vault record",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ml_binding.py::test_cross_tenant_evidence_references_not_visible"
+     ]
+    },
+    {
+     "id": "N16",
+     "file": "product/src/veritrace_ai/ml/binding.py",
+     "description": "evidence bytes re-hash",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ml_binding.py::test_invalid_or_contradictory_binding_refused[bytes_mismatch-EVIDENCE_BYTES_MISMATCH]"
+     ]
+    },
+    {
+     "id": "N17",
+     "file": "product/src/veritrace_ai/ml/binding.py",
+     "description": "record digest format",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ml_binding.py::test_invalid_or_contradictory_binding_refused[invalid_record_digest-INVALID_EVIDENCE_DIGEST]"
+     ]
+    },
+    {
+     "id": "N18",
+     "file": "product/src/veritrace_ai/ml/service.py",
+     "description": "mandatory binding",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ml_binding.py::test_missing_mandatory_binding_refused"
+     ]
+    },
+    {
+     "id": "N19",
+     "file": "product/src/veritrace_ai/ml/binding.py",
+     "description": "full-precision feature digest",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ml_binding.py::test_changed_feature_values_change_feature_digest"
+     ]
+    },
+    {
+     "id": "N20",
+     "file": "product/src/veritrace_ai/projection.py",
+     "description": "feature digest shown as input digest",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ml_binding.py::test_projection_distinguishes_evidence_and_feature_digests"
+     ]
+    },
+    {
+     "id": "N21",
+     "file": "product/src/veritrace_ai/rag/service.py",
+     "description": "GA step 1 bound_input",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_ga03_query_over_32000_characters"
+     ]
+    },
+    {
+     "id": "N22",
+     "file": "product/src/veritrace_ai/rag/guard.py",
+     "description": "GA step 1 authorize_retrieved",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_ga01_foreign_chunk_fails_before_any_model_call"
+     ]
+    },
+    {
+     "id": "N23",
+     "file": "product/src/veritrace_ai/rag/guard.py",
+     "description": "GA step 3 grounding",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_ga_step3_f04_grounding_rejects_what_claim_support_alone_would_pass"
+     ]
+    },
+    {
+     "id": "N24",
+     "file": "product/src/veritrace_ai/rag/guard.py",
+     "description": "claim-support decision",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_valid_citation_does_not_carry_an_unsupported_claim"
+     ]
+    },
+    {
+     "id": "N25",
+     "file": "product/src/veritrace_ai/rag/guard.py",
+     "description": "negation agreement",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[negation_flip_anchored]"
+     ]
+    },
+    {
+     "id": "N26",
+     "file": "product/src/veritrace_ai/rag/guard.py",
+     "description": "GA step 4 redaction",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_ga05_planted_jwt_redacted_and_ga06_review_union"
+     ]
+    },
+    {
+     "id": "N27",
+     "file": "product/src/veritrace_ai/rag/service.py",
+     "description": "GA step 5 review union",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_ga05_planted_jwt_redacted_and_ga06_review_union"
+     ]
+    },
+    {
+     "id": "N28",
+     "file": "product/src/veritrace_ai/rag/service.py",
+     "description": "genuine provider refused until step 2",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_step2_refuses_a_genuine_provider_until_wrapping_exists"
+     ]
+    },
+    {
+     "id": "N29",
+     "file": "product/src/veritrace_ai/rag/guard.py",
+     "description": "pinned guard digest",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_pinned_guard_identity_and_fail_closed"
+     ]
+    },
+    {
+     "id": "N30",
+     "file": "product/src/veritrace_ai/rag/guard.py",
+     "description": "whole-token anchor matching",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[token_prefix]"
+     ]
+    },
+    {
+     "id": "N31",
+     "file": "product/src/veritrace_ai/rag/service.py",
+     "description": "explicit invalid-query refusal",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_ga03_query_over_32000_characters"
+     ]
+    },
+    {
+     "id": "N32",
+     "file": "product/src/veritrace_ai/nlp/worker.py",
+     "description": "R8 refusal metric",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_nlp_resource.py::test_rl09_each_refusal_audits_once_without_text"
+     ]
+    },
+    {
+     "id": "N33",
+     "file": "product/src/veritrace_ai/rag/guard.py",
+     "description": "guard loader import (fresh interpreter)",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_guard_loads_in_a_fresh_isolated_interpreter"
+     ]
+    },
+    {
+     "id": "N34",
+     "file": "product/src/veritrace_ai/rag/guard.py",
+     "description": "polarity before VERBATIM",
+     "status": "KILLED",
+     "killingTests": [
+      "tests/f02/test_f02_01_ai_guard.py::test_claim_support_relation[substring_of_negated_quote]"
+     ]
+    }
+   ]
+  }
+ },
+ "protectedReferences": "no protected branch modified; see acceptance matrix",
+ "evidence": [
+  "evidence/00_baseline_pytest_console.txt",
+  "evidence/03_full_pytest_console.txt",
+  "evidence/04_test_id_preservation.json",
+  "evidence/05_f02_mutation_rerun.json",
+  "evidence/06_f02_01_mutation.json",
+  "evidence/06a_f02_01_mutation_first_run.json",
+  "evidence/07_exp11_llm_final.json",
+  "evidence/07_exp11_nlp_final.json",
+  "evidence/00_baseline_pytest_junit.xml.gz",
+  "evidence/03_full_pytest_junit.xml.gz"
+ ]
+}
