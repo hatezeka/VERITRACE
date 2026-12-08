@@ -1,0 +1,208 @@
+{
+  "inputs_file": "E02_MARKET_ASSUMPTIONS.json",
+  "nature": "HYPOTHETICAL. Cost-based floors and break-even counts. Not a forecast. No input is customer evidence.",
+  "scenario_definition": "Each scenario sets every parameter to its low, base or high value simultaneously. 'low' is not 'pessimistic': for cost inputs low is cheaper, for price and conversion low is worse. The list price is fixed from the base-case cost floor and only the price-side parameters (target margin, price multiple) move it.",
+  "scenarios": {
+    "base": {
+      "breakeven_customers": {
+        "managed_only": 7.9178885630498534,
+        "mssp_accounts_only": 7.776777677767777,
+        "self_hosted_only": 14.025974025974028
+      },
+      "cost_to_serve_annual": {
+        "components": {
+          "managed_hosting": 1800,
+          "onboarding_amortized": 833.3333333333334,
+          "registry_chain": 0,
+          "support": 1500.0
+        },
+        "managed": 4133.333333333334,
+        "mssp_client_tenant": 375.0,
+        "self_hosted": 2333.3333333333335
+      },
+      "fixed_cost_annual": 90000.0,
+      "hypothesis_price_annual": {
+        "managed": 15500.0,
+        "mssp_account_total": 15781.25,
+        "mssp_client_tenant": 1406.25,
+        "self_hosted": 8750.0
+      },
+      "illustrative_reachable_paid_customers_year1": {
+        "mssp_paid_H": 0.5,
+        "regulated_frame_size_E": 22,
+        "regulated_paid_H": 1.1,
+        "total_H": 1.6
+      },
+      "pilot_cost_per_pilot": 1875.0,
+      "price_floor_annual": {
+        "managed": 10333.333333333334,
+        "mssp_client_tenant": 937.5,
+        "self_hosted": 5833.333333333333
+      },
+      "rates": {
+        "day_rate": 125.0,
+        "hour_rate": 15.625
+      }
+    },
+    "high": {
+      "breakeven_customers": {
+        "managed_only": 6.413043478260868,
+        "mssp_accounts_only": 9.365079365079362,
+        "self_hosted_only": 12.291666666666664
+      },
+      "cost_to_serve_annual": {
+        "components": {
+          "managed_hosting": 4800,
+          "onboarding_amortized": 2333.3333333333335,
+          "registry_chain": 2400,
+          "support": 4200.0
+        },
+        "managed": 13733.333333333334,
+        "mssp_client_tenant": 3450.0,
+        "self_hosted": 8933.333333333334
+      },
+      "fixed_cost_annual": 177000.0,
+      "hypothesis_price_annual": {
+        "managed": 41333.33333333334,
+        "mssp_account_total": 79583.33333333334,
+        "mssp_client_tenant": 3750.0,
+        "self_hosted": 23333.333333333336
+      },
+      "illustrative_reachable_paid_customers_year1": {
+        "mssp_paid_H": 2.0,
+        "regulated_frame_size_E": 22,
+        "regulated_paid_H": 4.4,
+        "total_H": 6.4
+      },
+      "pilot_cost_per_pilot": 5250.0,
+      "price_floor_annual": {
+        "managed": 54933.333333333336,
+        "mssp_client_tenant": 13800.0,
+        "self_hosted": 35733.333333333336
+      },
+      "rates": {
+        "day_rate": 175.0,
+        "hour_rate": 21.875
+      }
+    },
+    "low": {
+      "breakeven_customers": {
+        "managed_only": 6.305931321540061,
+        "mssp_accounts_only": 8.08539026017345,
+        "self_hosted_only": 10.725663716814159
+      },
+      "cost_to_serve_annual": {
+        "components": {
+          "managed_hosting": 960,
+          "onboarding_amortized": 360.0,
+          "registry_chain": 0,
+          "support": 540.0
+        },
+        "managed": 1860.0,
+        "mssp_client_tenant": 135.0,
+        "self_hosted": 900.0
+      },
+      "fixed_cost_annual": 40400.0,
+      "hypothesis_price_annual": {
+        "managed": 8266.666666666668,
+        "mssp_account_total": 6166.666666666667,
+        "mssp_client_tenant": 750.0,
+        "self_hosted": 4666.666666666667
+      },
+      "illustrative_reachable_paid_customers_year1": {
+        "mssp_paid_H": 0.0,
+        "regulated_frame_size_E": 22,
+        "regulated_paid_H": 0.22000000000000003,
+        "total_H": 0.22000000000000003
+      },
+      "pilot_cost_per_pilot": 900.0,
+      "price_floor_annual": {
+        "managed": 3720.0,
+        "mssp_client_tenant": 270.0,
+        "self_hosted": 1800.0
+      },
+      "rates": {
+        "day_rate": 90.0,
+        "hour_rate": 11.25
+      }
+    }
+  },
+  "schema": "veritrace.e02.model-results/v1",
+  "sensitivity_self_hosted_breakeven": {
+    "base": 14.025974025974028,
+    "one_at_a_time": [
+      {
+        "breakeven_at_high": 7.346938775510205,
+        "breakeven_at_low": 25.71428571428572,
+        "high_value": 2.5,
+        "label": "H",
+        "low_value": 1.0,
+        "parameter": "H-PRICE-MULT",
+        "spread": 18.367346938775512
+      },
+      {
+        "breakeven_at_high": 21.884498480243163,
+        "breakeven_at_low": 9.75954738330976,
+        "high_value": 3500,
+        "label": "A",
+        "low_value": 1800,
+        "parameter": "A-COST-01",
+        "spread": 12.124951096933403
+      },
+      {
+        "breakeven_at_high": 7.714285714285714,
+        "breakeven_at_low": 19.28571428571429,
+        "high_value": 0.75,
+        "label": "A",
+        "low_value": 0.5,
+        "parameter": "A-MARGIN-01",
+        "spread": 11.571428571428573
+      },
+      {
+        "breakeven_at_high": 18.701298701298704,
+        "breakeven_at_low": 9.350649350649352,
+        "high_value": 3.5,
+        "label": "A",
+        "low_value": 1.5,
+        "parameter": "A-FIX-01",
+        "spread": 9.350649350649352
+      },
+      {
+        "breakeven_at_high": 22.40663900414938,
+        "breakeven_at_low": 14.025974025974028,
+        "high_value": 200,
+        "label": "A",
+        "low_value": 0,
+        "parameter": "A-INF-02",
+        "spread": 8.380664978175352
+      },
+      {
+        "breakeven_at_high": 18.305084745762713,
+        "breakeven_at_low": 12.558139534883722,
+        "high_value": 16,
+        "label": "A",
+        "low_value": 4,
+        "parameter": "A-SUP-01",
+        "spread": 5.746945210878991
+      },
+      {
+        "breakeven_at_high": 16.363636363636367,
+        "breakeven_at_low": 12.935064935064936,
+        "high_value": 30000,
+        "label": "A",
+        "low_value": 8000,
+        "parameter": "A-FIX-02",
+        "spread": 3.4285714285714306
+      },
+      {
+        "breakeven_at_high": 16.11940298507463,
+        "breakeven_at_low": 13.333333333333334,
+        "high_value": 40,
+        "label": "A",
+        "low_value": 12,
+        "parameter": "A-EFF-02",
+        "spread": 2.786069651741295
+      }
+    ]
+  }
+}
