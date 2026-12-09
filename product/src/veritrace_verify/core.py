@@ -364,15 +364,23 @@ def verify_package(path: Path, trust: dict, *, profile: str = "anchored", offlin
     except jcs.JCSError as e:
         rep.add("manifest_integrity", "INVALID", "MALFORMED_INPUT", str(e)[:200])
         return rep
-    h_m = hashlib.sha256(man_bytes).digest()
+    # CR-07 option (a), BB-03 objective: H_M = SHA-256(JCS(M)) over the re-canonicalized value, so an equivalent
+    # rendering (member order, whitespace, escapes) of the same strictly parsed value verifies. Strict parsing still
+    # rejects duplicate members, non-finite numbers, lone surrogates and invalid UTF-8 before this point; any change
+    # of value (including Unicode normalization) changes JCS(M) and fails the signature and commitment checks.
+    h_m = hashlib.sha256(jcs.canonicalize_value(manifest)).digest()
     subject_ok = manifest.get("evidence_id") == inv.get("subject", {}).get("evidence_id") and \
         manifest.get("tenant_id") == subject_tenant
-    if not canonical or manifest.get("schema") != "veritrace.evidence-manifest/v1" or not subject_ok:
+    if not isinstance(manifest, dict) or manifest.get("schema") != "veritrace.evidence-manifest/v1" or not subject_ok:
         rep.add("manifest_integrity", "INVALID", "MALFORMED_INPUT",
-                "manifest not canonical, unsupported, or bound to a different evidence identifier")
+                "manifest unsupported or bound to a different evidence identifier")
+        if not isinstance(manifest, dict):
+            return rep
     else:
-        rep.add("manifest_integrity", "VALID", "MATCH", "canonical manifest; H_M = SHA-256(JCS(M))",
-                manifest_sha256=h_m.hex())
+        rep.add("manifest_integrity", "VALID", "MATCH",
+                "H_M = SHA-256(JCS(M))" + ("" if canonical else "; presented bytes were a non-canonical but "
+                                           "equivalent rendering and were re-canonicalized"),
+                manifest_sha256=h_m.hex(), presented_canonical=canonical)
     orig = manifest.get("original", {})
     if original is None:
         rep.add("raw_evidence_integrity", "MISSING", "MISSING_EVIDENCE", "original bytes not in package")

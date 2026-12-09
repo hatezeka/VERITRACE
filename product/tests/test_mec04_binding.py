@@ -711,3 +711,67 @@ def test_export_trust_takes_key_state_from_the_key_registry(lab_env, double, mon
     monkeypatch.setenv("VERITRACE_DATA_DIR", str(other))
     with pytest.raises(SystemExit, match="not registered consistently"):
         cli.main(["verifier", "export-trust", "--tenant-id", alpha, "--out", str(tmp_path / "t2.json")])
+
+
+def _reseal(lab_env, services, v1_package, tmp_path, mutate_manifest, label):
+    """Replace manifest/manifest.json, re-seal the inventory and re-sign it with the tenant package key."""
+    import hashlib
+    import zipfile
+
+    from veritrace.keys import PACKAGE_DOMAIN, Keyring
+    from veritrace_math import jcs
+
+    with zipfile.ZipFile(v1_package) as original:
+        files = {name: original.read(name) for name in original.namelist()}
+    name = "manifest/manifest.json"
+    files[name] = mutate_manifest(json.loads(files[name]))
+    inventory = json.loads(files["veritrace-package.json"])
+    component = next(c for c in inventory["components"] if c["path"] == name)
+    component.update(size=len(files[name]), sha256=hashlib.sha256(files[name]).hexdigest())
+    files["veritrace-package.json"] = jcs.canonicalize_value(inventory)
+    tenant_id = inventory["subject"]["tenant_id"]
+    with services.db.tenant_tx(tenant_id) as t:
+        key_id, sig = Keyring(lab_env["data"], tenant_id).sign_domain(t, "PACKAGE", PACKAGE_DOMAIN,
+                                                                       files["veritrace-package.json"])
+    files["veritrace-package.sig.json"] = json.dumps({"algorithm": "Ed25519", "key_id": key_id,
+                                                      "signature_hex": sig.hex()}).encode()
+    package = tmp_path / f"{label}.zip"
+    with zipfile.ZipFile(package, "w") as archive:
+        for entry, data in files.items():
+            archive.writestr(entry, data)
+    return package
+
+
+@pytest.mark.parametrize("label,render", [
+    ("reordered-indented", lambda m: json.dumps(dict(reversed(list(m.items()))), indent=2).encode()),
+    ("ascii-escaped", lambda m: json.dumps(m, ensure_ascii=True, sort_keys=True).encode()),
+    ("crlf-whitespace", lambda m: json.dumps(m, sort_keys=True, indent=1).replace("\n", "\r\n").encode()),
+])
+def test_bb03_equivalent_manifest_rendering_stays_valid(lab_env, services, double, v1_package, tmp_path, label, render):
+    """CR-07 option (a): H_M = SHA-256(JCS(M)); an equivalent rendering of the same value verifies (BB-03)."""
+    from conftest import trust_doc
+    package = _reseal(lab_env, services, v1_package, tmp_path, render, label)
+    code, rep = run_verifier(package, trust_doc(lab_env, double), tmp_path, "--profile", "simulated-anchor")
+    assert (code, rep["disposition"]) == (4, "VERIFIED_SIMULATED")
+    ck = checks(rep)
+    assert ck["manifest_integrity"] == ("VALID", "MATCH")
+    assert ck["manifest_signature"][0] == "VALID"
+
+
+@pytest.mark.parametrize("label,render", [
+    ("changed-member", lambda m: json.dumps(dict(m, evidence_version=(m.get("evidence_version") or 0) + 1)).encode()),
+    ("added-member", lambda m: json.dumps(dict(m, x_note="added")).encode()),
+    ("duplicate-member", lambda m: (json.dumps(m)[:-1] + ', "schema": "veritrace.evidence-manifest/v1"}').encode()),
+    ("nfd-normalized", lambda m: json.dumps(dict(m, x_note="café")).encode()),
+])
+def test_bb03_changed_or_ambiguous_manifest_still_fails(lab_env, services, double, v1_package, tmp_path, label, render):
+    """Re-canonicalization never hides a change of value, and strict parsing still rejects duplicate members."""
+    from conftest import trust_doc
+    package = _reseal(lab_env, services, v1_package, tmp_path, render, label)
+    code, rep = run_verifier(package, trust_doc(lab_env, double), tmp_path, "--profile", "simulated-anchor")
+    assert (code, rep["disposition"]) == (1, "FAILED")
+    ck = checks(rep)
+    if label == "duplicate-member":
+        assert ck["manifest_integrity"] == ("INVALID", "MALFORMED_INPUT")
+    else:
+        assert ck["manifest_signature"][0] == "INVALID"
