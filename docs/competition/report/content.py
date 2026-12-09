@@ -25,7 +25,8 @@ S1 = [
           "and answers VERIFIED, FAILED or INCONCLUSIVE, never VERIFIED when a check could not be completed."),
     ("h", "Workflow (laboratory build)"),
     ("b", "**Intake and seal.** Exact bytes and SHA-256, per-tenant storage behind PostgreSQL forced row-level "
-          "security, an RFC 8785 manifest signed with Ed25519, a hash chain with signed checkpoints."),
+          "security and encrypted at rest (AES-256-GCM, laboratory key), an RFC 8785 manifest signed with Ed25519, a "
+          "hash chain with signed checkpoints."),
     ("b", "**Registry commitment.** A durable intent is written before dispatch; the gateway then calls the Registry "
           "API (POST /api/v1/TAR), reads the record back through the version and receipt raw routes as exact bytes, "
           "and binds it to the chain transaction, receipt, event and pinned contract code read directly over RPC. A "
@@ -54,15 +55,15 @@ S1 = [
           "suppression exercised; the TAR, manifest and artifact verified independently."),
     ("b", "**Product workflow on the genuine Registry:** [[TAR ID, version, block and transaction from "
           "docs/evidence/COMPETITION_GENUINE; delete this bullet if that run is not done]]"),
-    ("b", "**Integrated build:** 557/557 automated tests and 42/42 end-to-end steps against a labelled Registry test "
+    ("b", "**Integrated build:** 589/589 automated tests and 42/42 end-to-end steps against a labelled Registry test "
           "double; an independent evaluation harness ran [[F05_CASES]] sealed black-box, scientific and security "
-          "cases with [[F05_PASS]] passing (results in docs/evidence/F05_INTEGRATED_RUN)."),
+          "cases with [[F05_PASS]] passing and none failing; the rest need genuine services or human adjudicators "
+          "(docs/evidence/F05_INTEGRATED_RUN)."),
     ("h", "Partial or planned"),
-    ("p", "Laboratory deployment with synthetic data on a local chain. Not yet done: encryption at rest and production "
-          "key management (custody records are not yet signed), SOC detection and incident lifecycle beyond single "
-          "records, the ML/NLP/LLM research prototypes inside the product, BCBCTI and Asset Explorer inside the "
-          "product workflow, containers and TLS. Verifying a re-formatted but equivalent manifest is refused rather "
-          "than accepted (fail-closed; decision pending). No legal-admissibility claim."),
+    ("p", "Laboratory deployment with synthetic data on a local chain. Not yet done: production key management "
+          "(laboratory keys only; custody records are not yet signed), SOC event and alert views in the console, the "
+          "ML/NLP/LLM research prototypes inside the product, BCBCTI and Asset Explorer inside the product workflow, "
+          "containers and TLS. No legal-admissibility claim."),
     ("p", "**Run it.** The README on the submission branch gives the commands: start the isolated PostgreSQL 16 lab "
           "(scripts/lab-up.sh fresh --double), run scripts/e2e_workflow.py, then veritrace_verify on the exported "
           "package. scripts/competition_genuine_run.sh repeats the workflow against a genuine Registry and Anvil."),

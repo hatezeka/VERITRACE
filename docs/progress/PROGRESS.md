@@ -162,3 +162,14 @@ product capabilities in the isolated laboratory.
 **Regression:** 557/557 product tests on PostgreSQL 16.15, e2e 42/42 (TEST DOUBLE), F04 44/44. The React console was not rebuilt in this session (no package network); it is unchanged.
 
 **Status.** No phase acceptance changed. D-01, D-03, D-04 and D-05 and decisions AUTH-01, CR-07 and CR-09 are open. [Submission status](../competition/SUBMISSION_STATUS.md) · [F05 runs](../evidence/F05_INTEGRATED_RUN/README.md)
+
+**PHASE-COMPLETION.01 (branch `feature/veritrace-phase-completion`, from the competition branch, 9 December 2026 CET)** closed the remaining cloud-reachable F05 failures and two product gaps.
+
+- P24: the verifier computes H_M = SHA-256(JCS(M)) (CR-07 option a). BB-03 passes.
+- P18/P35: laboratory encryption at rest for vault objects (AES-256-GCM, location-bound, `LAB_ONLY_NOT_PD04`), migration 0013. F05 finds no plaintext canary.
+- P35/P37: per-caller general API quota (SC-10), laboratory default pending CR-11.
+- P25: the SM-09 incident lifecycle is persisted and listable; refused actions are audited durably.
+
+**Regression:** 589/589 with and without vault encryption; e2e 42/42 with encryption; F04 44/44. F05 run `D-phase-8907e45`: 1,457 cases, 1,442 PASS, 0 FAIL, 14 BLOCKED, 1 NOT_VERIFIED (AI evaluator that also edited the branch; not P38).
+
+**Status.** No canonical phase status changed; observed states are proposed in [the phase reconciliation](../architecture/PHASE_STATUS_RECONCILIATION.md). Genuine-service work is in the [Codex Local work order](../handoff/CODEX_LOCAL_PHASE_UNBLOCK_HANDOFF.md).

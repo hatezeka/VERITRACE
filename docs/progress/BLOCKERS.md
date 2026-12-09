@@ -127,3 +127,5 @@ adds no new workspace blocker.
 - **Publication.** No longer a blocker: MEC05 is published to its dedicated branch. It is not merged and no pull request was opened.
 
 COMPETITION.01 (9 December 2026 CET). Submission blockers before 13 December 23:59 CET: applicant identity (D-01), Compellio repository access (D-03), the demo video (D-04) and one authorized genuine product run (D-05, decision AUTH-01). Verifier decision CR-07 keeps BB-03/SC-09 FAIL; PD-04/CR-09 keeps SC-06 FAIL. Laboratory PostgreSQL 16.15 (DEF-F05-11) is unchanged. [Submission status](../competition/SUBMISSION_STATUS.md)
+
+PHASE-COMPLETION.01 (9 December 2026 CET). BB-03/SC-09 and SC-20 failures are closed and SC-06 no longer fails, subject to developer confirmation of CR-07 option (a) and the laboratory encryption exception (PD-04 key custody stays open). Open: C1–C5 in the Codex Local work order, CR-11 approved quotas, P38 human evaluator and EXP-09/EXP-11 adjudicators, retention (SC-18), key rotation (SC-17), TLS (SC-01) and containers (SC-14).

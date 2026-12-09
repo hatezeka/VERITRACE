@@ -1,0 +1,212 @@
+{
+  "batching": {
+    "batch_sizes": [
+      1,
+      2,
+      6,
+      10,
+      15,
+      22,
+      73
+    ],
+    "distinct_batches_for_burst": 7,
+    "evidence": 132,
+    "evidence_in_batch": 122,
+    "note": "Observed behaviour only; the catalog comparator (fixed size and fixed time batching) is not configurable in the candidate, so the EXP-12 benefit hypothesis is not testable.",
+    "publish_to_batch_seal_s": {
+      "max": 1.03,
+      "p50": 0.3,
+      "p95": 0.94
+    },
+    "recent_batches_listed": 43
+  },
+  "envelope": {
+    "commitments": {
+      "serial": 10
+    },
+    "intake": {
+      "concurrency": [
+        1,
+        4,
+        8
+      ],
+      "payload_bytes": [
+        1024,
+        65536
+      ],
+      "requests_per_level": 60
+    },
+    "login": {
+      "concurrency": [
+        1,
+        4
+      ],
+      "requests_per_level": 12
+    },
+    "read_detail": {
+      "concurrency": [
+        1,
+        8
+      ],
+      "requests_per_level": 100
+    },
+    "verifier_cli": {
+      "packages": 5
+    }
+  },
+  "host": "ephemeral 2-vCPU cloud workspace; app, PostgreSQL, TEST DOUBLE and load generator share the host (results are host-specific, not capacity claims)",
+  "rss_after_kb": {
+    "28621": {
+      "VmHWM": 264432,
+      "VmRSS": 199032
+    }
+  },
+  "rss_before_kb": {
+    "28621": {
+      "VmHWM": 98280,
+      "VmRSS": 98280
+    }
+  },
+  "sealing": {
+    "evidence": 132,
+    "published": 11,
+    "seconds_after_burst": 300.1
+  },
+  "workloads": {
+    "commitment_request_to_terminal": {
+      "error_rate": 0.0,
+      "errors": 0,
+      "max_ms": 0.59,
+      "n": 10,
+      "ok": 10,
+      "p50_ms": 0.51,
+      "p95_ms": 0.59,
+      "p99_ms": 0.59,
+      "states": {
+        "null": 10
+      },
+      "throughput_rps": 1936.82,
+      "wall_s": 0.005
+    },
+    "intake/1024B/c1": {
+      "error_rate": 0.0,
+      "errors": 0,
+      "max_ms": 15.64,
+      "n": 60,
+      "ok": 60,
+      "p50_ms": 8.12,
+      "p95_ms": 10.93,
+      "p99_ms": 15.64,
+      "throughput_rps": 116.92,
+      "wall_s": 0.513
+    },
+    "intake/1024B/c4": {
+      "error_rate": 0.0,
+      "errors": 0,
+      "max_ms": 40.65,
+      "n": 60,
+      "ok": 60,
+      "p50_ms": 25.69,
+      "p95_ms": 33.88,
+      "p99_ms": 40.65,
+      "throughput_rps": 149.4,
+      "wall_s": 0.402
+    },
+    "intake/1024B/c8": {
+      "error_rate": 0.8333,
+      "errors": 50,
+      "max_ms": 62.12,
+      "n": 60,
+      "ok": 10,
+      "p50_ms": 43.75,
+      "p95_ms": 62.12,
+      "p99_ms": 62.12,
+      "throughput_rps": 98.43,
+      "wall_s": 0.102
+    },
+    "intake/65536B/c1": {
+      "error_rate": 0.9833,
+      "errors": 59,
+      "max_ms": 12.68,
+      "n": 60,
+      "ok": 1,
+      "p50_ms": 12.68,
+      "p95_ms": 12.68,
+      "p99_ms": 12.68,
+      "throughput_rps": 9.49,
+      "wall_s": 0.105
+    },
+    "intake/65536B/c4": {
+      "error_rate": 1.0,
+      "errors": 60,
+      "max_ms": null,
+      "n": 60,
+      "ok": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "p99_ms": null,
+      "throughput_rps": 0.0,
+      "wall_s": 0.039
+    },
+    "intake/65536B/c8": {
+      "error_rate": 0.9833,
+      "errors": 59,
+      "max_ms": 37.54,
+      "n": 60,
+      "ok": 1,
+      "p50_ms": 37.54,
+      "p95_ms": 37.54,
+      "p99_ms": 37.54,
+      "throughput_rps": 22.86,
+      "wall_s": 0.044
+    },
+    "login/c1": {
+      "error_rate": 0.0,
+      "errors": 0,
+      "max_ms": 115.57,
+      "n": 12,
+      "ok": 12,
+      "p50_ms": 74.29,
+      "p95_ms": 115.57,
+      "p99_ms": 115.57,
+      "throughput_rps": 12.62,
+      "wall_s": 0.951
+    },
+    "login/c4": {
+      "error_rate": 0.0,
+      "errors": 0,
+      "max_ms": 214.32,
+      "n": 12,
+      "ok": 12,
+      "p50_ms": 151.22,
+      "p95_ms": 214.32,
+      "p99_ms": 214.32,
+      "throughput_rps": 23.66,
+      "wall_s": 0.507
+    },
+    "read_detail/c1": {
+      "error_rate": 0.1,
+      "errors": 10,
+      "max_ms": 10.04,
+      "n": 100,
+      "ok": 90,
+      "p50_ms": 5.77,
+      "p95_ms": 8.06,
+      "p99_ms": 10.04,
+      "throughput_rps": 157.24,
+      "wall_s": 0.572
+    },
+    "read_detail/c8": {
+      "error_rate": 0.99,
+      "errors": 99,
+      "max_ms": 22.95,
+      "n": 100,
+      "ok": 1,
+      "p50_ms": 22.95,
+      "p95_ms": 22.95,
+      "p99_ms": 22.95,
+      "throughput_rps": 10.74,
+      "wall_s": 0.093
+    }
+  }
+}

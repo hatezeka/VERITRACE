@@ -44,8 +44,9 @@ transaction from the generated README into the report bullet "Product workflow o
 |---|---|---|---|
 | AUTH-01 | Authorize one genuine workflow TAR on the local Anvil chain for D-05 and the video | Yes, recorded in the run's `AUTHORIZATION.txt` / No, use recorded P04 evidence and the fallback wording | Without it, the video cannot show the product writing to the genuine Registry |
 | ID-01 | Applicant identity for the report table (D-01) | Team name, members and roles, one contact email; eligibility (Kosovo residency, one team per person) | Report cannot be submitted without it |
-| CR-07 | Verifier behaviour for a JCS-equivalent but re-formatted manifest | (a) recompute H_M = SHA-256(JCS(M)) so equivalent renderings verify; (b) approve the current strict canonical-bytes package profile as a recorded deviation | Closes BB-03 and SC-09 either way; (b) needs no code change |
-| CR-09 / PD-04 | Encryption at rest for vault objects | Implement with an approved key-custody policy after the competition / record an approved laboratory exception now | Closes SC-06; the report already states it as a limitation |
+| CR-07 | Verifier behaviour for a JCS-equivalent manifest | **Implemented as option (a)** on `feature/veritrace-phase-completion` (BB-03 24/24 PASS); confirm or revert | Confirmation |
+| CR-09 / PD-04 | Encryption at rest for vault objects | **Laboratory encryption implemented** (AES-256-GCM, lab key, `LAB_ONLY_NOT_PD04`); production key custody still needs PD-04 | Confirm the laboratory exception |
+| CR-11 | Approved API quota, latency envelope, RPO/RTO | The laboratory quota default is 600 requests/min per caller, burst 120 | Lets F05 judge SC-10, BB-18 and EXP-12 |
 
 ## Changes made on this branch
 
@@ -55,3 +56,13 @@ transaction from the generated README into the report bullet "Product workflow o
 - F05 harness runs before and after the fix: [F05_INTEGRATED_RUN](../evidence/F05_INTEGRATED_RUN/README.md).
 - E01/E02 commercialization records brought onto the branch; report filled in the official template.
 - Product suite: 557/557 on a real PostgreSQL 16 lab; e2e 42/42 against the TEST DOUBLE.
+
+## Changes on `feature/veritrace-phase-completion` (9 December, afternoon)
+
+- Verifier: H_M over JCS(M) (CR-07a). BB-03 PASS.
+- Vault: laboratory encryption at rest for originals, derived artifacts and packages; migration 0013.
+- API: per-caller general quota (SC-10).
+- Incidents: durable SM-09 lifecycle, list route, refusals audited durably.
+- F05 run D: 1,457 cases, **1,442 PASS, 0 FAIL**, 14 BLOCKED, 1 NOT_VERIFIED. Suite 589/589 with and without
+  vault encryption; e2e 42/42 with encryption on; F04 44/44.
+- Report rebuilt (3 pages) with these figures; [40-phase reconciliation](../architecture/PHASE_STATUS_RECONCILIATION.md).
