@@ -166,6 +166,36 @@
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P27",
       "status": "CORRECTED_LAB_VERIFIED",
       "limitation": null
+    },
+    {
+      "id": "PRB-CL-12",
+      "phase": "P28",
+      "requirement": "CAP-17-02 status observation; read-only boundary; CR-12",
+      "symptom": "The product could not observe BCBCTI at all: it had no BCBCTI configuration and only displayed observation rows inserted by something else; the published bounded read-only adapter was never executed.",
+      "reproduction": "pytest tests/test_cloud_p28_bcbcti.py::test_prb_cl_12_status_is_observed_read_only_and_retained",
+      "before": "ERROR: Settings rejects bcbcti_base_url / bcbcti_upstream_kind / bcbcti_collections (extra_forbidden); no POST status route",
+      "root_cause": "product/src/veritrace/config.py (no BCBCTI settings); product/src/veritrace/api_bcbcti.py (GET of retained rows only); veritrace_soc.bcbcti.poll_status unused",
+      "correction": "Loopback-validated bcbcti_base_url, recorded upstream kind and verified collection profile; POST /api/v1/bcbcti/status-tracking runs bounded GET-only polling and retains every round in vt.bcbcti_status_observation; 503 BCBCTI_NOT_CONFIGURED when unset; non-loopback targets refused",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P28",
+      "status": "CORRECTED_LAB_VERIFIED_TEST_DOUBLE",
+      "limitation": "Qualified against a labelled loopback TEST DOUBLE only; the genuine read path is Codex C4. No reconciliation result is persisted beyond the audit record."
+    },
+    {
+      "id": "PRB-CL-13",
+      "phase": "P28",
+      "requirement": "Exact-version manifest reconciliation; never substitute the latest version",
+      "symptom": "A local CTI version could not be compared with the BCBCTI collection manifest.",
+      "reproduction": "pytest tests/test_cloud_p28_bcbcti.py::test_prb_cl_13_local_cti_version_reconciles_with_upstream_manifest",
+      "before": "ERROR (no configuration; no route)",
+      "root_cause": "product: veritrace_soc.bcbcti.read_manifest/bind_items unused; no route",
+      "correction": "POST /api/v1/cti/objects/{key}/bcbcti-reconciliation: paged manifest read, exact (id, version) binding; a present entry is INDETERMINATE pending M12 Registry and chain verification, a different version is MISSING with substituted_latest=false, an unprofiled collection is BLOCKED; page response digests audited",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P28",
+      "status": "CORRECTED_LAB_VERIFIED_TEST_DOUBLE",
+      "limitation": "Qualified against a labelled loopback TEST DOUBLE only; the genuine read path is Codex C4. No reconciliation result is persisted beyond the audit record."
     }
   ]
 }

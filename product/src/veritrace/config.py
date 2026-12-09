@@ -58,6 +58,11 @@ class Settings(BaseModel):
     # PUB-01: which upstream the gateway talks to. Mandatory when a Registry is configured, so a
     # TEST DOUBLE can never be mistaken for the genuine pinned Compellio laboratory.
     upstream_kind: Literal["GENUINE_LAB", "TEST_DOUBLE"] | None = None
+    # P28 read-only BCBCTI observation (PRB-CL-12/13): loopback TAXII 2.1 base URL, the upstream kind that is
+    # recorded with every observation, and the verified collection profile. Unset: the feature is unavailable.
+    bcbcti_base_url: str | None = None
+    bcbcti_upstream_kind: Literal["GENUINE_LAB", "RECORDED_GENUINE_REPLAY", "TEST_DOUBLE"] = "TEST_DOUBLE"
+    bcbcti_collections: list[str] = Field(default_factory=list, max_length=50)
     rpc_url: str | None = None
     chain_id: int | None = None
     expected_tar_code_sha256: str | None = None
@@ -127,7 +132,7 @@ class Settings(BaseModel):
         if self.allow_non_loopback_dependencies:
             return self
         from urllib.parse import urlsplit
-        for name in ("registry_base_url", "rpc_url"):
+        for name in ("registry_base_url", "rpc_url", "bcbcti_base_url"):
             url = getattr(self, name)
             if url is None:
                 continue

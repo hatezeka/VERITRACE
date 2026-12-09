@@ -44,4 +44,36 @@ async def tracking(request):
     return api.J(await run_in_threadpool(_tracking, api.svc(request), actor, identity, int(raw), request.state.cid))
 
 
-ROUTES = [Route("/api/v1/bcbcti/status-tracking/{id}", tracking, methods=["GET"])]
+async def observe(request):
+    from . import api
+    from .bcbcti_observation import observe_status
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    if set(body) - {"status_id", "expected"} or not isinstance(body.get("status_id"), str):
+        raise BadRequest("Supply status_id and optional expected [{id, version}].")
+    svc = api.svc(request)
+    result = await run_in_threadpool(observe_status, svc.db, svc.settings, actor, body["status_id"],
+                                     body.get("expected", []), request.state.cid)
+    return api.J(projections.result("ok", result))
+
+
+async def reconciliation(request):
+    from . import api
+    from .bcbcti_observation import reconcile
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    if set(body) != {"upstream_collection"} or not isinstance(body["upstream_collection"], str):
+        raise BadRequest("Supply upstream_collection.")
+    svc = api.svc(request)
+    result = await run_in_threadpool(reconcile, svc.db, svc.settings, actor, request.path_params["key"],
+                                     body["upstream_collection"], request.state.cid)
+    return api.J(projections.result("ok", result))
+
+
+ROUTES = [
+    Route("/api/v1/bcbcti/status-tracking", observe, methods=["POST"]),
+    Route("/api/v1/bcbcti/status-tracking/{id}", tracking, methods=["GET"]),
+    Route("/api/v1/cti/objects/{key}/bcbcti-reconciliation", reconciliation, methods=["POST"]),
+]
