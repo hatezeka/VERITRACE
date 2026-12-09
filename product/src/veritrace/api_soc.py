@@ -15,7 +15,7 @@ from .errors import BadRequest, NotVisible, PayloadTooLarge
 from .soc_detection import detection_services
 from .soc_events import EVENT_ROWS, DurableEvents, event_record
 from .soc_gaps import DurableGaps, configuration_input, stream_configuration
-from .soc_incidents import open_incident, read_incident
+from .soc_incidents import incident_action, list_incidents, open_incident, read_incident
 
 
 async def register_profile(request: Request):
@@ -152,6 +152,37 @@ async def incident_record(request: Request):
     return api.J(projections.result("ok", projections.incident_view(record)))
 
 
+async def incident_list(request: Request):
+    from . import api
+
+    actor = await api.principal(request)
+    authz.require(actor, "incident.read")
+    q = request.query_params
+    state, cursor = q.get("state"), q.get("cursor")
+    raw = q.get("limit", "50")
+    if not raw.isdecimal() or not 1 <= int(raw) <= 100:
+        raise BadRequest("limit must be between 1 and 100.")
+    if cursor is not None:
+        cursor = api._uuid(cursor)
+    page = await run_in_threadpool(list_incidents, api.svc(request).db, actor, state, int(raw), cursor,
+                                   request.state.cid)
+    items = [{k: i[k] for k in ("incident_id", "title", "state", "case_revision", "owner", "assignees",
+                                "created_at", "revision")} for i in page["items"]]
+    return api.J(projections.result("ok", {"entity": "INCIDENT_LIST", "items": items},
+                                    next_cursor=page["next_cursor"]))
+
+
+async def incident_transition(request: Request):
+    from . import api
+
+    actor = await api.principal(request)
+    identity = api._uuid(request.path_params["id"])
+    body = await api.json_body(request)
+    record = await run_in_threadpool(incident_action, api.svc(request).db, actor, identity,
+                                     request.path_params["action"], body, request.state.cid)
+    return api.J(projections.result("ok", projections.incident_view(record)))
+
+
 async def event_detail(request: Request):
     from . import api, audit, permissions
 
@@ -237,6 +268,8 @@ ROUTES = [
     Route("/api/v1/soc/detections/{id}", detection_record, methods=["GET"]),
     Route("/api/v1/soc/alerts/{id}", alert_record, methods=["GET"]),
     Route("/api/v1/incidents", incident_create, methods=["POST"]),
+    Route("/api/v1/incidents", incident_list, methods=["GET"]),
+    Route("/api/v1/incidents/{id}/actions/{action}", incident_transition, methods=["POST"]),
     Route("/api/v1/incidents/{id}", incident_record, methods=["GET"]),
     Route("/api/v1/soc/profiles", register_profile, methods=["POST"]),
     Route("/api/v1/soc/events:ingest", ingest_event, methods=["POST"]),
