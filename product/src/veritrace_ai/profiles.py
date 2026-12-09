@@ -13,9 +13,8 @@ An unbound, refused or historical-profile result raises ``ProfileViolation``; no
 
 The NLP gateway is *not* cleared for an integrated multi-process profile: ``require_nlp_exposure`` refuses unless
 the gateway reports OS enforcement and, when more than one API process is declared, a shared limiter (RL-08,
-owned by F04.01). F02.01 ships only ``InProcessLimiter`` (``scope = "PER_PROCESS"``), so with the shipped limiter
-``processes > 1`` always raises. A limiter injected later is trusted on its declared ``scope`` only; qualifying it
-is part of the F04.01 contract, not of this function.
+owned by F04.01). F02.01 ships only a qualified single-process gateway. A limiter declaration alone does not
+establish that the gateway binds the isolated worker to a shared lease.
 """
 
 from __future__ import annotations

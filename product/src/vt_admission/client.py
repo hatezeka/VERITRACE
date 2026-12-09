@@ -113,6 +113,11 @@ class AdmissionStore:
         AdmissionStore._call(tx, "SELECT set_config('veritrace.tenant_id', $1, true)", (tenant_id,))
 
     # -------------------------------------------------------------- API side
+    def take_request(self, tx: Tx, caller: bytes, *, per_minute: int, burst: int, max_keys: int) -> float:
+        rows = self._call(tx, f"SELECT {self.s}.take_request($1::bytea, $2::integer, $3::integer, $4::integer) AS wait",
+                          (caller, per_minute, burst, max_keys))
+        return rows[0]["wait"]
+
     def submit(self, tx: Tx, *, job_kind: str, job_ref: str, idempotency_key: str, request_sha256: bytes,
                input_bytes: int, actor: str) -> SubmitOutcome:
         if not isinstance(request_sha256, (bytes, bytearray)) or len(request_sha256) != 32:

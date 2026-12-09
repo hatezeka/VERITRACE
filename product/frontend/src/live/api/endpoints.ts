@@ -7,6 +7,7 @@
 import type { ApiClient, RequestOptions } from './client';
 import * as S from './schemas';
 import * as M from './mec05';
+import { IncidentDetail, IncidentList, type IncidentAction, type IncidentFilter } from './incidents';
 
 const id = (v: string) => {
   if (!/^[0-9a-f-]{36}$/i.test(v)) throw new Error('invalid identifier');
@@ -69,10 +70,16 @@ export const ROUTES = [
   { key: 'custody.record', method: 'POST', path: '/custody/actions/{aid}/record', operation: 'custody.request' },
   { key: 'custody.decline', method: 'POST', path: '/custody/actions/{aid}/decline', operation: 'custody.request' },
   { key: 'custody.challenge', method: 'POST', path: '/custody/actions/{aid}/challenge', operation: 'custody.approve' },
+  { key: 'incident.list', method: 'GET', path: '/incidents', operation: 'incident.read' },
+  { key: 'incident.detail', method: 'GET', path: '/incidents/{id}', operation: 'incident.read' },
+  { key: 'incident.action', method: 'POST', path: '/incidents/{id}/actions/{action}', operation: null },
 ] as const;
 /** Number of routes defined in each backend module (checked against the source in inventory.test.ts). */
-export const ROUTE_SOURCES = { 'api.py': 22, 'api_forensics.py': 31 } as const;
-export const isMec05Route = (key: RouteKey): boolean => ROUTES.findIndex((r) => r.key === key) >= ROUTE_SOURCES['api.py'];
+export const ROUTE_SOURCES = { 'api.py': 22, 'api_forensics.py': 31, 'api_soc.py': 3 } as const;
+export const isMec05Route = (key: RouteKey): boolean => {
+  const index = ROUTES.findIndex((r) => r.key === key);
+  return index >= ROUTE_SOURCES['api.py'] && index < ROUTE_SOURCES['api.py'] + ROUTE_SOURCES['api_forensics.py'];
+};
 export type RouteKey = (typeof ROUTES)[number]['key'];
 
 export function createEndpoints(api: ApiClient) {
@@ -81,6 +88,14 @@ export function createEndpoints(api: ApiClient) {
       api.post('/auth/login', { tenant, username, password }, S.LoginResponse, o).then((r) => r.data),
     logout: (o?: RequestOptions) => api.postEmpty('/auth/logout', o),
     me: (o?: RequestOptions) => api.get('/auth/me', S.Principal, o),
+    listIncidents: (state?: IncidentFilter, cursor?: string, o?: RequestOptions) =>
+      api.get('/incidents', IncidentList, { ...o, query: { state, cursor } }),
+    incident: (iid: string, o?: RequestOptions) =>
+      api.get(`/incidents/${id(iid)}`, IncidentDetail, o),
+    incidentAction: (iid: string, action: IncidentAction, fields: Record<string, unknown>,
+      expectedRevision: number, o?: RequestOptions) =>
+      api.post(`/incidents/${id(iid)}/actions/${encodeURIComponent(action)}`,
+        { ...fields, expected_revision: expectedRevision }, IncidentDetail, o).then((response) => response.data.data),
 
     listEvidence: (o?: RequestOptions) => api.get('/evidence', S.EvidenceList, o).then((r) => r.items),
     evidence: (evidenceId: string, o?: RequestOptions) => api.get(`/evidence/${id(evidenceId)}`, S.EvidenceDetail, o),

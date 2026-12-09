@@ -183,7 +183,10 @@ class MLExecution:
         # A crash rolls back the lease, job transition, and result together. This
         # handler never spawns a process or acquires leases for other job kinds.
         pid = os.getpid()
-        ticks = process_start_ticks(pid)
+        try:
+            ticks = process_start_ticks(pid)
+        except PermissionError:
+            return False
         if ticks is None:
             return False
         with self.worker_db.tx() as t:

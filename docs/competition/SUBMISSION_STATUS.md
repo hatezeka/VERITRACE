@@ -11,7 +11,7 @@ Nothing has been submitted, no repository permission was changed and nobody outs
 | Required | State | Where | Remaining |
 |---|---|---|---|
 | Report, ≤ 4 pages, official template, PDF | Filled template renders to **3 pages** | [report/VERITRACE_PoC_Report.docx](report/VERITRACE_PoC_Report.docx); text in [report/content.py](report/content.py) | Fill the yellow placeholders, rebuild, export to PDF |
-| Code repository, Compellio access if private | Submission branch `feature/veritrace-competition-finalization` with reviewer run instructions at the top of the root README | — | Tag the final commit; make it the default branch or merge to `main`; grant Compellio read access (D-03) |
+| Code repository, Compellio access if private | Intended submission branch `integration/veritrace-total-remediation`, with reviewer instructions in the root README | — | Qualify and authorize submission, then establish reviewer access (D-03) |
 | Demo video, ≤ 2:00, working PoC | Shot list ready | [storyboard](../commercialization/DEMO_STORYBOARD.md) | Record, export, upload, test the link (D-04) |
 | Registry API integration (no score without it) | Genuine Registry and BCBCTI proven in the native laboratory (P04.01–P04.02.02); integrated product proven against the labelled TEST DOUBLE | [P04.01](../reports/P04.01_ENGINEERING_REPORT.md), [P04.02.02](../reports/P04.02.02_ENGINEERING_REPORT.md) | One guarded genuine product run (D-05) |
 
@@ -29,12 +29,12 @@ On the Codex Local workstation with the pinned Registry and Anvil running and `u
 
 ```bash
 cd product
-VERITRACE_GENUINE_WRITE_AUTHORIZATION="<developer, date, 1 workflow TAR>" scripts/competition_genuine_run.sh
+VERITRACE_GENUINE_WRITE_AUTHORIZATION="$(cat /path/to/owner-authorization.txt)" scripts/competition_genuine_run.sh
 ```
 
-It stops before any write unless readiness reports the genuine laboratory with pinned chain trust, writes exactly
-one manifest TAR, verifies it independently and writes `docs/evidence/COMPETITION_GENUINE` only if every check
-holds. A TEST DOUBLE rehearsal of the same procedure is in
+AUTH-01 permits at most two local genuine TAR creations in total, subject to the exact published, qualified C0
+checkpoint, the new-laboratory requirement and all owner stop rules. The script attempts one manifest TAR per
+invocation. The historical calibration and workflow allowances were both consumed. A TEST DOUBLE rehearsal is in
 [COMPETITION_REHEARSAL](../evidence/COMPETITION_REHEARSAL/README.md). Copy the TAR ID, version, block and
 transaction from the generated README into the report bullet "Product workflow on the genuine Registry".
 
@@ -42,7 +42,7 @@ transaction from the generated README into the report bullet "Product workflow o
 
 | ID | Decision | Options | Effect |
 |---|---|---|---|
-| AUTH-01 | Authorize one genuine workflow TAR on the local Anvil chain for D-05 and the video | Yes, recorded in the run's `AUTHORIZATION.txt` / No, use recorded P04 evidence and the fallback wording | Without it, the video cannot show the product writing to the genuine Registry |
+| AUTH-01 | Conditional allowance of up to two genuine workflow TARs on the retained local Registry and Anvil | Record the owner's exact authorization in the run's `AUTHORIZATION.txt` and observe all stop rules | The exact published C0 and the new laboratory must pass preflight before execution |
 | ID-01 | Applicant identity for the report table (D-01) | Team name, members and roles, one contact email; eligibility (Kosovo residency, one team per person) | Report cannot be submitted without it |
 | CR-07 | Verifier behaviour for a JCS-equivalent manifest | **Implemented as option (a)** on `feature/veritrace-phase-completion` (BB-03 24/24 PASS); confirm or revert | Confirmation |
 | CR-09 / PD-04 | Encryption at rest for vault objects | **Laboratory encryption implemented** (AES-256-GCM, lab key, `LAB_ONLY_NOT_PD04`); production key custody still needs PD-04 | Confirm the laboratory exception |

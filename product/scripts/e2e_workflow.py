@@ -32,11 +32,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Run:
-    def __init__(self, base: str, out: Path):
+    def __init__(self, base: str, out: Path, *, fail_fast: bool = False):
         self.base, self.out = base.rstrip("/"), out
-        out.mkdir(parents=True, exist_ok=True)
+        out.mkdir(parents=True, exist_ok=not fail_fast)
         self.steps: list[dict] = []
         self.failures = 0
+        self.fail_fast = fail_fast
 
     def http(self, method, path, token=None, body=None, headers=None):
         h = {"Host": "127.0.0.1"}
@@ -62,6 +63,8 @@ class Run:
         with open(self.out / "steps.jsonl", "a") as fh:
             fh.write(json.dumps(entry, default=str) + "\n")
         print(f"[{entry['result']}] {step}: expected={expected} observed={observed}", flush=True)
+        if not ok and self.fail_fast:
+            raise SystemExit("STOP: genuine workflow check failed. No retry.")
         return ok
 
 
@@ -100,8 +103,10 @@ def main() -> int:
                     help="abort unless readiness reports the declared GENUINE_LAB upstream (no test-double fallback)")
     a = ap.parse_args()
     if a.out.exists():
+        if a.require_genuine:
+            raise SystemExit("STOP: genuine workflow requires a fresh output directory.")
         shutil.rmtree(a.out)
-    run = Run(a.base, a.out)
+    run = Run(a.base, a.out, fail_fast=a.require_genuine)
     creds = json.loads(a.credentials.read_text())
 
     # 1. readiness and upstream identity
@@ -111,10 +116,17 @@ def main() -> int:
     upstream = ready["dependencies"]["registry"]["status"]
     genuine = ready["dependencies"]["registry"].get("genuine_compellio") is True
     run.record("1 application ready", 200, st, st == 200, registry=upstream, genuine_compellio=genuine)
-    if a.require_genuine and (not genuine or upstream != "UP" or a.registry_control):
-        run.record("1b genuine upstream required", "UP/genuine", f"{upstream}/{genuine}", False)
-        print("refusing to run: --require-genuine but the upstream is not the declared genuine laboratory")
-        return 3
+    if a.require_genuine:
+        registry = ready["dependencies"]["registry"]
+        chain = ready["dependencies"].get("chain_trust", {})
+        checks = {
+            "genuine_registry_up": genuine and upstream == "UP",
+            "single_tar": registry.get("batch_anchoring") is False,
+            "migration_head_current": ready["dependencies"].get("migrations", {}).get("status") == "CURRENT",
+            "pinned_chain": chain.get("status") == "PINNED" and chain.get("genesis_observed") == "MATCHES_PIN",
+            "double_controls_disabled": not a.registry_control,
+        }
+        run.record("1b genuine preflight", "all checks true", checks, all(checks.values()))
     expect_status = "CONFIRMED_COMMITMENT" if genuine else "SIMULATED_COMMITMENT_TEST_DOUBLE"
     # With batch anchoring disabled (fixed-TAR-count authorizations) only the manifest TAR is written.
     batch_anchoring = ready["dependencies"]["registry"].get("batch_anchoring", True)

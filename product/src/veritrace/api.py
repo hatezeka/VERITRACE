@@ -71,9 +71,10 @@ class Services:
         vault_crypt.configure(vault_crypt.VaultCipher.from_file(s.vault_key_file) if s.vault_key_file else None)
         self.store = ObjectStore(s.data_dir)
         from .quota import ApiQuota
-        self.api_quota = ApiQuota(s.api_quota_per_minute, s.api_quota_burst) if s.api_quota_per_minute else None
-        self.keyring = Keyring(s.data_dir)
         self.admission = AdmissionStore()
+        self.api_quota = (ApiQuota(self.db, self.admission, s.api_quota_per_minute, s.api_quota_burst)
+                          if s.api_quota_per_minute else None)
+        self.keyring = Keyring(s.data_dir)
         self.ml_inputs = VaultMLInputs(self.db, self.store, max_bytes=s.max_evidence_bytes)
         self.ml_execution = None
         if s.ai_admission_worker_user and s.ai_admission_worker_password:
@@ -113,7 +114,7 @@ class Envelope(BaseHTTPMiddleware):
                 return J({"error": {"code": "BAD_HOST", "message": "Host not permitted.", "correlation_id": cid}},
                          status_code=421)
             try:
-                limited = _over_quota(request)
+                limited = await run_in_threadpool(_over_quota, request)
                 response = await call_next(request) if limited is None else limited
             except VeritraceError as e:
                 response = _error_response(e, cid)
@@ -320,8 +321,13 @@ async def login(request: Request):
 
 
 def _me(p) -> dict:
+    from veritrace_soc import authz as soc_authz
+
+    incident_operations = [operation for operation in soc_authz.operations_for(p.roles)
+                           if operation.startswith("incident.")]
     return {"principal_id": p.principal_id, "username": p.username, "display_name": p.display_name,
-            "tenant": p.tenant_slug, "roles": list(p.roles), "operations": permissions.operations_for(list(p.roles))}
+            "tenant": p.tenant_slug, "roles": list(p.roles),
+            "operations": sorted(set(permissions.operations_for(list(p.roles)) + incident_operations))}
 
 
 async def me(request: Request):

@@ -8,8 +8,8 @@ The five pillars are cryptography, digital forensics, SOC/SIEM, cyber threat int
 
 ## For BlockJump Challenge 3 reviewers
 
-The runnable PoC is in [product/](product/README.md); the submission candidate is `feature/veritrace-phase-completion`
-(it contains `feature/veritrace-competition-finalization`). VERITRACE makes a security-evidence handoff checkable by the recipient: evidence is
+The runnable PoC is in [product/](product/README.md). The intended submission branch is
+`integration/veritrace-total-remediation`, subject to release and submission approval. VERITRACE makes a security-evidence handoff checkable by the recipient: evidence is
 sealed, committed to the **Compellio Registry API** as a TAR, bound to its chain transaction, and checked by a
 standalone verifier that trusts nothing from the producer.
 
@@ -21,21 +21,19 @@ export LAB_DIR="$(mktemp -d)"
 scripts/lab-up.sh fresh --double      # PostgreSQL lab, migrations, two tenants, labelled Registry TEST DOUBLE, API on 127.0.0.1:8780
 python3 scripts/e2e_workflow.py --credentials "$LAB_DIR/credentials.json" --trust "$LAB_DIR/trust.json" \
   --out "$LAB_DIR/e2e" --registry-control http://127.0.0.1:26061     # 42 checked steps, incl. tamper -> FAILED
-PYTHONPATH=src python3 -m pytest -q tests                            # 589 tests against the real PostgreSQL lab
+PYTHONPATH=src python3 -m pytest -q tests                            # product regression against the PostgreSQL lab
 ```
 
-Against the genuine Registry and a local Anvil chain, start the pinned upstreams as in
-[infrastructure/compellio](infrastructure/compellio) and run the guarded
-[`scripts/competition_genuine_run.sh`](product/scripts/competition_genuine_run.sh), which writes the sanitized
-record to `docs/evidence/COMPETITION_GENUINE`. TEST DOUBLE results are labelled as such everywhere and are never
-reported as genuine.
+The guarded [competition workflow](product/scripts/competition_genuine_run.sh) is reserved for a separately
+authorized run against the retained local Registry and Anvil deployment. The synthetic reviewer workflow above
+uses a labelled TEST DOUBLE.
 
 | What | Where |
 |---|---|
 | Submission status, open decisions and the report source | [docs/competition](docs/competition/SUBMISSION_STATUS.md) |
 | Status of all 40 roadmap phases | [Phase reconciliation](docs/architecture/PHASE_STATUS_RECONCILIATION.md) |
 | Genuine Registry and BCBCTI laboratory evidence | [P04.01](docs/reports/P04.01_ENGINEERING_REPORT.md), [P04.02.02](docs/reports/P04.02.02_ENGINEERING_REPORT.md), [P04.03L](docs/reports/P04.03L_ENGINEERING_REPORT.md) |
-| Independent evaluation of this branch (1,457 sealed cases, 0 failing) | [docs/evidence/F05_INTEGRATED_RUN](docs/evidence/F05_INTEGRATED_RUN/README.md) |
+| Historical Cloud F05 run D on commit `8907e45` (1,442 passed, 14 blocked, 1 unverified) | [F05 scope and results](docs/evidence/F05_INTEGRATED_RUN/README.md) |
 
 ## Development status
 
