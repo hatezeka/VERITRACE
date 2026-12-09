@@ -151,3 +151,14 @@ product capabilities in the isolated laboratory.
   OD-MEC05-05 and OD-G-1..6 remain OPEN. No acceptance status changed: P19, P20 and P21 are NOT_ACCEPTED.
 
 [Publication report](../reports/MEC05_PUBLICATION_REPORT.md) · [Master handoff](../handoff/MEC05_MASTER_INTEGRATION_HANDOFF.md)
+
+**COMPETITION.01 (branch `feature/veritrace-competition-finalization`, from `integration/veritrace-total-remediation@a8b2dae`, 9 December 2026 CET)** prepared the Challenge 3 submission candidate.
+
+- Restored the declared F04 `vault_guard` and `inventory` 1.0.0 components that were missing from the integrated tree. The F04 suite passes 44/44 and F05 SC-20 passes.
+- Added the guarded genuine competition run and its sanitized record tool (D-05). It was rehearsed on the TEST DOUBLE only; no genuine write was made.
+- F05 harness runs on `a8b2dae` and `4999056`: 1,457 sealed cases, 1,436 PASS, 6 FAIL (all BB-03 equivalent manifest renderings, fail-closed), 14 BLOCKED, 1 NOT_VERIFIED. This is an AI evaluation by a session that also edited the branch, not P38.
+- Filled the official report template (3 pages) and added reviewer run instructions to the root README.
+
+**Regression:** 557/557 product tests on PostgreSQL 16.15, e2e 42/42 (TEST DOUBLE), F04 44/44. The React console was not rebuilt in this session (no package network); it is unchanged.
+
+**Status.** No phase acceptance changed. D-01, D-03, D-04 and D-05 and decisions AUTH-01, CR-07 and CR-09 are open. [Submission status](../competition/SUBMISSION_STATUS.md) · [F05 runs](../evidence/F05_INTEGRATED_RUN/README.md)

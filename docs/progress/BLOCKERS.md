@@ -125,3 +125,5 @@ adds no new workspace blocker.
   `ForensicService._read_original` must adopt F04's hardened vault opener. F04-GW-01 is still open.
 - **F04-DEP-01.** PostgreSQL 16.15 (CVE-2026-120154) also applies to the MEC05 laboratory.
 - **Publication.** No longer a blocker: MEC05 is published to its dedicated branch. It is not merged and no pull request was opened.
+
+COMPETITION.01 (9 December 2026 CET). Submission blockers before 13 December 23:59 CET: applicant identity (D-01), Compellio repository access (D-03), the demo video (D-04) and one authorized genuine product run (D-05, decision AUTH-01). Verifier decision CR-07 keeps BB-03/SC-09 FAIL; PD-04/CR-09 keeps SC-06 FAIL. Laboratory PostgreSQL 16.15 (DEF-F05-11) is unchanged. [Submission status](../competition/SUBMISSION_STATUS.md)
