@@ -42,7 +42,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from typing import Mapping
+from typing import Callable, Mapping
 
 from .. import authz
 from ..audit import AuditSink, MemoryAuditSink, sanitize
@@ -94,37 +94,54 @@ def _preexec(lim: NLPLimits):
 
 
 def _spawn(argv_tail: list[str], lim: NLPLimits, workdir: Path, deadline_s: float,
-           cancel: threading.Event | None) -> WorkerOutcome:
+           cancel: threading.Event | None, *, authorize_child: Callable[[int], bool] | None = None) -> WorkerOutcome:
     """Run one worker to completion, wall-clock kill or cancellation; always reap it and its process group."""
     env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONHASHSEED": "0"}
     t0 = time.monotonic()
+    gated = argv_tail[0] == "--run"
     proc = subprocess.Popen([sys.executable, "-I", "-B", "-c",
                              "import sys; sys.path.insert(0, sys.argv[1]); "
                              "from veritrace_ai.nlp.worker import _worker_main; sys.exit(_worker_main(sys.argv[2:]))",
                              str(SRC_ROOT), *argv_tail],
-                            cwd=workdir, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, preexec_fn=_preexec(lim), close_fds=True,
+                            cwd=workdir, env=env, stdin=subprocess.PIPE if gated else subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL, preexec_fn=_preexec(lim), close_fds=True, bufsize=0,
                             start_new_session=True)  # own process group: the parent kills the whole group
     termination = None
     try:
-        while True:
-            pid, status, ru = os.wait4(proc.pid, os.WNOHANG)
-            if pid:
-                break
-            if cancel is not None and cancel.is_set():
-                termination = "KILLED_CANCELLED"
-            elif time.monotonic() - t0 > deadline_s:
-                termination = "KILLED_WALL_CLOCK"
-            if termination:
-                with contextlib.suppress(ProcessLookupError):
-                    os.killpg(proc.pid, signal.SIGKILL)
-                pid, status, ru = os.wait4(proc.pid, 0)
-                break
-            time.sleep(_POLL)
-    finally:
-        with contextlib.suppress(ProcessLookupError, PermissionError):
-            os.killpg(proc.pid, signal.SIGKILL)  # nothing of the group survives the job
-        proc.returncode = 0  # reaped above; keep Popen from waiting again
+        try:
+            if gated:
+                with proc.stdin as gate:
+                    if cancel is not None and cancel.is_set():
+                        termination = "KILLED_CANCELLED"
+                    elif authorize_child is not None and not authorize_child(proc.pid):
+                        termination = "NOT_ADMITTED"
+                    elif cancel is not None and cancel.is_set():
+                        termination = "KILLED_CANCELLED"
+                    elif time.monotonic() - t0 > deadline_s:
+                        termination = "KILLED_WALL_CLOCK"
+                    else:
+                        try:
+                            gate.write(b"\x01")
+                        except BrokenPipeError:
+                            termination = "START_FAILED"
+            # Keep the leader PID reserved until the group has been stopped.
+            while termination is None and os.waitid(os.P_PID, proc.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None:
+                if cancel is not None and cancel.is_set():
+                    termination = "KILLED_CANCELLED"
+                    break
+                if time.monotonic() - t0 > deadline_s:
+                    termination = "KILLED_WALL_CLOCK"
+                    break
+                time.sleep(_POLL)
+        finally:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, signal.SIGKILL)
+        _, status, ru = os.wait4(proc.pid, 0)
+    except BaseException:
+        proc.wait()
+        raise
+    proc.returncode = os.waitstatus_to_exitcode(status)
     seconds = time.monotonic() - t0
     sig = os.WTERMSIG(status) if os.WIFSIGNALED(status) else None
     code = os.WEXITSTATUS(status) if os.WIFEXITED(status) else None
@@ -154,6 +171,8 @@ def _worker_main(argv: list[str]) -> int:
                 return EXIT_ERROR  # the limit did not bind
             except MemoryError:
                 return EXIT_MEMORY
+        if mode != "--run" or sys.stdin.buffer.read(1) != b"\x01":
+            return EXIT_ERROR
         req = json.loads(Path(argv[1]).read_bytes())
         if req.get("schema") != REQUEST_SCHEMA:
             return EXIT_ERROR
@@ -207,10 +226,12 @@ class InProcessLimiter:
             self._waiting += 1
             self._tenant[tenant_id] = self._tenant.get(tenant_id, 0) + 1
         acquired = False
+        waiting = True
         try:
             acquired = self._running.acquire(timeout=self.lim.max_queue_wait_seconds)
             with self._lock:
                 self._waiting -= 1
+                waiting = False
             if not acquired:
                 raise NLPAdmissionRefused(NLP_QUEUE_FULL)
             yield
@@ -218,6 +239,8 @@ class InProcessLimiter:
             if acquired:
                 self._running.release()
             with self._lock:
+                if waiting:
+                    self._waiting -= 1
                 self._tenant[tenant_id] -= 1
                 if not self._tenant[tenant_id]:
                     del self._tenant[tenant_id]
@@ -272,10 +295,9 @@ class NLPWorkerGateway:
 
     def exposure_readiness(self) -> dict:
         e = self.enforcement()
-        shared = getattr(self.limiter, "scope", "PER_PROCESS") != "PER_PROCESS"
-        return {"isolatedWorker": True, "osLimitsEnforced": e["enforced"], "sharedLimiter": shared,
+        return {"isolatedWorker": True, "osLimitsEnforced": e["enforced"], "sharedLimiter": False,
                 "singleProcessExposureReady": e["enforced"],
-                "multiProcessExposureReady": e["enforced"] and shared,
+                "multiProcessExposureReady": False,
                 "limitsApproval": self.limits.approval,
                 "notes": ["Limits are laboratory provisional, not approved production budgets.",
                           "RL-08 requires a shared limiter before more than one API process serves NLP."]}
@@ -311,7 +333,8 @@ class NLPWorkerGateway:
         return r
 
     def extract(self, ctx: authz.AIRequestContext, *, evidence: Mapping, content: bytes,
-                protected_checks: list[Mapping] = (), cancel: threading.Event | None = None) -> dict:
+                protected_checks: list[Mapping] = (), cancel: threading.Event | None = None,
+                authorize_child: Callable[[int], bool] | None = None) -> dict:
         # Authorization and scope are checked in the parent first: a refused principal never consumes a worker.
         authz.require(ctx, "ai.nlp.extract")
         authz.require_evidence_granted(ctx, str(evidence["evidenceId"]), str(evidence["tenantId"]))
@@ -326,7 +349,9 @@ class NLPWorkerGateway:
             return self._refuse_job(ctx, evidence, content, checks, NLP_RESOURCE_ENFORCEMENT_UNAVAILABLE, {})
         try:
             with self.limiter.admit(ctx.tenant_id):
-                return self._run_admitted(ctx, evidence, content, checks, cancel)
+                if cancel is not None and cancel.is_set():
+                    return self._refuse_job(ctx, evidence, content, checks, CANCELLED_BY_REQUEST, {}, cancelled=True)
+                return self._run_admitted(ctx, evidence, content, checks, cancel, authorize_child)
         except NLPAdmissionRefused as e:
             self._count(e.reason)
             self.audit.emit(tenant_id=ctx.tenant_id, principal_id=ctx.principal_id, action="ai.nlp.extract",
@@ -334,7 +359,7 @@ class NLPWorkerGateway:
                                                       "evidenceIds": [str(evidence["evidenceId"])]})
             raise
 
-    def _run_admitted(self, ctx, evidence, content, checks, cancel) -> dict:
+    def _run_admitted(self, ctx, evidence, content, checks, cancel, authorize_child) -> dict:
         lim = self.limits
         work = Path(tempfile.mkdtemp(prefix="vt-nlp-"))
         try:
@@ -349,13 +374,17 @@ class NLPWorkerGateway:
                    "protectedChecks": checks}
             (work / "request.json").write_text(json.dumps(req))
             req = None
-            o = _spawn(["--run", str(work / "request.json")], lim, work, lim.max_job_seconds, cancel)
+            o = _spawn(["--run", str(work / "request.json")], lim, work, lim.max_job_seconds, cancel,
+                       authorize_child=authorize_child)
         finally:
             shutil.rmtree(work, ignore_errors=True)  # cleanup after success, refusal, kill or cancellation
         tel = o.telemetry()
         if o.termination == "KILLED_CANCELLED":
             return self._refuse_job(ctx, evidence, content, checks, CANCELLED_BY_REQUEST, {}, telemetry=tel,
                                     cancelled=True)
+        if o.termination in {"NOT_ADMITTED", "START_FAILED"}:
+            reason = NLP_RESOURCE_ENFORCEMENT_UNAVAILABLE if o.termination == "NOT_ADMITTED" else NLP_WORKER_FAILED
+            return self._refuse_job(ctx, evidence, content, checks, reason, {}, telemetry=tel)
         if o.termination == "KILLED_WALL_CLOCK" or o.signal == signal.SIGXCPU:
             return self._refuse_job(ctx, evidence, content, checks, NLP_PROCESSING_TIME_LIMIT,
                                     {"seconds": int(o.seconds)}, telemetry=tel)
@@ -372,12 +401,22 @@ class NLPWorkerGateway:
         try:
             doc = json.loads(o.output)
             result, events = doc["result"], doc["audit"]
-            text = bytes(content).decode("utf-8") if result["jobState"] == "RESULT_READY" else None
-            sources = {(str(evidence["evidenceId"]), str(evidence["evidenceVersion"])): text} if text else None
-            consistent = (result["tenantId"] == ctx.tenant_id and result["requestedBy"] == ctx.principal_id
-                          and [r["evidenceId"] for r in result["inputRefs"]] == [str(evidence["evidenceId"])]
+            ref = {"evidenceId": str(evidence["evidenceId"]), "evidenceVersion": str(evidence["evidenceVersion"]),
+                   "tenantId": ctx.tenant_id, "sha256": evidence.get("sha256")}
+            ready = result["jobState"] == "RESULT_READY"
+            text = bytes(content).decode("utf-8") if ready else None
+            sources = {(ref["evidenceId"], ref["evidenceVersion"]): text} if ready else None
+            consistent = (result["discipline"] == "NLP"
+                          and result["tenantId"] == ctx.tenant_id and result["requestedBy"] == ctx.principal_id
+                          and result["inputRefs"] == [ref]
+                          and (not ready or hashlib.sha256(content).hexdigest() == ref["sha256"])
                           and validate_result(result, sources=sources) == [] and len(events) == 1
-                          and events[0]["tenantId"] == ctx.tenant_id)
+                          and events[0]["tenantId"] == ctx.tenant_id
+                          and events[0]["principalId"] == ctx.principal_id
+                          and events[0]["action"] == "ai.nlp.extract"
+                          and events[0]["outcome"] == result["jobState"]
+                          and events[0]["detail"]["jobId"] == result["jobId"]
+                          and events[0]["detail"]["resultDigest"] == result["resultDigest"])
         except Exception:  # noqa: BLE001 - malformed worker output
             consistent = False
         if not consistent:

@@ -27,7 +27,7 @@ def process_start_ticks(pid: int) -> str | None:
     try:
         with open(f"/proc/{pid}/stat", "rb") as fh:
             raw = fh.read().decode("ascii", "replace")
-    except (FileNotFoundError, ProcessLookupError, PermissionError):
+    except (FileNotFoundError, ProcessLookupError):
         return None
     # comm (field 2) may contain spaces and parentheses: split after the last ')'
     rest = raw.rsplit(")", 1)[1].split()
@@ -38,7 +38,10 @@ def termination_verdict(*, worker_host: str, worker_pid: int, worker_pid_start: 
     """TERMINATED (proven), ALIVE, or UNOBSERVABLE (another host)."""
     if worker_host != local_host:
         return "UNOBSERVABLE"
-    current = process_start_ticks(worker_pid)
+    try:
+        current = process_start_ticks(worker_pid)
+    except PermissionError:
+        return "UNOBSERVABLE"
     if current is None or current != worker_pid_start:
         return "TERMINATED"
     return "ALIVE"
@@ -77,20 +80,36 @@ class Supervisor:
             conn.close()
 
     def _kill_verified(self, pid: int, pid_start: str) -> bool:
-        if process_start_ticks(pid) != pid_start:  # identity check immediately before signalling
+        if not hasattr(os, "pidfd_open") or not hasattr(signal, "pidfd_send_signal"):
             return False
         try:
-            os.kill(pid, signal.SIGKILL)
+            pidfd = os.pidfd_open(pid)
         except ProcessLookupError:
             return True
+        except OSError:
+            return False
+        try:
+            if process_start_ticks(pid) != pid_start:
+                return False
+            signal.pidfd_send_signal(pidfd, signal.SIGKILL)
+        except ProcessLookupError:
+            return True
+        except OSError:
+            return False
+        finally:
+            os.close(pidfd)
         deadline = time.monotonic() + self.kill_wait
         while time.monotonic() < deadline:
             try:
                 os.waitpid(pid, os.WNOHANG)  # reap if it is our child; harmless otherwise
             except ChildProcessError:
                 pass
-            if process_start_ticks(pid) != pid_start:
+            verdict = termination_verdict(worker_host=self.host, worker_pid=pid,
+                                          worker_pid_start=pid_start, local_host=self.host)
+            if verdict == "TERMINATED":
                 return True
+            if verdict == "UNOBSERVABLE":
+                return False
             time.sleep(0.02)
         return False
 

@@ -1,0 +1,844 @@
+{
+  "apiContractSha256": "412c427e910f07bbd0b7e2c11cb8d7fcf879be58e87170216abb7e57b6bb7895",
+  "backendFull": {
+    "collected": 602,
+    "executed": 602,
+    "failed": 0,
+    "passed": 602,
+    "privateEvidencePublished": false,
+    "qualificationEvidenceSha256": "e2ee3753402097ea0c7360b675aecf900b361d5920c28ac250cfb040ce87bcab",
+    "scope": "isolated PostgreSQL with TEST DOUBLE upstream",
+    "skipped": 0,
+    "versions": [
+      "postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+      "cryptography 51.0.1 | wheel OpenSSL 4.1.1 1 Dec 2026 | stdlib OpenSSL 3.0.13 30 Jan 2024",
+      "Python 3.12.3",
+      "openssl\t3.0.13-0ubuntu3.15"
+    ]
+  },
+  "changedProductFiles": {
+    "product/scripts/competition_genuine_run.sh": "5015f2391d944b3fef90d5339e7b2351ef287007bd765995d2f11c59a19579e4",
+    "product/scripts/e2e_workflow.py": "98fc11e8db77a1a59d347a648a2f71205ef7d420d4adb18d176ccb5d2ba0d625",
+    "product/scripts/genuine_run_record.py": "b65719c0af917824fae9005f4d247f0628451fcff93edcdc4cf5ae5ca6a4c96c",
+    "product/scripts/lab-up.sh": "67f302a6ba4d62b3a0a2ba853a997e56c96e52c55abab9eb3ed5d76ee0de8b85",
+    "product/src/veritrace/ai_execution.py": "a269023a3470bdfa68e04813c1299549af162432c568706215640dd90b94c237",
+    "product/src/veritrace/api.py": "a35c1a8042cd4bcf8375afcfbc659bb6b55c1a1c5e5918c32e0488649844a806",
+    "product/src/veritrace/api_soc.py": "40b5c97e1c7459cc84c2b362984f0d0581f814ce4e523edf5919d836b7f7ff20",
+    "product/src/veritrace/config.py": "7a5d83d132587062505d9cc504be5d40e4114b784f17e7e9b428c2d0c50e728f",
+    "product/src/veritrace/forensics/examine.py": "e41add946dc78f07f404f84f3d4891324885301648646d248b3d021f89cda198",
+    "product/src/veritrace/forensics/service.py": "43c0ae1218ee6719f826f0cfefe749f3c03e7338f4c09ebc8f9db1fb9a90a6cd",
+    "product/src/veritrace/identity.py": "b2fda57905d9a3874818ab97f8fc633070cd5d7a64079c754a5581e8b0b1f273",
+    "product/src/veritrace/migrations/0013_vault_encryption_status.sql": "62851ca28bf8cd990111df01e3ce47453ceff4ee009db17dbec259234c064f73",
+    "product/src/veritrace/migrations/0014_shared_login_accounting.sql": "5b404f57ffa8c1b58fa1864c88fb99523d57deff89b4d34162ecee2110ae3793",
+    "product/src/veritrace/quota.py": "0fc039b448bfc2a1ebaa41bfaaf094b520e1ecf441941d9856703c559ce9bf82",
+    "product/src/veritrace/soc_incidents.py": "f17955c1c929f151ce861a53e30315608bfe16ec2b02f70de5ac6f16af149d51",
+    "product/src/veritrace/storage.py": "b5569812b14abdcdfe11757bbdbaeed276fe8bc5fdec756dd8bd1fb2c589cff4",
+    "product/src/veritrace_ai/nlp/worker.py": "1f473c32c8c6bbad403cc3d25c2bb81df56772ac89442735e3a2ca9c3999f540",
+    "product/src/veritrace_ai/profiles.py": "d6729f98e0a03b1f006528fd03b684834d1c8312d7baf4edae694a42a21b20ee",
+    "product/src/veritrace_verify/core.py": "d6c98eec891c5b5dec5566f07628433a7ca770f1b2f44c90f8b7e69f2b98d425",
+    "product/src/vt_admission/supervisor.py": "c534105a7b33c636b37c3477dd1f189f2e823c4d506bd13a914030bb8ec29d7e",
+    "product/src/vt_f04/inventory.py": "a46b43d50614bf9d1cdaabb4a15025aa444fe8bc7f00e4b1d92d3f8f679baa7b",
+    "product/src/vt_f04/vault_guard.py": "593ef6db89eb853eece973b3931284c6e38c9169a1ad810276d139485d6ad671",
+    "product/src/vt_mec06/policy.py": "95c8e5b4ed3bfec9a40a7f0aadf60abfb104ccb4031612ba5d66072c1fa1e934",
+    "product/src/vt_mec06/vault.py": "7b84a8ccf9d9a3a4c3be624018acea44adbb6b6d51cdf28a6af555302c65a8c3",
+    "product/src/vt_mec06/vault_crypt.py": "cbca9c3e6415482ff264223c8fd90ee880b438261488c3b1b57b6c9036b366be",
+    "product/src/vt_mec06/vault_io.py": "33150c842d79168126b288c497e84711333249b56c3f78e443b0c1157f1e34b1",
+    "product/tests/conftest.py": "3378c4bbe2a4a0b75d705fff60d3032bd258ddf094791c400471bfd29eb6a04f",
+    "product/tests/mec05_helpers.py": "61c484e7440f3956c3eb7e807719c85c4c7cd97a78a2c5d85a6de3d914f8d48b",
+    "product/tests/test_admission_supervisor.py": "39ef694c302208a688ad3b300682911531c511105f5196792eb395f6decc16ae",
+    "product/tests/test_api_quota.py": "f6ce35c8498c1db0ac077b7a18a08ee735836a8143256fb7e116cf56df01b19f",
+    "product/tests/test_c0_migrations.py": "8e2c1f4478ef26933344d308ce187fb0f99c5b22db0de30175bc6382d2eb3066",
+    "product/tests/test_f04_component_presence.py": "8e3a4dc9ca28e426890877a1897a7798600af44406b2b7fac63e1c8e2fa3ba18",
+    "product/tests/test_genuine_e2e_stop.py": "efef33f585779ed534d9cf3f6ad3df1e5ea334b2df1a38ab830aa664746e145c",
+    "product/tests/test_genuine_run_record.py": "f99e559b0b1e7472a760cc9df58ed5332d1ae22a756d0e29fd3f69288ab5fd1c",
+    "product/tests/test_incident_lifecycle.py": "f679c2fc63b5372e0e0bf4f23ce787e439c045443e78406073717336f0124aea",
+    "product/tests/test_login_accounting.py": "263d832b38aee2fd6f1e9e2a489c0b99c0735c27866a3e0bba908625e7f7a80b",
+    "product/tests/test_mec04_binding.py": "53061215b3098f60a0176ec246785968a2426f900c28c67f9e261e4208598208",
+    "product/tests/test_mec05_forensics.py": "3a7fc00f05dc37175186a61ba71c26d6e39e1d05323e1ca96bc0568817a3e53b",
+    "product/tests/test_mec05_mutation.py": "6dfc2e6cb2287d4aa9e2aead6bf05bc07ab9d9ed23d8fa4c1ca00897ccd8d80c",
+    "product/tests/test_mec06_integration.py": "31b83e5174f01e2a7ac3763acc23004e4f3959040b71e3f63fe873e8db74e59d",
+    "product/tests/test_nlp_worker_binding.py": "4c942b232de44e984751a32ba3cef1770e7e405dfc770f546ec015a1ef8a8b7d",
+    "product/tests/test_vault_encryption.py": "0c2ac6e39054638ff723195044c94defdf17df864a08e04a8254db2040685249"
+  },
+  "cloudSource": "ea1f4086b0691b3307a82eae0e182c6d470749ae",
+  "genuineExternalWrites": 0,
+  "migrationHead": 14,
+  "migrations": {
+    "0001_foundation.sql": "8e0491185d3b9e0c58c6ae5c9cc61225e2653950af22f7c58da988919550c75c",
+    "0002_upstream_kind.sql": "0e4e89b82c628ec59595e832e09298cd130ba673d0a050d6577bad331f6c5ac9",
+    "0003_chain_binding.sql": "d4a56ee52833cc2855adee17545ddad9816e38a716da31e1d11e7b2656b160ba",
+    "0004_admin_lookup_grant.sql": "ab04bec1832b1b21e3eadef972b4610e8fe20fd89e432fec7fca35ee1920d2d3",
+    "0005_registry_requalification.sql": "57f5aa1cec6801e9fe327ba85713ae0d35d7dd38d44fbef8f2987b454f70952e",
+    "0006_forensics_provenance_custody.sql": "b0dc5e0a44f5d557ef55911994a6fea872ad29670629a065069a40ab088d3360",
+    "0007_laboratory_key_tenant_binding.sql": "f4178c31db17f40055a8ee71d5c8769d05d69dba065789e1cf64f107dd2c83dd",
+    "0008_collectors_vault.sql": "139bb1dfe0c469bf3814d1b52a0b91463b5df1c841a5ca96e0caea08a8f6a88a",
+    "0009_soc_cti.sql": "ec95fab692f9cdec39532aa7611510d27b1f0cf995c4a27f3597c640a615b6a6",
+    "0010_shared_resource_admission.sql": "65c066fe2598bd3ddb115571c18d43c3aae44250ff8d01d21729ed0513caaad0",
+    "0011_soc_execution.sql": "40db2b9e0f0f118263ae40e9ad5a4e4870d2966c05116cc780139a2e34f11556",
+    "0012_ai_execution.sql": "4a6313774bac28afce8d93acd44ad35e6c21b57d714f69db0bdf6ad381dd4843",
+    "0013_vault_encryption_status.sql": "62851ca28bf8cd990111df01e3ce47453ceff4ee009db17dbec259234c064f73",
+    "0014_shared_login_accounting.sql": "5b404f57ffa8c1b58fa1864c88fb99523d57deff89b4d34162ecee2110ae3793"
+  },
+  "productTree": "fe4268b5aee49c1cf05f889644c92ba9334527e2",
+  "publishedParent": "a8b2daee82aeccc9390410847b0fa050ef5767d1",
+  "releaseAccepted": false,
+  "retainedFrontend": {
+    "eslintErrors": 0,
+    "eslintWarnings": 0,
+    "qualificationScope": "identical frontend tree; prior reruns",
+    "strictTypeScript": "PASS",
+    "tree": "ef30f15c55de774b8c892dc927c1dcfef7f21c21",
+    "vite": "PASS",
+    "vitest": 657
+  },
+  "retainedReferenceChecks": {
+    "passing": 80,
+    "qualificationScope": "prior pinned reference suites"
+  },
+  "review": {
+    "cloudChangedTextCredentialSignatureScan": "NO_MATCHES",
+    "cloudEvidenceScope": "historical candidate or TEST DOUBLE as marked",
+    "cloudHistoricalEvidenceChecksums": 26,
+    "dependencyLocksChanged": false,
+    "licenseFilesChanged": false,
+    "officialSourceHashes": "MATCHED"
+  },
+  "versionedRoutes": [
+    {
+      "line": 59,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/ai/ml/models/{id}/{ver}/infer",
+      "source": "product/src/veritrace/api_ai.py"
+    },
+    {
+      "line": 60,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/ai/results/{job}",
+      "source": "product/src/veritrace/api_ai.py"
+    },
+    {
+      "line": 269,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/assets",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 271,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/assets/resolve",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 270,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/assets/{asset_id}/aliases",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 619,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/audit",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 600,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/auth/login",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 601,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/auth/logout",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 602,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/auth/me",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 613,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/batches",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 47,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/bcbcti/status-tracking/{id}",
+      "source": "product/src/veritrace/api_bcbcti.py"
+    },
+    {
+      "line": 262,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/collectors/enrollments",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 263,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/collectors/enrollments/{collector_id}/{version:int}/decision",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 264,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/collectors/enrollments/{collector_id}/{version:int}/revocation",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 260,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/collectors/profiles",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 261,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/collectors/profiles/approve",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 268,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/collectors/provenance/{evidence_id}",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 259,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/collectors/sources",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 267,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/collectors/streams/{source_id}/{stream_id}",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 265,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/collectors/streams/{source_id}/{stream_id}/epochs/{epoch_no:int}/decision",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 258,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/collectors/submissions",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 73,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/cti/collections",
+      "source": "product/src/veritrace/api_cti.py"
+    },
+    {
+      "line": 75,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/cti/collections/{collection}/objects",
+      "source": "product/src/veritrace/api_cti.py"
+    },
+    {
+      "line": 76,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/cti/objects/{key}",
+      "source": "product/src/veritrace/api_cti.py"
+    },
+    {
+      "line": 74,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/cti/sources",
+      "source": "product/src/veritrace/api_cti.py"
+    },
+    {
+      "line": 430,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/custody/actions",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 431,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/custody/actions/{aid}",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 435,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/custody/actions/{aid}/challenge",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 432,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/custody/actions/{aid}/decision",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 434,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/custody/actions/{aid}/decline",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 433,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/custody/actions/{aid}/record",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 604,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/evidence",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 603,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/evidence",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 605,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/evidence/{evidence_id}",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 607,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/evidence/{evidence_id}/commitments",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 606,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/evidence/{evidence_id}/content",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 428,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/evidence/{evidence_id}/custody",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 427,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/evidence/{evidence_id}/custody",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 429,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/evidence/{evidence_id}/custody/summary",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 608,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/evidence/{evidence_id}/packages",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 419,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/forensics/derived/{did}/content",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 406,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/forensics/examinations",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 405,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/forensics/examinations",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 407,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 408,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/assignments",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 414,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/derived",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 409,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/evidence",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 417,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/export",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 413,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/findings",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 418,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/history",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 411,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/runs",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 412,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/runs/{rid}",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 415,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/timeline",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 416,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/timeline",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 410,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/forensics/examinations/{eid}/transitions",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 271,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/incidents",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 270,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/incidents",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 273,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/incidents/{id}",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 272,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/incidents/{id}/actions/{action}",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 614,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/packages",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 615,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/packages/{package_id}",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 616,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/packages/{package_id}/approve",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 617,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/packages/{package_id}/download",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 618,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/packages/{package_id}/verify",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 424,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/provenance/conflicts",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 425,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/provenance/conflicts/{cid}/reviews",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 426,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/provenance/consistency",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 422,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/provenance/edges",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 423,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/provenance/edges/{edge}/disputes",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 421,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/provenance/lookup",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 420,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/provenance/nodes/{nid}/graph",
+      "source": "product/src/veritrace/api_forensics.py"
+    },
+    {
+      "line": 609,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/registry/intents",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 610,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/registry/intents/{intent_id}",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 611,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/registry/intents/{intent_id}/reconcile",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 612,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/registry/intents/{intent_id}/requalifications",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 269,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/soc/alerts/{id}",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 268,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/soc/detections/{id}",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 276,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/soc/events/{event_id}",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 275,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/soc/events:ingest",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 279,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/soc/gaps",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 274,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/soc/profiles",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 266,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/soc/rules",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 267,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/soc/rules/{id}/versions/{version:int}:{action}",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 277,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/soc/streams",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 278,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/soc/streams/{source}/{stream}/epochs",
+      "source": "product/src/veritrace/api_soc.py"
+    },
+    {
+      "line": 621,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/system/health",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 620,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/users",
+      "source": "product/src/veritrace/api.py"
+    },
+    {
+      "line": 274,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/vault/evidence/{evidence_id}/archive-inspection",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 272,
+      "methods": [
+        "GET"
+      ],
+      "path": "/api/v1/vault/evidence/{evidence_id}/content",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 273,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/vault/evidence/{evidence_id}/registration",
+      "source": "product/src/vt_mec06/http.py"
+    },
+    {
+      "line": 275,
+      "methods": [
+        "POST"
+      ],
+      "path": "/api/v1/vault/objects/{vault_object_id}/retention-requests",
+      "source": "product/src/vt_mec06/http.py"
+    }
+  ],
+  "workflowFocused": {
+    "executed": 14,
+    "failed": 0,
+    "fullSuiteOverlap": 11,
+    "passed": 14,
+    "scope": "synthetic responses; no network calls",
+    "skipped": 0
+  }
+}

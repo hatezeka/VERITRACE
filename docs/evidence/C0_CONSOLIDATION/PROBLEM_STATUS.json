@@ -1,0 +1,177 @@
+{
+  "authoritativeRegisterSha256": "2d7a6cf59d568b6f9e3fb865d7f21b5444ca2bdc2e7104a5897a4ed4adafe938",
+  "findings": [
+    {
+      "before": "Published Cloud vault migration and unpublished disposable-only shared-login migration both numbered 0013.",
+      "correction": "Keep Cloud 0013 byte-for-byte. Adopt the unchanged shared-login SQL as 0014.",
+      "id": "C0-MIGRATION-0013",
+      "regression": "tests.test_c0_migrations::test_cloud_migration_ledger_upgrades_to_c0_without_drift",
+      "source": "product/src/veritrace/migrations/",
+      "status": "VERIFIED_IN_ISOLATED_DATABASE"
+    },
+    {
+      "before": "Synthetic reproduction against the published driver continued after a failed recorded check.",
+      "correction": "Genuine mode stops at the first failed check, rechecks genuine readiness, and preserves existing output.",
+      "id": "C0-AUTH01-STOP",
+      "regression": "product/tests/test_genuine_e2e_stop.py",
+      "source": "product/scripts/e2e_workflow.py",
+      "status": "VERIFIED_WITH_SYNTHETIC_RESPONSES",
+      "symbols": [
+        "Run.record",
+        "main"
+      ]
+    },
+    {
+      "before": "Two pinned component processes admitted 120 requests each for the same caller at a fixed clock.",
+      "id": "P35-API-QUOTA-PROCESS-SCOPE",
+      "owner": "Codex",
+      "source": "product/src/veritrace/quota.py",
+      "status": "REPRODUCED_AT_COMPONENT_SCOPE",
+      "symbols": [
+        "ApiQuota.take"
+      ]
+    },
+    {
+      "beforeFixOwner": "Codex",
+      "correctionOwner": "Cloud",
+      "id": "P18-UPLOAD-STAGING",
+      "source": "product/src/veritrace/storage.py",
+      "status": "RUNTIME_MEASUREMENT_PENDING"
+    }
+  ],
+  "originalProblems": [
+    {
+      "id": "PROBLEM-01",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-02",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-03",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-04",
+      "priorDisposition": "ALREADY_FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-05",
+      "priorDisposition": "ALREADY_FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-06",
+      "priorDisposition": "ALREADY_FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-07",
+      "priorDisposition": "ALREADY_FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-08",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-09",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-10",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "C0Observation": "Shared login accounting retained with migration 0014; durable product NLP remains open.",
+      "id": "PROBLEM-11",
+      "priorDisposition": "PARTIAL_VERIFIED"
+    },
+    {
+      "C0Observation": "Coordinator and worker tests retained; product NLP R7 and RL-08 remain open.",
+      "id": "PROBLEM-12",
+      "priorDisposition": "PARTIAL_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-13",
+      "priorDisposition": "PARTIAL_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-14",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "C0Observation": "Cloud laboratory vault encryption retained; temporary staging and PD-04 remain open.",
+      "id": "PROBLEM-15",
+      "priorDisposition": "BLOCKED_POLICY"
+    },
+    {
+      "id": "PROBLEM-16",
+      "priorDisposition": "BLOCKED_POLICY"
+    },
+    {
+      "id": "PROBLEM-17",
+      "priorDisposition": "UNRESOLVED"
+    },
+    {
+      "C0Observation": "Cloud incident lifecycle integrated; all durable SOC and CTI obligations retain their individual evidence gates.",
+      "id": "PROBLEM-18",
+      "priorDisposition": "FIXED_PENDING_INTEGRATION"
+    },
+    {
+      "id": "PROBLEM-19",
+      "priorDisposition": "PARTIAL_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-20",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-21",
+      "priorDisposition": "BLOCKED_POLICY"
+    },
+    {
+      "id": "PROBLEM-22",
+      "priorDisposition": "UNRESOLVED"
+    },
+    {
+      "id": "PROBLEM-23",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-24",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-25",
+      "priorDisposition": "UNRESOLVED"
+    },
+    {
+      "id": "PROBLEM-26",
+      "priorDisposition": "BLOCKED_EXTERNAL"
+    },
+    {
+      "id": "PROBLEM-27",
+      "priorDisposition": "BLOCKED_EXTERNAL"
+    },
+    {
+      "id": "PROBLEM-28",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-29",
+      "priorDisposition": "FIXED_AND_VERIFIED"
+    },
+    {
+      "id": "PROBLEM-30",
+      "priorDisposition": "BLOCKED_EXTERNAL"
+    },
+    {
+      "id": "PROBLEM-31",
+      "priorDisposition": "FIXED_PENDING_INTEGRATION"
+    },
+    {
+      "C0Observation": "C0 integration and regression qualified in the isolated laboratory; release acceptance remains open.",
+      "id": "PROBLEM-32",
+      "priorDisposition": "UNRESOLVED"
+    }
+  ]
+}
