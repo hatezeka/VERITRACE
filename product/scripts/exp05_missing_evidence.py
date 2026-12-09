@@ -71,6 +71,7 @@ PREREG = {
 }
 
 T0 = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc)
+T0_MS = int(T0.timestamp() * 1000)
 ACTOR = Actor("00000000-0000-4000-8000-0000000000e5", "00000000-0000-4000-8000-000000000005",
               ("ACT-CUSTODIAN", "ACT-WORKER"))
 
@@ -153,7 +154,8 @@ def run_arm(seed: int, arm: str) -> dict:
             if x["to"] == "CONFIRMED_OBSERVABLE":
                 lo, hi = x["basis"]["interval"]
                 for k in range(lo, hi + 1):
-                    confirmed_at.setdefault(k, x["at_ms"])
+                    # PRB-CL-15: Engine H reports epoch milliseconds; emission times are relative to T0.
+                    confirmed_at.setdefault(k, x["at_ms"] - T0_MS)
         t += s["evaluation_tick_ms"]
     dropped = {i for i, _e, d in items if d is None}
     last_arrived = max((i for i, _e, d in items if d is not None), default=0)

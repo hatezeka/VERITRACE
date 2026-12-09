@@ -196,6 +196,36 @@
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P28",
       "status": "CORRECTED_LAB_VERIFIED_TEST_DOUBLE",
       "limitation": "Qualified against a labelled loopback TEST DOUBLE only; the genuine read path is Codex C4. No reconciliation result is persisted beyond the audit record."
+    },
+    {
+      "id": "PRB-CL-14",
+      "phase": "P26",
+      "requirement": "EXP-05 (INN-03): adaptive vs fixed grace, paired, preregistered",
+      "symptom": "EXP-05 could not be executed: F05 reports it BLOCKED ('observable gap model not implemented'), and no harness existed, although the Engine H boundary is in the product.",
+      "reproduction": "docs/evidence/CLOUD_PHASES/P26/before.txt (F05 run D reason; 0 harness files at base)",
+      "before": "BLOCKED; no harness",
+      "root_cause": "No EXP-05 harness or stream oracle in the product; the F05 reason predates the Engine H integration",
+      "correction": "product/scripts/exp05_missing_evidence.py: preregistration with hash check, paired synthetic streams through veritrace_soc.missing (Engine H), fixed vs adaptive arms, censoring rule, paired bootstrap decision; preregistered in 9a2e2ee before any scored run",
+      "status": "EXECUTED_SYNTHETIC_PILOT_PASS",
+      "limitation": "Synthetic data (CEIB unavailable), parameters chosen by us, AI-run: not EXP-05 acceptance, not P36/P38 evidence.",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P26; docs/research/EXP05_SYNTHETIC_PILOT"
+    },
+    {
+      "id": "PRB-CL-15",
+      "phase": "P26",
+      "requirement": "EXP-05 latency measurement",
+      "symptom": "The first scored run failed the latency criterion with latencies of about 1.8e12 ms.",
+      "reproduction": "pytest tests/test_exp05_harness.py::test_latency_is_measured_in_stream_time_not_epoch_time; RUN1_INVALID_RESULTS.json",
+      "before": "FAIL LATENCY_BUDGET_EXCEEDED, p95 1796083241500 ms",
+      "root_cause": "product/scripts/exp05_missing_evidence.py run_arm: Engine H confirmation times are epoch ms, emission times relative ms",
+      "correction": "Subtract T0 in ms; rerun with the unchanged preregistration (identical false-confirmation and recall figures); run 1 retained and labelled invalid",
+      "status": "CORRECTED",
+      "limitation": null,
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P26; docs/research/EXP05_SYNTHETIC_PILOT"
     }
   ]
 }
