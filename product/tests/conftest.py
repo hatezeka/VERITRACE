@@ -65,7 +65,13 @@ def lab_env(tmp_path_factory):
         for user, _d, roles, kind in cli.DEMO_PRINCIPALS:
             pw = f"pw-{slug}-{user}-0123456789"
             creds[slug][user] = cli.create_principal(owner, tid, user, user, roles, pw, kind)
-    return {"secrets": sec, "data": data, "owner": owner, "creds": creds}
+    vault_key = None
+    if os.environ.get("VT_TEST_VAULT_ENCRYPTION") == "1":
+        # Run the whole suite with SC-06 laboratory encryption at rest (key outside the data directory).
+        from vt_mec06.vault_crypt import VaultCipher
+        vault_key = tmp_path_factory.mktemp("vaultkey") / "vault.key"
+        VaultCipher.create_key_file(vault_key)
+    return {"secrets": sec, "data": data, "owner": owner, "creds": creds, "vault_key": vault_key}
 
 
 @pytest.fixture(scope="session")
@@ -102,7 +108,7 @@ def make_settings(lab_env, double=None, **over):
     base = dict(db_port=55432, db_name=TEST_DB, db_app_password=lab_env["secrets"]["VERITRACE_DB_APP_PASSWORD"],
                 db_owner_password=lab_env["secrets"]["VERITRACE_DB_OWNER_PASSWORD"], data_dir=lab_env["data"],
                 worker_enabled=False, registry_timeout_seconds=1.0, rpc_timeout_seconds=2.0,
-                reconcile_max_observations=3)
+                reconcile_max_observations=3, vault_key_file=lab_env.get("vault_key"))
     if double is not None:
         base.update(registry_base_url=double.registry_url, rpc_url=double.rpc_url, chain_id=31337,
                     expected_tar_code_sha256=double.code_sha256, upstream_kind="TEST_DOUBLE",

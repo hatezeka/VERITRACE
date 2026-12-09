@@ -248,6 +248,14 @@ def examine(data: bytes | None, evidence: dict, *, missing_reason: str | None = 
             {"acquired_at_claimed": acquired.isoformat(), "relation_to_receipt": rel,
              "note": "claimed by the submitter; not independently established"},
             [_ms(acquired), _ms(acquired)], "submitter-declared")
+    if data is None and missing_reason == "INTEGRITY_FAILURE":
+        # Laboratory-encrypted original whose stored bytes failed authentication (altered at rest).
+        add("SHA256_VERIFICATION", "INVALID",
+            {"expected_sha256": evidence["sha256"].hex(), "observed_sha256": None,
+             "expected_size": evidence["size_bytes"], "observed_size": None,
+             "reason": "STORED_OBJECT_FAILED_AUTHENTICATION",
+             "method": "AES-256-GCM authentication of the stored object before any byte is released"})
+        return obs
     if data is None:
         add("CONTENT_AVAILABILITY", "MISSING" if missing_reason == "MISSING" else "UNAVAILABLE",
             {"reason": missing_reason or "UNAVAILABLE"})

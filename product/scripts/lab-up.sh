@@ -29,6 +29,12 @@ write_env() {
     echo "VERITRACE_DATA_DIR=$LAB_DIR/data"
     echo "VERITRACE_BIND_PORT=8780"
     echo "VERITRACE_VERIFIER_TRUST_FILE=$LAB_DIR/trust.json"
+    # SC-06 laboratory encryption at rest (LAB_ONLY_NOT_PD04): key outside the data directory, mode 0600.
+    # Set VERITRACE_VAULT_PLAINTEXT=1 to keep the earlier plaintext profile.
+    if [ "${VERITRACE_VAULT_PLAINTEXT:-0}" != "1" ]; then
+      [ -f "$LAB_DIR/vault.key" ] || python3 -c 'import os,sys; fd=os.open(sys.argv[1], os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600); os.write(fd, os.urandom(32)); os.close(fd)' "$LAB_DIR/vault.key"
+      echo "VERITRACE_VAULT_KEY_FILE=$LAB_DIR/vault.key"
+    fi
     grep -E "^VERITRACE_DB_(HOST|PORT|NAME|OWNER_PASSWORD|APP_PASSWORD)=" "$LAB_DIR/secrets.env"
     if [ "$DOUBLE" = "--double" ]; then
       # Identity values of the TEST DOUBLE are simulated; taken from the running double's identity file.

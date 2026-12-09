@@ -67,6 +67,8 @@ class Services:
         self.settings = s
         self.db = Database(host=s.db_host, port=s.db_port, name=s.db_name, user=s.db_app_user,
                            password=s.db_app_password.get_secret_value(), size=s.db_pool_size)
+        from vt_mec06 import vault_crypt
+        vault_crypt.configure(vault_crypt.VaultCipher.from_file(s.vault_key_file) if s.vault_key_file else None)
         self.store = ObjectStore(s.data_dir)
         self.keyring = Keyring(s.data_dir)
         self.admission = AdmissionStore()
@@ -204,6 +206,9 @@ def _readiness(s: Services) -> dict:
         st = None
     deps["migrations"] = {"status": "UNKNOWN" if st is None else ("CURRENT" if st["current"] else "PENDING")}
     deps["signing_keys"] = {"status": "TENANT_SCOPED", "policy": "LAB_ONLY_NOT_PD04"}
+    from vt_mec06 import vault_crypt
+    deps["vault_encryption"] = {"status": vault_crypt.status(),
+                                "policy": vault_crypt.POLICY if vault_crypt.active() else "PD04_OPEN"}
     from veritrace_math import jcs as _jcs
     deps["jcs_backend"] = {"status": "UP", "backend": _jcs.JCS_BACKEND}
     if s.settings.registry_configured:

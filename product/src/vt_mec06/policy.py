@@ -70,12 +70,12 @@ PD04 = "PD-04"
 
 
 def encryption_gate(*_, **__) -> PolicyHold:
-    """Encryption at rest needs PD-04 key custody, rotation, revocation and escrow. F04 EnvelopeCipher stays a
-    candidate and is not wired into the vault."""
+    """Production encryption at rest needs PD-04 key custody, rotation, revocation and escrow. The laboratory
+    profile can encrypt objects with ``vault_crypt`` (LAB_ONLY_NOT_PD04); that does not satisfy this gate."""
     return PolicyHold(PD04, "KEY_MANAGEMENT_POLICY_NOT_APPROVED", "encryption at rest of vault objects")
 
 
-ENCRYPTION_STATUS = "NOT_APPLIED_PD04_OPEN"
+ENCRYPTION_STATUS = "NOT_APPLIED_PD04_OPEN"  # plaintext profile; see vault_crypt.status() for the active one
 
 # ------------------------------------------------------------------ laboratory safety bounds (not policy)
 LAB_BOUNDS = {

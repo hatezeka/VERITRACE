@@ -17,7 +17,7 @@ import zlib
 
 import pytest
 
-from mec05_helpers import audit_rows, evidence, examination, stored_path
+from mec05_helpers import audit_rows, evidence, examination, stored_path, stored_plaintext
 from test_workflow_services import login
 from veritrace.errors import BadRequest, Conflict, Forbidden, NotVisible, StateNotReady
 from veritrace.forensics import examine as X
@@ -130,7 +130,8 @@ def test_examination_run_preserves_originals_and_is_reproducible(lab_env, servic
     assert obs_of(run, "DECLARED_TYPE_CONSISTENCY")[0]["outcome"] == "VALID"
     assert obs_of(run, "MANIFEST_CONSISTENCY")[0]["outcome"] == "VALID"
     assert obs_of(run, "EMBEDDED_TIMESTAMP")[0]["clock_source"] == "png-tIME-utc"
-    assert s.store.resolve(ref, f.tenant_id).read_bytes() == before == data  # original unchanged
+    assert s.store.resolve(ref, f.tenant_id).read_bytes() == before  # stored object unchanged
+    assert stored_plaintext(s.store.root, s.store.resolve(ref, f.tenant_id)) == data
     rep = s.forensics.run(f, xid, correlation_id="t", reproduce_run_id=run["run_id"])
     assert rep["reproduction_outcome"] == "REPRODUCED" and rep["output_sha256"] == run["output_sha256"]
     assert rep["run_version"] == run["run_version"] + 1

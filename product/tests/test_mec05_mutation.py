@@ -236,8 +236,13 @@ def test_engine_g_rule_mutant_is_killed(lab_env, services, monkeypatch):
     assert inv_no_derivation_cycle(services) is False
 
 
-def test_examination_digest_mutant_is_killed(lab_env, services):
-    """F1: the recipe's SHA-256 comparison inverted."""
+def test_examination_digest_mutant_is_killed(lab_env, services, monkeypatch):
+    """F1: the recipe's SHA-256 comparison inverted.
+
+    Runs on the plaintext vault profile: with SC-06 encryption a tampered object already fails authentication
+    before the digest comparison is reached, so the comparison itself is only observable on plaintext objects."""
+    from vt_mec06 import vault_crypt
+    monkeypatch.setattr(vault_crypt, "_CIPHER", None)
     assert inv_tamper_detected_by_examination(services)
     m = mutant_module("veritrace.forensics.examine", 'match = digest == evidence["sha256"]',
                       'match = digest != evidence["sha256"]', )

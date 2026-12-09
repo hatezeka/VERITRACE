@@ -5,8 +5,11 @@ Original bytes are streamed to a private staging file while SHA-256 is computed
 ``objects/<tenant>/<aa>/<sha256>`` without overwrite, and read back and re-hashed before
 the caller may commit metadata. Objects are never modified or deleted by the product.
 
-Encryption at rest is NOT implemented in this laboratory profile (recorded limitation;
-ENT-VAULT encryption and key handling remain Track B obligations).
+Encryption at rest (F05 SC-06, CR-09): when a laboratory vault key is configured
+(``VERITRACE_VAULT_KEY_FILE``), committed objects and packages are stored as location-bound AES-256-GCM
+streams (``vt_mec06.vault_crypt``, policy ``LAB_ONLY_NOT_PD04``) and every read authenticates before the
+digest check. Without a key the store keeps the earlier plaintext profile. PD-04 key custody, rotation and
+revocation remain Track B obligations.
 """
 
 from __future__ import annotations
@@ -18,12 +21,20 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
-from vt_mec06 import vault_io
+import io
+from contextlib import contextmanager
+
+from vt_mec06 import vault_crypt, vault_io
 
 from .errors import PayloadTooLarge, VeritraceError
 
 _REF = re.compile(r"^obj:([0-9a-f-]{36})/([0-9a-f]{64})$")
 _PKG = re.compile(r"^pkg:([0-9a-f-]{36})/([0-9a-f-]{36})\.zip$")
+
+
+# Reasons from vt_mec06.vault_crypt that mean the stored bytes were altered (not a structural vault problem).
+AUTHENTICATION_FAILURES = frozenset({"AUTHENTICATION_FAILED", "TRUNCATED_SEGMENT", "TRUNCATED_HEADER",
+                                     "TRAILING_BYTES", "MALFORMED_HEADER"})
 
 
 class StorageIntegrityError(VeritraceError):
@@ -70,6 +81,17 @@ class StagingWriter:
         self.path.unlink(missing_ok=True)
 
 
+@contextmanager
+def _open_plain(root: Path, path: Path):
+    """Plaintext view of a vault object (decrypting laboratory-encrypted objects, authenticated)."""
+    parts = path.relative_to(root).parts
+    try:
+        with vault_io.plaintext(_open_regular(root, path), parts) as (fh, size):
+            yield fh, size
+    except vault_io.VaultError as e:
+        raise StorageIntegrityError(detail={"reason": e.reason}) from e
+
+
 def _open_regular(root: Path, path: Path):
     """Open a regular vault object through the MEC06 directory-descriptor checks."""
     try:
@@ -101,7 +123,7 @@ def _hash_bounded(fh, expected_size: int) -> tuple[bytes, int]:
 
 
 def _read_verified_file(root: Path, path: Path, expected_sha256: bytes, expected_size: int | None) -> bytes:
-    with _open_regular(root, path) as fh:
+    with _open_plain(root, path) as (fh, _size):
         data = fh.read() if expected_size is None else fh.read(expected_size + 1)
     if expected_size is not None and len(data) != expected_size:
         raise StorageIntegrityError(detail={"reason": "stored length differs from the record"})
@@ -130,21 +152,35 @@ class ObjectStore:
         sha_hex = staged.sha256.hex()
         dest = self._object_path(tenant_id, sha_hex)
         dest.parent.mkdir(parents=True, exist_ok=True)
+        source = staged.path
+        if vault_crypt.active() is not None:
+            # SC-06: link an encrypted rendering bound to the destination path, never the plaintext staging file.
+            source = staged.path.with_name(staged.path.name + ".enc")
+            sdir = os.open(staged.path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+            try:
+                with _open_regular(self.root, staged.path) as plain:
+                    vault_io.write_object(sdir, source.name, plain, staged.size, dest.relative_to(self.root).parts)
+            finally:
+                os.close(sdir)
         try:
-            os.link(staged.path, dest)  # atomic, never overwrites
+            os.link(source, dest)  # atomic, never overwrites
         except FileExistsError:
             pass  # identical content already stored for this tenant; verified below
-        staged.path.unlink(missing_ok=True)
+        finally:
+            staged.path.unlink(missing_ok=True)
+            if source != staged.path:
+                source.unlink(missing_ok=True)
         dir_fd = os.open(dest.parent, os.O_RDONLY)
         try:
             os.fsync(dir_fd)
         finally:
             os.close(dir_fd)
-        with _open_regular(self.root, dest) as original:
+        with _open_regular(self.root, dest) as raw:
+            os.fchmod(raw.fileno(), 0o400)
+        with _open_plain(self.root, dest) as (original, _size):
             digest, size = _hash_bounded(original, staged.size)
             if digest != staged.sha256 or size != staged.size:
                 raise StorageIntegrityError(detail={"reason": "stored content differs from staging"})
-            os.fchmod(original.fileno(), 0o400)
         return f"obj:{tenant_id}/{sha_hex}"
 
     def resolve(self, ref: str, tenant_id: str) -> Path:
@@ -156,8 +192,11 @@ class ObjectStore:
     def read_verified(self, ref: str, tenant_id: str, expected_sha256: bytes, *, expected_size: int | None = None) -> bytes:
         return _read_verified_file(self.root, self.resolve(ref, tenant_id), expected_sha256, expected_size)
 
+    @contextmanager
     def open_original(self, ref: str, tenant_id: str):
-        return _open_regular(self.root, self.resolve(ref, tenant_id))
+        """Plaintext reader of a committed original (authenticated when encrypted)."""
+        with _open_plain(self.root, self.resolve(ref, tenant_id)) as (fh, _size):
+            yield fh
 
     def verify(self, ref: str, tenant_id: str, expected_sha256: bytes, expected_size: int) -> bool:
         try:
@@ -165,6 +204,12 @@ class ObjectStore:
                 digest, size = _hash_bounded(fh, expected_size)
         except FileNotFoundError:
             return False
+        except StorageIntegrityError as e:
+            # SC-06: altered ciphertext is a content mismatch (False), as a digest mismatch is for plaintext.
+            # Structural problems (links, special files) still raise, per F04-VLT-01.
+            if (e.detail or {}).get("reason") in AUTHENTICATION_FAILURES:
+                return False
+            raise
         return digest == expected_sha256 and size == expected_size
 
     # packages ---------------------------------------------------------------
@@ -172,11 +217,12 @@ class ObjectStore:
         d = self.packages / str(tenant_id)
         d.mkdir(parents=True, exist_ok=True)
         path = d / f"{package_id}.zip"
-        with open(path, "xb") as fh:
-            fh.write(data)
-            fh.flush()
-            os.fchmod(fh.fileno(), 0o400)
-            os.fsync(fh.fileno())
+        dfd = os.open(d, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        try:
+            vault_io.write_object(dfd, path.name, io.BytesIO(data), len(data), path.relative_to(self.root).parts,
+                                  final_mode=0o400)
+        finally:
+            os.close(dfd)
         return f"pkg:{tenant_id}/{package_id}.zip"
 
     def package_path(self, ref: str, tenant_id: str) -> Path:

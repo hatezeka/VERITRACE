@@ -64,3 +64,18 @@ def stored_path(services, tenant_id, evidence_id):
     with services.db.tenant_tx(tenant_id) as t:
         ref = t.one("SELECT storage_ref FROM vt.evidence WHERE evidence_id = $1", evidence_id)["storage_ref"]
     return services.store.resolve(ref, tenant_id)
+
+
+def stored_plaintext(root, path, *, bound_to=None) -> bytes:
+    """Plaintext of a vault object read directly from disk: decrypts a laboratory-encrypted object (SC-06),
+    returns legacy plaintext as is. ``bound_to`` is the path the object was written for (default ``path``)."""
+    from pathlib import Path
+
+    from vt_mec06 import vault_crypt
+    root, path = Path(root), Path(path)
+    parts = Path(bound_to or path).relative_to(root).parts
+    reader, _ = vault_crypt.open_plain(open(path, "rb"), parts)
+    try:
+        return reader.read()
+    finally:
+        reader.close()

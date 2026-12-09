@@ -34,6 +34,9 @@ class Settings(BaseModel):
     db_pool_size: int = Field(8, ge=1, le=64)
 
     data_dir: Path
+    # SC-06 laboratory encryption at rest (LAB_ONLY_NOT_PD04). A 32-byte key file, mode 0600, kept outside
+    # data_dir. Unset keeps the plaintext laboratory profile.
+    vault_key_file: Path | None = None
     max_evidence_bytes: int = Field(64 * 1024 * 1024, ge=1, le=2 * 1024 * 1024 * 1024)
     session_ttl_seconds: int = Field(8 * 3600, ge=60, le=7 * 24 * 3600)
     login_max_failures: int = Field(5, ge=1, le=100)
@@ -99,6 +102,14 @@ class Settings(BaseModel):
         if len(v) != 64 or any(c not in "0123456789abcdef" for c in v):
             raise ValueError("expected_tar_code_sha256 must be 64 hex characters")
         return v
+
+    @model_validator(mode="after")
+    def _vault_key_outside_data(self) -> "Settings":
+        if self.vault_key_file is not None:
+            key, data = Path(self.vault_key_file).resolve(), Path(self.data_dir).resolve()
+            if key == data or data in key.parents:
+                raise ValueError("vault_key_file must be outside data_dir")
+        return self
 
     @model_validator(mode="after")
     def _admission_worker_credentials(self) -> "Settings":

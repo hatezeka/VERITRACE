@@ -19,8 +19,11 @@ import os
 import re
 import stat
 import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+
+from . import vault_crypt
 
 _COMPONENT = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 _CHUNK = 1 << 20
@@ -58,6 +61,57 @@ def _check_parts(parts: tuple[str, ...]) -> None:
     for p in parts:
         if p in (".", "..") or not _COMPONENT.match(p):
             raise VaultIntegrityError("UNSAFE_PATH_COMPONENT", component=p[:40])
+
+
+@contextmanager
+def plaintext(fh, parts: tuple[str, ...]):
+    """Plaintext view of a raw object handle (SC-06): decrypts and authenticates laboratory-encrypted objects,
+    passes legacy plaintext through. Yields ``(reader, plaintext_size)`` and always closes the handle."""
+    try:
+        reader, size = vault_crypt.open_plain(fh, parts)
+    except vault_crypt.VaultCryptoError as e:
+        if e.reason == "ENCRYPTION_KEY_UNAVAILABLE":
+            raise VaultUnavailable(e.reason) from e
+        raise VaultIntegrityError(e.reason) from e
+    try:
+        yield _Translating(reader), size
+    finally:
+        reader.close()
+
+
+class _Translating:
+    """Turn authentication failures raised mid-stream into ``VaultIntegrityError``."""
+
+    def __init__(self, reader):
+        self._r = reader
+
+    def read(self, n: int = -1) -> bytes:
+        try:
+            return self._r.read(n)
+        except vault_crypt.VaultCryptoError as e:
+            raise VaultIntegrityError(e.reason) from e
+
+
+def write_object(dir_fd: int, name: str, src, size: int, parts: tuple[str, ...], *, final_mode: int | None = None) -> None:
+    """Create ``name`` exclusively (0600, no link) holding ``size`` bytes from ``src``: encrypted when a vault
+    cipher is configured, verbatim otherwise. fsyncs the file."""
+    fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600, dir_fd=dir_fd)
+    with os.fdopen(fd, "wb") as out:
+        cipher = vault_crypt.active()
+        if cipher is not None:
+            cipher.encrypt_stream(src, out, parts, size)
+        else:
+            remaining = size
+            while remaining:
+                chunk = src.read(min(_CHUNK, remaining))
+                if not chunk:
+                    raise VaultIntegrityError("SOURCE_SHORTER_THAN_DECLARED")
+                out.write(chunk)
+                remaining -= len(chunk)
+        out.flush()
+        if final_mode is not None:
+            os.fchmod(out.fileno(), final_mode)
+        os.fsync(out.fileno())
 
 
 def open_root(root: Path) -> int:
@@ -139,8 +193,7 @@ def read_beneath(root: Path, parts: tuple[str, ...], *, max_bytes: int,
     try:
         dfd = walk_dirs(rfd, parts[:-1])
         try:
-            with open_regular_at(dfd, parts[-1]) as fh:
-                size = os.fstat(fh.fileno()).st_size
+            with plaintext(open_regular_at(dfd, parts[-1]), parts) as (fh, size):
                 if size > max_bytes:
                     raise VaultBoundExceeded("OBJECT_LARGER_THAN_READ_BOUND", size=size, max_bytes=max_bytes)
                 if expected_size is not None and size != expected_size:
@@ -165,7 +218,7 @@ def hash_beneath(root: Path, parts: tuple[str, ...]) -> tuple[bytes, int]:
     try:
         dfd = walk_dirs(rfd, parts[:-1])
         try:
-            with open_regular_at(dfd, parts[-1]) as fh:
+            with plaintext(open_regular_at(dfd, parts[-1]), parts) as (fh, _size):
                 h, n = hashlib.sha256(), 0
                 while chunk := fh.read(_CHUNK):
                     h.update(chunk)
@@ -255,19 +308,33 @@ def publish_immutable(root: Path, staged: StagedObject, dest_parts: tuple[str, .
         if not stat.S_ISREG(src.st_mode):
             raise VaultIntegrityError("STAGING_NOT_A_REGULAR_FILE")
         outcome = "CREATED"
+        link_name = staged.staging_parts[-1]
+        if vault_crypt.active() is not None:
+            # SC-06: publish an encrypted rendering bound to the destination path; the plaintext staging file is
+            # removed after the destination is verified, as before.
+            link_name = staged.staging_parts[-1] + ".enc"
+            with open_regular_at(sfd, staged.staging_parts[-1]) as plain:
+                write_object(sfd, link_name, plain, staged.size, dest_parts)
         try:
-            os.link(staged.staging_parts[-1], dest_parts[-1], src_dir_fd=sfd, dst_dir_fd=dfd,
-                    follow_symlinks=False)
-        except FileExistsError:
-            outcome = "ALREADY_PRESENT"
-        os.fsync(dfd)
-        with open_regular_at(dfd, dest_parts[-1]) as fh:
+            try:
+                os.link(link_name, dest_parts[-1], src_dir_fd=sfd, dst_dir_fd=dfd, follow_symlinks=False)
+            except FileExistsError:
+                outcome = "ALREADY_PRESENT"
+            os.fsync(dfd)
+            raw = open_regular_at(dfd, dest_parts[-1])
             if outcome == "CREATED":
-                os.fchmod(fh.fileno(), 0o400)
-            h, n = hashlib.sha256(), 0
-            while chunk := fh.read(_CHUNK):
-                h.update(chunk)
-                n += len(chunk)
+                os.fchmod(raw.fileno(), 0o400)
+            with plaintext(raw, dest_parts) as (fh, _size):
+                h, n = hashlib.sha256(), 0
+                while chunk := fh.read(_CHUNK):
+                    h.update(chunk)
+                    n += len(chunk)
+        finally:
+            if link_name != staged.staging_parts[-1]:
+                try:
+                    os.unlink(link_name, dir_fd=sfd)
+                except FileNotFoundError:
+                    pass
         if h.digest() != staged.sha256 or n != staged.size:
             raise VaultIntegrityError("PUBLISHED_BYTES_DIFFER", outcome=outcome)
         try:

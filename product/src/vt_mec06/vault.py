@@ -6,7 +6,7 @@ The product ``ObjectStore`` keeps originals at ``<data>/objects/<tenant>/<aa>/<s
 * tenant-scoped, exact-version retrieval with bounded, link-refusing reads at *every* path component and an
   access audit record per attempt (success, integrity failure or denial) without payload;
 * ENT-VAULT records (``vt.vault_object``) registered only after read-back verification, with the encryption
-  status stated as ``NOT_APPLIED_PD04_OPEN``;
+  status stated as ``NOT_APPLIED_PD04_OPEN`` or, with a laboratory key, ``LAB_AES256GCM_NOT_PD04``;
 * a physically separate, content-addressed namespace for derived artifacts (``<data>/derived/...``), so a
   derivative can never occupy or replace an original's name;
 * safe archive inspection with the F04 ``vault_guard.inspect_zip`` 1.0.0 contract on bounded in-memory bytes
@@ -31,6 +31,7 @@ from veritrace.errors import BadRequest, NotVisible, StateNotReady, VeritraceErr
 from . import permissions as perm
 from . import policy
 from . import vault_io
+from . import vault_crypt
 from ._vendor import vault_guard
 
 VAULT_GUARD_SHA256 = "593ef6db89eb853eece973b3931284c6e38c9169a1ad810276d139485d6ad671"
@@ -129,7 +130,7 @@ class VaultService:
                      "evidence_version": ev["version"]})
         meta = {"evidence_id": eid, "evidence_version": ev["version"], "sha256": digest.hex(),
                 "size_bytes": len(data), "media_type": ev["media_type"], "state": ev["state"],
-                "encryption_status": policy.ENCRYPTION_STATUS}
+                "encryption_status": vault_crypt.status()}
         return data, meta
 
     def _mark(self, tenant_id, evidence_id, state):
@@ -165,15 +166,15 @@ class VaultService:
             t.run("INSERT INTO vt.vault_object (tenant_id, vault_object_id, object_class, evidence_id, sha256, size_bytes,"
                   " locator, encryption_status, state, verified_at) VALUES ($1,$2,'ORIGINAL',$3,$4,$5,$6,$7,'ACTIVE',"
                   "now()) ON CONFLICT DO NOTHING", p.tenant_id, vid, eid, digest, size, ev["storage_ref"],
-                  policy.ENCRYPTION_STATUS)
+                  vault_crypt.status())
             row = t.one("SELECT vault_object_id, state FROM vt.vault_object WHERE evidence_id=$1 AND "
                         "object_class='ORIGINAL'", eid)
             audit.append(t, tenant_id=p.tenant_id, principal_id=p.principal_id, action="vault.register",
                          resource_type="vault_object", resource_id=str(row["vault_object_id"]), outcome="SUCCESS",
                          correlation_id=correlation_id, detail={"evidence_id": eid, "sha256": digest.hex(),
-                                                               "encryption_status": policy.ENCRYPTION_STATUS})
+                                                               "encryption_status": vault_crypt.status()})
         return {"vault_object_id": str(row["vault_object_id"]), "state": row["state"],
-                "encryption_status": policy.ENCRYPTION_STATUS, "replayed": str(row["vault_object_id"]) != vid}
+                "encryption_status": vault_crypt.status(), "replayed": str(row["vault_object_id"]) != vid}
 
     # ---------------------------------------------------------------- derived artifacts (separate namespace)
     def put_derived_bytes(self, tenant_id: str, chunks: Iterable[bytes], *, max_bytes: int) -> dict:

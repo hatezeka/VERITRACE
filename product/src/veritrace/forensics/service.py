@@ -24,7 +24,7 @@ from veritrace_math import jcs
 from .. import audit, permissions
 from ..errors import BadRequest, Conflict, Forbidden, NotVisible, StateNotReady, VeritraceError
 from ..provenance import ProvenanceService, now_ms, to_ms
-from ..storage import StorageIntegrityError
+from ..storage import AUTHENTICATION_FAILURES, StorageIntegrityError
 from . import examine as X
 
 TRANSITIONS = {("PROPOSED", "RUNNING"), ("RUNNING", "PAUSED"), ("PAUSED", "RUNNING"), ("RUNNING", "COMPLETED"),
@@ -269,7 +269,13 @@ class ForensicService:
                 data = original.read(limit + 1)
         except FileNotFoundError:
             return None, "MISSING"
-        except (OSError, StorageIntegrityError):
+        except StorageIntegrityError as e:
+            # SC-06: an encrypted original whose stored bytes fail authentication was altered at rest. Record it as
+            # an integrity contradiction, like a digest mismatch on a plaintext original, not as mere unavailability.
+            if (e.detail or {}).get("reason") in AUTHENTICATION_FAILURES:
+                return None, "INTEGRITY_FAILURE"
+            return None, "UNAVAILABLE"
+        except OSError:
             return None, "UNAVAILABLE"
         if len(data) > limit:
             return None, "UNAVAILABLE"

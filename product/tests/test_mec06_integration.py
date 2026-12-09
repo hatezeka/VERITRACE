@@ -13,7 +13,7 @@ import uuid
 import pytest
 from starlette.requests import Request
 
-from mec05_helpers import audit_rows, evidence, examination, stored_path
+from mec05_helpers import audit_rows, evidence, examination, stored_path, stored_plaintext
 from test_http import call, token
 from veritrace.api import json_body
 from veritrace.errors import PayloadTooLarge
@@ -62,7 +62,8 @@ def test_forensic_run_audits_refused_symlink(services, tmp_path):
     examiner, examination_id = examination(services, evidence_ids=[evidence_id])
     original = stored_path(services, examiner.tenant_id, evidence_id)
     target = tmp_path / "fixture-target"
-    target.write_bytes(original.read_bytes())
+    stored = original.read_bytes()
+    target.write_bytes(stored)
     original.unlink()
     original.symlink_to(target)
 
@@ -73,7 +74,7 @@ def test_forensic_run_audits_refused_symlink(services, tmp_path):
     assert not any(o["kind"] == "SHA256_VERIFICATION" for o in run["observations"])
     audit, = audit_rows(services, examiner.tenant_id, "forensic.run", run["run_id"])
     assert audit["detail"]["status"] == "PARTIAL"
-    assert original.is_symlink() and target.read_bytes() == b"controlled original\n"
+    assert original.is_symlink() and target.read_bytes() == stored
 
 
 def test_forensic_input_is_bounded_and_tenant_scoped(tmp_path, monkeypatch):
@@ -105,7 +106,7 @@ def test_vault_reads_refuse_linked_parent_directory(tmp_path):
     with pytest.raises(StorageIntegrityError):
         store.read_verified(ref, tenant, staged.sha256, expected_size=len(data))
     assert ForensicService(None, store, None)._read_original(tenant, {"storage_ref": ref}) == (None, "UNAVAILABLE")
-    assert (moved / original.name).read_bytes() == data
+    assert stored_plaintext(store.root, moved / original.name, bound_to=original) == data
 
 
 def test_collector_vault_forward_migration_from_tenant_signer_checkpoint(lab_env, monkeypatch):
