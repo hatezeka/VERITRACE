@@ -289,14 +289,16 @@ async def event_list(request: Request):
                        "(e.receipt_time, e.event_id) > ($2::timestamptz, $3::uuid)) "
                        "ORDER BY e.receipt_time, e.event_id LIMIT $4", source, after[0], after[1], limit + 1)
             items = [projections.event_view(event_record(r)) for r in rows[:limit]]
+            last = rows[limit - 1] if len(rows) > limit else None
+        # PRB-CL-29: the audit chain head is read after its own lock, outside the REPEATABLE READ snapshot.
+        with api.svc(request).db.tenant_tx(principal.tenant_id) as t:
             audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
                          action="soc.event.list", resource_type="soc_event", resource_id="*", outcome="SUCCESS",
                          correlation_id=request.state.cid, purpose="soc.event.read",
                          policy_version=permissions.matrix_version(),
                          detail={"source_id": source, "returned": len(items)})
-            last = rows[limit - 1] if len(rows) > limit else None
-            nxt = _event_cursor_encode(last["receipt_time"], last["event_id"]) if last else None
-            return projections.result("ok", {"entity": "EVENT_LIST", "items": items}, next_cursor=nxt)
+        nxt = _event_cursor_encode(last["receipt_time"], last["event_id"]) if last else None
+        return projections.result("ok", {"entity": "EVENT_LIST", "items": items}, next_cursor=nxt)
 
     return api.J(await run_in_threadpool(work))
 
@@ -307,7 +309,7 @@ async def event_query(request: Request):
     from veritrace_soc.events import EventService
 
     from . import api
-    from .soc_audit import SocAudit
+    from .soc_audit import DeferredAudit
     from .soc_detection import DetectionRepository, DetectionTransaction, _engine_h_coverage
 
     principal = await api.principal(request)
@@ -341,13 +343,15 @@ async def event_query(request: Request):
             return super().scan(table, predicate)
 
     def work():
+        audit = DeferredAudit()  # PRB-CL-29
         with api.svc(request).db.tenant_tx(principal.tenant_id, isolation="REPEATABLE READ") as t:
             repo = DetectionRepository(_Window(t, principal.tenant_id, event_window=(start, end)))
-            service = EventService(repo, SocAudit(t), coverage=_engine_h_coverage(t, principal.tenant_id))
+            service = EventService(repo, audit, coverage=_engine_h_coverage(t, principal.tenant_id))
             out = service.query(principal, start=start, end=end, filters=filters, source_ids=sources,
                                 include_superseded=superseded, limit=limit, cursor=cursor,
                                 correlation_id=request.state.cid)
-            return projections.event_query_view(out)
+        audit.flush(api.svc(request).db, principal.tenant_id)
+        return projections.event_query_view(out)
 
     return api.J(await run_in_threadpool(work))
 

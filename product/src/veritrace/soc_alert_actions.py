@@ -15,7 +15,7 @@ from veritrace_soc.common import digest
 from veritrace_soc.model import EvidenceKind, EvidenceRef
 
 from .errors import BadRequest, Forbidden, NotVisible, StateNotReady
-from .soc_audit import SocAudit
+from .soc_audit import DeferredAudit, SocAudit
 from .soc_detection import detection_services
 from .soc_incidents import exact_trigger
 
@@ -86,11 +86,12 @@ LIST_FIELDS = ("alert_id", "rule_id", "rule_version", "family", "state", "severi
 
 
 def list_alerts(db, actor, state, limit, cursor, cid):
+    audit = DeferredAudit()  # PRB-CL-29
     with db.tenant_tx(actor.tenant_id, isolation="REPEATABLE READ") as t:
         _rules, _detector, alerts = detection_services(t, actor.tenant_id, cid)
         page = alerts.list(actor, state=state, limit=limit, cursor=cursor)
-        SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="soc.alert.list",
-                           resource_type="soc_alert", resource_id="*", outcome="SUCCESS", correlation_id=cid,
-                           detail={"returned": len(page["items"]), "state": state})
-        return {"items": [{k: a.get(k) for k in LIST_FIELDS} for a in page["items"]],
-                "next_cursor": page["next_cursor"]}
+        audit.append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="soc.alert.list",
+                     resource_type="soc_alert", resource_id="*", outcome="SUCCESS", correlation_id=cid,
+                     detail={"returned": len(page["items"]), "state": state})
+    audit.flush(db, actor.tenant_id)
+    return {"items": [{k: a.get(k) for k in LIST_FIELDS} for a in page["items"]], "next_cursor": page["next_cursor"]}

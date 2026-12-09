@@ -22,7 +22,7 @@ import uuid
 from veritrace_soc import authz
 
 from .errors import BadRequest, Forbidden, NotVisible, StateNotReady
-from .soc_audit import SocAudit
+from .soc_audit import DeferredAudit, SocAudit
 
 RED = "TLP:RED"
 CLEAR = "TLP:CLEAR"
@@ -180,7 +180,8 @@ def list_grants(db, actor, collection, cid):
             raise NotVisible()
         rows = t.q("SELECT * FROM vt.cti_audience_grant WHERE collection_id=$1 ORDER BY grant_id LIMIT $2",
                    collection, GRANT_LIST_BOUND)
-        SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="cti.audience.read",
-                           resource_type="cti_collection", resource_id=collection, outcome="SUCCESS",
-                           correlation_id=cid)
-        return {"items": [_view(r) for r in rows]}
+    audit = DeferredAudit()  # PRB-CL-29: append after the REPEATABLE READ snapshot
+    audit.append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="cti.audience.read",
+                 resource_type="cti_collection", resource_id=collection, outcome="SUCCESS", correlation_id=cid)
+    audit.flush(db, actor.tenant_id)
+    return {"items": [_view(r) for r in rows]}

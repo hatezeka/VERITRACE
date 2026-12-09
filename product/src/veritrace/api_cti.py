@@ -114,6 +114,53 @@ async def grant_decision(request):
     return api.J(projections.result("ok", grant))
 
 
+async def object_list(request):
+    """PRB-CL-28: versions of one collection the caller may see (library CtiService.list)."""
+    from . import api
+    from .cti_browse import list_objects
+
+    actor = await api.principal(request)
+    q = request.query_params
+    raw = q.get("limit", "50")
+    if not raw.isdecimal() or not 1 <= int(raw) <= 100:
+        raise BadRequest("limit must be between 1 and 100.")
+    collection = require_id(request.path_params["collection"], "collection_id")
+    page = await run_in_threadpool(lambda: list_objects(api.svc(request).db, actor, collection,
+                                                        state=q.get("state"), limit=int(raw),
+                                                        cursor=q.get("cursor"), cid=request.state.cid))
+    items = [{**projections.cti_view(r), "revision": r["revision"]} for r in page["items"]]
+    return api.J(projections.result("ok", {"entity": "CTI_OBJECT_LIST", "items": items},
+                                    next_cursor=page["next_cursor"]))
+
+
+async def object_versions(request):
+    """PRB-CL-28: exact version history of one STIX object inside a visible collection."""
+    from . import api
+    from .cti_browse import object_versions as versions
+
+    actor = await api.principal(request)
+    collection = require_id(request.path_params["collection"], "collection_id")
+    rows = await run_in_threadpool(versions, api.svc(request).db, actor, collection, request.path_params["stix"],
+                                   request.state.cid)
+    return api.J(projections.result("ok", {"entity": "CTI_VERSION_LIST",
+                                           "items": [{**projections.cti_view(r), "revision": r["revision"]}
+                                                     for r in rows]}))
+
+
+async def observable_search(request):
+    """PRB-CL-28: exact observable search over intelligence the caller may see."""
+    from . import api
+    from .cti_browse import search_observable
+
+    actor = await api.principal(request)
+    q = request.query_params
+    if set(q) != {"type", "value"} or len(q["value"]) > 2048:
+        raise BadRequest("Supply type and value only.", detail={"reason": "INVALID_QUERY"})
+    out = await run_in_threadpool(search_observable, api.svc(request).db, actor, q["type"], q["value"],
+                                  request.state.cid)
+    return api.J(projections.result("ok", {"entity": "CTI_OBSERVABLE_SEARCH", **out}))
+
+
 async def transition(request):
     from . import api
     from .cti_matching import cti_transition
@@ -178,6 +225,9 @@ ROUTES = [
     Route("/api/v1/cti/collections", collection, methods=["POST"]),
     Route("/api/v1/cti/sources", source, methods=["POST"]),
     Route("/api/v1/cti/collections/{collection}/objects", receive, methods=["POST"]),
+    Route("/api/v1/cti/collections/{collection}/objects", object_list, methods=["GET"]),
+    Route("/api/v1/cti/collections/{collection}/objects/{stix}/versions", object_versions, methods=["GET"]),
+    Route("/api/v1/cti/observables", observable_search, methods=["GET"]),
     Route("/api/v1/cti/collections/{collection}/audience-grants", grant_request, methods=["POST"]),
     Route("/api/v1/cti/collections/{collection}/audience-grants", grant_list, methods=["GET"]),
     Route("/api/v1/cti/audience-grants/{grant}/actions/{action}", grant_decision, methods=["POST"]),

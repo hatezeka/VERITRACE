@@ -35,7 +35,7 @@ from veritrace_soc.model import EvidenceKind, EvidenceRef, Uncertainty
 from .cti_access import RED, RED_ACTIVATION_REASON, collection_scope, visible_sql
 from .cti_records import CtiTransaction
 from .errors import BadRequest, Forbidden, NotVisible, StateNotReady
-from .soc_audit import SocAudit
+from .soc_audit import DeferredAudit, SocAudit
 from .soc_detection import DetectionRepository, DetectionTransaction, detection_services
 
 MATCH_SCAN_BOUND = 10_000
@@ -280,7 +280,8 @@ def read_matches(db, actor, *, match_id=None, classification=None, limit=50, cur
             out = matcher.get(actor, match_id)
         else:
             out = matcher.list(actor, classification=classification, limit=limit, cursor=cursor)
-        SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="cti.match.read",
-                           resource_type="intel_match", resource_id=match_id or "*", outcome="SUCCESS",
-                           correlation_id=cid)
-        return out
+    audit = DeferredAudit()  # PRB-CL-29: append after the REPEATABLE READ snapshot
+    audit.append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="cti.match.read",
+                 resource_type="intel_match", resource_id=match_id or "*", outcome="SUCCESS", correlation_id=cid)
+    audit.flush(db, actor.tenant_id)
+    return out

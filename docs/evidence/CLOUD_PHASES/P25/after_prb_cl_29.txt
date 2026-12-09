@@ -1,0 +1,6 @@
+# PRB-CL-29 after: product/src at feature/veritrace-cloud-phases (parent 1370234)
+2 passed in 2.66s
+tests/test_cloud_p25_event_query.py with VT_TEST_VAULT_ENCRYPTION=1, 12 consecutive runs: 12 x '2 passed' (before: 1 failure in 6 runs, UniqueViolation in the route)
+full product suite, plaintext: 649 passed in 246.22s (0:04:06)
+full product suite, VT_TEST_VAULT_ENCRYPTION=1: 649 passed in 247.60s (0:04:07)
+The guard in audit.append raised nowhere else in either full run: no remaining audit append inside a REPEATABLE READ snapshot is exercised by the suite.

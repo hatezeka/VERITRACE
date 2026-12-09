@@ -408,6 +408,38 @@
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases",
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P25"
+    },
+    {
+      "id": "PRB-CL-28",
+      "phase": "P27",
+      "class": "MISSING_IMPLEMENTATION",
+      "requirement": "DASH-07 (filter by collection, ID/type/version and state; indicator -> CTI version history), CAP-16-01 read, CTI audience rule (PRB-CL-16/17)",
+      "symptom": "The product exposed only an exact-key read of one CTI version: no collection listing, no version history and no observable search, although the library provides CtiService.list/versions and the observable index exists.",
+      "reproduction": "pytest tests/test_cloud_p27_cti_browse.py",
+      "before": "FAIL: GET /api/v1/cti/collections/{id}/objects -> 404; GET /api/v1/cti/observables -> 404 (before_prb_cl_28.txt)",
+      "root_cause": "No product routes wired the library list/versions operations or the durable observable index",
+      "correction": "veritrace/cti_browse.py and routes GET /api/v1/cti/collections/{collection}/objects (state filter, keyset cursor), GET .../objects/{stix}/versions, GET /api/v1/cti/observables?type=&value= (exact normalized equality, bound 1,000, truncated flag); every read applies the collection audience rule (uniform 404; search silently omits invisible collections); audit stores the observable value digest, never the value",
+      "status": "CORRECTED",
+      "limitation": "Listing loads at most 10,000 versions of one collection per request (OBJECT_SCAN_BOUND).",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P27",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases"
+    },
+    {
+      "id": "PRB-CL-29",
+      "phase": "P25/P27 (affects the cumulative branch)",
+      "class": "PRODUCT_DEFECT",
+      "requirement": "Tamper-evident audit chain and reliable read routes under concurrency (SC-11, SC-19; NFR availability)",
+      "symptom": "Read routes that append audit inside a REPEATABLE READ transaction fail intermittently with HTTP 500 (duplicate (tenant_id, seq)) whenever another writer appends audit concurrently; observed 1 in 6 runs of the event list with the SOC worker active.",
+      "reproduction": "pytest tests/test_audit_isolation.py; deterministic probe in before_prb_cl_29.txt",
+      "before": "UniqueViolation 23505 audit_tenant_id_seq_key (deterministic probe) and the intermittent event-list 500 in the full encrypted run",
+      "root_cause": "veritrace/audit.py append reads the chain head after its advisory lock, but a REPEATABLE READ snapshot predates the lock, so a head committed meanwhile is invisible. Sites: soc_incidents.read_incident and list_incidents (also on integration@807cd4a), soc_alert_actions.list_alerts, api_soc event list/query, cti_matching.read_matches, cti_access.list_grants, cti_browse. MEC05 provenance already appends its read audit in a separate transaction for this reason.",
+      "correction": "audit.append refuses non-READ-COMMITTED transactions deterministically (AuditIsolationError, single combined query, no extra round trip); soc_audit.DeferredAudit collects records inside the snapshot and appends them afterwards in READ COMMITTED before the response; every listed site uses it",
+      "status": "CORRECTED",
+      "limitation": "The read and its audit record are two transactions; the response is returned only after the audit commit.",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P25",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases"
     }
   ]
 }

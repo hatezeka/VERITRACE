@@ -11,7 +11,7 @@ from veritrace_soc.model import EvidenceKind, EvidenceRef
 
 from . import permissions
 from .errors import BadRequest, Forbidden, NotVisible, StateNotReady
-from .soc_audit import SocAudit
+from .soc_audit import DeferredAudit, SocAudit
 from .soc_detection import DetectionRepository, DetectionTransaction
 
 
@@ -249,15 +249,16 @@ def _handoff_custody(t, incident_id):
 
 
 def read_incident(db, actor, identity, cid):
+    audit = DeferredAudit()  # PRB-CL-29
     with db.tenant_tx(actor.tenant_id, isolation="REPEATABLE READ") as t:
-        audit = SocAudit(t)
         engine = IncidentService(DetectionRepository(IncidentTransaction(t, actor.tenant_id)), audit)
         record = engine.get(actor, identity)
         links = _handoff_custody(t, identity)
         record["handoffs"] = [{**h, "custody": links.get(h["handoff_id"], [])} for h in record["handoffs"]]
         audit.append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="incident.read",
                      resource_type="incident", resource_id=identity, outcome="SUCCESS", correlation_id=cid)
-        return record
+    audit.flush(db, actor.tenant_id)
+    return record
 
 
 # ---------------------------------------------------------------------- SM-09 lifecycle and listing (P25)
@@ -415,11 +416,12 @@ def propose_handoff_custody(services, actor, incident_id, handoff_id, body, idem
 
 
 def list_incidents(db, actor, state, limit, cursor, cid):
+    audit = DeferredAudit()  # PRB-CL-29
     with db.tenant_tx(actor.tenant_id, isolation="REPEATABLE READ") as t:
-        audit = SocAudit(t)
         engine = IncidentService(DetectionRepository(IncidentTransaction(t, actor.tenant_id)), audit)
         page = engine.list(actor, state=state, limit=limit, cursor=cursor)
         audit.append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="incident.list",
                      resource_type="incident", resource_id="*", outcome="SUCCESS", correlation_id=cid,
                      detail={"returned": len(page["items"]), "state": state})
-        return page
+    audit.flush(db, actor.tenant_id)
+    return page
