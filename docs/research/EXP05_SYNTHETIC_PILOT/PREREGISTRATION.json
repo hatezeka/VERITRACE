@@ -1,0 +1,88 @@
+{
+  "arms": {
+    "adaptive": {
+      "clock_margin_ms": 500,
+      "quantile": "97/100",
+      "w_max_ms": 60000,
+      "w_min_ms": 1000
+    },
+    "fixed": {
+      "window_ms": 10000
+    }
+  },
+  "data": "synthetic; CEIB unavailable",
+  "decision": {
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 7,
+    "confidence": 0.95,
+    "latency_budget_p95_ms": 60000,
+    "recall_noninferiority_margin": 0.02
+  },
+  "design_disclosure": "Before preregistration one smoke run (seed 1001, not in the scored seeds) showed that q = 0.99 always lands on a censored validation sample when 2% of items are dropped, which makes the adaptive arm equal to W_max by construction. q was set to 0.97 and the scored seeds moved to 2001-2030 before any scored run.",
+  "engine": "veritrace_c02.gaps (Engine H) via veritrace_soc.missing.MissingEvidenceBoundary",
+  "experiment": "EXP-05",
+  "label": "SYNTHETIC_PILOT",
+  "protocol": "docs/research/SCIENTIFIC_EXPERIMENTS.md#EXP-05",
+  "seeds": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "streams": {
+    "delay_model": {
+      "base": {
+        "lognormal_median_ms": 300,
+        "p": 0.93,
+        "sigma": 0.6
+      },
+      "tail": {
+        "p": 0.05,
+        "uniform_ms": [
+          5000,
+          40000
+        ]
+      }
+    },
+    "evaluation_tick_ms": 500,
+    "heartbeat": {
+      "clock_uncertainty_ms": 100,
+      "interval_ms": 1000,
+      "slack_ms": 500
+    },
+    "horizon_after_last_emission_ms": 120000,
+    "items": 2000,
+    "p_drop": 0.02,
+    "period_ms": 1000
+  },
+  "validation_history": {
+    "censor_horizon_ms": 60000,
+    "samples": 500
+  }
+}
