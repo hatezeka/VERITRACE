@@ -60,14 +60,15 @@ describe('route table matches the core API and its custody-summary extension', (
   };
   const mec04 = parse(api);
   const mec05 = parse(forensics);
-  const incidents = [...parse(soc)].filter((route) => route.includes('/incidents') && route !== 'POST /api/v1/incidents');
-  const backend = new Set([...mec04, ...mec05, ...incidents]);
+  const connectedSoc = [...parse(soc)].filter((route) => (route.includes('/incidents') && route !== 'POST /api/v1/incidents')
+    || /\/soc\/(?:events|alerts)(?:$|\/)/.test(route));
+  const backend = new Set([...mec04, ...mec05, ...connectedSoc]);
   const fe = new Set(routes.map((r) => `${r.method} /api/v1${r.path}`));
   it('backend route counts match the selected backend source', () => {
     expect(mec04.size).toBe(ROUTE_SOURCES['api.py']);
     expect(mec05.size).toBe(hasIntegrated ? ROUTE_SOURCES['api_forensics.py'] : 30);
-    expect(incidents.length).toBe(ROUTE_SOURCES['api_soc.py']);
-    expect(routes.length).toBe(mec04.size + mec05.size + incidents.length);
+    expect(connectedSoc.length).toBe(ROUTE_SOURCES['api_soc.py']);
+    expect(routes.length).toBe(mec04.size + mec05.size + connectedSoc.length);
   });
   it('every frontend route exists in the backend with the same method', () => {
     for (const r of routes) expect(`${r.key}:${backend.has(`${r.method} /api/v1${r.path}`)}`).toBe(`${r.key}:true`);
@@ -76,7 +77,8 @@ describe('route table matches the core API and its custody-summary extension', (
     for (const b of backend) expect(`${b}:${fe.has(b)}`).toBe(`${b}:true`);
   });
   it('operations match the permission checks in the backend handlers', () => {
-    for (const r of routes.filter((x) => x.operation)) expect(`${r.key}:${[api, forensics, soc].some((source) => source.includes(`"${r.operation}"`))}`).toBe(`${r.key}:true`);
+    const alertHandlers = fs.readFileSync(here('../../../../src/veritrace_soc/alerts.py'), 'utf8');
+    for (const r of routes.filter((x) => x.operation)) expect(`${r.key}:${[api, forensics, soc, alertHandlers].some((source) => source.includes(`"${r.operation}"`))}`).toBe(`${r.key}:true`);
   });
   it('the MEC05 snapshot is the pinned published file (digest recorded in MANIFEST.json)', async () => {
     const manifest = JSON.parse(fs.readFileSync(here('../api/__contract__/mec05/MANIFEST.json'), 'utf8')) as {

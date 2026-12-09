@@ -175,9 +175,23 @@ export const INVENTORY: readonly SectionInventory[] = [
     limitation: 'Incident results use the current tenant and server-issued permissions.',
     tests: ['live incident API decodes lists and submits exact revisions'],
   },
-  ...(['DASH-06', 'DASH-07', 'DASH-08'] as const).map((id): SectionInventory => {
+  {
+    id: 'DASH-06', name: 'SOC', slug: 'soc', fixtureReference: 'A03', integration: 'PARTIALLY_INTEGRATED',
+    capabilities: [
+      cap('CAP-13-01', 'PARTIAL', 'Current events are listed by source with links to exact revisions.'),
+      cap('CAP-13-02', 'NOT_AVAILABLE', 'Rule preparation and window controls remain available through the product API.'),
+      cap('CAP-14-01', 'PARTIAL', 'State-filtered alerts and permitted lifecycle actions.'),
+      cap('CAP-14-02', 'NOT_AVAILABLE', 'Coverage adjudication remains available through the product API.'),
+    ],
+    routes: ['soc.event.list', 'soc.event.detail', 'soc.alert.list', 'soc.alert.detail', 'soc.alert.action'],
+    visibleWith: ['soc.event.read', 'soc.alert.read'],
+    actions: [{ route: 'soc.alert.action', operation: 'soc.alert.triage', label: 'Change alert state' }],
+    dependencies: [],
+    limitation: 'Event and alert results use server-enforced tenant scope. Window evaluation and coverage controls remain API-only.',
+    tests: ['SOC list pages use server cursors and send versioned alert actions'],
+  },
+  ...(['DASH-07', 'DASH-08'] as const).map((id): SectionInventory => {
     const d = {
-      'DASH-06': { name: 'SOC', slug: 'soc', ref: 'A03' as const, caps: ['CAP-13-01', 'CAP-13-02', 'CAP-14-01', 'CAP-14-02'], owner: 'SOC-CTI.01', req: 'Event and alert queries. The product API supports individual event, detection and alert records.' },
       'DASH-07': { name: 'Threat Intelligence', slug: 'threat-intelligence', ref: 'A03' as const, caps: ['CAP-16-01', 'CAP-16-02', 'CAP-16-03', 'CAP-17-02'], owner: 'SOC-CTI.01', req: 'Threat-intelligence queries and full BCBCTI tracking. The product API supports local CTI intake and retained status observations.' },
       'DASH-08': { name: 'Artificial Intelligence', slug: 'artificial-intelligence', ref: 'A03' as const, caps: ['CAP-18-02', 'CAP-18-03', 'CAP-19-01', 'CAP-19-02', 'CAP-20-01', 'CAP-20-02'], owner: 'F02', req: 'Live result views and qualified inference. The product API can record evidence-bound ML availability.' },
     }[id];

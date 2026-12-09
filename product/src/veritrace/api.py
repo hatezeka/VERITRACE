@@ -323,11 +323,13 @@ async def login(request: Request):
 def _me(p) -> dict:
     from veritrace_soc import authz as soc_authz
 
-    incident_operations = [operation for operation in soc_authz.operations_for(p.roles)
-                           if operation.startswith("incident.")]
+    console_operations = [operation for operation in soc_authz.operations_for(p.roles)
+                          if operation.startswith("incident.") or operation in {
+                              "soc.event.read", "soc.alert.read", "soc.alert.triage",
+                          }]
     return {"principal_id": p.principal_id, "username": p.username, "display_name": p.display_name,
             "tenant": p.tenant_slug, "roles": list(p.roles),
-            "operations": sorted(set(permissions.operations_for(list(p.roles)) + incident_operations))}
+            "operations": sorted(set(permissions.operations_for(list(p.roles)) + console_operations))}
 
 
 async def me(request: Request):

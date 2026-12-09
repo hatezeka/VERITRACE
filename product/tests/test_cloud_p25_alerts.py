@@ -46,6 +46,14 @@ def test_prb_cl_02_alerts_can_be_listed(lab_env, http_app, services):
     """PRB-CL-02: GET /api/v1/soc/alerts lists the tenant's alerts with a state filter and cursor."""
     flow = soc_alert(lab_env, http_app, services)
     base, tok = flow["base"], flow["tokens"]
+    from veritrace_soc import authz
+
+    console_ops = {"soc.event.read", "soc.alert.read", "soc.alert.triage"}
+    for role in ("manager", "analyst", "auditor"):
+        status, body, _ = call(base, "GET", "/api/v1/auth/me", tok[role])
+        assert status == 200
+        principal = json.loads(body)
+        assert set(principal["operations"]) & console_ops == console_ops & set(authz.operations_for(principal["roles"]))
     status, body, _ = call(base, "GET", "/api/v1/soc/alerts?state=OPEN&limit=100", tok["manager"])
     assert status == 200, (status, body[:200])
     data = json.loads(body)["data"]

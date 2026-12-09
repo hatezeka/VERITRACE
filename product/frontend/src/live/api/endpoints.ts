@@ -8,6 +8,7 @@ import type { ApiClient, RequestOptions } from './client';
 import * as S from './schemas';
 import * as M from './mec05';
 import { HandoffCustodyProposal, IncidentDetail, IncidentList, type IncidentAction, type IncidentFilter } from './incidents';
+import { SocAlert, SocAlertList, SocEventDetail, SocEventList, type AlertAction, type AlertFilter } from './soc';
 
 const id = (v: string) => {
   if (!/^[0-9a-f-]{36}$/i.test(v)) throw new Error('invalid identifier');
@@ -74,9 +75,14 @@ export const ROUTES = [
   { key: 'incident.detail', method: 'GET', path: '/incidents/{id}', operation: 'incident.read' },
   { key: 'incident.action', method: 'POST', path: '/incidents/{id}/actions/{action}', operation: null },
   { key: 'incident.custody.propose', method: 'POST', path: '/incidents/{id}/handoffs/{handoff}/custody-proposals', operation: 'custody.request' },
+  { key: 'soc.event.list', method: 'GET', path: '/soc/events', operation: 'soc.event.read' },
+  { key: 'soc.event.detail', method: 'GET', path: '/soc/events/{event_id}', operation: 'soc.event.read' },
+  { key: 'soc.alert.list', method: 'GET', path: '/soc/alerts', operation: 'soc.alert.read' },
+  { key: 'soc.alert.detail', method: 'GET', path: '/soc/alerts/{id}', operation: 'soc.alert.read' },
+  { key: 'soc.alert.action', method: 'POST', path: '/soc/alerts/{id}/actions/{action}', operation: 'soc.alert.triage' },
 ] as const;
 /** Number of routes defined in each backend module (checked against the source in inventory.test.ts). */
-export const ROUTE_SOURCES = { 'api.py': 22, 'api_forensics.py': 31, 'api_soc.py': 4 } as const;
+export const ROUTE_SOURCES = { 'api.py': 22, 'api_forensics.py': 31, 'api_soc.py': 9 } as const;
 export const isMec05Route = (key: RouteKey): boolean => {
   const index = ROUTES.findIndex((r) => r.key === key);
   return index >= ROUTE_SOURCES['api.py'] && index < ROUTE_SOURCES['api.py'] + ROUTE_SOURCES['api_forensics.py'];
@@ -102,6 +108,15 @@ export function createEndpoints(api: ApiClient) {
       key: string, o: RequestOptions = {}) =>
       api.post(`/incidents/${id(iid)}/handoffs/${id(handoff)}/custody-proposals`, body, HandoffCustodyProposal,
         { ...o, headers: { ...o.headers, 'Idempotency-Key': idemKey(key) } }),
+    listSocEvents: (sourceId: string, cursor?: string, o?: RequestOptions) =>
+      api.get('/soc/events', SocEventList, { ...o, query: { source_id: sourceId, cursor } }),
+    socEvent: (eventId: string, revision?: number, o?: RequestOptions) =>
+      api.get(`/soc/events/${id(eventId)}`, SocEventDetail, { ...o, query: { revision: revision?.toString() } }),
+    listSocAlerts: (state?: AlertFilter, cursor?: string, o?: RequestOptions) =>
+      api.get('/soc/alerts', SocAlertList, { ...o, query: { state, cursor } }),
+    socAlert: (alertId: string, o?: RequestOptions) => api.get(`/soc/alerts/${id(alertId)}`, SocAlert, o),
+    socAlertAction: (alertId: string, action: AlertAction, body: Record<string, unknown>, revision: number, o?: RequestOptions) =>
+      api.post(`/soc/alerts/${id(alertId)}/actions/${action}`, { ...body, expected_revision: revision }, SocAlert, o),
 
     listEvidence: (o?: RequestOptions) => api.get('/evidence', S.EvidenceList, o).then((r) => r.items),
     evidence: (evidenceId: string, o?: RequestOptions) => api.get(`/evidence/${id(evidenceId)}`, S.EvidenceDetail, o),
