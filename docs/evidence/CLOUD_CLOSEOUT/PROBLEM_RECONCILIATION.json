@@ -1,0 +1,449 @@
+{
+  "cloudIssues": [
+    {
+      "id": "PRB-CL-01",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": null,
+      "phase": "P25",
+      "reproduction": "pytest tests/test_cloud_p25_alerts.py::test_prb_cl_01_durable_alert_transition_persists_state",
+      "requirement": "SM-08 alert lifecycle, CAP-14-01",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-02",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": "Console binding (P33) pending (VS Code / Codex).",
+      "phase": "P25",
+      "reproduction": "pytest tests/test_cloud_p25_alerts.py::test_prb_cl_02_alerts_can_be_listed",
+      "requirement": "CAP-14-01 read; DASH-06 data",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-03",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": null,
+      "phase": "P25",
+      "reproduction": "pytest tests/test_cloud_p25_alerts.py::test_prb_cl_03_alert_lifecycle_is_reachable_over_http",
+      "requirement": "SM-08 transitions over the API",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-04",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": null,
+      "phase": "P25",
+      "reproduction": "pytest tests/test_cloud_p25_alerts.py::test_prb_cl_04_alert_escalates_to_an_existing_incident",
+      "requirement": "SM-08 ESCALATED requires a visible incident",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-05",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": "Console binding (P33) pending.",
+      "phase": "P25",
+      "reproduction": "pytest tests/test_cloud_p25_alerts.py::test_prb_cl_05_events_can_be_listed_by_source",
+      "requirement": "CAP-13-01 read; DASH-06 data",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-06",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": "Coverage is only COMPLETE where an Engine H stream contract exists; console binding (P33) is not done.",
+      "phase": "P25",
+      "reproduction": "pytest tests/test_cloud_p25_windows.py",
+      "requirement": "Windowed aggregate rules (BEHAVIOR family), coverage-aware negatives",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-07",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": null,
+      "phase": "P18",
+      "reproduction": "python: 2000 encryptions of a 1-byte plaintext, old assertion data[:64] not in ciphertext",
+      "requirement": "SC-06 regression test reliability",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-08",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": "Activation of TLP:RED collections is limited to the collection creator by the existing scope rule, which conflicts with the two-person rule for those collections (open question for the owner).",
+      "phase": "P27",
+      "reproduction": "pytest tests/test_cloud_p27_cti_matching.py::test_prb_cl_08_cti_version_can_be_activated_with_separation_of_duties; service-level script (before.txt)",
+      "requirement": "SM-10 activation/revocation, CAP-16-01 review, two-person rule",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-09",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": "A RELEVANT_ACTIVE match is not yet offered to M13 as a built-in CONTEXT detection; match visibility follows CAP-16-03 roles, not the collection audience.",
+      "phase": "P27",
+      "reproduction": "pytest tests/test_cloud_p27_cti_matching.py::test_prb_cl_09_new_event_matching_active_indicator_is_recorded",
+      "requirement": "CAP-16-03 event-to-intelligence correlation (US-M16-003)",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-10",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": "No worker runs open-ended CTI_CORRELATE jobs; activation records cti.correlate.deferred and correlation is an explicit window operation.",
+      "phase": "P27",
+      "reproduction": "pytest tests/test_cloud_p27_cti_matching.py::test_prb_cl_10_retrospective_window_correlation",
+      "requirement": "Retrospective correlation of an activated version over a bounded window",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-11",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED",
+      "limitation": null,
+      "phase": "P27",
+      "reproduction": "pytest tests/test_cloud_p27_cti_matching.py (KeyError 'revision' before)",
+      "requirement": "Revision-checked transitions need the record revision",
+      "status": "CORRECTED_LAB_VERIFIED"
+    },
+    {
+      "id": "PRB-CL-12",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED_TEST_DOUBLE",
+      "limitation": "Qualified against a labelled loopback TEST DOUBLE only; the genuine read path is Codex C4. No reconciliation result is persisted beyond the audit record.",
+      "phase": "P28",
+      "reproduction": "pytest tests/test_cloud_p28_bcbcti.py::test_prb_cl_12_status_is_observed_read_only_and_retained",
+      "requirement": "CAP-17-02 status observation; read-only boundary; CR-12",
+      "status": "CORRECTED_LAB_VERIFIED_TEST_DOUBLE"
+    },
+    {
+      "id": "PRB-CL-13",
+      "integrationDisposition": "CORRECTED_LAB_VERIFIED_TEST_DOUBLE",
+      "limitation": "Qualified against a labelled loopback TEST DOUBLE only; the genuine read path is Codex C4. No reconciliation result is persisted beyond the audit record.",
+      "phase": "P28",
+      "reproduction": "pytest tests/test_cloud_p28_bcbcti.py::test_prb_cl_13_local_cti_version_reconciles_with_upstream_manifest",
+      "requirement": "Exact-version manifest reconciliation; never substitute the latest version",
+      "status": "CORRECTED_LAB_VERIFIED_TEST_DOUBLE"
+    },
+    {
+      "id": "PRB-CL-14",
+      "integrationDisposition": "EXECUTED_SYNTHETIC_PILOT_PASS",
+      "limitation": "Synthetic data (CEIB unavailable), parameters chosen by us, AI-run: not EXP-05 acceptance, not P36/P38 evidence.",
+      "phase": "P26",
+      "reproduction": "docs/evidence/CLOUD_PHASES/P26/before.txt (F05 run D reason; 0 harness files at base)",
+      "requirement": "EXP-05 (INN-03): adaptive vs fixed grace, paired, preregistered",
+      "status": "EXECUTED_SYNTHETIC_PILOT_PASS"
+    },
+    {
+      "id": "PRB-CL-15",
+      "integrationDisposition": "CORRECTED",
+      "limitation": null,
+      "phase": "P26",
+      "reproduction": "pytest tests/test_exp05_harness.py::test_latency_is_measured_in_stream_time_not_epoch_time; RUN1_INVALID_RESULTS.json",
+      "requirement": "EXP-05 latency measurement",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "PRB-CL-16",
+      "integrationDisposition": "CORRECTED",
+      "limitation": "Matches are still not offered to M13 as CONTEXT detections; when they are, the alert projection must apply the same rule. Audit records keep the CTI key (collection|stix_id|version), not observable values.",
+      "phase": "P27",
+      "reproduction": "pytest tests/test_cloud_p27_tlp_audience.py::test_prb_cl_16_restricted_collection_matches_are_not_disclosed",
+      "requirement": "CAP-16-03, CAP-17-03; TLP policy: derived results must not disclose restricted intelligence",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "PRB-CL-17",
+      "integrationDisposition": "CORRECTED",
+      "limitation": "Grants have no permitted-use field (see PRB-CL-18 proposal). vt.cti_audience_grant.audience_id also serves BCBCTI share audiences in veritrace_soc.bcbcti.ShareService; no product share path exists today, audience_kind separation proposed in docs/handoff/CODEX_TLP_RED_CONTRACT_PROPOSAL.md. No shared migration was added.",
+      "phase": "P27",
+      "reproduction": "pytest tests/test_cloud_p27_tlp_audience.py::test_prb_cl_17_amber_audience_grant_enables_independent_review",
+      "requirement": "CAP-17-03 revocable audience; CAP-16-01 two-person activation",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "PRB-CL-18",
+      "integrationDisposition": "BLOCKED_PENDING_ORIGINAL_SOURCE_AND_AUDIENCE_CONTRACT_OWNER_DECISION",
+      "limitation": "Contract proposal for the integration owner: docs/handoff/CODEX_TLP_RED_CONTRACT_PROPOSAL.md",
+      "phase": "P27",
+      "reproduction": "pytest tests/test_cloud_p27_tlp_audience.py::test_prb_cl_18_tlp_red_activation_is_explicitly_blocked",
+      "requirement": "TLP:RED policy (CLOUD.PHASE.COMPLETION.CONTINUE): inactive with an explicit controlled blocked outcome when no independently authorized reviewer exists",
+      "status": "CORRECTED_BLOCKED_OUTCOME_CONTRACT_DECISION_OPEN"
+    },
+    {
+      "id": "PRB-CL-19",
+      "integrationDisposition": "CORRECTED",
+      "limitation": null,
+      "phase": "P25",
+      "reproduction": "pytest tests/test_cloud_p25_handoff.py::test_prb_cl_19_handoff_recipient_is_an_eligible_distinct_principal",
+      "requirement": "US-M15-002 / CAP-15-02: separately eligible requester, approver and executing authorities",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "PRB-CL-20",
+      "integrationDisposition": "CORRECTED",
+      "limitation": "EVENT references in a handoff are not custody-governed items and are not transferred; external disclosure and receipt attestation (US-M11-002) remain blocked by PD-02; release_performed stays false.",
+      "phase": "P25",
+      "reproduction": "pytest tests/test_cloud_p25_handoff.py::test_prb_cl_20_approved_handoff_reaches_custody_with_recipient_acceptance",
+      "requirement": "US-M15-002: custodial and recipient approval precede release; approval scoped to exact object/version, recipient and expiry",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "PRB-CL-21",
+      "integrationDisposition": "LAB_VERIFIED_TEST_DOUBLE",
+      "limitation": "Qualified only against a TEST DOUBLE that serves canonical STIX at /objects/{token}.json; the genuine artifact URL returned 404 in P04.02 and the outer TAR/chain binding still requires M12.",
+      "phase": "P28",
+      "reproduction": "pytest tests/test_cloud_p28_bcbcti.py::test_prb_cl_21_reconciliation_verifies_the_content_addressed_artifact",
+      "requirement": "CAP-17-02 (artifact checksum distinct from outer TAR); docs/integrations/BCBCTI_VERIFICATION_SPECIFICATION.md step 4",
+      "status": "LAB_VERIFIED_TEST_DOUBLE"
+    },
+    {
+      "id": "PRB-CL-22",
+      "integrationDisposition": "ANALYSIS_COMPLETE_FINDING_AGAINST_PILOT_GENERALITY",
+      "limitation": "Synthetic, AI-run, descriptive; not P36/P38 evidence; no parameter selected; PD-08 open.",
+      "phase": "P26",
+      "reproduction": "python3 product/scripts/exp05_sensitivity.py run --out docs/research/EXP05_SENSITIVITY (preregistered in 3f0c169)",
+      "requirement": "EXP-05 protocol; directive: do not select production grace parameters solely from the pilot; PD-08 open",
+      "status": "ANALYSIS_COMPLETE_FINDING_AGAINST_PILOT_GENERALITY"
+    },
+    {
+      "id": "PRB-CL-23",
+      "integrationDisposition": "CORRECTED",
+      "limitation": "Test owned by the cumulative integration owner (Codex); change is on the Cloud branch for integration review.",
+      "phase": "C0",
+      "reproduction": "pytest tests/test_mec05_database.py tests/test_security_db.py tests/test_c0_migrations.py (with veritrace_upgrade left from an earlier run)",
+      "requirement": "Reproducible qualification: the cumulative suite must pass on rerun in the same laboratory cluster",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "PRB-CL-24",
+      "integrationDisposition": "BOTH_ENCRYPTED_STAGING_PATHS_QUALIFIED_WITH_ACTUAL_WORKER_EXIT_LAB_ONLY_NOT_PD04",
+      "limitation": "PD-04 remains open (key custody, rotation, revocation). Up to one 1 MiB segment of plaintext is held in process memory per upload. Without a vault key the whole vault, staging included, stays plaintext by design.",
+      "phase": "P18",
+      "reproduction": "pytest product/tests/test_p18_staging_plaintext.py; PYTHONPATH=product/src pytest docs/evidence/C0_LOCAL_VALIDATION/p18_staging_observation.py (Codex)",
+      "requirement": "F05 SC-06 / CR-09 encryption at rest; C0 handoff P18-UPLOAD-STAGING (Cloud owns storage.py and vault_io.py)",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "PRB-CL-25",
+      "integrationDisposition": "FOUR_REPORTED_FAILURES_CORRECTED_43_DEFENSIVE_CASES_PASS_ONE_UNEXECUTED",
+      "limitation": "No confirmed vulnerability, but the independent harness control SC-20 fails on the cumulative candidate until the owner resolves it; two security properties unverified by F04.",
+      "phase": "C0",
+      "reproduction": "VT_PRODUCT_ROOT=<C0 tree>/product pytest security/f04/tests (feature/veritrace-security-hardening@8dd8114)",
+      "requirement": "F04 companion suite (CR security baseline) on the cumulative candidate",
+      "status": "REPORTED_TO_INTEGRATION_OWNER"
+    }
+  ],
+  "duplicateFindings": {
+    "NEW-P1-12": [
+      "PROBLEM-06",
+      "PROBLEM-11"
+    ],
+    "PRB-CL-12/13/21": [
+      "PROBLEM-31"
+    ],
+    "PRB-CL-24": [
+      "PROBLEM-15"
+    ],
+    "PRB-CL-25": [
+      "NEW-P1-10",
+      "NEW-P1-11",
+      "NEW-P1-12",
+      "PROBLEM-11"
+    ]
+  },
+  "newIssues": {
+    "CLOUD-CLOSEOUT-01": "Windows preview-server default filesystem path used a file URL pathname. Fixed via fileURLToPath.",
+    "CLOUD-CLOSEOUT-02": "Live-incident browser spec matched fixture-only config. Scoped to its dedicated live-preview config.",
+    "CLOUD-CLOSEOUT-03": "The private backend bundle omitted two sealed EXP-05 inputs. Both reruns pass after bundling the exact files.",
+    "CLOUD-CLOSEOUT-04": "Earlier JCS lexical checks allowed rounding of integral decimal or exponent spellings. F01 admission and the original package member digests were checked."
+  },
+  "originalCount": 32,
+  "originalIssues": [
+    {
+      "id": "PROBLEM-01",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Registry 404 verifier handling"
+    },
+    {
+      "id": "PROBLEM-02",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Malformed signature representation"
+    },
+    {
+      "id": "PROBLEM-03",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Server filesystem path exposure"
+    },
+    {
+      "id": "PROBLEM-04",
+      "observation": null,
+      "priorDisposition": "ALREADY_FIXED_AND_VERIFIED",
+      "title": "Lone Unicode surrogate"
+    },
+    {
+      "id": "PROBLEM-05",
+      "observation": null,
+      "priorDisposition": "ALREADY_FIXED_AND_VERIFIED",
+      "title": "Duplicate JSON fields"
+    },
+    {
+      "id": "PROBLEM-06",
+      "observation": "Shared per-identity throttling and distinct tenant authentication retained. NEW-P1-12 exercised against PostgreSQL.",
+      "priorDisposition": "ALREADY_FIXED_AND_VERIFIED",
+      "title": "Duplicate username authentication"
+    },
+    {
+      "id": "PROBLEM-07",
+      "observation": "F01 exact integer-valued numeric admission now covers exponent and fraction spellings. OD-JCS-1 remains open.",
+      "priorDisposition": "ALREADY_FIXED_AND_VERIFIED",
+      "title": "Nonfinite numbers and structured-depth admission"
+    },
+    {
+      "id": "PROBLEM-08",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Durable audit of refused package approval"
+    },
+    {
+      "id": "PROBLEM-09",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Bounded vault access"
+    },
+    {
+      "id": "PROBLEM-10",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Intermittent examination mutation check"
+    },
+    {
+      "id": "PROBLEM-11",
+      "observation": "Shared authentication accounting qualified through migration 0016. Durable NLP and product two-process R7/RL-08 remain open.",
+      "priorDisposition": "FIXED_PENDING_INTEGRATION",
+      "title": "Shared authentication and NLP resources"
+    },
+    {
+      "id": "PROBLEM-12",
+      "observation": "Shared admission and fencing retained. Durable NLP queue and lease lifecycle require product qualification.",
+      "priorDisposition": "FIXED_PENDING_INTEGRATION",
+      "title": "Tenant quotas and fenced worker completion"
+    },
+    {
+      "id": "PROBLEM-13",
+      "observation": "Existing evidence-binding and child-lease fixtures pass. Durable NLP evidence/version and completion transaction are open.",
+      "priorDisposition": "FIXED_PENDING_INTEGRATION",
+      "title": "Mandatory AI evidence binding"
+    },
+    {
+      "id": "PROBLEM-14",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Tenant signing keys"
+    },
+    {
+      "id": "PROBLEM-15",
+      "observation": "PRB-CL-24 qualifies upload staging and interrupted-process behavior under LAB_ONLY_NOT_PD04. PD-04 stays open.",
+      "priorDisposition": "BLOCKED_POLICY",
+      "title": "Evidence encryption at rest"
+    },
+    {
+      "id": "PROBLEM-16",
+      "observation": null,
+      "priorDisposition": "BLOCKED_POLICY",
+      "title": "Engine I real AI input policy"
+    },
+    {
+      "id": "PROBLEM-17",
+      "observation": "Integrated durable restart and tenant tests pass. EXP-05 produced bounded synthetic results, with no production grace decision.",
+      "priorDisposition": "UNRESOLVED",
+      "title": "Durable Engine H state"
+    },
+    {
+      "id": "PROBLEM-18",
+      "observation": "PRB-CL-01–11 and 16–20 exercise P25/P27 in the isolated product. TLP:RED and complete projection coverage remain open.",
+      "priorDisposition": "FIXED_PENDING_INTEGRATION",
+      "title": "SOC and CTI database and API"
+    },
+    {
+      "id": "PROBLEM-19",
+      "observation": "ML and NLP remain distinct. Product NLP exposure and product two-process resource qualification remain open.",
+      "priorDisposition": "FIXED_PENDING_INTEGRATION",
+      "title": "AI persistence and API"
+    },
+    {
+      "id": "PROBLEM-20",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "MEC06 collectors, assets, and vault"
+    },
+    {
+      "id": "PROBLEM-21",
+      "observation": null,
+      "priorDisposition": "BLOCKED_POLICY",
+      "title": "Custody attestation and signatures"
+    },
+    {
+      "id": "PROBLEM-22",
+      "observation": "DASH-05 handoff and linked custody are integrated. Other Cloud route and dashboard bindings remain open.",
+      "priorDisposition": "UNRESOLVED",
+      "title": "Unavailable dashboard sections"
+    },
+    {
+      "id": "PROBLEM-23",
+      "observation": "TypeScript, Vite, ESLint and Vitest pass. Corrected the Windows fixture preview URL and isolated the live incident browser suite.",
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Strict frontend toolchain"
+    },
+    {
+      "id": "PROBLEM-24",
+      "observation": "Incident action and separate custody flows pass axe assertions in Chromium. Broader coverage is tracked by suite.",
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Remaining accessibility checks"
+    },
+    {
+      "id": "PROBLEM-25",
+      "observation": null,
+      "priorDisposition": "UNRESOLVED",
+      "title": "OpenSSL and cryptography dependencies"
+    },
+    {
+      "id": "PROBLEM-26",
+      "observation": null,
+      "priorDisposition": "BLOCKED_EXTERNAL",
+      "title": "Frozen B03 diskcache"
+    },
+    {
+      "id": "PROBLEM-27",
+      "observation": null,
+      "priorDisposition": "BLOCKED_EXTERNAL",
+      "title": "Compellio Registry .NET runtime"
+    },
+    {
+      "id": "PROBLEM-28",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Dependency lock reproducibility"
+    },
+    {
+      "id": "PROBLEM-29",
+      "observation": null,
+      "priorDisposition": "FIXED_AND_VERIFIED",
+      "title": "Proxy configuration regression"
+    },
+    {
+      "id": "PROBLEM-30",
+      "observation": null,
+      "priorDisposition": "BLOCKED_EXTERNAL",
+      "title": "Historical Registry versions"
+    },
+    {
+      "id": "PROBLEM-31",
+      "observation": "PRB-CL-12, 13 and 21 qualified using a TEST DOUBLE. Genuine historical 404 and current upstream qualification remain open.",
+      "priorDisposition": "FIXED_PENDING_INTEGRATION",
+      "title": "BCBCTI product adapter"
+    },
+    {
+      "id": "PROBLEM-32",
+      "observation": "Cloud and cumulative histories consolidated and laboratory regression qualified. Formal release gates remain open.",
+      "priorDisposition": "UNRESOLVED",
+      "title": "Consolidated product"
+    }
+  ],
+  "previousRegisterSha256": "24261f36f644c522e0fadf9a2e8c3ef2feb375b531560842b2f2746423186b25"
+}

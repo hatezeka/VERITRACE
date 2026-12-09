@@ -173,3 +173,5 @@ product capabilities in the isolated laboratory.
 **Regression:** 589/589 with and without vault encryption; e2e 42/42 with encryption; F04 44/44. F05 run `D-phase-8907e45`: 1,457 cases, 1,442 PASS, 0 FAIL, 14 BLOCKED, 1 NOT_VERIFIED (AI evaluator that also edited the branch; not P38).
 
 **Status.** No canonical phase status changed; observed states are proposed in [the phase reconciliation](../architecture/PHASE_STATUS_RECONCILIATION.md). Genuine-service work is in the [Codex Local work order](../handoff/CODEX_LOCAL_PHASE_UNBLOCK_HANDOFF.md).
+
+**Cloud consolidation, 9 December 2026 CET.** The cumulative branch integrates the pinned Cloud P18 and P25–P28 work, the F01 numeric admission correction, migration 0016 for shared login accounting, and the P33 handoff custody controls. Both vault profiles passed the same 647 product cases. The separate reference suite passed 80 cases and all 43 executed defensive F04 cases passed. P01, P05, P07 and P08 retain formal acceptance. [Cloud consolidation evidence](../evidence/CLOUD_CLOSEOUT/README.md)
