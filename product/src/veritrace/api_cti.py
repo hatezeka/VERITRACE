@@ -66,12 +66,77 @@ async def detail(request):
         raise NotVisible()
     record = await run_in_threadpool(cti_operation, api.svc(request).db, actor, "get", request.state.cid, {"key": key})
     missing = ["HISTORICAL_ENVELOPE_UNAVAILABLE"] if record["envelope_digest"] is None else None
-    return api.J(projections.result("partial" if missing else "ok", projections.cti_view(record), missing_parts=missing))
+    # PRB-CL-11: expose the record revision so clients can make revision-checked transitions.
+    view = {**projections.cti_view(record), "revision": record["revision"]}
+    return api.J(projections.result("partial" if missing else "ok", view, missing_parts=missing))
+
+
+async def transition(request):
+    from . import api
+    from .cti_matching import cti_transition
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    record = await run_in_threadpool(cti_transition, api.svc(request).db, actor, request.path_params["key"],
+                                     request.path_params["action"], body, request.state.cid)
+    return api.J(projections.result("ok", {**projections.cti_view(record), "revision": record["revision"]}))
+
+
+async def correlations(request):
+    from veritrace_soc.common import parse_rfc3339
+
+    from . import api
+    from .cti_matching import correlate_window
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    if set(body) != {"start", "end"}:
+        raise BadRequest("Supply exactly start and end (RFC 3339).")
+    start, end = parse_rfc3339(body["start"]), parse_rfc3339(body["end"])
+    if start is None or end is None or not start < end:
+        raise BadRequest("start and end must be RFC 3339 timestamps with start before end.")
+    made = await run_in_threadpool(correlate_window, api.svc(request).db, actor, request.path_params["key"],
+                                   start, end, request.state.cid)
+    return api.J(projections.result("ok", {"entity": "INTELLIGENCE_MATCH_LIST",
+                                           "items": [projections.match_view(m) for m in made]}))
+
+
+async def matches(request):
+    from . import api
+    from .cti_matching import read_matches
+
+    actor = await api.principal(request)
+    q = request.query_params
+    raw = q.get("limit", "50")
+    if not raw.isdecimal() or not 1 <= int(raw) <= 100:
+        raise BadRequest("limit must be between 1 and 100.")
+    cursor = api._uuid(q["cursor"]) if "cursor" in q else None
+    page = await run_in_threadpool(lambda: read_matches(api.svc(request).db, actor,
+                                                        classification=q.get("classification"), limit=int(raw),
+                                                        cursor=cursor, cid=request.state.cid))
+    return api.J(projections.result("ok", {"entity": "INTELLIGENCE_MATCH_LIST",
+                                           "items": [projections.match_view(m) for m in page["items"]]},
+                                    next_cursor=page["next_cursor"]))
+
+
+async def match_detail(request):
+    from . import api
+    from .cti_matching import read_matches
+
+    actor = await api.principal(request)
+    match_id = api._uuid(request.path_params["id"])
+    record = await run_in_threadpool(lambda: read_matches(api.svc(request).db, actor, match_id=match_id,
+                                                          cid=request.state.cid))
+    return api.J(projections.result("ok", projections.match_view(record)))
 
 
 ROUTES = [
     Route("/api/v1/cti/collections", collection, methods=["POST"]),
     Route("/api/v1/cti/sources", source, methods=["POST"]),
     Route("/api/v1/cti/collections/{collection}/objects", receive, methods=["POST"]),
+    Route("/api/v1/cti/objects/{key}/actions/{action}", transition, methods=["POST"]),
+    Route("/api/v1/cti/objects/{key}/correlations", correlations, methods=["POST"]),
     Route("/api/v1/cti/objects/{key}", detail, methods=["GET"]),
+    Route("/api/v1/cti/matches", matches, methods=["GET"]),
+    Route("/api/v1/cti/matches/{id}", match_detail, methods=["GET"]),
 ]

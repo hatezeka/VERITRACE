@@ -106,6 +106,66 @@
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P25",
       "status": "CORRECTED_LAB_VERIFIED",
       "limitation": null
+    },
+    {
+      "id": "PRB-CL-08",
+      "phase": "P27",
+      "requirement": "SM-10 activation/revocation, CAP-16-01 review, two-person rule",
+      "symptom": "A received CTI version could never be activated or revoked in the product: no route, and the original durable path fails.",
+      "reproduction": "pytest tests/test_cloud_p27_cti_matching.py::test_prb_cl_08_cti_version_can_be_activated_with_separation_of_duties; service-level script (before.txt)",
+      "before": "FAILED: 405; original CtiService.activate over CtiTransaction raises KeyError 'key'",
+      "root_cause": "product/src/veritrace/cti_records.py CtiTransaction.scan returns (collection_id, stix_id, version) rows without key/state/revision; CtiTransaction.update refuses cti_object; no route in api_cti.py",
+      "correction": "cti_matching.MatchingTransaction: full-record sibling scan per collection, revision-checked cti_object UPDATE with lifecycle history; POST /api/v1/cti/objects/{key}/actions/{activate|revoke} with collection visibility check and durable refusal audit",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P27",
+      "status": "CORRECTED_LAB_VERIFIED",
+      "limitation": "Activation of TLP:RED collections is limited to the collection creator by the existing scope rule, which conflicts with the two-person rule for those collections (open question for the owner)."
+    },
+    {
+      "id": "PRB-CL-09",
+      "phase": "P27",
+      "requirement": "CAP-16-03 event-to-intelligence correlation (US-M16-003)",
+      "symptom": "No event could ever match an active indicator: the matching index exists only in process memory and is empty in every product process; matches had no store and no route.",
+      "reproduction": "pytest tests/test_cloud_p27_cti_matching.py::test_prb_cl_09_new_event_matching_active_indicator_is_recorded",
+      "before": "FAILED; service-level: in-memory candidates for an indicator = [] (before.txt)",
+      "root_cause": "product/src/veritrace_soc/cti.py CtiService.candidates (process-memory index) used unchanged; no soc_intel_match persistence; SOC worker never correlated",
+      "correction": "DurableCti.candidates over vt.cti_observable joined to ACTIVE/STALE/REVOKED versions; vt.soc_intel_match insert/get/scan; the SOC evaluation worker correlates each new event revision in its transaction; GET /api/v1/cti/matches and /matches/{id}",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P27",
+      "status": "CORRECTED_LAB_VERIFIED",
+      "limitation": "A RELEVANT_ACTIVE match is not yet offered to M13 as a built-in CONTEXT detection; match visibility follows CAP-16-03 roles, not the collection audience."
+    },
+    {
+      "id": "PRB-CL-10",
+      "phase": "P27",
+      "requirement": "Retrospective correlation of an activated version over a bounded window",
+      "symptom": "Events received before an indicator was activated could not be correlated.",
+      "reproduction": "pytest tests/test_cloud_p27_cti_matching.py::test_prb_cl_10_retrospective_window_correlation",
+      "before": "FAILED (no route; original path unusable as in PRB-CL-08/09)",
+      "root_cause": "product/src/veritrace/api_cti.py: no route; durable repository had no window event scan for CTI",
+      "correction": "POST /api/v1/cti/objects/{key}/correlations {start,end} (cti.correlate.execute), window-bounded scan, idempotent match identities",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P27",
+      "status": "CORRECTED_LAB_VERIFIED",
+      "limitation": "No worker runs open-ended CTI_CORRELATE jobs; activation records cti.correlate.deferred and correlation is an explicit window operation."
+    },
+    {
+      "id": "PRB-CL-11",
+      "phase": "P27",
+      "requirement": "Revision-checked transitions need the record revision",
+      "symptom": "GET /api/v1/cti/objects/{key} omitted revision, so no client could supply expected_revision.",
+      "reproduction": "pytest tests/test_cloud_p27_cti_matching.py (KeyError 'revision' before)",
+      "before": "KeyError: 'revision'",
+      "root_cause": "product/src/veritrace/api_cti.py detail(): projections.cti_view has no revision",
+      "correction": "detail and transition responses add revision",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P27",
+      "status": "CORRECTED_LAB_VERIFIED",
+      "limitation": null
     }
   ]
 }

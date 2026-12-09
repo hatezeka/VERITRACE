@@ -275,8 +275,11 @@ def evaluate_claimed_event(db, job, worker_id, system_principal, correlation_id)
         current = t.one("SELECT rules FROM vt.soc_evaluation WHERE event_id=$1 AND event_revision=$2",
                         row["event_id"], row["event_revision"])
         if current is None:
-            detector.evaluate_event(Actor(system_principal, tenant, ("ACT-WORKER",)), event_record(row),
-                                    correlation_id=correlation_id)
+            worker = Actor(system_principal, tenant, ("ACT-WORKER",))
+            detector.evaluate_event(worker, event_record(row), correlation_id=correlation_id)
+            # PRB-CL-09: correlate the new revision with active intelligence in the same transaction.
+            from .cti_matching import correlate_event_revision
+            correlate_event_revision(t, worker, event_record(row), correlation_id)
         if t.one(alive, *fence) is None:
             raise RuntimeError("SOC evaluation lease expired before completion")
         return "COMPLETED", None
