@@ -392,6 +392,22 @@
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases",
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P27"
+    },
+    {
+      "id": "PRB-CL-27",
+      "phase": "P25",
+      "class": "PRODUCT_DEFECT_AND_MISSING_IMPLEMENTATION",
+      "requirement": "US-M13-001 (bounded reproducible observation query with coverage and clocks), DASH-06 (empty result labelled; observation window and coverage shown)",
+      "symptom": "(1) GET /api/v1/soc/events: when the cursor event received a new revision between pages, the next page returned [] and the remaining events were silently skipped. (2) The M13 query with window, field filters and per-source coverage existed only in the library; the product could not distinguish 'no matching events' from 'no coverage'.",
+      "reproduction": "pytest tests/test_cloud_p25_event_query.py",
+      "before": "FAIL: second page [] instead of the next event; POST /api/v1/soc/events:query -> 405 (before_prb_cl_27.txt)",
+      "root_cause": "veritrace/api_soc.py event_list resolved the cursor through a sub-select on the cursor event's CURRENT revision (a moved or superseded revision changed or removed the position); no route exposed veritrace_soc.events.EventService.query",
+      "correction": "Opaque cursor carrying (receipt_time, event_id) itself (INVALID_CURSOR on tampering); POST /api/v1/soc/events:query over the bounded durable window (50k) with filters, source scope, optional superseded revisions, searched profile versions, Engine H coverage per source and empty_result_meaning (NOT_A_CLEAN_NEGATIVE_COVERAGE_INCOMPLETE unless coverage is COMPLETE); audited soc.event.query",
+      "status": "CORRECTED",
+      "limitation": "The list cursor format changed from an event UUID to an opaque token (clients echo next_cursor). Coverage is COMPLETE only for sources with an Engine H stream contract.",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P25"
     }
   ]
 }

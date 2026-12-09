@@ -1,0 +1,13 @@
+# PRB-CL-27 before: tests/test_cloud_p25_event_query.py against product/src of 043582f (feature/veritrace-cloud-phases)
+>       assert second == [e2], "the page after the cursor skipped events once the cursor event was revised"
+E       AssertionError: the page after the cursor skipped events once the cursor event was revised
+E       assert [] == ['ee859a02-34...bce44e2cd2dd']
+E         
+E         Right contains one more item: 'ee859a02-3484-5f59-af68-bce44e2cd2dd'
+E         Use -v to get more diff
+>       assert status == 200, (status, body[:300])
+E       AssertionError: (405, b'{"error":{"code":"METHOD_NOT_ALLOWED","message":"Method not allowed."}}')
+E       assert 405 == 200
+FAILED tests/test_cloud_p25_event_query.py::test_prb_cl_27_list_cursor_survives_a_new_revision_of_the_cursor_event
+FAILED tests/test_cloud_p25_event_query.py::test_prb_cl_27_query_states_window_filters_and_coverage
+2 failed in 3.85s
