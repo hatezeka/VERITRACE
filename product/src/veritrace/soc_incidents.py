@@ -199,6 +199,7 @@ class IncidentTransaction(DetectionTransaction):
         self.tx.run("INSERT INTO vt.work (work_id, tenant_id, kind, subject_id, state) VALUES ($1,$2,$3,$4,'QUEUED') "
                     "ON CONFLICT (tenant_id, kind, subject_id) DO NOTHING",
                     str(uuid.uuid4()), self.tenant, kind, str(uuid.uuid5(uuid.NAMESPACE_URL, f"{kind}:{subject_id}")))
+        # PRB-CL-20: consumed by propose_handoff_custody (POST .../handoffs/{id}/custody-proposals), not a worker.
 
     def insert(self, table, key, record):
         if table != "incident":
@@ -234,11 +235,26 @@ def open_incident(db, actor, title, triggers, alerts, cid):
         return engine.open(actor, title=title, trigger=list(refs.values()), alert_ids=alerts, correlation_id=cid)
 
 
+def _handoff_custody(t, incident_id):
+    """PRB-CL-20: custody actions proposed for each handoff, from the hash-chained audit link and MEC05 state."""
+    links = {}
+    for row in t.q("SELECT detail FROM vt.audit WHERE action='incident.handoff.custody' AND resource_type='incident' "
+                   "AND resource_id=$1 AND outcome='SUCCESS' ORDER BY seq", incident_id):
+        d = row["detail"] or {}
+        state = t.one("SELECT state FROM vt.custody_action WHERE action_id=$1", d.get("custody_action_id"))
+        links.setdefault(d.get("handoff_id"), []).append(
+            {"evidence_id": d.get("evidence_id"), "action_id": d.get("custody_action_id"),
+             "state": state["state"] if state else None})
+    return links
+
+
 def read_incident(db, actor, identity, cid):
     with db.tenant_tx(actor.tenant_id, isolation="REPEATABLE READ") as t:
         audit = SocAudit(t)
         engine = IncidentService(DetectionRepository(IncidentTransaction(t, actor.tenant_id)), audit)
         record = engine.get(actor, identity)
+        links = _handoff_custody(t, identity)
+        record["handoffs"] = [{**h, "custody": links.get(h["handoff_id"], [])} for h in record["handoffs"]]
         audit.append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="incident.read",
                      resource_type="incident", resource_id=identity, outcome="SUCCESS", correlation_id=cid)
         return record
@@ -297,6 +313,8 @@ def _incident_action(db, actor, identity, action, method, allowed, body, revisio
                     raise BadRequest("References must be a list of at most 100 exact references.")
                 value = [exact_trigger(t, actor, doc) for doc in value]
             kwargs[name] = value
+        if action == "handoff":
+            kwargs["recipient"] = _eligible_recipient(t, actor, body.get("recipient"))
         if action == "handoff-decision":
             handoff_id = str(uuid.UUID(str(kwargs.pop("handoff_id", ""))))
             if not isinstance(kwargs.get("approve"), bool):
@@ -307,6 +325,93 @@ def _incident_action(db, actor, identity, action, method, allowed, body, revisio
         engine = IncidentService(DetectionRepository(IncidentTransaction(t, actor.tenant_id)), SocAudit(t))
         return getattr(engine, method)(actor, identity, *args, expected_revision=revision, correlation_id=cid,
                                        **kwargs)
+
+
+def _eligible_recipient(t, actor, recipient):
+    """PRB-CL-19: a handoff names a distinct, ACTIVE principal of this tenant who can hold custody (CAP-11-01)."""
+    try:
+        identity = str(uuid.UUID(str(recipient)))
+    except ValueError:
+        raise BadRequest("The recipient must be an eligible custody actor of this tenant.",
+                         detail={"reason": "HANDOFF_RECIPIENT_NOT_ELIGIBLE"}) from None
+    if identity == actor.principal_id:
+        raise BadRequest("The requester cannot be the recipient of its own handoff.",
+                         detail={"reason": "HANDOFF_RECIPIENT_IS_REQUESTER"})
+    member = t.one("SELECT roles, state FROM vt.membership WHERE principal_id=$1", identity)
+    if member is None or member["state"] != "ACTIVE" or not permissions.allowed(list(member["roles"]),
+                                                                               "custody.request"):
+        raise BadRequest("The recipient must be an eligible custody actor of this tenant.",
+                         detail={"reason": "HANDOFF_RECIPIENT_NOT_ELIGIBLE"})
+    return identity
+
+
+def _work_subject(incident_id, handoff_id):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"INCIDENT_HANDOFF_REQUEST:{incident_id}:{handoff_id}"))
+
+
+def propose_handoff_custody(services, actor, incident_id, handoff_id, body, idempotency_key, cid):
+    """PRB-CL-20: turn one approved handoff item into a MEC05 EXAMINATION_HANDOVER proposal to the named recipient.
+
+    The proposer must be the current custody holder (MEC05 rule); a distinct custodian then approves (optionally
+    with an expiry) and only the recipient can record the handover, so custodial and recipient approval both
+    precede the transfer. Scope is frozen: the item must be an exact EVIDENCE version inside the approved handoff
+    and still be the current stored version.
+    """
+    db = services.db
+    if not isinstance(body, dict) or set(body) != {"evidence_id", "expected_predecessor_id", "reason"} \
+            or not isinstance(body["reason"], str):
+        raise BadRequest("Supply evidence_id, expected_predecessor_id and reason only.")
+    handoff_id = str(uuid.UUID(str(handoff_id)))
+    try:
+        evidence_id = str(uuid.UUID(str(body["evidence_id"])))
+    except ValueError:
+        raise NotVisible() from None
+    action = "incident.handoff.custody"
+    try:
+        with db.tenant_tx(actor.tenant_id) as t:
+            engine = IncidentService(DetectionRepository(IncidentTransaction(t, actor.tenant_id)), SocAudit(t))
+            handoff = next((h for h in engine.get(actor, incident_id)["handoffs"]
+                            if h["handoff_id"] == handoff_id), None)
+            if handoff is None:
+                raise NotVisible()
+            if handoff["state"] != "APPROVED_PENDING_CUSTODY_TRANSFER":
+                raise StateNotReady(detail={"reason": "HANDOFF_NOT_APPROVED"})
+            ref = next((r for r in handoff["evidence"] if r["kind"] == "EVIDENCE" and r["ref_id"] == evidence_id), None)
+            if ref is None:
+                raise NotVisible()
+            current = t.one("SELECT version, 'sha256:' || encode(raw_sha256,'hex') AS digest FROM vt.evidence "
+                            "WHERE evidence_id=$1 AND state='PUBLISHED'", evidence_id)
+            if current is None or str(current["version"]) != ref["version"] or current["digest"] != ref["digest"]:
+                raise StateNotReady(detail={"reason": "HANDOFF_EVIDENCE_VERSION_CHANGED"})
+            recipient = t.one("SELECT username FROM vt.principal WHERE principal_id=$1", handoff["recipient"])
+            if recipient is None:
+                raise StateNotReady(detail={"reason": "HANDOFF_RECIPIENT_NOT_ELIGIBLE"})
+    except (Forbidden, StateNotReady, NotVisible) as refusal:
+        with db.tenant_tx(actor.tenant_id) as t:
+            SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action=action,
+                               resource_type="incident", resource_id=incident_id,
+                               outcome="DENIED" if isinstance(refusal, (Forbidden, NotVisible)) else "REFUSED",
+                               correlation_id=cid, detail={"handoff_id": handoff_id,
+                                                           "reason": (refusal.detail or {}).get("reason") or refusal.code})
+        raise
+    proposal = services.custody.propose(
+        actor, evidence_id, kind="EXAMINATION_HANDOVER", expected_predecessor_id=body["expected_predecessor_id"],
+        reason=f"Incident {incident_id} handoff {handoff_id}: {body['reason'].strip()}"[:2000],
+        recipient_username=recipient["username"], idempotency_key=idempotency_key, correlation_id=cid)
+    with db.tenant_tx(actor.tenant_id) as t:
+        linked = _handoff_custody(t, incident_id).get(handoff_id, [])
+        if proposal["action_id"] not in [x["action_id"] for x in linked]:
+            SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action=action,
+                               resource_type="incident", resource_id=incident_id, outcome="SUCCESS",
+                               correlation_id=cid, detail={"handoff_id": handoff_id, "evidence_id": evidence_id,
+                                                           "custody_action_id": proposal["action_id"]})
+            linked.append({"evidence_id": evidence_id})
+        scope = {r["ref_id"] for r in handoff["evidence"] if r["kind"] == "EVIDENCE"}
+        if scope <= {x["evidence_id"] for x in linked}:
+            # The queued request is consumed by these explicit proposals; it no longer awaits a worker.
+            t.run("UPDATE vt.work SET state='COMPLETED', updated_at=now() WHERE kind='INCIDENT_HANDOFF_REQUEST' "
+                  "AND subject_id=$1 AND state='QUEUED'", _work_subject(incident_id, handoff_id))
+    return proposal
 
 
 def list_incidents(db, actor, state, limit, cursor, cid):

@@ -271,6 +271,36 @@
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases",
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P27"
+    },
+    {
+      "id": "PRB-CL-19",
+      "phase": "P25",
+      "requirement": "US-M15-002 / CAP-15-02: separately eligible requester, approver and executing authorities",
+      "symptom": "A handoff recipient is free text, and the deciding custodian can approve a handoff that names itself as recipient; the published lifecycle test did exactly that.",
+      "reproduction": "pytest tests/test_cloud_p25_handoff.py::test_prb_cl_19_handoff_recipient_is_an_eligible_distinct_principal",
+      "before": "FAIL: DID NOT RAISE BadRequest for recipient 'someone-outside' (before_prb_cl_19_20.txt); tests/test_incident_lifecycle.py at 10fcfa1 approves a handoff by its recipient",
+      "root_cause": "veritrace_soc/incidents.py decide_handoff checked only requester != decider; veritrace/soc_incidents.py passed the recipient through require_id",
+      "correction": "Recipient must be a distinct ACTIVE principal of the tenant holding CAP-11-01 request (HANDOFF_RECIPIENT_NOT_ELIGIBLE / HANDOFF_RECIPIENT_IS_REQUESTER); the recipient cannot decide (SELF_APPROVAL_PROHIBITED, audited DENIED); lifecycle test now uses a distinct custodian",
+      "status": "CORRECTED",
+      "limitation": null,
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P25"
+    },
+    {
+      "id": "PRB-CL-20",
+      "phase": "P25",
+      "requirement": "US-M15-002: custodial and recipient approval precede release; approval scoped to exact object/version, recipient and expiry",
+      "symptom": "An approved handoff only queued an INCIDENT_HANDOFF_REQUEST work item that no worker consumes; no custody transfer could follow, and the case showed APPROVED_PENDING_CUSTODY_TRANSFER indefinitely.",
+      "reproduction": "pytest tests/test_cloud_p25_handoff.py::test_prb_cl_20_approved_handoff_reaches_custody_with_recipient_acceptance",
+      "before": "FAIL: no product operation (ImportError propose_handoff_custody); vt.work row stays QUEUED",
+      "root_cause": "No bridge from the SM-09 handoff to the MEC05 SM-07 custody chain; worker KINDS do not include INCIDENT_HANDOFF_REQUEST",
+      "correction": "POST /api/v1/incidents/{id}/handoffs/{handoff}/custody-proposals: the current custody holder proposes an EXAMINATION_HANDOVER of one EVIDENCE item of an approved handoff to its fixed recipient; scope frozen to the exact approved version (HANDOFF_EVIDENCE_VERSION_CHANGED otherwise); MEC05 then requires a distinct custodian approval (optional valid_until expiry) and recording by the recipient; link appended to the hash-chained audit and shown as handoffs[].custody; queued work COMPLETED once every EVIDENCE item is proposed",
+      "status": "CORRECTED",
+      "limitation": "EVENT references in a handoff are not custody-governed items and are not transferred; external disclosure and receipt attestation (US-M11-002) remain blocked by PD-02; release_performed stays false.",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P25"
     }
   ]
 }

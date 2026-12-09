@@ -24,7 +24,7 @@ def _principals(lab_env, suffix):
     owner, tenant = lab_env["owner"], lab_env["creds"]["t-alpha"]["tenant_id"]
     names = {}
     for key, role in (("handler", "ACT-INCIDENT"), ("manager", "ACT-SOC-MANAGER"), ("manager2", "ACT-SOC-MANAGER"),
-                      ("custodian", "ACT-CUSTODIAN")):
+                      ("custodian", "ACT-CUSTODIAN"), ("custodian2", "ACT-CUSTODIAN")):
         name = f"inc-{key}-{suffix}"
         cli.create_principal(owner, tenant, name, name, [role], PW.format(t="t-alpha", u=name))
         names[key] = name
@@ -44,6 +44,7 @@ def test_full_incident_lifecycle_is_persisted_with_separation_of_duties(lab_env,
     manager = login(s, "t-alpha", names["manager"])
     manager2 = login(s, "t-alpha", names["manager2"])
     custodian = login(s, "t-alpha", names["custodian"])
+    custodian2 = login(s, "t-alpha", names["custodian2"])
     eid = evidence(s, data=f"incident trigger {uuid.uuid4()}".encode())
     drain(s)
     trig = _trigger(s, eid, handler.tenant_id)
@@ -88,7 +89,8 @@ def test_full_incident_lifecycle_is_persisted_with_separation_of_duties(lab_env,
     with pytest.raises(NotVisible):  # the requester has no review grant
         step(handler, "handoff-decision", expected_revision=9, handoff_id=handoff["handoff_id"], approve=True,
              reason="self")
-    step(custodian, "handoff-decision", expected_revision=9, handoff_id=handoff["handoff_id"], approve=True,
+    # PRB-CL-19: the recipient (custodian) may not approve its own release; a distinct custodian decides.
+    step(custodian2, "handoff-decision", expected_revision=9, handoff_id=handoff["handoff_id"], approve=True,
          reason="Custody transfer may be prepared")
     rec = stored()
     assert rec["handoffs"][0]["state"] == "APPROVED_PENDING_CUSTODY_TRANSFER"

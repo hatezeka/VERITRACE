@@ -16,7 +16,7 @@ from .soc_detection import detection_services, evaluate_rule_window
 from .soc_events import EVENT_ROWS, DurableEvents, event_record
 from .soc_gaps import DurableGaps, configuration_input, stream_configuration
 from .soc_alert_actions import alert_action, list_alerts
-from .soc_incidents import incident_action, list_incidents, open_incident, read_incident
+from .soc_incidents import incident_action, list_incidents, open_incident, propose_handoff_custody, read_incident
 
 
 async def register_profile(request: Request):
@@ -171,6 +171,21 @@ async def incident_list(request: Request):
                                 "created_at", "revision")} for i in page["items"]]
     return api.J(projections.result("ok", {"entity": "INCIDENT_LIST", "items": items},
                                     next_cursor=page["next_cursor"]))
+
+
+async def incident_handoff_custody(request: Request):
+    """PRB-CL-20: the custody holder proposes the MEC05 handover of one item of an approved incident handoff."""
+    from . import api, permissions
+    from .api_forensics import _idem
+
+    actor = await api.principal(request)
+    permissions.require(actor.roles, "custody.request")
+    identity = api._uuid(request.path_params["id"])
+    handoff = api._uuid(request.path_params["handoff"])
+    body = await api.json_body(request)
+    record = await run_in_threadpool(propose_handoff_custody, api.svc(request), actor, identity, handoff, body,
+                                     _idem(request), request.state.cid)
+    return api.J(projections.result("ok", record), status_code=200 if record.get("replayed") else 201)
 
 
 async def incident_transition(request: Request):
@@ -352,6 +367,7 @@ ROUTES = [
     Route("/api/v1/incidents", incident_create, methods=["POST"]),
     Route("/api/v1/incidents", incident_list, methods=["GET"]),
     Route("/api/v1/incidents/{id}/actions/{action}", incident_transition, methods=["POST"]),
+    Route("/api/v1/incidents/{id}/handoffs/{handoff}/custody-proposals", incident_handoff_custody, methods=["POST"]),
     Route("/api/v1/incidents/{id}", incident_record, methods=["GET"]),
     Route("/api/v1/soc/profiles", register_profile, methods=["POST"]),
     Route("/api/v1/soc/events:ingest", ingest_event, methods=["POST"]),

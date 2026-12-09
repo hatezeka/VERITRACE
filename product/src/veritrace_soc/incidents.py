@@ -267,6 +267,8 @@ class IncidentService:
                 raise StateNotReady(detail={"reason": "HANDOFF_ALREADY_DECIDED"})
             if h["requested_by"] == actor.principal_id:
                 raise Forbidden(detail={"reason": "SEPARATION_OF_DUTIES"})
+            if h["recipient"] == actor.principal_id:  # PRB-CL-19: the recipient never approves its own release
+                raise Forbidden(detail={"reason": "SELF_APPROVAL_PROHIBITED"})
             h["state"] = "APPROVED_PENDING_CUSTODY_TRANSFER" if approve else "DECLINED"
             h["decided_by"], h["decision_reason"] = actor.principal_id, reason
             out = tx.update("incident", iid, inc, expected_revision=expected_revision)
