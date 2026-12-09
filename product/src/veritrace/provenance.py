@@ -32,6 +32,7 @@ from veritrace_math import jcs
 
 from . import audit
 from .errors import BadRequest, Conflict, NotVisible, VeritraceError
+from .storage import StorageIntegrityError, _open_regular
 
 ENGINE_G_SOURCE = "research/veritrace-mathematics@abc5b7a prototypes/mathematical-engines/c02/src/veritrace_c02/graph.py"
 CYCLE_CHECK_MAX_NODES = 10_000      # product bound for OD-G-5 (fail closed when exceeded); not a policy approval
@@ -192,8 +193,9 @@ class ProvenanceService:
         if rec is None:
             return G.Availability.UNAVAILABLE
         try:
-            return None if self.store.resolve(rec["storage_ref"], tenant_id).exists() else G.Availability.UNAVAILABLE
-        except Exception:  # noqa: BLE001 - an unresolvable reference is unavailable, never available
+            with _open_regular(self.store.resolve(rec["storage_ref"], tenant_id)):
+                return None
+        except (OSError, StorageIntegrityError):
             return G.Availability.UNAVAILABLE
 
     def _engine_edge(self, r: dict, tenant_id: str, hyd: _Hydrated) -> G.Edge:

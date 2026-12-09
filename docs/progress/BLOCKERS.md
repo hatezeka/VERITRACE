@@ -125,3 +125,11 @@ adds no new workspace blocker.
   `ForensicService._read_original` must adopt F04's hardened vault opener. F04-GW-01 is still open.
 - **F04-DEP-01.** PostgreSQL 16.15 (CVE-2026-120154) also applies to the MEC05 laboratory.
 - **Publication.** No longer a blocker: MEC05 is published to its dedicated branch. It is not merged and no pull request was opened.
+
+## MEC06.INTEGRATION.01 (2026-12-08)
+
+- **Resolved locally.** MEC05 and F04 API conflict, safe forensic reads, M19, and qualification of the fixed PostgreSQL fixture runtime. The CVE-specific published test remains an unexecuted obligation.
+- **MEC04.03.** Exact correction publication absent at reconciliation. The genuine MEC04.02 Registry version-2 negative remains an open structured-verdict gate.
+- **Security policy.** F04-GW-01, PD-02, PD-04, producer tenant-key binding, encryption, retention, TLS, distributed throttling, dependency qualification and production confirmations remain open. Engine G decisions and OD-MEC05-05 remain open.
+- **Later integration.** F02 needs its F04 guard, NLP resource boundary and OD-I-8 decision. F03 needs serving, live MEC05 bindings and standard build and accessibility qualification. F02 and F03 are published and have handoff contracts.
+- **Review status.** The local branch is ready for review. Publication and formal phase acceptance require the applicable qualified evidence and authorization. [Conflict register](../evidence/MEC06.INTEGRATION.01/MEC06_INTEGRATION_01_CONFLICT_REGISTER.json) · [Security matrix](../evidence/MEC06.INTEGRATION.01/MEC06_INTEGRATION_01_SECURITY_MATRIX.json)

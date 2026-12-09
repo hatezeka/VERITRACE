@@ -17,7 +17,6 @@ import datetime as dt
 import hashlib
 import io
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -80,7 +79,8 @@ class PackageService:
         if ev["state"] != "PUBLISHED" or man is None:
             raise StateNotReady("Evidence must be sealed before a package can be prepared.")
         files: dict[str, bytes] = {}
-        files["evidence/original.bin"] = self.store.read_verified(ev["storage_ref"], tenant_id, ev["raw_sha256"])
+        files["evidence/original.bin"] = self.store.read_verified(ev["storage_ref"], tenant_id, ev["raw_sha256"],
+                                                                 expected_size=ev["size_bytes"])
         files["manifest/manifest.json"] = man["manifest_jcs"]
         files["manifest/manifest.sig.json"] = _dumps({
             "algorithm": "Ed25519", "key_id": man["key_id"], "domain": "VERITRACE/MANIFEST/v1",
@@ -212,9 +212,8 @@ class PackageService:
             else:
                 if pk["state"] != "APPROVAL_PENDING":
                     raise StateNotReady()
-                data = self.store.package_path(pk["storage_ref"], principal.tenant_id).read_bytes()
-                if hashlib.sha256(data).digest() != pk["package_sha256"]:
-                    raise RuntimeError("package bytes changed after preparation")
+                self.store.read_package_verified(pk["storage_ref"], principal.tenant_id, pk["package_sha256"],
+                                                 pk["size_bytes"])
                 t.run("UPDATE vt.package SET state = 'APPROVED', approved_by = $2, approved_at = now() "
                       "WHERE package_id = $1", package_id, principal.principal_id)
                 audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
@@ -238,9 +237,8 @@ class PackageService:
                 raise NotVisible()
             if pk["state"] not in ("APPROVED", "RELEASED"):
                 raise StateNotReady("The package has not been approved for release.")
-            data = self.store.package_path(pk["storage_ref"], principal.tenant_id).read_bytes()
-            if hashlib.sha256(data).digest() != pk["package_sha256"]:
-                raise RuntimeError("package bytes changed after approval")
+            data = self.store.read_package_verified(pk["storage_ref"], principal.tenant_id, pk["package_sha256"],
+                                                   pk["size_bytes"])
             if pk["state"] == "APPROVED":
                 t.run("UPDATE vt.package SET state = 'RELEASED', released_at = now() WHERE package_id = $1", package_id)
             audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
@@ -283,33 +281,36 @@ class PackageService:
             pk = t.one("SELECT * FROM vt.package WHERE package_id = $1", package_id)
             if pk is None:
                 raise NotVisible()
+            data = self.store.read_package_verified(pk["storage_ref"], principal.tenant_id, pk["package_sha256"],
+                                                   pk["size_bytes"])
             run_id = str(uuid.uuid4())
             t.run("INSERT INTO vt.verify_run (run_id, tenant_id, package_id, host_kind, state, requested_by) "
                   "VALUES ($1,$2,$3,'PRODUCER_HOSTED_DIAGNOSTIC','CREATED',$4)", run_id, principal.tenant_id,
                   package_id, principal.principal_id)
-        path = self.store.package_path(pk["storage_ref"], principal.tenant_id)
         # The diagnostic run trusts the configured keys only for the requesting principal's own tenant (the
         # package is visible to it under RLS); keys outside that tenant's scope stay out of scope.
         trust = json.loads(Path(self.trust_file).read_text())
         for k in trust.get("signing_keys", []):
             k["tenant_scope"] = [str(principal.tenant_id)]
-        tfd, tpath = tempfile.mkstemp(prefix="vt-trust-", suffix=".json")
-        with os.fdopen(tfd, "w") as fh:
-            json.dump(trust, fh)
         try:
-            proc = subprocess.run([sys.executable, "-s", "-m", "veritrace_verify", "verify", str(path),
-                                   "--trust", tpath, "--profile", self.verify_profile,
-                                   "--format", "json"],
-                                  capture_output=True, timeout=timeout,
-                                  env={"PYTHONPATH": str(Path(__file__).resolve().parents[1]), "PATH": "/usr/bin:/bin"})
+            # The independent process reads a private copy of the exact bytes checked through the vault opener.
+            with tempfile.TemporaryDirectory(prefix="vt-verify-") as directory:
+                package = Path(directory) / "evidence.zip"
+                trust_copy = Path(directory) / "trust.json"
+                package.write_bytes(data)
+                trust_copy.write_text(json.dumps(trust), encoding="utf-8")
+                proc = subprocess.run([sys.executable, "-s", "-m", "veritrace_verify", "verify", str(package),
+                                       "--trust", str(trust_copy), "--profile", self.verify_profile, "--format", "json"],
+                                      capture_output=True, timeout=timeout,
+                                      env={"PYTHONPATH": str(Path(__file__).resolve().parents[1]), "PATH": "/usr/bin:/bin"})
             report = json.loads(proc.stdout) if proc.stdout else {"error": proc.stderr.decode()[-2000:]}
             state, code = "COMPLETED", proc.returncode
         except subprocess.TimeoutExpired:
             report, state, code = {"error": "verifier timed out"}, "ABORTED", None
         except ValueError:
             report, state, code = {"error": "verifier produced unreadable output"}, "FAILED", proc.returncode
-        finally:
-            os.unlink(tpath)
+        except OSError:
+            report, state, code = {"error": "could not prepare or run verification"}, "FAILED", None
         disposition = report.get("disposition") if isinstance(report, dict) else None
         with self.db.tenant_tx(principal.tenant_id) as t:
             t.run("UPDATE vt.verify_run SET state = $2, disposition = $3, exit_code = $4, report = $5, "

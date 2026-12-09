@@ -151,3 +151,9 @@ product capabilities in the isolated laboratory.
   OD-MEC05-05 and OD-G-1..6 remain OPEN. No acceptance status changed: P19, P20 and P21 are NOT_ACCEPTED.
 
 [Publication report](../reports/MEC05_PUBLICATION_REPORT.md) · [Master handoff](../handoff/MEC05_MASTER_INTEGRATION_HANDOFF.md)
+
+## MEC06.INTEGRATION.01 (2026-12-08)
+
+The isolated integration branch layers the verified F04-INT-01 patch onto exact MEC05 publication `ce489385145c542d5632a876d0c9be9d9988379d`. The semantic API reconciliation preserves the 30 MEC05 routes and 11 permission mappings. Forensics, provenance and package reads use hardened storage checks. M19 is now killed by a bounded test that observes whether a body receive occurs.
+
+PostgreSQL 16.16 passed fixture qualification with migrations 0001–0006 byte-identical. Of 553 unique collected tests, 552 passed. The CVE-specific F04 test remains preserved and unexecuted. All 42 historical end-to-end, 28 MEC05 workflow, 26 browser, 14 recovery, 35 single-TAR and 92 Keccak checks passed in their declared fixture scope. Zero genuine writes occurred. F02 and F03 exact publications are pinned for later integration. MEC04.03 remained unavailable at reconciliation. Formal phase acceptance is unchanged. [Report](../evidence/MEC06.INTEGRATION.01/MEC06_INTEGRATION_01_ENGINEERING_REPORT.md) · [Handoff](../evidence/MEC06.INTEGRATION.01/MEC06_INTEGRATION_01_CODEX_HANDOFF.md)
