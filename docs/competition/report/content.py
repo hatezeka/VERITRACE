@@ -8,7 +8,7 @@ IDENTITY = {
     "Team or applicant": "[[Team name, or applicant name if applying alone]]",
     "Members and roles": "[[Name (role), name (role) …]]",
     "Contact email": "[[one contact address]]",
-    "Code repository": "https://github.com/hatezeka/VERITRACE — branch feature/veritrace-competition-finalization "
+    "Code repository": "https://github.com/hatezeka/VERITRACE — branch integration/veritrace-total-remediation "
                        "[[tag after the final run]]. Private: Compellio access [[granted on date]].",
     "Demo video": "[[URL of the 2-minute video]]",
 }
@@ -38,8 +38,10 @@ S1 = [
           "the chain. One changed byte gives FAILED; an unreachable chain gives INCONCLUSIVE; a test-network "
           "commitment gives VERIFIED_SIMULATED, never VERIFIED."),
     ("b", "**Investigation records.** Forensic examinations, a provenance graph and a custody state machine with "
-          "independent approval record who did what to which version. STIX threat intelligence can be prepared "
-          "for BCBCTI and its status observations retained."),
+          "independent approval record who did what to which version. SOC alerts and incidents keep every "
+          "decision and its reviewer; an incident handoff reaches custody only after a separate custodian approves "
+          "it and the named recipient accepts it. Private threat intelligence stays inside its TLP audience, and "
+          "TLP:RED indicators stay inactive unless the source authorises a reviewer."),
     ("h", "Why a verifiable record matters, and what we learned"),
     ("p", "The Registry gives the recipient a reference that neither party can quietly rewrite: every version stays "
           "readable and its checksum sits in its own contract. Testing the genuine Registry also taught us to treat it "
@@ -55,15 +57,18 @@ S1 = [
           "suppression exercised; the TAR, manifest and artifact verified independently."),
     ("b", "**Product workflow on the genuine Registry:** [[TAR ID, version, block and transaction from "
           "docs/evidence/COMPETITION_GENUINE; delete this bullet if that run is not done]]"),
-    ("b", "**Integrated build:** 589/589 automated tests and 42/42 end-to-end steps against a labelled Registry test "
-          "double; an independent evaluation harness ran [[F05_CASES]] sealed black-box, scientific and security "
-          "cases with [[F05_PASS]] passing and none failing; the rest need genuine services or human adjudicators "
-          "(docs/evidence/F05_INTEGRATED_RUN)."),
+    ("b", "**Integrated build:** 641/641 automated tests with and without vault encryption, and 42/42 end-to-end "
+          "steps against a labelled Registry test double; an independent evaluation harness ran [[F05_CASES]] sealed "
+          "black-box, scientific and security cases with [[F05_PASS]] passing and none failing; the rest need "
+          "genuine services or human adjudicators (docs/evidence/F05_INTEGRATED_RUN). [[F04 security suite on the "
+          "final build: 44/44 required; 40/44 on 9 December (PRB-CL-25), fix pending]]"),
     ("h", "Partial or planned"),
     ("p", "Laboratory deployment with synthetic data on a local chain. Not yet done: production key management "
-          "(laboratory keys only; custody records are not yet signed), SOC event and alert views in the console, the "
-          "ML/NLP/LLM research prototypes inside the product, BCBCTI and Asset Explorer inside the product workflow, "
-          "containers and TLS. No legal-admissibility claim."),
+          "(laboratory keys only; custody records are not yet signed), SOC alert and threat-intelligence views in the "
+          "console (the console covers incidents; alerts, matches and BCBCTI checks are API-only), the ML/NLP/LLM "
+          "research prototypes inside the product, BCBCTI writes from the product (reads are checked against a test "
+          "double only), Asset Explorer inside the product workflow, containers and TLS. The adaptive missing-evidence "
+          "detector is not yet shown to beat a well-chosen fixed window. No legal-admissibility claim."),
     ("p", "**Run it.** The README on the submission branch gives the commands: start the isolated PostgreSQL 16 lab "
           "(scripts/lab-up.sh fresh --double), run scripts/e2e_workflow.py, then veritrace_verify on the exported "
           "package. scripts/competition_genuine_run.sh repeats the workflow against a genuine Registry and Anvil."),

@@ -19,7 +19,7 @@ Rebuild the report after editing `content.py`:
 
 ```bash
 python3 docs/competition/report/build.py <official template v1.2>.docx VERITRACE_PoC_Report.docx \
-  "F05_CASES=1,457" "F05_PASS=1,436"
+  "F05_CASES=1,457" "F05_PASS=1,442"
 ```
 
 ## Genuine product run (D-05)
@@ -66,3 +66,28 @@ transaction from the generated README into the report bullet "Product workflow o
 - F05 run D: 1,457 cases, **1,442 PASS, 0 FAIL**, 14 BLOCKED, 1 NOT_VERIFIED. Suite 589/589 with and without
   vault encryption; e2e 42/42 with encryption on; F04 44/44.
 - Report rebuilt (3 pages) with these figures; [40-phase reconciliation](../architecture/PHASE_STATUS_RECONCILIATION.md).
+
+## Changes on `feature/veritrace-cloud-phases` (9 December, evening)
+
+Every change starts from a reproduced problem with before/after evidence; see
+[the problem register](../problems/CLOUD_PROBLEM_REGISTER.json) (PRB-CL-01..25) and
+[the integration inventory](../handoff/CLOUD_PHASES_INTEGRATION_INVENTORY.md).
+
+- **P25:** durable alert lifecycle and windowed detection. Handoff recipients must be distinct eligible principals,
+  and an approved handoff reaches MEC05 custody only with a separate custodian and the recipient's acceptance.
+- **P27:** durable CTI activation and matching. The collection audience is enforced on matches (a TLP leak was
+  fixed), CAP-17-03 grants are available, and TLP:RED is explicitly BLOCKED (contract proposal for the integration
+  owner).
+- **P28:** read-only BCBCTI status, manifest and content-addressed artifact checks, against a TEST DOUBLE only.
+- **P26:** EXP-05 synthetic pilot, then a preregistered sensitivity analysis. A fixed 40 s window does as well or
+  better than the adaptive window under the synthetic model, so the pilot is not general evidence. PD-08 stays
+  open.
+- **P18:** upload staging is sealed with a per-upload in-memory key, closing the plaintext window that Codex
+  reproduced at C0.
+- **Qualification:**
+  - suite 641/641 with and without vault encryption;
+  - e2e 42/42 with encryption on;
+  - F05 run E: 1,457 cases, 1,442 PASS, 0 FAIL.
+- **Blocker before freezing a submission candidate (PRB-CL-25, integration owner).** F04 is 40/44 on C0 as
+  published, from the shared login accounting, so F05 control SC-20 FAILS. The report carries a highlighted
+  placeholder until the suite is 44/44 on the final build.

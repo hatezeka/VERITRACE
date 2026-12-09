@@ -33,7 +33,8 @@ uses a labelled TEST DOUBLE.
 | Submission status, open decisions and the report source | [docs/competition](docs/competition/SUBMISSION_STATUS.md) |
 | Status of all 40 roadmap phases | [Phase reconciliation](docs/architecture/PHASE_STATUS_RECONCILIATION.md) |
 | Genuine Registry and BCBCTI laboratory evidence | [P04.01](docs/reports/P04.01_ENGINEERING_REPORT.md), [P04.02.02](docs/reports/P04.02.02_ENGINEERING_REPORT.md), [P04.03L](docs/reports/P04.03L_ENGINEERING_REPORT.md) |
-| Historical Cloud F05 run D on commit `8907e45` (1,442 passed, 14 blocked, 1 unverified) | [F05 scope and results](docs/evidence/F05_INTEGRATED_RUN/README.md) |
+| Cloud F05 run E on `5cb6b0d`, merged with integration `807cd4a` (1,442 passed, 0 failed, 14 blocked, 1 unverified; control SC-20 fails because F04 is 40/44 on C0, PRB-CL-25) and earlier runs | [F05 scope and results](docs/evidence/F05_INTEGRATED_RUN/README.md) |
+| Cloud phase work since C0 (problems, evidence, integration inventory) | [Problem register](docs/problems/CLOUD_PROBLEM_REGISTER.json), [inventory](docs/handoff/CLOUD_PHASES_INTEGRATION_INVENTORY.md) |
 
 ## Development status
 
