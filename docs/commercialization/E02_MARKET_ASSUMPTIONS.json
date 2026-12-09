@@ -1,0 +1,38 @@
+{
+  "schema": "veritrace.e02.market-assumptions/v1",
+  "prepared": "2026-12-08",
+  "currency": "EUR",
+  "purpose": "Reproducible inputs for the E02 cost-to-serve, price-floor and break-even model. This is not a revenue forecast. No input is customer evidence.",
+  "label_definitions": {
+    "E": "Evidence: supported by a cited source.",
+    "A": "Assumption: engineering working value, unvalidated.",
+    "H": "Hypothesis: falsifiable market statement with a named validation test."
+  },
+  "parameters": [
+    {"id": "A-POP-01", "label": "E", "name": "Commercial banks in Kosovo", "unit": "organizations", "base": 10, "low": 10, "high": 10, "source": "E01-S09 (CBK, February 2026)", "validation": "Refresh from the CBK monthly report before use."},
+    {"id": "A-POP-02", "label": "E", "name": "Insurance companies in Kosovo", "unit": "organizations", "base": 12, "low": 12, "high": 12, "source": "E01-S09 (CBK, May 2026)", "validation": "Refresh from the CBK monthly report before use."},
+    {"id": "H-QUAL-01", "label": "H", "name": "Share of the regulated frame that qualifies after discovery (recurring cross-organization evidence handoff, approvable non-production pilot)", "unit": "fraction", "base": 0.2, "low": 0.1, "high": 0.4, "source": "None. Placeholder to be replaced by the discovery qualification rate.", "validation": "CUSTOMER_DISCOVERY_PROTOCOL qualification criteria applied to the dated frame; denominator = organizations contacted with consent."},
+    {"id": "H-CONV-01", "label": "H", "name": "Pilot-to-paid conversion", "unit": "fraction", "base": 0.25, "low": 0.1, "high": 0.5, "source": "None.", "validation": "Observed paid conversions over a declared horizon; incomplete pilots counted."},
+    {"id": "H-MSSP-01", "label": "H", "name": "MSSP accounts reachable for a paid pilot in the first 12 months", "unit": "organizations", "base": 2, "low": 0, "high": 4, "source": "None. No official MSSP population was found (E01 §3).", "validation": "Count of MSSPs agreeing to a scoped pilot after discovery."},
+    {"id": "A-COST-01", "label": "A", "name": "Fully loaded monthly cost of one security/software engineer", "unit": "EUR/month", "base": 2500, "low": 1800, "high": 3500, "source": "Assumption. Lower anchor only: KAS 2025 average gross wage EUR 713 (E01-S12). ICT-specific salaries not sourced.", "validation": "Replace with actual payroll or contractor quotes."},
+    {"id": "A-COST-02", "label": "A", "name": "Working days per month", "unit": "days", "base": 20, "low": 20, "high": 20, "source": "Assumption.", "validation": "Contracted working calendar."},
+    {"id": "A-COST-03", "label": "A", "name": "Working hours per day", "unit": "hours", "base": 8, "low": 8, "high": 8, "source": "Assumption.", "validation": "Contracted working hours."},
+    {"id": "A-EFF-01", "label": "A", "name": "Effort for one 90-day self-hosted pilot", "unit": "person-days", "base": 15, "low": 10, "high": 30, "source": "Assumption from the pilot work-breakdown in E02 §7 (deployment 3, export connector 4, identity and roles 2, security review support 3, training 1, measurement and report 2). Not measured.", "validation": "Time-tracked effort from the first pilot."},
+    {"id": "A-EFF-02", "label": "A", "name": "Production onboarding effort per new customer", "unit": "person-days", "base": 20, "low": 12, "high": 40, "source": "Assumption.", "validation": "Time-tracked onboarding."},
+    {"id": "A-EFF-03", "label": "A", "name": "Years over which onboarding is amortized", "unit": "years", "base": 3, "low": 3, "high": 3, "source": "Assumption.", "validation": "Observed contract duration."},
+    {"id": "A-SUP-01", "label": "A", "name": "Support and maintenance hours per customer per month", "unit": "hours/month", "base": 8, "low": 4, "high": 16, "source": "Assumption.", "validation": "Ticket and maintenance time during pilot and first year."},
+    {"id": "A-INF-01", "label": "A", "name": "Managed hosting infrastructure cost per customer", "unit": "EUR/month", "base": 150, "low": 80, "high": 400, "source": "Assumption. No hosting quote obtained.", "validation": "Written quote for the chosen jurisdiction and isolation model."},
+    {"id": "A-INF-02", "label": "A", "name": "Registry and chain operating cost per customer (Compellio services, node, gas)", "unit": "EUR/month", "base": 0, "low": 0, "high": 200, "source": "Unknown. Compellio production terms are NOT_VERIFIED. Base excludes it; high case tests sensitivity.", "validation": "Written Compellio commercial terms and measured anchoring volume."},
+    {"id": "A-FIX-01", "label": "A", "name": "Core team size funded as fixed cost", "unit": "FTE", "base": 2.5, "low": 1.5, "high": 3.5, "source": "Assumption (two engineers plus half-time business/compliance).", "validation": "Actual staffing plan."},
+    {"id": "A-FIX-02", "label": "A", "name": "Annual fixed compliance and assurance cost (legal review, DPA templates, penetration test, insurance)", "unit": "EUR/year", "base": 15000, "low": 8000, "high": 30000, "source": "Assumption. No quotes obtained.", "validation": "Quotes from counsel, testers and insurers."},
+    {"id": "A-MARGIN-01", "label": "A", "name": "Target gross margin used to compute the price floor", "unit": "fraction", "base": 0.6, "low": 0.5, "high": 0.75, "source": "Assumption.", "validation": "Investor or owner policy."},
+    {"id": "H-PRICE-MULT", "label": "H", "name": "Price as a multiple of the cost-based floor that buyers accept", "unit": "multiple", "base": 1.5, "low": 1.0, "high": 2.5, "source": "None. Willingness to pay is NOT_VERIFIED.", "validation": "Price-sensitivity questions in discovery and the paid-pilot offer outcome."},
+    {"id": "H-MSSP-TENANTS", "label": "H", "name": "Client tenants per MSSP account", "unit": "tenants", "base": 5, "low": 2, "high": 15, "source": "None.", "validation": "MSSP-reported client count within pilot scope."},
+    {"id": "A-MSSP-TENANT-SUP", "label": "A", "name": "Additional support hours per MSSP client tenant per month", "unit": "hours/month", "base": 2, "low": 1, "high": 4, "source": "Assumption.", "validation": "Measured during an MSSP pilot."}
+  ],
+  "excluded_on_purpose": [
+    "Revenue forecast, TAM/SAM/SOM in currency, growth rates: no defensible inputs (E01 §3).",
+    "Competitor prices: no comparable edition price verified in P06 except Sentinel's consumption model, which uses a different unit (E01-S13).",
+    "Grants, prizes or pilot funding: no commitment exists. The competition prize is context only (OFF-06)."
+  ]
+}
