@@ -102,7 +102,8 @@ full product suite passes, and the CVE-2026-120154 case still passes.
 Integrate from `feature/veritrace-cloud-phases@351bb43`. Do it semantically, following the inventory, not as
 a blind merge (the Cloud branch already contains `807cd4a`).
 
-- **P18 (PRB-CL-24).**
+- **P18 (PRB-CL-24).** Also available alone, on top of `807cd4a`: branch `feature/veritrace-p18-post-c0` @ `b03e20b`
+  (product tree `5d339601…`, suite 613/613 in both vault profiles, F04 40/44 with the same 4 pre-existing failures).
   - What to integrate: staging files are sealed with a per-upload key held in memory (`vault_crypt.StagingSealer`).
   - What to verify:
     - both paths (HTTP intake and collector/derived);
