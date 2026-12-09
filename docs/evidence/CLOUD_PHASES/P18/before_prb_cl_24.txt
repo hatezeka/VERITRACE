@@ -1,0 +1,21 @@
+# PRB-CL-24 before: product/src at d11fb00 (cloud branch merged with integration@807cd4a)
+## Codex reproduction (docs/evidence/C0_LOCAL_VALIDATION/p18_staging_observation.py) — passes = plaintext observed in both staging paths
+1 passed in 0.16s
+## Required behaviour (product/tests/test_p18_staging_plaintext.py)
+E           AssertionError: assert not True
+E            +  where True = _leaks(b'VERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 st...18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERI', b'VERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 st...8p\x8c\xf6m\xe6\xf9\xce\xdfdF\x94=p\x07\xc0;\xc1\xe5\x02\x00f\xb7&\xc8\x9c\xbc\xde\x04\xba\xc3:\xfd]\x9eU\x0b\xc9\xe9}')
+E            +    where b'VERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 st...18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERI' = read_bytes()
+E            +      where read_bytes = PosixPath('/tmp/pytest-of-root/pytest-94/test_http_evidence_staging_nev0/vault/staging/df0b9ed9-39f8-47b7-be1f-ee2460915f51.part').read_bytes
+E            +        where PosixPath('/tmp/pytest-of-root/pytest-94/test_http_evidence_staging_nev0/vault/staging/df0b9ed9-39f8-47b7-be1f-ee2460915f51.part') = <veritrace.storage.StagingWriter object at 0x7f0853774d70>.path
+E           AssertionError: assert not True
+E            +  where True = _leaks(b'VERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 st...18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERI', b'VERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 st...8p\x8c\xf6m\xe6\xf9\xce\xdfdF\x94=p\x07\xc0;\xc1\xe5\x02\x00f\xb7&\xc8\x9c\xbc\xde\x04\xba\xc3:\xfd]\x9eU\x0b\xc9\xe9}')
+E            +    where b'VERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 st...18 staging observation\nVERITRACE synthetic P18 staging observation\nVERITRACE synthetic P18 staging observation\nVERI' = read_bytes()
+E            +      where read_bytes = PosixPath('/tmp/pytest-of-root/pytest-94/test_collector_staging_never_h0/vault/staging/42c50be1-a179-45b2-9152-c68d4cc6b4c7.part').read_bytes
+E       assert False
+E        +  where False = all(<generator object test_interrupted_publication_leaves_no_plaintext_and_no_partial_destination.<locals>.<genexpr> at 0x7f08534e84a0>)
+E           AttributeError: module 'vt_mec06.vault_crypt' has no attribute 'StagingSealer'
+FAILED tests/test_p18_staging_plaintext.py::test_http_evidence_staging_never_holds_plaintext
+FAILED tests/test_p18_staging_plaintext.py::test_collector_staging_never_holds_plaintext
+FAILED tests/test_p18_staging_plaintext.py::test_interrupted_publication_leaves_no_plaintext_and_no_partial_destination
+FAILED tests/test_p18_staging_plaintext.py::test_staging_bytes_are_unreadable_once_the_process_loses_the_staging_key
+4 failed, 2 passed in 0.07s

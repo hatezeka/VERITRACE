@@ -235,6 +235,7 @@ class StagedObject:
     staging_parts: tuple[str, ...]
     sha256: bytes
     size: int
+    sealed: "vault_crypt.StagingKey | None" = None  # P18: in-memory key of a sealed staging file
 
 
 class BoundedWriter:
@@ -253,6 +254,8 @@ class BoundedWriter:
         fd = os.open(self.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600,
                      dir_fd=self._dfd)
         self._fh = os.fdopen(fd, "wb")
+        # PRB-CL-24 (P18): with a vault key active, staging holds only a per-upload sealed stream.
+        self._sealer = vault_crypt.StagingSealer(self._fh) if vault_crypt.active() is not None else None
         self._h = hashlib.sha256()
         self.size = 0
         self._done = False
@@ -265,21 +268,24 @@ class BoundedWriter:
             self.abort()
             raise VaultBoundExceeded("WRITE_BOUND", max_bytes=self.max_bytes)
         self._h.update(chunk)
-        self._fh.write(chunk)
+        (self._sealer or self._fh).write(chunk)
 
     def finish(self) -> StagedObject:
+        key = self._sealer.finish() if self._sealer is not None else None
         self._fh.flush()
         os.fsync(self._fh.fileno())
         self._fh.close()
         os.fsync(self._dfd)
         os.close(self._dfd)
         self._done = True
-        return StagedObject(self.parts, self._h.digest(), self.size)
+        return StagedObject(self.parts, self._h.digest(), self.size, key)
 
     def abort(self) -> None:
         if self._done:
             return
         self._done = True
+        if self._sealer is not None:
+            self._sealer.discard()
         if not self._fh.closed:
             self._fh.close()
         try:
@@ -309,12 +315,20 @@ def publish_immutable(root: Path, staged: StagedObject, dest_parts: tuple[str, .
             raise VaultIntegrityError("STAGING_NOT_A_REGULAR_FILE")
         outcome = "CREATED"
         link_name = staged.staging_parts[-1]
-        if vault_crypt.active() is not None:
-            # SC-06: publish an encrypted rendering bound to the destination path; the plaintext staging file is
-            # removed after the destination is verified, as before.
+        if vault_crypt.active() is not None or staged.sealed is not None:
+            # SC-06: publish a rendering bound to the destination path; a sealed staging stream (P18) is decrypted
+            # in memory and re-encrypted. The staging file is removed after the destination is verified.
             link_name = staged.staging_parts[-1] + ".enc"
-            with open_regular_at(sfd, staged.staging_parts[-1]) as plain:
-                write_object(sfd, link_name, plain, staged.size, dest_parts)
+            try:
+                with open_regular_at(sfd, staged.staging_parts[-1]) as raw:
+                    plain = staged.sealed.reader(raw) if staged.sealed is not None else raw
+                    write_object(sfd, link_name, plain, staged.size, dest_parts)
+            except BaseException:
+                try:
+                    os.unlink(link_name, dir_fd=sfd)
+                except FileNotFoundError:
+                    pass
+                raise
         try:
             try:
                 os.link(link_name, dest_parts[-1], src_dir_fd=sfd, dst_dir_fd=dfd, follow_symlinks=False)

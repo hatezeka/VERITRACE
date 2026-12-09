@@ -346,6 +346,36 @@
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases",
       "evidence_dir": "docs/evidence/CLOUD_PHASES/C0"
+    },
+    {
+      "id": "PRB-CL-24",
+      "phase": "P18",
+      "requirement": "F05 SC-06 / CR-09 encryption at rest; C0 handoff P18-UPLOAD-STAGING (Cloud owns storage.py and vault_io.py)",
+      "symptom": "With a laboratory vault key active, both staging paths (HTTP evidence intake and the collector/derived stager) held the exact plaintext until publication (Codex measured >= 50 ms under a controlled pause); an interrupted publication left the plaintext staging file until the sweep.",
+      "reproduction": "pytest product/tests/test_p18_staging_plaintext.py; PYTHONPATH=product/src pytest docs/evidence/C0_LOCAL_VALIDATION/p18_staging_observation.py (Codex)",
+      "before": "Codex observation passes (plaintext seen in both paths); 4/6 required-behaviour tests fail (before_prb_cl_24.txt)",
+      "root_cause": "The destination (SHA-256 address) is unknown until the last byte, so the location-bound vault cipher could not be applied while staging; StagingWriter and BoundedWriter wrote raw bytes",
+      "correction": "vt_mec06.vault_crypt.StagingSealer: per-upload random key held only in process memory, VTSTAGE1 segmented AES-256-GCM with index/final AAD; StagingWriter and BoundedWriter seal while streaming; commit/publish decrypt segment by segment and re-encrypt bound to the destination; interrupted renderings are removed; after a crash the staging bytes cannot be opened by anyone and the sweep removes them; plaintext profile without a key unchanged",
+      "status": "CORRECTED",
+      "limitation": "PD-04 remains open (key custody, rotation, revocation). Up to one 1 MiB segment of plaintext is held in process memory per upload. Without a vault key the whole vault, staging included, stays plaintext by design.",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P18",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases"
+    },
+    {
+      "id": "PRB-CL-25",
+      "phase": "C0",
+      "requirement": "F04 companion suite (CR security baseline) on the cumulative candidate",
+      "symptom": "The F04 companion suite fails 4/44 on C0 as published (e72b501) and on integration@807cd4a, independent of Cloud changes.",
+      "reproduction": "VT_PRODUCT_ROOT=<C0 tree>/product pytest security/f04/tests (feature/veritrace-security-hardening@8dd8114)",
+      "before": "4 failed, 40 passed (f04_on_c0_prb_cl_25.txt)",
+      "root_cause": "Shared login accounting (identity.py, migration 0014, Codex): (1) vt.login_accounting forces RLS with no policy (deny-by-default, reachable only through SECURITY DEFINER functions; violates the F04 tenant-policy rule without a recorded exception); (2) the F04 definer-function check flags the PL/pgSQL variable 'recent' as an unqualified relation (checker false positive); (3,4) two F04 tests import the removed in-memory _Throttle, so bounded throttle state and the in-flight limit are no longer verified by F04 on C0",
+      "correction": "None by Cloud (Codex-owned identity.py and shared migration). Reported: record an explicit RLS exception or policy for login_accounting, teach the F04 checker PL/pgSQL variables, and port the two throttle tests to the database accounting (65,536-identity bound, 4 scrypt slots, expiry)",
+      "status": "REPORTED_TO_INTEGRATION_OWNER",
+      "limitation": "No confirmed vulnerability; two security properties currently unverified by F04 on C0.",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P18/f04_on_c0_prb_cl_25.txt",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases"
     }
   ]
 }

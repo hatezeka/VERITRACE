@@ -15,10 +15,16 @@ below the root (for example ``objects/<tenant>/<aa>/<sha256>``), so a ciphertext
 tenant or address, and the final flag stops truncation at a segment boundary.
 
 **Not PD-04.** The master key is one laboratory file (mode 0600) outside the data directory. There is no key
-custody, rotation, revocation or escrow; losing the file makes every object unreadable. Staging files are
-plaintext for the duration of one upload (0600, removed at commit) because the intake hashes the exact bytes
-it receives. Objects written before encryption was enabled are read as legacy plaintext and still pass the
-callers' digest checks.
+custody, rotation, revocation or escrow; losing the file makes every object unreadable. Objects written before
+encryption was enabled are read as legacy plaintext and still pass the callers' digest checks.
+
+**Staging (P18, PRB-CL-24).** The destination of an upload is its SHA-256, known only once the last byte has
+arrived, so a staging file cannot be bound to its final location. While a vault key is active, every staging
+file is sealed with a per-upload random key that exists only in the writing process (``StagingSealer``,
+format ``VTSTAGE1``): ``magic(8) | nonce_prefix(8)`` then records ``length(4) | AES-256-GCM(segment)`` with
+``aad = magic || nonce_prefix || index(4) || final(1)``. Plaintext is held in memory for at most one segment and
+never written to disk; publication decrypts the staging stream and re-encrypts it bound to the destination. If
+the process stops, the staging bytes cannot be opened by anyone (the key is gone) and the sweep removes them.
 """
 
 from __future__ import annotations
@@ -181,6 +187,124 @@ class DecryptingReader(io.RawIOBase):
         data = self.read(len(b))
         b[:len(data)] = data
         return len(data)
+
+    def close(self) -> None:
+        try:
+            self._fh.close()
+        finally:
+            super().close()
+
+
+# ---------------------------------------------------------------------- ephemeral staging seal (P18)
+STAGE_MAGIC = b"VTSTAGE1"
+_LEN = struct.Struct(">I")
+
+
+class StagingKey:
+    """In-memory key of one sealed staging file. Never persisted."""
+
+    __slots__ = ("_aead", "_prefix")
+
+    def __init__(self, key: bytes, prefix: bytes):
+        self._aead, self._prefix = AESGCM(key), prefix
+
+    def reader(self, fh) -> "StagingReader":
+        return StagingReader(self._aead, self._prefix, fh)
+
+
+class StagingSealer:
+    """Seal a staging stream of unknown length with a fresh per-upload key (see module docstring)."""
+
+    def __init__(self, out):
+        key, self._prefix = os.urandom(32), os.urandom(8)
+        self._key, self._aead, self._out = StagingKey(key, self._prefix), AESGCM(key), out
+        self._buf, self._index, self._closed = bytearray(), 0, False
+        out.write(STAGE_MAGIC + self._prefix)
+
+    def write(self, chunk: bytes) -> None:
+        self._buf += chunk
+        while len(self._buf) > SEGMENT:  # strictly greater: the final record is always emitted by finish()
+            self._emit(bytes(self._buf[:SEGMENT]), False)
+            del self._buf[:SEGMENT]
+
+    def finish(self) -> StagingKey:
+        self._emit(bytes(self._buf), True)
+        self._buf.clear()
+        self._closed = True
+        return self._key
+
+    def discard(self) -> None:
+        self._buf.clear()
+        self._closed = True
+
+    def _emit(self, data: bytes, final: bool) -> None:
+        ct = self._aead.encrypt(self._prefix + struct.pack(">I", self._index), data,
+                                _stage_aad(self._prefix, self._index, final))
+        self._out.write(_LEN.pack(len(ct)) + ct)
+        self._index += 1
+
+    @staticmethod
+    def open_with(key: bytes, raw: bytes) -> bytes:
+        """Decrypt a whole sealed staging file with ``key`` (diagnostics and tests)."""
+        fh = io.BytesIO(raw)
+        head = fh.read(16)
+        if len(head) != 16 or head[:8] != STAGE_MAGIC:
+            raise VaultCryptoError("MALFORMED_HEADER")
+        return StagingReader(AESGCM(key), head[8:], io.BytesIO(raw)).read()
+
+
+def _stage_aad(prefix: bytes, index: int, final: bool) -> bytes:
+    return STAGE_MAGIC + prefix + struct.pack(">IB", index, 1 if final else 0)
+
+
+class StagingReader(io.RawIOBase):
+    """Forward-only plaintext view of a sealed staging file; each record is authenticated before release."""
+
+    def __init__(self, aead: AESGCM, prefix: bytes, fh):
+        super().__init__()
+        head = fh.read(16)
+        if len(head) != 16 or head[:8] != STAGE_MAGIC or head[8:] != prefix:
+            raise VaultCryptoError("MALFORMED_HEADER")
+        self._aead, self._prefix, self._fh = aead, prefix, fh
+        self._index, self._buf, self._eof = 0, b"", False
+
+    def readable(self) -> bool:
+        return True
+
+    def _next(self) -> None:
+        raw = self._fh.read(_LEN.size)
+        if len(raw) != _LEN.size:
+            raise VaultCryptoError("TRUNCATED_SEGMENT")
+        (n,) = _LEN.unpack(raw)
+        if n < TAG or n > SEGMENT + TAG:
+            raise VaultCryptoError("MALFORMED_HEADER")
+        ct = self._fh.read(n)
+        if len(ct) != n:
+            raise VaultCryptoError("TRUNCATED_SEGMENT")
+        nonce = self._prefix + struct.pack(">I", self._index)
+        for final in (False, True):
+            try:
+                plain = self._aead.decrypt(nonce, ct, _stage_aad(self._prefix, self._index, final))
+                break
+            except InvalidTag:
+                plain = None
+        if plain is None:
+            raise VaultCryptoError("AUTHENTICATION_FAILED")
+        self._buf += plain
+        self._index += 1
+        if final:
+            if self._fh.read(1):
+                raise VaultCryptoError("TRAILING_BYTES")
+            self._eof = True
+
+    def read(self, n: int = -1) -> bytes:
+        while (n is None or n < 0 or len(self._buf) < n) and not self._eof:
+            self._next()
+        if n is None or n < 0:
+            out, self._buf = self._buf, b""
+        else:
+            out, self._buf = self._buf[:n], self._buf[n:]
+        return out
 
     def close(self) -> None:
         try:
