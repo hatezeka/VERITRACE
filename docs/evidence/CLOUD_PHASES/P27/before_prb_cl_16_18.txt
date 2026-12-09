@@ -1,0 +1,13 @@
+# PRB-CL-16..18 before: test_cloud_p27_tlp_audience.py run against product/src of 93f7d15 (feature/veritrace-cloud-phases)
+>       assert match_id not in _listed(f, "analyst")                # tenant analysts without audience may not
+E       AssertionError: assert '4555d508-3693-56e8-b175-3a8ac218323a' not in {'4555d508-3693-56e8-b175-3a8ac218323a'}
+E        +  where {'4555d508-3693-56e8-b175-3a8ac218323a'} = _listed({'base': 'http://127.0.0.1:57953', 'tenant': 'b23b44ef-73aa-420a-af38-17fe763f12f0', 'tok': {'cti': 'vts_w_KpclmIBMnMF...1', 'custodian2': 'b3efd6c7-a824-4ded-926f-f73cc3d536e1', 'manager': 'bb0fb5bb-ffa8-4875-ac4b-32e73e39afd2', ...}, ...}, 'analyst')
+>       assert status in (403, 404)                                 # only the collection owner may request audience
+E       assert 405 in (403, 404)
+>       assert status == 409 and _reason(body) == "TLP_RED_SOURCE_AUTHORIZATION_CONTRACT_ABSENT", (status, body[:300])
+E       AssertionError: (405, b'{"error":{"code":"METHOD_NOT_ALLOWED","message":"Method not allowed."}}')
+E       assert (405 == 409)
+FAILED tests/test_cloud_p27_tlp_audience.py::test_prb_cl_16_restricted_collection_matches_are_not_disclosed
+FAILED tests/test_cloud_p27_tlp_audience.py::test_prb_cl_17_amber_audience_grant_enables_independent_review
+FAILED tests/test_cloud_p27_tlp_audience.py::test_prb_cl_18_tlp_red_activation_is_explicitly_blocked
+3 failed in 7.39s

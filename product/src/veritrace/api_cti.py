@@ -68,7 +68,50 @@ async def detail(request):
     missing = ["HISTORICAL_ENVELOPE_UNAVAILABLE"] if record["envelope_digest"] is None else None
     # PRB-CL-11: expose the record revision so clients can make revision-checked transitions.
     view = {**projections.cti_view(record), "revision": record["revision"]}
+    readiness = await run_in_threadpool(_readiness, api.svc(request).db, actor, key)
+    if readiness is not None and record["state"] != "ACTIVE":
+        view["activation"] = readiness  # PRB-CL-18: explicit controlled BLOCKED outcome, never a silent 404
     return api.J(projections.result("partial" if missing else "ok", view, missing_parts=missing))
+
+
+def _readiness(db, actor, key):
+    from .cti_access import activation_readiness
+
+    with db.tenant_tx(actor.tenant_id) as t:
+        return activation_readiness(t, key.split("|", 1)[0])
+
+
+async def grant_request(request):
+    from . import api
+    from .cti_access import request_grant
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    collection = require_id(request.path_params["collection"], "collection_id")
+    grant = await run_in_threadpool(request_grant, api.svc(request).db, actor, collection, body, request.state.cid)
+    return api.J(projections.result("ok", grant), status_code=201)
+
+
+async def grant_list(request):
+    from . import api
+    from .cti_access import list_grants
+
+    actor = await api.principal(request)
+    collection = require_id(request.path_params["collection"], "collection_id")
+    page = await run_in_threadpool(list_grants, api.svc(request).db, actor, collection, request.state.cid)
+    return api.J(projections.result("ok", {"entity": "CTI_AUDIENCE_GRANT_LIST", "items": page["items"]}))
+
+
+async def grant_decision(request):
+    from . import api
+    from .cti_access import decide_grant
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    grant_id = api._uuid(request.path_params["grant"])
+    grant = await run_in_threadpool(decide_grant, api.svc(request).db, actor, grant_id,
+                                    request.path_params["action"], body, request.state.cid)
+    return api.J(projections.result("ok", grant))
 
 
 async def transition(request):
@@ -98,7 +141,8 @@ async def correlations(request):
     made = await run_in_threadpool(correlate_window, api.svc(request).db, actor, request.path_params["key"],
                                    start, end, request.state.cid)
     return api.J(projections.result("ok", {"entity": "INTELLIGENCE_MATCH_LIST",
-                                           "items": [projections.match_view(m) for m in made]}))
+                                           "items": [projections.match_view(m) for m in made["items"]],
+                                           "withheld": made["withheld"]}))
 
 
 async def matches(request):
@@ -134,6 +178,9 @@ ROUTES = [
     Route("/api/v1/cti/collections", collection, methods=["POST"]),
     Route("/api/v1/cti/sources", source, methods=["POST"]),
     Route("/api/v1/cti/collections/{collection}/objects", receive, methods=["POST"]),
+    Route("/api/v1/cti/collections/{collection}/audience-grants", grant_request, methods=["POST"]),
+    Route("/api/v1/cti/collections/{collection}/audience-grants", grant_list, methods=["GET"]),
+    Route("/api/v1/cti/audience-grants/{grant}/actions/{action}", grant_decision, methods=["POST"]),
     Route("/api/v1/cti/objects/{key}/actions/{action}", transition, methods=["POST"]),
     Route("/api/v1/cti/objects/{key}/correlations", correlations, methods=["POST"]),
     Route("/api/v1/cti/objects/{key}", detail, methods=["GET"]),

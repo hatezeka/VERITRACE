@@ -10,9 +10,14 @@ Corrections (docs/problems/CLOUD_PROBLEM_REGISTER.json):
   ``vt.soc_intel_match``. New events are correlated by the SOC evaluation worker.
 * PRB-CL-10 — retrospective correlation of an activated version over a bounded event window.
 
-A match is context for triage, never proof of compromise. Limitations: a RELEVANT_ACTIVE match is not yet
-offered to M13 as a built-in CONTEXT detection, and match visibility follows CAP-16-03 roles, not the
-collection audience.
+* PRB-CL-16 — match reads were filtered by CAP-16-03 role only, so matches derived from non-CLEAR collections
+  were disclosed to every analyst of the tenant. Reads now apply the collection audience rule of
+  ``cti_access`` (creator, or an independently approved ACTIVE audience grant; never a grant for TLP:RED).
+* PRB-CL-18 — a TLP:RED version has no independently authorized reviewer under the canonical contract, so its
+  activation is refused with the explicit controlled outcome TLP_RED_NO_INDEPENDENTLY_AUTHORIZED_REVIEWER.
+
+A match is context for triage, never proof of compromise. Limitation: a RELEVANT_ACTIVE match is not yet
+offered to M13 as a built-in CONTEXT detection.
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ from veritrace_soc.cti import CtiService
 from veritrace_soc.matching import MatchService
 from veritrace_soc.model import EvidenceKind, EvidenceRef
 
+from .cti_access import RED, RED_ACTIVATION_REASON, collection_scope, visible_sql
 from .cti_records import CtiTransaction
 from .errors import BadRequest, Forbidden, NotVisible, StateNotReady
 from .soc_audit import SocAudit
@@ -32,9 +38,10 @@ OBJECT_SCAN_BOUND = 10_000
 
 
 class MatchingTransaction(CtiTransaction):
-    def __init__(self, tx, tenant, actor_id, *, collection=None, event_window=None):
+    def __init__(self, tx, tenant, actor_id, *, collection=None, event_window=None, viewer=None):
         super().__init__(tx, tenant, actor_id, collection)
         self.event_window = event_window
+        self.viewer = viewer  # PRB-CL-16: when set, match reads disclose only collections visible to this principal
 
     # -------------------------------------------------------------- CTI versions
     def scan(self, table, predicate):
@@ -46,8 +53,13 @@ class MatchingTransaction(CtiTransaction):
             records = (self.get("cti_object", f"{self.collection}|{r['stix_id']}|{r['version']}") for r in rows)
             return [r for r in records if r is not None and predicate(r)]
         if table == "intel_match":
-            rows = self.tx.q("SELECT match_id FROM vt.soc_intel_match ORDER BY event_time, match_id LIMIT $1",
-                             MATCH_SCAN_BOUND)
+            if self.viewer is None:
+                rows = self.tx.q("SELECT match_id FROM vt.soc_intel_match ORDER BY event_time, match_id LIMIT $1",
+                                 MATCH_SCAN_BOUND)
+            else:
+                rows = self.tx.q("SELECT m.match_id FROM vt.soc_intel_match m JOIN vt.cti_collection c "
+                                 "USING (tenant_id, collection_id) WHERE " + visible_sql("$2") +
+                                 " ORDER BY m.event_time, m.match_id LIMIT $1", MATCH_SCAN_BOUND, self.viewer)
             return [m for m in (self._match(str(r["match_id"])) for r in rows) if m is not None and predicate(m)]
         if table == "event":
             return DetectionTransaction.scan(self, table, predicate)
@@ -55,6 +67,10 @@ class MatchingTransaction(CtiTransaction):
 
     def get(self, table, key):
         if table == "intel_match":
+            if self.viewer is not None and self.tx.one(
+                    "SELECT 1 FROM vt.soc_intel_match m JOIN vt.cti_collection c USING (tenant_id, collection_id) "
+                    "WHERE m.match_id=$1 AND " + visible_sql("$2"), key, self.viewer) is None:
+                return None  # same answer as an absent match: no existence disclosure
             return self._match(key)
         record = super().get(table, key)
         if table == "cti_object" and record is not None:
@@ -156,18 +172,16 @@ class DurableCti(CtiService):
         return None
 
 
-def _services(t, actor, *, collection=None, event_window=None):
+def _services(t, actor, *, collection=None, event_window=None, viewer=None):
     transaction = MatchingTransaction(t, actor.tenant_id, actor.principal_id, collection=collection,
-                                      event_window=event_window)
+                                      event_window=event_window, viewer=viewer)
     repo, audit = DetectionRepository(transaction), SocAudit(t)
     cti = DurableCti(repo, audit, t)
     return cti, MatchService(repo, audit, cti)
 
 
 def _visible_collection(t, actor, collection):
-    scope = t.one("SELECT classification, created_by FROM vt.cti_collection WHERE collection_id=$1", collection)
-    if scope is None or (scope["classification"] != "TLP:CLEAR" and str(scope["created_by"]) != actor.principal_id):
-        raise NotVisible()
+    return collection_scope(t, actor, collection)
 
 
 def _key(key):
@@ -189,7 +203,11 @@ def cti_transition(db, actor, key, action, body, cid):
         with db.tenant_tx(actor.tenant_id) as t:
             t.run("SELECT pg_advisory_xact_lock(hashtextextended('cti:' || $1::text, 0))", actor.tenant_id)
             collection = key.split("|", 1)[0]
-            _visible_collection(t, actor, collection)
+            scope = _visible_collection(t, actor, collection)
+            if action == "activate" and scope["classification"] == RED:
+                # PRB-CL-18: no grant can carry the source's authorization for a RED recipient and use, so no
+                # independent reviewer exists; the version stays inactive with an explicit controlled outcome.
+                raise StateNotReady(detail={"reason": RED_ACTIVATION_REASON})
             cti, _ = _services(t, actor, collection=collection)
             args = {k: v for k, v in body.items() if k != "expected_revision"}
             return getattr(cti, action)(actor, key, expected_revision=body["expected_revision"], correlation_id=cid,
@@ -198,7 +216,8 @@ def cti_transition(db, actor, key, action, body, cid):
         with db.tenant_tx(actor.tenant_id) as t:
             SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action=f"cti.{action}",
                                resource_type="cti_object", resource_id=key,
-                               outcome="DENIED" if isinstance(refusal, (Forbidden, NotVisible)) else "REFUSED",
+                               outcome="DENIED" if isinstance(refusal, (Forbidden, NotVisible)) else
+                               "BLOCKED" if (refusal.detail or {}).get("reason") == RED_ACTIVATION_REASON else "REFUSED",
                                correlation_id=cid,
                                detail={"reason": (refusal.detail or {}).get("reason") or refusal.code})
         raise
@@ -210,7 +229,12 @@ def correlate_window(db, actor, key, start, end, cid):
     with db.tenant_tx(actor.tenant_id) as t:
         t.run("SELECT pg_advisory_xact_lock(hashtextextended('soc-detection:' || $1::text, 0))", actor.tenant_id)
         _, matcher = _services(t, actor, event_window=(start, end))
-        return matcher.correlate_indicator(actor, key, start=start, end=end, correlation_id=cid)
+        made = matcher.correlate_indicator(actor, key, start=start, end=end, correlation_id=cid)
+        try:  # PRB-CL-16: the executing service principal receives only what its audience may see
+            collection_scope(t, actor, key.split("|", 1)[0])
+        except NotVisible:
+            return {"items": [], "withheld": len(made)}
+        return {"items": made, "withheld": 0}
 
 
 def correlate_event_revision(t, actor, event, cid):
@@ -221,7 +245,7 @@ def correlate_event_revision(t, actor, event, cid):
 
 def read_matches(db, actor, *, match_id=None, classification=None, limit=50, cursor=None, cid="-"):
     with db.tenant_tx(actor.tenant_id, isolation="REPEATABLE READ") as t:
-        _, matcher = _services(t, actor)
+        _, matcher = _services(t, actor, viewer=actor.principal_id)
         if match_id is not None:
             out = matcher.get(actor, match_id)
         else:

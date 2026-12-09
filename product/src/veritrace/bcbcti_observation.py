@@ -17,6 +17,7 @@ from veritrace_soc import authz
 from veritrace_soc import bcbcti as B
 
 from .cti_records import CtiTransaction
+from .cti_access import collection_scope
 from .errors import BadRequest, DependencyUnavailable, NotVisible
 from .soc_audit import SocAudit
 
@@ -69,9 +70,7 @@ def reconcile(db, settings, actor, key, upstream_collection, cid, *, transport=N
     profile = _profile(settings)
     with db.tenant_tx(actor.tenant_id) as t:
         collection = key.split("|", 1)[0]
-        scope = t.one("SELECT classification, created_by FROM vt.cti_collection WHERE collection_id=$1", collection)
-        if scope is None or (scope["classification"] != "TLP:CLEAR" and str(scope["created_by"]) != actor.principal_id):
-            raise NotVisible()
+        collection_scope(t, actor, collection)
         record = CtiTransaction(t, actor.tenant_id, actor.principal_id, collection).get("cti_object", key)
         if record is None:
             raise NotVisible()

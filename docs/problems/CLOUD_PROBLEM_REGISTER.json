@@ -98,7 +98,7 @@
       "requirement": "SC-06 regression test reliability",
       "symptom": "test_roundtrip_across_segment_boundaries[1] failed intermittently in the full suite.",
       "reproduction": "python: 2000 encryptions of a 1-byte plaintext, old assertion data[:64] not in ciphertext",
-      "before": "131/2000 runs fail (6.5%) \u2014 prb_cl_07_before.txt",
+      "before": "131/2000 runs fail (6.5%) — prb_cl_07_before.txt",
       "root_cause": "product/tests/test_vault_encryption.py: plaintext-absence assertion applied to a 1-byte plaintext, which occurs by chance in random ciphertext",
       "correction": "Assert absence only for plaintexts of 16 bytes or more; 30/30 repeated runs pass",
       "owner": "Claude Cloud",
@@ -226,6 +226,51 @@
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases",
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P26; docs/research/EXP05_SYNTHETIC_PILOT"
+    },
+    {
+      "id": "PRB-CL-16",
+      "phase": "P27",
+      "requirement": "CAP-16-03, CAP-17-03; TLP policy: derived results must not disclose restricted intelligence",
+      "symptom": "An intelligence match derived from a TLP:AMBER collection is listed, with its observable value and STIX reference, to every analyst of the tenant.",
+      "reproduction": "pytest tests/test_cloud_p27_tlp_audience.py::test_prb_cl_16_restricted_collection_matches_are_not_disclosed",
+      "before": "FAIL: match_id present in GET /api/v1/cti/matches for an analyst without audience (before_prb_cl_16_18.txt)",
+      "root_cause": "veritrace/cti_matching.py read_matches -> MatchService.get/list filter by CAP-16-03 role only; MatchingTransaction scan/get of intel_match had no collection audience predicate",
+      "correction": "veritrace/cti_access.py: one audience rule (CLEAR, creator, or independently approved ACTIVE grant; never a grant on TLP:RED) used by match list/get (uniform 404), version detail, activation and BCBCTI reconciliation; retrospective correlation returns only a withheld count to principals outside the audience",
+      "status": "CORRECTED",
+      "limitation": "Matches are still not offered to M13 as CONTEXT detections; when they are, the alert projection must apply the same rule. Audit records keep the CTI key (collection|stix_id|version), not observable values.",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P27"
+    },
+    {
+      "id": "PRB-CL-17",
+      "phase": "P27",
+      "requirement": "CAP-17-03 revocable audience; CAP-16-01 two-person activation",
+      "symptom": "A TLP:AMBER indicator can never be activated: the custodian receives 404 and the receiver is barred by separation of duties; vt.cti_audience_grant exists (migration 0009) but no product code uses it.",
+      "reproduction": "pytest tests/test_cloud_p27_tlp_audience.py::test_prb_cl_17_amber_audience_grant_enables_independent_review",
+      "before": "FAIL: POST /api/v1/cti/collections/{id}/audience-grants -> 405 (no route)",
+      "root_cause": "No product path for the CAP-17-03 grant; visibility hard-coded as CLEAR-or-creator in three modules",
+      "correction": "Routes POST/GET /api/v1/cti/collections/{id}/audience-grants and POST /api/v1/cti/audience-grants/{id}/actions/{approve|decline|revoke}; owner-only request; approver distinct from requester and audience (SELF_APPROVAL_PROHIBITED); revision-checked; AUDIENCE lifecycle history and audit; revocation closes access immediately; no classification change",
+      "status": "CORRECTED",
+      "limitation": "Grants have no permitted-use field (see PRB-CL-18 proposal). No shared migration was added.",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P27"
+    },
+    {
+      "id": "PRB-CL-18",
+      "phase": "P27",
+      "requirement": "TLP:RED policy (CLOUD.PHASE.COMPLETION.CONTINUE): inactive with an explicit controlled blocked outcome when no independently authorized reviewer exists",
+      "symptom": "A TLP:RED indicator has no explicit blocked outcome: reviewers get an indistinguishable 404 and the receiver a generic separation-of-duties 403; a schema-valid ACTIVE grant would open RED on reviewer role alone.",
+      "reproduction": "pytest tests/test_cloud_p27_tlp_audience.py::test_prb_cl_18_tlp_red_activation_is_explicitly_blocked",
+      "before": "FAIL: grant request on TLP:RED -> 405; no activation readiness in the detail view",
+      "root_cause": "The canonical grant contract records neither the source authorization nor the permitted use, so no grant can carry RED authority; the product had no RED-specific rule",
+      "correction": "Grant request/approval on TLP:RED -> 409 TLP_RED_SOURCE_AUTHORIZATION_CONTRACT_ABSENT (audited BLOCKED); visibility ignores grants on RED; activation -> 409 TLP_RED_NO_INDEPENDENTLY_AUTHORIZED_REVIEWER (audited BLOCKED); detail shows activation {outcome: BLOCKED}; classification never downgraded",
+      "status": "CORRECTED_BLOCKED_OUTCOME_CONTRACT_DECISION_OPEN",
+      "limitation": "Contract proposal for the integration owner: docs/handoff/CODEX_TLP_RED_CONTRACT_PROPOSAL.md",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P27"
     }
   ]
 }

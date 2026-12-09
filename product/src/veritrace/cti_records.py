@@ -3,6 +3,7 @@
 from veritrace_soc.common import bytes_digest, iso
 from veritrace_soc.cti import CtiService
 
+from .cti_access import collection_scope
 from .errors import Conflict, NotVisible
 from .soc_audit import SocAudit
 from .soc_detection import DetectionRepository, DetectionTransaction
@@ -129,9 +130,7 @@ def cti_operation(db, actor, method, cid, arguments):
                                      bytes_digest(envelope) if envelope else None)
         if method in ("receive", "get"):
             collection_id = collection if method == "receive" else arguments["key"].split("|", 1)[0]
-            scope = transaction.get("cti_collection", collection_id)
-            if scope is None or (scope["classification"] != "TLP:CLEAR" and str(scope["created_by"]) != actor.principal_id):
-                raise NotVisible()
+            collection_scope(t, actor, collection_id)  # PRB-CL-17: one audience rule for every CTI read
             if method == "receive" and transaction.get("cti_source", source) is None:
                 raise NotVisible()
         service = CtiService(DetectionRepository(transaction), SocAudit(t))
