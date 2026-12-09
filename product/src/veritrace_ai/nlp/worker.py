@@ -16,6 +16,8 @@ action. It never runs extraction inside the calling process:
   unbounded worker runs.
 * **Explicit outcomes and cleanup.** Every limit produces a FAILED job with its reason code and no findings. The
   private working directory is removed and the process group is reaped in every path, including cancellation.
+  Requests and results travel through anonymous memory-backed descriptors, so an interrupted parent leaves no
+  named payload file in that directory.
 * **Re-validation.** The parent re-validates the worker's envelope (IN-06, tenant, job, evidence and digest)
   before returning it; an inconsistent envelope is ``NLP_WORKER_FAILED``.
 
@@ -94,7 +96,8 @@ def _preexec(lim: NLPLimits):
 
 
 def _spawn(argv_tail: list[str], lim: NLPLimits, workdir: Path, deadline_s: float,
-           cancel: threading.Event | None, *, authorize_child: Callable[[int], bool] | None = None) -> WorkerOutcome:
+           cancel: threading.Event | None, *, authorize_child: Callable[[int], bool] | None = None,
+           descriptors: tuple[int, ...] = ()) -> WorkerOutcome:
     """Run one worker to completion, wall-clock kill or cancellation; always reap it and its process group."""
     env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONHASHSEED": "0"}
     t0 = time.monotonic()
@@ -102,10 +105,10 @@ def _spawn(argv_tail: list[str], lim: NLPLimits, workdir: Path, deadline_s: floa
     proc = subprocess.Popen([sys.executable, "-I", "-B", "-c",
                              "import sys; sys.path.insert(0, sys.argv[1]); "
                              "from veritrace_ai.nlp.worker import _worker_main; sys.exit(_worker_main(sys.argv[2:]))",
-                             str(SRC_ROOT), *argv_tail],
+                             str(SRC_ROOT), *argv_tail, *(str(fd) for fd in descriptors)],
                             cwd=workdir, env=env, stdin=subprocess.PIPE if gated else subprocess.DEVNULL,
                             stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, preexec_fn=_preexec(lim), close_fds=True, bufsize=0,
+                            stderr=subprocess.DEVNULL, preexec_fn=_preexec(lim), close_fds=True, pass_fds=descriptors, bufsize=0,
                             start_new_session=True)  # own process group: the parent kills the whole group
     termination = None
     try:
@@ -145,19 +148,17 @@ def _spawn(argv_tail: list[str], lim: NLPLimits, workdir: Path, deadline_s: floa
     seconds = time.monotonic() - t0
     sig = os.WTERMSIG(status) if os.WIFSIGNALED(status) else None
     code = os.WEXITSTATUS(status) if os.WIFEXITED(status) else None
-    out = workdir / "result.json"
     data = None
-    if termination is None and code == EXIT_OK and out.is_file():
-        size = out.stat().st_size
-        if size <= lim.max_output_bytes:
-            with open(out, "rb") as fh:
-                data = fh.read(lim.max_output_bytes + 1)
+    if gated and termination is None and code == EXIT_OK:
+        output_fd = descriptors[1]
+        if 0 < os.fstat(output_fd).st_size <= lim.max_output_bytes:
+            data = os.pread(output_fd, lim.max_output_bytes + 1, 0)
     return WorkerOutcome(termination or ("SIGNAL" if sig else "EXITED"), code, sig, seconds, ru.ru_maxrss, data)
 
 
 # ---------------------------------------------------------------------------------------------- worker side
 def _worker_main(argv: list[str]) -> int:
-    """Entry point inside the isolated child. Never prints document text; writes only result.json."""
+    """Entry point inside the isolated child. Writes the result only to the supplied descriptor."""
     try:
         mode = argv[0]
         if mode == "--probe":
@@ -173,7 +174,8 @@ def _worker_main(argv: list[str]) -> int:
                 return EXIT_MEMORY
         if mode != "--run" or sys.stdin.buffer.read(1) != b"\x01":
             return EXIT_ERROR
-        req = json.loads(Path(argv[1]).read_bytes())
+        with os.fdopen(int(argv[1]), "rb") as request:
+            req = json.load(request)
         if req.get("schema") != REQUEST_SCHEMA:
             return EXIT_ERROR
         from .service import NLPService  # imported after the limits are in force
@@ -192,7 +194,7 @@ def _worker_main(argv: list[str]) -> int:
                              separators=(",", ":")).encode("utf-8")
         result = None
         try:
-            with open("result.json", "wb") as fh:  # RLIMIT_FSIZE bounds what can be written here
+            with os.fdopen(int(argv[2]), "wb") as fh:  # RLIMIT_FSIZE also bounds the anonymous file
                 fh.write(payload)
         except OSError:
             return EXIT_OUTPUT
@@ -364,18 +366,25 @@ class NLPWorkerGateway:
         work = Path(tempfile.mkdtemp(prefix="vt-nlp-"))
         try:
             os.chmod(work, 0o700)
-            req = {"schema": REQUEST_SCHEMA, "limits": lim.as_dict(),
-                   "context": {"tenantId": ctx.tenant_id, "principalId": ctx.principal_id, "roles": list(ctx.roles),
-                               "purpose": ctx.purpose, "caseId": ctx.case_id, "grantVersion": ctx.grant_version,
-                               "grantedEvidenceIds": sorted(ctx.granted_evidence_ids)
-                               if ctx.granted_evidence_ids is not None else None,
-                               "allowedClassifications": sorted(ctx.allowed_classifications)},
-                   "evidence": dict(evidence), "content": base64.b64encode(bytes(content)).decode("ascii"),
-                   "protectedChecks": checks}
-            (work / "request.json").write_text(json.dumps(req))
-            req = None
-            o = _spawn(["--run", str(work / "request.json")], lim, work, lim.max_job_seconds, cancel,
-                       authorize_child=authorize_child)
+            with contextlib.ExitStack() as buffers:
+                try:
+                    request = buffers.enter_context(os.fdopen(os.memfd_create("veritrace-nlp-request"), "w+b"))
+                    output = buffers.enter_context(os.fdopen(os.memfd_create("veritrace-nlp-result"), "w+b"))
+                except (AttributeError, OSError):
+                    return self._refuse_job(ctx, evidence, content, checks, NLP_RESOURCE_ENFORCEMENT_UNAVAILABLE, {})
+                req = {"schema": REQUEST_SCHEMA, "limits": lim.as_dict(),
+                       "context": {"tenantId": ctx.tenant_id, "principalId": ctx.principal_id, "roles": list(ctx.roles),
+                                   "purpose": ctx.purpose, "caseId": ctx.case_id, "grantVersion": ctx.grant_version,
+                                   "grantedEvidenceIds": sorted(ctx.granted_evidence_ids)
+                                   if ctx.granted_evidence_ids is not None else None,
+                                   "allowedClassifications": sorted(ctx.allowed_classifications)},
+                       "evidence": dict(evidence), "content": base64.b64encode(bytes(content)).decode("ascii"),
+                       "protectedChecks": checks}
+                request.write(json.dumps(req).encode())
+                request.seek(0)
+                req = None
+                o = _spawn(["--run"], lim, work, lim.max_job_seconds, cancel, authorize_child=authorize_child,
+                           descriptors=(request.fileno(), output.fileno()))
         finally:
             shutil.rmtree(work, ignore_errors=True)  # cleanup after success, refusal, kill or cancellation
         tel = o.telemetry()

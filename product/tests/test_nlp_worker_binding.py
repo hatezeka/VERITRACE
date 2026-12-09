@@ -1,5 +1,6 @@
 import hashlib
 import json
+from pathlib import Path
 import socket
 import sys
 import threading
@@ -179,6 +180,9 @@ def test_real_child_waits_for_postgresql_lease(lab_env, services, request):
     def claim(pid):
         nonlocal lease, child_pid
         child_pid = pid
+        # The gated child can leave the work directory behind on a process crash.
+        # Its request and result must never be written there.
+        assert list(Path(f"/proc/{pid}/cwd").iterdir()) == []
         ticks = process_start_ticks(pid)
         assert ticks is not None
         cli._tx(root)
