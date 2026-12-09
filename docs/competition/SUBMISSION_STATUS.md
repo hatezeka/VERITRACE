@@ -15,11 +15,12 @@ Nothing has been submitted, no repository permission was changed and nobody outs
 | Demo video, ≤ 2:00, working PoC | Shot list ready | [storyboard](../commercialization/DEMO_STORYBOARD.md) | Record, export, upload, test the link (D-04) |
 | Registry API integration (no score without it) | Genuine Registry and BCBCTI proven in the native laboratory (P04.01–P04.02.02); integrated product proven against the labelled TEST DOUBLE | [P04.01](../reports/P04.01_ENGINEERING_REPORT.md), [P04.02.02](../reports/P04.02.02_ENGINEERING_REPORT.md) | One guarded genuine product run (D-05) |
 
-Rebuild the report after editing `content.py`:
+Rebuild the report after editing `content.py`. Every figure must come from the exact frozen candidate (the
+Cloud head's 641/641, 42/42 and 1,442/1,457 are not results of the cumulative branch):
 
 ```bash
 python3 docs/competition/report/build.py <official template v1.2>.docx VERITRACE_PoC_Report.docx \
-  "F05_CASES=1,457" "F05_PASS=1,442"
+  "F05_CASES=<cases on the final candidate>" "F05_PASS=<passing cases on the final candidate>"
 ```
 
 ## Genuine product run (D-05)

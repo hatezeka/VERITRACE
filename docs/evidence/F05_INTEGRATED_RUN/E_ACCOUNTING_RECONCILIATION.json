@@ -1,0 +1,75 @@
+{
+  "run": "E-cloud-5cb6b0d",
+  "candidate": {
+    "class": "PRE_FREEZE_COMPONENT_CANDIDATE_NOT_FINAL",
+    "commit": "5cb6b0d20f1c7c70145a6d5544c6d2e42bb02c6c",
+    "gate": "PENDING",
+    "label": "phase-5cb6b0d",
+    "productTree": "a5836fcbde90cebe1c3595e3dbd9572e738e9833"
+  },
+  "levels": {
+    "cases": {
+      "source": "cases.jsonl",
+      "count": 1457,
+      "by_status": {
+        "PASS": 1442,
+        "BLOCKED": 14,
+        "NOT_VERIFIED": 1
+      },
+      "note": "Individual black-box, scientific and security cases. No case represents a control-level aggregate."
+    },
+    "controls": {
+      "source": "summary.json#controls",
+      "count": 20,
+      "by_status": {
+        "NOT_VERIFIED": 4,
+        "PARTIAL": 6,
+        "PASS": 6,
+        "BLOCKED": 3,
+        "FAIL": 1
+      },
+      "statuses": {
+        "SC-01": "NOT_VERIFIED",
+        "SC-02": "PARTIAL",
+        "SC-03": "PASS",
+        "SC-04": "PARTIAL",
+        "SC-05": "PASS",
+        "SC-06": "NOT_VERIFIED",
+        "SC-07": "PARTIAL",
+        "SC-08": "PASS",
+        "SC-09": "PARTIAL",
+        "SC-10": "PARTIAL",
+        "SC-11": "PASS",
+        "SC-12": "PARTIAL",
+        "SC-13": "NOT_VERIFIED",
+        "SC-14": "NOT_VERIFIED",
+        "SC-15": "BLOCKED",
+        "SC-16": "PASS",
+        "SC-17": "BLOCKED",
+        "SC-18": "BLOCKED",
+        "SC-19": "PASS",
+        "SC-20": "FAIL"
+      },
+      "note": "SC-01..SC-20 are control-level dispositions derived from cases, probes and companion suites."
+    },
+    "f04_companion_suite": {
+      "source": "f04-suite.json",
+      "feeds": "SC-20",
+      "tests": 44,
+      "passed": 40,
+      "failing": [
+        "tests.test_f04_api_auth::test_throttle_inflight_counts_against_limit",
+        "tests.test_f04_api_auth::test_throttle_state_is_bounded_and_expires",
+        "tests.test_f04_db_qualification::test_every_security_definer_function_is_pinned_and_schema_qualified",
+        "tests.test_f04_db_qualification::test_every_vt_table_forces_rls_and_every_policy_is_tenant_bound"
+      ]
+    }
+  },
+  "reconciliation": "Both statements are true at once: 0 of 1,457 cases FAIL, and control SC-20 FAILS because the F04 companion suite (outside the case inventory) is 40/44. The same 4 tests fail on e72b501 and 807cd4a without Cloud changes (PRB-CL-25 = NEW-P1-10/11/12). No historical result was changed.",
+  "release_gates": "Not evaluated by this run; 0/7 accepted.",
+  "inputs_sha256": {
+    "cases.jsonl": "df8acb5a7ae9f4a896c1c375ab57e9e9e5749f15910be7077275eced8cd9f975",
+    "summary.json": "cd9922f738121ea97e32004d98b461b2768ab946b8b0e6386e5086cddf1c9258",
+    "f04-suite.json": "c37d0ac68682a524697e95833ce9b759a24c9d08bc8b32e6fa022954a4d85b8a"
+  }
+}

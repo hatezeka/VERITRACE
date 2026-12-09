@@ -57,8 +57,9 @@ S1 = [
           "suppression exercised; the TAR, manifest and artifact verified independently."),
     ("b", "**Product workflow on the genuine Registry:** [[TAR ID, version, block and transaction from "
           "docs/evidence/COMPETITION_GENUINE; delete this bullet if that run is not done]]"),
-    ("b", "**Integrated build:** 641/641 automated tests with and without vault encryption, and 42/42 end-to-end "
-          "steps against a labelled Registry test double; an independent evaluation harness ran [[F05_CASES]] sealed "
+    ("b", "**Integrated build:** [[automated tests on the final candidate, with and without vault encryption]] and "
+          "[[end-to-end steps on the final candidate]] against a labelled Registry test double; an independent "
+          "evaluation harness ran [[F05_CASES]] sealed "
           "black-box, scientific and security cases with [[F05_PASS]] passing and none failing; the rest need "
           "genuine services or human adjudicators (docs/evidence/F05_INTEGRATED_RUN). [[F04 security suite on the "
           "final build: 44/44 required; 40/44 on 9 December (PRB-CL-25), fix pending]]"),
