@@ -213,17 +213,32 @@ def read_beneath(root: Path, parts: tuple[str, ...], *, max_bytes: int,
 
 
 def hash_beneath(root: Path, parts: tuple[str, ...]) -> tuple[bytes, int]:
+    digest, size, _status = inspect_beneath(root, parts)
+    return digest, size
+
+
+def inspect_beneath(root: Path, parts: tuple[str, ...]) -> tuple[bytes, int, str]:
+    """SHA-256, plaintext size and stored encryption state of one object, read through one descriptor.
+
+    PRB-CL-30: the state comes from the object's own header, not from the key this process holds."""
     _check_parts(parts)
     rfd = open_root(root)
     try:
         dfd = walk_dirs(rfd, parts[:-1])
         try:
-            with plaintext(open_regular_at(dfd, parts[-1]), parts) as (fh, _size):
+            raw = open_regular_at(dfd, parts[-1])
+            try:
+                head = raw.read(len(vault_crypt.MAGIC))
+                raw.seek(0)
+            except BaseException:
+                raw.close()
+                raise
+            with plaintext(raw, parts) as (fh, _size):
                 h, n = hashlib.sha256(), 0
                 while chunk := fh.read(_CHUNK):
                     h.update(chunk)
                     n += len(chunk)
-                return h.digest(), n
+                return h.digest(), n, vault_crypt.object_status(head)
         finally:
             os.close(dfd)
     finally:

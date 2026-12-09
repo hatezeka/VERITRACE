@@ -37,6 +37,9 @@ class Settings(BaseModel):
     # SC-06 laboratory encryption at rest (LAB_ONLY_NOT_PD04). A 32-byte key file, mode 0600, kept outside
     # data_dir. Unset keeps the plaintext laboratory profile.
     vault_key_file: Path | None = None
+    # PRB-CL-30: refuse stored objects without the VTVAULT1 header. Only for a store created with the key (no
+    # legacy plaintext objects); scripts/lab-up.sh sets it for a fresh store only. Requires vault_key_file.
+    vault_require_encrypted: bool = False
     max_evidence_bytes: int = Field(64 * 1024 * 1024, ge=1, le=2 * 1024 * 1024 * 1024)
     session_ttl_seconds: int = Field(8 * 3600, ge=60, le=7 * 24 * 3600)
     login_max_failures: int = Field(5, ge=1, le=100)
@@ -117,6 +120,8 @@ class Settings(BaseModel):
             key, data = Path(self.vault_key_file).resolve(), Path(self.data_dir).resolve()
             if key == data or data in key.parents:
                 raise ValueError("vault_key_file must be outside data_dir")
+        if self.vault_require_encrypted and self.vault_key_file is None:
+            raise ValueError("vault_require_encrypted needs vault_key_file")
         return self
 
     @model_validator(mode="after")

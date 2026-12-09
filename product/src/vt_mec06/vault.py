@@ -154,7 +154,8 @@ class VaultService:
                         "replayed": True}
         parts = locator_parts(ev["storage_ref"], str(p.tenant_id))
         try:
-            digest, size = vault_io.hash_beneath(self.root, parts)
+            # PRB-CL-30: record the stored object's own encryption state, not the process's key state.
+            digest, size, stored_status = vault_io.inspect_beneath(self.root, parts)
         except vault_io.VaultError as e:
             self._audit(p, "vault.register", eid, "INTEGRITY_FAILURE", correlation_id, {"reason": e.reason})
             raise VaultIntegrityFailure(detail={"reason": e.reason}) from e
@@ -166,15 +167,15 @@ class VaultService:
             t.run("INSERT INTO vt.vault_object (tenant_id, vault_object_id, object_class, evidence_id, sha256, size_bytes,"
                   " locator, encryption_status, state, verified_at) VALUES ($1,$2,'ORIGINAL',$3,$4,$5,$6,$7,'ACTIVE',"
                   "now()) ON CONFLICT DO NOTHING", p.tenant_id, vid, eid, digest, size, ev["storage_ref"],
-                  vault_crypt.status())
+                  stored_status)
             row = t.one("SELECT vault_object_id, state FROM vt.vault_object WHERE evidence_id=$1 AND "
                         "object_class='ORIGINAL'", eid)
             audit.append(t, tenant_id=p.tenant_id, principal_id=p.principal_id, action="vault.register",
                          resource_type="vault_object", resource_id=str(row["vault_object_id"]), outcome="SUCCESS",
                          correlation_id=correlation_id, detail={"evidence_id": eid, "sha256": digest.hex(),
-                                                               "encryption_status": vault_crypt.status()})
+                                                               "encryption_status": stored_status})
         return {"vault_object_id": str(row["vault_object_id"]), "state": row["state"],
-                "encryption_status": vault_crypt.status(), "replayed": str(row["vault_object_id"]) != vid}
+                "encryption_status": stored_status, "replayed": str(row["vault_object_id"]) != vid}
 
     # ---------------------------------------------------------------- derived artifacts (separate namespace)
     def put_derived_bytes(self, tenant_id: str, chunks: Iterable[bytes], *, max_bytes: int) -> dict:
