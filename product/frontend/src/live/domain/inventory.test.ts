@@ -109,7 +109,7 @@ describe('MEC05 placement (AD-F03-01) and navigation operations (C5)', () => {
   it('Digital Forensics is a supporting capability of DASH-02, never an incident case (DASH-05)', () => {
     expect(inv('DASH-02').supporting?.map((c) => c.id)).toEqual(['CAP-09-01', 'CAP-09-02']);
     expect(inv('DASH-02').supporting?.every((c) => c.decision === 'AD-F03-01')).toBe(true);
-    expect(inv('DASH-05').routes).toEqual(['incident.list', 'incident.detail', 'incident.action']);
+    expect(inv('DASH-05').routes).toEqual(['incident.list', 'incident.detail', 'incident.action', 'incident.custody.propose']);
     for (const s of INVENTORY) if (s.id !== 'DASH-02') expect(s.routes.some((r) => r.startsWith('forensic.'))).toBe(false);
   });
   it('visibility operations follow the MEC05 grants', () => {

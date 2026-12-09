@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { href } from '../../app/router';
 import { Card } from '../../components/ui/Card';
 import { Input, Select } from '../../components/ui/Input';
@@ -29,7 +29,7 @@ const dispositions = ['CONFIRMED_INCIDENT', 'NOT_AN_INCIDENT', 'UNDETERMINED_INS
 const findingBases = ['OBSERVED', 'DETERMINISTIC_RESULT', 'INFERRED', 'HUMAN_CONCLUSION'];
 const uncertaintyReasons = ['PARTIAL_INPUT', 'TIMING_UNQUALIFIED', 'COVERAGE_INCOMPLETE', 'COVERAGE_NOT_OBSERVABLE',
   'CTI_SOURCE_CLAIM', 'ASSET_UNRESOLVED', 'SOURCE_CONFLICT', 'STATISTICAL_SIGNAL', 'MISSING_FIELDS'];
-const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const uuidPattern = /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/;
 const textControl = 'block w-full rounded border border-line bg-surface-2 px-2 py-1.5 text-ink-1';
 
 function exactReferences(input: FormDataEntryValue | null) {
@@ -102,8 +102,9 @@ function IncidentCase({ record, reload }: { record: Incident; reload: () => void
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; title: string; body: string } | null>(null);
   const eligibleEvidence = record.evidence.filter((ref) => (ref.kind === 'EVIDENCE' || ref.kind === 'EVENT') && ref.version && ref.digest);
+  const principalId = session.principal?.principal_id;
   const pendingHandoffs = record.handoffs.filter((handoff) =>
-    handoff.state === 'PENDING_CUSTODIAL_APPROVAL' && handoff.requested_by !== session.principal?.principal_id);
+    handoff.state === 'PENDING_CUSTODIAL_APPROVAL' && handoff.requested_by !== principalId && handoff.recipient !== principalId);
   const permitted = (Object.keys(actions) as IncidentAction[]).filter((key) =>
     actions[key].states.includes(record.state) && store.can(actions[key].permission)
     && (key !== 'handoff' || eligibleEvidence.length > 0)
@@ -140,7 +141,11 @@ function IncidentCase({ record, reload }: { record: Incident; reload: () => void
         if (form.get('supersedes')) fields.supersedes = form.get('supersedes');
       }
       if (action === 'handoff') {
-        fields.recipient = String(form.get('recipient') ?? '').trim();
+        const recipient = String(form.get('recipient') ?? '').trim().toLowerCase();
+        if (!uuidPattern.test(recipient) || recipient === principalId) {
+          throw new Error('Enter the principal UUID of a different authorized custody holder in this tenant.');
+        }
+        fields.recipient = recipient;
         fields.purpose = String(form.get('purpose') ?? '').trim();
         fields.evidence = form.getAll('handoff_evidence').map((value) => eligibleEvidence[Number(value)]);
       }
@@ -182,6 +187,14 @@ function IncidentCase({ record, reload }: { record: Incident; reload: () => void
       {record.handoffs.length > 0 && <ul aria-label="Custody handoff requests" className="my-2 list-disc pl-5">
         {record.handoffs.map((handoff) => <li key={handoff.handoff_id}>
           {handoff.purpose} · {handoff.state}
+          <p className="break-all text-sm">Recipient {handoff.recipient}</p>
+          {Boolean(handoff.custody?.length) && <ul aria-label="Linked custody actions" className="ml-4 list-disc text-sm">
+            {handoff.custody?.map((action) => <li key={action.action_id} className="break-all">
+              Evidence {action.evidence_id} · Action {action.action_id} · {action.state ?? 'State unavailable'}
+            </li>)}
+          </ul>}
+          {handoff.state === 'APPROVED_PENDING_CUSTODY_TRANSFER' && store.can('custody.request') && store.can('custody.read')
+            && <HandoffCustody incidentId={record.incident_id} handoff={handoff} reload={reload} />}
         </li>)}
       </ul>}
       <ActionResult result={message} />
@@ -222,7 +235,10 @@ function IncidentCase({ record, reload }: { record: Incident; reload: () => void
               </label>}
             </>}
             {action === 'handoff' && <>
-              <label>Recipient identifier<Input name="recipient" required disabled={pending} /></label>
+              <label>Recipient principal UUID
+                <span className="block text-sm text-ink-2">Choose an active tenant member authorized to receive custody.</span>
+                <Input name="recipient" required pattern={uuidPattern.source} maxLength={36} disabled={pending} />
+              </label>
               <label>Handoff purpose<Input name="purpose" required maxLength={1000} disabled={pending} /></label>
               <label>References already linked to this case
                 <Select name="handoff_evidence" multiple required disabled={pending}
@@ -247,4 +263,65 @@ function IncidentCase({ record, reload }: { record: Incident; reload: () => void
       )}
     </Card>
   );
+}
+
+function HandoffCustody({ incidentId, handoff, reload }: {
+  incidentId: string; handoff: Incident['handoffs'][number]; reload: () => void;
+}) {
+  const store = useStore();
+  const session = useSession();
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState<{ tone: 'error' | 'success'; title: string; body: string } | null>(null);
+  const retry = useRef<{ evidenceId: string; reason: string; predecessor: string; key: string } | null>(null);
+  const alreadyLinked = new Set((handoff.custody ?? [])
+    .filter((action) => action.state !== 'REJECTED')
+    .map((action) => action.evidence_id));
+  const evidence = handoff.evidence.filter((item) => item.kind === 'EVIDENCE' && !alreadyLinked.has(item.ref_id));
+  if (evidence.length === 0) return null;
+
+  async function propose(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const form = new FormData(event.currentTarget);
+    const evidenceId = String(form.get('evidence'));
+    const reason = String(form.get('custody_reason') ?? '').trim();
+    if (!reason || !evidence.some((item) => item.ref_id === evidenceId)) return;
+    const epoch = session.epoch;
+    setPending(true);
+    setMessage(null);
+    try {
+      if (retry.current?.evidenceId !== evidenceId || retry.current.reason !== reason) {
+        const chain = await store.endpoints.custodySummary(evidenceId);
+        if (store.state.epoch !== epoch) return;
+        if (chain.chain_state !== 'OPEN' || !chain.head_action_id || chain.evidence_id !== evidenceId) {
+          throw new Error('This evidence requires an open custody chain before the handover can be proposed.');
+        }
+        const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+        retry.current = { evidenceId, reason, predecessor: chain.head_action_id, key };
+      }
+      const body = { evidence_id: evidenceId, expected_predecessor_id: retry.current.predecessor, reason };
+      const { data } = await store.endpoints.proposeHandoffCustody(incidentId, handoff.handoff_id, body, retry.current.key);
+      if (store.state.epoch !== epoch) return;
+      setMessage({ tone: 'success', title: 'Custody proposal recorded', body: data.data.state });
+      reload();
+    } catch (error) {
+      if (store.state.epoch === epoch) setMessage({ tone: 'error', title: 'Custody proposal refused', body: errorText(error) });
+    } finally {
+      if (store.state.epoch === epoch) setPending(false);
+    }
+  }
+
+  return <details className="my-2">
+    <summary className="cursor-pointer text-accent">Propose custody handover</summary>
+    <form onSubmit={(event) => void propose(event)} className="my-2 flex max-w-xl flex-col gap-2">
+      <p className="text-sm">The current custody holder proposes the handover. A separate custodian approves it and the recipient records it.</p>
+      <label>Evidence in this handoff
+        <Select name="evidence" required disabled={pending} options={[{ value: '', label: 'Select evidence' },
+          ...evidence.map((item) => ({ value: item.ref_id, label: `${item.ref_id} · v${item.version}` }))]} />
+      </label>
+      <label>Custody proposal reason<Input name="custody_reason" required maxLength={1000} disabled={pending} /></label>
+      <Button type="submit" variant="primary" disabled={pending}>{pending ? 'Submitting…' : 'Submit custody proposal'}</Button>
+      <ActionResult result={message} />
+    </form>
+  </details>;
 }

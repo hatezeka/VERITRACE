@@ -94,3 +94,14 @@ def test_refuses_out_of_domain_values():
 def test_duplicate_members_rejected_at_parse_boundary():
     with pytest.raises(jcs.DuplicateMember):
         jcs.canonicalize(b'{"a":1,"a":2}')
+
+
+def test_f01_integer_value_admission_checks_fraction_and_exponent_spellings():
+    for token in (b"9007199254740993.0", b"9007199254740993e0"):
+        with pytest.raises(jcs.UnsupportedValue, match="without silent rounding"):
+            jcs.canonicalize(token)
+        assert jcs.canonicalize(token, admission=jcs.ADMISSION_C01_LEGACY) == b"9007199254740992"
+    assert jcs.canonicalize(b"100000000000000000000000") == jcs.canonicalize(b"1e23")
+    assert jcs.canonicalize(b"333333333.33333329") == b"333333333.3333333"
+    with pytest.raises(jcs.UnsupportedValue, match="overflows IEEE 754 double"):
+        jcs.canonicalize(b"9" * 5000)

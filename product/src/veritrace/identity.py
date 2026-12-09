@@ -110,7 +110,7 @@ class IdentityService:
         deadline = time.monotonic() + HASH_SLOT_WAIT_SECONDS
         while True:
             with self.db.tx() as t:
-                admitted = t.one("SELECT vt.login_accounting_begin($1, $2, $3) AS admitted",
+                admitted = t.one("SELECT vt_adm.login_accounting_begin($1, $2, $3) AS admitted",
                                  key, self.max_failures, self.lockout_seconds)["admitted"]
                 if admitted is False:
                     raise RateLimited()
@@ -120,7 +120,7 @@ class IdentityService:
                     active = (bool(row) and row["principal_state"] == "ACTIVE" and row["tenant_state"] == "ACTIVE"
                               and row["membership_state"] == "ACTIVE" and bool(row["roles"]))
                     failed = not (ok and active)
-                    t.run("SELECT vt.login_accounting_finish($1, $2, $3)", key, failed, self.lockout_seconds)
+                    t.run("SELECT vt_adm.login_accounting_finish($1, $2, $3)", key, failed, self.lockout_seconds)
                     break
             remaining = deadline - time.monotonic()
             if remaining <= 0:

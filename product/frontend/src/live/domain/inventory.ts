@@ -164,11 +164,12 @@ export const INVENTORY: readonly SectionInventory[] = [
       cap('CAP-15-01', 'PARTIAL', 'Case listing, details and lifecycle transitions. Case creation remains API-only.'),
       cap('CAP-15-02', 'PARTIAL', 'Exact evidence references, findings, review and custody handoff requests. Custody transfer stays in its own workflow.'),
     ],
-    routes: ['incident.list', 'incident.detail', 'incident.action'],
+    routes: ['incident.list', 'incident.detail', 'incident.action', 'incident.custody.propose'],
     visibleWith: ['incident.read'],
     actions: [
       { route: 'incident.action', operation: 'incident.manage', label: 'Advance an incident' },
       { route: 'incident.action', operation: 'incident.close.approve', label: 'Review an incident' },
+      { route: 'incident.custody.propose', operation: 'custody.request', label: 'Propose custody for approved handoff evidence' },
     ],
     dependencies: [],
     limitation: 'Incident results use the current tenant and server-issued permissions.',

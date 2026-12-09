@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import os
+from pathlib import Path
+import subprocess
+import sys
 import uuid
 
 import pytest
@@ -122,6 +125,55 @@ def test_staging_bytes_are_unreadable_once_the_process_loses_the_staging_key(tmp
     assert raw2[8:] != raw[8:]   # same content, fresh key and nonce prefix per upload
     staged.path.unlink()
     staged2.path.unlink()
+
+
+@pytest.mark.parametrize("path", ["http", "collector"])
+def test_worker_exit_preserves_encrypted_staging_and_committed_objects(tmp_path, path):
+    key = os.urandom(32)
+    previous_cipher = vault_crypt.active()
+    vault_crypt.configure(vault_crypt.VaultCipher(key))
+    try:
+        store = ObjectStore(tmp_path / "vault")
+        tenant = str(uuid.uuid4())
+        original = b"previously committed synthetic evidence"
+        writer = store.writer(1 << 20)
+        writer.write(original)
+        committed = writer.finish()
+        ref = store.commit(tenant, committed)
+
+        child = subprocess.run(
+            [sys.executable, "-c", """
+import os
+from pathlib import Path
+import sys
+
+from veritrace.storage import ObjectStore
+from vt_mec06 import vault_crypt, vault_io
+
+data = sys.stdin.buffer.read()
+vault_crypt.configure(vault_crypt.VaultCipher(data[:32]))
+root = Path(sys.argv[1])
+if sys.argv[2] == 'http':
+    writer = ObjectStore(root).writer(1 << 20)
+else:
+    writer = vault_io.BoundedWriter(root, ('staging',), max_bytes=1 << 20)
+writer.write(data[32:])
+writer.finish()
+os._exit(61)
+""", str(store.root), path],
+            env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")},
+            input=key + BODY, capture_output=True, timeout=15, check=False,
+        )
+        assert child.returncode == 61, child.stderr.decode(errors="replace")
+        leftover, = store.staging.iterdir()
+        raw = leftover.read_bytes()
+        assert raw.startswith(vault_crypt.STAGE_MAGIC) and not _leaks(raw, BODY)
+        with pytest.raises(vault_crypt.VaultCryptoError):
+            vault_crypt.StagingSealer.open_with(key, raw)
+        assert not store.resolve(f"obj:{tenant}/{hashlib.sha256(BODY).hexdigest()}", tenant).exists()
+        assert store.read_verified(ref, tenant, committed.sha256, expected_size=len(original)) == original
+    finally:
+        vault_crypt.configure(previous_cipher)
 
 
 def test_plaintext_profile_without_a_vault_key_is_unchanged(tmp_path):
