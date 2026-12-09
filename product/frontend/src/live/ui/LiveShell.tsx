@@ -22,6 +22,7 @@ const HealthLive = lazy(() => import('../sections/HealthLive').then((m) => ({ de
 const CustodyLive = lazy(() => import('../sections/CustodyLive').then((m) => ({ default: m.CustodyLive })));
 const IncidentsLive = lazy(() => import('../sections/IncidentsLive').then((m) => ({ default: m.IncidentsLive })));
 const SocLive = lazy(() => import('../sections/SocLive').then((m) => ({ default: m.SocLive })));
+const ThreatIntelLive = lazy(() => import('../sections/ThreatIntelLive').then((m) => ({ default: m.ThreatIntelLive })));
 
 const VIEWS: Record<string, ComponentType<{ detail: string | null; params: URLSearchParams }>> = {
   command: CommandLive, 'evidence-vault': EvidenceLive, 'evidence-provenance': ProvenanceLive, registry: RegistryLive,
@@ -29,6 +30,7 @@ const VIEWS: Record<string, ComponentType<{ detail: string | null; params: URLSe
   'chain-of-custody': CustodyLive,
   'incident-management': IncidentsLive,
   soc: SocLive,
+  'threat-intelligence': ThreatIntelLive,
 };
 
 /** A connected section is listed only when the principal holds one of its read operations (server-issued). */

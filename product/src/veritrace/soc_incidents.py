@@ -250,14 +250,14 @@ def _handoff_custody(t, incident_id):
 
 def read_incident(db, actor, identity, cid):
     with db.tenant_tx(actor.tenant_id, isolation="REPEATABLE READ") as t:
-        audit = SocAudit(t)
-        engine = IncidentService(DetectionRepository(IncidentTransaction(t, actor.tenant_id)), audit)
+        engine = IncidentService(DetectionRepository(IncidentTransaction(t, actor.tenant_id)), SocAudit(t))
         record = engine.get(actor, identity)
         links = _handoff_custody(t, identity)
         record["handoffs"] = [{**h, "custody": links.get(h["handoff_id"], [])} for h in record["handoffs"]]
-        audit.append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="incident.read",
-                     resource_type="incident", resource_id=identity, outcome="SUCCESS", correlation_id=cid)
-        return record
+    with db.tenant_tx(actor.tenant_id) as t:
+        SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="incident.read",
+                           resource_type="incident", resource_id=identity, outcome="SUCCESS", correlation_id=cid)
+    return record
 
 
 # ---------------------------------------------------------------------- SM-09 lifecycle and listing (P25)
@@ -416,10 +416,10 @@ def propose_handoff_custody(services, actor, incident_id, handoff_id, body, idem
 
 def list_incidents(db, actor, state, limit, cursor, cid):
     with db.tenant_tx(actor.tenant_id, isolation="REPEATABLE READ") as t:
-        audit = SocAudit(t)
-        engine = IncidentService(DetectionRepository(IncidentTransaction(t, actor.tenant_id)), audit)
+        engine = IncidentService(DetectionRepository(IncidentTransaction(t, actor.tenant_id)), SocAudit(t))
         page = engine.list(actor, state=state, limit=limit, cursor=cursor)
-        audit.append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="incident.list",
-                     resource_type="incident", resource_id="*", outcome="SUCCESS", correlation_id=cid,
-                     detail={"returned": len(page["items"]), "state": state})
-        return page
+    with db.tenant_tx(actor.tenant_id) as t:
+        SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="incident.list",
+                           resource_type="incident", resource_id="*", outcome="SUCCESS", correlation_id=cid,
+                           detail={"returned": len(page["items"]), "state": state})
+    return page

@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /live-(incidents|soc)\.spec\.ts$/,
+  testMatch: /live-(incidents|soc|cti)\.spec\.ts$/,
   workers: 1,
   outputDir: 'test-results/live-incidents',
   webServer: {

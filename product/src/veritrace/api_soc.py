@@ -260,19 +260,21 @@ async def event_list(request: Request):
     cursor = api._uuid(q["cursor"]) if "cursor" in q else None
 
     def work():
-        with api.svc(request).db.tenant_tx(principal.tenant_id, isolation="REPEATABLE READ") as t:
+        db = api.svc(request).db
+        with db.tenant_tx(principal.tenant_id, isolation="REPEATABLE READ") as t:
             rows = t.q(EVENT_ROWS + " WHERE e.source_id=$1 AND e.state='CURRENT' AND ($2::uuid IS NULL OR "
                        "(e.receipt_time, e.event_id) > (SELECT c.receipt_time, c.event_id FROM vt.soc_event c "
                        "WHERE c.event_id=$2 AND c.state='CURRENT' LIMIT 1)) "
                        "ORDER BY e.receipt_time, e.event_id LIMIT $3", source, cursor, limit + 1)
             items = [projections.event_view(event_record(r)) for r in rows[:limit]]
+        with db.tenant_tx(principal.tenant_id) as t:
             audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
                          action="soc.event.list", resource_type="soc_event", resource_id="*", outcome="SUCCESS",
                          correlation_id=request.state.cid, purpose="soc.event.read",
                          policy_version=permissions.matrix_version(),
                          detail={"source_id": source, "returned": len(items)})
-            nxt = items[-1]["event_id"] if len(rows) > limit else None
-            return projections.result("ok", {"entity": "EVENT_LIST", "items": items}, next_cursor=nxt)
+        nxt = items[-1]["event_id"] if len(rows) > limit else None
+        return projections.result("ok", {"entity": "EVENT_LIST", "items": items}, next_cursor=nxt)
 
     return api.J(await run_in_threadpool(work))
 

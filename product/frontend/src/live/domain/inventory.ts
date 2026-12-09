@@ -190,20 +190,39 @@ export const INVENTORY: readonly SectionInventory[] = [
     limitation: 'Event and alert results use server-enforced tenant scope. Window evaluation and coverage controls remain API-only.',
     tests: ['SOC list pages use server cursors and send versioned alert actions'],
   },
-  ...(['DASH-07', 'DASH-08'] as const).map((id): SectionInventory => {
-    const d = {
-      'DASH-07': { name: 'Threat Intelligence', slug: 'threat-intelligence', ref: 'A03' as const, caps: ['CAP-16-01', 'CAP-16-02', 'CAP-16-03', 'CAP-17-02'], owner: 'SOC-CTI.01', req: 'Threat-intelligence queries and full BCBCTI tracking. The product API supports local CTI intake and retained status observations.' },
-      'DASH-08': { name: 'Artificial Intelligence', slug: 'artificial-intelligence', ref: 'A03' as const, caps: ['CAP-18-02', 'CAP-18-03', 'CAP-19-01', 'CAP-19-02', 'CAP-20-01', 'CAP-20-02'], owner: 'F02', req: 'Live result views and qualified inference. The product API can record evidence-bound ML availability.' },
-    }[id];
-    return {
-      id, name: d.name, slug: d.slug, integration: 'BACKEND_UNAVAILABLE', fixtureReference: d.ref,
-      capabilities: d.caps.map((c) => cap(c, 'NOT_AVAILABLE', `This capability is unavailable in the live ${d.name} view.`)),
-      routes: [], visibleWith: [], actions: [],
-      dependencies: [{ owner: d.owner, requirement: d.req }],
-      limitation: 'The live console has yet to connect to this product area.',
-      tests: ['live-console › unconnected sections show no data and state the dependency'],
-    };
-  }),
+  {
+    id: 'DASH-07', name: 'Threat Intelligence', slug: 'threat-intelligence', fixtureReference: 'A03', integration: 'PARTIALLY_INTEGRATED',
+    capabilities: [
+      cap('CAP-16-01', 'PARTIAL', 'Read exact STIX versions and carry out independent activation and revocation.'),
+      cap('CAP-16-02', 'NOT_AVAILABLE', 'Source assessment remains available through the product API.'),
+      cap('CAP-16-03', 'PARTIAL', 'Read matches filtered by the server for the active principal.'),
+      cap('CAP-17-02', 'PARTIAL', 'Observe read-only BCBCTI status and reconcile exact manifest and artifact versions.'),
+    ],
+    routes: ['cti.version', 'cti.action', 'cti.matches', 'cti.match', 'cti.grants', 'cti.grant.request', 'cti.grant.decision',
+      'bcbcti.observations', 'bcbcti.observe', 'bcbcti.reconcile'],
+    visibleWith: ['cti.read', 'cti.match.read', 'bcbcti.audience.read', 'bcbcti.read'],
+    actions: [
+      { route: 'cti.action', operation: 'cti.activate', label: 'Activate version' },
+      { route: 'cti.action', operation: 'cti.revoke', label: 'Revoke version' },
+      { route: 'cti.grant.request', operation: 'bcbcti.audience.request', label: 'Request internal visibility grant' },
+      { route: 'cti.grant.decision', operation: 'bcbcti.audience.approve', label: 'Review internal visibility grant' },
+      { route: 'bcbcti.observe', operation: 'bcbcti.status.execute', label: 'Observe read-only status' },
+      { route: 'bcbcti.reconcile', operation: 'bcbcti.read', label: 'Observe manifest and artifact' },
+    ],
+    dependencies: [],
+    limitation: 'TLP:RED activation requires approved source authority. External TAR verification requires independent Registry and chain evidence.',
+    tests: ['Threat intelligence console uses current audience and displays separate manifest, artifact and TAR outcomes'],
+  },
+  {
+    id: 'DASH-08', name: 'Artificial Intelligence', slug: 'artificial-intelligence', fixtureReference: 'A03',
+    integration: 'BACKEND_UNAVAILABLE',
+    capabilities: ['CAP-18-02', 'CAP-18-03', 'CAP-19-01', 'CAP-19-02', 'CAP-20-01', 'CAP-20-02']
+      .map((id) => cap(id, 'NOT_AVAILABLE', 'This capability is unavailable in the live Artificial Intelligence view.')),
+    routes: [], visibleWith: [], actions: [],
+    dependencies: [{ owner: 'F02', requirement: 'Live result views and qualified inference. The product API can record evidence-bound ML availability.' }],
+    limitation: 'The live console has yet to connect to this product area.',
+    tests: ['live-console › unconnected sections show no data and state the dependency'],
+  },
   {
     id: 'DASH-09', name: 'Registry', slug: 'registry', integration: 'LIVE_LABORATORY', fixtureReference: 'A03',
     capabilities: [

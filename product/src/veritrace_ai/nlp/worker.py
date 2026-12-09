@@ -46,6 +46,8 @@ import time
 from pathlib import Path
 from typing import Callable, Mapping
 
+from veritrace.errors import NotVisible
+
 from .. import authz
 from ..audit import AuditSink, MemoryAuditSink, sanitize
 from ..contracts import validate_result
@@ -340,6 +342,8 @@ class NLPWorkerGateway:
         # Authorization and scope are checked in the parent first: a refused principal never consumes a worker.
         authz.require(ctx, "ai.nlp.extract")
         authz.require_evidence_granted(ctx, str(evidence["evidenceId"]), str(evidence["tenantId"]))
+        if evidence.get("classification", "RESTRICTED") not in ctx.allowed_classifications:
+            raise NotVisible()
         checks = [dict(c) for c in protected_checks
                   if c.get("tenantId") == ctx.tenant_id and c.get("evidenceId") == str(evidence["evidenceId"])]
         if not isinstance(content, (bytes, bytearray)):

@@ -18,6 +18,7 @@ from urllib.parse import quote
 
 from test_http import PW, call, token
 from veritrace import cli
+from veritrace_soc import authz
 from veritrace_soc.events import SourceProfile
 
 MEDIA = {"Content-Type": "application/taxii+json; version=2.1"}
@@ -101,6 +102,13 @@ def _decide(f, who, grant, action, revision):
 
 def test_prb_cl_16_restricted_collection_matches_are_not_disclosed(lab_env, http_app, services):
     f = _setup(lab_env, http_app, "TLP:AMBER")
+    console_ops = {"cti.read", "cti.activate", "cti.revoke", "cti.match.read", "bcbcti.audience.read",
+                   "bcbcti.audience.request", "bcbcti.audience.approve", "bcbcti.read", "bcbcti.status.execute"}
+    for who in ("cti", "custodian", "analyst", "auditor"):
+        status, body, _ = call(f["base"], "GET", "/api/v1/auth/me", f["tok"][who])
+        assert status == 200
+        principal = json.loads(body)
+        assert set(principal["operations"]) & console_ops == console_ops & set(authz.operations_for(principal["roles"]))
     early = _ingest(f, 0, f["ip"], "2026-12-08T08:00:00Z")   # evaluated while the version is still inactive
     time.sleep(1)
     # Fixture: the version is made ACTIVE as an authorized activation would leave it (any activation path).
@@ -131,6 +139,39 @@ def test_prb_cl_16_restricted_collection_matches_are_not_disclosed(lab_env, http
     assert data["items"] == [] and data["withheld"] == 1 and f["ip"] not in body.decode()
     with services.db.tenant_tx(f["tenant"]) as t:
         assert t.one("SELECT count(*) AS n FROM vt.soc_intel_match WHERE event_id=$1", early)["n"] == 1
+
+
+def test_restricted_cti_audit_projection_uses_current_audience(lab_env, http_app):
+    f = _setup(lab_env, http_app, "TLP:AMBER")
+    owner = lab_env["owner"]
+    username = f"p27-combined-{f['sfx']}"
+    viewer = cli.create_principal(owner, f["tenant"], username, username, ["ACT-AUDITOR", "ACT-ANALYST"],
+                                  PW.format(t="t-alpha", u=username))
+    bearer = token(f["base"], "t-alpha", username)
+    path = "/api/v1/audit?action_prefix=cti."
+
+    def audit_rows():
+        status, data, _ = call(f["base"], "GET", path, bearer)
+        assert status == 200
+        projection = json.loads(data)
+        assert projection["chain"]["valid"] is True
+        return projection["items"]
+
+    def visible_collection(rows):
+        return any(row["resource_id"] == f["collection"] or row["resource_id"] == f["key"] for row in rows)
+
+    initial = audit_rows()
+    assert initial and not visible_collection(initial)
+    assert all(f["collection"] not in json.dumps(row["detail"]) for row in initial)
+    status, filtered, _ = call(f["base"], "GET", path + f"&resource_id={f['collection']}", bearer)
+    assert status == 200 and json.loads(filtered)["items"] == []
+    status, body, _ = call(f["base"], "POST", _grants(f), f["tok"]["cti"], {"audience_id": viewer})
+    assert status == 201
+    grant_id = json.loads(body)["data"]["grant_id"]
+    assert _decide(f, "custodian2", grant_id, "approve", 1)[0] == 200
+    assert visible_collection(audit_rows())
+    assert _decide(f, "custodian2", grant_id, "revoke", 2)[0] == 200
+    assert not visible_collection(audit_rows())
 
 
 def test_prb_cl_17_amber_audience_grant_enables_independent_review(lab_env, http_app, services):

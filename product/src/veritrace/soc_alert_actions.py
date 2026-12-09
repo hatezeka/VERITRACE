@@ -89,8 +89,8 @@ def list_alerts(db, actor, state, limit, cursor, cid):
     with db.tenant_tx(actor.tenant_id, isolation="REPEATABLE READ") as t:
         _rules, _detector, alerts = detection_services(t, actor.tenant_id, cid)
         page = alerts.list(actor, state=state, limit=limit, cursor=cursor)
+    with db.tenant_tx(actor.tenant_id) as t:
         SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="soc.alert.list",
                            resource_type="soc_alert", resource_id="*", outcome="SUCCESS", correlation_id=cid,
                            detail={"returned": len(page["items"]), "state": state})
-        return {"items": [{k: a.get(k) for k in LIST_FIELDS} for a in page["items"]],
-                "next_cursor": page["next_cursor"]}
+    return {"items": [{k: a.get(k) for k in LIST_FIELDS} for a in page["items"]], "next_cursor": page["next_cursor"]}

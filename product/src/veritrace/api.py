@@ -39,6 +39,7 @@ from .errors import (BadRequest, DependencyUnavailable, NotVisible, PayloadTooLa
 from .evidence import EvidenceService, IntakeRequest
 from .identity import IdentityService
 from .keys import PURPOSES, KeyNotProvisioned, Keyring
+from .nlp_admission import NLPAdmission
 from .packages import PackageService
 from .registry.gateway import RegistryGateway
 from .storage import ObjectStore
@@ -72,6 +73,7 @@ class Services:
         self.store = ObjectStore(s.data_dir)
         from .quota import ApiQuota
         self.admission = AdmissionStore()
+        self.nlp_admission = NLPAdmission(self.db, self.store, self.admission)
         self.api_quota = (ApiQuota(self.db, self.admission, s.api_quota_per_minute, s.api_quota_burst)
                           if s.api_quota_per_minute else None)
         self.keyring = Keyring(s.data_dir)
@@ -326,6 +328,9 @@ def _me(p) -> dict:
     console_operations = [operation for operation in soc_authz.operations_for(p.roles)
                           if operation.startswith("incident.") or operation in {
                               "soc.event.read", "soc.alert.read", "soc.alert.triage",
+                              "cti.read", "cti.activate", "cti.revoke", "cti.match.read",
+                              "bcbcti.audience.read", "bcbcti.audience.request", "bcbcti.audience.approve",
+                              "bcbcti.read", "bcbcti.status.execute",
                           }]
     return {"principal_id": p.principal_id, "username": p.username, "display_name": p.display_name,
             "tenant": p.tenant_slug, "roles": list(p.roles),
@@ -531,6 +536,10 @@ async def verify_package(request: Request):
 
 # ------------------------------------------------------------------ audit & identity views
 async def list_audit(request: Request):
+    from veritrace_soc import authz as soc_authz
+
+    from .cti_access import audit_visibility_sql
+
     p = await principal(request)
     permissions.require(p.roles, "audit.read")
     s = svc(request)
@@ -550,11 +559,17 @@ async def list_audit(request: Request):
 
     def work():
         with s.db.tenant_tx(p.tenant_id) as t:
-            rows = t.q("SELECT seq, occurred_at, principal_id, action, resource_type, resource_id, outcome, "
-                       "correlation_id, detail, entry_hash FROM vt.audit WHERE ($1::text IS NULL OR left(action, length($1)) = $1) "
-                       "AND ($2::text IS NULL OR outcome = $2) AND ($3::text IS NULL OR resource_id = $3) "
-                       "AND ($4::bigint IS NULL OR seq < $4) ORDER BY seq DESC LIMIT " + str(limit),
-                       prefix if prefix else None, outcome, resource, before)
+            rows = t.q("WITH projected AS (SELECT a.*, " + audit_visibility_sql() + " AS visible FROM vt.audit a "
+                       "WHERE ($1::text IS NULL OR left(action, length($1))=$1) AND ($2::text IS NULL OR outcome=$2) "
+                       "AND ($4::bigint IS NULL OR seq<$4)) "
+                       "SELECT seq, occurred_at, CASE WHEN visible THEN principal_id END AS principal_id, action, resource_type, "
+                       "CASE WHEN visible THEN resource_id END AS resource_id, outcome, "
+                       "CASE WHEN visible THEN correlation_id END AS correlation_id, "
+                       "CASE WHEN visible THEN detail ELSE '{\"projection\":\"CTI_SCOPE_WITHHELD\"}'::jsonb END AS detail, entry_hash "
+                       "FROM projected WHERE ($3::text IS NULL OR (visible AND resource_id=$3)) ORDER BY seq DESC LIMIT $9",
+                       prefix if prefix else None, outcome, resource, before, p.principal_id,
+                       soc_authz.allowed(p.roles, "cti.read"), soc_authz.allowed(p.roles, "cti.match.read"),
+                       soc_authz.allowed(p.roles, "bcbcti.read"), limit)
             chain = audit.verify_chain(t, p.tenant_id)
         for r in rows:
             r["entry_hash"] = r["entry_hash"].hex()

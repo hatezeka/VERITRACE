@@ -169,7 +169,7 @@ class MLExecution:
             "SELECT r.envelope, ARRAY(SELECT state FROM vt.analysis_job_event e "
             "WHERE (e.tenant_id,e.job_id)=(j.tenant_id,j.job_id) ORDER BY position) AS history "
             "FROM vt.analysis_job j LEFT JOIN vt.ml_result r USING (tenant_id,job_id) "
-            "WHERE j.tenant_id=$1 AND j.job_id=$2 AND j.requested_by=$3 AND j.grant_version=$4",
+            "WHERE j.tenant_id=$1 AND j.job_id=$2 AND j.requested_by=$3 AND j.grant_version=$4 AND j.discipline='ML'",
             tenant, identity, actor, grant_version,
         )
         if row is None:

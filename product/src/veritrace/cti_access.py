@@ -42,6 +42,27 @@ def visible_sql(placeholder):
     return VISIBLE_SQL.format(p=placeholder)
 
 
+def audit_visibility_sql():
+    """SQL for projecting an audit row from alias a with the live viewer audience."""
+    return ("CASE WHEN a.action = 'cti.match.read' AND a.resource_id = '*' THEN $7::boolean "
+            "WHEN a.action LIKE 'cti.%' OR a.action = 'bcbcti.reconcile' THEN "
+            "CASE WHEN a.resource_type = 'intel_match' THEN $7::boolean ELSE $6::boolean END "
+            "AND (a.action <> 'bcbcti.reconcile' OR $8::boolean) "
+            "AND EXISTS (SELECT 1 FROM vt.cti_collection c WHERE c.tenant_id=a.tenant_id AND "
+            + visible_sql("$5") + " AND ("
+            "(a.resource_type='intel_match' AND EXISTS (SELECT 1 FROM vt.soc_intel_match m "
+            "WHERE (m.tenant_id,m.collection_id)=(c.tenant_id,c.collection_id) AND m.match_id::text=a.resource_id)) OR "
+            "(a.resource_type='cti_audience_grant' AND (a.detail->>'collection_id'=c.collection_id OR "
+            "EXISTS (SELECT 1 FROM vt.cti_audience_grant g WHERE (g.tenant_id,g.collection_id)=(c.tenant_id,c.collection_id) "
+            "AND g.grant_id::text=a.resource_id))) OR "
+            "(a.resource_type='cti_collection' AND a.resource_id=c.collection_id) OR "
+            "(a.action IN ('cti.collection.create','cti.receive') AND a.resource_id=c.collection_id) OR "
+            "(a.resource_type IN ('cti','cti_object') AND a.action NOT IN ('cti.source.register','cti.staleness') "
+            "AND length(a.resource_id)-length(replace(a.resource_id,'|',''))=2 "
+            "AND split_part(a.resource_id,'|',1)=c.collection_id))) "
+            "WHEN a.action LIKE 'bcbcti.%' THEN $8::boolean ELSE true END")
+
+
 def collection_scope(t, actor, collection):
     """Return the collection row when ``actor`` may see it; otherwise NotVisible (no existence disclosure)."""
     row = t.one("SELECT c.collection_id, c.classification, c.created_by FROM vt.cti_collection c "
@@ -180,7 +201,8 @@ def list_grants(db, actor, collection, cid):
             raise NotVisible()
         rows = t.q("SELECT * FROM vt.cti_audience_grant WHERE collection_id=$1 ORDER BY grant_id LIMIT $2",
                    collection, GRANT_LIST_BOUND)
+    with db.tenant_tx(actor.tenant_id) as t:
         SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="cti.audience.read",
                            resource_type="cti_collection", resource_id=collection, outcome="SUCCESS",
                            correlation_id=cid)
-        return {"items": [_view(r) for r in rows]}
+    return {"items": [_view(r) for r in rows]}

@@ -62,13 +62,20 @@ describe('route table matches the core API and its custody-summary extension', (
   const mec05 = parse(forensics);
   const connectedSoc = [...parse(soc)].filter((route) => (route.includes('/incidents') && route !== 'POST /api/v1/incidents')
     || /\/soc\/(?:events|alerts)(?:$|\/)/.test(route));
-  const backend = new Set([...mec04, ...mec05, ...connectedSoc]);
+  const cti = fs.readFileSync(here('../../../../src/veritrace/api_cti.py'), 'utf8');
+  const connectedCti = [...parse(cti)].filter((route) => (route.includes('/cti/matches') || route.includes('/cti/objects/{key}')
+    || route.includes('/audience-grants')) && !route.endsWith('/correlations'));
+  const bcbcti = fs.readFileSync(here('../../../../src/veritrace/api_bcbcti.py'), 'utf8');
+  const connectedBcbcti = parse(bcbcti);
+  const backend = new Set([...mec04, ...mec05, ...connectedSoc, ...connectedCti, ...connectedBcbcti]);
   const fe = new Set(routes.map((r) => `${r.method} /api/v1${r.path}`));
   it('backend route counts match the selected backend source', () => {
     expect(mec04.size).toBe(ROUTE_SOURCES['api.py']);
     expect(mec05.size).toBe(hasIntegrated ? ROUTE_SOURCES['api_forensics.py'] : 30);
     expect(connectedSoc.length).toBe(ROUTE_SOURCES['api_soc.py']);
-    expect(routes.length).toBe(mec04.size + mec05.size + connectedSoc.length);
+    expect(connectedCti.length).toBe(ROUTE_SOURCES['api_cti.py']);
+    expect(connectedBcbcti.size).toBe(ROUTE_SOURCES['api_bcbcti.py']);
+    expect(routes.length).toBe(mec04.size + mec05.size + connectedSoc.length + connectedCti.length + connectedBcbcti.size);
   });
   it('every frontend route exists in the backend with the same method', () => {
     for (const r of routes) expect(`${r.key}:${backend.has(`${r.method} /api/v1${r.path}`)}`).toBe(`${r.key}:true`);
@@ -78,7 +85,10 @@ describe('route table matches the core API and its custody-summary extension', (
   });
   it('operations match the permission checks in the backend handlers', () => {
     const alertHandlers = fs.readFileSync(here('../../../../src/veritrace_soc/alerts.py'), 'utf8');
-    for (const r of routes.filter((x) => x.operation)) expect(`${r.key}:${[api, forensics, soc, alertHandlers].some((source) => source.includes(`"${r.operation}"`))}`).toBe(`${r.key}:true`);
+    const ctiPermissions = ['cti_access.py', 'cti_matching.py', 'bcbcti_observation.py']
+      .map((name) => fs.readFileSync(here(`../../../../src/veritrace/${name}`), 'utf8'));
+    const sources = [api, forensics, soc, alertHandlers, cti, bcbcti, ...ctiPermissions];
+    for (const r of routes.filter((x) => x.operation)) expect(`${r.key}:${sources.some((source) => source.includes(`"${r.operation}"`))}`).toBe(`${r.key}:true`);
   });
   it('the MEC05 snapshot is the pinned published file (digest recorded in MANIFEST.json)', async () => {
     const manifest = JSON.parse(fs.readFileSync(here('../api/__contract__/mec05/MANIFEST.json'), 'utf8')) as {

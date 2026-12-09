@@ -104,6 +104,41 @@ def test_prb_cl_09_new_event_matching_active_indicator_is_recorded(lab_env, http
     assert len(items) == 1 and items[0]["not_proof_of_compromise"] is True
 
 
+def test_match_reads_audit_against_the_current_chain_after_a_concurrent_append(lab_env, http_app, services, monkeypatch):
+    from veritrace import audit, cti_matching
+    from veritrace.db.pgwire import DatabaseError
+
+    f = _setup(lab_env, http_app)
+    original_services = cti_matching._services
+    original_append = audit.append
+    database_errors = []
+
+    def observe_append(t, **fields):
+        try:
+            return original_append(t, **fields)
+        except DatabaseError as error:
+            database_errors.append(error.sqlstate)
+            raise
+
+    def publish_during_read(t, actor, **options):
+        result = original_services(t, actor, **options)
+        if options.get("viewer") is not None:
+            t.one("SELECT count(*) AS n FROM vt.soc_intel_match")
+            with services.db.tenant_tx(actor.tenant_id) as writer:
+                original_append(writer, tenant_id=actor.tenant_id, principal_id=actor.principal_id,
+                                action="synthetic.concurrent", resource_type="cti_match", resource_id="*",
+                                outcome="SUCCESS", correlation_id="fixture-concurrent-audit")
+        return result
+
+    monkeypatch.setattr(cti_matching, "_services", publish_during_read)
+    monkeypatch.setattr(audit, "append", observe_append)
+    status, body, _ = call(f["base"], "GET", "/api/v1/cti/matches?limit=100", f["tok"]["analyst"])
+    assert status == 200, database_errors
+    assert json.loads(body)["data"]["entity"] == "INTELLIGENCE_MATCH_LIST"
+    with services.db.tenant_tx(f["tenant"]) as t:
+        assert audit.verify_chain(t, f["tenant"])["valid"] is True
+
+
 def test_prb_cl_10_retrospective_window_correlation(lab_env, http_app, services):
     f = _setup(lab_env, http_app)
     before = _ingest(f, 1, f["ip"], "2026-12-08T08:00:00Z")   # arrives before the indicator is active

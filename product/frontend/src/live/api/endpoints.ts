@@ -9,10 +9,16 @@ import * as S from './schemas';
 import * as M from './mec05';
 import { HandoffCustodyProposal, IncidentDetail, IncidentList, type IncidentAction, type IncidentFilter } from './incidents';
 import { SocAlert, SocAlertList, SocEventDetail, SocEventList, type AlertAction, type AlertFilter } from './soc';
+import { BcbctiObservation, BcbctiReconciliation, BcbctiTracking, CtiGrant, CtiGrants, CtiMatch, CtiMatches, CtiVersion } from './cti';
 
 const id = (v: string) => {
   if (!/^[0-9a-f-]{36}$/i.test(v)) throw new Error('invalid identifier');
   return encodeURIComponent(v);
+};
+
+const ctiSegment = (value: string) => {
+  if (!value || value.length > 450 || value === '.' || value === '..' || /[/\\]/.test(value)) throw new Error('invalid CTI reference');
+  return encodeURIComponent(value);
 };
 
 /** Route inventory used by the API integration matrix and the authorization-aware navigation. */
@@ -80,9 +86,19 @@ export const ROUTES = [
   { key: 'soc.alert.list', method: 'GET', path: '/soc/alerts', operation: 'soc.alert.read' },
   { key: 'soc.alert.detail', method: 'GET', path: '/soc/alerts/{id}', operation: 'soc.alert.read' },
   { key: 'soc.alert.action', method: 'POST', path: '/soc/alerts/{id}/actions/{action}', operation: 'soc.alert.triage' },
+  { key: 'cti.version', method: 'GET', path: '/cti/objects/{key}', operation: 'cti.read' },
+  { key: 'cti.action', method: 'POST', path: '/cti/objects/{key}/actions/{action}', operation: null },
+  { key: 'cti.matches', method: 'GET', path: '/cti/matches', operation: 'cti.match.read' },
+  { key: 'cti.match', method: 'GET', path: '/cti/matches/{id}', operation: 'cti.match.read' },
+  { key: 'cti.grants', method: 'GET', path: '/cti/collections/{collection}/audience-grants', operation: 'bcbcti.audience.read' },
+  { key: 'cti.grant.request', method: 'POST', path: '/cti/collections/{collection}/audience-grants', operation: 'bcbcti.audience.request' },
+  { key: 'cti.grant.decision', method: 'POST', path: '/cti/audience-grants/{grant}/actions/{action}', operation: null },
+  { key: 'bcbcti.observations', method: 'GET', path: '/bcbcti/status-tracking/{id}', operation: 'bcbcti.read' },
+  { key: 'bcbcti.observe', method: 'POST', path: '/bcbcti/status-tracking', operation: 'bcbcti.status.execute' },
+  { key: 'bcbcti.reconcile', method: 'POST', path: '/cti/objects/{key}/bcbcti-reconciliation', operation: 'bcbcti.read' },
 ] as const;
 /** Number of routes defined in each backend module (checked against the source in inventory.test.ts). */
-export const ROUTE_SOURCES = { 'api.py': 22, 'api_forensics.py': 31, 'api_soc.py': 9 } as const;
+export const ROUTE_SOURCES = { 'api.py': 22, 'api_forensics.py': 31, 'api_soc.py': 9, 'api_cti.py': 7, 'api_bcbcti.py': 3 } as const;
 export const isMec05Route = (key: RouteKey): boolean => {
   const index = ROUTES.findIndex((r) => r.key === key);
   return index >= ROUTE_SOURCES['api.py'] && index < ROUTE_SOURCES['api.py'] + ROUTE_SOURCES['api_forensics.py'];
@@ -117,6 +133,22 @@ export function createEndpoints(api: ApiClient) {
     socAlert: (alertId: string, o?: RequestOptions) => api.get(`/soc/alerts/${id(alertId)}`, SocAlert, o),
     socAlertAction: (alertId: string, action: AlertAction, body: Record<string, unknown>, revision: number, o?: RequestOptions) =>
       api.post(`/soc/alerts/${id(alertId)}/actions/${action}`, { ...body, expected_revision: revision }, SocAlert, o),
+    ctiVersion: (key: string, o?: RequestOptions) => api.get(`/cti/objects/${ctiSegment(key)}`, CtiVersion, o),
+    ctiAction: (key: string, action: 'activate' | 'revoke', body: { expected_revision: number; reason: string; policy_ref?: string },
+      o?: RequestOptions) => api.post(`/cti/objects/${ctiSegment(key)}/actions/${action}`, body, CtiVersion, o),
+    ctiMatches: (cursor?: string, o?: RequestOptions) => api.get('/cti/matches', CtiMatches, { ...o, query: { cursor } }),
+    ctiMatch: (match: string, o?: RequestOptions) => api.get(`/cti/matches/${id(match)}`, CtiMatch, o),
+    ctiGrants: (collection: string, o?: RequestOptions) => api.get(`/cti/collections/${ctiSegment(collection)}/audience-grants`, CtiGrants, o),
+    ctiRequestGrant: (collection: string, audience: string, o?: RequestOptions) =>
+      api.post(`/cti/collections/${ctiSegment(collection)}/audience-grants`, { audience_id: audience }, CtiGrant, o),
+    ctiDecideGrant: (grant: string, action: 'approve' | 'decline' | 'revoke', revision: number, o?: RequestOptions) =>
+      api.post(`/cti/audience-grants/${id(grant)}/actions/${action}`, { expected_revision: revision }, CtiGrant, o),
+    bcbctiTracking: (tracking: string, cursor?: string, o?: RequestOptions) =>
+      api.get(`/bcbcti/status-tracking/${id(tracking)}`, BcbctiTracking, { ...o, query: { cursor } }),
+    bcbctiObserve: (statusId: string, o?: RequestOptions) =>
+      api.post('/bcbcti/status-tracking', { status_id: statusId }, BcbctiObservation, o),
+    bcbctiReconcile: (key: string, collection: string, o?: RequestOptions) =>
+      api.post(`/cti/objects/${ctiSegment(key)}/bcbcti-reconciliation`, { upstream_collection: collection }, BcbctiReconciliation, o),
 
     listEvidence: (o?: RequestOptions) => api.get('/evidence', S.EvidenceList, o).then((r) => r.items),
     evidence: (evidenceId: string, o?: RequestOptions) => api.get(`/evidence/${id(evidenceId)}`, S.EvidenceDetail, o),

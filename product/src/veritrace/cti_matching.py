@@ -250,7 +250,10 @@ def read_matches(db, actor, *, match_id=None, classification=None, limit=50, cur
             out = matcher.get(actor, match_id)
         else:
             out = matcher.list(actor, classification=classification, limit=limit, cursor=cursor)
+    # A repeatable-read snapshot may predate another writer's audit append.
+    # Use a fresh transaction to record the read against the current chain head.
+    with db.tenant_tx(actor.tenant_id) as t:
         SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="cti.match.read",
                            resource_type="intel_match", resource_id=match_id or "*", outcome="SUCCESS",
                            correlation_id=cid)
-        return out
+    return out

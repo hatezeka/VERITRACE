@@ -59,7 +59,7 @@ class AIRequestContext:
         return cls(tenant_id=str(principal.tenant_id), principal_id=str(principal.principal_id),
                    roles=tuple(principal.roles), purpose=purpose, case_id=case_id, grant_version=grant_version,
                    granted_evidence_ids=frozenset(granted_evidence_ids) if granted_evidence_ids is not None else None,
-                   allowed_classifications=frozenset(allowed_classifications) if allowed_classifications
+                   allowed_classifications=frozenset(allowed_classifications) if allowed_classifications is not None
                    else frozenset({"PUBLIC", "INTERNAL", "RESTRICTED"}))
 
 

@@ -114,6 +114,20 @@ def test_scope_label_cannot_enable_multiprocess_exposure(monkeypatch):
     assert gateway.exposure_readiness()["multiProcessExposureReady"] is False
 
 
+def test_restricted_input_is_refused_before_the_worker_probe(monkeypatch):
+    from veritrace.errors import NotVisible
+
+    capability, verbs = AI_OPERATIONS["ai.nlp.extract"]
+    role = next(role for role, cap, verb in sorted(matrix()) if cap == capability and verb in verbs)
+    context = AIRequestContext("tenant", "principal", (role,), "analysis", "case",
+                               allowed_classifications=frozenset())
+    worker = NLPWorkerGateway()
+    monkeypatch.setattr(worker, "enforcement", lambda: pytest.fail("classification refusal must precede the probe"))
+    with pytest.raises(NotVisible):
+        worker.extract(context, evidence={"evidenceId": "example", "tenantId": "tenant", "classification": "RESTRICTED"},
+                       content=b"synthetic restricted material")
+
+
 @pytest.mark.skipif(sys.platform != "linux", reason="NLP worker enforcement requires Linux")
 def test_real_child_waits_for_postgresql_lease(lab_env, services, request):
     from veritrace import cli
