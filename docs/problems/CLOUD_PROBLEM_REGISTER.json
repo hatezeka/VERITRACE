@@ -316,6 +316,21 @@
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases",
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P28"
+    },
+    {
+      "id": "PRB-CL-22",
+      "phase": "P26",
+      "requirement": "EXP-05 protocol; directive: do not select production grace parameters solely from the pilot; PD-08 open",
+      "symptom": "The synthetic pilot compares one adaptive configuration (window about 30 s) with one fixed 10 s window under one bounded delay model, so its PASS cannot separate adaptivity from waiting longer and says nothing about robustness.",
+      "reproduction": "python3 product/scripts/exp05_sensitivity.py run --out docs/research/EXP05_SENSITIVITY (preregistered in 3f0c169)",
+      "before": "docs/research/EXP05_SYNTHETIC_PILOT/RESULTS.json: a single configuration; no sensitivity or comparator-robustness evidence",
+      "root_cause": "Pilot design: arbitrary 10 s comparator and a heavy tail bounded at 40 s",
+      "correction": "Preregistered 3x3 environment x 8 policy sensitivity analysis (2,160 runs): fixed 40 s has 0 false confirmations in all environments; adaptive q=0.97 dominated in 5 of 9 environments; degenerate (W=W_max, p95 62.5 s > 60 s budget) at 5 % drops. Pilot result kept unchanged with a pointer; independent-evaluation requirements R1-R8 written",
+      "status": "ANALYSIS_COMPLETE_FINDING_AGAINST_PILOT_GENERALITY",
+      "limitation": "Synthetic, AI-run, descriptive; not P36/P38 evidence; no parameter selected; PD-08 open.",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/research/EXP05_SENSITIVITY; docs/research/EXP05_INDEPENDENT_EVALUATION_REQUIREMENTS.md"
     }
   ]
 }

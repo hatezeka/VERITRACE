@@ -31,3 +31,10 @@ P36 validation and not P38 independent evaluation. F05 still needs a sealed CEIB
    times (latencies ≈ 1.8 × 10¹² ms), which failed the latency criterion (PRB-CL-15). The unit was corrected and
    the run repeated with the unchanged preregistration; false-confirmation and recall figures are identical in
    both runs because the defect affected only latency. `tests/test_exp05_harness.py` guards the unit.
+
+**Later analysis (sensitivity, `../EXP05_SENSITIVITY`).** The PASS above is the outcome of this preregistered
+rule and is kept unchanged. A preregistered sensitivity analysis on the same harness found that the result
+depends on the 10 s comparator. A fixed 40 s window gives 0 false confirmations (against 0.286 for the adaptive
+window) at almost the same latency p95 (42.5 s against 41.5 s), because the synthetic tail is bounded at 40 s.
+Do not cite this pilot as evidence that adaptive grace is better in general. The requirements for the
+independent evaluation are in `../EXP05_INDEPENDENT_EVALUATION_REQUIREMENTS.md`.
