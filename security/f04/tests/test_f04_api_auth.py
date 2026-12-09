@@ -132,38 +132,90 @@ def test_concurrent_guessing_cannot_exceed_the_failure_limit(http_app):
     assert results.count(401) + results.count(429) == 20, results
 
 
-def test_throttle_state_is_bounded_and_expires():
-    from veritrace.identity import _Throttle, throttle_key
-    from veritrace.errors import RateLimited
-    th = _Throttle(max_keys=100)
-    for i in range(1000):
-        k = throttle_key("t", f"user-{i}")
-        th.acquire(k, 5, 60)
-        th.release(k, failed=True, limit=5, window=60)
-    assert th.tracked_keys() == 100
-    k = throttle_key("t", "victim")
-    for _ in range(5):
-        th.acquire(k, 5, 0.3)
-        th.release(k, failed=True, limit=5, window=0.3)
-    with pytest.raises(RateLimited):
-        th.acquire(k, 5, 0.3)
-    time.sleep(0.35)
-    th.acquire(k, 5, 0.3)  # window expired: allowed again
-    th.release(k, failed=False, limit=5, window=0.3)
-    assert th.tracked_keys() <= 100
+def test_throttle_state_is_bounded_and_expires(lab_env, double):
+    """F04 v1.1 (owner-approved revision of the v1.0 test of the same name, 2026-12-10).
+
+    The product replaced the process-local ``veritrace.identity._Throttle`` by shared database login accounting
+    (migrations 0014 and 0016, ``vt_adm.login_accounting_begin/finish``). The control is unchanged: failure state of
+    one identity expires after its window, and the shared state is bounded: at the bound a new identity is refused
+    instead of growing the state, and expired entries make room again. Bound: 65,536 identities (migration 0016).
+    """
+    from veritrace.api import Services
+    from veritrace.db.pool import Tx
+    from veritrace.errors import RateLimited, Unauthenticated
+    from veritrace.identity import throttle_key
+    from vt_product_conftest import make_settings
+
+    # Expiry, through the public login: limit 2 failures per 2-second window for one unknown identity.
+    s = Services(make_settings(lab_env, double, login_max_failures=2, login_lockout_seconds=2))
+    try:
+        user = f"f04-v11-{uuid.uuid4().hex[:12]}"
+        for _ in range(2):
+            with pytest.raises(Unauthenticated):
+                s.identity.login("t-alpha", user, "wrong-password-0001", correlation_id="f04-v11")
+        with pytest.raises(RateLimited):
+            s.identity.login("t-alpha", user, "wrong-password-0002", correlation_id="f04-v11")
+        time.sleep(2.3)  # the window has passed: the identity is evaluated again
+        with pytest.raises(Unauthenticated):
+            s.identity.login("t-alpha", user, "wrong-password-0003", correlation_id="f04-v11")
+    finally:
+        s.db.close()
+
+    # Bound, inside a transaction that is rolled back (the shared table is left unchanged).
+    owner = lab_env["owner"]
+    for expired, admitted in ((False, False), (True, True)):
+        owner.execute("BEGIN")
+        try:
+            owner.execute("SET LOCAL ROLE veritrace_definer")
+            owner.execute("DELETE FROM vt_adm.login_accounting")
+            offset = "- interval '1 second'" if expired else "+ interval '60 seconds'"
+            owner.execute("INSERT INTO vt_adm.login_accounting (identity_sha256, expires_at) "
+                          "SELECT decode(lpad(to_hex(i),64,'0'),'hex'), clock_timestamp() " + offset + " "
+                          "FROM generate_series(1,65536) AS value(i)")
+            key = throttle_key("t-alpha", uuid.uuid4().hex)
+            got = Tx(owner).one("SELECT vt_adm.login_accounting_begin($1,$2,$3) AS a", key, 5, 60)["a"]
+            assert got is admitted, (expired, got)
+            assert owner.execute("SELECT count(*) AS n FROM vt_adm.login_accounting").one()["n"] <= 65536
+        finally:
+            owner.execute("ROLLBACK")
 
 
-def test_throttle_inflight_counts_against_limit():
-    from veritrace.identity import _Throttle, throttle_key
-    from veritrace.errors import RateLimited
-    th, k = _Throttle(), throttle_key("t", "u")
-    for _ in range(3):
-        th.acquire(k, 3, 60)          # three attempts in flight, none completed
-    with pytest.raises(RateLimited):
-        th.acquire(k, 3, 60)
-    for _ in range(3):
-        th.release(k, failed=False, limit=3, window=60)
-    th.acquire(k, 3, 60)
+def test_throttle_inflight_counts_against_limit(services):
+    """F04 v1.1 (owner-approved revision of the v1.0 test of the same name, 2026-12-10).
+
+    Same control as v1.0 on the shared database accounting: an attempt that is in flight (begun, not finished)
+    counts against admission. A second attempt for the same identity from an independent session is not admitted
+    while the first is in flight, and once the in-flight attempt is recorded as a failure the limit (here 1) refuses
+    the next attempt. A successful attempt clears the identity.
+    """
+    from contextlib import ExitStack
+
+    from veritrace.identity import throttle_key
+
+    def begin(tx, key, limit):
+        return tx.one("SELECT vt_adm.login_accounting_begin($1,$2,$3) AS a", key, limit, 60)["a"]
+
+    def finish(tx, key, failed):
+        tx.run("SELECT vt_adm.login_accounting_finish($1,$2,$3)", key, failed, 60)
+
+    db = services.db
+    key = throttle_key("t-alpha", f"f04-v11-{uuid.uuid4().hex}")
+    with ExitStack() as flight:
+        first = flight.enter_context(db.tx())
+        assert begin(first, key, 1) is True            # one attempt in flight, not completed
+        with db.tx() as other:
+            assert begin(other, key, 1) is not True   # not admitted while the first is in flight
+        finish(first, key, failed=True)
+    with db.tx() as tx:
+        assert begin(tx, key, 1) is False             # the recorded in-flight failure reached the limit
+
+    other_key = throttle_key("t-alpha", f"f04-v11-{uuid.uuid4().hex}")
+    with db.tx() as tx:
+        assert begin(tx, other_key, 3) is True
+        finish(tx, other_key, failed=False)           # success clears the identity
+    with db.tx() as tx:
+        assert begin(tx, other_key, 3) is True
+        finish(tx, other_key, failed=False)
 
 
 def test_throttle_key_is_unambiguous_and_fixed_size():
