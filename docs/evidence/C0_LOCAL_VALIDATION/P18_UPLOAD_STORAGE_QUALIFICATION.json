@@ -1,0 +1,33 @@
+{
+    "candidate":  "e72b5014fff07f8dd596db0ebe5c45edf59fc9bc",
+    "productTree":  "fe4268b5aee49c1cf05f889644c92ba9334527e2",
+    "finding":  "P18-UPLOAD-STAGING",
+    "status":  "REPRODUCED_SYNTHETIC_BEFORE_FIX",
+    "correctionOwner":  "Cloud",
+    "measure":  "Lower bound between actual same-process byte reads of each staging file, with a controlled 50 ms pause. Results do not estimate production exposure duration.",
+    "sources":  [
+                    "product/src/veritrace/storage.py:49",
+                    "product/src/vt_mec06/vault_io.py:240"
+                ],
+    "observations":  {
+                         "collector_stager":  {
+                                                  "encryptedDestinationVerified":  true,
+                                                  "minimumObservedPlaintextNs":  50249506,
+                                                  "parentMode":  "0o700",
+                                                  "plaintextObserved":  true,
+                                                  "stagingMode":  "0o600",
+                                                  "stagingRemoved":  true
+                                              },
+                         "http_evidence_stager":  {
+                                                      "encryptedDestinationVerified":  true,
+                                                      "explicitAbortRemovedStaging":  true,
+                                                      "minimumObservedPlaintextNs":  50281679,
+                                                      "parentMode":  "0o700",
+                                                      "plaintextObserved":  true,
+                                                      "stagingMode":  "0o600",
+                                                      "stagingRemoved":  true
+                                                  }
+                     },
+    "rerun":  "PYTHONPATH=product/src python -m pytest -q -p no:cacheprovider docs/evidence/C0_LOCAL_VALIDATION/p18_staging_observation.py",
+    "privateObservationSha256":  "612b2a0d752f490b59d19350bf28d2a547c8599f1397d286243283c1b0834f72"
+}
