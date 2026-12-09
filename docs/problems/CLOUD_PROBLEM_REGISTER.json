@@ -331,6 +331,21 @@
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases",
       "evidence_dir": "docs/research/EXP05_SENSITIVITY; docs/research/EXP05_INDEPENDENT_EVALUATION_REQUIREMENTS.md"
+    },
+    {
+      "id": "PRB-CL-23",
+      "phase": "C0",
+      "requirement": "Reproducible qualification: the cumulative suite must pass on rerun in the same laboratory cluster",
+      "symptom": "After merging integration@807cd4a, the full suite fails 1/635: tests/test_c0_migrations.py cannot CREATE DATABASE veritrace_upgrade.",
+      "reproduction": "pytest tests/test_mec05_database.py tests/test_security_db.py tests/test_c0_migrations.py (with veritrace_upgrade left from an earlier run)",
+      "before": "FAILED test_cloud_migration_ledger_upgrades_to_c0_without_drift (before_prb_cl_23.txt)",
+      "root_cause": "The C0 test (Codex, e72b501) creates veritrace_upgrade without DROP IF EXISTS and never drops it; the other upgrade tests leave it behind, so the result depends on cluster state (passes only on a fresh cluster)",
+      "correction": "DROP IF EXISTS ... WITH (FORCE) before CREATE and in finally; assertions unchanged",
+      "status": "CORRECTED",
+      "limitation": "Test owned by the cumulative integration owner (Codex); change is on the Cloud branch for integration review.",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/C0"
     }
   ]
 }

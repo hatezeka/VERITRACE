@@ -5,7 +5,9 @@ from veritrace.db import migrate, pgwire
 
 
 def test_cloud_migration_ledger_upgrades_to_c0_without_drift(lab_env, monkeypatch):
-    _psql("postgres", "CREATE DATABASE veritrace_upgrade OWNER veritrace_owner TEMPLATE template0")
+    # PRB-CL-23: other suite tests leave veritrace_upgrade behind; start from an empty database every run.
+    _psql("postgres", "DROP DATABASE IF EXISTS veritrace_upgrade WITH (FORCE)",
+          "CREATE DATABASE veritrace_upgrade OWNER veritrace_owner TEMPLATE template0")
     connection = pgwire.connect(
         host="127.0.0.1", port=55432, user="veritrace_owner", database="veritrace_upgrade",
         password=lab_env["secrets"]["VERITRACE_DB_OWNER_PASSWORD"],
@@ -34,3 +36,4 @@ def test_cloud_migration_ledger_upgrades_to_c0_without_drift(lab_env, monkeypatc
         assert migrate.upgrade(connection) == []
     finally:
         connection.close()
+        _psql("postgres", "DROP DATABASE IF EXISTS veritrace_upgrade WITH (FORCE)")
