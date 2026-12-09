@@ -1,0 +1,57 @@
+{
+  "base_preregistration_sha256": "f1597c4bfeb536f7f53d40decbbe507856cb189c2e77be21efd2c6ecda907db8",
+  "comparison": {
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 11,
+    "confidence": 0.95
+  },
+  "data": "synthetic; CEIB unavailable",
+  "engine": "veritrace_c02.gaps (Engine H) via veritrace_soc.missing.MissingEvidenceBoundary",
+  "expected_degeneracy": "When the censored share of the validation history (about p_drop) reaches 1 - q, the adaptive quantile lands on a censored sample and W = W_max (60 s). Such cells are reported, not excluded.",
+  "experiment": "EXP-05",
+  "fixed_from_base": [
+    "streams.items",
+    "streams.period_ms",
+    "streams.delay_model.base",
+    "streams.heartbeat",
+    "streams.evaluation_tick_ms",
+    "streams.horizon_after_last_emission_ms",
+    "validation_history",
+    "arms.adaptive.w_min_ms",
+    "arms.adaptive.w_max_ms",
+    "arms.adaptive.clock_margin_ms",
+    "seeds"
+  ],
+  "grid": {
+    "adaptive_quantile": [
+      "90/100",
+      "95/100",
+      "97/100",
+      "98/100"
+    ],
+    "fixed_window_ms": [
+      5000,
+      10000,
+      20000,
+      40000
+    ],
+    "p_drop": [
+      0.01,
+      0.02,
+      0.05
+    ],
+    "tail_p": [
+      0.02,
+      0.05,
+      0.1
+    ]
+  },
+  "label": "SYNTHETIC_SENSITIVITY",
+  "outputs": [
+    "cells",
+    "reference_vs_fixed",
+    "dominance"
+  ],
+  "reference_policy": "adaptive-97/100",
+  "use_restriction": "Descriptive only. Not acceptance evidence; not a basis for selecting production parameters."
+}

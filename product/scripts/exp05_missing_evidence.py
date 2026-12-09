@@ -81,55 +81,57 @@ class _NoAudit:
         pass
 
 
-def _delay(rng: random.Random, model: dict) -> int | None:
+def _delay(rng: random.Random, model: dict, cfg: dict = PREREG) -> int | None:
     u = rng.random()
-    if u < PREREG["streams"]["p_drop"]:
+    if u < cfg["streams"]["p_drop"]:
         return None
-    if u < PREREG["streams"]["p_drop"] + model["tail"]["p"]:
+    if u < cfg["streams"]["p_drop"] + model["tail"]["p"]:
         lo, hi = model["tail"]["uniform_ms"]
         return rng.randint(lo, hi)
     b = model["base"]
     return int(math.exp(math.log(b["lognormal_median_ms"]) + b["sigma"] * rng.gauss(0, 1)))
 
 
-def _stream(seed: int) -> list[tuple[int, int, int | None]]:
+def _stream(seed: int, cfg: dict = PREREG) -> list[tuple[int, int, int | None]]:
     rng = random.Random(seed)
-    s = PREREG["streams"]
-    return [(i, i * s["period_ms"], _delay(rng, s["delay_model"])) for i in range(1, s["items"] + 1)]
+    s = cfg["streams"]
+    return [(i, i * s["period_ms"], _delay(rng, s["delay_model"], cfg)) for i in range(1, s["items"] + 1)]
 
 
-def _history(seed: int) -> list[H.DelaySample]:
+def _history(seed: int, cfg: dict = PREREG) -> list[H.DelaySample]:
     rng = random.Random(seed * 7919 + 1)
-    v, model = PREREG["validation_history"], PREREG["streams"]["delay_model"]
+    v, model = cfg["validation_history"], cfg["streams"]["delay_model"]
     out = []
     for _ in range(v["samples"]):
-        d = _delay(rng, model)
+        d = _delay(rng, model, cfg)
         out.append(H.DelaySample(v["censor_horizon_ms"], True) if d is None or d > v["censor_horizon_ms"]
                    else H.DelaySample(d))
     return out
 
 
-def _policy(arm: str):
-    a = PREREG["arms"][arm]
+def _policy(arm: str, cfg: dict = PREREG):
+    a = cfg["arms"][arm]
     if arm == "fixed":
         return H.FixedGracePolicy(a["window_ms"], "exp05-fixed")
     return H.AdaptiveGracePolicy(a["w_min_ms"], a["w_max_ms"], Fraction(a["quantile"]), a["clock_margin_ms"],
                                  "exp05-adaptive")
 
 
-def run_arm(seed: int, arm: str) -> dict:
-    s = PREREG["streams"]
+def run_arm(seed: int, arm: str, cfg: dict = PREREG) -> dict:
+    """One stream through Engine H. ``cfg`` defaults to the pilot preregistration; the sensitivity analysis
+    (exp05_sensitivity.py) passes its own preregistered cells."""
+    s = cfg["streams"]
     b = MissingEvidenceBoundary(_NoAudit(), max_open_gaps_per_epoch=100_000)
     src, stream, epoch = "exp05", f"s{seed}", f"e{seed}"
     hb = s["heartbeat"]
     b.configure_stream(ACTOR, StreamConfig(ACTOR.tenant_id, src, stream, "1", True,
                                            (hb["interval_ms"], hb["slack_ms"], hb["clock_uncertainty_ms"]),
-                                           _policy(arm), True), correlation_id="exp05")
+                                           _policy(arm, cfg), True), correlation_id="exp05")
     b.register_epoch(ACTOR, source_id=src, stream_id=stream, epoch=epoch, authenticated=True, start_sequence=1,
                      basis_ref=f"exp05-epoch-{seed}", correlation_id="exp05")
-    for sample in _history(seed):
+    for sample in _history(seed, cfg):
         b.record_delay_sample(ACTOR, source_id=src, stream_id=stream, delay_ms=sample.delay, censored=sample.censored)
-    items = _stream(seed)
+    items = _stream(seed, cfg)
     arrivals = sorted((emit + d, i) for i, emit, d in items if d is not None)
     last_emit = items[-1][1]
     end = last_emit + s["horizon_after_last_emission_ms"]
@@ -169,7 +171,7 @@ def run_arm(seed: int, arm: str) -> dict:
             "confirmed_items": len(confirmed), "false_confirmations": len(false_conf), "reopened_transitions": reopened,
             "false_confirmation_rate": len(false_conf) / len(confirmed) if confirmed else 0.0,
             "recall": len(true_conf) / len(scorable) if scorable else None, "latencies_ms": lat,
-            "grace_window_ms": _policy(arm).decide(_history(seed)).window}
+            "grace_window_ms": _policy(arm, cfg).decide(_history(seed, cfg)).window}
 
 
 def _p95(xs):
