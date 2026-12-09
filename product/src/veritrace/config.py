@@ -41,6 +41,9 @@ class Settings(BaseModel):
     session_ttl_seconds: int = Field(8 * 3600, ge=60, le=7 * 24 * 3600)
     login_max_failures: int = Field(5, ge=1, le=100)
     login_lockout_seconds: int = Field(300, ge=1)
+    # SC-10 general API quota per caller (laboratory default; CR-11 sets the approved value). 0 disables it.
+    api_quota_per_minute: int = Field(600, ge=0, le=1_000_000)
+    api_quota_burst: int = Field(120, ge=1, le=100_000)
 
     worker_enabled: bool = True
     worker_poll_seconds: float = Field(1.0, gt=0, le=60)

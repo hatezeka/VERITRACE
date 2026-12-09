@@ -34,8 +34,8 @@ from .ai_inputs import VaultMLInputs
 from .config import Settings, load_settings
 from .db import migrate, pgwire
 from .db.pool import Database
-from .errors import (BadRequest, DependencyUnavailable, NotVisible, PayloadTooLarge, UnsupportedMediaType,
-                     VeritraceError)
+from .errors import (BadRequest, DependencyUnavailable, NotVisible, PayloadTooLarge, RateLimited,
+                     UnsupportedMediaType, VeritraceError)
 from .evidence import EvidenceService, IntakeRequest
 from .identity import IdentityService
 from .keys import PURPOSES, KeyNotProvisioned, Keyring
@@ -70,6 +70,8 @@ class Services:
         from vt_mec06 import vault_crypt
         vault_crypt.configure(vault_crypt.VaultCipher.from_file(s.vault_key_file) if s.vault_key_file else None)
         self.store = ObjectStore(s.data_dir)
+        from .quota import ApiQuota
+        self.api_quota = ApiQuota(s.api_quota_per_minute, s.api_quota_burst) if s.api_quota_per_minute else None
         self.keyring = Keyring(s.data_dir)
         self.admission = AdmissionStore()
         self.ml_inputs = VaultMLInputs(self.db, self.store, max_bytes=s.max_evidence_bytes)
@@ -111,7 +113,8 @@ class Envelope(BaseHTTPMiddleware):
                 return J({"error": {"code": "BAD_HOST", "message": "Host not permitted.", "correlation_id": cid}},
                          status_code=421)
             try:
-                response = await call_next(request)
+                limited = _over_quota(request)
+                response = await call_next(request) if limited is None else limited
             except VeritraceError as e:
                 response = _error_response(e, cid)
             except Exception:
@@ -131,6 +134,24 @@ class Envelope(BaseHTTPMiddleware):
             return response
         finally:
             logs.correlation_id.reset(token)
+
+
+def _over_quota(request: Request):
+    """SC-10: return a 429 response when the caller's general API quota is exhausted, else None."""
+    path = request.url.path
+    if not path.startswith("/api/") or path == "/api/v1/auth/login":
+        return None
+    services = getattr(request.app.state, "services", None)
+    quota = getattr(services, "api_quota", None)
+    if quota is None:
+        return None
+    wait = quota.take(quota.key(request.headers.get("authorization"), request.client.host if request.client else None))
+    if wait <= 0:
+        return None
+    response = _error_response(RateLimited("Request quota exceeded; try again later.",
+                                           detail={"reason": "API_QUOTA_EXCEEDED"}), request.state.cid)
+    response.headers["Retry-After"] = str(max(1, int(wait + 0.999)))
+    return response
 
 
 def _error_response(e: VeritraceError, cid: str) -> J:
