@@ -3,7 +3,7 @@
  * integration needs: session context, an epoch-scoped data hook with cancellation, typed error states,
  * integration banners and safe binary handling.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Copy, Database, FlaskConical, ShieldAlert } from 'lucide-react';
 import { ApiError } from '../api/client';
 import type { SessionState, SessionStore } from '../session';
@@ -37,50 +37,42 @@ export type Load<T> =
   | { status: 'ok'; data: T; fetchedAt: number }
   | { status: 'error'; error: ApiError };
 
+const LOADING = { status: 'loading' } as const;
+
 /**
  * Loads `key` with `fetcher`, cached per session epoch. A response that resolves after the session changed
  * is discarded (it can never render under another principal or tenant). Unmount aborts the request.
  */
 export function useLive<T>(key: string | null, fetcher: (signal: AbortSignal) => Promise<T>, opts: { cache?: boolean } = {}): Load<T> & { reload: () => void } {
   const store = useStore();
-  const session = useSession();
+  const { status, epoch } = useSession();
   const [nonce, setNonce] = useState(0);
-  const [state, setState] = useState<Load<T>>({ status: 'loading' });
-  const fetcherRef = useRef(fetcher);
-  const loadedKey = useRef<string | null>(null);
-  fetcherRef.current = fetcher;
+  const [result, setResult] = useState<{ store: SessionStore; epoch: number; key: string; state: Load<T> } | null>(null);
+  const read = useEffectEvent(fetcher);
   const useCache = opts.cache !== false;
 
   useEffect(() => {
-    if (!key || session.status !== 'ACTIVE') return;
-    const epoch = session.epoch;
-    const cached = useCache && nonce === 0 ? store.cache.get<T>(epoch, key) : undefined;
-    if (cached !== undefined) {
-      loadedKey.current = `${epoch}:${key}`;
-      setState({ status: 'ok', data: cached, fetchedAt: Date.now() });
-      return;
-    }
+    if (!key || status !== 'ACTIVE') return;
     const c = store.controller();
-    // Same key reloading (nonce > 0): keep showing the current data until the refresh resolves, so
-    // results held by child components survive. A different key or session always starts from loading.
-    const sameKey = loadedKey.current === `${epoch}:${key}`;
-    if (!(sameKey && nonce > 0)) setState({ status: 'loading' });
-    fetcherRef.current(c.signal).then(
-      (data) => {
+    const cached = useCache && nonce === 0 ? store.cache.get<T>(epoch, key) : undefined;
+    void (async () => {
+      try {
+        const data = await (cached === undefined ? read(c.signal) : cached);
         if (c.signal.aborted || store.state.epoch !== epoch) return;
-        store.cache.set(epoch, key, data);
-        loadedKey.current = `${epoch}:${key}`;
-        setState({ status: 'ok', data, fetchedAt: Date.now() });
-      },
-      (e: unknown) => {
+        if (cached === undefined) store.cache.set(epoch, key, data);
+        setResult({ store, epoch, key, state: { status: 'ok', data, fetchedAt: Date.now() } });
+      } catch (e) {
         if (c.signal.aborted || store.state.epoch !== epoch) return;
-        const err = e instanceof ApiError ? e : new ApiError('SERVER_ERROR', 'The view could not be loaded.');
-        if (err.kind !== 'ABORTED') setState({ status: 'error', error: err });
-      },
-    );
+        const error = e instanceof ApiError ? e : new ApiError('SERVER_ERROR', 'The view could not be loaded.');
+        if (error.kind !== 'ABORTED') setResult({ store, epoch, key, state: { status: 'error', error } });
+      }
+    })();
     return () => c.abort();
-  }, [key, nonce, session.epoch, session.status, store, useCache]);
+  }, [key, nonce, epoch, status, store, useCache]);
 
+  // Each render enforces the current scope before the request effect runs.
+  const state = status === 'ACTIVE' && result?.store === store && result.epoch === epoch && result.key === key
+    ? result.state : LOADING;
   const reload = useCallback(() => {
     if (key) store.cache.invalidate(key);
     setNonce((n) => n + 1);

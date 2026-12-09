@@ -58,7 +58,7 @@ export const sha256 = (b: Buffer) => crypto.createHash('sha256').update(b).diges
 /** Console problems that indicate defects: CSP violations, JS errors, React warnings. Expected HTTP 4xx
  * "Failed to load resource" lines from deliberate negative tests are collected separately. */
 export const test = base.extend<{ problems: string[] }>({
-  problems: async ({ page }, use) => {
+  problems: async ({ page }, provide) => {
     const problems: string[] = [];
     page.on('console', (m) => {
       const t = m.text();
@@ -70,7 +70,7 @@ export const test = base.extend<{ problems: string[] }>({
       problems.push(`${m.type()}: ${t.slice(0, 300)}`);
     });
     page.on('pageerror', (e) => problems.push(`pageerror: ${e.message.slice(0, 300)}`));
-    await use(problems);
+    await provide(problems);
     expect(problems, 'console errors, CSP violations or page errors').toEqual([]);
   },
 });
