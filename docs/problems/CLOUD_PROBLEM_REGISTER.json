@@ -368,11 +368,11 @@
       "requirement": "F04 companion suite (CR security baseline) on the cumulative candidate",
       "symptom": "The F04 companion suite fails 4/44 on C0 as published (e72b501) and on integration@807cd4a, independent of Cloud changes.",
       "reproduction": "VT_PRODUCT_ROOT=<C0 tree>/product pytest security/f04/tests (feature/veritrace-security-hardening@8dd8114)",
-      "before": "4 failed, 40 passed (f04_on_c0_prb_cl_25.txt)",
+      "before": "4 failed, 40 passed (f04_on_c0_prb_cl_25.txt); independent F05 run E reports SC-20 FAIL on the cumulative tree (docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d)",
       "root_cause": "Shared login accounting (identity.py, migration 0014, Codex): (1) vt.login_accounting forces RLS with no policy (deny-by-default, reachable only through SECURITY DEFINER functions; violates the F04 tenant-policy rule without a recorded exception); (2) the F04 definer-function check flags the PL/pgSQL variable 'recent' as an unqualified relation (checker false positive); (3,4) two F04 tests import the removed in-memory _Throttle, so bounded throttle state and the in-flight limit are no longer verified by F04 on C0",
       "correction": "None by Cloud (Codex-owned identity.py and shared migration). Reported: record an explicit RLS exception or policy for login_accounting, teach the F04 checker PL/pgSQL variables, and port the two throttle tests to the database accounting (65,536-identity bound, 4 scrypt slots, expiry)",
       "status": "REPORTED_TO_INTEGRATION_OWNER",
-      "limitation": "No confirmed vulnerability; two security properties currently unverified by F04 on C0.",
+      "limitation": "No confirmed vulnerability, but the independent harness control SC-20 fails on the cumulative candidate until the owner resolves it; two security properties unverified by F04.",
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P18/f04_on_c0_prb_cl_25.txt",
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases"

@@ -13,6 +13,7 @@ tooling). This is weaker than the separate-session F05 runs and is **not** indep
 | [B-integration-a8b2dae](B-integration-a8b2dae) | `integration/veritrace-total-remediation@a8b2dae` | 1,457 | 1,436 | 6 | 14 | 1 | 33/34, collection error (SC-20 FAIL) |
 | [C-competition-4999056](C-competition-4999056) | `feature/veritrace-competition-finalization@4999056` | 1,457 | 1,436 | 6 | 14 | 1 | **44/44 (SC-20 PASS)** |
 | [D-phase-8907e45](D-phase-8907e45) | `feature/veritrace-phase-completion@8907e45` | 1,457 | **1,442** | **0** | 14 | 1 | 44/44 |
+| [E-cloud-5cb6b0d](E-cloud-5cb6b0d) | `feature/veritrace-cloud-phases@5cb6b0d` (merged with integration@807cd4a) | 1,457 | **1,442** | **0** | 14 | 1 | **40/44 (SC-20 FAIL)** |
 
 Compared with the last published F05 run on the MEC05 tree (`A3-mec05-8b6b5c1`: 16 FAIL), the integrated
 branch closed BB-04 (malformed signature encodings), BB-05 (strict JSON, 18/18 judged cases), SC-07, SC-19
@@ -26,6 +27,25 @@ finds its plaintext canary anywhere in the vault: SC-06 moves from FAIL to NOT_V
 can only report "canary not located" and has no approved key-custody criterion (PD-04) to pass it. SC-10 stays
 PARTIAL: the new general quota exists, but the harness load (60 requests, concurrency 8) stays inside the
 laboratory default, and no approved quota (CR-11) exists to judge it against.
+
+## Run E (Cloud phase branch merged with C0 and Codex's later work)
+
+All 1,457 cases behave as in run D (1,442 PASS, 0 FAIL). The Cloud corrections since run D add no failing
+case. These are the P25 alerts, incidents and handoff, P27 CTI matching and TLP audience, P28 BCBCTI
+reconciliation and artifact checks, and P18 sealed staging. **SC-20 moves from PASS to FAIL.** The F04 suite
+fails 4/44 on this tree, and the same 4 tests fail on C0 as published (`e72b501`) and on `807cd4a` with no Cloud
+change. They come from the shared login accounting (PRB-CL-25 in `docs/problems/CLOUD_PROBLEM_REGISTER.json`):
+
+- a table with forced RLS but no policy;
+- a PL/pgSQL variable flagged by the checker;
+- two throttle tests that still import the removed in-memory throttle.
+
+This must be resolved by the integration owner before a submission candidate is frozen. SC-06 stays
+NOT_VERIFIED: no plaintext canary is found, and the staging files are now sealed as well.
+
+A first attempt on the same commit is not part of this record. Its laboratory could not start because the
+Cloud test cluster held port 55432: the F05 bring-up returned rc 1 and 27 cases failed on connection refused.
+It is kept outside the repository and labelled `INVALID-port-collision-5cb6b0d`.
 
 ## What failed in runs B and C, and why
 
