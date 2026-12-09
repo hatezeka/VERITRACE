@@ -252,7 +252,7 @@
       "root_cause": "No product path for the CAP-17-03 grant; visibility hard-coded as CLEAR-or-creator in three modules",
       "correction": "Routes POST/GET /api/v1/cti/collections/{id}/audience-grants and POST /api/v1/cti/audience-grants/{id}/actions/{approve|decline|revoke}; owner-only request; approver distinct from requester and audience (SELF_APPROVAL_PROHIBITED); revision-checked; AUDIENCE lifecycle history and audit; revocation closes access immediately; no classification change",
       "status": "CORRECTED",
-      "limitation": "Grants have no permitted-use field (see PRB-CL-18 proposal). No shared migration was added.",
+      "limitation": "Grants have no permitted-use field (see PRB-CL-18 proposal). vt.cti_audience_grant.audience_id also serves BCBCTI share audiences in veritrace_soc.bcbcti.ShareService; no product share path exists today, audience_kind separation proposed in docs/handoff/CODEX_TLP_RED_CONTRACT_PROPOSAL.md. No shared migration was added.",
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases",
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P27"
@@ -301,6 +301,21 @@
       "owner": "Claude Cloud",
       "branch": "feature/veritrace-cloud-phases",
       "evidence_dir": "docs/evidence/CLOUD_PHASES/P25"
+    },
+    {
+      "id": "PRB-CL-21",
+      "phase": "P28",
+      "requirement": "CAP-17-02 (artifact checksum distinct from outer TAR); docs/integrations/BCBCTI_VERIFICATION_SPECIFICATION.md step 4",
+      "symptom": "Reconciliation of a local CTI version reports the manifest association only; the content-addressed object artifact is never read, so upstream bytes that differ from the local STIX version go unnoticed and the binding stays 'pending M12'.",
+      "reproduction": "pytest tests/test_cloud_p28_bcbcti.py::test_prb_cl_21_reconciliation_verifies_the_content_addressed_artifact",
+      "before": "FAIL: no GET /objects/{token}.json was issued; response has no artifact outcome (before_prb_cl_21.txt)",
+      "root_cause": "veritrace/bcbcti_observation.py reconcile never called veritrace_soc.bcbcti.verify_artifact",
+      "correction": "Derive the content address from the stored RFC 8785 digest of the exact local version, read it read-only, reproduce the checksum, confirm id/version; report artifact {token, result, reason} separately from the outer TAR; INVALID content blocks the binding (ARTIFACT_CONTENT_MISMATCH); audited",
+      "status": "LAB_VERIFIED_TEST_DOUBLE",
+      "limitation": "Qualified only against a TEST DOUBLE that serves canonical STIX at /objects/{token}.json; the genuine artifact URL returned 404 in P04.02 and the outer TAR/chain binding still requires M12.",
+      "owner": "Claude Cloud",
+      "branch": "feature/veritrace-cloud-phases",
+      "evidence_dir": "docs/evidence/CLOUD_PHASES/P28"
     }
   ]
 }

@@ -29,6 +29,7 @@ TAXII = "application/taxii+json;version=2.1"
 class Double:
     def __init__(self):
         self.status, self.manifest, self.non_get, self.requests = {}, {}, 0, []
+        self.artifacts = {}  # content-addressed objects: token -> exact bytes served at /objects/{token}.json
 
     def serve(self):
         double = self
@@ -57,6 +58,15 @@ class Double:
                     entries = double.manifest.get(parts[2])
                     return self._send(200, {"more": False, "objects": entries}) if entries is not None \
                         else self._send(404, {"title": "not found"})
+                if parts[0] == "objects" and len(parts) == 2 and parts[1].endswith(".json"):
+                    blob = double.artifacts.get(parts[1][:-5])
+                    if blob is None:
+                        return self._send(404)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(blob)))
+                    self.end_headers()
+                    return self.wfile.write(blob)
                 return self._send(404)
 
             def _refuse(self):
@@ -173,3 +183,59 @@ def test_prb_cl_12_bcbcti_target_must_be_loopback_and_feature_off_when_unset(lab
     status, body, _ = call(base, "POST", "/api/v1/bcbcti/status-tracking", tok["worker"],
                            {"status_id": str(uuid.uuid4()), "expected": []})
     assert status == 503 and json.loads(body)["error"]["detail"]["reason"] == "BCBCTI_NOT_CONFIGURED"
+
+
+def test_prb_cl_21_reconciliation_verifies_the_content_addressed_artifact(lab_env, bcbcti):
+    """BCBCTI_VERIFICATION_SPECIFICATION step 4: resolve the artifact, reproduce the canonical STIX checksum and
+    compare it with the artifact hash; the artifact digest is reported separately from the outer TAR."""
+    import base64
+    import hashlib
+
+    from veritrace_math import jcs
+
+    base, up = bcbcti["base"], bcbcti["up"]
+    tok = _users(lab_env, base)
+    sfx = uuid.uuid4().hex[:8]
+    col, src = f"p28a-col-{sfx}", f"p28a-src-{sfx}"
+    assert call(base, "POST", "/api/v1/cti/collections", tok["cti"],
+                {"collection_id": col, "name": "Local", "classification": "TLP:CLEAR"})[0] == 201
+    assert call(base, "POST", "/api/v1/cti/sources", tok["cti"],
+                {"source_id": src, "name": "Feed", "reliability": "UNKNOWN", "basis": "Fixture"})[0] == 201
+    v = "2026-12-01T00:00:00.000Z"
+    stix = {"type": "indicator", "spec_version": "2.1", "id": f"indicator--{uuid.uuid4()}", "created": v,
+            "modified": v, "name": "artifact", "pattern": "[domain-name:value = 'p28a.invalid']",
+            "pattern_type": "stix", "valid_from": v}
+    route = f"/api/v1/cti/collections/{col}/objects?source_id={src}&assertion_kind=REPORTED_INDICATOR"
+    status, resp, _ = call(base, "POST", route, tok["cti"], json.dumps({"objects": [stix]}).encode(),
+                           {"Content-Type": "application/taxii+json; version=2.1"})
+    key = json.loads(resp)["data"]["items"][0]["key"]
+    canonical = jcs.canonicalize_value(stix)
+    token_ = base64.urlsafe_b64encode(hashlib.sha256(canonical).digest()).rstrip(b"=").decode()
+    up.manifest["shared-intel"] = [{"id": stix["id"], "version": v, "date_added": v,
+                                       "x_bcbcti_registry_tar_id": "urn:tar:eip155.31337:0xdef",
+                                       "x_bcbcti_registry_receipt_id": "rcpt-a", "x_bcbcti_registry_version_id": 1}]
+    rec = f"/api/v1/cti/objects/{quote(key, safe='')}/bcbcti-reconciliation"
+
+    def reconcile():
+        status, resp, _ = call(base, "POST", rec, tok["cti"], {"upstream_collection": "shared-intel"})
+        assert status == 200, (status, resp[:300])
+        return json.loads(resp)["data"]
+
+    # 1. Artifact absent upstream: the manifest entry alone never verifies the object content.
+    data = reconcile()
+    assert f"/objects/{token_}.json" in up.requests
+    assert data["artifact"]["result"] == "UNAVAILABLE" and data["artifact"]["token"] == token_
+    assert data["binding"]["binding"] == "INDETERMINATE"
+    # 2. The exact canonical bytes are served: the artifact checksum reproduces the local STIX version.
+    up.artifacts[token_] = canonical
+    data = reconcile()
+    assert data["artifact"]["result"] == "VALID" and data["artifact"]["reason"] == "CONTENT_ADDRESS_MATCH"
+    assert data["artifact"]["stix_id"] == stix["id"] and data["artifact"]["stix_version"] == v
+    assert data["binding"]["binding"] == "INDETERMINATE"      # TAR/chain binding still needs M12 (outer TAR separate)
+    assert data["binding"]["tar_id"] == "urn:tar:eip155.31337:0xdef"
+    # 3. Different bytes at the content address: the binding is blocked, never reported as pending.
+    up.artifacts[token_] = canonical.replace(b"p28a.invalid", b"p28b.invalid")
+    data = reconcile()
+    assert data["artifact"]["result"] == "INVALID" and data["artifact"]["reason"] == "CONTENT_ADDRESS_MISMATCH"
+    assert data["binding"]["binding"] == "BLOCKED" and data["binding"]["reason"] == "ARTIFACT_CONTENT_MISMATCH"
+    assert up.non_get == 0

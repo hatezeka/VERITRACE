@@ -76,3 +76,15 @@ Decide one of the following:
   behaviour.
 
 Until a decision is made, PRB-CL-18 has the status `CORRECTED_BLOCKED_OUTCOME_CONTRACT_DECISION_OPEN`.
+
+## Related finding: two meanings of `audience_id`
+
+`vt.cti_audience_grant.audience_id` is free text. The library `veritrace_soc.bcbcti.ShareService` uses it for
+**upstream BCBCTI share audiences**: `_granted` admits ACTIVE grants as recipients of an SM-11 share intent. The
+Cloud product path (PRB-CL-17) uses it for **internal principal visibility**, with the principal UUID as text.
+No product code prepares share intents today, so the two uses do not meet at runtime.
+
+Once share intents are wired, however, an internal visibility grant would also count as an approved share audience.
+To keep the two meanings apart, add `audience_kind text NOT NULL DEFAULT 'BCBCTI_AUDIENCE' CHECK (audience_kind IN
+('PRINCIPAL','BCBCTI_AUDIENCE'))` in the same migration. Product visibility would then read only `PRINCIPAL` rows,
+and share intents would read only `BCBCTI_AUDIENCE` rows.

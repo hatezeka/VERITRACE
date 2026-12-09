@@ -74,15 +74,41 @@ def reconcile(db, settings, actor, key, upstream_collection, cid, *, transport=N
         record = CtiTransaction(t, actor.tenant_id, actor.principal_id, collection).get("cti_object", key)
         if record is None:
             raise NotVisible()
-    manifest = B.read_manifest(transport or B.LoopbackHttpTransport(), profile, upstream_collection)
+    transport = transport or B.LoopbackHttpTransport()
+    manifest = B.read_manifest(transport, profile, upstream_collection)
     binding = B.bind_items(manifest, [{"stix_id": record["stix_id"], "version": record["version"],
                                        "object_digest": record["digest"]}])[0]
+    artifact = None
+    if manifest["completeness"] != "BLOCKED":
+        artifact = _artifact(transport, profile, record)
+        if artifact["result"] == "INVALID" and binding["binding"] not in ("MISSING", "BLOCKED"):
+            binding = {**binding, "binding": "BLOCKED", "reason": "ARTIFACT_CONTENT_MISMATCH"}
     with db.tenant_tx(actor.tenant_id) as t:
         SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="bcbcti.reconcile",
                            resource_type="cti_object", resource_id=key, outcome="SUCCESS", correlation_id=cid,
                            detail={"upstream_collection": upstream_collection, "upstream_kind": profile.kind,
                                    "completeness": manifest["completeness"], "binding": binding["binding"],
+                                   "artifact": None if artifact is None else {k: artifact.get(k) for k in
+                                                                              ("token", "result", "reason")},
                                    "pages": [p["response_sha256"] for p in manifest["pages"]]})
     return {"entity": "BCBCTI_RECONCILIATION", "key": key, "upstream_collection": upstream_collection,
             "upstream_kind": profile.kind, "manifest_completeness": manifest["completeness"],
-            "manifest_reason": manifest["reason"], "pages": len(manifest["pages"]), "binding": binding}
+            "manifest_reason": manifest["reason"], "pages": len(manifest["pages"]), "binding": binding,
+            "artifact": artifact}
+
+
+def _artifact(transport, profile, record):
+    """PRB-CL-21 (BCBCTI_VERIFICATION_SPECIFICATION step 4): the content address of the exact local version is
+    base64url(SHA-256(RFC 8785 STIX)), i.e. the stored object digest. Read it, reproduce the checksum and confirm
+    the identity and version. This is the object artifact digest; the outer TAR digest and chain reference remain
+    the M12 binding and are never inferred from it."""
+    import base64
+
+    raw = bytes.fromhex(record["digest"].split(":", 1)[1])
+    token = base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+    out = {"token": token, "object_digest": record["digest"], **B.verify_artifact(transport, profile, token)}
+    if out["result"] == "VALID" and (out.get("stix_id"), out.get("stix_version")) != (record["stix_id"],
+                                                                                    record["version"]):
+        out.update(result="INVALID", reason="ARTIFACT_IDENTITY_MISMATCH")
+    out["scope"] = "OBJECT_ARTIFACT_ONLY_OUTER_TAR_AND_CHAIN_NOT_VERIFIED"
+    return out
