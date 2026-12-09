@@ -16,6 +16,8 @@ The first published product checkpoint is `034b4a678e7458ea3ebecbabdea34ecbeafce
 
 The full product regression executed the same 647 case identities in each vault profile. The 607-case cumulative inventory is a subset, and the incoming 641-case identity set is reconstructed from the six new cases in the test-source diff. The reference suite exercised 80 separate component obligations. F04 executed 43 of 44, all passing. The remaining case is a direct vulnerability reproduction and stays unexecuted. The four before-fix failures came from the independently sealed Part 1 checkpoint. [Regression and case identities](REGRESSION.json)
 
+The follow-up SOC checkpoint connects DASH-06 and publishes only the grants already derived from the canonical role matrix. Event links preserve the exact revision, and alerts use the server's state and expected revision for available lifecycle actions. It passed both 647-case backend profiles, the 661 React cases, and three Chromium flows with axe. The standard A01–A04 fixture browser suite on the preceding preview checkpoint executed 461 cases successfully, with 279 configured skips. [SOC qualification](SOC_REGRESSION.json)
+
 ## Integrated scope
 
 - **P25.** Product HTTP and PostgreSQL tests cover durable alert transitions, event and alert listing, incident escalation, windowed correlation with incomplete coverage, incident review, handoff, MEC05 proposals and audit relationships. Case approval and recorded custody remain distinct.
