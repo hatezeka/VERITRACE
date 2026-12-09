@@ -20,11 +20,13 @@ const AuditLive = lazy(() => import('../sections/AuditLive').then((m) => ({ defa
 const UsersLive = lazy(() => import('../sections/UsersLive').then((m) => ({ default: m.UsersLive })));
 const HealthLive = lazy(() => import('../sections/HealthLive').then((m) => ({ default: m.HealthLive })));
 const CustodyLive = lazy(() => import('../sections/CustodyLive').then((m) => ({ default: m.CustodyLive })));
+const IncidentsLive = lazy(() => import('../sections/IncidentsLive').then((m) => ({ default: m.IncidentsLive })));
 
 const VIEWS: Record<string, ComponentType<{ detail: string | null; params: URLSearchParams }>> = {
   command: CommandLive, 'evidence-vault': EvidenceLive, 'evidence-provenance': ProvenanceLive, registry: RegistryLive,
   'independent-verification': VerificationLive, reports: ReportsLive, audit: AuditLive, 'users-and-roles': UsersLive, 'system-health': HealthLive,
   'chain-of-custody': CustodyLive,
+  'incident-management': IncidentsLive,
 };
 
 /** A connected section is listed only when the principal holds one of its read operations (server-issued). */

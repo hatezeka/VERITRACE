@@ -157,9 +157,25 @@ export const INVENTORY: readonly SectionInventory[] = [
     tests: ['mec05-console › custody establish, distinct approval, record, transfer, decline, challenge and correction',
       'mec05-console › UNSIGNED and PD-02 labels; custody check never verified'],
   },
-  ...(['DASH-05', 'DASH-06', 'DASH-07', 'DASH-08'] as const).map((id): SectionInventory => {
+  {
+    id: 'DASH-05', name: 'Incident Management', slug: 'incident-management', fixtureReference: 'A02',
+    integration: 'PARTIALLY_INTEGRATED',
+    capabilities: [
+      cap('CAP-15-01', 'PARTIAL', 'Case listing, details and selected lifecycle transitions. Case creation remains API-only.'),
+      cap('CAP-15-02', 'PARTIAL', 'Review and closure transitions. Evidence linking, findings and handoffs remain API-only.'),
+    ],
+    routes: ['incident.list', 'incident.detail', 'incident.action'],
+    visibleWith: ['incident.read'],
+    actions: [
+      { route: 'incident.action', operation: 'incident.manage', label: 'Advance an incident' },
+      { route: 'incident.action', operation: 'incident.close.approve', label: 'Review an incident' },
+    ],
+    dependencies: [],
+    limitation: 'Incident results use the current tenant and server-issued permissions.',
+    tests: ['live incident API decodes lists and submits exact revisions'],
+  },
+  ...(['DASH-06', 'DASH-07', 'DASH-08'] as const).map((id): SectionInventory => {
     const d = {
-      'DASH-05': { name: 'Incident Management', slug: 'incident-management', ref: 'A02' as const, caps: ['CAP-15-01', 'CAP-15-02'], owner: 'SOC-CTI.01', req: 'Incident listing and lifecycle operations. The product API supports opening and reading individual cases.' },
       'DASH-06': { name: 'SOC', slug: 'soc', ref: 'A03' as const, caps: ['CAP-13-01', 'CAP-13-02', 'CAP-14-01', 'CAP-14-02'], owner: 'SOC-CTI.01', req: 'Event and alert queries. The product API supports individual event, detection and alert records.' },
       'DASH-07': { name: 'Threat Intelligence', slug: 'threat-intelligence', ref: 'A03' as const, caps: ['CAP-16-01', 'CAP-16-02', 'CAP-16-03', 'CAP-17-02'], owner: 'SOC-CTI.01', req: 'Threat-intelligence queries and full BCBCTI tracking. The product API supports local CTI intake and retained status observations.' },
       'DASH-08': { name: 'Artificial Intelligence', slug: 'artificial-intelligence', ref: 'A03' as const, caps: ['CAP-18-02', 'CAP-18-03', 'CAP-19-01', 'CAP-19-02', 'CAP-20-01', 'CAP-20-02'], owner: 'F02', req: 'Live result views and qualified inference. The product API can record evidence-bound ML availability.' },

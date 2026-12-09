@@ -121,3 +121,18 @@ def test_incident_routes_list_and_refuse_unknown_actions(lab_env, http_app):
     assert call(base, "POST", f"/api/v1/incidents/{some}/actions/triage", tok,
                 {"expected_revision": 1, "reason": "x", "assignees": [some], "extra": 1})[0] == 400
     assert call(base, "GET", "/api/v1/incidents", None)[0] == 401
+
+
+def test_api_advertises_the_canonical_incident_permissions(lab_env, http_app):
+    from veritrace_soc import authz
+
+    base = http_app["base"]
+    names = _principals(lab_env, uuid.uuid4().hex[:8])
+    for principal in (names["handler"], names["reviewer"]):
+        received = token(base, "t-alpha", principal)
+        status, body, _ = call(base, "GET", "/api/v1/auth/me", received)
+        assert status == 200
+        profile = json.loads(body)
+        advertised = {operation for operation in profile["operations"] if operation.startswith("incident.")}
+        assert advertised == {operation for operation in authz.operations_for(profile["roles"])
+                              if operation.startswith("incident.")}

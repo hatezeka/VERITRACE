@@ -51,6 +51,7 @@ describe('route table matches the core API and its custody-summary extension', (
   const snapshot = here('../api/__contract__/mec05/api_forensics.py.txt');
   const hasIntegrated = fs.existsSync(integrated);
   const forensics = fs.readFileSync(hasIntegrated ? integrated : snapshot, 'utf8');
+  const soc = fs.readFileSync(here('../../../../src/veritrace/api_soc.py'), 'utf8');
   const routes = hasIntegrated ? ROUTES : ROUTES.filter((route) => route.key !== 'custody.summary');
   const parse = (src: string) => {
     const out = new Set<string>();
@@ -59,12 +60,14 @@ describe('route table matches the core API and its custody-summary extension', (
   };
   const mec04 = parse(api);
   const mec05 = parse(forensics);
-  const backend = new Set([...mec04, ...mec05]);
+  const incidents = [...parse(soc)].filter((route) => route.includes('/incidents') && route !== 'POST /api/v1/incidents');
+  const backend = new Set([...mec04, ...mec05, ...incidents]);
   const fe = new Set(routes.map((r) => `${r.method} /api/v1${r.path}`));
   it('backend route counts match the selected backend source', () => {
     expect(mec04.size).toBe(ROUTE_SOURCES['api.py']);
     expect(mec05.size).toBe(hasIntegrated ? ROUTE_SOURCES['api_forensics.py'] : 30);
-    expect(routes.length).toBe(mec04.size + mec05.size);
+    expect(incidents.length).toBe(ROUTE_SOURCES['api_soc.py']);
+    expect(routes.length).toBe(mec04.size + mec05.size + incidents.length);
   });
   it('every frontend route exists in the backend with the same method', () => {
     for (const r of routes) expect(`${r.key}:${backend.has(`${r.method} /api/v1${r.path}`)}`).toBe(`${r.key}:true`);
@@ -73,7 +76,7 @@ describe('route table matches the core API and its custody-summary extension', (
     for (const b of backend) expect(`${b}:${fe.has(b)}`).toBe(`${b}:true`);
   });
   it('operations match the permission checks in the backend handlers', () => {
-    for (const r of routes.filter((x) => x.operation)) expect(`${r.key}:${api.includes(`"${r.operation}"`) || forensics.includes(`"${r.operation}"`)}`).toBe(`${r.key}:true`);
+    for (const r of routes.filter((x) => x.operation)) expect(`${r.key}:${[api, forensics, soc].some((source) => source.includes(`"${r.operation}"`))}`).toBe(`${r.key}:true`);
   });
   it('the MEC05 snapshot is the pinned published file (digest recorded in MANIFEST.json)', async () => {
     const manifest = JSON.parse(fs.readFileSync(here('../api/__contract__/mec05/MANIFEST.json'), 'utf8')) as {
@@ -89,6 +92,16 @@ describe('route table matches the core API and its custody-summary extension', (
       expect(`api_forensics.py drift:${live}`).toBe(`api_forensics.py drift:${manifest.integrated_api_forensics_sha256}`);
     }
   });
+  it('the incident API, projection and role grants match their pinned source digests', async () => {
+    const manifest = JSON.parse(fs.readFileSync(here('../api/__contract__/incidents-manifest.json'), 'utf8')) as {
+      files: Record<string, string>;
+    };
+    const { createHash } = await import('node:crypto');
+    for (const [name, digest] of Object.entries(manifest.files)) {
+      const live = createHash('sha256').update(fs.readFileSync(here(`../../../../src/${name}`))).digest('hex');
+      expect(`${name}:${live}`).toBe(`${name}:${digest}`);
+    }
+  });
 });
 
 describe('MEC05 placement (AD-F03-01) and navigation operations (C5)', () => {
@@ -96,7 +109,7 @@ describe('MEC05 placement (AD-F03-01) and navigation operations (C5)', () => {
   it('Digital Forensics is a supporting capability of DASH-02, never an incident case (DASH-05)', () => {
     expect(inv('DASH-02').supporting?.map((c) => c.id)).toEqual(['CAP-09-01', 'CAP-09-02']);
     expect(inv('DASH-02').supporting?.every((c) => c.decision === 'AD-F03-01')).toBe(true);
-    expect(inv('DASH-05').routes.length).toBe(0);
+    expect(inv('DASH-05').routes).toEqual(['incident.list', 'incident.detail', 'incident.action']);
     for (const s of INVENTORY) if (s.id !== 'DASH-02') expect(s.routes.some((r) => r.startsWith('forensic.'))).toBe(false);
   });
   it('visibility operations follow the MEC05 grants', () => {
