@@ -309,7 +309,7 @@ async def event_query(request: Request):
     from veritrace_soc.events import EventService
 
     from . import api
-    from .soc_audit import SocAudit
+    from .soc_audit import DeferredAudit
     from .soc_detection import DetectionRepository, DetectionTransaction, _engine_h_coverage
 
     principal = await api.principal(request)
@@ -343,13 +343,15 @@ async def event_query(request: Request):
             return super().scan(table, predicate)
 
     def work():
+        audit = DeferredAudit()  # PRB-CL-29
         with api.svc(request).db.tenant_tx(principal.tenant_id, isolation="REPEATABLE READ") as t:
             repo = DetectionRepository(_Window(t, principal.tenant_id, event_window=(start, end)))
-            service = EventService(repo, SocAudit(t), coverage=_engine_h_coverage(t, principal.tenant_id))
+            service = EventService(repo, audit, coverage=_engine_h_coverage(t, principal.tenant_id))
             out = service.query(principal, start=start, end=end, filters=filters, source_ids=sources,
                                 include_superseded=superseded, limit=limit, cursor=cursor,
                                 correlation_id=request.state.cid)
-            return projections.event_query_view(out)
+        audit.flush(api.svc(request).db, principal.tenant_id)
+        return projections.event_query_view(out)
 
     return api.J(await run_in_threadpool(work))
 
