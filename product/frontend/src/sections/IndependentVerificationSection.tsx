@@ -48,24 +48,30 @@ type Run = { state: 'running' } | { state: 'done'; report: VerificationReport; f
 
 /** Run the verifier over exact text whenever inputs change. */
 function useVerification(text: string | null, policy: VerificationPolicy | undefined, cfg: TrustConfiguration | undefined): Run | null {
-  const [run, setRun] = useState<Run | null>(null);
+  const [execution, setExecution] = useState<{
+    text: string; policy: VerificationPolicy; config: TrustConfiguration; result: Run;
+  } | null>(null);
   useEffect(() => {
     if (text === null || !policy || !cfg) return;
     let live = true;
-    setRun({ state: 'running' });
-    (async () => {
+    const record = (result: Run) => {
+      if (live) setExecution({ text, policy, config: cfg, result });
+    };
+    void (async () => {
       try {
         const [report, fileSha] = await Promise.all([verifyPackage(text, policy, cfg), sha256(utf8(text))]);
-        if (live) setRun({ state: 'done', report, fileSha256: bytesToHex(fileSha) });
+        record({ state: 'done', report, fileSha256: bytesToHex(fileSha) });
       } catch (e) {
-        if (live) setRun({ state: 'failed', message: e instanceof Error ? e.message.slice(0, 200) : 'Verification could not run' });
+        record({ state: 'failed', message: e instanceof Error ? e.message.slice(0, 200) : 'Verification could not run' });
       }
     })();
     return () => {
       live = false;
     };
   }, [text, policy, cfg]);
-  return run;
+  if (text === null || !policy || !cfg) return null;
+  return execution?.text === text && execution.policy === policy && execution.config === cfg
+    ? execution.result : { state: 'running' };
 }
 
 function PolicyTrustPickers({ catalog, policyId, trustId, onChange }: { catalog: VerificationCatalogVM; policyId: string; trustId: string; onChange: (p: { policy?: string; trust?: string }) => void }) {

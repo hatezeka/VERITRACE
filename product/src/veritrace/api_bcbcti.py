@@ -1,0 +1,47 @@
+"""Read retained BCBCTI observations through the normal tenant API."""
+
+from starlette.concurrency import run_in_threadpool
+from starlette.routing import Route
+
+from veritrace_soc import authz, projections
+from veritrace_soc.common import iso
+
+from .errors import BadRequest, NotVisible
+from .soc_audit import SocAudit
+
+
+def _tracking(services, actor, identity, after, cid):
+    with services.db.tenant_tx(actor.tenant_id) as t:
+        page = t.q(
+            "SELECT seq,status_id,upstream_kind,http_status,response_sha256,aggregate,items,observed_at "
+            "FROM vt.bcbcti_status_observation WHERE tracking_id=$1 AND seq>$2 ORDER BY seq LIMIT 101",
+            identity, after,
+        )
+        if not page and t.one("SELECT 1 AS present FROM vt.bcbcti_status_observation WHERE tracking_id=$1 LIMIT 1",
+                              identity) is None:
+            raise NotVisible()
+        SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="bcbcti.status.read",
+                           resource_type="bcbcti_status", resource_id=identity, outcome="SUCCESS",
+                           correlation_id=cid, detail={"returned": min(len(page), 100)})
+        return projections.result(
+            "partial",
+            {"entity": "BCBCTI_STATUS_TRACKING", "tracking_id": identity,
+             "observations": [{**row, "observed_at": iso(row["observed_at"])} for row in page[:100]]},
+            missing_parts=["FULL_UPSTREAM_TRACKING_CONTEXT_UNAVAILABLE"],
+            next_cursor=str(page[99]["seq"]) if len(page) > 100 else None,
+        )
+
+
+async def tracking(request):
+    from . import api
+
+    actor = await api.principal(request)
+    authz.require(actor, "bcbcti.read", resource_scoped=True)
+    identity = api._uuid(request.path_params["id"])
+    raw = request.query_params.get("cursor", "0")
+    if len(raw) > 10 or not raw.isascii() or not raw.isdecimal() or int(raw) > 2**31 - 1:
+        raise BadRequest("Invalid BCBCTI observation cursor.")
+    return api.J(await run_in_threadpool(_tracking, api.svc(request), actor, identity, int(raw), request.state.cid))
+
+
+ROUTES = [Route("/api/v1/bcbcti/status-tracking/{id}", tracking, methods=["GET"])]

@@ -253,7 +253,12 @@ export function dependencyPaths(g: GraphIndex, start: string, budget: Budget, ma
       }
       continue;
     }
-    if (path.length - 1 >= budget.maxDepth) { stopped.add(`depth limit ${budget.maxDepth}`); paths.length < maxPaths ? paths.push(path) : stopped.add(`path limit ${maxPaths}`); continue; }
+    if (path.length - 1 >= budget.maxDepth) {
+      stopped.add(`depth limit ${budget.maxDepth}`);
+      if (paths.length < maxPaths) paths.push(path);
+      else stopped.add(`path limit ${maxPaths}`);
+      continue;
+    }
     for (const e of [...nexts].reverse()) {
       if (path.includes(e.target)) { stopped.add('cycle on derived_from (forbidden)'); continue; }
       if (!g.nodes.has(e.target)) { stopped.add('missing endpoint'); paths.push([...path, e.target]); continue; }

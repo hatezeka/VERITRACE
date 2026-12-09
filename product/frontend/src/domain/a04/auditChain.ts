@@ -124,7 +124,7 @@ export async function verifyAuditSegment(seg: AuditSegment, delivered: readonly 
     const d = digests[0] ?? null;
     let digestMatches: boolean | null = null;
     let linkMatches: boolean | null = null;
-    let note = '';
+    let note: string;
     if (e.integrity.redacted) {
       redacted.push(s);
       note = 'content not in this projection; recorded integrity reference shown, digest not recomputable';

@@ -18,19 +18,21 @@ from .db.pool import Database
 from .evidence import EvidenceService
 from .keys import KeyNotProvisioned
 from .registry.gateway import RegistryGateway
+from .soc_detection import evaluate_claimed_event
 
 log = logging.getLogger("veritrace.worker")
 SYSTEM_PRINCIPAL = "00000000-0000-0000-0000-000000000000"  # ACT-WORKER service context marker
-KINDS = ("SEAL_EVIDENCE", "SEAL_BATCH", "REGISTRY_COMMIT", "REGISTRY_RECONCILE")
+KINDS = ("SEAL_EVIDENCE", "SEAL_BATCH", "REGISTRY_COMMIT", "REGISTRY_RECONCILE", "SOC_DETECT_EVALUATE")
 MAX_ATTEMPTS = 12
 
 
 class Worker:
     def __init__(self, db: Database, evidence: EvidenceService, gateway: RegistryGateway, *, lease_seconds: int,
-                 poll_seconds: float, registry_auto_anchor_batches: bool):
+                 poll_seconds: float, registry_auto_anchor_batches: bool, ml_execution=None):
         self.db, self.evidence, self.gateway = db, evidence, gateway
         self.lease_seconds, self.poll_seconds = lease_seconds, poll_seconds
         self.auto_anchor = registry_auto_anchor_batches
+        self.ml_execution = ml_execution
         self.worker_id = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
         self._stop = threading.Event()
         self._kick = threading.Event()
@@ -69,7 +71,7 @@ class Worker:
     def run_once(self) -> bool:
         job = self.claim()
         if job is None:
-            return False
+            return self.ml_execution is not None and self.ml_execution.run_once()
         cid = f"work-{job['work_id']}-{job['fence']}"
         token = logs.correlation_id.set(cid)
         try:
@@ -103,6 +105,8 @@ class Worker:
             return self.gateway.process_commit(tenant, subject, correlation_id=cid)
         if kind == "REGISTRY_RECONCILE":
             return self.gateway.reconcile(tenant, subject, correlation_id=cid)
+        if kind == "SOC_DETECT_EVALUATE":
+            return evaluate_claimed_event(self.db, job, self.worker_id, SYSTEM_PRINCIPAL, cid)
         return "FAILED", f"unknown kind {kind}"
 
     def _mark(self, job: dict, state: str) -> None:

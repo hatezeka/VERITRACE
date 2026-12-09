@@ -1,6 +1,7 @@
 """Build the F02.01 ML binding inputs from the tenant vault."""
 
 import uuid
+from contextlib import nullcontext
 
 from veritrace_ai.authz import AIRequestContext, require, require_evidence_granted
 
@@ -15,7 +16,7 @@ class VaultMLInputs:
         self.max_bytes = max_bytes
 
     def prepare(self, ctx: AIRequestContext, evidence_id: str, *, version: int,
-                claimed_sha256: str | None = None) -> dict:
+                claimed_sha256: str | None = None, tx=None) -> dict:
         """Read the exact approved input and return arguments for the mandatory-profile ML service."""
         require(ctx, "ai.ml.infer")
         try:
@@ -25,9 +26,10 @@ class VaultMLInputs:
         if type(version) is not int or not 1 <= version <= 2**31 - 1:
             raise BadRequest("An exact evidence version is required.")
         require_evidence_granted(ctx, identity, ctx.tenant_id)
-        with self.db.tenant_tx(ctx.tenant_id) as t:
+        with (self.db.tenant_tx(ctx.tenant_id) if tx is None else nullcontext(tx)) as t:
             row = t.one("SELECT tenant_id, raw_sha256, storage_ref, size_bytes FROM vt.evidence "
-                        "WHERE evidence_id = $1 AND version = $2 AND state = 'PUBLISHED'", identity, version)
+                        "WHERE evidence_id = $1 AND version = $2 AND tenant_id = $3 AND state = 'PUBLISHED'",
+                        identity, version, ctx.tenant_id)
             if row is None:
                 raise NotVisible()
             require_evidence_granted(ctx, identity, str(row["tenant_id"]))

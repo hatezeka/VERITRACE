@@ -388,7 +388,7 @@ async function checkMerkle(x: Ctx) {
   if (look.status === 'FOUND') {
     const cp = look.value;
     if (m.treeSize !== cp.treeSize) return void x.checks.push(mk('merkle_inclusion', 'INVALID', 'TREE_SIZE_MISMATCH', `claimed size ${m.treeSize} != trusted size ${cp.treeSize}`, 'TRUSTED_CONFIG_COMPARISON'));
-    let claimed: Bytes | null = null;
+    let claimed: Bytes | null;
     try {
       claimed = parseDigest(m.root);
     } catch {
@@ -438,7 +438,7 @@ async function checkChain(x: Ctx) {
   else if (x.hM === null) x.checks.push(mk('chain_membership', 'INDETERMINATE', 'MISSING_REFERENCE', 'no manifest digest', 'POLICY'));
   else if (pos < 1 || pos > ch.entries.length) x.checks.push(mk('chain_membership', 'INVALID', 'INVALID_REFERENCE', 'position outside the segment', 'BROWSER_COMPUTED'));
   else {
-    let at: Bytes | null = null;
+    let at: Bytes | null;
     try {
       at = parseDigest(ch.entries[pos - 1]!.manifestDigest);
     } catch {
@@ -479,7 +479,7 @@ function checkExternal(x: Ctx) {
     const ref = refs[0] ?? null;
     if (ref === null) x.checks.push(mk('external_chain_identity', 'MISSING', 'MISSING_REFERENCE', 'no trusted chain reference', T));
     else {
-      let genesis: Bytes | null = null;
+      let genesis: Bytes | null;
       try {
         genesis = parseDigest(ext.genesisHash.startsWith('0x') ? ext.genesisHash.slice(2) : ext.genesisHash);
       } catch {

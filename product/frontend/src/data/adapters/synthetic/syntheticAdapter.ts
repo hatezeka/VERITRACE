@@ -96,9 +96,15 @@ export interface SimulatedRequestRecord {
   req: SimulatedActionRequest;
 }
 
-export function createSyntheticAdapter(opts: SyntheticAdapterOptions = {}): DataAdapter & { simulatedLog: readonly SimulatedRequestRecord[] } {
+type SyntheticAdapter = DataAdapter & {
+  simulatedLog: readonly SimulatedRequestRecord[];
+  setScenario: (scenario: FixtureScenario) => void;
+};
+
+export function createSyntheticAdapter(opts: SyntheticAdapterOptions = {}): SyntheticAdapter {
   const latency = opts.latencyMs ?? 250;
-  const scenario = opts.getScenario ?? (() => 'nominal' as FixtureScenario);
+  let activeScenario: FixtureScenario = 'nominal';
+  const scenario = opts.getScenario ?? (() => activeScenario);
   const log: SimulatedRequestRecord[] = [];
 
   async function respond<T>(produce: () => ViewResult<T>, partialParts?: string[], patchPartial?: (d: T) => T): Promise<ViewResult<T>> {
@@ -117,10 +123,11 @@ export function createSyntheticAdapter(opts: SyntheticAdapterOptions = {}): Data
   const ready = <T,>(data: T): ViewResult<T> => ({ state: 'ready', data, asOf: FIXTURE_NOW, provenance: PROVENANCE });
   const denied = <T,>(): ViewResult<T> => ({ state: 'denied', provenance: PROVENANCE });
 
-  const adapter: DataAdapter & { simulatedLog: readonly SimulatedRequestRecord[] } = {
+  const adapter: SyntheticAdapter = {
     id: 'synthetic-adapter',
     mode: 'SYNTHETIC',
     simulatedLog: log,
+    setScenario(next) { activeScenario = next; },
     ...createForensicMethods({ respond, ready, denied }),
     ...lazyA03Methods({ respond, ready, denied }),
     ...lazyA04Methods({ respond, ready, denied }),

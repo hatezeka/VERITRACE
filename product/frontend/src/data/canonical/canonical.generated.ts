@@ -3,7 +3,6 @@
 //   docs/product/ROLE_CAPABILITY_MATRIX.csv 42fa308abb062e8f30fdabb06d6e5bf5ce602eeaad2163bced9e968f9e931e9a
 //   docs/product/PRODUCT_CAPABILITY_REGISTER.json f1ab1c5eb5a0b1a15e26ac8b2e63d1451d7877fb47ce09c776a2ef63e2fe47f1
 //   docs/architecture/MASTER_ARCHITECTURE_V3.0.json d3b88269763a4c05b31d7826950ff39bb356ec60a474d05c56059a12bc4d7004
-/* eslint-disable */
 export const CANONICAL_SOURCES = [
   {
     "path": "docs/product/ROLE_CAPABILITY_MATRIX.csv",

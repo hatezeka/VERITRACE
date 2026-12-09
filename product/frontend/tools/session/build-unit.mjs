@@ -11,7 +11,14 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const esbuild = createRequire(path.join(ROOT, 'package.json'))('esbuild');
 const OUT = path.join(ROOT, 'test-results/unit-build');
 const SKIP = new Set(process.argv.slice(2).filter((a) => a.startsWith('--skip=')).map((a) => a.slice(7)));
-function walk(d, o = []) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p, o) : o.push(p); } return o; }
+function walk(directory, files = []) {
+  for (const name of fs.readdirSync(directory)) {
+    const entry = path.join(directory, name);
+    if (fs.statSync(entry).isDirectory()) walk(entry, files);
+    else files.push(entry);
+  }
+  return files;
+}
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'package.json'), '{"type":"commonjs"}\n');

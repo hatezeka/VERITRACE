@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useApp } from '../app/AppContext';
 import { Dialog } from '../components/ui/Dialog';
 import { FormField } from '../components/ui/FormField';
@@ -25,7 +25,11 @@ export interface SimulatedActionDialogProps {
  * Accessible form for a mock action. The action is re-checked by the adapter (defence in depth
  * for the simulation) and can only produce a "simulated request recorded" outcome.
  */
-export function SimulatedActionDialog({ open, onClose, title, capabilityId, operation, targetId, requesterId, askExpiry, onRecorded }: SimulatedActionDialogProps) {
+export function SimulatedActionDialog({ open, ...props }: SimulatedActionDialogProps) {
+  return open ? <SimulatedActionForm {...props} /> : null;
+}
+
+function SimulatedActionForm({ onClose, title, capabilityId, operation, targetId, requesterId, askExpiry, onRecorded }: Omit<SimulatedActionDialogProps, 'open'>) {
   const { adapter, scope, notify } = useApp();
   const [purpose, setPurpose] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
@@ -33,15 +37,6 @@ export function SimulatedActionDialog({ open, onClose, title, capabilityId, oper
   const [denied, setDenied] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const projection = projectAction(scope.actorId, capabilityId, operation, { principalId: scope.principalId, requesterId });
-
-  useEffect(() => {
-    if (open) {
-      setPurpose('');
-      setExpiresAt('');
-      setErrors({});
-      setDenied(null);
-    }
-  }, [open]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -63,7 +58,7 @@ export function SimulatedActionDialog({ open, onClose, title, capabilityId, oper
 
   return (
     <Dialog
-      open={open}
+      open
       onClose={onClose}
       title={title}
       description={

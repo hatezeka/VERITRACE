@@ -77,7 +77,7 @@ export const isoTime: Decoder<string> = (v, p) => {
 /** A bounded token such as a state or reason code. Value is kept verbatim; display mapping happens later. */
 export const code: Decoder<string> = (v, p) => {
   const s = str(v, p);
-  if (!/^[A-Za-z0-9_.:\-]{1,96}$/.test(s)) throw new DecodeError(p, 'status code token', JSON.stringify(s.slice(0, 40)));
+  if (!/^[A-Za-z0-9_.:-]{1,96}$/.test(s)) throw new DecodeError(p, 'status code token', JSON.stringify(s.slice(0, 40)));
   return s;
 };
 

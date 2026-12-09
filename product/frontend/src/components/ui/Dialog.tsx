@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -23,13 +23,11 @@ export function Dialog({ open, onClose, title, description, children, footer, in
   const titleId = useId();
   const descId = useId();
   const panel = useRef<HTMLDivElement>(null);
-  const restoreTo = useRef<HTMLElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const closeFromKeyboard = useEffectEvent(onClose);
 
   useEffect(() => {
     if (!open) return;
-    restoreTo.current = document.activeElement as HTMLElement | null;
+    const restoreTo = document.activeElement as HTMLElement | null;
     const root = document.getElementById('root');
     root?.setAttribute('inert', '');
     const node = panel.current;
@@ -39,7 +37,7 @@ export function Dialog({ open, onClose, title, description, children, footer, in
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onCloseRef.current();
+        closeFromKeyboard();
         return;
       }
       if (e.key !== 'Tab' || !node) return;
@@ -62,7 +60,7 @@ export function Dialog({ open, onClose, title, description, children, footer, in
     return () => {
       document.removeEventListener('keydown', onKey, true);
       root?.removeAttribute('inert');
-      restoreTo.current?.focus?.();
+      restoreTo?.focus();
     };
   }, [open, initialFocusSelector]);
 

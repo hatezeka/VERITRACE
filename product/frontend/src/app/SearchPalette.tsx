@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CornerDownLeft, Server } from 'lucide-react';
 import { Dialog } from '../components/ui/Dialog';
 import { SearchInput } from '../components/ui/Input';
@@ -19,64 +19,59 @@ interface Result {
  * (so out-of-scope records are never searchable). Listbox pattern with arrow-key selection.
  */
 export function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return open ? <SearchPaletteContent onClose={onClose} /> : null;
+}
+
+function SearchPaletteContent({ onClose }: { onClose: () => void }) {
   const { adapter, scope } = useApp();
   const [q, setQ] = useState('');
-  const [assets, setAssets] = useState<AssetVM[]>([]);
-  const [records, setRecords] = useState<Result[]>([]);
-  const [active, setActive] = useState(0);
-  const listRef = useRef<HTMLUListElement>(null);
+  const [matches, setMatches] = useState<{
+    adapter: typeof adapter; scope: typeof scope; text: string; assets: AssetVM[]; records: Result[];
+  } | null>(null);
+  const [selection, setSelection] = useState(0);
+  const text = q.trim();
 
   useEffect(() => {
-    if (!open) {
-      setQ('');
-      setAssets([]);
-      setRecords([]);
-      return;
-    }
-    const text = q.trim();
-    if (text.length < 2) {
-      setAssets([]);
-      setRecords([]);
-      return;
-    }
+    if (text.length < 2) return;
     let live = true;
     const t = window.setTimeout(() => {
-      void adapter.listAssets(scope, { text, assetClass: '', lifecycle: '', evidence: '', page: 1, pageSize: 6 }).then((r) => {
-        if (live) setAssets(r.state === 'ready' || r.state === 'partial' ? r.data.items : []);
-      });
       // A02 records, through the same scope-aware adapter (denied or hidden records never appear).
       void Promise.all([
+        adapter.listAssets(scope, { text, assetClass: '', lifecycle: '', evidence: '', page: 1, pageSize: 6 }),
         adapter.listEvidence(scope, { text, evidenceType: '', kind: '', source: '', incident: '', classification: '', retention: '', integrity: '', version: 'latest', page: 1, pageSize: 4 }),
         adapter.listIncidents(scope, { text, state: '', severity: '', owner: '', rule: '', evidence: '', from: '', to: '' }),
         // A03: threat intelligence objects, scope-aware like the rest (hidden objects never appear).
         adapter.listCti(scope, { text, collection: '', type: '', state: '', quality: '', freshness: '', incident: '', sharing: '' }),
-      ]).then(([ev, inc, cti]) => {
+      ]).then(([ast, ev, inc, cti]) => {
         if (!live) return;
+        const assets = ast.state === 'ready' || ast.state === 'partial' ? ast.data.items : [];
         const evs = ev.state === 'ready' || ev.state === 'partial' ? ev.data.items.map((e) => ({ key: `${e.id}@${e.version}`, label: e.title, hint: `${e.id} v${e.version} · synthetic evidence`, to: href('evidence-vault', e.id, { v: String(e.version) }) })) : [];
         const incs = inc.state === 'ready' || inc.state === 'partial' ? inc.data.slice(0, 4).map((i) => ({ key: i.id, label: i.title, hint: `${i.id} · synthetic incident`, to: href('incident-management', i.id) })) : [];
         const ctis = cti.state === 'ready' || cti.state === 'partial' ? cti.data.slice(0, 4).map((c) => ({ key: `${c.id}@${c.version}`, label: `${c.observableType} indicator (inert)`, hint: `${c.id} v${c.version} · synthetic CTI`, to: href('threat-intelligence', c.id, { v: String(c.version) }) })) : [];
-        setRecords([...evs, ...incs, ...ctis]);
+        setMatches({ adapter, scope, text, assets, records: [...evs, ...incs, ...ctis] });
+      }, () => {
+        if (live) setMatches(null);
       });
     }, 150);
     return () => {
       live = false;
       window.clearTimeout(t);
     };
-  }, [q, open, adapter, scope]);
+  }, [text, adapter, scope]);
 
   const results = useMemo<Result[]>(() => {
-    const t = q.trim().toLowerCase();
+    const t = text.toLowerCase();
     const sec = SECTIONS.filter((s) => !t || s.name.toLowerCase().includes(t) || s.id.toLowerCase().includes(t)).map((s) => ({
       key: s.id,
       label: s.name,
       hint: `${s.id}${isDeveloped(s) ? '' : ' · planned'}`,
       to: href(s.slug),
     }));
-    const ast = assets.map((a) => ({ key: a.id, label: a.name, hint: `${a.id} · synthetic asset`, to: href('assets', a.id) }));
-    return [...sec, ...ast, ...records].slice(0, 18);
-  }, [q, assets, records]);
-
-  useEffect(() => setActive(0), [q]);
+    const current = matches?.scope === scope && matches.adapter === adapter && matches.text === text ? matches : null;
+    const assets = current?.assets.map((a) => ({ key: a.id, label: a.name, hint: `${a.id} · synthetic asset`, to: href('assets', a.id) })) ?? [];
+    return [...sec, ...assets, ...(current?.records ?? [])].slice(0, 18);
+  }, [adapter, matches, scope, text]);
+  const active = Math.min(selection, Math.max(0, results.length - 1));
 
   function go(r: Result | undefined) {
     if (!r) return;
@@ -85,15 +80,15 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
   }
 
   return (
-    <Dialog open={open} onClose={onClose} initialFocusSelector="input[type=search]" title="Search" description="Sections and synthetic records in your simulated scope. Arrow keys to move, Enter to open.">
+    <Dialog open onClose={onClose} initialFocusSelector="input[type=search]" title="Search" description="Sections and synthetic records in your simulated scope. Arrow keys to move, Enter to open.">
       <div
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown') {
             e.preventDefault();
-            setActive((a) => Math.min(results.length - 1, a + 1));
+            setSelection(Math.min(Math.max(0, results.length - 1), active + 1));
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            setActive((a) => Math.max(0, a - 1));
+            setSelection(Math.max(0, active - 1));
           } else if (e.key === 'Enter') {
             e.preventDefault();
             go(results[active]);
@@ -103,7 +98,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
         <SearchInput
           label="Search sections and records"
           value={q}
-          onChange={setQ}
+          onChange={(value) => { setQ(value); setSelection(0); }}
           placeholder="e.g. Assets, DASH-14, AST-SYN-0012"
           role="combobox"
           aria-expanded={results.length > 0}
@@ -111,7 +106,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
           aria-activedescendant={results[active] ? `sr-${results[active].key}` : undefined}
           autoComplete="off"
         />
-        <ul id="search-results" ref={listRef} role="listbox" aria-label="Search results" className="mt-3 flex max-h-80 flex-col gap-px overflow-y-auto">
+        <ul id="search-results" role="listbox" aria-label="Search results" className="mt-3 flex max-h-80 flex-col gap-px overflow-y-auto">
           {results.length === 0 && <li className="px-2 py-3 text-xs text-ink-3">No matching sections or records in your scope.</li>}
           {results.map((r, i) => (
             <li
@@ -119,7 +114,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
               id={`sr-${r.key}`}
               role="option"
               aria-selected={i === active}
-              onMouseEnter={() => setActive(i)}
+              onMouseEnter={() => setSelection(i)}
               onClick={() => go(r)}
               className={`flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1.5 text-[13px] ${i === active ? 'bg-accent/15 text-ink-1' : 'text-ink-2'}`}
             >

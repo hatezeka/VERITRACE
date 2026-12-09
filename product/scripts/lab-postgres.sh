@@ -40,6 +40,7 @@ CONF
   cat >"$PG_DATA/pg_hba.conf" <<HBA
 local   all   postgres                 peer
 host    $DB_NAME,${DB_NAME}_test,${DB_NAME}_upgrade  veritrace_owner,veritrace_app  127.0.0.1/32  scram-sha-256
+host    ${DB_NAME}_test  vt_ml_qualification_worker  127.0.0.1/32  scram-sha-256
 HBA
   cmd_start
   local owner_pw app_pw

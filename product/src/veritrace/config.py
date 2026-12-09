@@ -42,6 +42,9 @@ class Settings(BaseModel):
     worker_enabled: bool = True
     worker_poll_seconds: float = Field(1.0, gt=0, le=60)
     worker_lease_seconds: int = Field(60, ge=5, le=3600)
+    soc_max_open_gaps_per_epoch: int | None = Field(None, ge=1, le=10_000)
+    ai_admission_worker_user: str | None = None
+    ai_admission_worker_password: SecretStr | None = None
 
     registry_base_url: str | None = None
     registry_timeout_seconds: float = Field(20.0, gt=0, le=300)
@@ -98,6 +101,14 @@ class Settings(BaseModel):
         return v
 
     @model_validator(mode="after")
+    def _admission_worker_credentials(self) -> "Settings":
+        if (self.ai_admission_worker_user is None) != (self.ai_admission_worker_password is None):
+            raise ValueError("Configure both ML availability worker credentials")
+        if self.ai_admission_worker_user in (self.db_app_user, self.db_owner_user):
+            raise ValueError("Use the dedicated admission worker login for ML availability")
+        return self
+
+    @model_validator(mode="after")
     def _dependencies_loopback(self) -> "Settings":
         if self.allow_non_loopback_dependencies:
             return self
@@ -132,7 +143,7 @@ class Settings(BaseModel):
 
     def redacted(self) -> dict:
         d = self.model_dump()
-        for k in ("db_app_password", "db_owner_password"):
+        for k in ("db_app_password", "db_owner_password", "ai_admission_worker_password"):
             d[k] = "***" if d.get(k) else None
         d["data_dir"] = str(self.data_dir)
         d["verifier_trust_file"] = str(self.verifier_trust_file) if self.verifier_trust_file else None

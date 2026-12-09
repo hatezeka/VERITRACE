@@ -8,14 +8,10 @@ import { SECTIONS, isDeveloped } from '../app/sections';
 
 // jsdom has no canvas: the Cytoscape renderer is replaced by a labelled stub. Graph rendering itself
 // is covered by the A02 Playwright suite in a real browser.
-vi.mock('../components/forensic/GraphCanvas', async () => {
-  const { forwardRef } = await import('react');
-  return {
-    GraphCanvas: forwardRef(function Stub(props: { nodes: readonly { id: string }[]; label: string; onSelect: (id: string) => void }, _ref) {
-      return <div role="img" aria-label={props.label} data-testid="graph-canvas" data-graph-status="ready" data-node-count={props.nodes.length} />;
-    }),
-  };
-});
+vi.mock('../components/forensic/GraphCanvas', () => ({
+  GraphCanvas: ({ nodes, label }: { nodes: readonly { id: string }[]; label: string }) =>
+    <div role="img" aria-label={label} data-testid="graph-canvas" data-graph-status="ready" data-node-count={nodes.length} />,
+}));
 
 function renderAt(hash: string, opts: { actor?: string; tenant?: string; scenario?: FixtureScenario } = {}) {
   window.location.hash = hash;

@@ -3,7 +3,7 @@
  * SYNTHETIC projections. The frontend only validates, bounds and traverses the supplied
  * projection for presentation; it is not Engine G and asserts no provenance of its own.
  */
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Crosshair, Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { useApp } from '../app/AppContext';
 import { useView } from '../app/useView';
@@ -13,6 +13,7 @@ import { Card } from '../components/ui/Card';
 import { DataTable } from '../components/ui/DataTable';
 import { Pagination } from '../components/ui/Pagination';
 import { SearchInput, Select } from '../components/ui/Input';
+import { Skeleton } from '../components/ui/States';
 import { FormField } from '../components/ui/FormField';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
@@ -256,13 +257,43 @@ function ProjectionView({ id, route }: { id: string; route: Route }) {
         <ArrowLeft aria-hidden="true" size={13} /> All projections
       </a>
       <ViewStates result={result} reload={reload} deniedCapabilities={A02_SECTION_CAPS.provenance} loadingLines={10}>
-        {(p) => <ProjectionBody key={p.id} p={p} route={route} theme={theme} reduceMotion={reduceMotion} />}
+        {(p) => <PreparedProjection key={p.id} p={p} route={route} theme={theme} reduceMotion={reduceMotion} />}
       </ViewStates>
     </div>
   );
 }
 
-function ProjectionBody({ p, route, theme, reduceMotion }: { p: GraphProjectionVM; route: Route; theme: string; reduceMotion: boolean }) {
+type ProjectionProps = { p: GraphProjectionVM; route: Route; theme: string; reduceMotion: boolean };
+
+function prepareProjection(p: GraphProjectionVM) {
+  const t0 = performance.now();
+  const report = validateProjection(p);
+  const bounded = boundForRender(p, RENDER_NODE_LIMIT);
+  const g = indexProjection(bounded);
+  const t1 = performance.now();
+  const positions = layeredLayout(g);
+  const t2 = performance.now();
+  const completeness = projectionCompleteness(p.suppliedCompleteness, Boolean(p.truncation), bounded.cutNodes, report);
+  return { report, bounded, g, positions, completeness, timing: {
+    prepareMs: Math.round((t1 - t0) * 10) / 10, layoutMs: Math.round((t2 - t1) * 10) / 10,
+  } };
+}
+
+function PreparedProjection(props: ProjectionProps) {
+  const { p } = props;
+  const [prepared, setPrepared] = useState<{ source: GraphProjectionVM; model: ReturnType<typeof prepareProjection> } | null>(null);
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) setPrepared({ source: p, model: prepareProjection(p) });
+    });
+    return () => { active = false; };
+  }, [p]);
+  if (prepared?.source !== p) return <Skeleton lines={10} label="Preparing graph projection" />;
+  return <ProjectionBody {...props} model={prepared.model} />;
+}
+
+function ProjectionBody({ p, route, theme, reduceMotion, model }: ProjectionProps & { model: ReturnType<typeof prepareProjection> }) {
   const params = route.params;
   const mode: Mode = (MODES as readonly string[]).includes(params.get('mode') ?? '') ? (params.get('mode') as Mode) : 'none';
   const view = params.get('view') === 'table' ? 'table' : 'graph';
@@ -275,17 +306,6 @@ function ProjectionBody({ p, route, theme, reduceMotion }: { p: GraphProjectionV
     navigate(href(SLUG, null, next), { replace: true });
   };
 
-  const model = useMemo(() => {
-    const t0 = performance.now();
-    const report = validateProjection(p);
-    const bounded = boundForRender(p, RENDER_NODE_LIMIT);
-    const g = indexProjection(bounded);
-    const t1 = performance.now();
-    const positions = layeredLayout(g);
-    const t2 = performance.now();
-    const completeness = projectionCompleteness(p.suppliedCompleteness, Boolean(p.truncation), bounded.cutNodes, report);
-    return { report, bounded, g, positions, completeness, timing: { prepareMs: Math.round((t1 - t0) * 10) / 10, layoutMs: Math.round((t2 - t1) * 10) / 10 } };
-  }, [p]);
   const { report, bounded, g, positions, completeness, timing } = model;
 
   const requested = params.get('node');

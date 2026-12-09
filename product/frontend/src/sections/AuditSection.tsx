@@ -142,15 +142,19 @@ function SegmentList() {
 }
 
 function EntryDetail({ e, projection }: { e: AuditEntryRecord; projection: string }) {
-  const [digest, setDigest] = useState<string | null | 'pending'>('pending');
+  const [computed, setComputed] = useState<{ entry: AuditEntryRecord; digest: string | null } | null>(null);
   useEffect(() => {
+    if (e.integrity.redacted) return;
     let live = true;
-    if (e.integrity.redacted) setDigest(null);
-    else entryDigest(e).then((d) => live && setDigest(d), () => live && setDigest(null));
+    const record = (digest: string | null) => {
+      if (live) setComputed({ entry: e, digest });
+    };
+    void entryDigest(e).then(record, () => record(null));
     return () => {
       live = false;
     };
   }, [e]);
+  const digest = e.integrity.redacted ? null : computed?.entry === e ? computed.digest : 'pending';
   const link = targetLink(e.target);
   const matches = typeof digest === 'string' && digest !== 'pending' ? digest === e.integrity.entryDigest : null;
   return (

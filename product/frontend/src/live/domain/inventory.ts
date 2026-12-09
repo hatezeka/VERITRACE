@@ -159,17 +159,17 @@ export const INVENTORY: readonly SectionInventory[] = [
   },
   ...(['DASH-05', 'DASH-06', 'DASH-07', 'DASH-08'] as const).map((id): SectionInventory => {
     const d = {
-      'DASH-05': { name: 'Incident Management', slug: 'incident-management', ref: 'A02' as const, caps: ['CAP-15-01', 'CAP-15-02'], owner: 'SOC-CTI.01', req: 'Incident lifecycle and correlation API (P25).' },
-      'DASH-06': { name: 'SOC', slug: 'soc', ref: 'A03' as const, caps: ['CAP-13-01', 'CAP-13-02', 'CAP-14-01', 'CAP-14-02'], owner: 'SOC-CTI.01', req: 'Security event query, detection and alert API.' },
-      'DASH-07': { name: 'Threat Intelligence', slug: 'threat-intelligence', ref: 'A03' as const, caps: ['CAP-16-01', 'CAP-16-02', 'CAP-16-03', 'CAP-17-02'], owner: 'SOC-CTI.01', req: 'Indicator/STIX API and BCBCTI submission status (no genuine submissions authorized).' },
-      'DASH-08': { name: 'Artificial Intelligence', slug: 'artificial-intelligence', ref: 'A03' as const, caps: ['CAP-18-02', 'CAP-18-03', 'CAP-19-01', 'CAP-19-02', 'CAP-20-01', 'CAP-20-02'], owner: 'F02', req: 'Served ML/NLP/LLM routes (F02 fa9b4ca publishes the veritrace.f02.ai_projection.v1 library contract only; the F03.01 decoder is prepared in src/live/api/f02.ts and is not bound). Input digest gap GAP-F02-BR08-01 remains.' },
+      'DASH-05': { name: 'Incident Management', slug: 'incident-management', ref: 'A02' as const, caps: ['CAP-15-01', 'CAP-15-02'], owner: 'SOC-CTI.01', req: 'Incident listing and lifecycle operations. The product API supports opening and reading individual cases.' },
+      'DASH-06': { name: 'SOC', slug: 'soc', ref: 'A03' as const, caps: ['CAP-13-01', 'CAP-13-02', 'CAP-14-01', 'CAP-14-02'], owner: 'SOC-CTI.01', req: 'Event and alert queries. The product API supports individual event, detection and alert records.' },
+      'DASH-07': { name: 'Threat Intelligence', slug: 'threat-intelligence', ref: 'A03' as const, caps: ['CAP-16-01', 'CAP-16-02', 'CAP-16-03', 'CAP-17-02'], owner: 'SOC-CTI.01', req: 'Threat-intelligence queries and full BCBCTI tracking. The product API supports local CTI intake and retained status observations.' },
+      'DASH-08': { name: 'Artificial Intelligence', slug: 'artificial-intelligence', ref: 'A03' as const, caps: ['CAP-18-02', 'CAP-18-03', 'CAP-19-01', 'CAP-19-02', 'CAP-20-01', 'CAP-20-02'], owner: 'F02', req: 'Live result views and qualified inference. The product API can record evidence-bound ML availability.' },
     }[id];
     return {
       id, name: d.name, slug: d.slug, integration: 'BACKEND_UNAVAILABLE', fixtureReference: d.ref,
-      capabilities: d.caps.map((c) => cap(c, 'NOT_AVAILABLE', `No ${d.owner} API is published in the qualified product.`)),
+      capabilities: d.caps.map((c) => cap(c, 'NOT_AVAILABLE', `This capability is unavailable in the live ${d.name} view.`)),
       routes: [], visibleWith: [], actions: [],
       dependencies: [{ owner: d.owner, requirement: d.req }],
-      limitation: 'No backend is published. The controlled-fixture reference view exists separately and is never mixed into the live console.',
+      limitation: 'The live console has yet to connect to this product area.',
       tests: ['live-console › unconnected sections show no data and state the dependency'],
     };
   }),

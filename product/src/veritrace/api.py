@@ -28,7 +28,8 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from vt_admission.client import AdmissionStore
 
-from . import __version__, api_forensics, api_soc, audit, logs, permissions, strictjson
+from . import __version__, api_ai, api_bcbcti, api_cti, api_forensics, api_soc, audit, logs, permissions, strictjson
+from .ai_execution import MLExecution
 from .ai_inputs import VaultMLInputs
 from .config import Settings, load_settings
 from .db import migrate, pgwire
@@ -70,6 +71,12 @@ class Services:
         self.keyring = Keyring(s.data_dir)
         self.admission = AdmissionStore()
         self.ml_inputs = VaultMLInputs(self.db, self.store, max_bytes=s.max_evidence_bytes)
+        self.ml_execution = None
+        if s.ai_admission_worker_user and s.ai_admission_worker_password:
+            worker_db = Database(host=s.db_host, port=s.db_port, name=s.db_name, user=s.ai_admission_worker_user,
+                                 password=s.ai_admission_worker_password.get_secret_value(), size=1,
+                                 application_name="veritrace-ml-availability")
+            self.ml_execution = MLExecution(self.db, self.ml_inputs, self.admission, worker_db)
         self.identity = IdentityService(self.db, session_ttl=s.session_ttl_seconds, max_failures=s.login_max_failures,
                                         lockout_seconds=s.login_lockout_seconds)
         self.evidence = EvidenceService(self.db, self.store, self.keyring)
@@ -84,7 +91,8 @@ class Services:
         self.custody = CustodyService(self.db, self.store, self.provenance)
         self.worker = Worker(self.db, self.evidence, self.gateway, lease_seconds=s.worker_lease_seconds,
                              poll_seconds=s.worker_poll_seconds,
-                             registry_auto_anchor_batches=s.registry_configured and s.batch_anchoring)
+                             registry_auto_anchor_batches=s.registry_configured and s.batch_anchoring,
+                             ml_execution=self.ml_execution)
 
 
 # ------------------------------------------------------------------ middleware
@@ -144,8 +152,7 @@ async def principal(request: Request):
     return await run_in_threadpool(svc(request).identity.resolve, token)
 
 
-async def json_body(request: Request, limit: int = 16 * 1024) -> dict:
-    """Bound and strictly parse JSON for product request bodies."""
+async def bounded_body(request: Request, limit: int) -> bytes:
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
         raise PayloadTooLarge(detail={"max_bytes": limit})
@@ -155,7 +162,12 @@ async def json_body(request: Request, limit: int = 16 * 1024) -> dict:
         if size > limit:
             raise PayloadTooLarge(detail={"max_bytes": limit})
         chunks.append(chunk)
-    body = b"".join(chunks)
+    return b"".join(chunks)
+
+
+async def json_body(request: Request, limit: int = 16 * 1024) -> dict:
+    """Bound and strictly parse JSON for product request bodies."""
+    body = await bounded_body(request, limit)
     if not body:
         return {}
     if not strictjson.is_json_media_type(request.headers.get("content-type")):
@@ -553,6 +565,8 @@ def create_app(settings: Settings | None = None, *, start_worker: bool | None = 
             yield
         finally:
             services.worker.stop()
+            if services.ml_execution is not None:
+                services.ml_execution.worker_db.close()
             services.db.close()
 
     api = [
@@ -582,6 +596,9 @@ def create_app(settings: Settings | None = None, *, start_worker: bool | None = 
         *api_forensics.ROUTES,
         *collector_asset_vault_routes,
         *api_soc.ROUTES,
+        *api_ai.ROUTES,
+        *api_bcbcti.ROUTES,
+        *api_cti.ROUTES,
     ]
     if WEB_DIR.exists():
         api.append(Mount("/", app=StaticFiles(directory=str(WEB_DIR), html=True), name="web"))

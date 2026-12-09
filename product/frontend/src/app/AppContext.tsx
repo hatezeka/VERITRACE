@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DataAdapter, FixtureScenario } from '../data/adapters/types';
 import { FIXTURE_SCENARIOS } from '../data/adapters/types';
 import { createSyntheticAdapter } from '../data/adapters/synthetic/syntheticAdapter';
@@ -59,11 +59,11 @@ export function AppProvider({ children, adapter: injected, initialScenario, late
   const [reduceMotion, setReduceMotion] = useState(false);
   const [scenario, setScenario] = useState<FixtureScenario>(() => initialScenario ?? readStored('vt.scenario', FIXTURE_SCENARIOS, 'nominal'));
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const scenarioRef = useRef(scenario);
-  scenarioRef.current = scenario;
+  const synthetic = useMemo(() => createSyntheticAdapter({ latencyMs }), [latencyMs]);
+  useLayoutEffect(() => { synthetic.setScenario(scenario); }, [scenario, synthetic]);
   const toastId = useRef(0);
 
-  const adapter = useMemo(() => injected ?? createSyntheticAdapter({ latencyMs, getScenario: () => scenarioRef.current }), [injected, latencyMs]);
+  const adapter = injected ?? synthetic;
 
   useEffect(() => {
     const root = document.documentElement;
