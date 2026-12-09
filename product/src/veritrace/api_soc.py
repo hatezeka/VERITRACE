@@ -12,9 +12,10 @@ from veritrace_soc.events import MAX_PAYLOAD, RawRecord, SourceProfile
 from veritrace_soc.model import EvidenceRef
 
 from .errors import BadRequest, NotVisible, PayloadTooLarge
-from .soc_detection import detection_services
+from .soc_detection import detection_services, evaluate_rule_window
 from .soc_events import EVENT_ROWS, DurableEvents, event_record
 from .soc_gaps import DurableGaps, configuration_input, stream_configuration
+from .soc_alert_actions import alert_action, list_alerts
 from .soc_incidents import incident_action, list_incidents, open_incident, read_incident
 
 
@@ -183,6 +184,84 @@ async def incident_transition(request: Request):
     return api.J(projections.result("ok", projections.incident_view(record)))
 
 
+def _limit(request, default="50"):
+    raw = request.query_params.get("limit", default)
+    if not raw.isdecimal() or not 1 <= int(raw) <= 100:
+        raise BadRequest("limit must be between 1 and 100.")
+    return int(raw)
+
+
+async def rule_window(request: Request):
+    from . import api
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    if set(body) != {"start", "end"}:
+        raise BadRequest("Supply exactly start and end (RFC 3339).")
+    start, end = parse_rfc3339(body["start"]), parse_rfc3339(body["end"])
+    if start is None or end is None:
+        raise BadRequest("start and end must be RFC 3339 timestamps with an explicit offset.")
+    rule_id = require_id(request.path_params["id"], "rule_id")
+    result = await run_in_threadpool(evaluate_rule_window, api.svc(request).db, actor, rule_id,
+                                     request.path_params["version"], start, end, request.state.cid)
+    return api.J(projections.result("ok", result))
+
+
+async def alert_list(request: Request):
+    from . import api
+
+    actor = await api.principal(request)
+    q = request.query_params
+    cursor = api._uuid(q["cursor"]) if "cursor" in q else None
+    page = await run_in_threadpool(list_alerts, api.svc(request).db, actor, q.get("state"), _limit(request), cursor,
+                                   request.state.cid)
+    return api.J(projections.result("ok", {"entity": "ALERT_LIST", "items": page["items"]},
+                                    next_cursor=page["next_cursor"]))
+
+
+async def alert_transition(request: Request):
+    from . import api
+
+    actor = await api.principal(request)
+    identity = api._uuid(request.path_params["id"])
+    body = await api.json_body(request)
+    record = await run_in_threadpool(alert_action, api.svc(request).db, actor, identity,
+                                     request.path_params["action"], body, request.state.cid)
+    return api.J(projections.result("ok", projections.alert_view(record)))
+
+
+async def event_list(request: Request):
+    """PRB-CL-05: current event revisions of one source, keyset-paged by (receipt_time, event_id), tenant-scoped."""
+    from . import api, audit, permissions
+
+    principal = await api.principal(request)
+    authz.require(principal, "soc.event.read")
+    q = request.query_params
+    source = q.get("source_id")
+    if not source:
+        raise BadRequest("source_id is required.")
+    require_id(source, "source_id")
+    limit = _limit(request)
+    cursor = api._uuid(q["cursor"]) if "cursor" in q else None
+
+    def work():
+        with api.svc(request).db.tenant_tx(principal.tenant_id, isolation="REPEATABLE READ") as t:
+            rows = t.q(EVENT_ROWS + " WHERE e.source_id=$1 AND e.state='CURRENT' AND ($2::uuid IS NULL OR "
+                       "(e.receipt_time, e.event_id) > (SELECT c.receipt_time, c.event_id FROM vt.soc_event c "
+                       "WHERE c.event_id=$2 AND c.state='CURRENT' LIMIT 1)) "
+                       "ORDER BY e.receipt_time, e.event_id LIMIT $3", source, cursor, limit + 1)
+            items = [projections.event_view(event_record(r)) for r in rows[:limit]]
+            audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
+                         action="soc.event.list", resource_type="soc_event", resource_id="*", outcome="SUCCESS",
+                         correlation_id=request.state.cid, purpose="soc.event.read",
+                         policy_version=permissions.matrix_version(),
+                         detail={"source_id": source, "returned": len(items)})
+            nxt = items[-1]["event_id"] if len(rows) > limit else None
+            return projections.result("ok", {"entity": "EVENT_LIST", "items": items}, next_cursor=nxt)
+
+    return api.J(await run_in_threadpool(work))
+
+
 async def event_detail(request: Request):
     from . import api, audit, permissions
 
@@ -264,8 +343,11 @@ async def list_gaps(request: Request):
 
 ROUTES = [
     Route("/api/v1/soc/rules", prepare_rule, methods=["POST"]),
+    Route("/api/v1/soc/rules/{id}/versions/{version:int}/windows", rule_window, methods=["POST"]),
     Route("/api/v1/soc/rules/{id}/versions/{version:int}:{action}", transition_rule, methods=["POST"]),
     Route("/api/v1/soc/detections/{id}", detection_record, methods=["GET"]),
+    Route("/api/v1/soc/alerts", alert_list, methods=["GET"]),
+    Route("/api/v1/soc/alerts/{id}/actions/{action}", alert_transition, methods=["POST"]),
     Route("/api/v1/soc/alerts/{id}", alert_record, methods=["GET"]),
     Route("/api/v1/incidents", incident_create, methods=["POST"]),
     Route("/api/v1/incidents", incident_list, methods=["GET"]),
@@ -273,6 +355,7 @@ ROUTES = [
     Route("/api/v1/incidents/{id}", incident_record, methods=["GET"]),
     Route("/api/v1/soc/profiles", register_profile, methods=["POST"]),
     Route("/api/v1/soc/events:ingest", ingest_event, methods=["POST"]),
+    Route("/api/v1/soc/events", event_list, methods=["GET"]),
     Route("/api/v1/soc/events/{event_id}", event_detail),
     Route("/api/v1/soc/streams", configure_stream, methods=["POST"]),
     Route("/api/v1/soc/streams/{source}/{stream}/epochs", register_epoch, methods=["POST"]),

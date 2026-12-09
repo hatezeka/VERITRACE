@@ -43,7 +43,9 @@ def test_roundtrip_across_segment_boundaries(cipher, size):
     data = os.urandom(size)
     blob, out, declared = roundtrip(cipher, data)
     assert out == data and declared == size
-    assert blob.startswith(vc.MAGIC) and data[:64] not in blob[vc.HEADER_SIZE:] or size == 0
+    assert blob.startswith(vc.MAGIC)
+    if size >= 16:  # PRB-CL-07: a 1-byte plaintext can occur in random ciphertext by chance; test 16+ bytes only
+        assert data[:64] not in blob[vc.HEADER_SIZE:]
 
 
 def test_streaming_reads_return_the_same_bytes(cipher):

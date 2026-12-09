@@ -7,7 +7,7 @@ from veritrace_soc.common import digest, iso
 from veritrace_soc.model import Actor, EvidenceKind, EvidenceRef
 from veritrace_soc.store import StaleRevision
 
-from .errors import NotVisible
+from .errors import DependencyUnavailable, NotVisible
 from .soc_audit import SocAudit
 from .soc_events import EVENT_ROWS, event_record
 
@@ -39,11 +39,38 @@ class DetectionRepository:
             return t.scan(table, predicate)
 
 
+ALERT_SCAN_BOUND = 10_000
+WINDOW_EVENT_BOUND = 50_000
+
+
 class DetectionTransaction:
-    def __init__(self, tx, tenant):
-        self.tx, self.tenant = tx, tenant
+    def __init__(self, tx, tenant, *, event_window=None):
+        self.tx, self.tenant, self.event_window = tx, tenant, event_window
 
     def scan(self, table, predicate):
+        if table == "event":
+            # PRB-CL-06: window evaluation reads current events of one bounded window (index soc_event_window).
+            if self.event_window is None:
+                raise ValueError("Event scans require an evaluation window")
+            start, end = self.event_window
+            rows = self.tx.q(EVENT_ROWS + " WHERE e.state='CURRENT' AND e.effective_time >= $1 AND "
+                             "e.effective_time < $2 ORDER BY e.effective_time, e.event_id LIMIT $3",
+                             start, end, WINDOW_EVENT_BOUND + 1)
+            if len(rows) > WINDOW_EVENT_BOUND:
+                raise DependencyUnavailable("The window holds more events than one evaluation may read.",
+                                            detail={"reason": "WINDOW_EVENT_BOUND_EXCEEDED"})
+            return [r for r in (event_record(row) for row in rows) if predicate(r)]
+        if table == "source_profile":
+            rows = self.tx.q("SELECT profile, state FROM vt.soc_source_profile WHERE state='ACTIVE'")
+            return [r for r in ({"profile": row["profile"], "state": row["state"]} for row in rows) if predicate(r)]
+        if table == "alert":  # PRB-CL-02: bounded listing projection (no detection or history joins)
+            rows = self.tx.q(
+                "SELECT alert_id,rule_id,rule_version,family,state,severity,occurrences,first_seen,last_seen,"
+                "incident_id,revision FROM vt.soc_alert ORDER BY last_seen, alert_id LIMIT $1", ALERT_SCAN_BOUND)
+            out = [{**r, "alert_id": str(r["alert_id"]), "first_seen": iso(r["first_seen"]),
+                    "last_seen": iso(r["last_seen"]),
+                    "incident_id": str(r["incident_id"]) if r["incident_id"] else None} for r in rows]
+            return [r for r in out if predicate(r)]
         if table != "rule":
             raise ValueError("Unsupported detection scan")
         return [rule_record(row) for row in self.tx.q("SELECT * FROM vt.soc_rule") if predicate(row)]
@@ -161,11 +188,15 @@ class DetectionTransaction:
             entity = "RULE"
         elif table == "alert":
             old = self.require(table, key)
+            # PRB-CL-01: persist the SM-08 lifecycle fields too. Before, only correlation fields were written, so a
+            # triaged, escalated or closed alert kept state OPEN while its history recorded the transition.
             changed = self.tx.run(
                 "UPDATE vt.soc_alert SET severity=$2,severity_basis=$3,uncertainty=$4,occurrences=$5,first_seen=$6,"
-                "last_seen=$7,revision=revision+1 WHERE alert_id=$1 AND revision=$8",
+                "last_seen=$7,state=$9,triage=$10,disposition=$11,incident_id=$12,revision=revision+1 "
+                "WHERE alert_id=$1 AND revision=$8",
                 key, record["severity"], record["severity_basis"], record["uncertainty"], record["occurrences"],
-                record["first_seen"], record["last_seen"], expected_revision,
+                record["first_seen"], record["last_seen"], expected_revision, record["state"], record.get("triage"),
+                record.get("disposition"), record.get("incident_id"),
             )
             entity = "ALERT"
         else:
@@ -174,6 +205,9 @@ class DetectionTransaction:
             raise StaleRevision(detail={"reason": "STALE_REVISION"})
         if table == "alert":
             self._attachments(key, record)
+            if record.get("incident_id") and record.get("incident_id") != old.get("incident_id"):
+                self.tx.run("INSERT INTO vt.soc_incident_alert (tenant_id,incident_id,alert_id) VALUES ($1,$2,$3) "
+                            "ON CONFLICT DO NOTHING", self.tenant, record["incident_id"], key)
         for index, entry in enumerate(record["history"][len(old["history"]):], len(old["history"]) + 1):
             self._history(entity, key, index, entry)
         return self.require(table, key)
@@ -196,14 +230,30 @@ class DetectionTransaction:
         )
 
 
-def detection_services(t, tenant, correlation_id, *, writing=False):
+def _engine_h_coverage(t, tenant):
+    """Coverage from the verified Engine H replay (soc_gaps); None when no stream is configured, so the
+    detector reports NOT_OBSERVABLE and never turns missing coverage into a negative."""
+    from .soc_gaps import GapJournal
+
+    if not t.one("SELECT 1 AS configured FROM vt.soc_stream LIMIT 1"):
+        return None
+    boundary = GapJournal(t, tenant).boundary
+    return None if boundary is None else boundary.coverage
+
+
+def detection_services(t, tenant, correlation_id, *, writing=False, event_window=None):
     if writing:
         t.run("SELECT pg_advisory_xact_lock(hashtextextended('soc-detection:' || $1::text, 0))", tenant)
-    repo = DetectionRepository(DetectionTransaction(t, tenant))
+    repo = DetectionRepository(DetectionTransaction(t, tenant, event_window=event_window))
     audit = SocAudit(t)
-    rules, alert_service = detection.RuleService(repo, audit), alerts.AlertService(repo, audit)
+    # PRB-CL-04: escalation needs a tenant-scoped incident lookup; without it every escalation was NotVisible.
+    exists = lambda actor, incident_id: t.one(  # noqa: E731
+        "SELECT 1 AS ok FROM vt.soc_incident WHERE incident_id=$1", incident_id) is not None
+    rules = detection.RuleService(repo, audit)
+    alert_service = alerts.AlertService(repo, audit, incident_exists=exists)
     detector = detection.DetectionService(
-        repo, audit, rules, on_detection=lambda actor, record: alert_service.correlate(
+        repo, audit, rules, coverage=_engine_h_coverage(t, tenant) if event_window else None,
+        on_detection=lambda actor, record: alert_service.correlate(
             actor, record, correlation_id=correlation_id,
         ),
     )
@@ -230,3 +280,20 @@ def evaluate_claimed_event(db, job, worker_id, system_principal, correlation_id)
         if t.one(alive, *fence) is None:
             raise RuntimeError("SOC evaluation lease expired before completion")
         return "COMPLETED", None
+
+
+def evaluate_rule_window(db, actor, rule_id, version, start, end, correlation_id):
+    """PRB-CL-06: run one aggregate rule over [start, end) on durable events, in one writing transaction."""
+    with db.tenant_tx(actor.tenant_id) as t:
+        _rules, detector, _alerts = detection_services(t, actor.tenant_id, correlation_id, writing=True,
+                                                       event_window=(start, end))
+        out = detector.evaluate_window(actor, rule_id, version, start, end, correlation_id=correlation_id)
+    return {
+        "entity": "WINDOW_EVALUATION", "rule": out["rule"], "window": out["window"], "groups": out["groups"],
+        "window_without_groups": out["window_without_groups"], "coverage": out["coverage"],
+        "unknown_inputs": out["unknown_inputs"],
+        "detections": [{"detection_id": d["detection_id"], "outcome": d["outcome"], "count": d.get("count"),
+                        "threshold": d.get("threshold")} for d in out["detections"]],
+        "alerts": [{"outcome": a["outcome"], "alert_id": a["alert"]["alert_id"], "state": a["alert"]["state"],
+                    "occurrences": a["alert"]["occurrences"]} for a in out["alerts"]],
+    }
