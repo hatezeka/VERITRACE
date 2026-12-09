@@ -1,0 +1,9 @@
+# PRB-CL-24 isolated on integration@807cd4a (branch feature/veritrace-p18-post-c0)
+Changed product files (diff vs 807cd4a contains only the P18 correction; their 807cd4a versions equal the pre-P18 Cloud versions):
+  product/src/vt_mec06/vault_crypt.py, product/src/veritrace/storage.py, product/src/vt_mec06/vault_io.py
+  product/tests/test_p18_staging_plaintext.py (new, 6 tests)
+Full product suite, plaintext vault profile: 613 passed in 201.11s (0:03:21)
+Full product suite, VT_TEST_VAULT_ENCRYPTION=1: 613 passed in 202.39s (0:03:22)
+  (607 cumulative tests + 6 P18 tests; veritrace_upgrade was dropped before each run because PRB-CL-23 is not on this branch)
+Codex reproduction docs/evidence/C0_LOCAL_VALIDATION/p18_staging_observation.py: 1 failed (no plaintext observable at its first read)
+F04 companion suite: 40 passed, 4 failed (the same 4 as on 807cd4a without this change; PRB-CL-25)

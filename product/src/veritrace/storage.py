@@ -46,6 +46,7 @@ class Staged:
     path: Path
     sha256: bytes
     size: int
+    sealed: "vault_crypt.StagingKey | None" = None  # P18: in-memory key of a sealed staging file
 
 
 class StagingWriter:
@@ -58,6 +59,8 @@ class StagingWriter:
         # F04-VLT-02: created exclusively with mode 0600 (no umask window, never through a symlink).
         fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
         self._fh = os.fdopen(fd, "wb")
+        # PRB-CL-24 (P18): with a vault key active, staging holds only a per-upload sealed stream.
+        self._sealer = vault_crypt.StagingSealer(self._fh) if vault_crypt.active() is not None else None
         self._h = hashlib.sha256()
         self.size = 0
 
@@ -67,15 +70,18 @@ class StagingWriter:
             self.abort()
             raise PayloadTooLarge(detail={"max_bytes": self.max_bytes})
         self._h.update(chunk)
-        self._fh.write(chunk)
+        (self._sealer or self._fh).write(chunk)
 
     def finish(self) -> Staged:
+        key = self._sealer.finish() if self._sealer is not None else None
         self._fh.flush()
         os.fsync(self._fh.fileno())
         self._fh.close()
-        return Staged(self.path, self._h.digest(), self.size)
+        return Staged(self.path, self._h.digest(), self.size, key)
 
     def abort(self) -> None:
+        if self._sealer is not None:
+            self._sealer.discard()
         if not self._fh.closed:
             self._fh.close()
         self.path.unlink(missing_ok=True)
@@ -153,13 +159,18 @@ class ObjectStore:
         dest = self._object_path(tenant_id, sha_hex)
         dest.parent.mkdir(parents=True, exist_ok=True)
         source = staged.path
-        if vault_crypt.active() is not None:
-            # SC-06: link an encrypted rendering bound to the destination path, never the plaintext staging file.
+        if vault_crypt.active() is not None or staged.sealed is not None:
+            # SC-06: link a rendering bound to the destination path, never the staging file itself. A sealed
+            # staging stream (P18) is decrypted in memory, segment by segment, and re-encrypted for the destination.
             source = staged.path.with_name(staged.path.name + ".enc")
             sdir = os.open(staged.path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
             try:
-                with _open_regular(self.root, staged.path) as plain:
+                with _open_regular(self.root, staged.path) as raw:
+                    plain = staged.sealed.reader(raw) if staged.sealed is not None else raw
                     vault_io.write_object(sdir, source.name, plain, staged.size, dest.relative_to(self.root).parts)
+            except BaseException:
+                source.unlink(missing_ok=True)  # an interrupted rendering never stays beside the staging file
+                raise
             finally:
                 os.close(sdir)
         try:
