@@ -1,9 +1,18 @@
 {
   "source_branch": "feature/veritrace-cloud-phases",
-  "head": "a2a818063595042489904d253d10a579aa0fdcf9",
+  "head": "08289eceeef11d94b2dcc98aec14990b547f7c25",
   "integration_base": "807cd4a1d1b17bf7e47435aa7905becbf0952134",
-  "merge_check": "clean (integration@807cd4a merged into the Cloud branch in 095867c)",
+  "first_handoff_head": "351bb431067cb1ea4abe450d185c4e8939570d97",
   "commits": [
+    "08289ec P27 CTI browsing and search (PRB-CL-28); audit appends outside REPEATABLE READ snapshots (PRB-CL-29)",
+    "1370234 P25: reproducible event list cursor and the M13 coverage-labelled event query (PRB-CL-27)",
+    "043582f P27->P25: relevant intelligence matches raise CONTEXT alerts; restricted matches are withheld (PRB-CL-26)",
+    "36c7fc2 Handoff: point the Codex prompt to the isolated P18 branch (b03e20b)",
+    "35e43dd Report figures pending the final candidate; F05 run E case/control accounting reconciled",
+    "9859e04 Handoff: Codex phase-completion prompt grounded in the verified branch state",
+    "351bb43 P39/P40: report, submission status and README updated with verified figures and open items",
+    "d214332 F05 run E on the Cloud phase branch: 1,457 cases, 1,442 PASS, 0 FAIL; SC-20 FAIL from C0 (PRB-CL-25)",
+    "5cb6b0d Handoff: exact inventory of the Cloud phase branch for the cumulative integration owner",
     "a2a8180 P18: seal upload staging with a per-upload in-memory key while the vault key is active (PRB-CL-24)",
     "d11fb00 C0: make the migration-ledger upgrade test independent of cluster state (PRB-CL-23)",
     "a5876af P26: EXP-05 sensitivity results and independent-evaluation requirements (PRB-CL-22)",
@@ -20,8 +29,11 @@
   "migrations_added": [],
   "routes_added": [
     "GET /api/v1/cti/collections/{collection}/audience-grants",
+    "GET /api/v1/cti/collections/{collection}/objects",
+    "GET /api/v1/cti/collections/{collection}/objects/{stix}/versions",
     "GET /api/v1/cti/matches",
     "GET /api/v1/cti/matches/{id}",
+    "GET /api/v1/cti/observables",
     "GET /api/v1/soc/alerts",
     "GET /api/v1/soc/events",
     "POST /api/v1/bcbcti/status-tracking",
@@ -32,10 +44,31 @@
     "POST /api/v1/cti/objects/{key}/correlations",
     "POST /api/v1/incidents/{id}/handoffs/{handoff}/custody-proposals",
     "POST /api/v1/soc/alerts/{id}/actions/{action}",
+    "POST /api/v1/soc/events:query",
     "POST /api/v1/soc/rules/{id}/versions/{version:int}/windows"
   ],
   "routes_removed": [],
   "files": [
+    {
+      "status": "M",
+      "path": "README.md",
+      "sha256": "c50ebba6a7c5a8c8af668399e07edf65603c2c397b535fd89c8f360e06b2e264"
+    },
+    {
+      "status": "M",
+      "path": "docs/competition/SUBMISSION_STATUS.md",
+      "sha256": "2b6e5a7640927cb51fec3cdd74bd34504ce6b42a3a89c380482cec1943557149"
+    },
+    {
+      "status": "M",
+      "path": "docs/competition/report/VERITRACE_PoC_Report.docx",
+      "sha256": "2327bb0e3fe10f9c8d89d6c9c6f57fbf8f45fc0bae13c6b15e9d3a98be986bab"
+    },
+    {
+      "status": "M",
+      "path": "docs/competition/report/content.py",
+      "sha256": "fcedc6fa34706f961285202b41245fa8ebaf53bec295499860edfb0973e5bcaf"
+    },
     {
       "status": "A",
       "path": "docs/evidence/CLOUD_PHASES/C0/SHA256SUMS",
@@ -74,7 +107,7 @@
     {
       "status": "A",
       "path": "docs/evidence/CLOUD_PHASES/P25/SHA256SUMS",
-      "sha256": "278b51bcca9edc180941eea9fc3ca036f328146a01a153d949396b10c3b2f171"
+      "sha256": "894ead9ceff8711fd04e6f99f7c464ab3c14ffd3dbc1bf1dc7319112c39e1928"
     },
     {
       "status": "A",
@@ -88,6 +121,16 @@
     },
     {
       "status": "A",
+      "path": "docs/evidence/CLOUD_PHASES/P25/after_prb_cl_27.txt",
+      "sha256": "c81c9729ea16450de4ee3491fd2db4327c6c69443f124c84e43d57b4098e3b7c"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/CLOUD_PHASES/P25/after_prb_cl_29.txt",
+      "sha256": "7d9a46baa5b9aab3754404f44115f5277585294eb75e83503b184109c9b510d4"
+    },
+    {
+      "status": "A",
       "path": "docs/evidence/CLOUD_PHASES/P25/before.txt",
       "sha256": "917089ea67b0665b37cc03b23cabe4ca9db42e84907aea81e8aab5c98703fd2f"
     },
@@ -95,6 +138,16 @@
       "status": "A",
       "path": "docs/evidence/CLOUD_PHASES/P25/before_prb_cl_19_20.txt",
       "sha256": "1e3bb403ee027dddbe7a601fce07e8f7af0ef13646fbf8e83734d172922f086c"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/CLOUD_PHASES/P25/before_prb_cl_27.txt",
+      "sha256": "b1c68b725a2ab1f9bf5a9cc90ff028668adc2b77c6523282373681008a1e0ddf"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/CLOUD_PHASES/P25/before_prb_cl_29.txt",
+      "sha256": "474dcf61620c7dc3f27d9177bc38b482ee2d796c671c2eae69593f00398b87ea"
     },
     {
       "status": "A",
@@ -124,7 +177,7 @@
     {
       "status": "A",
       "path": "docs/evidence/CLOUD_PHASES/P27/SHA256SUMS",
-      "sha256": "3f5445f4f944da71fc5492df5d1d54faea5de9e04d0f51103f835581bb77d002"
+      "sha256": "5f51524be685f3dce87aec6c75a757fd5c7abc79b8e35fb4af4a7ace8af13874"
     },
     {
       "status": "A",
@@ -138,6 +191,16 @@
     },
     {
       "status": "A",
+      "path": "docs/evidence/CLOUD_PHASES/P27/after_prb_cl_26.txt",
+      "sha256": "d55bbee9a5c63484ed9c5a706dac0af423d723f007772f016a750ef5b641b981"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/CLOUD_PHASES/P27/after_prb_cl_28.txt",
+      "sha256": "362cbf76ee6ea9225f5b6c260ae57c8d6ba55bb848bf63004050fd809aac8c77"
+    },
+    {
+      "status": "A",
       "path": "docs/evidence/CLOUD_PHASES/P27/before.txt",
       "sha256": "b772f9f18c87004db20574828bf7c3b5405de5ab4b1d120234137d67df2cb579"
     },
@@ -145,6 +208,16 @@
       "status": "A",
       "path": "docs/evidence/CLOUD_PHASES/P27/before_prb_cl_16_18.txt",
       "sha256": "75369b74c2e80b9aee1e385aa17bbfce9e0689f4ab2fee3420a286635a02adc3"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/CLOUD_PHASES/P27/before_prb_cl_26.txt",
+      "sha256": "0887d6d6bb7c8de5a25dbc8c48ba6880579d763d8be57f85ae7a2c9195909672"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/CLOUD_PHASES/P27/before_prb_cl_28.txt",
+      "sha256": "e77b458e6939c7da9f8a7d9ad7c47e3bf85cb003229f75aed5876933e8d93dbd"
     },
     {
       "status": "A",
@@ -173,13 +246,83 @@
     },
     {
       "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d/SHA256SUMS",
+      "sha256": "c6eaa97a3e4b194da59c0fbaa9057ef3620c23963d13102b53fa0fc332eef549"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d/candidate-freeze-manifest.json",
+      "sha256": "cc9526875eb703981fd3420a093a5a83a1e7dc954f6cf5074ebaa3f56535b7ef"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d/cases.jsonl",
+      "sha256": "df8acb5a7ae9f4a896c1c375ab57e9e9e5749f15910be7077275eced8cd9f975"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d/f04-suite.json",
+      "sha256": "c37d0ac68682a524697e95833ce9b759a24c9d08bc8b32e6fa022954a4d85b8a"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d/performance.json",
+      "sha256": "4329ab4d45edf78852e846486e69cc95310557c2f330ac5d523b652d8d52b3dd"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d/recovery.json",
+      "sha256": "903a944a2728c2b8d040c50fbb4e9a1ab582daa21b6756e93fbfb7c9c9b7a17c"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d/run-log.json",
+      "sha256": "e49f355bc15350901f7069a1a651142cb92ff225a6de53a48852f873fe41ac08"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d/security-probes.json",
+      "sha256": "976dd220710ff998295041d432748cd9051973dafead09644fb56633f1daa8e0"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E-cloud-5cb6b0d/summary.json",
+      "sha256": "cd9922f738121ea97e32004d98b461b2768ab946b8b0e6386e5086cddf1c9258"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/E_ACCOUNTING_RECONCILIATION.json",
+      "sha256": "551599aa234077d6fa912ab4e1161c89b8c9dc4ff85af7d36484da1d3e870c3e"
+    },
+    {
+      "status": "M",
+      "path": "docs/evidence/F05_INTEGRATED_RUN/README.md",
+      "sha256": "3bb886fd6d8f3155b6626a919b788f7f384c50f907898dc30bdd07625760fa5a"
+    },
+    {
+      "status": "A",
+      "path": "docs/handoff/CLOUD_PHASES_INTEGRATION_INVENTORY.json",
+      "sha256": "4b33fe11b45dcde69d7f558c3005b61e29c7d851323abca63b5cdd20de0922f4"
+    },
+    {
+      "status": "A",
+      "path": "docs/handoff/CLOUD_PHASES_INTEGRATION_INVENTORY.md",
+      "sha256": "62bfd1090bf2ccdb3695e64a94f1de470c06f2072a03607446b2ef9cdf4d7b91"
+    },
+    {
+      "status": "A",
+      "path": "docs/handoff/CODEX_PHASE_COMPLETION_PROMPT.md",
+      "sha256": "5ed5c5ed82993e20ad95307c4efaf0d29570cc8ea099c006979f694918b40e7b"
+    },
+    {
+      "status": "A",
       "path": "docs/handoff/CODEX_TLP_RED_CONTRACT_PROPOSAL.md",
       "sha256": "d5e2ee78e5fa7043935da9f39763149085c66664b3b4f5fdfb49054b084b0599"
     },
     {
       "status": "A",
       "path": "docs/problems/CLOUD_PROBLEM_REGISTER.json",
-      "sha256": "be87c83b3d676db8377530f4ec13a6e99cfa318a51f5da54b6d92d99edb4115f"
+      "sha256": "d5464031c8b11f9369d335fc8d3092affe6e4f3583fd11614d8049e492b41835"
     },
     {
       "status": "A",
@@ -274,12 +417,17 @@
     {
       "status": "M",
       "path": "product/src/veritrace/api_cti.py",
-      "sha256": "c1b1eb372dd63c2536d783f4304a5c069d583ae1e84c5a3fada0596075d6991c"
+      "sha256": "228f2e5716390d038164aaeba90250aa1f1eedba54a8d801914db512a5e41724"
     },
     {
       "status": "M",
       "path": "product/src/veritrace/api_soc.py",
-      "sha256": "a882b6b110132c60aa462c37eeefd5ef70541adb7451173ca68b07c6baba4024"
+      "sha256": "856f3f7918aa248d3e76bea5d22d561b384bdd32db19e433ce75fc973d7c86cb"
+    },
+    {
+      "status": "M",
+      "path": "product/src/veritrace/audit.py",
+      "sha256": "c1652e46760fbf3df1f80136836c0da2664524a57207aa58e41a385152f636e3"
     },
     {
       "status": "A",
@@ -294,12 +442,17 @@
     {
       "status": "A",
       "path": "product/src/veritrace/cti_access.py",
-      "sha256": "bee6281d67c4374a0a48177b3a704f15d75002dfbfcbc2a9990794d87f04a8e3"
+      "sha256": "2cc1b9fbed638ea29a45969058f8d36abb01a75ccad3e8ada6665ebfb8cb5bdf"
+    },
+    {
+      "status": "A",
+      "path": "product/src/veritrace/cti_browse.py",
+      "sha256": "9e1282d0b7c812244b31c318640a9bf04e72e2e95a500e09c85b5fb3db199559"
     },
     {
       "status": "A",
       "path": "product/src/veritrace/cti_matching.py",
-      "sha256": "5f587081bf26601d8ef61e0d7df2d2e584b2ff9caf947dc5d954b60628f7f19e"
+      "sha256": "51577377c1192387422cf94993c6ca058cfa57da601aa5662522a302333ecfdf"
     },
     {
       "status": "M",
@@ -309,7 +462,12 @@
     {
       "status": "A",
       "path": "product/src/veritrace/soc_alert_actions.py",
-      "sha256": "1ce54e71a3f13b957a80fad9c6c1dc663c607a4b9ade20a65c1dd1da1a4ae4f2"
+      "sha256": "fe94f97650ecbdd5a13f8128f5fd01f035af502d60b1dc1d22279a5553fca21b"
+    },
+    {
+      "status": "M",
+      "path": "product/src/veritrace/soc_audit.py",
+      "sha256": "dbfc1dc70192f40ef841f3ab7cd3efcd4a99faf0b2f08029032abd10f3f5c72f"
     },
     {
       "status": "M",
@@ -319,7 +477,7 @@
     {
       "status": "M",
       "path": "product/src/veritrace/soc_incidents.py",
-      "sha256": "631eb9ae6bbbb0142adb447daed54f1941985ff7a580f2544a26b69be78e6565"
+      "sha256": "7901d229d5205fe24ea081a003bec371471d2a6cce38320293832330eaf72f8d"
     },
     {
       "status": "M",
@@ -347,6 +505,11 @@
       "sha256": "b0da15d437e765fef217212bf13aedca4ba1ce231e9e7b6e3a04dd0fe3e4b4e9"
     },
     {
+      "status": "A",
+      "path": "product/tests/test_audit_isolation.py",
+      "sha256": "74e02050c309bdc8eb2d9f7cd76c7508d8ad70d296911e70af680703098973e7"
+    },
+    {
       "status": "M",
       "path": "product/tests/test_c0_migrations.py",
       "sha256": "3dc82556cdce3da70a6c89337e4cfc7adcf9c87f7577152d80a2f3a890146d3c"
@@ -358,6 +521,11 @@
     },
     {
       "status": "A",
+      "path": "product/tests/test_cloud_p25_event_query.py",
+      "sha256": "f8acd8884b111171ebed1c8f7b89c1e0ca53e41837d930ee6a278416f78cc1fb"
+    },
+    {
+      "status": "A",
       "path": "product/tests/test_cloud_p25_handoff.py",
       "sha256": "44b79cf471166542d7e2199e30efa2381b0f65167bf088437be771158265f102"
     },
@@ -365,6 +533,16 @@
       "status": "A",
       "path": "product/tests/test_cloud_p25_windows.py",
       "sha256": "5c8839a8ccfcc342287144fb17b54bc65dd45b8420bc4d589ee03729b940340e"
+    },
+    {
+      "status": "A",
+      "path": "product/tests/test_cloud_p27_context_alerts.py",
+      "sha256": "e9fba3be3bac2aee7e07273f5085c33ecef11a3ae1ba3aa139ba8924caf6ed71"
+    },
+    {
+      "status": "A",
+      "path": "product/tests/test_cloud_p27_cti_browse.py",
+      "sha256": "91e30c69c5ddb3bcf02d8f9bcdde946b8366d313613bce31fd9b8c4e4d030861"
     },
     {
       "status": "A",
@@ -407,5 +585,5 @@
       "sha256": "754b6a497a38fb833f015e1d9949e2d7a13cad3212789d92b40103ec23235f4b"
     }
   ],
-  "problem_register": "docs/problems/CLOUD_PROBLEM_REGISTER.json (PRB-CL-01..25)"
+  "problem_register": "docs/problems/CLOUD_PROBLEM_REGISTER.json (PRB-CL-01..29)"
 }
