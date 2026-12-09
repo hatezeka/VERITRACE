@@ -71,9 +71,10 @@ class Services:
         vault_crypt.configure(vault_crypt.VaultCipher.from_file(s.vault_key_file) if s.vault_key_file else None)
         self.store = ObjectStore(s.data_dir)
         from .quota import ApiQuota
-        self.api_quota = ApiQuota(s.api_quota_per_minute, s.api_quota_burst) if s.api_quota_per_minute else None
-        self.keyring = Keyring(s.data_dir)
         self.admission = AdmissionStore()
+        self.api_quota = (ApiQuota(self.db, self.admission, s.api_quota_per_minute, s.api_quota_burst)
+                          if s.api_quota_per_minute else None)
+        self.keyring = Keyring(s.data_dir)
         self.ml_inputs = VaultMLInputs(self.db, self.store, max_bytes=s.max_evidence_bytes)
         self.ml_execution = None
         if s.ai_admission_worker_user and s.ai_admission_worker_password:
@@ -113,7 +114,7 @@ class Envelope(BaseHTTPMiddleware):
                 return J({"error": {"code": "BAD_HOST", "message": "Host not permitted.", "correlation_id": cid}},
                          status_code=421)
             try:
-                limited = _over_quota(request)
+                limited = await run_in_threadpool(_over_quota, request)
                 response = await call_next(request) if limited is None else limited
             except VeritraceError as e:
                 response = _error_response(e, cid)

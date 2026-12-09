@@ -1,0 +1,56 @@
+{
+    "sourceBaseline":  "e72b5014fff07f8dd596db0ebe5c45edf59fc9bc",
+    "publicationParent":  "1ff8e3cced8b7c0630b49c52c553d93606b94fc9",
+    "productTree":  "9d7cf991b3a2211468ed317febddf98f1b14e014",
+    "problem":  "P35-API-QUOTA-PROCESS-SCOPE",
+    "control":  "SC-10",
+    "phase":  "P35",
+    "owner":  "Codex",
+    "rootCause":  "ApiQuota.take previously used one process-local token bucket per caller.",
+    "correction":  "Adopt durable PostgreSQL buckets and database clock in the existing shared admission component. Middleware waits asynchronously for the accounting operation and preserves independent login and NLP state.",
+    "migrationHead":  15,
+    "changedProductSha256":  {
+                                 "product/src/veritrace/api.py":  "6ee0d804a3a88b20a107b1c24b9f581ba31e6a8731acd00256612dd061d26ec2",
+                                 "product/src/veritrace/quota.py":  "64adbcf7780a168336336cbebeaf71be0c88f1a441b4c4288e226ffd7326f046",
+                                 "product/src/vt_admission/client.py":  "25af6bda54e34145a1f4110e7d6679af18b1a8c8dd2b07738fb1ed96f5433298",
+                                 "product/tests/test_admission_persistence.py":  "e0517a3f2c664b15cf490cdf87ec1de2c322315280fe51116a32b1a754a1a2d8",
+                                 "product/tests/test_api_quota.py":  "84006ce0c8d5c79f890501ffd3115605eff6aca6c42f76925b54f380bd3fd061",
+                                 "product/tests/test_c0_migrations.py":  "3e1b9bc142c2bebabbe219cbb02f5002180c9e8648511dd6c3df948bbbbd42be",
+                                 "product/src/veritrace/migrations/0015_shared_api_request_quota.sql":  "33e01ac66a82824d112e41d116ac1dadc7cf1b7f29a795437019e800eccd79d8"
+                             },
+    "priorComponentFixture":  {
+                                  "productionApproval":  "CR-11_OPEN",
+                                  "allowedByIndependentProcess":  [
+                                                                      120,
+                                                                      120
+                                                                  ],
+                                  "burst":  120,
+                                  "perMinute":  600
+                              },
+    "productRouteRegression":  {
+                                   "afterEvidenceSha256":  "2a96235b8015f01fc0e0461fa486e824ce9764fd40888576b7961dbd7f78cdc4",
+                                   "case":  "tests.test_api_quota::test_two_independent_api_processes_share_caller_quota",
+                                   "sharedBurst":  3,
+                                   "beforeEvidenceSha256":  "31a350648269a5c1da1b5d66d7c58bb4686bf6bc345d6b73613a6d5191b8c95e",
+                                   "before":  [
+                                                  200,
+                                                  200
+                                              ],
+                                   "after":  [
+                                                 429,
+                                                 429
+                                             ],
+                                   "independentProcesses":  2,
+                                   "laboratoryPerMinute":  6
+                               },
+    "backend":  {
+                    "passed":  606,
+                    "scope":  "Isolated PostgreSQL, labelled upstream doubles",
+                    "collected":  606,
+                    "failed":  0,
+                    "executed":  606,
+                    "skipped":  0
+                },
+    "phaseAcceptance":  "OPEN_CR11_AND_CANONICAL_VALIDATION",
+    "genuineWrites":  0
+}

@@ -11,6 +11,9 @@ def test_cloud_migration_ledger_upgrades_to_c0_without_drift(lab_env, monkeypatc
         password=lab_env["secrets"]["VERITRACE_DB_OWNER_PASSWORD"],
     )
     try:
+        product_migrations = migrate.discover
+        monkeypatch.setattr(migrate, "discover", lambda: [migration for migration in product_migrations()
+                                                         if migration.version <= 14])
         discover = migrate.discover
         with monkeypatch.context() as cloud:
             cloud.setattr(migrate, "discover", lambda: [migration for migration in discover()

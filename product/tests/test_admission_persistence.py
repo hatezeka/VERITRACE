@@ -58,7 +58,9 @@ def test_admission_routine_role_grants_match_published_boundaries(lab_env):
     ).dicts()
     assert routines
     assert all(row["owner"] == "veritrace_definer" and not row["public_execute"] for row in routines)
-    assert {row["name"] for row in routines if row["app_execute"]} == {"submit", "cancel", "status", "tenant_usage"}
+    assert {row["name"] for row in routines if row["app_execute"]} == {
+        "submit", "cancel", "status", "tenant_usage", "take_request",
+    }
     assert {row["name"] for row in routines if row["worker_execute"]} == {
         "lease", "heartbeat", "complete", "reap", "confirm_terminated",
     }
