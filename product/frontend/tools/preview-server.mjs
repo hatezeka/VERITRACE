@@ -14,11 +14,12 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const argv = process.argv.slice(2);
 const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const PORT = Number(opt('--port', '4173'));
-const DIST = path.resolve(opt('--dist', path.join(path.dirname(new URL(import.meta.url).pathname), '../dist')));
+const DIST = path.resolve(opt('--dist', fileURLToPath(new URL('../dist', import.meta.url))));
 const API = new URL(opt('--api', 'http://127.0.0.1:8780'));
 const ROOT_ENTRY = opt('--root', 'live') === 'fixture' ? 'fixture.html' : 'index.html';
 if (API.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(API.hostname)) {

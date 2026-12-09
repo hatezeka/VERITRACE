@@ -7,14 +7,14 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: /live-console|live-perf|live-a11y|mec05-console/,
+  testIgnore: /live-console|live-perf|live-a11y|live-incidents|mec05-console/,
   fullyParallel: true,
   workers: 2,
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'off',
-
+    launchOptions: { executablePath: process.env.F03_CHROME },
   },
   // F03: "/" is now the live console; the A01–A04 reference suite runs against fixture.html served at "/"
   // by the dependency-free preview server (same headers as the product, including the strict CSP).
