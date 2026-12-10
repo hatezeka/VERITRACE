@@ -1,7 +1,7 @@
 # F04 companion suite v1.1
 
 **Base:** F04 v1.0 publication `8dd8114a4f86de2c3372a22775e127b529de1d2e` (`feature/veritrace-security-hardening`)
-**Approved by:** Hata Zeka, project owner, in the VS Code completion assignment of 10 December 2026, owner authorization item 6. The approval reads: "I approve F04 v1.1: the two throttle tests are updated to the shared database login accounting. v1.0 results stay published unchanged, and both v1.0 and v1.1 results are reported."
+**Approved by:** the project owner, in the owner-authorization section of the VS Code completion assignment (December 2026). The approval reads: "I approve F04 v1.1: the two throttle tests are updated to the shared database login accounting. v1.0 results stay published unchanged, and both v1.0 and v1.1 results are reported."
 
 ## Why
 
