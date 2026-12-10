@@ -5,12 +5,13 @@ PROJECT = "VERITRACE — independently verifiable security evidence"
 
 IDENTITY = {
     "Challenge": "3 Cybersecurity",
-    "Team or applicant": "[[Team name, or applicant name if applying alone]]",
-    "Members and roles": "[[Name (role), name (role) …]]",
-    "Contact email": "[[one contact address]]",
-    "Code repository": "https://github.com/hatezeka/VERITRACE — branch feature/veritrace-competition-finalization "
-                       "[[tag after the final run]]. Private: Compellio access [[granted on date]].",
-    "Demo video": "[[URL of the 2-minute video]]",
+    "Team or applicant": "[[OWNER: team name, or applicant name if applying alone]]",
+    "Members and roles": "[[OWNER: name (role), name (role) …]]",
+    "Contact email": "[[OWNER: one contact address]]",
+    "Code repository": "https://github.com/hatezeka/VERITRACE — tag veritrace-challenge3-submission on branch "
+                       "integration/veritrace-total-remediation; reviewer guide REVIEWERS.md. "
+                       "[[OWNER: visibility, and the date Compellio was given access]]",
+    "Demo video": "[[OWNER: URL of the 2-minute video]]",
 }
 
 S1 = [
@@ -53,20 +54,25 @@ S1 = [
           "showed current and historical versions."),
     ("b", "**Genuine BCBCTI:** a STIX indicator became a TAR anchored on the chain; versions 1–3 and duplicate "
           "suppression exercised; the TAR, manifest and artifact verified independently."),
-    ("b", "**Product workflow on the genuine Registry:** [[TAR ID, version, block and transaction from "
-          "docs/evidence/COMPETITION_GENUINE; delete this bullet if that run is not done]]"),
-    ("b", "**Integrated build:** 589/589 automated tests and 42/42 end-to-end steps against a labelled Registry test "
-          "double; an independent evaluation harness ran [[F05_CASES]] sealed black-box, scientific and security "
-          "cases with [[F05_PASS]] passing and none failing; the rest need genuine services or human adjudicators "
-          "(docs/evidence/F05_INTEGRATED_RUN)."),
+    ("b", "**Product workflow on the genuine Registry:** on the submission tag, the 34-step product workflow ran "
+          "against the pinned Compellio Registry (DCAP.Web 341ddd7a) and a local Anvil chain with no failure. It "
+          "created TAR urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3, version 1, in block 1 "
+          "(transaction 0x732ac80b…0416f), and the standalone verifier returned VERIFIED "
+          "(docs/evidence/COMPETITION_GENUINE)."),
+    ("b", "**Integrated build:** on the submission tag, 681/681 automated tests pass with vault encryption off and "
+          "on, and 42/42 end-to-end steps pass against a labelled Registry test double. On an earlier integration "
+          "candidate, a separately written evaluation harness ran [[F05_CASES]] sealed black-box, scientific and "
+          "security cases with [[F05_PASS]] passing and none failing; the rest need genuine services, approved "
+          "policies or human adjudicators (docs/evidence/F05_INTEGRATED_RUN)."),
     ("h", "Partial or planned"),
     ("p", "Laboratory deployment with synthetic data on a local chain. Not yet done: production key management "
           "(laboratory keys only; custody records are not yet signed), SOC event and alert views in the console, the "
           "ML/NLP/LLM research prototypes inside the product, BCBCTI and Asset Explorer inside the product workflow, "
           "containers and TLS. No legal-admissibility claim."),
-    ("p", "**Run it.** The README on the submission branch gives the commands: start the isolated PostgreSQL 16 lab "
+    ("p", "**Run it.** REVIEWERS.md on the submission tag gives the commands: start the isolated PostgreSQL 16 lab "
           "(scripts/lab-up.sh fresh --double), run scripts/e2e_workflow.py, then veritrace_verify on the exported "
-          "package. scripts/competition_genuine_run.sh repeats the workflow against a genuine Registry and Anvil."),
+          "package. With a Registry and Anvil you start from the pinned image, scripts/lab-up.sh fresh --registry "
+          "--rpc records labelled laboratory pins and scripts/competition_genuine_run.sh repeats the workflow."),
 ]
 
 S2 = [
@@ -101,6 +107,7 @@ S3 = [
           "current handoff; share of seeded alterations, wrong versions and missing items detected; zero cross-tenant "
           "disclosures; share of recipients who complete verification without vendor help; and analyst time to "
           "prepare a releasable package."),
-    ("p", "**Next steps.** Run the guarded genuine workflow on the integrated build, decide key management so custody "
-          "records are signed and stored encrypted, then run customer discovery and one pilot."),
+    ("p", "**Next steps.** Decide production key management so custody records are signed and evidence is "
+          "encrypted under managed keys, bring BCBCTI and the Asset Explorer into the product workflow, then run "
+          "customer discovery and one pilot."),
 ]
