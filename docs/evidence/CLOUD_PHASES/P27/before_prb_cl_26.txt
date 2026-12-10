@@ -1,0 +1,13 @@
+# PRB-CL-26 before: tests/test_cloud_p27_context_alerts.py against product/src of 36c7fc2 (feature/veritrace-cloud-phases)
+>       assert len(alerts) == 1, "no CONTEXT alert was raised for a relevant CLEAR match"
+E       AssertionError: no CONTEXT alert was raised for a relevant CLEAR match
+E       assert 0 == 1
+E        +  where 0 = len([])
+>       assert [r["detail"]["reason"] for r in rows] == ["COLLECTION_NOT_TENANT_VISIBLE"]
+E       AssertionError: assert [] == ['COLLECTION_...NANT_VISIBLE']
+E         
+E         Right contains one more item: 'COLLECTION_NOT_TENANT_VISIBLE'
+E         Use -v to get more diff
+FAILED tests/test_cloud_p27_context_alerts.py::test_prb_cl_26_relevant_match_on_clear_intelligence_raises_a_context_alert
+FAILED tests/test_cloud_p27_context_alerts.py::test_prb_cl_26_restricted_match_is_withheld_from_alerts
+2 failed in 11.62s

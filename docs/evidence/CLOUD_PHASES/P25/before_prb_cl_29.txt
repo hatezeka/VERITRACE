@@ -1,0 +1,8 @@
+# PRB-CL-29 before: tests/test_audit_isolation.py against product/src of 1370234 + uncommitted PRB-CL-28 routes (audit.py unchanged)
+E           AttributeError: module 'veritrace.audit' has no attribute 'AuditIsolationError'
+FAILED tests/test_audit_isolation.py::test_prb_cl_29_audit_append_inside_a_repeatable_read_snapshot_is_refused_deterministically
+1 failed, 1 passed in 3.01s
+## intermittent route failure observed in the full encrypted run (tail of /tmp/cl28_enc.log):
+veritrace.db.pgwire.UniqueViolation: 23505: duplicate key value violates unique constraint "audit_tenant_id_seq_key"
+FAILED tests/test_cloud_p25_event_query.py::test_prb_cl_27_list_cursor_survives_a_new_revision_of_the_cursor_event
+PROBE: UniqueViolation: 23505: duplicate key value violates unique constraint "audit_tenant_id_seq_key"

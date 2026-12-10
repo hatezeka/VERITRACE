@@ -14,6 +14,8 @@ from typing import Any
 
 from veritrace_math import jcs
 
+from .errors import VeritraceError
+
 GENESIS = bytes(32)
 
 
@@ -26,6 +28,11 @@ def _entry(seq: int, tenant_id: Any, occurred_at: dt.datetime, principal_id: Any
         "action": action, "resource_type": resource_type, "resource_id": resource_id, "outcome": outcome,
         "correlation_id": correlation_id, "detail": detail,
     })
+
+
+class AuditIsolationError(VeritraceError):
+    """PRB-CL-29: the chain head must be read after the append lock, which a REPEATABLE READ snapshot cannot do."""
+    code = "AUDIT_ISOLATION"
 
 
 def append(t, *, tenant_id, principal_id, action: str, resource_type: str | None, resource_id: str | None,
@@ -41,8 +48,15 @@ def append(t, *, tenant_id, principal_id, action: str, resource_type: str | None
         seq, prev = 0, GENESIS
     else:
         t.run("SELECT pg_advisory_xact_lock(hashtextextended('audit:' || $1::text, 0))", str(tenant_id))
-        last = t.one("SELECT seq, entry_hash FROM vt.audit WHERE tenant_id = $1 ORDER BY seq DESC LIMIT 1", tenant_id)
-        seq, prev = (last["seq"] + 1, last["entry_hash"]) if last else (1, GENESIS)
+        # PRB-CL-29: in a REPEATABLE READ (or SERIALIZABLE) transaction this read uses the snapshot taken before
+        # the lock, misses heads committed meanwhile and collides on (tenant_id, seq). Refuse deterministically.
+        last = t.one("SELECT current_setting('transaction_isolation') AS isolation, l.seq, l.entry_hash "
+                     "FROM (SELECT 1) AS one LEFT JOIN LATERAL (SELECT seq, entry_hash FROM vt.audit "
+                     "WHERE tenant_id = $1 ORDER BY seq DESC LIMIT 1) AS l ON true", tenant_id)
+        if last["isolation"] != "read committed":
+            raise AuditIsolationError(detail={"reason": "AUDIT_APPEND_REQUIRES_READ_COMMITTED",
+                                              "isolation": last["isolation"]})
+        seq, prev = (last["seq"] + 1, last["entry_hash"]) if last["seq"] is not None else (1, GENESIS)
     body = _entry(seq, tenant_id, occurred_at, principal_id, action, resource_type, resource_id, outcome,
                   correlation_id, detail)
     entry_hash = hashlib.sha256(prev + body).digest()

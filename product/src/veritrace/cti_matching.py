@@ -16,22 +16,27 @@ Corrections (docs/problems/CLOUD_PROBLEM_REGISTER.json):
 * PRB-CL-18 — a TLP:RED version has no independently authorized reviewer under the canonical contract, so its
   activation is refused with the explicit controlled outcome TLP_RED_NO_INDEPENDENTLY_AUTHORIZED_REVIEWER.
 
-A match is context for triage, never proof of compromise. Limitation: a RELEVANT_ACTIVE match is not yet
-offered to M13 as a built-in CONTEXT detection.
+* PRB-CL-26 — the durable matcher was built without the M13 hook, so a relevant match never reached the alert
+  queue. RELEVANT_ACTIVE and PARTIAL_PATTERN_TERM matches now become the built-in CONTEXT detection
+  ``builtin.context.cti-match`` (as in veritrace_soc.service.SocCti) and are correlated into an alert. Alerts are
+  visible to every SOC role, so only matches from TLP:CLEAR collections are offered; a restricted match is
+  withheld from the alert path with an audited ``cti.match.context`` outcome (COLLECTION_NOT_TENANT_VISIBLE).
+
+A match is context for triage, never proof of compromise.
 """
 
 from __future__ import annotations
 
 from veritrace_soc.common import digest, iso
 from veritrace_soc.cti import CtiService
-from veritrace_soc.matching import MatchService
-from veritrace_soc.model import EvidenceKind, EvidenceRef
+from veritrace_soc.matching import MatchService, match_ref
+from veritrace_soc.model import EvidenceKind, EvidenceRef, Uncertainty
 
 from .cti_access import RED, RED_ACTIVATION_REASON, collection_scope, visible_sql
 from .cti_records import CtiTransaction
 from .errors import BadRequest, Forbidden, NotVisible, StateNotReady
 from .soc_audit import SocAudit
-from .soc_detection import DetectionRepository, DetectionTransaction
+from .soc_detection import DetectionRepository, DetectionTransaction, detection_services
 
 MATCH_SCAN_BOUND = 10_000
 OBJECT_SCAN_BOUND = 10_000
@@ -172,12 +177,37 @@ class DurableCti(CtiService):
         return None
 
 
-def _services(t, actor, *, collection=None, event_window=None, viewer=None):
+CONTEXT_RULE = "builtin.context.cti-match"
+
+
+def _context_signal(t, correlation_id):
+    """PRB-CL-26: offer a relevant match to M13 (built-in CONTEXT detection -> alert), TLP:CLEAR only."""
+    def offer(actor, m, _event, _ctx):
+        scope = t.one("SELECT classification FROM vt.cti_collection WHERE collection_id=$1", m["collection_id"])
+        if scope is None or scope["classification"] != "TLP:CLEAR":
+            SocAudit(t).append(tenant_id=actor.tenant_id, principal_id=actor.principal_id, action="cti.match.context",
+                               resource_type="intel_match", resource_id=m["match_id"], outcome="DENIED",
+                               correlation_id=correlation_id, detail={"reason": "COLLECTION_NOT_TENANT_VISIBLE"})
+            return None
+        _rules, detector, _alerts = detection_services(t, actor.tenant_id, correlation_id, writing=True)
+        partial = m["classification"] == "PARTIAL_PATTERN_TERM"
+        return detector.record_signal(
+            actor, rule_id=CONTEXT_RULE, family="CONTEXT", severity="LOW" if partial else "MEDIUM",
+            severity_basis="builtin: CTI match is triage context; not derived from producer confidence",
+            inputs=[m["event"], m["cti"], match_ref(m)],
+            dedup_values={"stix_id": m["cti"]["ref_id"], "observable": m["observable"]["value_digest"]},
+            event_time=m["event_time"], uncertainty=Uncertainty.from_reasons(m["uncertainty"]["reasons"]),
+            explanation=m["explanation"], correlation_id=f"match:{m['match_id']}")
+    return offer
+
+
+def _services(t, actor, *, collection=None, event_window=None, viewer=None, correlation_id=None):
     transaction = MatchingTransaction(t, actor.tenant_id, actor.principal_id, collection=collection,
                                       event_window=event_window, viewer=viewer)
     repo, audit = DetectionRepository(transaction), SocAudit(t)
     cti = DurableCti(repo, audit, t)
-    return cti, MatchService(repo, audit, cti)
+    hook = _context_signal(t, correlation_id) if correlation_id is not None else None
+    return cti, MatchService(repo, audit, cti, on_relevant=hook)
 
 
 def _visible_collection(t, actor, collection):
@@ -228,7 +258,7 @@ def correlate_window(db, actor, key, start, end, cid):
     key = _key(key)
     with db.tenant_tx(actor.tenant_id) as t:
         t.run("SELECT pg_advisory_xact_lock(hashtextextended('soc-detection:' || $1::text, 0))", actor.tenant_id)
-        _, matcher = _services(t, actor, event_window=(start, end))
+        _, matcher = _services(t, actor, event_window=(start, end), correlation_id=cid)
         made = matcher.correlate_indicator(actor, key, start=start, end=end, correlation_id=cid)
         try:  # PRB-CL-16: the executing service principal receives only what its audience may see
             collection_scope(t, actor, key.split("|", 1)[0])
@@ -239,7 +269,7 @@ def correlate_window(db, actor, key, start, end, cid):
 
 def correlate_event_revision(t, actor, event, cid):
     """PRB-CL-09: forward correlation of one evaluated event revision, inside the worker's transaction."""
-    _, matcher = _services(t, actor)
+    _, matcher = _services(t, actor, correlation_id=cid)
     return matcher.correlate_event(actor, event, correlation_id=cid)
 
 

@@ -71,3 +71,31 @@ Problems, evidence and status are listed per item in `docs/problems/CLOUD_PROBLE
 - PD-04, PD-08 and PD-02 are open.
 - BCBCTI is qualified only against a TEST DOUBLE.
 - EXP-05 is synthetic, AI-run, and not P36/P38 evidence.
+
+## Additive batches after the first handoff (`351bb43`)
+
+These are separate commits on the same branch. The JSON inventory above has been regenerated against
+`807cd4a`. There are still no migrations.
+
+| Commit | Problem | Change |
+|---|---|---|
+| `b03e20b` (branch `feature/veritrace-p18-post-c0`) | PRB-CL-24 | P18 alone on top of `807cd4a`, for separate integration |
+| `043582f` | PRB-CL-26 | Relevant CTI matches raise CONTEXT alerts (`builtin.context.cti-match`). Matches from restricted collections are withheld and audited. |
+| `1370234` | PRB-CL-27 | Event list cursor is now an opaque `(receipt_time, event_id)` token. New `POST /api/v1/soc/events:query` (US-M13-001, coverage-labelled) |
+| `08289ec` | PRB-CL-28 | `GET /api/v1/cti/collections/{collection}/objects`, `.../objects/{stix}/versions`, `GET /api/v1/cti/observables` (audience-filtered) |
+| `08289ec` | PRB-CL-29 | **Shared file `veritrace/audit.py`:** `append` refuses non-READ-COMMITTED transactions (`AuditIsolationError`). `soc_audit.DeferredAudit` added. |
+
+PRB-CL-29 matters to the integration owner:
+
+- On `807cd4a`, `soc_incidents.read_incident` and `list_incidents` append audit inside REPEATABLE READ. Under
+  concurrent audit writers they can return 500 (duplicate `(tenant_id, seq)`). The deterministic probe is in
+  `docs/evidence/CLOUD_PHASES/P25/before_prb_cl_29.txt`.
+- Once the guard is in, any Codex code that appends audit inside REPEATABLE READ or SERIALIZABLE will fail
+  deterministically instead of intermittently. MEC05 provenance already uses the separate-transaction pattern.
+
+Further contract changes for the console:
+
+- The event list `next_cursor` is opaque: echo it back unchanged.
+- CONTEXT alerts appear in the alert list with `rule_id = builtin.context.cti-match` and `rule_version = 0`.
+
+Qualification on `08289ec`: suite 649/649 in both vault profiles; F04 40/44, the same 4 as on C0 (PRB-CL-25).

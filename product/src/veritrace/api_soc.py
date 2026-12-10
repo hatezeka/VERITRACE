@@ -1,6 +1,7 @@
 """Tenant-scoped normalization and reads of persisted SOC revisions."""
 
 import base64
+import json
 
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
@@ -245,6 +246,29 @@ async def alert_transition(request: Request):
     return api.J(projections.result("ok", projections.alert_view(record)))
 
 
+def _event_cursor_encode(receipt_time, event_id) -> str:
+    raw = json.dumps([receipt_time.isoformat(), str(event_id)], separators=(",", ":")).encode()
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+
+def _event_cursor_decode(token: str):
+    """PRB-CL-27: the cursor carries the last (receipt_time, event_id) itself, never a lookup of the cursor event's
+    current revision (a new revision moved or removed that position and silently skipped the remaining events)."""
+    import datetime as dt
+    import uuid
+
+    try:
+        if len(token) > 200:
+            raise ValueError
+        when, identity = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+        at = dt.datetime.fromisoformat(when)
+        if at.tzinfo is None:
+            raise ValueError
+        return at, str(uuid.UUID(identity))
+    except (ValueError, TypeError, json.JSONDecodeError):
+        raise BadRequest("The cursor is not valid for this list.", detail={"reason": "INVALID_CURSOR"}) from None
+
+
 async def event_list(request: Request):
     """PRB-CL-05: current event revisions of one source, keyset-paged by (receipt_time, event_id), tenant-scoped."""
     from . import api, audit, permissions
@@ -257,15 +281,14 @@ async def event_list(request: Request):
         raise BadRequest("source_id is required.")
     require_id(source, "source_id")
     limit = _limit(request)
-    cursor = api._uuid(q["cursor"]) if "cursor" in q else None
+    after = _event_cursor_decode(q["cursor"]) if "cursor" in q else (None, None)
 
     def work():
         db = api.svc(request).db
         with db.tenant_tx(principal.tenant_id, isolation="REPEATABLE READ") as t:
-            rows = t.q(EVENT_ROWS + " WHERE e.source_id=$1 AND e.state='CURRENT' AND ($2::uuid IS NULL OR "
-                       "(e.receipt_time, e.event_id) > (SELECT c.receipt_time, c.event_id FROM vt.soc_event c "
-                       "WHERE c.event_id=$2 AND c.state='CURRENT' LIMIT 1)) "
-                       "ORDER BY e.receipt_time, e.event_id LIMIT $3", source, cursor, limit + 1)
+            rows = t.q(EVENT_ROWS + " WHERE e.source_id=$1 AND e.state='CURRENT' AND ($2::timestamptz IS NULL OR "
+                       "(e.receipt_time, e.event_id) > ($2::timestamptz, $3::uuid)) "
+                       "ORDER BY e.receipt_time, e.event_id LIMIT $4", source, after[0], after[1], limit + 1)
             items = [projections.event_view(event_record(r)) for r in rows[:limit]]
         with db.tenant_tx(principal.tenant_id) as t:
             audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
@@ -273,8 +296,62 @@ async def event_list(request: Request):
                          correlation_id=request.state.cid, purpose="soc.event.read",
                          policy_version=permissions.matrix_version(),
                          detail={"source_id": source, "returned": len(items)})
-        nxt = items[-1]["event_id"] if len(rows) > limit else None
+        last = rows[limit - 1] if len(rows) > limit else None
+        nxt = _event_cursor_encode(last["receipt_time"], last["event_id"]) if last else None
         return projections.result("ok", {"entity": "EVENT_LIST", "items": items}, next_cursor=nxt)
+
+    return api.J(await run_in_threadpool(work))
+
+
+async def event_query(request: Request):
+    """PRB-CL-27 (US-M13-001, DASH-06): bounded M13 query with filters, per-source coverage and an empty result
+    labelled as a clean negative only under complete coverage (veritrace_soc.events.EventService.query)."""
+    from veritrace_soc.events import EventService
+
+    from . import api
+    from .soc_audit import DeferredAudit
+    from .soc_detection import DetectionRepository, DetectionTransaction, _engine_h_coverage
+
+    principal = await api.principal(request)
+    authz.require(principal, "soc.event.read")
+    body = await api.json_body(request)
+    allowed = {"start", "end", "filters", "source_ids", "include_superseded", "limit", "cursor"}
+    if set(body) - allowed or not {"start", "end"} <= set(body):
+        raise BadRequest("Supply start and end, and optionally filters, source_ids, include_superseded, limit, "
+                         "cursor.", detail={"reason": "UNSUPPORTED_FIELD"})
+    start, end = parse_rfc3339(body["start"]), parse_rfc3339(body["end"])
+    if start is None or end is None:
+        raise BadRequest("start and end must be RFC 3339 timestamps.", detail={"reason": "INVALID_TIME_RANGE"})
+    limit = body.get("limit", 50)
+    superseded = body.get("include_superseded", False)
+    sources, filters, cursor = body.get("source_ids"), body.get("filters") or {}, body.get("cursor")
+    if not isinstance(limit, int) or isinstance(limit, bool) or not isinstance(superseded, bool) \
+            or not isinstance(filters, dict) or (sources is not None and not isinstance(sources, list)) \
+            or (cursor is not None and not isinstance(cursor, str)):
+        raise BadRequest("Invalid query parameters.", detail={"reason": "INVALID_QUERY"})
+
+    class _Window(DetectionTransaction):
+        def scan(self, table, predicate):
+            if table == "event" and superseded:
+                rows = self.tx.q(EVENT_ROWS + " WHERE e.effective_time >= $1 AND e.effective_time < $2 "
+                                 "ORDER BY e.effective_time, e.event_id LIMIT $3", start, end, 50_001)
+                if len(rows) > 50_000:
+                    from .errors import DependencyUnavailable
+                    raise DependencyUnavailable("The window holds more events than one query may read.",
+                                                detail={"reason": "WINDOW_EVENT_BOUND_EXCEEDED"})
+                return [r for r in (event_record(row) for row in rows) if predicate(r)]
+            return super().scan(table, predicate)
+
+    def work():
+        audit = DeferredAudit()  # PRB-CL-29
+        with api.svc(request).db.tenant_tx(principal.tenant_id, isolation="REPEATABLE READ") as t:
+            repo = DetectionRepository(_Window(t, principal.tenant_id, event_window=(start, end)))
+            service = EventService(repo, audit, coverage=_engine_h_coverage(t, principal.tenant_id))
+            out = service.query(principal, start=start, end=end, filters=filters, source_ids=sources,
+                                include_superseded=superseded, limit=limit, cursor=cursor,
+                                correlation_id=request.state.cid)
+        audit.flush(api.svc(request).db, principal.tenant_id)
+        return projections.event_query_view(out)
 
     return api.J(await run_in_threadpool(work))
 
@@ -373,6 +450,7 @@ ROUTES = [
     Route("/api/v1/incidents/{id}", incident_record, methods=["GET"]),
     Route("/api/v1/soc/profiles", register_profile, methods=["POST"]),
     Route("/api/v1/soc/events:ingest", ingest_event, methods=["POST"]),
+    Route("/api/v1/soc/events:query", event_query, methods=["POST"]),
     Route("/api/v1/soc/events", event_list, methods=["GET"]),
     Route("/api/v1/soc/events/{event_id}", event_detail),
     Route("/api/v1/soc/streams", configure_stream, methods=["POST"]),
