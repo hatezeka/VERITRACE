@@ -24,9 +24,15 @@ python3 scripts/e2e_workflow.py --credentials "$LAB_DIR/credentials.json" --trus
 PYTHONPATH=src python3 -m pytest -q tests                            # product regression against the PostgreSQL lab
 ```
 
+The synthetic reviewer workflow above uses a labelled TEST DOUBLE. To run against a Compellio Registry and a local
+Anvil chain that you start yourself from the pinned image, use
+`scripts/lab-up.sh fresh --registry http://127.0.0.1:26060 --rpc http://127.0.0.1:28545 --expect-genesis <hash>`.
+A read-only observer records the chain ID, genesis hash and contract code identity as labelled laboratory pins and
+prints them. Readiness reports `genuine_compellio: true` only when the observed Registry is not the TEST DOUBLE.
+Step-by-step instructions and limitations are in [REVIEWERS.md](REVIEWERS.md).
+
 The guarded [competition workflow](product/scripts/competition_genuine_run.sh) is reserved for a separately
-authorized run against the retained local Registry and Anvil deployment. The synthetic reviewer workflow above
-uses a labelled TEST DOUBLE.
+authorized genuine run.
 
 | What | Where |
 |---|---|

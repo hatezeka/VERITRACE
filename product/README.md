@@ -52,7 +52,12 @@ The fresh fixture creates the restricted `veritrace_admission_worker` role used 
 
 ## Genuine Compellio laboratory
 
-Start the pinned Registry `341ddd7a` and Anvil as documented in `infrastructure/compellio/`. Then write `/var/tmp/veritrace-lab/upstream.env`:
+Start the pinned Registry `341ddd7a` and Anvil as documented in `infrastructure/compellio/` or in
+[REVIEWERS.md](../REVIEWERS.md). The simplest route is
+`scripts/lab-up.sh fresh --registry http://127.0.0.1:26060 --rpc http://127.0.0.1:28545 --expect-genesis <hash> --single-tar`.
+It runs a read-only observer that writes `upstream.env` as labelled laboratory pins. Each value records its
+provenance in `upstream-pins.json`, and the upstream kind is `GENUINE_LAB` only when no TEST DOUBLE signal is
+observed. The manual alternative is to write `/var/tmp/veritrace-lab/upstream.env` yourself:
 
 ```bash
 VERITRACE_REGISTRY_BASE_URL=http://127.0.0.1:26060

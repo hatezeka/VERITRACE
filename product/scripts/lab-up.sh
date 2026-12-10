@@ -2,11 +2,18 @@
 # Reproducible isolated-laboratory bring-up for the MEC03 competition candidate.
 #
 #   scripts/lab-up.sh fresh  [--double]     recreate the lab database and data dir, bootstrap, start
+#   scripts/lab-up.sh fresh  --registry URL --rpc URL [--expect-genesis 0x..] [--reference-tar URN] [--single-tar]
 #   scripts/lab-up.sh start  [--double]     start services against the existing lab state
 #   scripts/lab-up.sh stop
 #
 # --double starts the labelled Registry/RPC TEST DOUBLE (NOT genuine Compellio) on 26061/28546.
-# For the genuine pinned laboratory, omit --double and set in $LAB_DIR/upstream.env:
+# --registry/--rpc (reviewers, fresh only) use a Registry and RPC you started yourself on loopback. The read-only
+# observer (python -m veritrace.registry.upstream_observation) records chain ID, genesis hash and contract code
+# identity as LABELLED LABORATORY PINS in $LAB_DIR/upstream.env and $LAB_DIR/upstream-pins.json, prints them, and
+# declares GENUINE_LAB only when no TEST DOUBLE signal is observed. Nothing is changed if the observation is refused.
+# --single-tar records the operator decision VERITRACE_BATCH_ANCHORING=false (one TAR per evidence manifest, no
+# Merkle-batch TARs), which the guarded genuine run requires.
+# Alternatively, for the genuine pinned laboratory, omit both and provision $LAB_DIR/upstream.env yourself:
 #   VERITRACE_REGISTRY_BASE_URL=http://127.0.0.1:26060  VERITRACE_RPC_URL=http://127.0.0.1:28545
 #   VERITRACE_CHAIN_ID=31337  VERITRACE_UPSTREAM_KIND=GENUINE_LAB
 #   VERITRACE_EXPECTED_TAR_CODE_SHA256=<from `veritrace registry pin-code`>
@@ -14,8 +21,41 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 LAB_DIR="${LAB_DIR:-/var/tmp/veritrace-lab}"
 export PYTHONPATH="$HERE/src" VERITRACE_ENV_FILE="$LAB_DIR/app.env"
-MODE="${1:-}"; DOUBLE="${2:-}"
+MODE="${1:-}"; [ $# -gt 0 ] && shift
+DOUBLE=""; REGISTRY=""; RPC=""; EXPECT_GENESIS=""; REFERENCE_TAR=""; SINGLE_TAR=""
+usage() { echo "usage: $0 fresh|start|stop [--double] | fresh --registry URL --rpc URL [--expect-genesis H]" \
+               "[--reference-tar URN] [--single-tar]" >&2; exit 64; }
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --double) DOUBLE="--double"; shift ;;
+    --single-tar) SINGLE_TAR=1; shift ;;
+    --registry|--rpc|--expect-genesis|--reference-tar)
+      [ $# -ge 2 ] || usage
+      case "$1" in --registry) REGISTRY="$2" ;; --rpc) RPC="$2" ;; --expect-genesis) EXPECT_GENESIS="$2" ;;
+                   --reference-tar) REFERENCE_TAR="$2" ;; esac
+      shift 2 ;;
+    *) usage ;;
+  esac
+done
+if [ -n "$REGISTRY$RPC$EXPECT_GENESIS$REFERENCE_TAR$SINGLE_TAR" ]; then
+  # A caller-supplied upstream needs both URLs, excludes the bundled double and is set up only on a fresh lab.
+  { [ -n "$REGISTRY" ] && [ -n "$RPC" ] && [ -z "$DOUBLE" ] && [ "$MODE" = "fresh" ]; } || usage
+fi
 PSQL() { su -s /bin/bash postgres -c "/usr/lib/postgresql/16/bin/psql -h $LAB_DIR/pgsock -p 55432 -U postgres -q -v ON_ERROR_STOP=1 $*"; }
+
+observe_upstream() {
+  # Read-only. Refusal (non-loopback URL, unreachable upstream, chain/genesis/code conflict) exits non-zero before
+  # the lab database or data directory is touched, and no upstream.env is left behind.
+  [ -n "$REGISTRY" ] || return 0
+  rm -f "$LAB_DIR/upstream.env" "$LAB_DIR/upstream-pins.json"
+  python3 -m veritrace.registry.upstream_observation --registry "$REGISTRY" --rpc "$RPC" \
+    --env-out "$LAB_DIR/upstream.env" --record-out "$LAB_DIR/upstream-pins.json" \
+    ${EXPECT_GENESIS:+--expect-genesis "$EXPECT_GENESIS"} ${REFERENCE_TAR:+--reference-tar "$REFERENCE_TAR"}
+  if [ -n "$SINGLE_TAR" ]; then
+    printf '%s\n' "# Operator decision, not an observation: one TAR per evidence manifest, no Merkle-batch TARs" \
+      "VERITRACE_BATCH_ANCHORING=false" >> "$LAB_DIR/upstream.env"
+  fi
+}
 
 stop() {
   pkill -f "veritrace serve" 2>/dev/null || true
@@ -59,8 +99,8 @@ print("VERITRACE_EXPECTED_CREATION_CODE_SHA256=" + d["creation_code_sha256"])
 print("VERITRACE_CREATION_CODE_LENGTH=%d" % d["creation_code_length"])
 PY
     elif [ -f "$LAB_DIR/upstream.env" ]; then
-      grep -q "^VERITRACE_UPSTREAM_KIND=GENUINE_LAB$" "$LAB_DIR/upstream.env" || \
-        { echo "upstream.env must declare VERITRACE_UPSTREAM_KIND=GENUINE_LAB" >&2; exit 65; }
+      grep -Eq "^VERITRACE_UPSTREAM_KIND=(GENUINE_LAB|TEST_DOUBLE)$" "$LAB_DIR/upstream.env" || \
+        { echo "upstream.env must declare VERITRACE_UPSTREAM_KIND=GENUINE_LAB or TEST_DOUBLE" >&2; exit 65; }
       for pin in VERITRACE_GENESIS_HASH VERITRACE_EXPECTED_TAR_CODE_SHA256 VERITRACE_EXPECTED_CREATION_CODE_SHA256 \
                  VERITRACE_CREATION_CODE_LENGTH; do
         grep -q "^$pin=" "$LAB_DIR/upstream.env" || echo "WARNING: $pin not pinned; MEC04 commitments will stay" \
@@ -98,6 +138,7 @@ case "$MODE" in
     stop
     [ -f "$LAB_DIR/secrets.env" ] || "$HERE/scripts/lab-postgres.sh" init
     "$HERE/scripts/lab-postgres.sh" start
+    observe_upstream
     PSQL -d postgres -c "'DROP DATABASE IF EXISTS veritrace WITH (FORCE)'" \
          -c "'CREATE DATABASE veritrace OWNER veritrace_owner TEMPLATE template0'" \
          -c "'REVOKE ALL ON DATABASE veritrace FROM PUBLIC'" -c "'GRANT CONNECT ON DATABASE veritrace TO veritrace_app'"
@@ -107,8 +148,9 @@ case "$MODE" in
     write_env
     python3 -m veritrace db migrate
     python3 -m veritrace lab bootstrap --credentials-out "$LAB_DIR/credentials.json"
-    start ;;
+    start
+    [ -z "$REGISTRY" ] || echo "Laboratory pins and their provenance: $LAB_DIR/upstream-pins.json" ;;
   start) "$HERE/scripts/lab-postgres.sh" start; stop; start_double; write_env; start ;;
   stop) stop ;;
-  *) echo "usage: $0 fresh|start|stop [--double]" >&2; exit 64 ;;
+  *) usage ;;
 esac
