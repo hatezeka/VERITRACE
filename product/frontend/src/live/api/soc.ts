@@ -1,4 +1,4 @@
-import { arr, code, int, isoTime, literal, obj, opt, str, uuid, type Decoded } from './decode';
+import { arr, code, DecodeError, int, isoTime, literal, obj, opt, str, uuid, type Decoded, type Decoder } from './decode';
 
 const contract = literal('veritrace.soc-cti.view/v1');
 const status = literal('ok');
@@ -12,7 +12,17 @@ const event = obj({
   times: obj({ receipt_time: isoTime }), uncertainty,
 });
 
-export const SocEventList = obj({ contract, status, next_cursor: opt(uuid),
+/**
+ * PRB-CL-27: the event-list cursor is opaque (base64url of the last receipt_time and event_id), not a UUID. It is
+ * bounded like the backend's decoder: at most 200 base64url characters.
+ */
+const eventCursor: Decoder<string> = (v, p) => {
+  const s = str(v, p);
+  if (!/^[A-Za-z0-9_-]{1,200}$/.test(s)) throw new DecodeError(p, 'opaque cursor token', JSON.stringify(s.slice(0, 40)));
+  return s;
+};
+
+export const SocEventList = obj({ contract, status, next_cursor: opt(eventCursor),
   data: obj({ entity: literal('EVENT_LIST'), items: arr(event, 100) }),
 });
 export const SocEventDetail = obj({ contract, status, data: event });
