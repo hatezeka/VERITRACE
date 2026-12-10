@@ -16,7 +16,11 @@ tenant or address, and the final flag stops truncation at a segment boundary.
 
 **Not PD-04.** The master key is one laboratory file (mode 0600) outside the data directory. There is no key
 custody, rotation, revocation or escrow; losing the file makes every object unreadable. Objects written before
-encryption was enabled are read as legacy plaintext and still pass the callers' digest checks.
+encryption was enabled are read as legacy plaintext and still pass the callers' digest checks, unless the
+store requires encryption (``configure(..., require_encrypted=True)``): then an object without the ``VTVAULT1``
+header is refused with ``PLAINTEXT_WHERE_ENCRYPTION_REQUIRED`` (PRB-CL-30), so ciphertext cannot be replaced by
+the same bytes in plaintext. The key file must be a regular file of the service user, mode 0600 or stricter,
+opened without following a symbolic link (PRB-CL-30).
 
 **Staging (P18, PRB-CL-24).** The destination of an upload is its SHA-256, known only once the last byte has
 arrived, so a staging file cannot be bound to its final location. While a vault key is active, every staging
@@ -29,9 +33,11 @@ the process stops, the staging bytes cannot be opened by anyone (the key is gone
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import io
 import os
+import stat
 import struct
 import threading
 from pathlib import Path
@@ -70,10 +76,27 @@ class VaultCipher:
 
     @classmethod
     def from_file(cls, path: Path) -> "VaultCipher":
-        st = os.stat(path)
-        if st.st_mode & 0o077:
-            raise ValueError("the vault key file must not be readable by group or others (mode 0600)")
-        return cls(Path(path).read_bytes())
+        """Load the laboratory master key. PRB-CL-30: the file is opened without following a symbolic link and
+        checked on the open descriptor: a regular file, owned by the effective user, mode 0600 or stricter."""
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | getattr(os, "O_NOCTTY", 0))
+        except OSError as e:
+            if e.errno == errno.ELOOP:
+                raise ValueError("the vault key file must not be a symbolic link") from None
+            raise
+        try:
+            st = os.fstat(fd)
+            if not stat.S_ISREG(st.st_mode):
+                raise ValueError("the vault key file must be a regular file")
+            if st.st_uid != os.geteuid():
+                raise ValueError("the vault key file must be owned by the user running the service")
+            if st.st_mode & 0o177:
+                raise ValueError("the vault key file must not be readable by group or others (mode 0600)")
+            with os.fdopen(os.dup(fd), "rb") as fh:
+                data = fh.read(33)
+        finally:
+            os.close(fd)
+        return cls(data)
 
     @staticmethod
     def create_key_file(path: Path) -> None:
@@ -315,12 +338,22 @@ class StagingReader(io.RawIOBase):
 
 # ---------------------------------------------------------------------- process configuration
 _CIPHER: VaultCipher | None = None
+_REQUIRE_ENCRYPTED = False
 
 
-def configure(cipher: VaultCipher | None) -> None:
-    """Set the process-wide vault cipher (``None`` = laboratory plaintext profile)."""
-    global _CIPHER
-    _CIPHER = cipher
+def configure(cipher: VaultCipher | None, *, require_encrypted: bool = False) -> None:
+    """Set the process-wide vault cipher (``None`` = laboratory plaintext profile).
+
+    ``require_encrypted`` (PRB-CL-30) refuses every stored object without the ``VTVAULT1`` header; use it only for
+    a store that holds no legacy plaintext objects. It needs a cipher."""
+    global _CIPHER, _REQUIRE_ENCRYPTED
+    if require_encrypted and cipher is None:
+        raise ValueError("requiring encrypted vault objects needs a vault key")
+    _CIPHER, _REQUIRE_ENCRYPTED = cipher, bool(require_encrypted)
+
+
+def encryption_required() -> bool:
+    return _REQUIRE_ENCRYPTED
 
 
 def active() -> VaultCipher | None:
@@ -328,7 +361,13 @@ def active() -> VaultCipher | None:
 
 
 def status() -> str:
+    """Encryption applied to objects this process writes. For a stored object use ``object_status``."""
     return STATUS_ENCRYPTED if _CIPHER is not None else STATUS_PLAINTEXT
+
+
+def object_status(head: bytes) -> str:
+    """Encryption state of a stored object from its first bytes (PRB-CL-30), independent of the process key."""
+    return STATUS_ENCRYPTED if head[:len(MAGIC)] == MAGIC else STATUS_PLAINTEXT
 
 
 def open_plain(fh, rel_parts: tuple[str, ...]):
@@ -342,6 +381,8 @@ def open_plain(fh, rel_parts: tuple[str, ...]):
                 raise VaultCryptoError("ENCRYPTION_KEY_UNAVAILABLE")
             r = _CIPHER.reader(fh, rel_parts)
             return r, r.plaintext_size
+        if _REQUIRE_ENCRYPTED:
+            raise VaultCryptoError("PLAINTEXT_WHERE_ENCRYPTION_REQUIRED")
         return fh, os.fstat(fh.fileno()).st_size
     except BaseException:
         fh.close()

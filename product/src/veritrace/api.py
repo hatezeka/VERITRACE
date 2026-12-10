@@ -69,7 +69,8 @@ class Services:
         self.db = Database(host=s.db_host, port=s.db_port, name=s.db_name, user=s.db_app_user,
                            password=s.db_app_password.get_secret_value(), size=s.db_pool_size)
         from vt_mec06 import vault_crypt
-        vault_crypt.configure(vault_crypt.VaultCipher.from_file(s.vault_key_file) if s.vault_key_file else None)
+        vault_crypt.configure(vault_crypt.VaultCipher.from_file(s.vault_key_file) if s.vault_key_file else None,
+                              require_encrypted=s.vault_require_encrypted)
         self.store = ObjectStore(s.data_dir)
         from .quota import ApiQuota
         self.admission = AdmissionStore()

@@ -34,6 +34,14 @@ write_env() {
     if [ "${VERITRACE_VAULT_PLAINTEXT:-0}" != "1" ]; then
       [ -f "$LAB_DIR/vault.key" ] || python3 -c 'import os,sys; fd=os.open(sys.argv[1], os.O_WRONLY|os.O_CREAT|os.O_EXCL, 0o600); os.write(fd, os.urandom(32)); os.close(fd)' "$LAB_DIR/vault.key"
       echo "VERITRACE_VAULT_KEY_FILE=$LAB_DIR/vault.key"
+      # PRB-CL-30: a store created with the key holds no legacy plaintext, so plaintext objects are refused
+      # there. The marker is written only while the store holds no objects and is kept for later starts.
+      stored="$(find "$LAB_DIR/data" -type f \( -path "*/objects/*" -o -path "*/packages/*" \
+                -o -path "*/derived/*" \) -print -quit 2>/dev/null || true)"
+      if [ ! -f "$LAB_DIR/vault.require-encrypted" ] && [ -z "$stored" ]; then
+        : > "$LAB_DIR/vault.require-encrypted"
+      fi
+      if [ -f "$LAB_DIR/vault.require-encrypted" ]; then echo "VERITRACE_VAULT_REQUIRE_ENCRYPTED=1"; fi
     fi
     grep -E "^VERITRACE_DB_(HOST|PORT|NAME|OWNER_PASSWORD|APP_PASSWORD)=" "$LAB_DIR/secrets.env"
     if [ "$DOUBLE" = "--double" ]; then
@@ -94,7 +102,7 @@ case "$MODE" in
          -c "'CREATE DATABASE veritrace OWNER veritrace_owner TEMPLATE template0'" \
          -c "'REVOKE ALL ON DATABASE veritrace FROM PUBLIC'" -c "'GRANT CONNECT ON DATABASE veritrace TO veritrace_app'"
     PSQL -d veritrace -c "'REVOKE CREATE ON SCHEMA public FROM PUBLIC'"
-    rm -rf "$LAB_DIR/data" "$LAB_DIR/credentials.json"
+    rm -rf "$LAB_DIR/data" "$LAB_DIR/credentials.json" "$LAB_DIR/vault.require-encrypted"
     start_double
     write_env
     python3 -m veritrace db migrate

@@ -33,8 +33,9 @@ _PKG = re.compile(r"^pkg:([0-9a-f-]{36})/([0-9a-f-]{36})\.zip$")
 
 
 # Reasons from vt_mec06.vault_crypt that mean the stored bytes were altered (not a structural vault problem).
+# PRB-CL-30: a plaintext object where the store requires encryption is a substitution, treated the same way.
 AUTHENTICATION_FAILURES = frozenset({"AUTHENTICATION_FAILED", "TRUNCATED_SEGMENT", "TRUNCATED_HEADER",
-                                     "TRAILING_BYTES", "MALFORMED_HEADER"})
+                                     "TRAILING_BYTES", "MALFORMED_HEADER", "PLAINTEXT_WHERE_ENCRYPTION_REQUIRED"})
 
 
 class StorageIntegrityError(VeritraceError):
