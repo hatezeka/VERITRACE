@@ -265,3 +265,9 @@ def test_wp5_lab_up_accepts_registry_and_rpc_and_allows_observed_test_double_kin
     assert "veritrace.registry.upstream_observation" in script
     # The upstream.env kind check accepts exactly the two declared kinds.
     assert "^VERITRACE_UPSTREAM_KIND=(GENUINE_LAB|TEST_DOUBLE)$" in script
+
+
+def test_wp5_single_tar_is_recorded_as_an_operator_decision_not_an_observation():
+    script = (ROOT / "scripts" / "lab-up.sh").read_text()
+    assert "--single-tar" in script
+    assert "Operator decision, not an observation" in script and "VERITRACE_BATCH_ANCHORING=false" in script
