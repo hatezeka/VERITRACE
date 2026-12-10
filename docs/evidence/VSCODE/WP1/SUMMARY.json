@@ -1,0 +1,148 @@
+{
+  "workPackage": "WP1",
+  "runs": [
+    {
+      "label": "WP1_BEFORE_TARGETED",
+      "campaign": "VSCODE.WP1",
+      "suite": "product",
+      "candidateCommit": "a1444d783ae7b671029613d2239c233349ace264",
+      "productTree": "efaeccb4c8299152a0ef8847f7e7871d1d73ef49",
+      "f04Commit": null,
+      "targets": [
+        "tests/test_cloud_p27_context_alerts.py",
+        "tests/test_cloud_p25_event_query.py",
+        "tests/test_cloud_p27_cti_browse.py",
+        "tests/test_audit_isolation.py"
+      ],
+      "environment": [],
+      "deselected": [],
+      "status": "FAIL",
+      "exitCode": 1,
+      "collected": 8,
+      "counts": {
+        "FAIL": 7,
+        "PASS": 1
+      },
+      "nonPass": {
+        "tests.test_audit_isolation::test_prb_cl_29_audit_append_inside_a_repeatable_read_snapshot_is_refused_deterministically": "AttributeError: module 'veritrace.audit' has no attribute 'AuditIsolationError'",
+        "tests.test_cloud_p25_event_query::test_prb_cl_27_list_cursor_survives_a_new_revision_of_the_cursor_event": "AssertionError: the page after the cursor skipped events once the cursor event was revised",
+        "tests.test_cloud_p25_event_query::test_prb_cl_27_query_states_window_filters_and_coverage": "AssertionError: (405, b'{\"error\":{\"code\":\"METHOD_NOT_ALLOWED\",\"message\":\"Method not allowed.\"}}')",
+        "tests.test_cloud_p27_context_alerts::test_prb_cl_26_relevant_match_on_clear_intelligence_raises_a_context_alert": "AssertionError: no CONTEXT alert was raised for a relevant CLEAR match",
+        "tests.test_cloud_p27_context_alerts::test_prb_cl_26_restricted_match_is_withheld_from_alerts": "AssertionError: assert [] == ['COLLECTION_...NANT_VISIBLE']",
+        "tests.test_cloud_p27_cti_browse::test_prb_cl_28_collection_listing_versions_and_observable_search": "AssertionError: {'error': {'code': 'NOT_FOUND', 'message': 'The resource was not found.', 'correlation_id': '6abd53670bac4dd695b3632fee9d5859'}}",
+        "tests.test_cloud_p27_cti_browse::test_prb_cl_28_search_input_is_validated_and_bounded": "assert 404 == 400"
+      },
+      "e2eSummary": null,
+      "readinessRegistry": null,
+      "upstreamKind": null,
+      "versions": [
+        "postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+        "cryptography 51.0.1 | wheel OpenSSL 4.1.1 1 Dec 2026 | stdlib OpenSSL 3.0.13 30 Jan 2024",
+        "Python 3.12.3",
+        "openssl\t3.0.13-0ubuntu3.15"
+      ],
+      "startedUtc": "2026-12-10T00:03:19.502792+00:00",
+      "completedUtc": "2026-12-10T00:03:42.959235+00:00",
+      "genuineOperations": 0,
+      "externalOperations": 0,
+      "scope": "PRIVATE_SYNTHETIC_POSTGRESQL_AND_LOOPBACK_DOUBLE",
+      "harnessDigests": {
+        "F04_02_SOURCE_INTAKE.json": "6f84dee42f18ea8a4fe67650e450f33f17b2436b63fe004139ee914c5e010ef6",
+        "MEC06_SOURCE_INTAKE.json": "b6e2757e4586f0528cf517a973cb605d358744d7b38439a0d0e6176d251bf544",
+        "codex_backend_qa.reference.py": "d42b81bbe739330bc8869d3aa20ab27ca8380c0be764b1818c035b51e2f5ab4c",
+        "run_fixture.py": "4f126b1f89601b9428dea51646da31bf9a239128e41390b114f83292a2ba92be",
+        "vscode_run.py": "dea1e00c234085caa0210e2ec490d2ee424d6f3f43732a9b46016833df11a155"
+      },
+      "record": "WP1_BEFORE_TARGETED.json",
+      "recordSha256": "1d563704a18953b49e704110cb6c93dfaca64eeb5dbbda67bcbfad41612cd3a9"
+    },
+    {
+      "label": "WP1_AFTER_DEFAULT",
+      "campaign": "VSCODE.WP1",
+      "suite": "product",
+      "candidateCommit": "73df605063a91480883705a3a65c02f726189186",
+      "productTree": "0f0750236d55634fdd3bfd5914025487aec069eb",
+      "f04Commit": null,
+      "targets": [
+        "tests"
+      ],
+      "environment": [],
+      "deselected": [],
+      "status": "PASS",
+      "exitCode": 0,
+      "collected": 659,
+      "counts": {
+        "PASS": 659
+      },
+      "nonPass": {},
+      "e2eSummary": null,
+      "readinessRegistry": null,
+      "upstreamKind": null,
+      "versions": [
+        "postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+        "cryptography 51.0.1 | wheel OpenSSL 4.1.1 1 Dec 2026 | stdlib OpenSSL 3.0.13 30 Jan 2024",
+        "Python 3.12.3",
+        "openssl\t3.0.13-0ubuntu3.15"
+      ],
+      "startedUtc": "2026-12-10T00:03:46.577664+00:00",
+      "completedUtc": "2026-12-10T00:07:48.741913+00:00",
+      "genuineOperations": 0,
+      "externalOperations": 0,
+      "scope": "PRIVATE_SYNTHETIC_POSTGRESQL_AND_LOOPBACK_DOUBLE",
+      "harnessDigests": {
+        "F04_02_SOURCE_INTAKE.json": "6f84dee42f18ea8a4fe67650e450f33f17b2436b63fe004139ee914c5e010ef6",
+        "MEC06_SOURCE_INTAKE.json": "b6e2757e4586f0528cf517a973cb605d358744d7b38439a0d0e6176d251bf544",
+        "codex_backend_qa.reference.py": "d42b81bbe739330bc8869d3aa20ab27ca8380c0be764b1818c035b51e2f5ab4c",
+        "run_fixture.py": "4f126b1f89601b9428dea51646da31bf9a239128e41390b114f83292a2ba92be",
+        "vscode_run.py": "dea1e00c234085caa0210e2ec490d2ee424d6f3f43732a9b46016833df11a155"
+      },
+      "record": "WP1_AFTER_DEFAULT.json",
+      "recordSha256": "f0d211afcae192bfcb202c002a582908027dbdffc83dce6ecb3c35f54f365c64"
+    },
+    {
+      "label": "WP1_AFTER_ENCRYPTED",
+      "campaign": "VSCODE.WP1",
+      "suite": "product",
+      "candidateCommit": "73df605063a91480883705a3a65c02f726189186",
+      "productTree": "0f0750236d55634fdd3bfd5914025487aec069eb",
+      "f04Commit": null,
+      "targets": [
+        "tests"
+      ],
+      "environment": [
+        "VT_TEST_VAULT_ENCRYPTION=1"
+      ],
+      "deselected": [],
+      "status": "PASS",
+      "exitCode": 0,
+      "collected": 659,
+      "counts": {
+        "PASS": 659
+      },
+      "nonPass": {},
+      "e2eSummary": null,
+      "readinessRegistry": null,
+      "upstreamKind": null,
+      "versions": [
+        "postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+        "cryptography 51.0.1 | wheel OpenSSL 4.1.1 1 Dec 2026 | stdlib OpenSSL 3.0.13 30 Jan 2024",
+        "Python 3.12.3",
+        "openssl\t3.0.13-0ubuntu3.15"
+      ],
+      "startedUtc": "2026-12-10T00:07:52.642378+00:00",
+      "completedUtc": "2026-12-10T00:11:52.679148+00:00",
+      "genuineOperations": 0,
+      "externalOperations": 0,
+      "scope": "PRIVATE_SYNTHETIC_POSTGRESQL_AND_LOOPBACK_DOUBLE",
+      "harnessDigests": {
+        "F04_02_SOURCE_INTAKE.json": "6f84dee42f18ea8a4fe67650e450f33f17b2436b63fe004139ee914c5e010ef6",
+        "MEC06_SOURCE_INTAKE.json": "b6e2757e4586f0528cf517a973cb605d358744d7b38439a0d0e6176d251bf544",
+        "codex_backend_qa.reference.py": "d42b81bbe739330bc8869d3aa20ab27ca8380c0be764b1818c035b51e2f5ab4c",
+        "run_fixture.py": "4f126b1f89601b9428dea51646da31bf9a239128e41390b114f83292a2ba92be",
+        "vscode_run.py": "dea1e00c234085caa0210e2ec490d2ee424d6f3f43732a9b46016833df11a155"
+      },
+      "record": "WP1_AFTER_ENCRYPTED.json",
+      "recordSha256": "837207e56debfe32d66192b28af948b895898074885df2f051101c52fe2b8d02"
+    }
+  ]
+}
