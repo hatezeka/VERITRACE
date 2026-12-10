@@ -1,0 +1,200 @@
+{
+  "workPackage": "WP0",
+  "runs": [
+    {
+      "label": "WP0_BACKEND_DEFAULT",
+      "campaign": "VSCODE.WP0",
+      "suite": "product",
+      "candidateCommit": "89182dd264ca0de735746c98a05c89a930bd5db1",
+      "productTree": "cb3e857e5b84812fd27676d4dffe741d04f407ed",
+      "f04Commit": null,
+      "targets": [
+        "tests"
+      ],
+      "environment": [],
+      "deselected": [],
+      "status": "PASS",
+      "exitCode": 0,
+      "collected": 651,
+      "counts": {
+        "PASS": 651
+      },
+      "nonPass": {},
+      "e2eSummary": null,
+      "readinessRegistry": null,
+      "upstreamKind": null,
+      "versions": [
+        "postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+        "cryptography 51.0.1 | wheel OpenSSL 4.1.1 1 Dec 2026 | stdlib OpenSSL 3.0.13 30 Jan 2024",
+        "Python 3.12.3",
+        "openssl\t3.0.13-0ubuntu3.15"
+      ],
+      "startedUtc": "2026-12-09T23:54:57.467163+00:00",
+      "completedUtc": "2026-12-09T23:58:55.005341+00:00",
+      "genuineOperations": 0,
+      "externalOperations": 0,
+      "scope": "PRIVATE_SYNTHETIC_POSTGRESQL_AND_LOOPBACK_DOUBLE",
+      "harnessDigests": {
+        "F04_02_SOURCE_INTAKE.json": "6f84dee42f18ea8a4fe67650e450f33f17b2436b63fe004139ee914c5e010ef6",
+        "MEC06_SOURCE_INTAKE.json": "b6e2757e4586f0528cf517a973cb605d358744d7b38439a0d0e6176d251bf544",
+        "codex_backend_qa.reference.py": "d42b81bbe739330bc8869d3aa20ab27ca8380c0be764b1818c035b51e2f5ab4c",
+        "run_fixture.py": "4f126b1f89601b9428dea51646da31bf9a239128e41390b114f83292a2ba92be",
+        "vscode_run.py": "dea1e00c234085caa0210e2ec490d2ee424d6f3f43732a9b46016833df11a155"
+      },
+      "record": "WP0_BACKEND_DEFAULT.json",
+      "recordSha256": "89c780e1452d150a77bf1a7dc4d7f6bce38a2e26c0a4de8e8f7857df09e14312"
+    },
+    {
+      "label": "WP0_BACKEND_ENCRYPTED",
+      "campaign": "VSCODE.WP0",
+      "suite": "product",
+      "candidateCommit": "89182dd264ca0de735746c98a05c89a930bd5db1",
+      "productTree": "cb3e857e5b84812fd27676d4dffe741d04f407ed",
+      "f04Commit": null,
+      "targets": [
+        "tests"
+      ],
+      "environment": [
+        "VT_TEST_VAULT_ENCRYPTION=1"
+      ],
+      "deselected": [],
+      "status": "PASS",
+      "exitCode": 0,
+      "collected": 651,
+      "counts": {
+        "PASS": 651
+      },
+      "nonPass": {},
+      "e2eSummary": null,
+      "readinessRegistry": null,
+      "upstreamKind": null,
+      "versions": [
+        "postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+        "cryptography 51.0.1 | wheel OpenSSL 4.1.1 1 Dec 2026 | stdlib OpenSSL 3.0.13 30 Jan 2024",
+        "Python 3.12.3",
+        "openssl\t3.0.13-0ubuntu3.15"
+      ],
+      "startedUtc": "2026-12-09T23:58:59.411892+00:00",
+      "completedUtc": "2026-12-10T00:02:56.800272+00:00",
+      "genuineOperations": 0,
+      "externalOperations": 0,
+      "scope": "PRIVATE_SYNTHETIC_POSTGRESQL_AND_LOOPBACK_DOUBLE",
+      "harnessDigests": {
+        "F04_02_SOURCE_INTAKE.json": "6f84dee42f18ea8a4fe67650e450f33f17b2436b63fe004139ee914c5e010ef6",
+        "MEC06_SOURCE_INTAKE.json": "b6e2757e4586f0528cf517a973cb605d358744d7b38439a0d0e6176d251bf544",
+        "codex_backend_qa.reference.py": "d42b81bbe739330bc8869d3aa20ab27ca8380c0be764b1818c035b51e2f5ab4c",
+        "run_fixture.py": "4f126b1f89601b9428dea51646da31bf9a239128e41390b114f83292a2ba92be",
+        "vscode_run.py": "dea1e00c234085caa0210e2ec490d2ee424d6f3f43732a9b46016833df11a155"
+      },
+      "record": "WP0_BACKEND_ENCRYPTED.json",
+      "recordSha256": "37247d6f5a4a287807de383ae1105ca3fbeaa29fb9d83ed6bd9f355046269567"
+    },
+    {
+      "label": "WP0_F04_V10_UNMODIFIED",
+      "campaign": "VSCODE.WP0",
+      "suite": "f04",
+      "candidateCommit": "89182dd264ca0de735746c98a05c89a930bd5db1",
+      "productTree": "cb3e857e5b84812fd27676d4dffe741d04f407ed",
+      "f04Commit": "8dd8114a4f86de2c3372a22775e127b529de1d2e",
+      "targets": [
+        "tests"
+      ],
+      "environment": [],
+      "deselected": [],
+      "status": "FAIL",
+      "exitCode": 1,
+      "collected": 44,
+      "counts": {
+        "PASS": 42,
+        "FAIL": 2
+      },
+      "nonPass": {
+        "tests.test_f04_api_auth::test_throttle_inflight_counts_against_limit": "ImportError: cannot import name '_Throttle' from 'veritrace.identity' (/srv/mec06/vscode.vKPOBo/product/src/veritrace/identity.py)",
+        "tests.test_f04_api_auth::test_throttle_state_is_bounded_and_expires": "ImportError: cannot import name '_Throttle' from 'veritrace.identity' (/srv/mec06/vscode.vKPOBo/product/src/veritrace/identity.py)"
+      },
+      "e2eSummary": null,
+      "readinessRegistry": null,
+      "upstreamKind": null,
+      "versions": [
+        "postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+        "cryptography 51.0.1 | wheel OpenSSL 4.1.1 1 Dec 2026 | stdlib OpenSSL 3.0.13 30 Jan 2024",
+        "Python 3.12.3",
+        "openssl\t3.0.13-0ubuntu3.15"
+      ],
+      "startedUtc": "2026-12-10T00:03:01.238644+00:00",
+      "completedUtc": "2026-12-10T00:03:15.129857+00:00",
+      "genuineOperations": 0,
+      "externalOperations": 0,
+      "scope": "PRIVATE_SYNTHETIC_POSTGRESQL_AND_LOOPBACK_DOUBLE",
+      "harnessDigests": {
+        "F04_02_SOURCE_INTAKE.json": "6f84dee42f18ea8a4fe67650e450f33f17b2436b63fe004139ee914c5e010ef6",
+        "MEC06_SOURCE_INTAKE.json": "b6e2757e4586f0528cf517a973cb605d358744d7b38439a0d0e6176d251bf544",
+        "codex_backend_qa.reference.py": "d42b81bbe739330bc8869d3aa20ab27ca8380c0be764b1818c035b51e2f5ab4c",
+        "run_fixture.py": "4f126b1f89601b9428dea51646da31bf9a239128e41390b114f83292a2ba92be",
+        "vscode_run.py": "dea1e00c234085caa0210e2ec490d2ee424d6f3f43732a9b46016833df11a155"
+      },
+      "record": "WP0_F04_V10_UNMODIFIED.json",
+      "recordSha256": "b087ccfd25b9d935ff52673a2f0f27780c71ba43bfc4d63a5a2852878e9af425"
+    },
+    {
+      "label": "WP0_README_E2E_DOUBLE",
+      "campaign": "VSCODE.WP0",
+      "suite": "e2e",
+      "candidateCommit": "89182dd264ca0de735746c98a05c89a930bd5db1",
+      "productTree": "cb3e857e5b84812fd27676d4dffe741d04f407ed",
+      "f04Commit": null,
+      "targets": [
+        "tests"
+      ],
+      "environment": [],
+      "deselected": [],
+      "status": "PASS",
+      "exitCode": 0,
+      "collected": 42,
+      "counts": {
+        "PASS": 42
+      },
+      "nonPass": {},
+      "e2eSummary": {
+        "evidence_id": "b989e5b6-6854-4448-bd8a-d638bbdb7537",
+        "failures": 0,
+        "genuine_compellio": false,
+        "intent_id": "39a9b35a-63ce-49a7-bf10-92358a12a09d",
+        "package_id": "97e710b7-ade2-4439-bb2f-ef8bd940d921",
+        "registry_upstream": "UP_TEST_DOUBLE",
+        "statement": "TEST DOUBLE run: demonstrates product logic only; not genuine Compellio evidence.",
+        "steps": 42
+      },
+      "readinessRegistry": {
+        "batch_anchoring": true,
+        "declared_upstream_kind": "TEST_DOUBLE",
+        "genuine_compellio": false,
+        "http_status": 200,
+        "observed": "RESPONDED",
+        "status": "UP_TEST_DOUBLE",
+        "test_double_observed": true
+      },
+      "upstreamKind": null,
+      "versions": [
+        "postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+        "cryptography 51.0.1 | wheel OpenSSL 4.1.1 1 Dec 2026 | stdlib OpenSSL 3.0.13 30 Jan 2024",
+        "Python 3.12.3",
+        "openssl\t3.0.13-0ubuntu3.15"
+      ],
+      "startedUtc": "2026-12-09T23:53:20.002720+00:00",
+      "completedUtc": "2026-12-09T23:54:16.699039+00:00",
+      "genuineOperations": 0,
+      "externalOperations": 0,
+      "scope": "PRIVATE_SYNTHETIC_POSTGRESQL_AND_LOOPBACK_DOUBLE",
+      "harnessDigests": {
+        "F04_02_SOURCE_INTAKE.json": "6f84dee42f18ea8a4fe67650e450f33f17b2436b63fe004139ee914c5e010ef6",
+        "MEC06_SOURCE_INTAKE.json": "b6e2757e4586f0528cf517a973cb605d358744d7b38439a0d0e6176d251bf544",
+        "codex_backend_qa.reference.py": "d42b81bbe739330bc8869d3aa20ab27ca8380c0be764b1818c035b51e2f5ab4c",
+        "run_fixture.py": "4f126b1f89601b9428dea51646da31bf9a239128e41390b114f83292a2ba92be",
+        "vscode_run.py": "64b4598cd47e1e28179504f02be19d51b53258f6d383e8c5f15c9ada1b2da248"
+      },
+      "record": "WP0_README_E2E_DOUBLE.json",
+      "recordSha256": "3dce1ececd788e6bb1d444aa168b448d86c28f8a55ff4b75ca47ddc8532a7ba9"
+    }
+  ]
+}
