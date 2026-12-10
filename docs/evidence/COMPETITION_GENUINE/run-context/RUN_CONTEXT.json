@@ -1,0 +1,251 @@
+{
+  "schema": "veritrace.vscode.wp8-run-context/1",
+  "statement": "Context of the single AUTH-02 genuine product run. Values are copied from the WP8 harness record (docs/evidence/VSCODE/WP8/WP8_GENUINE_RUN.json) and its inputs. The record itself, in the parent directory, is the unmodified output of product/scripts/genuine_run_record.py.",
+  "authorization": {
+    "id": "AUTH-02",
+    "text": "AUTH-02 (owner, VS Code completion assignment): one disposable laboratory from ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7 (digest recorded in infrastructure/compellio/config/image-lock.json) with a local Anvil chain (foundry v1.5.1), loopback only; product/scripts/competition_genuine_run.sh once on tag veritrace-challenge3-submission (c4bc92067680ee6b76e9d38235f2f07bfe251faf); date 2026-12-10; TAR creations: at most 2 in total under AUTH-02, this run 1 (evidence manifest), no TAR Profile; no retry of a write, no testnet (C6 unauthorized), no BCBCTI write, no STIX submission; AUTH-01 and retained stores untouched"
+  },
+  "submissionTag": {
+    "name": "veritrace-challenge3-submission",
+    "tagObject": "eb7d752aa8ecca201f722a6aa60722b1e6333d60",
+    "commit": "c4bc92067680ee6b76e9d38235f2f07bfe251faf",
+    "productTree": "0fab8fa5451bb1a062c8b6acc9ca55a6385af609",
+    "origin": {
+      "tagObject": "eb7d752aa8ecca201f722a6aa60722b1e6333d60",
+      "peeledCommit": "c4bc92067680ee6b76e9d38235f2f07bfe251faf"
+    },
+    "harnessCandidateCommit": "c4bc92067680ee6b76e9d38235f2f07bfe251faf",
+    "harnessProductTree": "0fab8fa5451bb1a062c8b6acc9ca55a6385af609"
+  },
+  "provenanceCheck": {
+    "harnessCommit": "c4bc92067680ee6b76e9d38235f2f07bfe251faf",
+    "harnessProductTree": "0fab8fa5451bb1a062c8b6acc9ca55a6385af609",
+    "matches": true,
+    "recordCommit": "c4bc92067680ee6b76e9d38235f2f07bfe251faf",
+    "recordProductTree": "0fab8fa5451bb1a062c8b6acc9ca55a6385af609"
+  },
+  "registry": {
+    "image": "ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+    "source": "compellio/DCAP.Web@341ddd7a9b171c89b0411ce63199cb0b41623379",
+    "imageLock": "infrastructure/compellio/config/image-lock.json",
+    "manifest": "sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+    "config": "sha256:1a6b57800406376afbf92b2c72fbe4cd932abb2e7387fa81b392863a7e66cc4b",
+    "layersApplied": [
+      "sha256:881fc932939efef04ca120ad44bbd2c0917851eb247aa4995428afb1e80ede17",
+      "sha256:1ef2245ced40ce83a739fff4cff6e22a46890f091ab10f70544ff9c9411b3d13",
+      "sha256:1a3eb3bf1eaba98b6d39b7e3adabe5b0fcf67b14eb65639238b7b4db005c473b",
+      "sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897",
+      "sha256:88f40060b8ceff7685875ee61496cd13ac0e48a49fde716d757fe9a74dc6d00e",
+      "sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2",
+      "sha256:035f31e169bee547737ffda95d9aa83458cb522d0cd36e5da0e8e5005ea89d9d",
+      "sha256:a9deec19b798598959f86a2a5199aec78e67e9de8c16f30f02913aae60839141"
+    ],
+    "entrypoint": [
+      "dotnet",
+      "Compellio.DCAP.Web.dll"
+    ],
+    "dotnetRuntimes": [
+      "Microsoft.AspNetCore.App 8.0.34 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]",
+      "Microsoft.NETCore.App 8.0.34 [/usr/share/dotnet/shared/Microsoft.NETCore.App]"
+    ],
+    "execution": "Layers re-verified against their digests and unpacked by extract_layers.py; started with unshare --root as the image user 1654, ASPNETCORE_ENVIRONMENT=Production, ASPNETCORE_URLS=http://127.0.0.1:26060, storage on tmpfs. Configuration as in infrastructure/compellio/linux-lab/lablib.py and REVIEWERS.md section 2.1."
+  },
+  "chain": {
+    "implementation": [
+      "anvil Version: 1.5.1-v1.5.1",
+      "Commit SHA: b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+      "Build Timestamp: 2025-12-19T14:07:55.455914129Z (1766153275)",
+      "Build Profile: maxperf"
+    ],
+    "binarySha256": "b47362d2159aa0f2f575320e5e529bb5a91093cb62dc6bd30c0022018aa9f738",
+    "attestation": {
+      "subject": {
+        "name": "anvil",
+        "digest": {
+          "sha256": "b47362d2159aa0f2f575320e5e529bb5a91093cb62dc6bd30c0022018aa9f738"
+        }
+      },
+      "predicateType": "https://slsa.dev/provenance/v1",
+      "signerWorkflow": "https://github.com/foundry-rs/foundry/.github/workflows/release.yml@refs/tags/v1.5.1",
+      "sourceRepository": "https://github.com/foundry-rs/foundry",
+      "sourceRef": "refs/tags/v1.5.1",
+      "sourceDigest": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+      "issuer": "https://token.actions.githubusercontent.com",
+      "transparencyLog": [
+        {
+          "type": "Tlog",
+          "uri": "https://rekor.sigstore.dev",
+          "timestamp": "2025-12-19T15:18:32+01:00"
+        }
+      ],
+      "verificationOutputSha256": "8abaa1046f080e7b5990247949259e0500f0e577dc3a8221f89f81c9ea5b811a",
+      "binaryMatchesSubject": true
+    },
+    "chainId": 31337,
+    "rpc": "http://127.0.0.1:28545",
+    "genesisHash": "0xf2be2a709fa67a8a362b30634884521d0c167dcdd029e119fd4025723a8e8998"
+  },
+  "isolation": {
+    "fixture": "VERITRACE-MEC06-TEST, unshare --net --pid --mount, loopback only, tmpfs run directory",
+    "wslBefore": [
+      "NAME STATE VERSION",
+      "* docker-desktop Stopped 2",
+      "VERITRACE-LAB Stopped 2",
+      "VERITRACE-MEC06-TEST Stopped 2"
+    ],
+    "wslAfter": [
+      "NAME STATE VERSION",
+      "* docker-desktop Stopped 2",
+      "VERITRACE-LAB Stopped 2",
+      "VERITRACE-MEC06-TEST Stopped 2"
+    ],
+    "retainedStores": "VERITRACE-LAB was Stopped before and after the run. The Windows-native Registry, Anvil, BCBCTI and Explorer, AUTH-01 and the retained stores were not started, stopped, copied or modified. Nothing from the disposable laboratory survives the run except the private archive of its outputs (not published).",
+    "privateArchiveSha256": "742523be9bab2cd4413c3385393b9119a4e909af3579447b4d23025b845953f8"
+  },
+  "run": {
+    "label": "WP8_GENUINE_RUN",
+    "startedUtc": "2026-12-10T02:07:41.682055+00:00",
+    "completedUtc": "2026-12-10T02:08:30.074285+00:00",
+    "status": "PASS",
+    "steps": [
+      "provenance git_version_2.43.0 head=c4bc92067680ee6b76e9d38235f2f07bfe251faf tree=0fab8fa5451bb1a062c8b6acc9ca55a6385af609",
+      "static_checks code=0",
+      "anvil_started genesis=0xf2be2a709fa67a8a362b30634884521d0c167dcdd029e119fd4025723a8e8998 code=0",
+      "registry_started code=0",
+      "lab_up code=0",
+      "competition_genuine_run code=0"
+    ],
+    "harnessRecordSha256": "2c16018b6f231a19ab44ffab37dc9b7f31ee717c453fe69fd5cec5bf364f443a"
+  },
+  "preflight": {
+    "registry UP": "OK",
+    "genuine_compellio true": "OK",
+    "batch_anchoring false": "OK",
+    "migrations CURRENT": "OK",
+    "chain_trust PINNED": "OK",
+    "genesis MATCHES_PIN": "OK"
+  },
+  "readiness": {
+    "before": {
+      "batch_anchoring": false,
+      "declared_upstream_kind": "GENUINE_LAB",
+      "genuine_compellio": true,
+      "http_status": 404,
+      "observed": "RESPONDED",
+      "status": "UP",
+      "test_double_observed": false
+    },
+    "after": {
+      "batch_anchoring": false,
+      "declared_upstream_kind": "GENUINE_LAB",
+      "genuine_compellio": true,
+      "http_status": 404,
+      "observed": "RESPONDED",
+      "status": "UP",
+      "test_double_observed": false
+    },
+    "readyAfter": true
+  },
+  "laboratoryPins": {
+    "genuineReadinessPossible": true,
+    "label": "LABORATORY PINS (isolated laboratory only; not production trust configuration)",
+    "limitations": [
+      "LABORATORY PINS (isolated laboratory only; not production trust configuration).",
+      "No reference TAR was named, so runtime and creation code were not observed at setup. They are pinned from compellio/DCAP.Web@341ddd7a9b171c89b0411ce63199cb0b41623379, pinned image ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7 (infrastructure/compellio/config/image-lock.json); observed in docs/evidence/P04.01/RESULTS.json, and the first commitment's verification observes them and compares them with these pins (MEC04).",
+      "Setup records only that no TEST DOUBLE signal was observed. It does not establish that the endpoint is genuine Compellio; readiness re-checks the signal on every probe."
+    ],
+    "observedAt": "2026-12-10T02:08:19Z",
+    "pins": {
+      "VERITRACE_CHAIN_ID": {
+        "provenance": "OBSERVED_AT_SETUP",
+        "value": 31337
+      },
+      "VERITRACE_CREATION_CODE_LENGTH": {
+        "observed": null,
+        "provenance": "REFERENCE_PIN_DCAP_WEB_341DDD7A",
+        "value": 8690
+      },
+      "VERITRACE_EXPECTED_CREATION_CODE_SHA256": {
+        "observed": null,
+        "provenance": "REFERENCE_PIN_DCAP_WEB_341DDD7A",
+        "value": "e3da2f68b7e874d4d86914c579d5f07d2d2d11f3177c95ee80be1eacba736a08"
+      },
+      "VERITRACE_EXPECTED_TAR_CODE_SHA256": {
+        "observed": null,
+        "provenance": "REFERENCE_PIN_DCAP_WEB_341DDD7A",
+        "value": "20f41f90c9e8ce400f6a70943af2d304f4ce209772729c8e3ea41df238255d29"
+      },
+      "VERITRACE_GENESIS_HASH": {
+        "provenance": "OBSERVED_AND_MATCHED_PROVISIONING_RECORD",
+        "value": "0xf2be2a709fa67a8a362b30634884521d0c167dcdd029e119fd4025723a8e8998"
+      }
+    },
+    "referenceProfile": {
+      "provenance": "REFERENCE_PIN_DCAP_WEB_341DDD7A",
+      "source": "compellio/DCAP.Web@341ddd7a9b171c89b0411ce63199cb0b41623379, pinned image ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7 (infrastructure/compellio/config/image-lock.json); observed in docs/evidence/P04.01/RESULTS.json"
+    },
+    "referenceTar": null,
+    "registryProbe": {
+      "httpStatus": 404,
+      "route": "/swagger/v1/swagger.json"
+    },
+    "registryUrl": "http://127.0.0.1:26060",
+    "rpcUrl": "http://127.0.0.1:28545",
+    "schema": "veritrace.lab-upstream-pins/1",
+    "testDoubleSignals": [],
+    "upstreamKind": "GENUINE_LAB"
+  },
+  "independentVerification": {
+    "disposition": "VERIFIED",
+    "exitCode": 0,
+    "profile": "anchored",
+    "genuineAnchoring": true,
+    "scope": "This verifies one Registry CREATE and its chain commitment only; it does not verify evidence, manifests or signatures.",
+    "observedTarCodeSha256": "20f41f90c9e8ce400f6a70943af2d304f4ce209772729c8e3ea41df238255d29",
+    "pinnedTarCodeSha256": "20f41f90c9e8ce400f6a70943af2d304f4ce209772729c8e3ea41df238255d29",
+    "observedGenesis": "0xf2be2a709fa67a8a362b30634884521d0c167dcdd029e119fd4025723a8e8998",
+    "codeMatchesReferencePin": true,
+    "networkObservations": [
+      {
+        "chain_id": 31337,
+        "head": 1,
+        "genesis_hash": "0xf2be2a709fa67a8a362b30634884521d0c167dcdd029e119fd4025723a8e8998",
+        "address": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "declared_kind": "GENUINE",
+        "test_double_observed": false,
+        "effective_kind": "GENUINE"
+      }
+    ]
+  },
+  "record": {
+    "tarId": "urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "registryVersion": 1,
+    "genuineLabelSupported": true,
+    "workflow": {
+      "steps": 34,
+      "failures": 0
+    }
+  },
+  "auth02Balance": {
+    "allowance": 2,
+    "chainAfterRun": {
+      "contractCreations": 1,
+      "head": 1,
+      "transactions": 1
+    },
+    "tarCreationsThisRun": 1,
+    "registryStorageFilesAfterRun": 2,
+    "remainingUnused": 1,
+    "note": "Read from the disposable chain after the run (contract creations from genesis). The remaining allowance is not used: no retry, and the optional VERITRACE TAR Profile (WP6) was not built."
+  },
+  "limitations": [
+    "Local Anvil chain 31337 with the laboratory confirmation policy (LAB_ANVIL_INCLUSION, one confirmation). Not production finality. No testnet (C6 is not authorized).",
+    "LABORATORY PINS: runtime and creation code are reference pins from DCAP.Web 341ddd7a, not observed at setup. The independent verifier observed the TAR contract code and it equals the runtime pin.",
+    "Readiness labels the Registry genuine because it is declared GENUINE_LAB and no TEST DOUBLE signal is observed. The Registry serves no swagger route in Production (HTTP 404, recorded as RESPONDED). That the binary is the Compellio Registry rests on the digest-verified pinned image the harness started and on the on-chain code match above.",
+    "Asset Explorer: no screenshot. The Explorer is not part of the pinned Registry image, and the retained Explorer may not be touched under AUTH-02.",
+    "No BCBCTI write and no STIX submission in this run.",
+    "genuine_run_record.py resolves the commit and product tree with git. The fixture tree has no Git metadata, so the harness staged a shallow clone of the tag (remote configuration removed) and set GIT_DIR for the record step; provenanceCheck compares the result with the harness's own values.",
+    "Raw outputs (e2e directory, export, payload, logs) stay in the private archive; only the sanitized record and this context are published.",
+    "Laboratory evidence. Not formal acceptance; no gate is set."
+  ]
+}
