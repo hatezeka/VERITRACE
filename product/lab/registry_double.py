@@ -106,6 +106,11 @@ class State:
         self.raw_requests: list = []  # Accept headers seen on the two raw routes
         self.structured_accepts: list = []
         self.timeout_seconds = 0.0
+        # WP4 single-flight observation (TEST DOUBLE instrumentation only): every POST /api/v1/TAR is held open
+        # for post_hold_seconds, and the double records how many creations were in flight at the same time.
+        self.post_hold_seconds = 0.0
+        self.posts_in_flight = 0
+        self.max_posts_in_flight = 0
 
     @property
     def head(self) -> int:
@@ -215,6 +220,7 @@ def _registry_handler(st: State):
             if self.path == "/__double/requests":
                 with st.lock:
                     doc = {"tar_posts": st.tar_posts, "tar_puts": st.tar_puts, "transactions": len(st.txs),
+                           "max_posts_in_flight": st.max_posts_in_flight,
                            "raw_requests": list(st.raw_requests), "structured_accepts": list(st.structured_accepts)}
                 return self._send(200, json.dumps(doc).encode())
             for prefix, raw in (("/api/v1/TAR/version/raw/", True),):
@@ -261,6 +267,17 @@ def _registry_handler(st: State):
                 return self._send(415, b"")
             with st.lock:
                 st.tar_posts += 1
+                st.posts_in_flight += 1
+                st.max_posts_in_flight = max(st.max_posts_in_flight, st.posts_in_flight)
+            try:
+                if st.post_hold_seconds:
+                    time.sleep(st.post_hold_seconds)
+                return self._create(body)
+            finally:
+                with st.lock:
+                    st.posts_in_flight -= 1
+
+        def _create(self, body):
             try:
                 data = json.loads(body)
             except ValueError:
@@ -422,6 +439,15 @@ class RegistryDouble:
             st.receipts[tx] = {"transactionHash": tx, "status": "0x1", "blockHash": blk["hash"],
                                "blockNumber": hex(blk["number"]), "contractAddress": None, "logs": [log]}
             return tx
+
+    def set_post_hold(self, seconds: float) -> None:
+        """Hold every TAR creation open for ``seconds`` (WP4 observation).
+
+        Switching a hold on resets the in-flight maximum; switching it off (0) keeps the maximum for reading."""
+        with self.state.lock:
+            self.state.post_hold_seconds = float(seconds)
+            if seconds:
+                self.state.max_posts_in_flight = 0
 
     def set_fault(self, mode: str, sleep: float = 0.0) -> None:
         assert mode in FAULTS, mode
