@@ -50,8 +50,61 @@ baseline (WP0) is 651/651 in each profile on `89182dd`.
 
 ## Frontend
 
-WP1 changes no frontend file. The `product/frontend` tree is `bc6e8755fad3dc0bc08f30759d2bb4f64df70987` at the base
-and after WP1, so the WP0 Vitest, build, ESLint and Playwright results apply unchanged.
+**Correction.** The first version of this README (commit `5014751`) said that WP1 changes no frontend file and
+that the WP0 frontend results therefore apply unchanged. That was wrong. The frontend tree was unchanged, but the
+frontend drift guard reads backend sources.
+
+**What the frontend run on `5014751` showed**
+(`WP1_FRONTEND_BEFORE_CURSOR_FIX/frontend-summary.json`):
+
+- ESLint: 207 files, 0 findings. Build: passed.
+- Playwright: incidents 4 passed; standard 461 passed with 279 configured skips.
+- Vitest: 660 of 661 passed. The failing test was
+  `inventory.test.ts › the incident API, projection and role grants match their pinned source digests`.
+  `api_soc.py`, `api_cti.py` and `cti_matching.py` no longer matched the digests in
+  `src/live/api/__contract__/incidents-manifest.json`.
+
+**Review of the drift.** The guard exists so that every backend change to these files is checked against what the
+console consumes. The review found one real break and no others:
+
+- **Event-list cursor (break).** PRB-CL-27 changed the `GET /soc/events` `next_cursor` from a UUID to an opaque
+  base64url token of `(receipt_time, event_id)`. The console decoder `SocEventList` accepted only a UUID, so the SOC
+  event list would have failed with `MALFORMED_RESPONSE` on any source with more than one page. The new test
+  `soc.test.ts` reproduces it on the old decoder: `DecodeError: next_cursor: expected UUID`
+  (`WP1_FRONTEND_CURSOR_BEFORE.txt`, the filtered result lines of a Vitest run of `soc.test.ts` against the pre-fix
+  `soc.ts`: 1 failed, 1 passed).
+- **CONTEXT alerts (no break).** They use family `CONTEXT` and severity `LOW` or `MEDIUM`. The console decodes
+  `family` and `severity` as generic code tokens, so they decode.
+- **CTI browse routes (no break).** The changes to `api_cti.py` add routes only, and the console does not call them
+  (API-only, below).
+
+**Follow-up commit on this branch:**
+
+- `soc.ts` decodes the event-list cursor as a bounded opaque token: base64url, 1 to 200 characters, the same bound
+  as the backend's decoder. UUID cursors from other lists are unaffected.
+- `soc.test.ts` adds 2 Vitest cases: the backend's cursor and an absent cursor are accepted; malformed or overlong
+  cursors are rejected.
+- `incidents-manifest.json` re-records the three changed digests and lists `api_cti.py` as an integration override,
+  following the procedure of the earlier Codex integration commits. `qualifiedBackend` is unchanged.
+
+Vitest therefore grows from 661 to 663 tests. This departs from "Vitest unchanged" in the assignment, and is needed
+to keep the console working with the PRB-CL-27 cursor.
+
+**Frontend run after the fix** (`WP1_FRONTEND_AFTER_CURSOR_FIX/`, commit `269cce1`, frontend tree `d8ec1e47`):
+
+| Gate | Result |
+|---|---|
+| ESLint (208 tracked files, including the new `soc.test.ts`) | 0 errors, 0 warnings |
+| Build | passed |
+| Vitest | **663/663 passed** |
+| Playwright, incidents configuration | 4 passed |
+| Playwright, standard configuration | 461 passed, 279 opt-in skips, 0 unexpected, 0 flaky |
+
+The 279 skips are the same opt-in screenshot, measurement and run-once cases as in the WP0 baseline.
+
+The frontend outputs contain absolute host paths. In the published copies, the host home prefix is replaced by
+`<HOST_HOME>` and nothing else changes. Each frontend directory's `SANITIZATION.json` gives, per file, the raw
+digest, the published digest and the number of replacements.
 
 **DASH-07 binding: API-only.** The new routes (`POST /api/v1/soc/events:query` and the CTI collection, version and
 observable-search routes) are not bound in the DASH-07 console section. Binding them would need new Vitest and
@@ -60,4 +113,6 @@ Playwright coverage that this package does not provide. They are available and t
 ## Limitations
 
 - The routes are API-only, as stated above.
+- No Vitest or Playwright case drives the console's event list across a second page against the live backend. The
+  cursor fix is covered by the decoder tests only.
 - Results are synthetic-fixture results. They are not formal acceptance and set no gate.
