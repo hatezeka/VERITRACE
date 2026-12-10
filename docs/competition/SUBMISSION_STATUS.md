@@ -10,33 +10,40 @@ Nothing has been submitted, no repository permission was changed and nobody outs
 
 | Required | State | Where | Remaining |
 |---|---|---|---|
-| Report, ≤ 4 pages, official template, PDF | Filled template renders to **3 pages** | [report/VERITRACE_PoC_Report.docx](report/VERITRACE_PoC_Report.docx); text in [report/content.py](report/content.py) | Fill the yellow placeholders, rebuild, export to PDF |
-| Code repository, Compellio access if private | Intended submission branch `integration/veritrace-total-remediation`, with reviewer instructions in the root README | — | Qualify and authorize submission, then establish reviewer access (D-03) |
-| Demo video, ≤ 2:00, working PoC | Shot list ready | [storyboard](../commercialization/DEMO_STORYBOARD.md) | Record, export, upload, test the link (D-04) |
-| Registry API integration (no score without it) | Genuine Registry and BCBCTI proven in the native laboratory (P04.01–P04.02.02); integrated product proven against the labelled TEST DOUBLE | [P04.01](../reports/P04.01_ENGINEERING_REPORT.md), [P04.02.02](../reports/P04.02.02_ENGINEERING_REPORT.md) | One guarded genuine product run (D-05) |
+| Report, ≤ 4 pages, official template, PDF | Rebuilt on 10 December from `content.py`, with five highlighted `[OWNER: …]` fields: identity, repository access and video URL. **Not rendered:** this host has no LibreOffice, Word or pandoc. The previous build rendered to 3 pages; this one is 72 words (about 7%) longer with the same 48 paragraphs | [report/VERITRACE_PoC_Report.docx](report/VERITRACE_PoC_Report.docx); text in [report/content.py](report/content.py); [traceability](TRACEABILITY.md) | OWNER: fill the fields, rebuild, export the PDF and confirm it is at most 4 pages |
+| Code repository, Compellio access if private | Tag `veritrace-challenge3-submission` (`c4bc920`) on `integration/veritrace-total-remediation`; reviewer guide [REVIEWERS.md](../../REVIEWERS.md) | [Access note draft](COMPELLIO_INVITATION.md) | OWNER: visibility, default-branch setting and Compellio access (D-03) |
+| Demo video, ≤ 2:00, working PoC | Script for the tag and the recorded genuine run | [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) | OWNER: record, export, upload and test the link (D-04) |
+| Registry API integration (no score without it) | **Genuine product run done on the tag (D-05).** Earlier genuine Registry and BCBCTI laboratory runs: P04.01–P04.02.02 | [COMPETITION_GENUINE](../evidence/COMPETITION_GENUINE/README.md), [P04.01](../reports/P04.01_ENGINEERING_REPORT.md), [P04.02.02](../reports/P04.02.02_ENGINEERING_REPORT.md) | OWNER: ask whether a local chain is enough ([support-channel draft](SUPPORT_CHANNEL_QUESTION.md), Q11) |
 
-Rebuild the report after editing `content.py`:
-
-```bash
-python3 docs/competition/report/build.py <official template v1.2>.docx VERITRACE_PoC_Report.docx \
-  "F05_CASES=1,457" "F05_PASS=1,436"
-```
-
-## Genuine product run (D-05)
-
-On the Codex Local workstation with the pinned Registry and Anvil running and `upstream.env` declaring
-`GENUINE_LAB` with batch anchoring off:
+Rebuild the report after editing `content.py`. The official template is not in Git; see
+[docs/official/README.md](../official/README.md) and the [source register](../governance/SOURCE_REGISTER.md).
+`build.py` refuses any file other than SHA-256 `E822DE6B…1B54`. The F05 figures are from run E in
+[F05_INTEGRATED_RUN](../evidence/F05_INTEGRATED_RUN/README.md).
 
 ```bash
-cd product
-VERITRACE_GENUINE_WRITE_AUTHORIZATION="$(cat /path/to/owner-authorization.txt)" scripts/competition_genuine_run.sh
+python3 docs/competition/report/build.py <official template v1.2>.docx docs/competition/report/VERITRACE_PoC_Report.docx \
+  "F05_CASES=1,457" "F05_PASS=1,442"
 ```
 
-AUTH-01 permits at most two local genuine TAR creations in total, subject to the exact published, qualified C0
-checkpoint, the new-laboratory requirement and all owner stop rules. The script attempts one manifest TAR per
-invocation. The historical calibration and workflow allowances were both consumed. A TEST DOUBLE rehearsal is in
-[COMPETITION_REHEARSAL](../evidence/COMPETITION_REHEARSAL/README.md). Copy the TAR ID, version, block and
-transaction from the generated README into the report bullet "Product workflow on the genuine Registry".
+## Genuine product run (D-05): done on 10 December 2026 under AUTH-02
+
+`competition_genuine_run.sh` ran once on the tag, against a disposable laboratory. The laboratory used the pinned
+Registry image and a local Anvil chain, loopback only, in the VS Code fixture. Results:
+
+- preflight: every check OK;
+- workflow: 34 steps, 0 failures;
+- TAR `urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3` v1, block 1;
+- independent verifier: VERITRACE VERIFIED, exit 0.
+
+**AUTH-02:** 1 of 2 TAR creations used; the remaining one is not used.
+
+**AUTH-01:** both its allowances were consumed earlier, and it was not touched.
+
+**Where the evidence is:** the record and run context are in
+[COMPETITION_GENUINE](../evidence/COMPETITION_GENUINE/README.md), and the rehearsals and tools in
+[VSCODE/WP8](../evidence/VSCODE/WP8/README.md). The report bullet "Product workflow on the genuine Registry"
+carries the TAR, block and transaction. The earlier TEST DOUBLE rehearsal stays in
+[COMPETITION_REHEARSAL](../evidence/COMPETITION_REHEARSAL/README.md).
 
 ## Decisions only the developer can make
 

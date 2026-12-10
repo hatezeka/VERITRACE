@@ -1,0 +1,67 @@
+# Report traceability: statement → evidence
+
+This table maps each statement in the PoC report ([report/content.py](report/content.py), rendered by
+[report/build.py](report/build.py) into the official template v1.2) to the repository evidence that supports it.
+It also gives the claim ID in [VERIFIED_CLAIMS_REGISTER.json](../commercialization/VERIFIED_CLAIMS_REGISTER.json)
+and the official requirement IDs. Paths are relative to the repository root.
+
+**Code under review:**
+- tag `veritrace-challenge3-submission` → commit `c4bc920`, product tree `0fab8fa`;
+- branch `integration/veritrace-total-remediation`, whose later commits change only documents.
+
+**Status labels:**
+- **Genuine**: the genuine Compellio Registry or BCBCTI on a local laboratory chain.
+- **Laboratory**: the product against the labelled TEST DOUBLE or in the synthetic fixture.
+- **Hypothesis**: market or commercial assumptions with no customer evidence.
+- **OWNER**: only the owner can complete it.
+
+## Identity and submission (SUB)
+
+| Report item | Evidence or action | IDs | Status |
+|---|---|---|---|
+| Team or applicant, members and roles, contact email | `[OWNER: …]` placeholders in the identity table | SUB-03, Q01, Q09 | OWNER (D-01) |
+| Code repository | Tag and branch above. [REVIEWERS.md](../../REVIEWERS.md) is the reviewer guide | SUB-04, Q02 | Tag pushed. Visibility and Compellio access: OWNER (D-03); see [COMPELLIO_INVITATION.md](COMPELLIO_INVITATION.md) |
+| Demo video | [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) | SUB-05 | OWNER records and uploads it (D-04) |
+| Template, at most 4 pages, PDF | `build.py` checks the template digest `E822DE6B…1B54`. The page count needs a render (see [SUBMISSION_STATUS.md](SUBMISSION_STATUS.md)) | SUB-02, SUB-06 | Docx rebuilt; final PDF after the OWNER fills the fields |
+| Submission channel and deadline | [SUPPORT_CHANNEL_QUESTION.md](SUPPORT_CHANNEL_QUESTION.md) | SUB-07, Q02 | OWNER |
+
+## Section 1: scope and features
+
+| Report statement | Evidence | IDs | Status |
+|---|---|---|---|
+| Intake and seal: exact bytes and SHA-256, forced row-level security, AES-256-GCM laboratory key, RFC 8785 manifest signed with Ed25519, hash chain with signed checkpoints | [MEC05 publication report](../reports/MEC05_PUBLICATION_REPORT.md). [WP2 vault hardening](../evidence/VSCODE/WP2/README.md). [WP7 regression](../evidence/VSCODE/WP7/README.md): 681/681 with vault encryption off and on | VC-L01 | Laboratory (lab key, `LAB_ONLY_NOT_PD04`) |
+| Registry commitment: durable intent before dispatch, `POST /api/v1/TAR`, exact-byte raw-route reads, chain binding, a 201 response alone is not proof, read-only reconciliation | [MEC04.02 report](../reports/MEC04.02_ENGINEERING_REPORT.md). [Genuine record](../evidence/COMPETITION_GENUINE/RECORD.json): `intent.attempts` (one DISPATCH, then OBSERVE, `RESOLVED_MATCHED_EFFECT`), `bindings`, `assurance`. [WP4 single-flight](../evidence/VSCODE/WP4/README.md) | VC-G06, CMP-02, CMP-07, BLK-01, BLK-02 | Genuine (laboratory chain) |
+| Package and approval: second person required; self-approval refused and audited | Genuine run steps 9a–9e in [WP8_GENUINE_RUN.json](../evidence/VSCODE/WP8/WP8_GENUINE_RUN.json) (`results.competitionLog`) | VC-L01 | Genuine run, laboratory users |
+| Independent verification: one changed byte gives FAILED, an unreachable chain gives INCONCLUSIVE, a simulated commitment gives VERIFIED_SIMULATED | Genuine run steps 10–13a (VERIFIED exit 0; FAILED exit 1 for 12a–12e; INCONCLUSIVE exit 2 for 12f and 13a). Rehearsal records: `VERIFIED_SIMULATED` exit 4 ([WP8](../evidence/VSCODE/WP8/README.md)) | VC-L03 | Genuine and Laboratory |
+| Investigation records: forensic examinations, provenance graph, custody state machine with independent approval; STIX prepared for BCBCTI | [MEC05 publication report](../reports/MEC05_PUBLICATION_REPORT.md) | VC-L04 | Laboratory; custody records UNSIGNED (PD-04) |
+| Registry checksums matched RFC 8785 in 2 of 17 cases, so the verifier hashes the raw-route bytes | [CHECKSUM_COMPARISON.json](../evidence/P04.01/CHECKSUM_COMPARISON.json), [P04.01 report](../reports/P04.01_ENGINEERING_REPORT.md) | VC-G03, CMP-05 | Genuine |
+| Acknowledged updates without an on-chain commitment, and lost writes under concurrency | [P04.03L report](../reports/P04.03L_ENGINEERING_REPORT.md) | VC-G05, CMP-04, CMP-07 | Genuine (official image, laboratory) |
+| Genuine Registry: 15 TARs, one updated twice, 17 transactions verified, versions 1–3, Asset Explorer views | [P04.01 report](../reports/P04.01_ENGINEERING_REPORT.md), [RESULTS.json](../evidence/P04.01/RESULTS.json), [EXPLORER_EVIDENCE.json](../evidence/P04.01/EXPLORER_EVIDENCE.json) | VC-G01, VC-G02, CMP-02–04 | Genuine (3 Dec 2026, historical laboratory) |
+| Genuine BCBCTI: STIX indicator → TAR on chain; versions 1–3; duplicate suppression | [P04.02 report](../reports/P04.02_ENGINEERING_REPORT.md), [P04.02.02 report](../reports/P04.02.02_ENGINEERING_REPORT.md) | VC-G04 | Genuine (historical laboratory) |
+| **Product workflow on the genuine Registry:** 34 steps without failure on the tag; TAR `urn:tar:eip155.31337:0x5fbdb231…0aa3` v1, block 1, transaction `0x732ac80b…0416f`; standalone verifier VERIFIED | [COMPETITION_GENUINE](../evidence/COMPETITION_GENUINE/README.md) (generator output, `sha256sum -c SHA256SUMS`), [run context](../evidence/COMPETITION_GENUINE/run-context/README.md), [WP8](../evidence/VSCODE/WP8/README.md) | D-05, SUB-01, EVAL-01, CMP-02, BLK-03 | Genuine (AUTH-02: one disposable laboratory, 1 TAR) |
+| Integrated build: 681/681 tests with encryption off and on; 42/42 end-to-end steps against the TEST DOUBLE | [WP7](../evidence/VSCODE/WP7/README.md): `WP7_BACKEND_DEFAULT.json`, `WP7_BACKEND_ENCRYPTED.json`, `WP7_E2E_BUNDLED_DOUBLE.json`, `WP7_E2E_EXTERNAL_DOUBLE.json` | VC-L02 (superseded figures), EVAL-01 | Laboratory |
+| F05: 1,457 sealed cases, 1,442 pass, none fail, on an earlier integration candidate | [F05_INTEGRATED_RUN](../evidence/F05_INTEGRATED_RUN/README.md), run E (`5cb6b0d` merged with `807cd4a`); not rerun on the tag | VC-R03 | Laboratory; not independent human evaluation |
+| Partial or planned: production keys, SOC views, ML/NLP/LLM in product, BCBCTI and Explorer in the workflow, containers and TLS | [BLOCKERS.md](../progress/BLOCKERS.md), [MEC05 decision register](../reports/MEC05_DEVELOPER_DECISION_REGISTER.md) | VC-P02, VC-P03, VC-P04 | Stated as not done |
+| Run it: `lab-up.sh fresh --double`, `e2e_workflow.py`, `veritrace_verify`; `fresh --registry --rpc` with laboratory pins; `competition_genuine_run.sh` | [REVIEWERS.md](../../REVIEWERS.md), [WP5](../evidence/VSCODE/WP5/README.md) | SUB-04, CMP-01 | Laboratory instructions |
+
+## Sections 2 and 3: market, innovation and impact
+
+| Report statement | Evidence | IDs | Status |
+|---|---|---|---|
+| Users, buyers; no customer interviews yet | [E01 market analysis](../commercialization/E01_MARKET_ANALYSIS.md), [E02 strategy](../commercialization/E02_COMMERCIALIZATION_STRATEGY.md) | EVAL-02 | Hypothesis |
+| 10 commercial banks and 12 insurers in Kosovo | [E01_SOURCE_REGISTER.json](../commercialization/E01_SOURCE_REGISTER.json) (E01-S09, Central Bank of Kosovo) | EVAL-02 | Sourced count, not market size |
+| Tools in use today; VERITRACE consumes their exports | [E01 market analysis](../commercialization/E01_MARKET_ANALYSIS.md) | EVAL-02 | Desk research |
+| 90-day pilot, about 15 person-days, barriers | [E02 strategy](../commercialization/E02_COMMERCIALIZATION_STRATEGY.md) | EVAL-02 | Plan |
+| Break-even at roughly 8–14 paying organisations; no price, no revenue | [E02_MODEL_RESULTS.md](../commercialization/E02_MODEL_RESULTS.md) (managed 7.9, self-hosted 14.0) | EVAL-02 | Hypothesis (model output) |
+| What is new; who benefits; how impact is measured; next steps | Section 1 evidence above; [claim/evidence matrix](../commercialization/CLAIM_EVIDENCE_MATRIX.csv) | SUB-06 | Claims trace to section 1; impact measures are a pilot plan |
+
+## Not claimed
+
+The report makes none of these claims:
+- legal admissibility;
+- production finality, a testnet or mainnet anchor;
+- operational AI (ML, NLP or LLM), Assets or Organizations;
+- signed custody;
+- formal acceptance.
+
+The genuine evidence uses a local Anvil chain (31337) under a laboratory confirmation policy.
