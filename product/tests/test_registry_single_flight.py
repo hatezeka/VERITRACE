@@ -5,10 +5,18 @@ TEST DOUBLE only (labelled; not genuine Compellio). The double holds every ``POS
 time and records the largest number of creations in flight at the same instant. Three commitment intents of two
 tenants are dispatched at the same time: two from threads of this process and one from an independent operating
 system process with its own database pool and gateway.
+
+All evidence is sealed before any intent is requested: ``sealed_evidence`` drains due work, and a drain between two
+requests would dispatch the earlier intent during setup instead of in the concurrent window (the defect of the first
+version of this test, recorded in docs/evidence/VSCODE/WP4).
+
+The control test removes the writer guard for two in-process dispatches and requires the double to observe them in
+flight together, so the single-flight assertion cannot pass merely because the instrument cannot see concurrency.
 """
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -47,13 +55,20 @@ def _double_requests(double) -> dict:
         return json.loads(r.read())
 
 
-def test_wp4_at_most_one_registry_create_is_in_flight_across_tenants_and_processes(lab_env, double, services):
+def _queued_intents(services, tenants) -> list:
+    """Seal every evidence item first, then request the intents with no drain in between (all stay QUEUED)."""
+    sealed = [(tenant, sealed_evidence(services, tenant)[1]) for tenant in tenants]
     intents = []
-    for tenant in ("t-alpha", "t-bravo", "t-alpha"):
-        _, eid = sealed_evidence(services, tenant)
+    for tenant, eid in sealed:
         custodian = login(services, tenant, "custodian")
         intent = services.gateway.request_evidence_commitment(custodian, eid, correlation_id="wp4-single-flight")
+        assert intent["state"] == "QUEUED", intent["state"]
         intents.append((str(custodian.tenant_id), intent["intent_id"], custodian))
+    return intents
+
+
+def test_wp4_at_most_one_registry_create_is_in_flight_across_tenants_and_processes(lab_env, double, services):
+    intents = _queued_intents(services, ("t-alpha", "t-bravo", "t-alpha"))
 
     settings = make_settings(lab_env, double)
     params = {k: (v.get_secret_value() if hasattr(v, "get_secret_value") else v)
@@ -85,4 +100,22 @@ def test_wp4_at_most_one_registry_create_is_in_flight_across_tenants_and_process
     for tenant_id, intent_id, custodian in intents:
         state = services.gateway.intent_detail(tenant_id, intent_id)["state"]
         assert state not in ("AMBIGUOUS", "MANUAL_REVIEW", "BLOCKED"), (intent_id, state)
+    drain(services)
+
+
+def test_wp4_control_without_the_writer_guard_the_double_observes_concurrent_creates(lab_env, double, services,
+                                                                                    monkeypatch):
+    intents = _queued_intents(services, ("t-alpha", "t-bravo"))
+    monkeypatch.setattr(type(services.gateway), "_writer_guard", lambda self: contextlib.nullcontext())
+    posts_before = _double_requests(double)["tar_posts"]
+    double.set_post_hold(HOLD_SECONDS)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(lambda item: services.gateway.process_commit(item[0], item[1],
+                                                                        correlation_id="wp4-control"), intents))
+    finally:
+        double.set_post_hold(0)
+    observed = _double_requests(double)
+    assert observed["tar_posts"] - posts_before == 2
+    assert observed["max_posts_in_flight"] == 2, observed["max_posts_in_flight"]
     drain(services)
