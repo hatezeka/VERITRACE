@@ -9,7 +9,9 @@ assignment's WP2 specification:
   ``PLAINTEXT_WHERE_ENCRYPTION_REQUIRED`` instead of being served as a legacy object (an attacker with write
   access to the vault could otherwise replace ciphertext by the same bytes in plaintext, undetected);
 * ``register_original`` records the encryption state of the stored object, not the state of the process;
-* control: a private, regular key file of the service user still loads.
+* control: a private, regular key file of the service user still loads;
+* step 5 (added after the fix, VS Code WP2 follow-up): ``scripts/lab-up.sh`` switches the requirement on only for a
+  store created with the key, and ``Settings.vault_require_encrypted`` reaches the vault through ``Services``.
 
 Synthetic data only. The registration case uses the laboratory PostgreSQL fixture.
 """
@@ -111,3 +113,71 @@ def test_prb_cl_30_control_private_regular_key_file_of_the_service_user_loads(tm
     vc.configure(cipher)
     reader, size = vc.open_plain(io.BytesIO(cipher.encrypt_bytes(b"control", PARTS)), PARTS)
     assert (reader.read(), size) == (b"control", 7)
+
+
+LAB_UP = Path(__file__).resolve().parents[1] / "scripts" / "lab-up.sh"
+
+
+def _write_env(lab: Path, **env: str) -> list[str]:
+    """Run the ``write_env`` function of scripts/lab-up.sh, unchanged, against a synthetic laboratory directory."""
+    import subprocess
+
+    script = LAB_UP.read_text(encoding="utf-8")
+    start = script.index("write_env() {\n")
+    function = script[start:script.index("\n}\n", start) + 3]
+    run_env = {"PATH": os.environ["PATH"], "LAB_DIR": str(lab), "DOUBLE": "", **env}
+    subprocess.run(["bash", "-c", function + "write_env\n"], env=run_env, check=True, timeout=30)
+    return (lab / "app.env").read_text(encoding="utf-8").splitlines()
+
+
+def test_prb_cl_30_require_encrypted_is_switched_on_only_for_a_store_created_with_the_key(
+        tmp_path, lab_env, double, restore_cipher):
+    """Step 5: lab-up.sh switches the requirement on for a fresh store only, and Settings carries it to the vault."""
+    from conftest import make_settings
+    from veritrace.api import Services
+    from veritrace.config import load_settings
+
+    lab = tmp_path / "lab"
+    lab.mkdir()
+    (lab / "secrets.env").write_text("VERITRACE_DB_APP_PASSWORD=synthetic-app-password-not-a-secret\n",
+                                     encoding="utf-8")
+    required = "VERITRACE_VAULT_REQUIRE_ENCRYPTED=1"
+
+    # A fresh store (no stored object) created with the key: the marker is written and the requirement is set.
+    lines = _write_env(lab)
+    assert required in lines and f"VERITRACE_VAULT_KEY_FILE={lab}/vault.key" in lines
+    assert (lab / "vault.require-encrypted").is_file()
+    loaded = load_settings({"VERITRACE_ENV_FILE": str(lab / "app.env")})
+    assert loaded.vault_require_encrypted is True and loaded.vault_key_file == lab / "vault.key"
+
+    # The marker is kept for later starts, after objects exist.
+    legacy = lab / "data" / "objects" / "t" / "ab" / ("ab" * 32)
+    legacy.parent.mkdir(parents=True)
+    legacy.write_bytes(b"stored object")
+    assert required in _write_env(lab)
+
+    # A store that already holds objects and has no marker may hold legacy plaintext: no requirement, no marker.
+    (lab / "vault.require-encrypted").unlink()
+    assert required not in _write_env(lab)
+    assert not (lab / "vault.require-encrypted").exists()
+    assert load_settings({"VERITRACE_ENV_FILE": str(lab / "app.env")}).vault_require_encrypted is False
+
+    # The plaintext laboratory profile has neither a key nor the requirement.
+    plain = _write_env(lab, VERITRACE_VAULT_PLAINTEXT="1")
+    assert required not in plain and not any(x.startswith("VERITRACE_VAULT_KEY_FILE=") for x in plain)
+
+    # `fresh` removes the marker together with the data directory.
+    assert 'rm -rf "$LAB_DIR/data" "$LAB_DIR/credentials.json" "$LAB_DIR/vault.require-encrypted"' in \
+        LAB_UP.read_text(encoding="utf-8")
+
+    # The requirement needs a key, and Services passes it to the vault.
+    with pytest.raises(ValueError, match="vault_require_encrypted needs vault_key_file"):
+        make_settings(lab_env, double, vault_key_file=None, vault_require_encrypted=True)
+    key = tmp_path / "service-vault.key"
+    vc.VaultCipher.create_key_file(key)
+    for flag in (True, False):
+        s = Services(make_settings(lab_env, double, vault_key_file=key, vault_require_encrypted=flag))
+        try:
+            assert vc.encryption_required() is flag and vc.active() is not None
+        finally:
+            s.db.close()
