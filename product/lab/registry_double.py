@@ -441,9 +441,13 @@ class RegistryDouble:
             return tx
 
     def set_post_hold(self, seconds: float) -> None:
-        """Hold every TAR creation open for ``seconds`` and reset the in-flight maximum (WP4 observation)."""
+        """Hold every TAR creation open for ``seconds`` (WP4 observation).
+
+        Switching a hold on resets the in-flight maximum; switching it off (0) keeps the maximum for reading."""
         with self.state.lock:
-            self.state.post_hold_seconds, self.state.max_posts_in_flight = float(seconds), 0
+            self.state.post_hold_seconds = float(seconds)
+            if seconds:
+                self.state.max_posts_in_flight = 0
 
     def set_fault(self, mode: str, sleep: float = 0.0) -> None:
         assert mode in FAULTS, mode
