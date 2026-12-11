@@ -1,6 +1,20 @@
-# Reviewing VERITRACE
+# Reviewing VERITRACE (github.com/hatezeka/VERITRACE)
 
-This guide is for BlockJump Challenge 3 reviewers who want to run VERITRACE themselves. It has two paths.
+This guide is for BlockJump Challenge 3 reviewers who want to run VERITRACE (github.com/hatezeka/VERITRACE)
+themselves.
+
+**Code under review:** two annotated tags on branch `integration/veritrace-total-remediation`.
+- `veritrace-challenge3-submission-v2` is the current code. It adds three optional paths:
+  - a TAR Profile named in `@context`. Its genuine run (AUTH-03) is recorded in
+    `docs/evidence/COMPETITION_GENUINE_PROFILE/`;
+  - BCBCTI submission from the product, tested only against a labelled TEST DOUBLE;
+  - a Shadownet testnet configuration, tested only against a labelled TEST DOUBLE.
+- `veritrace-challenge3-submission` (commit `c4bc920`) is the commit on which the genuine Registry run in
+  `docs/evidence/COMPETITION_GENUINE/` was made.
+
+Unless a tenant registers a TAR profile, both tags build the same evidence-manifest payload.
+
+The guide has two paths.
 
 1. **Synthetic path (about five minutes).** Uses the bundled, labelled Registry TEST DOUBLE. No Compellio
    software is needed. Every commitment it produces is labelled `SIMULATED_COMMITMENT_TEST_DOUBLE`.
@@ -22,6 +36,10 @@ python3 scripts/e2e_workflow.py --credentials "$LAB_DIR/credentials.json" --trus
 PYTHONPATH=src python3 -m pytest -q tests                             # product regression against the lab
 scripts/lab-up.sh stop
 ```
+
+Adding `--tar-profile` to the workflow (on a fresh lab) first registers the VERITRACE evidence-manifest TAR
+profile. The manifest TAR then names that profile in `@context`, and the verifier checks the reference. That run
+has 46 checked steps.
 
 Readiness reports `UP_TEST_DOUBLE` and `genuine_compellio: false`. That is the expected result for this path.
 
@@ -112,7 +130,8 @@ are not run on this path. The 42-step count applies to the synthetic path.
   Compellio software. The code pins of the qualified build are the identity check, at the first commitment's
   verification or with `--reference-tar`.
 - Without `--expect-genesis`, the genesis hash is trusted on first use.
-- Only the local laboratory chain 31337 under the `LAB_ANVIL_INCLUSION` policy is supported. That policy is not
+- The genuine runs use the local laboratory chain 31337 under the `LAB_ANVIL_INCLUSION` policy. That policy is not
   production finality.
+- The Shadownet testnet path (`lab-up.sh fresh --testnet`, chain 127823) is tested only against a TEST DOUBLE.
 - The maintainers' own genuine runs and their records are listed in [the README](README.md) and
   `docs/evidence/`. The commands in section 2 describe how to repeat such a run; they are not a record of one.

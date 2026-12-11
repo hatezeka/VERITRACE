@@ -8,7 +8,7 @@ IDENTITY = {
     "Team or applicant": "[[OWNER: team name, or applicant name if applying alone]]",
     "Members and roles": "[[OWNER: name (role), name (role) …]]",
     "Contact email": "[[OWNER: one contact address]]",
-    "Code repository": "https://github.com/hatezeka/VERITRACE — tag veritrace-challenge3-submission (the genuine "
+    "Code repository": "VERITRACE (github.com/hatezeka/VERITRACE) — tag veritrace-challenge3-submission (the genuine "
                        "run) and tag veritrace-challenge3-submission-v2 (adds the optional paths below), both on "
                        "branch integration/veritrace-total-remediation; reviewer guide REVIEWERS.md. "
                        "[[OWNER: visibility, and the date Compellio was given access]]",
@@ -60,16 +60,20 @@ S1 = [
           "created TAR urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3, version 1, in block 1 "
           "(transaction 0x732ac80b…0416f), and the standalone verifier returned VERIFIED "
           "(docs/evidence/COMPETITION_GENUINE)."),
+    ("b", "**TAR Profile on the genuine Registry:** on tag v2, a second authorized run on a fresh local chain registered "
+          "the VERITRACE evidence-manifest profile as TAR urn:tar:eip155.31337:0x5fbdb231…0aa3 and then the manifest "
+          "TAR urn:tar:eip155.31337:0xe7f1725e…0512, whose @context points to that profile. All 38 workflow steps "
+          "passed and the standalone verifier returned VERIFIED (docs/evidence/COMPETITION_GENUINE_PROFILE)."),
     ("b", "**Integrated build:** on tag v2, 717/717 automated tests pass with vault encryption off and on, 42/42 "
           "end-to-end steps pass against a labelled Registry test double (46/46 with a TAR profile), and the console "
           "passes 663/663 unit tests and 461 browser tests with none failing. On an earlier integration candidate, a "
           "separately written evaluation harness ran [[F05_CASES]] sealed black-box, scientific and security cases "
           "with [[F05_PASS]] passing and none failing; the rest need genuine services, approved policies or human "
           "adjudicators (docs/evidence/F05_INTEGRATED_RUN). The same harness gave the same result on the v2 backend."),
-    ("b", "**Optional paths in v2, tested against test doubles only:** a TAR Profile that manifest TARs name in "
-          "@context, BCBCTI submission from the product (prepare, second-person approval, a single dispatch, status "
-          "tracking) and a configuration for the public Shadownet testnet (chain 127823). No genuine run used them. "
-          "Unless a tenant registers a TAR profile, the evidence-manifest payload is exactly as on the submission tag."),
+    ("b", "**Optional paths in v2, tested against test doubles only:** BCBCTI submission from the product (prepare, "
+          "second-person approval, a single dispatch, status tracking) and a configuration for the public Shadownet "
+          "testnet (chain 127823); no genuine run used them. Unless a tenant registers a TAR profile, the "
+          "evidence-manifest payload is exactly as on the submission tag."),
     ("h", "Partial or planned"),
     ("p", "Laboratory deployment with synthetic data on a local chain. Not yet done: production key management "
           "(laboratory keys only; custody records are not yet signed), SOC event and alert views in the console, the "
