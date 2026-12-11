@@ -22,6 +22,7 @@ VALID only for a VERIFIED intent observed against a declared GENUINE_LAB under M
 from __future__ import annotations
 
 import hashlib
+import json
 
 from veritrace_math import signature as engine_f
 
@@ -50,6 +51,16 @@ def local_dimensions(subject_type: str, subject: dict | None) -> list[dict]:
     if subject is None:
         return [_dim("local_evidence_integrity", "MISSING", "subject record not visible"),
                 _dim("signature_validity", "MISSING", "subject record not visible")]
+    if subject_type == "TAR_PROFILE":
+        from veritrace_verify import tar_profiles
+        try:
+            ok = tar_profiles.document_matches(subject.get("profile"), json.loads(subject.get("payload") or b"null"))
+        except ValueError:
+            ok = False
+        return [_dim("local_evidence_integrity", "VALID" if ok else "INVALID",
+                     "stored payload is the canonical profile document" if ok
+                     else "stored payload is not the canonical profile document"),
+                _dim("signature_validity", "NOT_EVALUATED", "a profile document carries no detached signature")]
     if subject_type == "MERKLE_BATCH":
         ok = subject.get("root") is not None and subject.get("state") in ("SEALED", "QUEUED", "ANCHORED", "BLOCKED",
                                                                          "HELD")
@@ -141,7 +152,7 @@ def external_dimensions(intent: dict, attempts: list[dict], binding_row: dict | 
                 detail = {"network_identity": "chain ID, genesis and runtime code match trusted pins",
                           "event_binding": "exactly one Updated(0, checksum) event in the creation transaction",
                           "confirmation": f"{(binding_row or {}).get('confirmations') or '≥1'} confirmation(s) under "
-                                          "LAB_ANVIL_INCLUSION (laboratory rule; not production finality)"}[dim]
+                                          + _policy_text((binding_row or {}).get("chain_id"))}[dim]
         if out_status == "VALID" and simulated:
             out_status, detail = "SIMULATED", detail + " [TEST DOUBLE: not genuine evidence]"
         out.append(_dim(dim, out_status, detail))
@@ -170,3 +181,10 @@ def assess(intent: dict, attempts: list[dict], bindings: list[dict], subject: di
     if set(by) != set(DIMENSIONS):  # defensive: never return a partial assessment
         raise ValueError("incomplete assurance assessment")
     return [by[n] for n in DIMENSIONS]
+
+
+def _policy_text(chain_id) -> str:
+    from veritrace_verify import networks
+    if chain_id in networks.APPROVED_TESTNETS:
+        return f"PUBLIC_TESTNET_DEPTH on {networks.network_name(chain_id)} ({networks.policy_scope('PUBLIC_TESTNET_DEPTH')})"
+    return "LAB_ANVIL_INCLUSION (laboratory rule; not production finality)"

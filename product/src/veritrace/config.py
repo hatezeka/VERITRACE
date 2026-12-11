@@ -66,6 +66,11 @@ class Settings(BaseModel):
     bcbcti_base_url: str | None = None
     bcbcti_upstream_kind: Literal["GENUINE_LAB", "RECORDED_GENUINE_REPLAY", "TEST_DOUBLE"] = "TEST_DOUBLE"
     bcbcti_collections: list[str] = Field(default_factory=list, max_length=50)
+    # CAP-17-01 product submission. Off unless the configuration records the owner's explicit write
+    # authorization (who, when, scope); the text is stored with every approved intent.
+    bcbcti_write_enabled: bool = False
+    bcbcti_write_authorization: str | None = Field(None, max_length=500)
+    bcbcti_timeout_seconds: float = Field(10.0, gt=0, le=120)
     rpc_url: str | None = None
     chain_id: int | None = None
     expected_tar_code_sha256: str | None = None
@@ -76,7 +81,8 @@ class Settings(BaseModel):
     creation_code_length: int | None = Field(None, ge=1, le=49152)
     # Confirmations = head - containing block + 1. LAB_ANVIL_INCLUSION (chain 31337 only) requires the
     # transaction's containing block to be canonical and mined (>= 1). It is not production finality.
-    confirmation_policy: Literal["LAB_ANVIL_INCLUSION"] = "LAB_ANVIL_INCLUSION"
+    # PUBLIC_TESTNET_DEPTH: the one approved public testnet (veritrace_verify.networks), minimum depth, not finality.
+    confirmation_policy: Literal["LAB_ANVIL_INCLUSION", "PUBLIC_TESTNET_DEPTH"] = "LAB_ANVIL_INCLUSION"
     min_confirmations: int = Field(1, ge=1, le=1000)
     # Automatic Merkle-batch commitment (IN-05). Disable when an authorization covers a fixed number of TAR
     # writes: batches are still sealed and included locally, but no batch TAR is requested.
@@ -93,6 +99,26 @@ class Settings(BaseModel):
         if not ipaddress.ip_address(v).is_loopback:
             raise ValueError("the isolated-laboratory profile binds to loopback addresses only")
         return v
+
+    @field_validator("bcbcti_collections", mode="before")
+    @classmethod
+    def _collections_from_env(cls, v):
+        # Environment values are strings: a comma-separated list of upstream collection IDs.
+        if isinstance(v, str):
+            return [c.strip() for c in v.split(",") if c.strip()]
+        return v
+
+    @model_validator(mode="after")
+    def _bcbcti_write_admission(self) -> "Settings":
+        if self.bcbcti_write_enabled:
+            if not self.bcbcti_base_url:
+                raise ValueError("bcbcti_write_enabled requires bcbcti_base_url")
+            if not (self.bcbcti_write_authorization or "").strip():
+                raise ValueError("bcbcti_write_enabled requires bcbcti_write_authorization (the recorded owner "
+                                 "authorization for external BCBCTI writes)")
+            if self.bcbcti_upstream_kind == "RECORDED_GENUINE_REPLAY":
+                raise ValueError("a recorded replay is read-only; BCBCTI writes need a live upstream")
+        return self
 
     @field_validator("genesis_hash")
     @classmethod
@@ -134,27 +160,35 @@ class Settings(BaseModel):
 
     @model_validator(mode="after")
     def _dependencies_loopback(self) -> "Settings":
-        if self.allow_non_loopback_dependencies:
-            return self
         from urllib.parse import urlsplit
+        # The switch relaxes only the loopback rule; the network and confirmation rules below always apply.
         for name in ("registry_base_url", "rpc_url", "bcbcti_base_url"):
             url = getattr(self, name)
-            if url is None:
+            if url is None or self.allow_non_loopback_dependencies:
                 continue
-            host = urlsplit(url).hostname or ""
+            u = urlsplit(url)
+            host = u.hostname or ""
             try:
                 ok = ipaddress.ip_address(host).is_loopback
             except ValueError:
                 ok = host == "localhost"
+            if not ok and name == "rpc_url" and self.confirmation_policy == "PUBLIC_TESTNET_DEPTH":
+                # An approved public testnet node (veritrace_verify.networks) is reached over verified TLS only;
+                # the Registry and every other dependency stay local.
+                if u.scheme != "https":
+                    raise ValueError("a public testnet RPC must be an https URL")
+                continue
             if not ok:
                 raise ValueError(f"{name} must be a loopback address in the isolated-laboratory profile")
         if (self.registry_base_url is None) != (self.rpc_url is None):
             raise ValueError("registry_base_url and rpc_url must be configured together")
         if self.rpc_url is not None and self.chain_id is None:
             raise ValueError("chain_id is required when rpc_url is configured")
-        if self.chain_id is not None and self.confirmation_policy == "LAB_ANVIL_INCLUSION" and self.chain_id != 31337:
-            raise ValueError("LAB_ANVIL_INCLUSION applies only to the laboratory chain 31337; production finality "
-                             "policy is network-specific and not approved")
+        if self.chain_id is not None:
+            from veritrace_verify import networks
+            problem = networks.policy_problem(self.confirmation_policy, self.chain_id, self.min_confirmations)
+            if problem:
+                raise ValueError(problem)
         if (self.expected_creation_code_sha256 is None) != (self.creation_code_length is None):
             raise ValueError("expected_creation_code_sha256 and creation_code_length must be configured together")
         if self.registry_base_url is not None and self.upstream_kind is None:

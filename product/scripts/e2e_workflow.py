@@ -84,6 +84,34 @@ def wait_for(run: Run, fn, predicate, timeout=60.0, interval=0.5):
     return val
 
 
+def rpc_head(url: str) -> int:
+    req = urllib.request.Request(url, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber",
+                                                        "params": []}).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return int(json.loads(r.read())["result"], 16)
+
+
+def wait_for_depth(run: Run, ready: dict, trust: Path, intent_id: str, token: str, timeout: float = 120.0) -> None:
+    """Wait until the intent's containing block is ``min_confirmations`` deep (head - block + 1)."""
+    need = int((ready["dependencies"].get("chain_trust") or {}).get("min_confirmations") or 1)
+    if need <= 1:
+        return
+    d = json.loads(run.http("GET", f"/api/v1/registry/intents/{intent_id}", token)[1])
+    blocks = [b.get("block_number") for b in d.get("bindings") or [] if b.get("block_number") is not None]
+    obs = (((d.get("latest_attempt") or {}).get("observations") or {}).get("binding") or {}).get("evidence") or {}
+    block = blocks[0] if blocks else obs.get("block_number")
+    rpc_url = json.loads(trust.read_text())["networks"][0]["rpc_url"]
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        head = rpc_head(rpc_url)
+        if block is None and head is not None:
+            block = head  # unknown containing block: wait the full depth from now
+        if head - int(block) + 1 >= need:
+            return
+        time.sleep(0.5)
+
+
 def verify_cli(package: Path, trust: Path, out: Path, *extra) -> tuple[int, dict]:
     env = {"PYTHONPATH": str(ROOT / "src"), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
     proc = subprocess.run([sys.executable, "-s", "-m", "veritrace_verify", "verify", str(package), "--trust",
@@ -99,6 +127,9 @@ def main() -> int:
     ap.add_argument("--trust", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--registry-control")
+    ap.add_argument("--tar-profile", action="store_true",
+                    help="register the VERITRACE evidence-manifest TAR profile first; the manifest TAR then points "
+                         "to it (@context/@type). Writes one additional TAR.")
     ap.add_argument("--require-genuine", action="store_true",
                     help="abort unless readiness reports the declared GENUINE_LAB upstream (no test-double fallback)")
     a = ap.parse_args()
@@ -161,6 +192,21 @@ def main() -> int:
     run.record("4b exact bytes retrievable", raw_sha, hashlib.sha256(body).hexdigest(),
                st == 200 and hashlib.sha256(body).hexdigest() == raw_sha)
 
+    # 5c (optional). TAR profile: a record points to a profile that describes its type (Getting Started p.1)
+    profile_tar = None
+    if a.tar_profile:
+        st, body, _ = run.http("POST", "/api/v1/registry/profiles/veritrace.evidence-manifest", custodian)
+        pi = json.loads(body)
+        run.record("5c TAR profile registration requested", 202, st, st == 202, intent_id=pi.get("intent_id"))
+        pd = wait_for(run, lambda: json.loads(run.http("GET", f"/api/v1/registry/intents/{pi['intent_id']}",
+                                                       custodian)[1]),
+                      lambda d: d.get("state") in ("VERIFIED", "INVALID", "REJECTED", "MANUAL_REVIEW"), timeout=60)
+        (a.out / "profile_intent.json").write_text(json.dumps(pd, indent=2, default=str))
+        profile_tar = pd.get("tar_id")
+        run.record("5d TAR profile anchored" + ("" if genuine else " [TEST DOUBLE]"), "VERIFIED", pd.get("state"),
+                   pd.get("state") == "VERIFIED" and pd.get("genuine_anchor") is genuine and
+                   pd.get("subject_type") == "TAR_PROFILE", tar_id=profile_tar, reason=pd.get("reason"))
+
     # 6-7. register through the secure gateway; independent chain verification
     st, body, _ = run.http("POST", f"/api/v1/evidence/{eid}/commitments", custodian)
     intent = json.loads(body)
@@ -173,6 +219,11 @@ def main() -> int:
                "VERIFIED", final.get("state"), final.get("state") == "VERIFIED" and
                final.get("genuine_anchor") is genuine, tar_id=final.get("tar_id"), reason=final.get("reason"),
                upstream_kind=final.get("upstream_kind"), genuine_anchor=final.get("genuine_anchor"))
+    if a.tar_profile:
+        body7 = json.loads(final.get("payload") or "{}")
+        run.record("7a manifest TAR points to its profile", f"@context {profile_tar}", body7.get("@context"),
+                   bool(profile_tar) and body7.get("@context") == profile_tar and
+                   body7.get("@type") == "veritrace:EvidenceManifestCommitment", record_type=body7.get("@type"))
     # 7b. MEC04: the eight assurance dimensions are reported separately; none may stand in for another.
     dims = {d["dimension"]: d["status"] for d in final.get("assurance", [])}
     ext = ("registry_submission", "registry_receipt", "event_binding", "network_identity", "confirmation")
@@ -233,7 +284,7 @@ def main() -> int:
     with zipfile.ZipFile(pkg_path) as z:
         inv = json.loads(z.read("veritrace-package.json"))
         chain_ev = sorted(n for n in z.namelist() if n.endswith("/chain-evidence.json"))
-    want_ev = 2 if batch_anchoring else 1
+    want_ev = (2 if batch_anchoring else 1) + (1 if a.tar_profile else 0)
     run.record("9f package v1 carries producer chain evidence (re-derived, not trusted, by the verifier)",
                f"v1 + {want_ev} chain-evidence files", f"{inv.get('schema')} + {len(chain_ev)}",
                inv.get("schema") == "veritrace-lab.verification-package/v1" and len(chain_ev) == want_ev,
@@ -241,6 +292,7 @@ def main() -> int:
 
     # 10. independent verification (separate process, own trust, own chain reads)
     code, rep = verify_cli(pkg_path, a.trust, a.out / "verify_original.json")
+    main_rep = rep
     if genuine:
         run.record("10 independent verifier (genuine anchoring)", "VERIFIED/0", f"{rep.get('disposition')}/{code}",
                    code == 0 and rep.get("genuine_anchoring") is True,
@@ -251,6 +303,7 @@ def main() -> int:
                    checks={c["id"]: c["outcome"] for c in rep.get("checks", [])})
         code, rep = verify_cli(pkg_path, a.trust, a.out / "verify_original_simulated.json", "--profile",
                                "simulated-anchor")
+        main_rep = rep
         run.record("10b [TEST DOUBLE] simulated-anchor profile", "VERIFIED_SIMULATED/4",
                    f"{rep.get('disposition')}/{code}", code == 4 and rep.get("genuine_anchoring") is False,
                    checks={c["id"]: c["outcome"] for c in rep.get("checks", [])})
@@ -264,6 +317,12 @@ def main() -> int:
                    f"{rep.get('disposition')}/{code}", code == 1 and any(
                        c["outcome"] == "UNTRUSTED" and c["reason"] == "SIMULATED_NETWORK_DECLARED_GENUINE"
                        for c in rep.get("checks", [])))
+
+    if a.tar_profile:
+        ref = next((c for c in main_rep.get("checks", [])
+                    if c["id"] == "commitment_1_evidence_manifest_profile_reference"), {})
+        run.record("10d independent verifier checks the profile reference", "VALID/MATCH",
+                   f"{ref.get('outcome')}/{ref.get('reason')}", ref.get("outcome") == "VALID")
 
     # 11. outcome displayed by the frontend comes from this API (producer-hosted diagnostic run)
     st, body, _ = run.http("POST", f"/api/v1/packages/{pid}/verify", custodian)
@@ -398,6 +457,9 @@ def main() -> int:
                           lambda d: d.get("state") in ("INVALID", "VERIFIED"), timeout=40)
         finally:
             ctl.http("POST", "/__double/fault", body={"mode": "normal"})
+        # Under a minimum-depth rule (PUBLIC_TESTNET_DEPTH) a requalification read right after inclusion is
+        # correctly CONFIRMATION_PENDING; wait for the configured depth first. No-op for LAB_ANVIL_INCLUSION (1).
+        wait_for_depth(run, ready, a.trust, iq, custodian)
         writes0 = json.loads(ctl.http("GET", "/__double/requests")[1])
         rpath = f"/api/v1/registry/intents/{iq}/requalifications"
         st_a, _, _ = run.http("POST", rpath, auditor, {"reason": "auditor must not be able to requalify"})

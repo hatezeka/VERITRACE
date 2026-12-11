@@ -1,0 +1,24 @@
+already running
+
+==== VERITRACE LABORATORY PINS (isolated laboratory only; not production trust configuration) ====
+Registry  http://127.0.0.1:26061
+RPC       http://127.0.0.1:28546
+Network   Etherlink Shadownet (BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3) [PUBLIC_TESTNET_DEPTH, min 3]
+Upstream  TEST_DOUBLE - TEST DOUBLE, NOT GENUINE COMPELLIO (signals: registry:x-test-double-header, registry:double-control-route, rpc:x-test-double-header)
+  VERITRACE_CHAIN_ID=127823  [OBSERVED_AT_SETUP]
+  VERITRACE_GENESIS_HASH=0x17e63b8fab8c92ce1836f658e3de3e6c94c9895a01fb0f7a60f7454b52492379  [OBSERVED_AT_SETUP_TRUST_ON_FIRST_USE]
+  VERITRACE_EXPECTED_TAR_CODE_SHA256=63e1420dcf43c2fe01bca7ce4e5490512a2b763764d76b21cc64999474f422bb  [TEST_DOUBLE_SOURCE_CONSTANT]
+  VERITRACE_EXPECTED_CREATION_CODE_SHA256=ea718ccda484e71f0c03f5f901c9bd361319847d53941264559ed5388282a270  [TEST_DOUBLE_SOURCE_CONSTANT]
+  VERITRACE_CREATION_CODE_LENGTH=121  [TEST_DOUBLE_SOURCE_CONSTANT]
+  VERITRACE_CONFIRMATION_POLICY=PUBLIC_TESTNET_DEPTH  [NETWORK_PROFILE_TESTNET]
+  VERITRACE_MIN_CONFIRMATIONS=3  [NETWORK_PROFILE_TESTNET]
+Readiness genuine_compellio can become true: no
+Limitation: LABORATORY PINS (isolated laboratory only; not production trust configuration).
+Limitation: The genesis hash was read from the endpoint at setup (trust on first use). Compare it with the value recorded when the chain was provisioned, or rerun with --expect-genesis.
+Limitation: No reference TAR was named, so runtime and creation code were not observed at setup. They are pinned from product/lab/registry_double.py (TEST DOUBLE - NOT GENUINE COMPELLIO; simulated values), and the first commitment's verification observes them and compares them with these pins (MEC04).
+Limitation: PUBLIC TESTNET Etherlink Shadownet (BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3): confirmations are counted to a minimum depth of 3 under PUBLIC_TESTNET_DEPTH; this is not finality and not mainnet. Every write costs testnet gas from the owner's funded testnet wallet (owner decision C6).
+Limitation: TEST DOUBLE observed (NOT GENUINE COMPELLIO): every commitment against it is SIMULATED and is never genuine evidence.
+{"applied": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], "status": {"applied": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], "pending": [], "drift": [], "unknown_applied": [], "head": 18, "current": true}}
+{"tenants": ["lab-alpha", "lab-bravo"], "credentials_file": "$LAB_DIR/credentials.json"}
+{"ready":true,"profile":"isolated-laboratory","version":"0.4.0.dev0+mec04","dependencies":{"database":{"status":"UP"},"migrations":{"status":"CURRENT"},"signing_keys":{"status":"TENANT_SCOPED","policy":"LAB_ONLY_NOT_PD04"},"vault_encryption":{"status":"LAB_AES256GCM_NOT_PD04","policy":"LAB_ONLY_NOT_PD04"},"jcs_backend":{"status":"UP","backend":"veritrace_math._jcs_serializer/1 (MEC03 substitute for rfc8785==0.1.4)"},"registry":{"status":"UP_TEST_DOUBLE","declared_upstream_kind":"TEST_DOUBLE","test_double_observed":true,"genuine_compellio":false,"observed":"RESPONDED","http_status":200,"batch_anchoring":true},"chain_rpc":{"status":"UP","chain_id":127823},"contract_identity_pin":{"status":"PINNED"},"chain_trust":{"status":"PINNED","pins":{"genesis_hash":true,"runtime_code_sha256":true,"creation_code_sha256":true},"confirmation_policy":"PUBLIC_TESTNET_DEPTH","min_confirmations":3,"policy_scope":"approved public testnet only (minimum confirmation depth); not finality and not mainnet","network":"Etherlink Shadownet (BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3)","genesis_observed":"MATCHES_PIN"}}}
+Laboratory pins and their provenance: $LAB_DIR/upstream-pins.json

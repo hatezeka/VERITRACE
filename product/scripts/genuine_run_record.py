@@ -99,6 +99,16 @@ def build(e2e: Path, verify: Path | None, verify_exit: int | None, rehearsal: bo
         if b.get("status") != "VERIFIED" or b.get("upstream_kind") != "GENUINE_LAB":
             problems.append(f"binding {b.get('tx_hash')} is {b.get('status')}/{b.get('upstream_kind')}")
 
+    profile = None
+    if (e2e / "profile_intent.json").exists():
+        pi = _load(e2e / "profile_intent.json")
+        profile = {**_pick(pi, INTENT_FIELDS),
+                   "bindings": [_pick(b, BINDING_FIELDS) for b in pi.get("bindings") or []]}
+        if pi.get("state") != "VERIFIED" or pi.get("upstream_kind") != "GENUINE_LAB" \
+                or pi.get("genuine_anchor") is not True:
+            problems.append(f"profile intent is {pi.get('state')}/{pi.get('upstream_kind')}/"
+                            f"genuine_anchor={pi.get('genuine_anchor')}")
+
     verifier = None
     if verify is not None:
         rep = _load(verify)
@@ -121,12 +131,13 @@ def build(e2e: Path, verify: Path | None, verify_exit: int | None, rehearsal: bo
                                               "test_double_observed", "batch_anchoring")),
                       "chain_rpc": ready.get("dependencies", {}).get("chain_rpc"),
                       "chain_trust": _pick(trust, ("status", "pins", "confirmation_policy", "min_confirmations",
-                                                   "genesis_observed"))},
+                                                   "network", "genesis_observed"))},
         "intent": {**_pick(intent, INTENT_FIELDS),
                    "attempts": [_pick(a, ATTEMPT_FIELDS) for a in intent.get("attempts") or []],
                    "bindings": [_pick(b, BINDING_FIELDS) for b in bindings],
                    "assurance": [_pick(a, ("dimension", "status")) for a in intent.get("assurance") or []],
                    "disposition": intent.get("disposition")},
+        "tar_profile": profile,
         "independent_verifier": verifier,
         "workflow": {"steps": len(steps), "failures": summary.get("failures"),
                      "results": [{"step": s.get("step"), "result": s.get("result")} for s in steps]},
@@ -155,6 +166,8 @@ def write(out: Path, record: dict) -> None:
         f"| Chain, block, transaction | {b.get('chain_id')}, {b.get('block_number')}, `{b.get('tx_hash')}` |",
         f"| Receipt, confirmation | {b.get('receipt_status')}, {b.get('confirmation_status')} |",
         f"| Product disposition | {i.get('state')} ({i.get('reason')}) |",
+        *([f"| TAR profile | `{record['tar_profile'].get('tar_id')}` ({record['tar_profile'].get('state')}) |"]
+          if record.get("tar_profile") else []),
         f"| Independent verifier | {v.get('disposition')} (exit {v.get('reported_exit')}) |",
         f"| Workflow | {record['workflow']['steps']} steps, {record['workflow']['failures']} failures |",
         f"| Genuine label supported | {record['acceptance']['genuine_label_supported']} |",

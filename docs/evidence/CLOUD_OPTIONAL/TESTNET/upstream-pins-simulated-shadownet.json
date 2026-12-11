@@ -1,0 +1,70 @@
+{
+  "schema": "veritrace.lab-upstream-pins/1",
+  "label": "LABORATORY PINS (isolated laboratory only; not production trust configuration)",
+  "observedAt": "2026-12-11T13:41:18Z",
+  "registryUrl": "http://127.0.0.1:26061",
+  "rpcUrl": "http://127.0.0.1:28546",
+  "upstreamKind": "TEST_DOUBLE",
+  "testDoubleSignals": [
+    "registry:x-test-double-header",
+    "registry:double-control-route",
+    "rpc:x-test-double-header"
+  ],
+  "genuineReadinessPossible": false,
+  "registryProbe": {
+    "route": "/swagger/v1/swagger.json",
+    "httpStatus": 200
+  },
+  "referenceProfile": {
+    "provenance": "TEST_DOUBLE_SOURCE_CONSTANT",
+    "source": "product/lab/registry_double.py (TEST DOUBLE - NOT GENUINE COMPELLIO; simulated values)"
+  },
+  "referenceTar": null,
+  "pins": {
+    "VERITRACE_CHAIN_ID": {
+      "value": 127823,
+      "provenance": "OBSERVED_AT_SETUP"
+    },
+    "VERITRACE_GENESIS_HASH": {
+      "value": "0x17e63b8fab8c92ce1836f658e3de3e6c94c9895a01fb0f7a60f7454b52492379",
+      "provenance": "OBSERVED_AT_SETUP_TRUST_ON_FIRST_USE"
+    },
+    "VERITRACE_EXPECTED_TAR_CODE_SHA256": {
+      "value": "63e1420dcf43c2fe01bca7ce4e5490512a2b763764d76b21cc64999474f422bb",
+      "provenance": "TEST_DOUBLE_SOURCE_CONSTANT",
+      "observed": null
+    },
+    "VERITRACE_EXPECTED_CREATION_CODE_SHA256": {
+      "value": "ea718ccda484e71f0c03f5f901c9bd361319847d53941264559ed5388282a270",
+      "provenance": "TEST_DOUBLE_SOURCE_CONSTANT",
+      "observed": null
+    },
+    "VERITRACE_CREATION_CODE_LENGTH": {
+      "value": 121,
+      "provenance": "TEST_DOUBLE_SOURCE_CONSTANT",
+      "observed": null
+    },
+    "VERITRACE_CONFIRMATION_POLICY": {
+      "value": "PUBLIC_TESTNET_DEPTH",
+      "provenance": "NETWORK_PROFILE_TESTNET"
+    },
+    "VERITRACE_MIN_CONFIRMATIONS": {
+      "value": 3,
+      "provenance": "NETWORK_PROFILE_TESTNET"
+    }
+  },
+  "limitations": [
+    "LABORATORY PINS (isolated laboratory only; not production trust configuration).",
+    "The genesis hash was read from the endpoint at setup (trust on first use). Compare it with the value recorded when the chain was provisioned, or rerun with --expect-genesis.",
+    "No reference TAR was named, so runtime and creation code were not observed at setup. They are pinned from product/lab/registry_double.py (TEST DOUBLE - NOT GENUINE COMPELLIO; simulated values), and the first commitment's verification observes them and compares them with these pins (MEC04).",
+    "PUBLIC TESTNET Etherlink Shadownet (BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3): confirmations are counted to a minimum depth of 3 under PUBLIC_TESTNET_DEPTH; this is not finality and not mainnet. Every write costs testnet gas from the owner's funded testnet wallet (owner decision C6).",
+    "TEST DOUBLE observed (NOT GENUINE COMPELLIO): every commitment against it is SIMULATED and is never genuine evidence."
+  ],
+  "network": {
+    "profile": "testnet",
+    "chainId": 127823,
+    "name": "Etherlink Shadownet (BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3)",
+    "confirmationPolicy": "PUBLIC_TESTNET_DEPTH",
+    "minConfirmations": 3
+  }
+}

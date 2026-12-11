@@ -5,7 +5,8 @@ adapter (``veritrace_soc.bcbcti``: bounded status polling, paged manifest reads,
 never executed, and the product had no BCBCTI configuration. Here it runs through ``LoopbackHttpTransport``
 (GET only, loopback only, no redirects): every status poll round is retained in
 ``vt.bcbcti_status_observation`` with the configured upstream kind, and a local CTI version can be reconciled
-with the upstream manifest by exact (id, version). Nothing is ever sent upstream: there is no POST path.
+with the upstream manifest by exact (id, version). This module never sends anything upstream; the only write path is the separately authorized, approved and
+write-once CAP-17-01 submission in ``veritrace.bcbcti_submission``.
 A manifest entry is never a verified TAR binding; that remains M12 Registry and chain verification.
 """
 

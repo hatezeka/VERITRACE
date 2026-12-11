@@ -72,7 +72,76 @@ async def reconciliation(request):
     return api.J(projections.result("ok", result))
 
 
+async def submission_prepare(request):
+    from . import api
+    from .bcbcti_submission import prepare
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    if set(body) != {"upstream_collection"} or not isinstance(body["upstream_collection"], str):
+        raise BadRequest("Supply upstream_collection.")
+    svc = api.svc(request)
+    out, created = await run_in_threadpool(prepare, svc.db, svc.settings, actor, request.path_params["key"],
+                                           body["upstream_collection"], request.state.cid)
+    return api.J(projections.result("ok", out), status_code=201 if created else 200)
+
+
+async def submission_approve(request):
+    from . import api
+    from .bcbcti_submission import approve
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    if set(body) != {"reason", "expected_revision"}:
+        raise BadRequest("Supply reason and expected_revision.")
+    svc = api.svc(request)
+    return api.J(projections.result("ok", await run_in_threadpool(
+        approve, svc.db, svc.settings, actor, request.path_params["id"], body["reason"], body["expected_revision"],
+        request.state.cid)))
+
+
+async def submission_dispatch(request):
+    from . import api
+    from .bcbcti_submission import dispatch
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    if body:
+        raise BadRequest("The dispatch takes no parameters: it sends the frozen, approved envelope once.")
+    svc = api.svc(request)
+    return api.J(projections.result("ok", await run_in_threadpool(
+        dispatch, svc.db, svc.settings, actor, request.path_params["id"], request.state.cid)))
+
+
+async def submission_track(request):
+    from . import api
+    from .bcbcti_submission import track
+
+    actor = await api.principal(request)
+    body = await api.json_body(request)
+    if body:
+        raise BadRequest("Status tracking takes no parameters.")
+    svc = api.svc(request)
+    return api.J(projections.result("ok", await run_in_threadpool(
+        track, svc.db, svc.settings, actor, request.path_params["id"], request.state.cid)))
+
+
+async def submission_read(request):
+    from . import api
+    from .bcbcti_submission import read
+
+    actor = await api.principal(request)
+    svc = api.svc(request)
+    return api.J(projections.result("ok", await run_in_threadpool(read, svc.db, actor, request.path_params["id"],
+                                                                  request.state.cid)))
+
+
 ROUTES = [
+    Route("/api/v1/cti/objects/{key}/bcbcti-submissions", submission_prepare, methods=["POST"]),
+    Route("/api/v1/bcbcti/submissions/{id}", submission_read, methods=["GET"]),
+    Route("/api/v1/bcbcti/submissions/{id}/approval", submission_approve, methods=["POST"]),
+    Route("/api/v1/bcbcti/submissions/{id}/dispatch", submission_dispatch, methods=["POST"]),
+    Route("/api/v1/bcbcti/submissions/{id}/status-tracking", submission_track, methods=["POST"]),
     Route("/api/v1/bcbcti/status-tracking", observe, methods=["POST"]),
     Route("/api/v1/bcbcti/status-tracking/{id}", tracking, methods=["GET"]),
     Route("/api/v1/cti/objects/{key}/bcbcti-reconciliation", reconciliation, methods=["POST"]),

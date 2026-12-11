@@ -44,6 +44,7 @@ from .packages import PackageService
 from .registry.gateway import RegistryGateway
 from .storage import ObjectStore
 from .worker import Worker
+from veritrace_verify import networks
 
 log = logging.getLogger("veritrace.api")
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
@@ -265,7 +266,8 @@ def _readiness(s: Services) -> dict:
                 "creation_code_sha256": bool(st.expected_creation_code_sha256)}
         trust = {"status": "PINNED" if all(pins.values()) else "INCOMPLETE_PINS", "pins": pins,
                  "confirmation_policy": st.confirmation_policy, "min_confirmations": st.min_confirmations,
-                 "policy_scope": "isolated laboratory Anvil only; not production finality"}
+                 "policy_scope": networks.policy_scope(st.confirmation_policy),
+                 "network": networks.network_name(st.chain_id)}
         if st.genesis_hash:
             try:
                 g = Rpc(st.rpc_url, timeout=3).block_at(0)
@@ -331,7 +333,8 @@ def _me(p) -> dict:
                               "soc.event.read", "soc.alert.read", "soc.alert.triage",
                               "cti.read", "cti.activate", "cti.revoke", "cti.match.read",
                               "bcbcti.audience.read", "bcbcti.audience.request", "bcbcti.audience.approve",
-                              "bcbcti.read", "bcbcti.status.execute",
+                              "bcbcti.read", "bcbcti.status.execute", "bcbcti.share.request",
+                              "bcbcti.share.approve", "bcbcti.share.execute",
                           }]
     return {"principal_id": p.principal_id, "username": p.username, "display_name": p.display_name,
             "tenant": p.tenant_slug, "roles": list(p.roles),
@@ -423,6 +426,17 @@ async def request_commitment(request: Request):
     s = svc(request)
     intent = await run_in_threadpool(s.gateway.request_evidence_commitment, p,
                                      _uuid(request.path_params["evidence_id"]), correlation_id=request.state.cid)
+    s.worker.kick()
+    return J(intent, status_code=202)
+
+
+async def request_profile_registration(request: Request):
+    """Register one canonical VERITRACE TAR profile as a TAR (Getting Started Guide v1.1, p.1: TAR Profiles)."""
+    p = await principal(request)
+    permissions.require(p.roles, "registry.request")
+    s = svc(request)
+    intent = await run_in_threadpool(s.gateway.request_profile_registration, p, request.path_params["name"],
+                                     correlation_id=request.state.cid)
     s.worker.kick()
     return J(intent, status_code=202)
 
@@ -630,6 +644,7 @@ def create_app(settings: Settings | None = None, *, start_worker: bool | None = 
         Route("/api/v1/evidence/{evidence_id}/content", evidence_content),
         Route("/api/v1/evidence/{evidence_id}/commitments", request_commitment, methods=["POST"]),
         Route("/api/v1/evidence/{evidence_id}/packages", create_package, methods=["POST"]),
+        Route("/api/v1/registry/profiles/{name}", request_profile_registration, methods=["POST"]),
         Route("/api/v1/registry/intents", list_intents),
         Route("/api/v1/registry/intents/{intent_id}", intent_detail),
         Route("/api/v1/registry/intents/{intent_id}/reconcile", reconcile_intent, methods=["POST"]),

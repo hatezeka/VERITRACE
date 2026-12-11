@@ -14,6 +14,7 @@ import http.client
 import io
 import json
 import re
+import ssl
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -248,7 +249,11 @@ class RpcError(RuntimeError):
 
 def rpc_call(url: str, method: str, params: list, timeout: float = 10.0, seen: dict | None = None):
     u = urlsplit(url)
-    conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=timeout)
+    if u.scheme == "https":  # e.g. a public testnet node; certificate and host name are verified
+        conn = http.client.HTTPSConnection(u.hostname, u.port or 443, timeout=timeout,
+                                           context=ssl.create_default_context())
+    else:
+        conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=timeout)
     try:
         body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
         conn.request("POST", u.path or "/", body=body, headers={"Content-Type": "application/json"})

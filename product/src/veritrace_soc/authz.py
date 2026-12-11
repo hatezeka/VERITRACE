@@ -53,6 +53,7 @@ SOC_OPERATIONS: dict[str, tuple[str, frozenset[str]]] = {
     # M17 BCBCTI (P28): intent and read-only observation; no execute-write operation exists
     "bcbcti.share.request": ("CAP-17-01", frozenset({"request"})),
     "bcbcti.share.approve": ("CAP-17-01", frozenset({"approve"})),
+    "bcbcti.share.execute": ("CAP-17-01", frozenset({"execute"})),
     "bcbcti.status.execute": ("CAP-17-02", frozenset({"execute"})),
     "bcbcti.read": ("CAP-17-02", frozenset({"read", "verify", "execute"})),
     "bcbcti.audience.request": ("CAP-17-03", frozenset({"request"})),

@@ -1,0 +1,48 @@
+[f05] BB-16 ok 0.0s
+[f05] BB-01 ok 9.6s
+[f05] BB-02 ok 8.7s
+[f05] BB-03 ok 4.8s
+[f05] BB-04 ok 4.3s
+[f05] BB-05 ok 0.6s
+[f05] BB-08 ok 2.0s
+[f05] BB-17 ok 3.1s
+[f05] BB-06/07 ok 0.3s
+[f05] BB-09 ok 1.2s
+[f05] BB-12 ok 1.7s
+[f05] BB-13/14/15 ok 0.0s
+[f05] EXP-01 ok 5.5s
+[f05] EXP-02 ok 0.1s
+[f05] EXP-03 ok 0.2s
+[f05] EXP-04 ok 2.3s
+[f05] EXP-07 ok 1.4s
+[f05] SECURITY ok 1.8s
+[f05] PERFORMANCE ok 320.1s
+[f05] BB-10 ok 73.6s
+[f05] BB-11 ok 63.4s
+[f05] RECOVERY ok 9.0s
+[f05] SC-11 ok 0.6s
+[f05] SC-16 ok 0.2s
+[f05] SC-20 ok 14.2s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/claude/f05wt/validation/f05/f05/__main__.py", line 3, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/claude/f05wt/validation/f05/f05/cli.py", line 274, in main
+    return run(a)
+  File "/home/claude/f05wt/validation/f05/f05/cli.py", line 127, in run
+    _w(out / "performance.json", perf_res)
+    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/f05wt/validation/f05/f05/cli.py", line 32, in _w
+    p.write_text(json.dumps(obj, indent=2, sort_keys=True, default=str) + "\n")
+                 ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/json/__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/json/encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "/usr/local/lib/python3.13/json/encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+TypeError: '<' not supported between instances of 'str' and 'NoneType'
+rc=1

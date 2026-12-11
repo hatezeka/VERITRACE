@@ -1,7 +1,7 @@
 """Reviewer bring-up: observe a caller-supplied Registry and RPC and write LABELLED LABORATORY PINS.
 
     python -m veritrace.registry.upstream_observation --registry URL --rpc URL --env-out FILE --record-out FILE
-        [--expect-genesis 0x<64 hex>] [--reference-tar urn:tar:eip155.31337:0x<address>]
+        [--expect-genesis 0x<64 hex>] [--reference-tar urn:tar:eip155.31337:0x<address>] [--network lab|testnet]
 
 Used by ``scripts/lab-up.sh fresh --registry URL --rpc URL``. Read-only: it sends GET requests to the Registry
 and read-only JSON-RPC calls (``eth_chainId``, ``eth_blockNumber``, ``eth_getBlockByNumber``, and for a named
@@ -21,7 +21,13 @@ What it records, each value with its provenance:
 
 Laboratory pins configure the isolated laboratory only. They are not production trust configuration.
 
-Exit codes: 0 pins written; 64 usage or a URL that is not loopback HTTP(S); 65 identity conflict (chain,
+``--network testnet`` (owner decision C6) accepts only an approved public testnet (``veritrace_verify.networks``:
+Etherlink Shadownet, chain 127823). The Registry stays a local loopback instance; the RPC may be the public node
+over https (verified TLS). The pins then carry ``PUBLIC_TESTNET_DEPTH`` and its minimum confirmation depth, which
+is not finality. Mainnets are refused under both profiles.
+
+Exit codes: 0 pins written; 64 usage or a URL that is not loopback HTTP(S) (testnet RPC: not https); 65 identity
+conflict (chain,
 genesis, code); 69 upstream unavailable. Nothing is written unless every check passes.
 """
 
@@ -39,11 +45,15 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from veritrace_verify import networks
+
 from . import binding as B
 from .commitment import parse_tar_id
 from .transport import Rpc, RpcUnavailable, http_request
 
-LAB_CHAIN_ID = 31337  # LAB_ANVIL_INCLUSION is the only approved confirmation policy (chain 31337 only)
+LAB_CHAIN_ID = networks.LAB_CHAIN_ID  # profile "lab": LAB_ANVIL_INCLUSION on chain 31337 only
+# profile "testnet": PUBLIC_TESTNET_DEPTH on an approved public testnet only (veritrace_verify.networks); the Registry
+# stays a local instance and the RPC may be the public node over verified TLS.
 LABEL = "LABORATORY PINS (isolated laboratory only; not production trust configuration)"
 GENUINE_REFERENCE = {
     "provenance": "REFERENCE_PIN_DCAP_WEB_341DDD7A",
@@ -91,6 +101,17 @@ def require_loopback_http(name: str, url: str) -> str:
     return url.rstrip("/")
 
 
+def require_testnet_rpc(name: str, url: str) -> str:
+    u = urlsplit(url)
+    try:
+        return require_loopback_http(name, url)
+    except Refusal:
+        if u.scheme != "https" or not u.hostname:
+            raise Refusal(64, "REFUSED_REMOTE_RPC_NOT_HTTPS",
+                          f"{name}: a public testnet node is reached over https (verified TLS) only") from None
+        return url.rstrip("/")
+
+
 def _observe_reference_tar(rpc: Rpc, tar_id: str, chain_id: int, ref: dict) -> dict:
     try:
         tar_chain, address = parse_tar_id(tar_id)
@@ -129,9 +150,11 @@ def _observe_reference_tar(rpc: Rpc, tar_id: str, chain_id: int, ref: dict) -> d
 
 
 def observe(registry_url: str, rpc_url: str, *, expect_genesis: str | None = None,
-            reference_tar: str | None = None) -> dict:
+            reference_tar: str | None = None, network: str = "lab") -> dict:
+    if network not in ("lab", "testnet"):
+        raise Refusal(64, "NETWORK_PROFILE_UNKNOWN", f"--network must be lab or testnet, not {network!r}")
     registry_url = require_loopback_http("--registry", registry_url)
-    rpc_url = require_loopback_http("--rpc", rpc_url)
+    rpc_url = require_loopback_http("--rpc", rpc_url) if network == "lab" else require_testnet_rpc("--rpc", rpc_url)
     if expect_genesis is not None:
         expect_genesis = expect_genesis.lower()
         if not _HASH32.match(expect_genesis):
@@ -155,10 +178,16 @@ def observe(registry_url: str, rpc_url: str, *, expect_genesis: str | None = Non
         raise Refusal(69, "RPC_UNAVAILABLE", str(e)) from e
     if rpc.test_double_observed:
         signals.append("rpc:x-test-double-header")
-    if chain_id != LAB_CHAIN_ID:
+    if network == "lab" and chain_id != LAB_CHAIN_ID:
         raise Refusal(65, "CHAIN_NOT_LABORATORY",
                       f"observed chain {chain_id}; the reviewer profile is the local laboratory chain {LAB_CHAIN_ID} "
-                      "only (LAB_ANVIL_INCLUSION); public networks are not authorized")
+                      "only (LAB_ANVIL_INCLUSION); a public testnet needs --network testnet and owner authorization")
+    if network == "testnet" and chain_id not in networks.APPROVED_TESTNETS:
+        raise Refusal(65, "CHAIN_NOT_APPROVED_TESTNET",
+                      f"observed chain {chain_id}; the testnet profile accepts only "
+                      f"{', '.join(f'{c} ({n})' for c, n in networks.APPROVED_TESTNETS.items())}")
+    policy = "LAB_ANVIL_INCLUSION" if network == "lab" else "PUBLIC_TESTNET_DEPTH"
+    min_conf = 1 if network == "lab" else networks.TESTNET_MIN_CONFIRMATIONS
     if not _HASH32.match(genesis):
         raise Refusal(65, "GENESIS_UNREADABLE", f"block 0 hash {genesis!r} is not a 32-byte hex value")
     if expect_genesis is not None and genesis != expect_genesis:
@@ -179,6 +208,10 @@ def observe(registry_url: str, rpc_url: str, *, expect_genesis: str | None = Non
         limitations.append("No reference TAR was named, so runtime and creation code were not observed at setup. "
                            f"They are pinned from {ref['source']}, and the first commitment's verification observes "
                            "them and compares them with these pins (MEC04).")
+    if network == "testnet":
+        limitations.append(f"PUBLIC TESTNET {networks.network_name(chain_id)}: confirmations are counted to a minimum "
+                           f"depth of {min_conf} under PUBLIC_TESTNET_DEPTH; this is not finality and not mainnet. "
+                           "Every write costs testnet gas from the owner's funded testnet wallet (owner decision C6).")
     if kind == "TEST_DOUBLE":
         limitations.append("TEST DOUBLE observed (NOT GENUINE COMPELLIO): every commitment against it is SIMULATED "
                            "and is never genuine evidence.")
@@ -199,13 +232,18 @@ def observe(registry_url: str, rpc_url: str, *, expect_genesis: str | None = Non
             "value": ref["creation_code_length"], "provenance": ref["provenance"],
             "observed": observed["creationCode"]["length"] if observed else None},
     }
+    if network == "testnet":  # the laboratory profile keeps the configuration defaults (and its exact output)
+        pins["VERITRACE_CONFIRMATION_POLICY"] = {"value": policy, "provenance": "NETWORK_PROFILE_TESTNET"}
+        pins["VERITRACE_MIN_CONFIRMATIONS"] = {"value": min_conf, "provenance": "NETWORK_PROFILE_TESTNET"}
     return {"schema": "veritrace.lab-upstream-pins/1", "label": LABEL,
             "observedAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "registryUrl": registry_url, "rpcUrl": rpc_url, "upstreamKind": kind, "testDoubleSignals": signals,
             "genuineReadinessPossible": kind == "GENUINE_LAB",
             "registryProbe": {"route": "/swagger/v1/swagger.json", "httpStatus": probe.status},
             "referenceProfile": {"provenance": ref["provenance"], "source": ref["source"]},
-            "referenceTar": observed, "pins": pins, "limitations": limitations}
+            "referenceTar": observed, "pins": pins, "limitations": limitations,
+            "network": {"profile": network, "chainId": chain_id, "name": networks.network_name(chain_id),
+                        "confirmationPolicy": policy, "minConfirmations": min_conf}}
 
 
 def env_text(rec: dict, record_path: str) -> str:
@@ -222,7 +260,9 @@ def summary_text(rec: dict, record_path: str) -> str:
         kind = f"TEST_DOUBLE - TEST DOUBLE, NOT GENUINE COMPELLIO (signals: {', '.join(rec['testDoubleSignals'])})"
     else:
         kind = "GENUINE_LAB declared - no TEST DOUBLE signal observed (setup does not establish genuineness)"
+    net = rec.get("network") or {}
     out = ["", f"==== VERITRACE {LABEL} ====", f"Registry  {rec['registryUrl']}", f"RPC       {rec['rpcUrl']}",
+           f"Network   {net.get('name')} [{net.get('confirmationPolicy')}, min {net.get('minConfirmations')}]",
            f"Upstream  {kind}"]
     for name, pin in rec["pins"].items():
         seen = f"  observed={pin['observed']}" if pin.get("observed") is not None else ""
@@ -249,9 +289,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--record-out", required=True, type=Path)
     ap.add_argument("--expect-genesis")
     ap.add_argument("--reference-tar")
+    ap.add_argument("--network", choices=("lab", "testnet"), default="lab",
+                    help="lab (default): chain 31337 only; testnet: an approved public testnet (owner decision C6)")
     a = ap.parse_args(argv)
     try:
-        rec = observe(a.registry, a.rpc, expect_genesis=a.expect_genesis, reference_tar=a.reference_tar)
+        rec = observe(a.registry, a.rpc, expect_genesis=a.expect_genesis, reference_tar=a.reference_tar,
+                      network=a.network)
     except Refusal as e:
         print(f"REFUSED {e} - no laboratory pins were written", file=sys.stderr)
         return e.code
