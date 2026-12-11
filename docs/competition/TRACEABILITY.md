@@ -6,12 +6,20 @@ It also gives the claim ID in [VERIFIED_CLAIMS_REGISTER.json](../commercializati
 and the official requirement IDs. Paths are relative to the repository root.
 
 **Code under review:**
-- tag `veritrace-challenge3-submission` → commit `c4bc920`, product tree `0fab8fa`;
-- branch `integration/veritrace-total-remediation`, whose later commits change only documents.
+- tag `veritrace-challenge3-submission` → commit `c4bc920`, product tree `0fab8fa`. The AUTH-02 genuine run was
+  made on this commit, and only on it.
+- tag `veritrace-challenge3-submission-v2` → the integration commit that carries this file, product tree
+  `d05f4a4`. v2 adds the optional paths below, which were verified only against TEST DOUBLEs: TAR Profile
+  `@context`, BCBCTI product submission and the Shadownet testnet path. The genuine run was not repeated on v2.
+  Unless a tenant registers a TAR profile, v2 builds the evidence-manifest payload exactly as `c4bc920` does
+  (`RegistryGateway._payload`; `test_manifest_record_without_a_registered_profile_carries_no_context`).
+- branch `integration/veritrace-total-remediation`, which carries both tags.
 
 **Status labels:**
 - **Genuine**: the genuine Compellio Registry or BCBCTI on a local laboratory chain.
 - **Laboratory**: the product against the labelled TEST DOUBLE or in the synthetic fixture.
+- **Implemented, TEST DOUBLE only**: the code path exists and passes its tests and end-to-end runs against a labelled
+  TEST DOUBLE, but no genuine run has used it.
 - **Hypothesis**: market or commercial assumptions with no customer evidence.
 - **OWNER**: only the owner can complete it.
 
@@ -20,7 +28,7 @@ and the official requirement IDs. Paths are relative to the repository root.
 | Report item | Evidence or action | IDs | Status |
 |---|---|---|---|
 | Team or applicant, members and roles, contact email | `[OWNER: …]` placeholders in the identity table | SUB-03, Q01, Q09 | OWNER (D-01) |
-| Code repository | Tag and branch above. [REVIEWERS.md](../../REVIEWERS.md) is the reviewer guide | SUB-04, Q02 | Tag pushed. Visibility and Compellio access: OWNER (D-03); see [COMPELLIO_INVITATION.md](COMPELLIO_INVITATION.md) |
+| Code repository | Both tags and the branch above. [REVIEWERS.md](../../REVIEWERS.md) is the reviewer guide | SUB-04, Q02 | First tag pushed; the v2 tag is pushed only with the owner's authorization. Visibility and Compellio access: OWNER (D-03); see [COMPELLIO_INVITATION.md](COMPELLIO_INVITATION.md) |
 | Demo video | [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) | SUB-05 | OWNER records and uploads it (D-04) |
 | Template, at most 4 pages, PDF | `build.py` checks the template digest `E822DE6B…1B54`. The page count needs a render (see [SUBMISSION_STATUS.md](SUBMISSION_STATUS.md)) | SUB-02, SUB-06 | Docx rebuilt; final PDF after the OWNER fills the fields |
 | Submission channel and deadline | [SUPPORT_CHANNEL_QUESTION.md](SUPPORT_CHANNEL_QUESTION.md) | SUB-07, Q02 | OWNER |
@@ -38,11 +46,12 @@ and the official requirement IDs. Paths are relative to the repository root.
 | Acknowledged updates without an on-chain commitment, and lost writes under concurrency | [P04.03L report](../reports/P04.03L_ENGINEERING_REPORT.md) | VC-G05, CMP-04, CMP-07 | Genuine (official image, laboratory) |
 | Genuine Registry: 15 TARs, one updated twice, 17 transactions verified, versions 1–3, Asset Explorer views | [P04.01 report](../reports/P04.01_ENGINEERING_REPORT.md), [RESULTS.json](../evidence/P04.01/RESULTS.json), [EXPLORER_EVIDENCE.json](../evidence/P04.01/EXPLORER_EVIDENCE.json) | VC-G01, VC-G02, CMP-02–04 | Genuine (3 Dec 2026, historical laboratory) |
 | Genuine BCBCTI: STIX indicator → TAR on chain; versions 1–3; duplicate suppression | [P04.02 report](../reports/P04.02_ENGINEERING_REPORT.md), [P04.02.02 report](../reports/P04.02.02_ENGINEERING_REPORT.md) | VC-G04 | Genuine (historical laboratory) |
-| **Product workflow on the genuine Registry:** 34 steps without failure on the tag; TAR `urn:tar:eip155.31337:0x5fbdb231…0aa3` v1, block 1, transaction `0x732ac80b…0416f`; standalone verifier VERIFIED | [COMPETITION_GENUINE](../evidence/COMPETITION_GENUINE/README.md) (generator output, `sha256sum -c SHA256SUMS`), [run context](../evidence/COMPETITION_GENUINE/run-context/README.md), [WP8](../evidence/VSCODE/WP8/README.md) | D-05, SUB-01, EVAL-01, CMP-02, BLK-03 | Genuine (AUTH-02: one disposable laboratory, 1 TAR) |
-| Integrated build: 681/681 tests with encryption off and on; 42/42 end-to-end steps against the TEST DOUBLE | [WP7](../evidence/VSCODE/WP7/README.md): `WP7_BACKEND_DEFAULT.json`, `WP7_BACKEND_ENCRYPTED.json`, `WP7_E2E_BUNDLED_DOUBLE.json`, `WP7_E2E_EXTERNAL_DOUBLE.json` | VC-L02 (superseded figures), EVAL-01 | Laboratory |
-| F05: 1,457 sealed cases, 1,442 pass, none fail, on an earlier integration candidate | [F05_INTEGRATED_RUN](../evidence/F05_INTEGRATED_RUN/README.md), run E (`5cb6b0d` merged with `807cd4a`); not rerun on the tag | VC-R03 | Laboratory; not independent human evaluation |
-| Partial or planned: production keys, SOC views, ML/NLP/LLM in product, BCBCTI and Explorer in the workflow, containers and TLS | [BLOCKERS.md](../progress/BLOCKERS.md), [MEC05 decision register](../reports/MEC05_DEVELOPER_DECISION_REGISTER.md) | VC-P02, VC-P03, VC-P04 | Stated as not done |
-| Run it: `lab-up.sh fresh --double`, `e2e_workflow.py`, `veritrace_verify`; `fresh --registry --rpc` with laboratory pins; `competition_genuine_run.sh` | [REVIEWERS.md](../../REVIEWERS.md), [WP5](../evidence/VSCODE/WP5/README.md) | SUB-04, CMP-01 | Laboratory instructions |
+| **Product workflow on the genuine Registry:** 34 steps without failure on the first tag (`c4bc920`, product tree `0fab8fa`; not repeated on v2); TAR `urn:tar:eip155.31337:0x5fbdb231…0aa3` v1, block 1, transaction `0x732ac80b…0416f`; standalone verifier VERIFIED | [COMPETITION_GENUINE](../evidence/COMPETITION_GENUINE/README.md) (generator output, `sha256sum -c SHA256SUMS`), [run context](../evidence/COMPETITION_GENUINE/run-context/README.md), [WP8](../evidence/VSCODE/WP8/README.md) | D-05, SUB-01, EVAL-01, CMP-02, BLK-03 | Genuine (AUTH-02: one disposable laboratory, 1 TAR) |
+| Integrated build on v2: 717/717 tests with encryption off and on; 42/42 end-to-end steps against the TEST DOUBLE, 46/46 with `--tar-profile`; console Vitest 663/663 and Playwright 461 passed, 0 failed (279 skipped) | [INTEGRATION_OPTIONAL](../evidence/INTEGRATION_OPTIONAL/README.md): `IO2_BACKEND_DEFAULT.json`, `IO2_BACKEND_ENCRYPTED.json`, `IO2_E2E_BUNDLED_DOUBLE.json`, `IO2_E2E_TAR_PROFILE.json`, `IO2_FRONTEND_R2/`. That README also records the two frontend failures found on the way and their causes. The first tag's figures were 681/681 and 42/42 ([WP7](../evidence/VSCODE/WP7/README.md)) | VC-L02 (superseded figures), EVAL-01 | Laboratory |
+| F05: 1,457 sealed cases, 1,442 pass, none fail, on an earlier integration candidate; the same result on the v2 backend | Published figure: [F05_INTEGRATED_RUN](../evidence/F05_INTEGRATED_RUN/README.md), run E (`5cb6b0d` merged with `807cd4a`). The Cloud run on `d262ee8`, whose `product/src`, `product/tests` and `product/lab` trees are identical to v2's, gave 1,457 / 1,442 PASS / 0 FAIL / 14 BLOCKED / 1 NOT_VERIFIED ([CLOUD_OPTIONAL/REGRESSION](../evidence/CLOUD_OPTIONAL/REGRESSION/README.md); its harness crashed while writing `performance.json` after `summary.json`) | VC-R03 | Laboratory; not independent human evaluation |
+| Optional paths in v2: a TAR Profile named in `@context`; BCBCTI submission from the product (prepare, second-person approval, single dispatch, status tracking); Shadownet testnet configuration (chain 127823) | TAR Profile: [CLOUD_OPTIONAL/TAR_PROFILE](../evidence/CLOUD_OPTIONAL/TAR_PROFILE/README.md), `IO2_E2E_TAR_PROFILE.json` (46/0). BCBCTI: [CLOUD_OPTIONAL/BCBCTI_SUBMISSION](../evidence/CLOUD_OPTIONAL/BCBCTI_SUBMISSION/README.md), `IO2_BCBCTI_DOUBLE.json` (10/0, then 42/0, `upstream_kind: TEST_DOUBLE`). Testnet: [CLOUD_OPTIONAL/TESTNET](../evidence/CLOUD_OPTIONAL/TESTNET/README.md) (simulated chain 127823: 42/0 and 46/0), `IO2_TESTNET_HELPER.json` (6/6, offline) | CMP-06; BCB-01, BCB-02, CAP-17-01; BLK-04, BLK-05 | Implemented, TEST DOUBLE only |
+| Partial or planned: production keys, SOC views, ML/NLP/LLM in product, Explorer in the workflow, containers and TLS. BCBCTI in the product workflow: implemented, not yet run against genuine BCBCTI | [BLOCKERS.md](../progress/BLOCKERS.md), [MEC05 decision register](../reports/MEC05_DEVELOPER_DECISION_REGISTER.md) | VC-P02, VC-P03, VC-P04 | Stated as not done |
+| Run it: `lab-up.sh fresh --double`, `e2e_workflow.py` (`--tar-profile`), `veritrace_verify`; `fresh --registry --rpc` with laboratory pins; `competition_genuine_run.sh` | [REVIEWERS.md](../../REVIEWERS.md), [WP5](../evidence/VSCODE/WP5/README.md) | SUB-04, CMP-01 | Laboratory instructions |
 
 ## Sections 2 and 3: market, innovation and impact
 
