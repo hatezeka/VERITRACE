@@ -1,5 +1,7 @@
 # INTEGRATION_OPTIONAL: VS Code regression of the `cloud/optional-completion` merge
 
+Third run set (`IO3_*`): the regression of the v3 candidate, see [IO3](#io3-the-v3-candidate-a186498) below.
+
 This folder holds the VS Code re-verification of the local integration merge of `cloud/optional-completion`. It
 covers the TAR Profiles, the public-testnet path and the BCBCTI product submission. It records both candidates,
 every attempt, both failures and their causes, and a comparison with the Cloud evidence in
@@ -17,6 +19,7 @@ The submission tag `veritrace-challenge3-submission` (`eb7d752` → `c4bc920`) i
 |---|---|---|---|
 | `IO_*` | `39ca3b9` | Merge of `f5c937a` into `b9af6b6`. `b9af6b6` was the merge of `a77f8b7` into integration `67fefad`. | `7c79e21` |
 | `IO2_*` | `034f742` | Merge of `bec436d` (the route-table fix) into `39ca3b9`. Its tree is identical to `bec436d`. | `d05f4a4` |
+| `IO3_*` | `a186498` | Merges of `a095912` (`cloud/optional-completion`) and `3da9309` (`cloud/video-kit`) into integration `8aa70ab`. | `4d2a7ba` |
 
 The backend is the same in both candidates and in the Cloud candidate `d262ee8`:
 
@@ -161,6 +164,32 @@ the failed record. No browser or Node process from these runs was still running 
 tablet and mobile. The authorized fallback, rerunning only that spec on mobile with `--workers=1` as
 `IO2_FRONTEND_R3`, was therefore not needed and was not run. No test was changed.
 
+## IO3: the v3 candidate `a186498`
+
+`a186498` is the local integration head after two `--no-ff` merges into `8aa70ab`:
+- `f84e13c` merges `a095912` (`cloud/optional-completion`): the record network label, the report figure and the
+  widened rehearsal guard in `product/scripts/genuine_run_record.py`, with three new tests;
+- `a186498` merges `3da9309` (`cloud/video-kit`, commits `4082910` and `3da9309`): the presenter
+  `product/scripts/video_demo.py` with six tests, `docs/competition/video/**` and `../CLOUD_OPTIONAL/VIDEO_KIT/`.
+
+Neither merge had a conflict. Against `034f742` (`IO2_*`), `product/` differs in four files only:
+`scripts/genuine_run_record.py`, `scripts/video_demo.py`, `tests/test_genuine_run_record.py` and
+`tests/test_video_demo.py`. `product/src`, `product/lab` and `product/frontend` are unchanged, so the frontend
+gates were not rerun.
+
+The runs used the same harness (`harness/vscode_run.py`, `2f3d0df7`) and fixture as `IO2_*`, in the order of
+`harness/chain7_io3.sh`.
+
+| Check | Expected | `IO3_*` on `a186498` |
+|---|---|---|
+| Backend, plain vault (`IO3_BACKEND_DEFAULT`) | 729/729 (723 + 6 presenter tests) | 729/729 |
+| Backend, `VT_TEST_VAULT_ENCRYPTION=1` (`IO3_BACKEND_ENCRYPTED`) | 729/729 | 729/729 |
+| e2e `lab-up.sh fresh --double` (`IO3_E2E_BUNDLED_DOUBLE`) | 42/0 | 42 steps, 0 failures |
+
+The backend count rises from 717 (`IO2_*`) by 6 record tests (`a095912`; 723) and 6 presenter tests
+(`3da9309`; 729). Nothing was deselected. All three records have `genuineOperations: 0` and
+`externalOperations: 0`.
+
 ## Differences from the Cloud evidence (`../CLOUD_OPTIONAL/REGRESSION/README.md`)
 
 1. **Candidate.**
@@ -193,11 +222,11 @@ tablet and mobile. The authorized fallback, rerunning only that spec on mobile w
 
 | Path | Content |
 |---|---|
-| `IO_*.json`, `IO2_*.json` | Fixture records, copied byte-for-byte. Each names its candidate, product tree, inputs and harness digests, and holds every case result. |
+| `IO_*.json`, `IO2_*.json`, `IO3_*.json` | Fixture records, copied byte-for-byte. Each names its candidate, product tree, inputs and harness digests, and holds every case result. |
 | `IO_FRONTEND/`, `IO2_FRONTEND/`, `IO2_FRONTEND_R2/` | Frontend gate outputs: `environment.txt`, `steps.txt`, the ESLint, Vitest and Playwright JSON reports, `build.log`, and `frontend-summary.json`. Host home prefix replaced; see each `SANITIZATION.json`. |
 | `IO2_FRONTEND_playwright-test-results/` | Playwright's `error-context.md` and `.last-run.json` (saved as `last-run.json`) for the failed `IO2_FRONTEND` test |
 | `harness/vscode_run.py` | Fixture harness, `2f3d0df7` (the previous version is `../VSCODE/HARNESS/vscode_run.py`, `22b5ee09`) |
 | `harness/publish_evidence.py` | Publisher, `6f0fc472`. It adds `--out-rel` to `6d5bb116` (`../VSCODE/HARNESS/publish_evidence.py`), which the records list in `harnessDigests`. |
-| `harness/chain6_optional.sh`, `harness/history/chain6_optional.r1.sh` | Run lists, with the host home prefix replaced; see `harness/SANITIZATION.json` |
+| `harness/chain6_optional.sh`, `harness/history/chain6_optional.r1.sh`, `harness/chain7_io3.sh` | Run lists, with the host home prefix replaced; see `harness/SANITIZATION.json` |
 | `SUMMARY.json` | Per-record summary derived from the records |
 | `SHA256SUMS` | SHA-256 of every file in this folder |
