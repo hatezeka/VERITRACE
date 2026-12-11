@@ -73,6 +73,18 @@ class PackageService:
         # A TEST DOUBLE host can only ever produce a VERIFIED_SIMULATED disposition (PUB-01).
         self.verify_profile = "simulated-anchor" if upstream_kind == "TEST_DOUBLE" else "anchored"
 
+    @staticmethod
+    def _profile_subjects(t, payload: bytes) -> list[tuple[str, str]]:
+        """The TAR_PROFILE intent whose TAR a record's ``@context`` names (same tenant, by RLS)."""
+        try:
+            ctx = json.loads(payload).get("@context")
+        except (ValueError, AttributeError):
+            return []
+        if not isinstance(ctx, str):
+            return []
+        row = t.one("SELECT subject_id FROM vt.reg_intent WHERE subject_type = 'TAR_PROFILE' AND tar_id = $1", ctx)
+        return [("TAR_PROFILE", row["subject_id"])] if row else []
+
     def _assemble(self, t, tenant_id: str, evidence_id: str, package_id: str) -> tuple[dict[str, bytes], dict]:
         ev = t.one("SELECT * FROM vt.evidence WHERE evidence_id = $1", evidence_id)
         if ev is None:
@@ -107,6 +119,12 @@ class PackageService:
                 "leaf": "SHA-256(0x00 || manifest_sha256)",
                 "proof": [p.hex() for p in tree.inclusion_proof(bm["leaf_index"])]})
         subjects = [("EVIDENCE_MANIFEST", man["manifest_id"])] + ([("MERKLE_BATCH", bm["batch_id"])] if bm else [])
+        # Profile TARs named by the records' @context travel with the package so the verifier can check them.
+        for stype, sid in list(subjects):
+            it = t.one("SELECT payload FROM vt.reg_intent WHERE subject_type = $1 AND subject_id = $2", stype, sid)
+            for extra in (self._profile_subjects(t, it["payload"]) if it else []):
+                if extra not in subjects:
+                    subjects.append(extra)
         commitments = []
         for n, (stype, sid) in enumerate(subjects, start=1):
             it = t.one("SELECT * FROM vt.reg_intent WHERE subject_type = $1 AND subject_id = $2", stype, sid)

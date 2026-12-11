@@ -26,8 +26,10 @@ import uuid
 from urllib.parse import quote
 
 from veritrace_math import jcs
+from veritrace_verify import tar_profiles
 
 from .. import audit
+from .. import permissions
 from ..config import Settings
 from ..db.pool import Database
 from ..errors import BadRequest, Conflict, NotVisible, StateNotReady
@@ -38,6 +40,7 @@ from .transport import Rpc, RpcUnavailable, fetch_raw, http_request, read_only
 
 EVIDENCE_PROFILE = "veritrace.evidence-manifest"
 BATCH_PROFILE = "veritrace.merkle-evidence-batch"
+PROFILE_SUBJECT_NAMESPACE = uuid.UUID("5d1b0d1e-6a39-5b1e-9a4f-7e2a0c3b9f11")  # uuid5 namespace for profile subjects
 TERMINAL = {"VERIFIED", "REJECTED", "INVALID"}
 MAX_CHAIN_VERSIONS = 4096
 
@@ -57,11 +60,51 @@ class RegistryGateway:
         self.s = settings
 
     # ------------------------------------------------------------------ intent creation
-    def _payload(self, profile: str, fields: dict, intent_id: str) -> bytes:
+    def _payload(self, profile: str, fields: dict, intent_id: str, t=None) -> bytes:
         body = {"profile": profile, "profile_version": "1", **fields, "veritrace_intent": intent_id}
+        tar = self._verified_profile_tar(t, profile) if t is not None else None
+        if tar:
+            # G p.1: the record points to the profile TAR that describes its type (DCAP.Web: @context + @type).
+            body["@context"], body["@type"] = tar, tar_profiles.record_type(profile)
         payload = jcs.canonicalize_value(body)
         C.admit(payload)
         return payload
+
+    # ------------------------------------------------------------------ TAR Profiles
+    @staticmethod
+    def profile_subject_id(name: str) -> str:
+        return str(uuid.uuid5(PROFILE_SUBJECT_NAMESPACE, name))
+
+    def _verified_profile_tar(self, t, name: str) -> str | None:
+        """The tenant's own VERIFIED profile TAR for ``name``. Never another tenant's (RLS) and never an
+        unverified one: a record must not point to a profile whose existence on the chain is unconfirmed."""
+        row = t.one("SELECT tar_id FROM vt.reg_intent WHERE subject_type = 'TAR_PROFILE' AND subject_id = $1 "
+                    "AND state = 'VERIFIED' AND tar_id IS NOT NULL", self.profile_subject_id(name))
+        return row["tar_id"] if row else None
+
+    def request_profile_registration(self, principal, name: str, *, correlation_id: str) -> dict:
+        """Register one canonical VERITRACE profile document as a TAR (idempotent per tenant and profile)."""
+        permissions.require(principal.roles, "registry.request")
+        if name not in tar_profiles.PROFILE_NAMES:
+            raise BadRequest("unknown TAR profile", detail={"known": list(tar_profiles.PROFILE_NAMES)})
+        subject = self.profile_subject_id(name)
+        with self.db.tenant_tx(principal.tenant_id) as t:
+            existing = t.one("SELECT * FROM vt.reg_intent WHERE subject_type = 'TAR_PROFILE' AND subject_id = $1",
+                             subject)
+            if existing:
+                return self._intent_view(existing)
+            intent_id = str(uuid.uuid4())
+            payload = jcs.canonicalize_value({**tar_profiles.document(name), "veritrace_intent": intent_id})
+            C.admit(payload)
+            intent = self._insert_intent(t, principal.tenant_id, intent_id, "TAR_PROFILE", subject, name, payload,
+                                         principal.principal_id)
+            audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
+                         action="registry.request", resource_type="reg_intent", resource_id=intent_id,
+                         outcome="PENDING", correlation_id=correlation_id,
+                         detail={"subject": "TAR_PROFILE", "profile": name,
+                                 "document_sha256": tar_profiles.document_sha256(name),
+                                 "payload_sha256": intent["payload_sha256"]})
+            return intent
 
     def request_evidence_commitment(self, principal, evidence_id: str, *, correlation_id: str) -> dict:
         with self.db.tenant_tx(principal.tenant_id) as t:
@@ -79,7 +122,8 @@ class RegistryGateway:
             intent_id = str(uuid.uuid4())
             payload = self._payload(EVIDENCE_PROFILE, {
                 "manifest_sha256": row["manifest_sha256"].hex(), "digest_alg": "sha-256",
-                "media_type": row["media_type"], "size": row["size_bytes"], "signature_ref": row["key_id"]}, intent_id)
+                "media_type": row["media_type"], "size": row["size_bytes"], "signature_ref": row["key_id"]}, intent_id,
+                t)
             intent = self._insert_intent(t, principal.tenant_id, intent_id, "EVIDENCE_MANIFEST", row["manifest_id"],
                                          EVIDENCE_PROFILE, payload, principal.principal_id)
             audit.append(t, tenant_id=principal.tenant_id, principal_id=principal.principal_id,
@@ -101,7 +145,7 @@ class RegistryGateway:
             intent_id = str(uuid.uuid4())
             payload = self._payload(BATCH_PROFILE, {
                 "root": b["root"].hex(), "leaf_count": b["size"], "tree_alg": b["tree_alg"],
-                "sealed_at": b["sealed_at"].isoformat()}, intent_id)
+                "sealed_at": b["sealed_at"].isoformat()}, intent_id, t)
             intent = self._insert_intent(t, tenant_id, intent_id, "MERKLE_BATCH", batch_id, BATCH_PROFILE, payload,
                                          requested_by)
             t.run("UPDATE vt.batch SET state = 'QUEUED' WHERE batch_id = $1", batch_id)
@@ -713,6 +757,8 @@ class RegistryGateway:
             requals = self.requalifications(t, intent_id)
             if it["subject_type"] == "MERKLE_BATCH":
                 subject = t.one("SELECT state, root FROM vt.batch WHERE batch_id = $1", it["subject_id"])
+            elif it["subject_type"] == "TAR_PROFILE":
+                subject = {"profile": it["profile"], "payload": it["payload"]}
             else:
                 subject = t.one("SELECT m.manifest_jcs, m.manifest_sha256, m.signature, m.key_id, k.public_key "
                                 "FROM vt.manifest m JOIN vt.keyref k USING (key_id) WHERE m.manifest_id = $1",

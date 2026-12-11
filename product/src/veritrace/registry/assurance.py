@@ -22,6 +22,7 @@ VALID only for a VERIFIED intent observed against a declared GENUINE_LAB under M
 from __future__ import annotations
 
 import hashlib
+import json
 
 from veritrace_math import signature as engine_f
 
@@ -50,6 +51,16 @@ def local_dimensions(subject_type: str, subject: dict | None) -> list[dict]:
     if subject is None:
         return [_dim("local_evidence_integrity", "MISSING", "subject record not visible"),
                 _dim("signature_validity", "MISSING", "subject record not visible")]
+    if subject_type == "TAR_PROFILE":
+        from veritrace_verify import tar_profiles
+        try:
+            ok = tar_profiles.document_matches(subject.get("profile"), json.loads(subject.get("payload") or b"null"))
+        except ValueError:
+            ok = False
+        return [_dim("local_evidence_integrity", "VALID" if ok else "INVALID",
+                     "stored payload is the canonical profile document" if ok
+                     else "stored payload is not the canonical profile document"),
+                _dim("signature_validity", "NOT_EVALUATED", "a profile document carries no detached signature")]
     if subject_type == "MERKLE_BATCH":
         ok = subject.get("root") is not None and subject.get("state") in ("SEALED", "QUEUED", "ANCHORED", "BLOCKED",
                                                                          "HELD")

@@ -22,7 +22,7 @@ from urllib.parse import quote, urlsplit
 
 from veritrace_math import jcs
 
-from . import chainbind
+from . import chainbind, tar_profiles
 from .core import Report, RpcError, _strict_canonical, rpc_call
 
 STAGES = ("network", "event", "receipt", "confirmation")
@@ -207,6 +207,7 @@ def assess_external(rep: Report, cid: str, *, trust: dict, tar_id: str, version_
 def verify_commitments_v1(files, inv, trust, manifest, h_m, incl, rep: Report, *, profile: str, offline: bool):
     anchored_by = []
     commitments = inv.get("commitments", [])
+    seen: list[dict] = []
     for n, c in enumerate(commitments, start=1):
         base, stype = c["path"], c["subject_type"]
         cid = f"commitment_{n}_{stype.lower()}"
@@ -227,16 +228,28 @@ def verify_commitments_v1(files, inv, trust, manifest, h_m, incl, rep: Report, *
                 raise ValueError("payload is not an admitted canonical object")
             if stype == "EVIDENCE_MANIFEST":
                 bound = pv.get("manifest_sha256") == h_m.hex() and pv.get("size") == manifest["original"]["size"]
+            elif stype == "TAR_PROFILE":
+                # The verifier's own copy of the profile is the reference, never the producer's claim.
+                name = tar_profiles.profile_named_by(pv)
+                bound = name is not None and tar_profiles.document_matches(name, pv)
             else:
                 bound = incl is not None and pv.get("root") == incl["root"] and pv.get("leaf_count") == incl["tree_size"]
         except (jcs.JCSError, ValueError) as e:
             rep.add(f"{cid}_payload_binding", "INVALID", "MALFORMED_INPUT", str(e)[:200])
             continue
         rep.add(f"{cid}_payload_binding", "VALID" if bound else "INVALID", "MATCH" if bound else "CONTENT_MISMATCH",
-                "submitted Registry payload binds the internal subject digest")
-        if assess_external(rep, cid, trust=trust, tar_id=binding["tar_id"], version_in=binding.get("registry_version"),
-                           payload=payload, env=env, produced=produced, profile=profile, offline=offline) and bound:
-            anchored_by.append(stype)
+                "submitted profile TAR is the canonical VERITRACE profile document" if stype == "TAR_PROFILE"
+                else "submitted Registry payload binds the internal subject digest")
+        external = assess_external(rep, cid, trust=trust, tar_id=binding["tar_id"],
+                                   version_in=binding.get("registry_version"), payload=payload, env=env,
+                                   produced=produced, profile=profile, offline=offline)
+        seen.append({"cid": cid, "stype": stype, "tar_id": binding["tar_id"], "pv": pv, "bound": bound,
+                     "external": external})
+    for r in seen:
+        if r["stype"] == "TAR_PROFILE":
+            continue
+        if _profile_reference(rep, r, seen) and r["bound"] and r["external"]:
+            anchored_by.append(r["stype"])
     if "MERKLE_BATCH" in anchored_by and incl is None:
         anchored_by.remove("MERKLE_BATCH")
     if anchored_by:
@@ -273,3 +286,40 @@ def verify_commitment_standalone(trust: dict, *, tar_id: str, version: int, payl
     rep.add("commitment_bound", "VALID" if bound else "INDETERMINATE", "MATCH" if bound else "CONTRACT_UNRESOLVED",
             "every mandatory external check holds for this commitment")
     return rep
+
+
+def _profile_reference(rep: Report, r: dict, seen: list[dict]) -> bool:
+    """A record naming a profile TAR in ``@context`` is bound only if that profile TAR is in the package, is the
+    canonical VERITRACE profile, is itself externally anchored, and describes the record's ``@type``
+    (Getting Started Guide v1.1, p.1: "a record points to a profile that describes its type")."""
+    cid, pv = r["cid"], r["pv"]
+    ctx = pv.get("@context")
+    if ctx is None:
+        rep.add(f"{cid}_profile_reference", "NOT_APPLICABLE", "MATCH", required=False,
+                detail="record names no TAR profile (records produced before profiles were registered)")
+        return True
+    prof = next((x for x in seen if x["stype"] == "TAR_PROFILE" and x["tar_id"] == ctx), None)
+    if not isinstance(ctx, str) or prof is None:
+        rep.add(f"{cid}_profile_reference", "MISSING", "MISSING_EVIDENCE",
+                "the profile TAR named by @context is not in the package", context=ctx)
+        return False
+    if not prof["bound"]:
+        rep.add(f"{cid}_profile_reference", "INVALID", "PROFILE_NOT_BOUND",
+                "the profile TAR named by @context is not the canonical VERITRACE profile document", context=ctx)
+        return False
+    if not prof["external"]:
+        # Same rule as every commitment: unavailable or unestablished anchoring is not a contradiction.
+        rep.add(f"{cid}_profile_reference", "INDETERMINATE", "PROFILE_NOT_ANCHORED",
+                "the profile TAR named by @context is canonical but its external anchoring is not established",
+                context=ctx)
+        return False
+    name = tar_profiles.profile_named_by(prof["pv"])
+    if pv.get("@type") != tar_profiles.record_type(name) or pv.get("profile") != name:
+        rep.add(f"{cid}_profile_reference", "INVALID", "PROFILE_TYPE_MISMATCH",
+                "the record's @type and profile name are not the type the profile describes",
+                record_type=pv.get("@type"), profile=name)
+        return False
+    rep.add(f"{cid}_profile_reference", "VALID", "MATCH",
+            "record points to the anchored canonical profile that describes its type", context=ctx,
+            profile=name, profile_document_sha256=tar_profiles.document_sha256(name))
+    return True

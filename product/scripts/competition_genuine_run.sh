@@ -10,6 +10,8 @@
 #      chain trust PINNED and genesis MATCHES_PIN. Anything else stops before any write.
 #   2. scripts/e2e_workflow.py --require-genuine: the product workflow. With batch anchoring disabled it writes
 #      exactly one manifest TAR (one Registry CREATE, one chain transaction). No --registry-control, no fault steps.
+#      With VERITRACE_GENUINE_TAR_PROFILE=1 it first registers the VERITRACE evidence-manifest TAR profile, and the
+#      manifest TAR points to it: exactly two TARs (two CREATEs, two transactions). Authorize two in that case.
 #   3. Read-only export of that intent and the independent verify-commitment (anchored profile).
 #   4. scripts/genuine_run_record.py: the sanitized publishable record, written only if every check holds.
 #
@@ -46,10 +48,13 @@ for k, v in checks.items():
 sys.exit(0 if all(checks.values()) else 2)
 PY
 
-echo "== 2. product workflow against the genuine Registry (one TAR)"
+PROFILE_ARG=()
+TARS="one TAR"
+if [ "${VERITRACE_GENUINE_TAR_PROFILE:-0}" = "1" ]; then PROFILE_ARG=(--tar-profile); TARS="two TARs: profile + manifest"; fi
+echo "== 2. product workflow against the genuine Registry ($TARS)"
 set +e
 python3 scripts/e2e_workflow.py --base "$BASE" --credentials "$LAB_DIR/credentials.json" \
-  --trust "$LAB_DIR/trust.json" --out "$OUT/e2e" --require-genuine
+  --trust "$LAB_DIR/trust.json" --out "$OUT/e2e" --require-genuine ${PROFILE_ARG[@]+"${PROFILE_ARG[@]}"}
 E2E_EXIT=$?
 set -e
 echo "e2e exit=$E2E_EXIT"
