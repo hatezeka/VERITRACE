@@ -1,0 +1,41 @@
+VERITRACE independent verification (0.4.0.dev0+mec04)
+package sha256: c5df8d9c942bc941d845f5c9c2512a32109e25bea4c4f45080d0306fceef25a3
+profile: simulated-anchor
+
+  VALID          package_structure: safe paths, no duplicates, within bounds
+  VALID          inventory: inventory is canonical RFC 8785 JSON
+  VALID          inventory_signature: Ed25519 over VERITRACE-LAB/PACKAGE/v0
+  VALID          component_inventory: 17 components match inventory digests
+  VALID          manifest_integrity: H_M = SHA-256(JCS(M))
+  VALID          raw_evidence_integrity: raw SHA-256 matches
+  VALID          manifest_signature: signature verifies under the supplied public key; signer trust not evaluated
+  VALID          manifest_signer_trust: key listed in independent trust configuration (laboratory policy; PD-04 unresolved)
+  VALID          chain_link: C_i = SHA-256(C_{i-1} || H_M) and checkpoint binds this manifest
+  VALID          chain_checkpoint_signature: Ed25519 over VERITRACE-LAB/CHECKPOINT/v0
+  NOT_APPLICABLE chain_predecessor_history (informational): package discloses one chain entry; predecessor history is withheld by scope
+  VALID          merkle_inclusion: leaf included under trusted root for the stated size and index
+  VALID          commitment_1_evidence_manifest_payload_binding: submitted Registry payload binds the internal subject digest
+  VALID          commitment_1_evidence_manifest_registry_reported_checksum: retained Registry write response names this record, version 1 and the exact commitment
+  VALID          commitment_1_evidence_manifest_network_identity: network verified independently
+  VALID          commitment_1_evidence_manifest_event_binding: event verified independently
+  VALID          commitment_1_evidence_manifest_receipt: receipt verified independently
+  VALID          commitment_1_evidence_manifest_confirmation: confirmation: MATCH
+  VALID          commitment_1_evidence_manifest_producer_reference: package-supplied chain references equal the independent derivation
+  VALID          commitment_1_evidence_manifest_registry_crosscheck: Registry version, receipt and receipt-raw routes resolve to the same record and bytes
+  VALID          commitment_1_evidence_manifest_upstream_kind: SIMULATED: TEST DOUBLE network accepted only under --profile simulated-anchor
+  VALID          commitment_2_merkle_batch_payload_binding: submitted Registry payload binds the internal subject digest
+  VALID          commitment_2_merkle_batch_registry_reported_checksum: retained Registry write response names this record, version 1 and the exact commitment
+  VALID          commitment_2_merkle_batch_network_identity: network verified independently
+  VALID          commitment_2_merkle_batch_event_binding: event verified independently
+  VALID          commitment_2_merkle_batch_receipt: receipt verified independently
+  VALID          commitment_2_merkle_batch_confirmation: confirmation: MATCH
+  VALID          commitment_2_merkle_batch_producer_reference: package-supplied chain references equal the independent derivation
+  VALID          commitment_2_merkle_batch_registry_crosscheck: Registry version, receipt and receipt-raw routes resolve to the same record and bytes
+  VALID          commitment_2_merkle_batch_upstream_kind: SIMULATED: TEST DOUBLE network accepted only under --profile simulated-anchor
+  NOT_APPLICABLE commitment_1_evidence_manifest_profile_reference (informational): record names no TAR profile (records produced before profiles were registered)
+  NOT_APPLICABLE commitment_2_merkle_batch_profile_reference (informational): record names no TAR profile (records produced before profiles were registered)
+  VALID          evidence_anchored: manifest committed on chain directly or through an anchored Merkle batch
+
+DISPOSITION: VERIFIED_SIMULATED (exit 4)
+GENUINE ANCHORING: NO
+VERIFIED_SIMULATED: every required check passed, but anchoring was observed on a TEST DOUBLE network. This is NOT a genuine Compellio or blockchain commitment. VERIFIED means every required check passed under the stated trust configuration: exact-byte integrity, signatures, and commitment. It does not establish source authenticity, completeness or factual correctness.
