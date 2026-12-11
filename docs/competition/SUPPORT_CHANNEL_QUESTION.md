@@ -1,5 +1,9 @@
 # Question for the BlockJump support channel (draft for the owner)
 
+**Update, 12 December 2026:** organizer notices already answer questions 2 and 4 (see
+[ORGANIZER_NOTICES.md](ORGANIZER_NOTICES.md)): access goes to the GitHub user `oic2026-compellio`, and the route is
+the Google Form with three links. Send only questions 1 and 3, if still needed.
+
 **Status: draft. Only the owner contacts the organisers; nothing has been sent.** The draft covers the open
 organiser questions Q02 and Q11 from the
 [requirements register](../requirements/OFFICIAL_REQUIREMENTS_REGISTER.json). Q01 and Q09 are optional, because
