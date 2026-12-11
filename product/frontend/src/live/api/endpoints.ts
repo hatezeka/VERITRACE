@@ -1,5 +1,5 @@
 /**
- * Typed bindings to the product routes: the 22 MEC04.02 routes (product/src/veritrace/api.py) and, since F03.01,
+ * Typed bindings to the product routes: the 23 api.py routes (22 MEC04.02 + TAR profile registration) and, since F03.01,
  * the 30 MEC05 routes (product/src/veritrace/api_forensics.py, `api_version: mec05.v1`). One function per route;
  * the operation string is the server-side authorization operation the route checks, used ONLY to decide
  * what to show. The server remains the authority: every call is authorized again by the API.
@@ -36,6 +36,7 @@ export const ROUTES = [
   { key: 'registry.intent', method: 'GET', path: '/registry/intents/{intent_id}', operation: 'registry.read' },
   { key: 'registry.reconcile', method: 'POST', path: '/registry/intents/{intent_id}/reconcile', operation: 'registry.reconcile' },
   { key: 'registry.requalify', method: 'POST', path: '/registry/intents/{intent_id}/requalifications', operation: 'registry.requalify' },
+  { key: 'registry.profile.register', method: 'POST', path: '/registry/profiles/{name}', operation: 'registry.request' },
   { key: 'batch.list', method: 'GET', path: '/batches', operation: 'batch.read' },
   { key: 'package.list', method: 'GET', path: '/packages', operation: 'package.read' },
   { key: 'package.detail', method: 'GET', path: '/packages/{package_id}', operation: 'package.read' },
@@ -96,9 +97,15 @@ export const ROUTES = [
   { key: 'bcbcti.observations', method: 'GET', path: '/bcbcti/status-tracking/{id}', operation: 'bcbcti.read' },
   { key: 'bcbcti.observe', method: 'POST', path: '/bcbcti/status-tracking', operation: 'bcbcti.status.execute' },
   { key: 'bcbcti.reconcile', method: 'POST', path: '/cti/objects/{key}/bcbcti-reconciliation', operation: 'bcbcti.read' },
+  // CAP-17-01 product submission (bcbcti_submission.py): API-only for now; no console section calls these routes.
+  { key: 'bcbcti.submission.prepare', method: 'POST', path: '/cti/objects/{key}/bcbcti-submissions', operation: 'bcbcti.share.request' },
+  { key: 'bcbcti.submission', method: 'GET', path: '/bcbcti/submissions/{id}', operation: 'bcbcti.read' },
+  { key: 'bcbcti.submission.approve', method: 'POST', path: '/bcbcti/submissions/{id}/approval', operation: 'bcbcti.share.approve' },
+  { key: 'bcbcti.submission.dispatch', method: 'POST', path: '/bcbcti/submissions/{id}/dispatch', operation: 'bcbcti.share.execute' },
+  { key: 'bcbcti.submission.track', method: 'POST', path: '/bcbcti/submissions/{id}/status-tracking', operation: 'bcbcti.status.execute' },
 ] as const;
 /** Number of routes defined in each backend module (checked against the source in inventory.test.ts). */
-export const ROUTE_SOURCES = { 'api.py': 22, 'api_forensics.py': 31, 'api_soc.py': 9, 'api_cti.py': 7, 'api_bcbcti.py': 3 } as const;
+export const ROUTE_SOURCES = { 'api.py': 23, 'api_forensics.py': 31, 'api_soc.py': 9, 'api_cti.py': 7, 'api_bcbcti.py': 8 } as const;
 export const isMec05Route = (key: RouteKey): boolean => {
   const index = ROUTES.findIndex((r) => r.key === key);
   return index >= ROUTE_SOURCES['api.py'] && index < ROUTE_SOURCES['api.py'] + ROUTE_SOURCES['api_forensics.py'];

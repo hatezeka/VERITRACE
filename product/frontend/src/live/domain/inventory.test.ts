@@ -85,7 +85,7 @@ describe('route table matches the core API and its custody-summary extension', (
   });
   it('operations match the permission checks in the backend handlers', () => {
     const alertHandlers = fs.readFileSync(here('../../../../src/veritrace_soc/alerts.py'), 'utf8');
-    const ctiPermissions = ['cti_access.py', 'cti_matching.py', 'bcbcti_observation.py']
+    const ctiPermissions = ['cti_access.py', 'cti_matching.py', 'bcbcti_observation.py', 'bcbcti_submission.py']
       .map((name) => fs.readFileSync(here(`../../../../src/veritrace/${name}`), 'utf8'));
     const sources = [api, forensics, soc, alertHandlers, cti, bcbcti, ...ctiPermissions];
     for (const r of routes.filter((x) => x.operation)) expect(`${r.key}:${sources.some((source) => source.includes(`"${r.operation}"`))}`).toBe(`${r.key}:true`);
