@@ -37,6 +37,19 @@ Writes are off by default. Turning them on needs both `VERITRACE_BCBCTI_WRITE_EN
    The script never retries a write. If a step fails, report `steps.jsonl` as it is.
 6. Afterwards, remove the two `WRITE_*` lines from `bcbcti.env` and restart.
 
+## Where it can run (learned from the WP8 genuine run, 10 Dec)
+
+The P04.02.02 BCBCTI build is the Windows-native, compatibility-patched laboratory. The WP8 harness runs the
+product in a Linux fixture with an **unshared network namespace (loopback only)**, so the product there cannot
+reach a Windows-native BCBCTI on `127.0.0.1:18080`. Before the genuine submission, the owner and VS Code must
+choose one of these:
+
+- **(a)** Run the product where it can reach the native BCBCTI on loopback. This touches the retained native
+  laboratory, which AUTH-02 excluded, so it needs a new authorization that says so.
+- **(b)** Build and start BCBCTI inside the same fixture namespace.
+
+In both cases BCBCTI writes its own TAR through its own Registry and chain. Count that TAR in the authorization.
+
 ## Limits
 
 - The status, manifest and artifact checks are BCBCTI-level evidence. The TAR named in the manifest is a separate

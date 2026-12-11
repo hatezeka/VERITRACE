@@ -64,6 +64,23 @@ These runs are **SIMULATED**. They show the product logic, not a public-network 
 8. Check the TAR's transaction on `shadownet.explorer.etherlink.com`, add the explorer link to the record's
    README, and stop the Registry.
 
+## Where it can run (learned from the WP8 genuine run, 10 Dec)
+
+The WP8 harness runs the product inside the VERITRACE-MEC06-TEST fixture with an **unshared network namespace
+(loopback only)**. A process there cannot reach `https://node.shadownet.etherlink.com`. The testnet run therefore
+needs a laboratory that has outbound HTTPS, with the Registry and the product in the same network namespace. For
+example, it can use a fixture variant without `unshare --net` that is used only for this run, or the
+VERITRACE-LAB distro if the owner allows that. This choice is part of the owner's C6 decision. Record it in
+`AUTHORIZATION.txt`.
+
+The Registry can be started in either of two ways:
+
+- `registry_testnet.py`, with the native-lab .NET build;
+- the WP8 method: the digest-verified image rootfs, run as user 1654, with `DCAP__BlockchainUrl` and
+  `DCAP__BlockchainId` set to the Shadownet values and the key read from a file outside the repository.
+
+Never pass the key on a command line, because it would end up in the shell history or the harness record.
+
 ## Limits
 
 - `PUBLIC_TESTNET_DEPTH` is a minimum depth on a testnet. It is not finality, and it does not approve any
