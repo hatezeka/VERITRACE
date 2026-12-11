@@ -31,7 +31,6 @@ from veritrace.errors import BadRequest, NotVisible, StateNotReady, VeritraceErr
 from . import permissions as perm
 from . import policy
 from . import vault_io
-from . import vault_crypt
 from ._vendor import vault_guard
 
 VAULT_GUARD_SHA256 = "593ef6db89eb853eece973b3931284c6e38c9169a1ad810276d139485d6ad671"
@@ -110,8 +109,9 @@ class VaultService:
             raise NotVisible()
         bound = min(max_bytes or self.read_max, self.read_max)
         try:
-            data = vault_io.read_beneath(self.root, locator_parts(ev["storage_ref"], str(p.tenant_id)),
-                                         max_bytes=bound, expected_sha256=digest, expected_size=ev["size_bytes"])
+            data, stored_status = vault_io.read_beneath_with_status(
+                self.root, locator_parts(ev["storage_ref"], str(p.tenant_id)), max_bytes=bound,
+                expected_sha256=digest, expected_size=ev["size_bytes"])
         except vault_io.VaultBoundExceeded as e:
             self._audit(p, "vault.read_original", eid, "REFUSED", correlation_id,
                         {"reason": e.reason, "purpose": purpose, "max_bytes": bound})
@@ -130,7 +130,8 @@ class VaultService:
                      "evidence_version": ev["version"]})
         meta = {"evidence_id": eid, "evidence_version": ev["version"], "sha256": digest.hex(),
                 "size_bytes": len(data), "media_type": ev["media_type"], "state": ev["state"],
-                "encryption_status": vault_crypt.status()}
+                # The stored object's own state (header of the descriptor read), not the reading process's key.
+                "encryption_status": stored_status}
         return data, meta
 
     def _mark(self, tenant_id, evidence_id, state):

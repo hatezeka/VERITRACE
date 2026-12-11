@@ -188,12 +188,30 @@ def open_regular(path: Path):
 def read_beneath(root: Path, parts: tuple[str, ...], *, max_bytes: int,
                  expected_sha256: bytes | None = None, expected_size: int | None = None) -> bytes:
     """Bounded, link-refusing read of ``root/parts``. Size is checked before and after reading."""
+    data, _status = read_beneath_with_status(root, parts, max_bytes=max_bytes, expected_sha256=expected_sha256,
+                                             expected_size=expected_size)
+    return data
+
+
+def read_beneath_with_status(root: Path, parts: tuple[str, ...], *, max_bytes: int,
+                             expected_sha256: bytes | None = None,
+                             expected_size: int | None = None) -> tuple[bytes, str]:
+    """``read_beneath`` plus the stored object's own encryption state, taken from the header of the same
+    descriptor that is read (not from the key this process holds)."""
     _check_parts(parts)
     rfd = open_root(root)
     try:
         dfd = walk_dirs(rfd, parts[:-1])
         try:
-            with plaintext(open_regular_at(dfd, parts[-1]), parts) as (fh, size):
+            raw = open_regular_at(dfd, parts[-1])
+            try:
+                head = raw.read(len(vault_crypt.MAGIC))
+                raw.seek(0)
+            except BaseException:
+                raw.close()
+                raise
+            status = vault_crypt.object_status(head)
+            with plaintext(raw, parts) as (fh, size):
                 if size > max_bytes:
                     raise VaultBoundExceeded("OBJECT_LARGER_THAN_READ_BOUND", size=size, max_bytes=max_bytes)
                 if expected_size is not None and size != expected_size:
@@ -209,7 +227,7 @@ def read_beneath(root: Path, parts: tuple[str, ...], *, max_bytes: int,
         raise VaultIntegrityError("SIZE_MISMATCH", expected=expected_size, observed=len(data))
     if expected_sha256 is not None and hashlib.sha256(data).digest() != expected_sha256:
         raise VaultIntegrityError("DIGEST_MISMATCH")
-    return data
+    return data, status
 
 
 def hash_beneath(root: Path, parts: tuple[str, ...]) -> tuple[bytes, int]:

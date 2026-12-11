@@ -181,3 +181,41 @@ def test_prb_cl_30_require_encrypted_is_switched_on_only_for_a_store_created_wit
             assert vc.encryption_required() is flag and vc.active() is not None
         finally:
             s.db.close()
+
+
+# ---------------------------------------------------------------- read path reports the object's state (Cloud web)
+# Reproduced on c4bc920: ``read_original`` (and therefore ``X-Encryption-Status`` on
+# GET /api/v1/evidence/{id}/content) reported ``vault_crypt.status()`` - the key state of the reading process - so a
+# legacy plaintext original read by a keyed process was labelled LAB_AES256GCM_NOT_PD04.
+def _read_meta(services, eid, role="custodian"):
+    from test_workflow_services import login
+    from vt_mec06.vault import VaultService
+
+    data, meta = VaultService(services.db, services.settings.data_dir).read_original(
+        login(services, "t-alpha", role), eid, purpose="object state check", correlation_id="cloud-read-state")
+    return data, meta
+
+
+def test_read_original_reports_the_stored_object_state_not_the_process_state(lab_env, services, restore_cipher):
+    from mec05_helpers import evidence
+
+    vc.configure(None)  # written by a keyless process: stored in plaintext
+    payload = b"legacy plaintext read by a keyed process " + os.urandom(8).hex().encode()
+    eid = evidence(services, data=payload)
+    vc.configure(vc.VaultCipher(os.urandom(32)))  # the reading process now holds a laboratory key
+    data, meta = _read_meta(services, eid)
+    assert data == payload
+    assert meta["encryption_status"] == vc.STATUS_PLAINTEXT
+
+
+def test_read_original_control_encrypted_object_reports_encrypted(lab_env, services, restore_cipher):
+    from mec05_helpers import evidence, stored_path
+
+    vc.configure(vc.VaultCipher(os.urandom(32)))
+    payload = b"encrypted original " + os.urandom(8).hex().encode()
+    eid = evidence(services, data=payload)
+    tenant = lab_env["creds"]["t-alpha"]["tenant_id"]
+    assert stored_path(services, tenant, eid).read_bytes().startswith(vc.MAGIC)
+    data, meta = _read_meta(services, eid)
+    assert data == payload
+    assert meta["encryption_status"] == vc.STATUS_ENCRYPTED
