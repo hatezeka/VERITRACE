@@ -470,8 +470,18 @@ if __name__ == "__main__":
     ap.add_argument("--registry-port", type=int, default=26061)
     ap.add_argument("--rpc-port", type=int, default=28546)
     ap.add_argument("--identity-out", help="write the double's (simulated) identity values to this JSON file")
+    ap.add_argument("--chain-id", type=int, default=31337,
+                    help="simulated chain ID (127823 simulates Etherlink Shadownet for the testnet profile)")
+    ap.add_argument("--block-interval", type=float, default=0.0,
+                    help="if > 0, mine an empty simulated block every N seconds, like a live network")
     a = ap.parse_args()
-    d = RegistryDouble(registry_port=a.registry_port, rpc_port=a.rpc_port).start()
+    d = RegistryDouble(chain_id=a.chain_id, registry_port=a.registry_port, rpc_port=a.rpc_port).start()
+    if a.block_interval > 0:
+        def _tick():
+            while True:
+                time.sleep(a.block_interval)
+                d.advance(1)
+        threading.Thread(target=_tick, daemon=True, name="double-blocks").start()
     ident = {"TEST_DOUBLE": "NOT-GENUINE-COMPELLIO", "registry_url": d.registry_url, "rpc_url": d.rpc_url,
              "chain_id": d.state.chain_id, "genesis_hash": d.genesis_hash, "code_sha256": d.code_sha256,
              "creation_code_sha256": d.creation_code_sha256, "creation_code_length": d.creation_code_length}

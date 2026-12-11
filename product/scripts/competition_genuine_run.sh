@@ -45,6 +45,7 @@ checks = {
 }
 for k, v in checks.items():
     print(f"  [{'OK' if v else 'STOP'}] {k}")
+print(f"  network: {t.get('network')} [{t.get('confirmation_policy')}, min {t.get('min_confirmations')} confirmations]")
 sys.exit(0 if all(checks.values()) else 2)
 PY
 

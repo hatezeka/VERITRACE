@@ -76,7 +76,8 @@ class Settings(BaseModel):
     creation_code_length: int | None = Field(None, ge=1, le=49152)
     # Confirmations = head - containing block + 1. LAB_ANVIL_INCLUSION (chain 31337 only) requires the
     # transaction's containing block to be canonical and mined (>= 1). It is not production finality.
-    confirmation_policy: Literal["LAB_ANVIL_INCLUSION"] = "LAB_ANVIL_INCLUSION"
+    # PUBLIC_TESTNET_DEPTH: the one approved public testnet (veritrace_verify.networks), minimum depth, not finality.
+    confirmation_policy: Literal["LAB_ANVIL_INCLUSION", "PUBLIC_TESTNET_DEPTH"] = "LAB_ANVIL_INCLUSION"
     min_confirmations: int = Field(1, ge=1, le=1000)
     # Automatic Merkle-batch commitment (IN-05). Disable when an authorization covers a fixed number of TAR
     # writes: batches are still sealed and included locally, but no batch TAR is requested.
@@ -134,27 +135,35 @@ class Settings(BaseModel):
 
     @model_validator(mode="after")
     def _dependencies_loopback(self) -> "Settings":
-        if self.allow_non_loopback_dependencies:
-            return self
         from urllib.parse import urlsplit
+        # The switch relaxes only the loopback rule; the network and confirmation rules below always apply.
         for name in ("registry_base_url", "rpc_url", "bcbcti_base_url"):
             url = getattr(self, name)
-            if url is None:
+            if url is None or self.allow_non_loopback_dependencies:
                 continue
-            host = urlsplit(url).hostname or ""
+            u = urlsplit(url)
+            host = u.hostname or ""
             try:
                 ok = ipaddress.ip_address(host).is_loopback
             except ValueError:
                 ok = host == "localhost"
+            if not ok and name == "rpc_url" and self.confirmation_policy == "PUBLIC_TESTNET_DEPTH":
+                # An approved public testnet node (veritrace_verify.networks) is reached over verified TLS only;
+                # the Registry and every other dependency stay local.
+                if u.scheme != "https":
+                    raise ValueError("a public testnet RPC must be an https URL")
+                continue
             if not ok:
                 raise ValueError(f"{name} must be a loopback address in the isolated-laboratory profile")
         if (self.registry_base_url is None) != (self.rpc_url is None):
             raise ValueError("registry_base_url and rpc_url must be configured together")
         if self.rpc_url is not None and self.chain_id is None:
             raise ValueError("chain_id is required when rpc_url is configured")
-        if self.chain_id is not None and self.confirmation_policy == "LAB_ANVIL_INCLUSION" and self.chain_id != 31337:
-            raise ValueError("LAB_ANVIL_INCLUSION applies only to the laboratory chain 31337; production finality "
-                             "policy is network-specific and not approved")
+        if self.chain_id is not None:
+            from veritrace_verify import networks
+            problem = networks.policy_problem(self.confirmation_policy, self.chain_id, self.min_confirmations)
+            if problem:
+                raise ValueError(problem)
         if (self.expected_creation_code_sha256 is None) != (self.creation_code_length is None):
             raise ValueError("expected_creation_code_sha256 and creation_code_length must be configured together")
         if self.registry_base_url is not None and self.upstream_kind is None:

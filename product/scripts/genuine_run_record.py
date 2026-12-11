@@ -131,7 +131,7 @@ def build(e2e: Path, verify: Path | None, verify_exit: int | None, rehearsal: bo
                                               "test_double_observed", "batch_anchoring")),
                       "chain_rpc": ready.get("dependencies", {}).get("chain_rpc"),
                       "chain_trust": _pick(trust, ("status", "pins", "confirmation_policy", "min_confirmations",
-                                                   "genesis_observed"))},
+                                                   "network", "genesis_observed"))},
         "intent": {**_pick(intent, INTENT_FIELDS),
                    "attempts": [_pick(a, ATTEMPT_FIELDS) for a in intent.get("attempts") or []],
                    "bindings": [_pick(b, BINDING_FIELDS) for b in bindings],

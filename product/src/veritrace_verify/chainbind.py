@@ -14,6 +14,7 @@ import hashlib
 from typing import Callable
 
 from . import keccak
+from . import networks
 
 UPDATED = "0x" + keccak.keccak256(b"Updated(uint256,string)").hex()
 OWNER_SEL = keccak.selector("owner()")
@@ -123,13 +124,21 @@ def derive(call: Callable, net: dict, address: str, commitment: str) -> tuple[st
             return "INDETERMINATE", "REORGANIZED_OR_CONTRADICTORY", obs
         confirmations = _int(call("eth_blockNumber", [])) - blk_no + 1
         obs["confirmations"] = confirmations
-        required = int(net.get("min_confirmations", 1))
-        if net.get("confirmation_policy") != "LAB_ANVIL_INCLUSION" or net["chain_id"] != 31337:
-            return "INDETERMINATE", "CONFIRMATION_POLICY_NOT_APPROVED", obs
-        if confirmations < max(1, required):
-            return "INDETERMINATE", "INSUFFICIENT_CONFIRMATIONS", dict(obs, required=required)
-        return "VALID", "MATCH", obs
+        outcome, reason = confirmation_rule(net, confirmations)
+        if reason == "INSUFFICIENT_CONFIRMATIONS":
+            return outcome, reason, dict(obs, required=int(net.get("min_confirmations", 1)))
+        return outcome, reason, obs
     except ChainUnavailable as e:
         return "UNAVAILABLE", "BLOCKCHAIN_UNAVAILABLE", dict(obs, error=str(e)[:200])
     except (KeyError, TypeError, ValueError, AttributeError) as e:
         return "INDETERMINATE", "MALFORMED_CHAIN_RESPONSE", dict(obs, error=str(e)[:200])
+
+
+def confirmation_rule(net: dict, confirmations: int) -> tuple[str, str]:
+    """Apply the trust configuration's confirmation policy (``veritrace_verify.networks``) to a depth."""
+    required = int(net.get("min_confirmations", 1))
+    if networks.policy_problem(net.get("confirmation_policy"), net.get("chain_id"), required):
+        return "INDETERMINATE", "CONFIRMATION_POLICY_NOT_APPROVED"
+    if confirmations < max(1, required):
+        return "INDETERMINATE", "INSUFFICIENT_CONFIRMATIONS"
+    return "VALID", "MATCH"

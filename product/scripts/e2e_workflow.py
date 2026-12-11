@@ -84,6 +84,34 @@ def wait_for(run: Run, fn, predicate, timeout=60.0, interval=0.5):
     return val
 
 
+def rpc_head(url: str) -> int:
+    req = urllib.request.Request(url, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber",
+                                                        "params": []}).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return int(json.loads(r.read())["result"], 16)
+
+
+def wait_for_depth(run: Run, ready: dict, trust: Path, intent_id: str, token: str, timeout: float = 120.0) -> None:
+    """Wait until the intent's containing block is ``min_confirmations`` deep (head - block + 1)."""
+    need = int((ready["dependencies"].get("chain_trust") or {}).get("min_confirmations") or 1)
+    if need <= 1:
+        return
+    d = json.loads(run.http("GET", f"/api/v1/registry/intents/{intent_id}", token)[1])
+    blocks = [b.get("block_number") for b in d.get("bindings") or [] if b.get("block_number") is not None]
+    obs = (((d.get("latest_attempt") or {}).get("observations") or {}).get("binding") or {}).get("evidence") or {}
+    block = blocks[0] if blocks else obs.get("block_number")
+    rpc_url = json.loads(trust.read_text())["networks"][0]["rpc_url"]
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        head = rpc_head(rpc_url)
+        if block is None and head is not None:
+            block = head  # unknown containing block: wait the full depth from now
+        if head - int(block) + 1 >= need:
+            return
+        time.sleep(0.5)
+
+
 def verify_cli(package: Path, trust: Path, out: Path, *extra) -> tuple[int, dict]:
     env = {"PYTHONPATH": str(ROOT / "src"), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
     proc = subprocess.run([sys.executable, "-s", "-m", "veritrace_verify", "verify", str(package), "--trust",
@@ -429,6 +457,9 @@ def main() -> int:
                           lambda d: d.get("state") in ("INVALID", "VERIFIED"), timeout=40)
         finally:
             ctl.http("POST", "/__double/fault", body={"mode": "normal"})
+        # Under a minimum-depth rule (PUBLIC_TESTNET_DEPTH) a requalification read right after inclusion is
+        # correctly CONFIRMATION_PENDING; wait for the configured depth first. No-op for LAB_ANVIL_INCLUSION (1).
+        wait_for_depth(run, ready, a.trust, iq, custodian)
         writes0 = json.loads(ctl.http("GET", "/__double/requests")[1])
         rpath = f"/api/v1/registry/intents/{iq}/requalifications"
         st_a, _, _ = run.http("POST", rpath, auditor, {"reason": "auditor must not be able to requalify"})

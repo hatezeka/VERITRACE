@@ -44,6 +44,7 @@ from .packages import PackageService
 from .registry.gateway import RegistryGateway
 from .storage import ObjectStore
 from .worker import Worker
+from veritrace_verify import networks
 
 log = logging.getLogger("veritrace.api")
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
@@ -265,7 +266,8 @@ def _readiness(s: Services) -> dict:
                 "creation_code_sha256": bool(st.expected_creation_code_sha256)}
         trust = {"status": "PINNED" if all(pins.values()) else "INCOMPLETE_PINS", "pins": pins,
                  "confirmation_policy": st.confirmation_policy, "min_confirmations": st.min_confirmations,
-                 "policy_scope": "isolated laboratory Anvil only; not production finality"}
+                 "policy_scope": networks.policy_scope(st.confirmation_policy),
+                 "network": networks.network_name(st.chain_id)}
         if st.genesis_hash:
             try:
                 g = Rpc(st.rpc_url, timeout=3).block_at(0)

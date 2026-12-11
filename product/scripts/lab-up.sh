@@ -3,6 +3,7 @@
 #
 #   scripts/lab-up.sh fresh  [--double]     recreate the lab database and data dir, bootstrap, start
 #   scripts/lab-up.sh fresh  --registry URL --rpc URL [--expect-genesis 0x..] [--reference-tar URN] [--single-tar]
+#                            [--testnet]
 #   scripts/lab-up.sh start  [--double]     start services against the existing lab state
 #   scripts/lab-up.sh stop
 #
@@ -13,6 +14,10 @@
 # declares GENUINE_LAB only when no TEST DOUBLE signal is observed. Nothing is changed if the observation is refused.
 # --single-tar records the operator decision VERITRACE_BATCH_ANCHORING=false (one TAR per evidence manifest, no
 # Merkle-batch TARs), which the guarded genuine run requires.
+# --testnet (owner decision C6 only) observes with the testnet profile: the local Registry instance is configured
+# for Etherlink Shadownet (chain 127823, BlockJump Getting Started Guide v1.1 p.1/p.3), --rpc may be the public node
+# https://node.shadownet.etherlink.com, and the pins carry PUBLIC_TESTNET_DEPTH with a minimum confirmation depth
+# (not finality). See docs/competition/PUBLIC_TESTNET_RUNBOOK.md.
 # Alternatively, for the genuine pinned laboratory, omit both and provision $LAB_DIR/upstream.env yourself:
 #   VERITRACE_REGISTRY_BASE_URL=http://127.0.0.1:26060  VERITRACE_RPC_URL=http://127.0.0.1:28545
 #   VERITRACE_CHAIN_ID=31337  VERITRACE_UPSTREAM_KIND=GENUINE_LAB
@@ -22,13 +27,14 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 LAB_DIR="${LAB_DIR:-/var/tmp/veritrace-lab}"
 export PYTHONPATH="$HERE/src" VERITRACE_ENV_FILE="$LAB_DIR/app.env"
 MODE="${1:-}"; [ $# -gt 0 ] && shift
-DOUBLE=""; REGISTRY=""; RPC=""; EXPECT_GENESIS=""; REFERENCE_TAR=""; SINGLE_TAR=""
+DOUBLE=""; REGISTRY=""; RPC=""; EXPECT_GENESIS=""; REFERENCE_TAR=""; SINGLE_TAR=""; NETWORK="lab"
 usage() { echo "usage: $0 fresh|start|stop [--double] | fresh --registry URL --rpc URL [--expect-genesis H]" \
-               "[--reference-tar URN] [--single-tar]" >&2; exit 64; }
+               "[--reference-tar URN] [--single-tar] [--testnet]" >&2; exit 64; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --double) DOUBLE="--double"; shift ;;
     --single-tar) SINGLE_TAR=1; shift ;;
+    --testnet) NETWORK="testnet"; shift ;;
     --registry|--rpc|--expect-genesis|--reference-tar)
       [ $# -ge 2 ] || usage
       case "$1" in --registry) REGISTRY="$2" ;; --rpc) RPC="$2" ;; --expect-genesis) EXPECT_GENESIS="$2" ;;
@@ -37,7 +43,7 @@ while [ $# -gt 0 ]; do
     *) usage ;;
   esac
 done
-if [ -n "$REGISTRY$RPC$EXPECT_GENESIS$REFERENCE_TAR$SINGLE_TAR" ]; then
+if [ -n "$REGISTRY$RPC$EXPECT_GENESIS$REFERENCE_TAR$SINGLE_TAR" ] || [ "$NETWORK" != "lab" ]; then
   # A caller-supplied upstream needs both URLs, excludes the bundled double and is set up only on a fresh lab.
   { [ -n "$REGISTRY" ] && [ -n "$RPC" ] && [ -z "$DOUBLE" ] && [ "$MODE" = "fresh" ]; } || usage
 fi
@@ -49,7 +55,7 @@ observe_upstream() {
   [ -n "$REGISTRY" ] || return 0
   rm -f "$LAB_DIR/upstream.env" "$LAB_DIR/upstream-pins.json"
   python3 -m veritrace.registry.upstream_observation --registry "$REGISTRY" --rpc "$RPC" \
-    --env-out "$LAB_DIR/upstream.env" --record-out "$LAB_DIR/upstream-pins.json" \
+    --env-out "$LAB_DIR/upstream.env" --record-out "$LAB_DIR/upstream-pins.json" --network "$NETWORK" \
     ${EXPECT_GENESIS:+--expect-genesis "$EXPECT_GENESIS"} ${REFERENCE_TAR:+--reference-tar "$REFERENCE_TAR"}
   if [ -n "$SINGLE_TAR" ]; then
     printf '%s\n' "# Operator decision, not an observation: one TAR per evidence manifest, no Merkle-batch TARs" \
