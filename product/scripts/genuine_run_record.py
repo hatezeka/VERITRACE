@@ -50,6 +50,12 @@ VERIFY_FIELDS = ("disposition", "exit_code", "genuine_anchoring", "profile")
 FORBIDDEN = re.compile(r"(password|passwd|secret|bearer|private[_ ]?key|BEGIN [A-Z ]*PRIVATE|token\"\s*:)", re.I)
 
 
+def _genuine_path(out: Path) -> bool:
+    """Every genuine record directory: COMPETITION_GENUINE*, COMPETITION_TESTNET* and any *GENUINE* name."""
+    name = out.name.upper()
+    return name.startswith(GENUINE_EVIDENCE_DIRNAME) or name.startswith("COMPETITION_TESTNET") or "GENUINE" in name
+
+
 def _load(p: Path):
     return json.loads(p.read_text(encoding="utf-8"))
 
@@ -204,8 +210,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--rehearsal", action="store_true", help="label as TEST_DOUBLE_REHEARSAL (never genuine)")
     a = ap.parse_args(argv)
-    if a.rehearsal and a.out.name == GENUINE_EVIDENCE_DIRNAME:
-        print(f"refusing: a rehearsal cannot be written to {GENUINE_EVIDENCE_DIRNAME}", file=sys.stderr)
+    if a.rehearsal and _genuine_path(a.out):
+        print(f"refusing: a rehearsal cannot be written to a genuine evidence directory ({a.out.name})",
+              file=sys.stderr)
         return 64
     if a.verify is not None and a.verify_exit is None:
         print("--verify requires --verify-exit", file=sys.stderr)

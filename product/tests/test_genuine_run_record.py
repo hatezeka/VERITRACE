@@ -136,3 +136,17 @@ def test_binding_on_another_chain_than_readiness_refuses_the_genuine_label(tmp_p
     e2e, verify = _materialize(tmp_path, data)
     assert grr.main(["--e2e", str(e2e), "--verify", str(verify), "--verify-exit", "0",
                      "--out", str(tmp_path / "COMPETITION_GENUINE")]) == 1
+
+
+@pytest.mark.parametrize("dirname", ["COMPETITION_GENUINE_PROFILE", "COMPETITION_TESTNET", "competition_genuine_x",
+                                     "BCBCTI_PRODUCT_SUBMISSION_GENUINE"])
+def test_rehearsal_cannot_use_any_genuine_evidence_path(tmp_path, dirname):
+    """Found by VS Code during AUTH-03: the guard compared the exact name COMPETITION_GENUINE only, so a rehearsal
+    record could have been written to COMPETITION_GENUINE_PROFILE (or any later genuine record directory)."""
+    data = copy.deepcopy(GENUINE)
+    data["intent"]["upstream_kind"] = "TEST_DOUBLE"
+    e2e, verify = _materialize(tmp_path, data)
+    target = tmp_path / "docs" / "evidence" / dirname
+    assert grr.main(["--e2e", str(e2e), "--verify", str(verify), "--verify-exit", "0",
+                     "--out", str(target), "--rehearsal"]) == 64
+    assert not target.exists()
