@@ -55,6 +55,8 @@ BEGIN
   RETURN NEW;
 END $$;
 
+REVOKE ALL ON FUNCTION vt.cti_share_write_once() FROM PUBLIC;
+
 CREATE TRIGGER cti_share_write_once BEFORE UPDATE ON vt.cti_share
   FOR EACH ROW EXECUTE FUNCTION vt.cti_share_write_once();
 

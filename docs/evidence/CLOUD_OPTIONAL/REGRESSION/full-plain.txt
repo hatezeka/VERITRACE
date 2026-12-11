@@ -1,0 +1,31 @@
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+........................................................................ [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 80%]
+...........................................................F............ [ 90%]
+.....................................................................    [100%]
+=================================== FAILURES ===================================
+____________________ test_definer_functions_are_not_public _____________________
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '31da13d1-7eac-4bea-8bd2-46dd8471e7d0', 'orgadmin': '3ccb9800-dce6-4794-bef1-994977eb6367', ...}}, ...}
+
+    def test_definer_functions_are_not_public(lab_env):
+        """Regression: ownership transfer must not leave SECURITY DEFINER functions executable by PUBLIC."""
+        rows = lab_env["owner"].execute(
+            "SELECT p.proname, p.prosecdef, coalesce(array_to_string(p.proacl, ','), '') AS acl "
+            "FROM pg_proc p WHERE p.pronamespace = 'vt'::regnamespace").dicts()
+        assert rows
+        for r in rows:
+            entries = [e for e in r["acl"].split(",") if e]
+>           assert entries, f"{r['proname']} has default (PUBLIC) execute"
+E           AssertionError: cti_share_write_once has default (PUBLIC) execute
+E           assert []
+
+tests/test_security_db.py:116: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_security_db.py::test_definer_functions_are_not_public - Ass...
+1 failed, 716 passed in 322.58s (0:05:22)
