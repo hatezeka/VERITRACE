@@ -18,6 +18,7 @@
 # for Etherlink Shadownet (chain 127823, BlockJump Getting Started Guide v1.1 p.1/p.3), --rpc may be the public node
 # https://node.shadownet.etherlink.com, and the pins carry PUBLIC_TESTNET_DEPTH with a minimum confirmation depth
 # (not finality). See docs/competition/PUBLIC_TESTNET_RUNBOOK.md.
+# $LAB_DIR/bcbcti.env, if present, adds VERITRACE_BCBCTI_* settings only (docs/competition/BCBCTI_SUBMISSION_RUNBOOK.md).
 # Alternatively, for the genuine pinned laboratory, omit both and provision $LAB_DIR/upstream.env yourself:
 #   VERITRACE_REGISTRY_BASE_URL=http://127.0.0.1:26060  VERITRACE_RPC_URL=http://127.0.0.1:28545
 #   VERITRACE_CHAIN_ID=31337  VERITRACE_UPSTREAM_KIND=GENUINE_LAB
@@ -113,6 +114,14 @@ PY
           "MANUAL_REVIEW (INDETERMINATE:UNPINNED) and can never be VERIFIED until it is provisioned" >&2
       done
       cat "$LAB_DIR/upstream.env"
+    fi
+    if [ -f "$LAB_DIR/bcbcti.env" ]; then
+      # Operator-provisioned BCBCTI settings (loopback TAXII base URL, upstream kind, collection profile and, only
+      # with a recorded owner authorization, VERITRACE_BCBCTI_WRITE_ENABLED/_WRITE_AUTHORIZATION). Nothing else.
+      if grep -Ev '^(#.*|[[:space:]]*|VERITRACE_BCBCTI_[A-Z_]+=.*)$' "$LAB_DIR/bcbcti.env" | grep -q .; then
+        echo "bcbcti.env may set VERITRACE_BCBCTI_* keys only" >&2; exit 65
+      fi
+      grep -E '^VERITRACE_BCBCTI_[A-Z_]+=' "$LAB_DIR/bcbcti.env"
     fi
   } > "$LAB_DIR/app.env"
 }

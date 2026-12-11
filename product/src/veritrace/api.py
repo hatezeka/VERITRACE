@@ -333,7 +333,8 @@ def _me(p) -> dict:
                               "soc.event.read", "soc.alert.read", "soc.alert.triage",
                               "cti.read", "cti.activate", "cti.revoke", "cti.match.read",
                               "bcbcti.audience.read", "bcbcti.audience.request", "bcbcti.audience.approve",
-                              "bcbcti.read", "bcbcti.status.execute",
+                              "bcbcti.read", "bcbcti.status.execute", "bcbcti.share.request",
+                              "bcbcti.share.approve", "bcbcti.share.execute",
                           }]
     return {"principal_id": p.principal_id, "username": p.username, "display_name": p.display_name,
             "tenant": p.tenant_slug, "roles": list(p.roles),

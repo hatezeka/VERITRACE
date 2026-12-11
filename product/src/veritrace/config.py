@@ -66,6 +66,11 @@ class Settings(BaseModel):
     bcbcti_base_url: str | None = None
     bcbcti_upstream_kind: Literal["GENUINE_LAB", "RECORDED_GENUINE_REPLAY", "TEST_DOUBLE"] = "TEST_DOUBLE"
     bcbcti_collections: list[str] = Field(default_factory=list, max_length=50)
+    # CAP-17-01 product submission. Off unless the configuration records the owner's explicit write
+    # authorization (who, when, scope); the text is stored with every approved intent.
+    bcbcti_write_enabled: bool = False
+    bcbcti_write_authorization: str | None = Field(None, max_length=500)
+    bcbcti_timeout_seconds: float = Field(10.0, gt=0, le=120)
     rpc_url: str | None = None
     chain_id: int | None = None
     expected_tar_code_sha256: str | None = None
@@ -94,6 +99,26 @@ class Settings(BaseModel):
         if not ipaddress.ip_address(v).is_loopback:
             raise ValueError("the isolated-laboratory profile binds to loopback addresses only")
         return v
+
+    @field_validator("bcbcti_collections", mode="before")
+    @classmethod
+    def _collections_from_env(cls, v):
+        # Environment values are strings: a comma-separated list of upstream collection IDs.
+        if isinstance(v, str):
+            return [c.strip() for c in v.split(",") if c.strip()]
+        return v
+
+    @model_validator(mode="after")
+    def _bcbcti_write_admission(self) -> "Settings":
+        if self.bcbcti_write_enabled:
+            if not self.bcbcti_base_url:
+                raise ValueError("bcbcti_write_enabled requires bcbcti_base_url")
+            if not (self.bcbcti_write_authorization or "").strip():
+                raise ValueError("bcbcti_write_enabled requires bcbcti_write_authorization (the recorded owner "
+                                 "authorization for external BCBCTI writes)")
+            if self.bcbcti_upstream_kind == "RECORDED_GENUINE_REPLAY":
+                raise ValueError("a recorded replay is read-only; BCBCTI writes need a live upstream")
+        return self
 
     @field_validator("genesis_hash")
     @classmethod

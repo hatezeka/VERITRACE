@@ -52,8 +52,10 @@ verification result.
 | `BACKEND_UNAVAILABLE` | DASH-08 Artificial Intelligence, DASH-13 Assets, DASH-14 Organizations |
 
 Some product routes are callable through the API but are not yet bound in the console. These include the SOC
-event query (`POST /api/v1/soc/events:query`) and the CTI collection browse, version-history and observable-search
-routes.
+event query (`POST /api/v1/soc/events:query`), the CTI collection browse, version-history and observable-search
+routes, the TAR Profile registration (`POST /api/v1/registry/profiles/{name}`) and the BCBCTI submission routes
+(`POST /api/v1/cti/objects/{key}/bcbcti-submissions`, `GET /api/v1/bcbcti/submissions/{id}`, and its
+`approval`, `dispatch` and `status-tracking` actions).
 
 ## Security properties of the live console
 
