@@ -1,0 +1,91 @@
+
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  1. Evidence intake: exact bytes, hashed, signed and sealed per tenant
+  [LABORATORY · TEST DOUBLE]
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  $ POST /api/v1/evidence   (analyst, tenant lab-alpha, synthetic auth.log)
+  ✔ HTTP status                      201
+    SHA-256 of submitted bytes       9dda1b9f8fe4885fc650ee92c68d702e1e00406c589f0bd0f79c42b3b03000dd
+  ✔ SHA-256 recorded by product      9dda1b9f8fe4885fc650ee92c68d702e1e00406c589f0bd0f79c42b3b03000dd
+  ✔ state                            PUBLISHED
+    signed manifest SHA-256          8db593d94da66e70abad9028349f2f894e154490591035db6ccbfe7aee641a8a
+  ✔ audit chain entry                present
+  ✔ other tenant (lab-bravo) reads it 404 (not visible)
+  ✔ custodian submits (no CAP-06-01) 403 refused
+
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  2. Registry commitment through the gateway, then independent chain check
+  [LABORATORY · TEST DOUBLE]
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  $ POST /api/v1/evidence/6d5f3a70…/commitments
+  ✔ request accepted (durable intent) 202
+    TAR                              urn:tar:eip155.31337:0x57e5759a7942342139bcc2733d5dfab36d19010e
+    block / transaction              8 / 0x51c4b34ce194b685b513f32ceaecbfbda2090d63c1301016b57c0897d7b48d54
+  ✔ receipt                          SUCCESS
+  ✔ intent state                     VERIFIED
+  ✔ genuine anchor                   False  (TEST DOUBLE, labelled)
+  ✔ assurance dimensions             8 reported separately; external = SIMULATED
+
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  3. Release package: a second person must approve
+  [LABORATORY · TEST DOUBLE]
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  ✔ package prepared (custodian)     201
+  ✔ download before approval         409 refused
+  ✔ requester approves own package   404 refused
+  ✔ second administrator approves    200
+  ✔ package released                 200
+  ✔ package SHA-256 = prepared digest 0fdea96199b4ea4d9d9f5bc1f1003184beb746daba58e63419299af2992f6e5e
+
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  4. Recorded genuine run: docs/evidence/COMPETITION_GENUINE_PROFILE
+  [RECORDED EVIDENCE · 2026-12-11 · GENUINE_COMPELLIO_REGISTRY_LOCAL_LAB_CHAIN]
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  Product workflow against the genuine pinned Compellio Registry and a local Anvil chain.
+    tar_profile TAR                  urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3
+    tar_profile block / tx           1 / 0xd742e4acc1a59e5200477a6fba2aaa4232cdd04d2c3f4ba83ffba315dd8c91af
+  ✔ tar_profile state                VERIFIED  genuine_anchor=True
+    intent TAR                       urn:tar:eip155.31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512
+    intent block / tx                2 / 0x0fdeb8d3a026fec97444693fa2c7275a96066acc960ce96fe82f65f302846bb1
+  ✔ intent state                     VERIFIED  genuine_anchor=True
+  ✔ independent verifier             VERIFIED  exit 0  genuine_anchoring=True
+  $ sha256sum -c docs/evidence/COMPETITION_GENUINE_PROFILE/SHA256SUMS
+  ✔ checksums                        2/2 OK
+
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  5. Recipient runs the standalone verifier: own trust file, own chain reads
+  [LABORATORY · TEST DOUBLE]
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  $ veritrace-verify verify package.zip --trust trust.json
+  33 checks: 30 VALID or not applicable, 3 other
+  INDETERMINATE  commitment_1_evidence_manifest_upstream_kind: TEST_DOUBLE network cannot satisfy genuine anc…
+  INDETERMINATE  commitment_2_merkle_batch_upstream_kind: TEST_DOUBLE network cannot satisfy genuine anchoring
+  INDETERMINATE  evidence_anchored: no fully bound external commitment covers this manifest
+  DISPOSITION: INCONCLUSIVE (exit 2)
+  GENUINE ANCHORING: NO
+  ✔ default profile on a TEST DOUBLE exit 2: cannot claim genuine anchoring
+  $ veritrace-verify verify package.zip --trust trust.json --profile simulated-anchor
+  33 checks: 33 VALID or not applicable, 0 other
+  DISPOSITION: VERIFIED_SIMULATED (exit 4)
+  GENUINE ANCHORING: NO
+  ✔ simulated-anchor profile         exit 4: VERIFIED_SIMULATED, never VERIFIED
+
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  6. One changed byte fails; an unreachable chain is inconclusive
+  [LABORATORY · TEST DOUBLE]
+══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  $ veritrace-verify verify package-one-byte-changed.zip --trust trust.json --profile simulated-anchor
+  33 checks: 31 VALID or not applicable, 2 other
+  INVALID        component_inventory: digest/size mismatch: evidence/original.bin
+  INVALID        raw_evidence_integrity: raw SHA-256 differs
+  DISPOSITION: FAILED (exit 1)
+  GENUINE ANCHORING: NO
+  ✔ one byte of the evidence changed exit 1
+  $ veritrace-verify verify package.zip --trust trust-chain-unreachable.json --profile simulated-anchor
+  31 checks: 30 VALID or not applicable, 1 other
+  INDETERMINATE  evidence_anchored: no fully bound external commitment covers this manifest
+  DISPOSITION: INCONCLUSIVE (exit 2)
+  GENUINE ANCHORING: NO
+  ✔ chain unreachable                exit 2
+
+  end of demo. Files in --out: package-one-byte-changed.zip, package.zip, trust-chain-unreachable.json
