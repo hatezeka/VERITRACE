@@ -50,6 +50,12 @@ VERIFY_FIELDS = ("disposition", "exit_code", "genuine_anchoring", "profile")
 FORBIDDEN = re.compile(r"(password|passwd|secret|bearer|private[_ ]?key|BEGIN [A-Z ]*PRIVATE|token\"\s*:)", re.I)
 
 
+def _genuine_path(out: Path) -> bool:
+    """Every genuine record directory: COMPETITION_GENUINE*, COMPETITION_TESTNET* and any *GENUINE* name."""
+    name = out.name.upper()
+    return name.startswith(GENUINE_EVIDENCE_DIRNAME) or name.startswith("COMPETITION_TESTNET") or "GENUINE" in name
+
+
 def _load(p: Path):
     return json.loads(p.read_text(encoding="utf-8"))
 
@@ -95,9 +101,13 @@ def build(e2e: Path, verify: Path | None, verify_exit: int | None, rehearsal: bo
     bindings = intent.get("bindings") or []
     if not bindings:
         problems.append("the intent has no chain binding")
+    ready_chain = (ready.get("dependencies", {}).get("chain_rpc") or {}).get("chain_id")
     for b in bindings:
         if b.get("status") != "VERIFIED" or b.get("upstream_kind") != "GENUINE_LAB":
             problems.append(f"binding {b.get('tx_hash')} is {b.get('status')}/{b.get('upstream_kind')}")
+        if ready_chain is not None and b.get("chain_id") != ready_chain:
+            problems.append(f"binding {b.get('tx_hash')} is on chain {b.get('chain_id')}, readiness reported "
+                            f"chain {ready_chain}")
 
     profile = None
     if (e2e / "profile_intent.json").exists():
@@ -119,12 +129,24 @@ def build(e2e: Path, verify: Path | None, verify_exit: int | None, rehearsal: bo
     else:
         problems.append("no independent verify-commitment report supplied")
 
-    label = "TEST_DOUBLE_REHEARSAL" if rehearsal else "GENUINE_COMPELLIO_REGISTRY_LOCAL_LAB_CHAIN"
+    # The chain is described as readiness reported it: the laboratory Anvil chain, or the approved public testnet
+    # (PUBLIC_TESTNET_DEPTH, veritrace_verify.networks). Never "local Anvil" for a public network.
+    testnet = trust.get("confirmation_policy") == "PUBLIC_TESTNET_DEPTH"
+    if rehearsal:
+        label = "TEST_DOUBLE_REHEARSAL"
+        statement = "Rehearsal on the labelled TEST DOUBLE. Not genuine Compellio evidence."
+    elif testnet:
+        label = "GENUINE_COMPELLIO_REGISTRY_PUBLIC_TESTNET"
+        statement = (f"Product workflow against the genuine pinned Compellio Registry and the public testnet "
+                     f"{trust.get('network')} (minimum {trust.get('min_confirmations')} confirmations; "
+                     f"not finality, not mainnet).")
+    else:
+        label = "GENUINE_COMPELLIO_REGISTRY_LOCAL_LAB_CHAIN"
+        statement = "Product workflow against the genuine pinned Compellio Registry and a local Anvil chain."
     record = {
         "record": "VERITRACE competition genuine product run (D-05)",
         "label": label,
-        "statement": ("Rehearsal on the labelled TEST DOUBLE. Not genuine Compellio evidence." if rehearsal else
-                      "Product workflow against the genuine pinned Compellio Registry and a local Anvil chain."),
+        "statement": statement,
         "product": {"commit": _git("rev-parse", "HEAD"), "product_tree": _git("rev-parse", "HEAD:product"),
                     "version": ready.get("version")},
         "readiness": {"registry": _pick(reg, ("status", "declared_upstream_kind", "genuine_compellio",
@@ -188,8 +210,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--rehearsal", action="store_true", help="label as TEST_DOUBLE_REHEARSAL (never genuine)")
     a = ap.parse_args(argv)
-    if a.rehearsal and a.out.name == GENUINE_EVIDENCE_DIRNAME:
-        print(f"refusing: a rehearsal cannot be written to {GENUINE_EVIDENCE_DIRNAME}", file=sys.stderr)
+    if a.rehearsal and _genuine_path(a.out):
+        print(f"refusing: a rehearsal cannot be written to a genuine evidence directory ({a.out.name})",
+              file=sys.stderr)
         return 64
     if a.verify is not None and a.verify_exit is None:
         print("--verify requires --verify-exit", file=sys.stderr)

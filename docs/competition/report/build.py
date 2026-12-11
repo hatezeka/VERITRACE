@@ -109,5 +109,12 @@ with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(OUT.rglob("*")):
         if f.is_file():
             z.write(f, f.relative_to(OUT).as_posix())
+# 6. workflow figure (figure.py): inserted after the "What VERITRACE does." paragraph when the image is present
+FIGURE = Path(__file__).with_name("veritrace_workflow.png")
+if FIGURE.exists():
+    import figure  # noqa: E402
+
+    figure.insert(target, FIGURE, target)
+    print("workflow figure inserted:", FIGURE.name)
 left = re.findall(r"\[\[(.+?)\]\]", " ".join(t for _, t in C.S1 + C.S2 + C.S3) + " ".join(C.IDENTITY.values()))
 print("written", target, "| unfilled placeholders:", [k for k in left if k not in subs])

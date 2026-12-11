@@ -106,3 +106,47 @@ def test_secret_like_content_is_never_written(tmp_path):
     with pytest.raises(SystemExit):
         grr.main(["--e2e", str(e2e), "--verify", str(verify), "--verify-exit", "0", "--out", str(tmp_path / "o")])
     assert not (tmp_path / "o" / "RECORD.json").exists()
+
+
+def test_public_testnet_run_is_labelled_as_testnet_not_local_chain(tmp_path):
+    """A genuine run on the approved public testnet (PUBLIC_TESTNET_DEPTH, chain 127823) must not be described as
+    a local Anvil chain; the label and statement follow the readiness chain trust, and the binding chain must be
+    the testnet the readiness reported."""
+    data = copy.deepcopy(GENUINE)
+    data["readiness"]["dependencies"]["chain_rpc"]["chain_id"] = 127823
+    data["readiness"]["dependencies"]["chain_trust"].update(
+        confirmation_policy="PUBLIC_TESTNET_DEPTH", min_confirmations=3,
+        network="Etherlink Shadownet (BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3)")
+    for b in data["intent"]["bindings"]:
+        b.update(chain_id=127823, tar_id="urn:tar:eip155.127823:0xabc")
+    data["intent"]["tar_id"] = "urn:tar:eip155.127823:0xabc"
+    e2e, verify = _materialize(tmp_path, data)
+    out = tmp_path / "COMPETITION_TESTNET"
+    assert grr.main(["--e2e", str(e2e), "--verify", str(verify), "--verify-exit", "0", "--out", str(out)]) == 0
+    rec = json.loads((out / "RECORD.json").read_text())
+    assert rec["label"] == "GENUINE_COMPELLIO_REGISTRY_PUBLIC_TESTNET"
+    assert "Etherlink Shadownet" in rec["statement"] and "Anvil" not in rec["statement"]
+    readme = (out / "README.md").read_text()
+    assert "PUBLIC_TESTNET" in readme and "local Anvil" not in readme
+
+
+def test_binding_on_another_chain_than_readiness_refuses_the_genuine_label(tmp_path):
+    data = copy.deepcopy(GENUINE)
+    data["intent"]["bindings"][0]["chain_id"] = 127823
+    e2e, verify = _materialize(tmp_path, data)
+    assert grr.main(["--e2e", str(e2e), "--verify", str(verify), "--verify-exit", "0",
+                     "--out", str(tmp_path / "COMPETITION_GENUINE")]) == 1
+
+
+@pytest.mark.parametrize("dirname", ["COMPETITION_GENUINE_PROFILE", "COMPETITION_TESTNET", "competition_genuine_x",
+                                     "BCBCTI_PRODUCT_SUBMISSION_GENUINE"])
+def test_rehearsal_cannot_use_any_genuine_evidence_path(tmp_path, dirname):
+    """Found by VS Code during AUTH-03: the guard compared the exact name COMPETITION_GENUINE only, so a rehearsal
+    record could have been written to COMPETITION_GENUINE_PROFILE (or any later genuine record directory)."""
+    data = copy.deepcopy(GENUINE)
+    data["intent"]["upstream_kind"] = "TEST_DOUBLE"
+    e2e, verify = _materialize(tmp_path, data)
+    target = tmp_path / "docs" / "evidence" / dirname
+    assert grr.main(["--e2e", str(e2e), "--verify", str(verify), "--verify-exit", "0",
+                     "--out", str(target), "--rehearsal"]) == 64
+    assert not target.exists()
