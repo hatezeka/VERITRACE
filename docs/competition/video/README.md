@@ -46,10 +46,11 @@ path, and clips lines to the terminal width (at most 110 columns).
    open the link in a private window to test it, and put it in the report's "Demo video" field.
 7. `scripts/lab-up.sh stop`.
 
-Regenerate the cards with the owner's contact, and with the flags only once runs C and B are committed:
+Regenerate the cards with the owner's contact, `--tag` set to the v3 tag once it is pushed, and each run flag only once that run is committed:
 
 ```bash
 python3 docs/competition/video/cards.py --out docs/competition/video/cards --contact "<contact>" \
+  --tag veritrace-challenge3-submission-v3 \
   [--testnet-recorded] [--bcbcti-recorded]
 ```
 
