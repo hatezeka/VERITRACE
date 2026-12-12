@@ -40,6 +40,8 @@ from .evidence import EvidenceService, IntakeRequest
 from .identity import IdentityService
 from .keys import PURPOSES, KeyNotProvisioned, Keyring
 from .nlp_admission import NLPAdmission
+from .nlp_execution import NLPExecution
+from .ai_models import ModelLifecycle
 from .packages import PackageService
 from .registry.gateway import RegistryGateway
 from .storage import ObjectStore
@@ -81,11 +83,15 @@ class Services:
         self.keyring = Keyring(s.data_dir)
         self.ml_inputs = VaultMLInputs(self.db, self.store, max_bytes=s.max_evidence_bytes)
         self.ml_execution = None
+        self.nlp_execution = None
+        self.model_lifecycle = ModelLifecycle(self.db)
         if s.ai_admission_worker_user and s.ai_admission_worker_password:
             worker_db = Database(host=s.db_host, port=s.db_port, name=s.db_name, user=s.ai_admission_worker_user,
                                  password=s.ai_admission_worker_password.get_secret_value(), size=1,
                                  application_name="veritrace-ml-availability")
-            self.ml_execution = MLExecution(self.db, self.ml_inputs, self.admission, worker_db)
+            self.ml_execution = MLExecution(self.db, self.ml_inputs, self.admission, worker_db,
+                                            models_dir=s.data_dir / "ai-models")
+            self.nlp_execution = NLPExecution(self.db, self.store, self.admission, worker_db)
         self.identity = IdentityService(self.db, session_ttl=s.session_ttl_seconds, max_failures=s.login_max_failures,
                                         lockout_seconds=s.login_lockout_seconds)
         self.evidence = EvidenceService(self.db, self.store, self.keyring)
@@ -101,7 +107,7 @@ class Services:
         self.worker = Worker(self.db, self.evidence, self.gateway, lease_seconds=s.worker_lease_seconds,
                              poll_seconds=s.worker_poll_seconds,
                              registry_auto_anchor_batches=s.registry_configured and s.batch_anchoring,
-                             ml_execution=self.ml_execution)
+                             ml_execution=self.ml_execution, nlp_execution=self.nlp_execution)
 
 
 # ------------------------------------------------------------------ middleware

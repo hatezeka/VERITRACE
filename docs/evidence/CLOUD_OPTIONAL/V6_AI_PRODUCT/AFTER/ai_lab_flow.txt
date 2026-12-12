@@ -1,0 +1,29 @@
+LABORATORY · SYNTHETIC DATA · TEST DOUBLE REGISTRY
+== NLP extraction (CAP-19-01) ==
+auditor (no CAP-19-01) asks for extraction: HTTP 403 {"code": "FORBIDDEN", "message": "The operation is not permitted.", "correlation_id": "a8b296911b6c4d85a0d9e9c55a093c3f"}
+forensic, wrong digest: HTTP 400 {"code": "BAD_REQUEST", "message": "The evidence digest differs from its stored reference.", "correlation_id": "d2951c62d4c64b1586242f9b5ab2ecc8", "detail": {"reason": "CONTRADICTORY_EVIDENCE_DIGEST"}}
+forensic asks for extraction: HTTP 202 {"jobId": "5974e9f2-90e1-5d19-afaf-b15a7e5933f2", "stateHistory": ["REQUESTED", "QUEUED"], "admissionState": "QUEUED"}
+job history: ['REQUESTED', 'QUEUED', 'RUNNING', 'RESULT_READY'] | admission: FINISHED
+result: RESULT_READY | jobId matches: True | evidence state: UNVERIFIED | runtime: DETERMINISTIC_RULES
+  finding: TEXTUAL_ASSERTION IPV4 '203.0.113.45' | bytes 83 - 95 | polarity AFFIRMED | TEXTUAL_ASSERTION_UNVERIFIED
+  finding: TEXTUAL_ASSERTION SHA256 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' | bytes 146 - 210 | polarity AFFIRMED | TEXTUAL_ASSERTION_UNVERIFIED
+  finding: TEXTUAL_ASSERTION URL 'hxxp://198.51.100.7/a' | bytes 228 - 249 | polarity AFFIRMED | TEXTUAL_ASSERTION_UNVERIFIED
+  finding: TEXTUAL_ASSERTION CVE 'CVE-2024-3400' | bytes 280 - 293 | polarity NEGATED | TEXTUAL_ASSERTION_UNVERIFIED
+  findings in total: 4 | review required: {'reasons': [], 'priority': 'ROUTINE', 'required': False, 'consequential': False}
+another principal reads the job: HTTP 404 {"code": "NOT_FOUND", "message": "The resource was not found.", "correlation_id": "b84c986a89124b81ba46aa8fd1d74756"}
+
+== ML model lifecycle (CAP-18-01..03) ==
+model as registered: HTTP 200 {"modelId": "b01-synthetic", "version": "1", "algorithm": "RANDOM_FOREST", "state": "CANDIDATE", "trainingData": "SYNTHETIC", "manifestSha256": "3c750580fc39e20cefdc0cb2d63b67b2d6d1ffbedca69456df84d2107ef935df"}
+SOC manager approves a CANDIDATE directly: HTTP 409 {"code": "CONFLICT", "message": "CANDIDATE -> APPROVED is not permitted.", "correlation_id": "81120c34d86c4a7ca544d483395aff67"}
+analyst-2 validates: HTTP 200 {"state": "VALIDATED"}
+analyst (submitter) approves: HTTP 403 {"code": "FORBIDDEN", "message": "The operation is not permitted.", "correlation_id": "d67fd9e56da442a5b455318b542ef174"}
+SOC manager approves: HTTP 200 {"state": "APPROVED"}
+history: [('CANDIDATE', 'sha256:ec346d5525e1e'), ('VALIDATED', 'sha256:ec346d5525e1e'), ('APPROVED', 'sha256:ec346d5525e1e')]
+
+== ML inference (CAP-18-02) ==
+analyst asks for inference (synthetic label 1): HTTP 202 {"jobId": "d8780a38-cd2d-544f-8bf5-2b6b19ae3780", "jobState": "QUEUED"}
+  result: RESULT_READY | native: ANOMALOUS | calibrated probability: 0.9435378782586805 | threshold (on that probability): 0.33125039337682954 | authority: ADVISORY_ONLY | runtime: GENUINE_MODEL | training data: SYNTHETIC | jobId matches: True
+  limitations: ['An anomaly score or state is not evidence of compromise.', 'Calibrated probabilities are cohort-specific and valid only for the declared training profile.']
+analyst asks for inference (synthetic label 0): HTTP 202 {"jobId": "52c7f4fa-b488-5f92-8a9f-2f21ac8a41c5", "jobState": "QUEUED"}
+  result: RESULT_READY | native: NORMAL | calibrated probability: 0.06778050773831251 | threshold (on that probability): 0.33125039337682954 | authority: ADVISORY_ONLY | runtime: GENUINE_MODEL | training data: SYNTHETIC | jobId matches: True
+  limitations: ['An anomaly score or state is not evidence of compromise.', 'Calibrated probabilities are cohort-specific and valid only for the declared training profile.']

@@ -90,6 +90,30 @@ has 46 checked steps.
 
 Readiness reports `UP_TEST_DOUBLE` and `genuine_compellio: false`. That is the expected result for this path.
 
+### 1b. NLP extraction and ML inference in the product (from tag v6)
+
+On the same laboratory, after `lab-up.sh fresh --double`:
+
+```bash
+python3 -m veritrace ai register-synthetic-model --tenant lab-alpha --submitted-by analyst   # ~1 min
+python3 scripts/ai_lab_flow.py "$LAB_DIR/credentials.json" b01-synthetic 1
+```
+
+- **NLP** (`POST /api/v1/ai/nlp/evidence/{id}/extract`, `GET /api/v1/ai/nlp/jobs/{job}`): a forensic examiner asks
+  for extraction on a sealed text evidence item, naming its exact version, SHA-256, purpose and case. The job goes
+  through the shared admission queue; the worker re-reads the vault bytes, runs the rule-based B02 extractor in a
+  resource-limited subprocess, and stores one IN-06 result. Findings are textual assertions with exact byte spans,
+  never facts.
+- **ML** (`GET /api/v1/ai/ml/models`, `POST /api/v1/ai/ml/models/{id}/{ver}/transitions`,
+  `POST /api/v1/ai/ml/models/{id}/{ver}/infer`, `GET /api/v1/ai/results/{job}`): the CLI trains a B01 Random Forest
+  on the **synthetic** generator and registers it as a CANDIDATE with its validation report. A second analyst
+  validates it, and a SOC manager approves it; the submitter cannot approve, and the database refuses any state
+  change without its lifecycle event. Inference loads the bundle only if every digest matches, and runs it on the
+  exact vault unit. The result is advisory (`ADVISORY_ONLY`) and names `SYNTHETIC` as its training data.
+
+Limits: the NLP limits are laboratory provisional; the model is trained on synthetic data only and says nothing
+about real incidents; no LLM runs in the product (no authorized model); the console does not yet show these results.
+
 ## 2. Your own Registry path
 
 ### 2.1 Start a local chain and the pinned Registry

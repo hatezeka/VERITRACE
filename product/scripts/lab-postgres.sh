@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # VERITRACE isolated-laboratory PostgreSQL 16 cluster (loopback only, SCRAM-SHA-256).
 #
-# Usage: lab-postgres.sh init|start|stop|status   (LAB_DIR defaults to /var/tmp/veritrace-lab)
+# Usage: lab-postgres.sh init|start|stop|status|ai-worker   (LAB_DIR defaults to /var/tmp/veritrace-lab)
 #
 # Creates three roles (no superuser, no BYPASSRLS except the NOLOGIN definer):
 #   veritrace_owner    LOGIN  owns the schema, runs migrations only
@@ -71,6 +71,31 @@ ENV
   echo "initialized; credentials in $LAB_DIR/secrets.env"
 }
 
+# v6: login for the analysis worker (ML inference, NLP extraction). It holds the runtime role and the admission
+# worker role, nothing else; a fresh password is generated on every call and written to $LAB_DIR/ai-worker.env.
+cmd_ai_worker() {
+  local pw
+  pw="$(python3 -c 'import secrets;print(secrets.token_urlsafe(32))')"
+  grep -q "veritrace_ai_worker" "$PG_DATA/pg_hba.conf" || {
+    echo "host    $DB_NAME  veritrace_ai_worker  127.0.0.1/32  scram-sha-256" >> "$PG_DATA/pg_hba.conf"
+    as_pg "$PG_BIN/pg_ctl" -D "$PG_DATA" reload >/dev/null
+  }
+  as_pg "$PG_BIN/psql" -h "$PG_SOCK" -p "$PG_PORT" -U postgres -v ON_ERROR_STOP=1 -q -d postgres <<SQL
+DO \$\$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'veritrace_ai_worker') THEN
+    CREATE ROLE veritrace_ai_worker LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+  END IF;
+END \$\$;
+ALTER ROLE veritrace_ai_worker PASSWORD '$pw';
+GRANT veritrace_app, veritrace_admission_worker TO veritrace_ai_worker;
+GRANT CONNECT ON DATABASE $DB_NAME TO veritrace_ai_worker;
+SQL
+  umask 077
+  printf '%s\n' "VERITRACE_AI_ADMISSION_WORKER_USER=veritrace_ai_worker" \
+    "VERITRACE_AI_ADMISSION_WORKER_PASSWORD=$pw" > "$LAB_DIR/ai-worker.env"
+  echo "analysis worker login ready; credentials in $LAB_DIR/ai-worker.env"
+}
+
 cmd_start() {
   if as_pg "$PG_BIN/pg_ctl" -D "$PG_DATA" status >/dev/null 2>&1; then echo "already running"; return; fi
   as_pg "$PG_BIN/pg_ctl" -D "$PG_DATA" -l "$LAB_DIR/postgres.log" -w start >/dev/null
@@ -81,6 +106,6 @@ cmd_stop() { as_pg "$PG_BIN/pg_ctl" -D "$PG_DATA" -m fast -w stop >/dev/null && 
 cmd_status() { as_pg "$PG_BIN/pg_ctl" -D "$PG_DATA" status; }
 
 case "${1:-}" in
-  init) cmd_init ;; start) cmd_start ;; stop) cmd_stop ;; status) cmd_status ;;
-  *) echo "usage: $0 init|start|stop|status" >&2; exit 64 ;;
+  init) cmd_init ;; start) cmd_start ;; stop) cmd_stop ;; status) cmd_status ;; ai-worker) cmd_ai_worker ;;
+  *) echo "usage: $0 init|start|stop|status|ai-worker" >&2; exit 64 ;;
 esac

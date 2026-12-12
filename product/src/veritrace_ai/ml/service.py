@@ -138,7 +138,7 @@ class MLService:
     def infer(self, ctx: authz.AIRequestContext, *, model_id: str, version: str, unit: dict,
               input_refs: list[Mapping], protected_checks: list[Mapping] = (),
               evidence_records: list[Mapping] | None = None, evidence_contents: Mapping[str, bytes] | None = None,
-              unit_derivation: str | None = None) -> dict:
+              unit_derivation: str | None = None, job_id: str | None = None) -> dict:
         """``evidence_records``: the vault records ({evidenceId, evidenceVersion, tenantId, sha256}) of the
         referenced evidence, read by the caller from the evidence vault under the same tenant transaction. They,
         not ``input_refs``, are the authority for source digests. ``evidence_contents`` optionally carries the
@@ -171,7 +171,8 @@ class MLService:
                 unit_rec = B.unit_record(u if isinstance(u, dict) else {}, sources, unit_derivation, evidence_contents)
             except B.BindingError as e:
                 refusal = e.reason
-        job = AnalysisJob(ctx.tenant_id, "ML", "ai.ml.infer", ctx.principal_id, input_digest, m.version)
+        job = AnalysisJob(ctx.tenant_id, "ML", "ai.ml.infer", ctx.principal_id, input_digest, m.version,
+                          job_id=job_id or "")
         job.start()
         eng = self._engine(m)
         if refusal:
