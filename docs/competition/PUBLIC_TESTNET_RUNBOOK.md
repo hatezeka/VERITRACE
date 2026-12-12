@@ -81,6 +81,23 @@ The Registry can be started in either of two ways:
 
 Never pass the key on a command line, because it would end up in the shell history or the harness record.
 
+## Public-node log range (learned from AUTH-04, 12 Dec)
+
+The genuine run created the profile TAR on Shadownet (block 7,800,786), then stopped: the binding asked the public
+node for the contract's `Updated` logs from block 0 to the head, and the node refused with `-32062 Block range is too
+large`. The public Etherlink nodes cap `eth_getLogs` at 500 blocks. Anvil and the TEST DOUBLE accepted any range, so
+no laboratory run showed it.
+
+Now the gateway (`registry/transport.py`, `Rpc.logs`) and the independent verifier (`veritrace_verify/chainbind.py`,
+written separately) read the logs backwards from the head in windows of at most 500 blocks, down to the window that
+holds the contract's creation event (`Updated` index 0). A contract has no logs before it exists, so the scan is
+complete there. On a laboratory chain shorter than 500 blocks this is the same single query from block 0 as before.
+The scan stops after 2,000 windows (1,000,000 blocks, about 11 days of Shadownet blocks): beyond that the gateway
+reports the chain unavailable and the verifier `INDETERMINATE` / `LOG_SCAN_BOUND_REACHED`, never an absence.
+
+Rehearse with the node's cap: `lab/registry_double.py --chain-id 127823 --block-interval 1 --log-range-cap 500
+--premine 1200`. Evidence: [CLOUD_OPTIONAL/BOUNDED_GETLOGS](../evidence/CLOUD_OPTIONAL/BOUNDED_GETLOGS/README.md).
+
 ## Limits
 
 - `PUBLIC_TESTNET_DEPTH` is a minimum depth on a testnet. It is not finality, and it does not approve any
@@ -88,3 +105,5 @@ Never pass the key on a command line, because it would end up in the shell histo
 - A testnet run does not replace the laboratory genuine evidence. It adds a public-network observation of the
   same product path.
 - The Registry, the database and the console remain local, loopback-only services.
+- A recipient who verifies more than about 1,000,000 blocks after the TAR's creation gets `INDETERMINATE`
+  (`LOG_SCAN_BOUND_REACHED`), not a verdict.

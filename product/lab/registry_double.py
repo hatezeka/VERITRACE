@@ -89,6 +89,12 @@ def _abi_string(s: str) -> str:
     return "0x" + (32).to_bytes(32, "big").hex() + len(raw).to_bytes(32, "big").hex() + padded.hex()
 
 
+class RpcError(Exception):
+    def __init__(self, code: int, message: str):
+        super().__init__(message)
+        self.code, self.message = code, message
+
+
 class State:
     def __init__(self, chain_id: int):
         self.chain_id = chain_id
@@ -111,6 +117,10 @@ class State:
         self.post_hold_seconds = 0.0
         self.posts_in_flight = 0
         self.max_posts_in_flight = 0
+        # Public-node eth_getLogs block-range cap (None: unlimited). The genuine Etherlink Shadownet node refused a
+        # range from block 0 with -32062 "Block range is too large" (AUTH-04, 12 December 2026); 500 is the cap
+        # documented for the public Etherlink nodes.
+        self.log_range_cap: int | None = None
 
     @property
     def head(self) -> int:
@@ -329,6 +339,9 @@ def _rpc_handler(st: State):
                 try:
                     out = json.dumps({"jsonrpc": "2.0", "id": req.get("id"),
                                       "result": self._dispatch(req["method"], req.get("params", []))}).encode()
+                except RpcError as e:
+                    out = json.dumps({"jsonrpc": "2.0", "id": req.get("id"),
+                                      "error": {"code": e.code, "message": e.message}}).encode()
                 except ValueError as e:
                     out = json.dumps({"jsonrpc": "2.0", "id": req.get("id"),
                                       "error": {"code": 3, "message": str(e)}}).encode()
@@ -358,8 +371,11 @@ def _rpc_handler(st: State):
                 if method == "eth_getLogs":
                     flt = params[0]
                     to = int(flt.get("toBlock", hex(st.head)), 16)
+                    frm = int(flt.get("fromBlock", "0x0"), 16)
+                    if st.log_range_cap is not None and to - frm + 1 > st.log_range_cap:
+                        raise RpcError(-32062, "Block range is too large")
                     return [lg for lg in st.logs if lg["address"] == flt["address"].lower() and
-                            int(lg["blockNumber"], 16) <= to]
+                            frm <= int(lg["blockNumber"], 16) <= to]
                 if method == "eth_getTransactionReceipt":
                     return st.receipts.get(params[0].lower())
                 if method == "eth_getTransactionByHash":
@@ -474,8 +490,14 @@ if __name__ == "__main__":
                     help="simulated chain ID (127823 simulates Etherlink Shadownet for the testnet profile)")
     ap.add_argument("--block-interval", type=float, default=0.0,
                     help="if > 0, mine an empty simulated block every N seconds, like a live network")
+    ap.add_argument("--log-range-cap", type=int, default=None,
+                    help="refuse eth_getLogs spanning more blocks with -32062, like the public Etherlink nodes (500)")
+    ap.add_argument("--premine", type=int, default=0, help="empty blocks mined at start, so the head is past the cap")
     a = ap.parse_args()
     d = RegistryDouble(chain_id=a.chain_id, registry_port=a.registry_port, rpc_port=a.rpc_port).start()
+    d.state.log_range_cap = a.log_range_cap
+    if a.premine > 0:
+        d.advance(a.premine)
     if a.block_interval > 0:
         def _tick():
             while True:

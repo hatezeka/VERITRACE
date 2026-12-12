@@ -154,6 +154,13 @@ class RpcUnavailable(RuntimeError):
     pass
 
 
+def _hex_int(v) -> int | None:
+    try:
+        return int(v, 16)
+    except (TypeError, ValueError):
+        return None
+
+
 class Rpc:
     """Independent read-only JSON-RPC client (no Nethereum/web3); methods pinned to a block."""
 
@@ -191,9 +198,37 @@ class Rpc:
     def head(self) -> int:
         return int(self.call("eth_blockNumber", []), 16)
 
+    # Public nodes cap eth_getLogs by block range (Etherlink: 500 blocks, -32062 "Block range is too large"; found by
+    # AUTH-04 on Shadownet, 12 December 2026). Logs of one contract are read backwards from to_block in windows of at
+    # most LOG_SPAN blocks, down to the window holding its creation event (topic1 == 0): a contract has no logs before
+    # it exists. Reaching LOG_MAX_QUERIES raises RpcUnavailable, so absence is never concluded from a partial scan.
+    LOG_SPAN = 500
+    LOG_MAX_QUERIES = 2000
+
     def logs(self, address: str, topic0: str, to_block: int) -> list:
-        return self.call("eth_getLogs", [{"address": address, "topics": [topic0], "fromBlock": "0x0",
-                                          "toBlock": hex(to_block)}])
+        address = address.lower()
+        out, seen, hi, queries = [], set(), to_block, 0
+        while hi >= 0:
+            if queries == self.LOG_MAX_QUERIES:
+                raise RpcUnavailable(f"eth_getLogs: no creation event within {queries} windows of "
+                                     f"{self.LOG_SPAN} blocks below {to_block}")
+            lo, queries = max(0, hi - self.LOG_SPAN + 1), queries + 1
+            batch = self.call("eth_getLogs", [{"address": address, "topics": [topic0], "fromBlock": hex(lo),
+                                               "toBlock": hex(hi)}]) or []
+            created = False
+            for lg in batch:
+                key = ((lg.get("transactionHash") or "").lower(), (lg.get("blockHash") or "").lower(),
+                       lg.get("logIndex"))
+                if key not in seen:
+                    seen.add(key)
+                    out.append(lg)
+                topics = lg.get("topics") or []
+                if (lg.get("address") or "").lower() == address and len(topics) > 1 and _hex_int(topics[1]) == 0:
+                    created = True
+            if created:
+                break
+            hi = lo - 1
+        return sorted(out, key=lambda lg: (_hex_int(lg.get("blockNumber")) or 0, _hex_int(lg.get("logIndex")) or 0))
 
     def receipt(self, tx_hash: str) -> dict | None:
         return self.call("eth_getTransactionReceipt", [tx_hash])
