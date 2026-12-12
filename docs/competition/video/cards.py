@@ -112,7 +112,7 @@ def label(text: str) -> Image.Image:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--contact", default="[OWNER: contact]")
+    ap.add_argument("--contact", default="hata.zeka@umib.net", help="owner contact, given 12 Dec 2026")
     ap.add_argument("--tag", default="veritrace-challenge3-submission-v2", help="an existing tag; v3 once it is pushed")
     ap.add_argument("--testnet-recorded", action="store_true", help="run C (Shadownet) is recorded in the repository")
     ap.add_argument("--bcbcti-recorded", action="store_true", help="run B (BCBCTI submission) is recorded")

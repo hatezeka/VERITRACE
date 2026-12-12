@@ -39,7 +39,15 @@ e2e = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(e2e)
 
 LAB = "LABORATORY · TEST DOUBLE"
-RECORDS = ("COMPETITION_GENUINE_PROFILE", "COMPETITION_TESTNET", "BCBCTI_PRODUCT_SUBMISSION_GENUINE")
+EVIDENCE = REPO / "docs" / "evidence"
+# Scene 4 shows every committed genuine run, oldest first. In each group the first directory that exists is shown:
+# a later complete run replaces the earlier PARTIAL one of the same kind.
+RECORD_GROUPS = (
+    ("COMPETITION_GENUINE",),                                                   # AUTH-02, 10 Dec, local chain
+    ("COMPETITION_GENUINE_PROFILE",),                                           # AUTH-03, TAR Profile
+    ("COMPETITION_TESTNET_V4", "COMPETITION_TESTNET"),                          # public testnet (AUTH-07 / AUTH-04)
+    ("BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4", "BCBCTI_PRODUCT_SUBMISSION_GENUINE"),  # BCBCTI (AUTH-06 / AUTH-05)
+)
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 BOLD, DIM, GREEN, RED, YELLOW, CYAN, RESET = "\033[1m", "\033[2m", "\033[32m", "\033[31m", "\033[33m", "\033[36m", "\033[0m"
 
@@ -202,38 +210,84 @@ class Demo:
 
     def s4_recorded(self) -> None:
         shown = 0
-        for name in RECORDS:
-            d = REPO / "docs" / "evidence" / name
-            if not (d / "RECORD.json").is_file():
+        for group in RECORD_GROUPS:
+            name = next((n for n in group if (EVIDENCE / n).is_dir()), None)
+            if name is None or (self.a.records and name not in self.a.records):
                 continue
-            rec = json.loads((d / "RECORD.json").read_text())
-            when = ((rec.get("intent") or rec.get("submission") or {}).get("created_at") or "")[:10]
-            banner(4, f"Recorded genuine run: docs/evidence/{name}",
-                   f"RECORDED EVIDENCE · {when} · {rec.get('label', 'NO LABEL')}")
-            print(clip(f"  {rec.get('statement', '')}"))
-            for key in ("tar_profile", "intent"):
-                i = rec.get(key) or {}
-                if not i:
-                    continue
-                b0 = (i.get("bindings") or [{}])[0]
-                row(f"{key} TAR", i.get("tar_id"))
-                row(f"{key} block / tx", f"{b0.get('block_number')} / {b0.get('tx_hash')}")
-                row(f"{key} state", f"{i.get('state')}  genuine_anchor={i.get('genuine_anchor')}",
-                    i.get("state") == "VERIFIED")
-            v = rec.get("independent_verifier") or {}
-            if v:
-                row("independent verifier", f"{v.get('disposition')}  exit {v.get('exit_code')}  genuine_anchoring="
-                    f"{v.get('genuine_anchoring')}", v.get("disposition") == "VERIFIED" and v.get("exit_code") == 0)
-            for link in rec.get("explorer_links") or []:
-                row("explorer", link)
-            cmd(f"sha256sum -c docs/evidence/{name}/SHA256SUMS")
-            ok, total = self.sha256sums(d)
-            row("checksums", f"{ok}/{total} OK", ok == total and total > 0)
+            d = EVIDENCE / name
+            if (d / "RECORD.json").is_file():
+                self._registry_record(name, d)
+            elif (d / "summary.json").is_file():
+                self._bcbcti_record(name, d)
+            elif (d / "run-context" / "RUN_CONTEXT.json").is_file():
+                self._context_only_record(name, d)
+            else:
+                continue
+            for sub in (d, d / "run-context"):
+                if (sub / "SHA256SUMS").is_file():
+                    rel = sub.relative_to(REPO).as_posix()
+                    cmd(f"sha256sum -c {rel}/SHA256SUMS")
+                    ok, total = self.sha256sums(sub)
+                    row("checksums" if sub == d else "run-context checksums", f"{ok}/{total} OK",
+                        ok == total and total > 0)
             shown += 1
             self.pause()
         if not shown:
             banner(4, "Recorded genuine run", "RECORDED EVIDENCE")
             row("records", "none found in this checkout", False)
+
+    def _registry_record(self, name: str, d: Path) -> None:
+        rec = json.loads((d / "RECORD.json").read_text())
+        when = ((rec.get("intent") or {}).get("created_at") or "")[:10]
+        banner(4, f"Recorded genuine run: docs/evidence/{name}",
+               f"RECORDED EVIDENCE \u00b7 {when} \u00b7 {rec.get('label', 'NO LABEL')}")
+        print(clip(f"  {rec.get('statement', '')}"))
+        for key in ("tar_profile", "intent"):
+            i = rec.get(key) or {}
+            if not i:
+                continue
+            b0 = (i.get("bindings") or [{}])[0]
+            row(f"{key} TAR", i.get("tar_id"))
+            row(f"{key} block / tx", f"{b0.get('block_number')} / {b0.get('tx_hash')}")
+            row(f"{key} state", f"{i.get('state')}  genuine_anchor={i.get('genuine_anchor')}",
+                i.get("state") == "VERIFIED")
+        v = rec.get("independent_verifier") or {}
+        if v:
+            row("independent verifier", f"{v.get('disposition')}  exit {v.get('exit_code')}  genuine_anchoring="
+                f"{v.get('genuine_anchoring')}", v.get("disposition") == "VERIFIED" and v.get("exit_code") == 0)
+        for link in rec.get("explorer_links") or []:
+            row("explorer", link)
+
+    def _bcbcti_record(self, name: str, d: Path) -> None:
+        """bcbcti_submission_run.py output (steps.jsonl, summary.json); PARTIAL when any step failed."""
+        summ = json.loads((d / "summary.json").read_text())
+        sub, rec = summ.get("submission") or {}, summ.get("reconciliation") or {}
+        failures, steps = summ.get("failures"), summ.get("steps")
+        partial = " \u00b7 PARTIAL" if failures else ""
+        banner(4, f"Recorded genuine BCBCTI submission: docs/evidence/{name}",
+               f"RECORDED EVIDENCE \u00b7 {(sub.get('created_at') or '')[:10]} \u00b7 GENUINE BCBCTI \u00b7 LOCAL LAB "
+               f"CHAIN{partial}")
+        print(clip(f"  {summ.get('statement', '')}"))
+        row("steps", f"{steps - failures}/{steps} passed" if isinstance(steps, int) else steps, failures == 0)
+        dispatch = sub.get("dispatch") or {}
+        row("dispatch (write-once)", f"HTTP {dispatch.get('http_status')}  external_writes={sub.get('external_writes')}",
+            dispatch.get("http_status") == 202 and sub.get("external_writes") == 1)
+        row("submission state", sub.get("state"), sub.get("state") == "MANIFEST_PENDING")
+        b = rec.get("binding") or {}
+        row("manifest reconciliation", f"{b.get('binding')} {b.get('reason')}  (never VERIFIED without M12)",
+            b.get("binding") == "INDETERMINATE")
+
+    def _context_only_record(self, name: str, d: Path) -> None:
+        """A genuine run that stopped before the record tool ran: only run-context/RUN_CONTEXT.json exists."""
+        ctx = json.loads((d / "run-context" / "RUN_CONTEXT.json").read_text())
+        tar, net, stop = ctx.get("profileTar") or {}, ctx.get("network") or {}, ctx.get("stop") or {}
+        banner(4, f"Recorded genuine run: docs/evidence/{name}",
+               f"RECORDED EVIDENCE \u00b7 {(tar.get('requestedAt') or '')[:10]} \u00b7 GENUINE COMPELLIO REGISTRY \u00b7 "
+               f"{(net.get('name') or '').upper()} \u00b7 {ctx.get('result', 'PARTIAL')}")
+        print(clip(f"  {ctx.get('statement', '')}"))
+        row("TAR", tar.get("tar_id"))
+        row("block / tx", f"{tar.get('block')} / {tar.get('transaction')}", tar.get("receiptStatus") == 1)
+        row("stopped at", f"{stop.get('step')}: {stop.get('observed')} {stop.get('reason')}", False)
 
     @staticmethod
     def sha256sums(d: Path) -> tuple[int, int]:
@@ -307,6 +361,7 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--auto", type=float, help="advance every N seconds instead of waiting for Enter")
     ap.add_argument("--scene", type=int, choices=range(1, 7), help="run scenes 1..N needed for this scene, show N")
+    ap.add_argument("--records", nargs="*", help="scene 4: only these evidence directories (default: every one)")
     a = ap.parse_args()
     if a.out.exists():
         shutil.rmtree(a.out)
