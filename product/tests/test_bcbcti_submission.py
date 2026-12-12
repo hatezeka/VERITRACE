@@ -274,6 +274,47 @@ def test_one_write_of_the_frozen_bytes_then_status_then_reconciliation(lab_env, 
     assert call(base, "GET", f"/api/v1/bcbcti/submissions/{sub['intent_id']}", f["tok"]["analyst"])[0] == 404
 
 
+def test_upstream_reconciliation_cycle_is_pending_not_missing(lab_env, enabled):
+    """AUTH-05 (11 December 2026, genuine BCBCTI): after the single 202, BCBCTI's status stayed ``pending`` (with a
+    registry receipt id) and its manifest was ``{}`` until its reconciliation pass (Production: every 5 minutes).
+    The product then reported the exact version as MISSING / NO_MANIFEST_ENTRY from a "COMPLETE" manifest, a claim
+    of absence, although the product's own submission record says the upstream is still processing it."""
+    base, up = enabled["base"], enabled["up"]
+    f = _setup(lab_env, base)
+    sub = _data(_prepare(base, f)[1])
+    queued = _data(_approve(base, f, sub)[1])
+    up.reconcile_after = 8.0        # longer than one bounded status-tracking call (10 polls x 0.5 s)
+    try:
+        t0 = time.monotonic()
+        sent = _data(_dispatch(base, f, queued)[1])
+        assert sent["state"] == "STATUS_PENDING" and sent["external_writes"] == 1
+        track = f"/api/v1/bcbcti/submissions/{sub['intent_id']}/status-tracking"
+        assert _data(call(base, "POST", track, f["tok"]["worker"], {})[1])["state"] == "STATUS_PENDING"
+        rec = _data(call(base, "POST", f["obj"] + "/bcbcti-reconciliation", f["tok"]["cti"],
+                         {"upstream_collection": UPCOL})[1])
+        assert (rec["binding"]["binding"], rec["binding"]["reason"]) == ("INDETERMINATE",
+                                                                         "UPSTREAM_SUBMISSION_PENDING"), rec
+        assert rec["binding"]["submission"] == {"intent_id": sub["intent_id"], "state": "STATUS_PENDING"}
+        time.sleep(max(0.0, t0 + 8.5 - time.monotonic()))     # the upstream's reconciliation pass
+        assert _data(call(base, "POST", track, f["tok"]["worker"], {})[1])["state"] == "MANIFEST_PENDING"
+        rec = _data(call(base, "POST", f["obj"] + "/bcbcti-reconciliation", f["tok"]["cti"],
+                         {"upstream_collection": UPCOL})[1])
+        assert (rec["binding"]["binding"], rec["binding"]["reason"]) == (
+            "INDETERMINATE", "OBSERVED_PENDING_M12_REGISTRY_AND_CHAIN_VERIFICATION")
+        assert len([p for p in up.posts if p["path"] == f"/api/collections/{UPCOL}/objects"]) >= 1
+    finally:
+        up.reconcile_after = 0.0
+
+
+def test_absence_without_a_pending_submission_is_still_missing(lab_env, enabled):
+    """The pending exception is narrow: a version never submitted, absent from a complete manifest, stays MISSING."""
+    base = enabled["base"]
+    f = _setup(lab_env, base)
+    rec = _data(call(base, "POST", f["obj"] + "/bcbcti-reconciliation", f["tok"]["cti"],
+                     {"upstream_collection": UPCOL})[1])
+    assert (rec["binding"]["binding"], rec["binding"]["reason"]) == ("MISSING", "NO_MANIFEST_ENTRY"), rec
+
+
 def test_timeout_is_ambiguous_and_never_resent(lab_env, enabled):
     base, up = enabled["base"], enabled["up"]
     f = _setup(lab_env, base)

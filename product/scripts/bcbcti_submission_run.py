@@ -11,7 +11,8 @@ Steps (each recorded in DIR/steps.jsonl, summary in DIR/summary.json):
   3. prepare (requester) -> PREPARED with the frozen RFC 8785 envelope;
   4. approve (custodian) -> QUEUED; stops here unless the product's configuration enables writes;
   5. dispatch (executor) -> exactly ONE POST to the upstream; a timeout is AMBIGUOUS and never resent;
-  6. status tracking (executor) and manifest reconciliation (requester), both read-only.
+  6. status tracking (executor) and manifest reconciliation (requester), both read-only. Tracking continues for up
+     to ``--track-timeout`` seconds (default 420), because BCBCTI reconciles on a cycle (Production: 5 minutes).
 
 ``--require-genuine`` refuses to dispatch unless the intent records upstream_kind GENUINE_LAB. Every external
 write needs the owner's authorization (exactly ONE BCBCTI submission, which also creates its TAR through the
@@ -96,6 +97,10 @@ def main(argv=None) -> int:
     ap.add_argument("--upstream-collection", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--require-genuine", action="store_true")
+    ap.add_argument("--track-timeout", type=float, default=420.0,
+                    help="seconds of read-only status tracking after the dispatch; must exceed the upstream's "
+                         "reconciliation cycle (genuine BCBCTI Production default 300 s)")
+    ap.add_argument("--track-interval", type=float, default=5.0)
     a = ap.parse_args(argv)
     run = Run(a.base, a.out)
     creds = json.loads(a.credentials.read_text())["tenants"][a.tenant]["principals"]
@@ -158,14 +163,20 @@ def main(argv=None) -> int:
     st, body = run.http("POST", f"/api/v1/bcbcti/submissions/{iid}/dispatch", tok["worker"], {})
     run.record("5b a second dispatch is refused (no resend)", 409, st, st == 409)
     if sub.get("status_id"):
-        for _ in range(10):
+        # BCBCTI updates status and manifest only on its reconciliation pass (Production default: every 5 minutes;
+        # AUTH-05 stopped tracking after about 70 s). Keep tracking, read-only, until the pass or --track-timeout.
+        started, rounds = time.monotonic(), 0
+        while True:
             st, body = run.http("POST", f"/api/v1/bcbcti/submissions/{iid}/status-tracking", tok["worker"], {})
-            sub = body.get("data") or sub
-            if sub.get("state") != "STATUS_PENDING":
+            sub, rounds = body.get("data") or sub, rounds + 1
+            waited = time.monotonic() - started
+            if sub.get("state") != "STATUS_PENDING" or waited >= a.track_timeout:
                 break
-            time.sleep(2)
+            time.sleep(min(a.track_interval, max(0.0, a.track_timeout - waited)))
         run.record("6a status tracked (read-only)", "MANIFEST_PENDING", sub.get("state"),
-                   sub.get("state") == "MANIFEST_PENDING", submission=sub)
+                   sub.get("state") == "MANIFEST_PENDING", submission=sub,
+                   tracking={"rounds": rounds, "seconds": round(time.monotonic() - started, 1),
+                             "timeout_seconds": a.track_timeout})
     st, body = run.http("POST", obj + "/bcbcti-reconciliation", tok["cti"],
                         {"upstream_collection": a.upstream_collection})
     rec = body.get("data") or {}

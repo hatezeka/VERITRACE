@@ -1,0 +1,15 @@
+[PASS] 1a TLP:CLEAR collection created: expected=201 observed=201
+[PASS] 1b source registered: expected=201 observed=201
+[PASS] 2a synthetic indicator received: expected=200 observed=200
+[PASS] 2b custodian activated the version: expected=200 observed=200
+[PASS] 3 prepared with frozen envelope: expected=201 PREPARED observed=201 PREPARED
+[PASS] 4 approved by a distinct custodian: expected=200 QUEUED observed=200 QUEUED None
+[PASS] 5 dispatched exactly once: expected=200 STATUS_PENDING|MANIFEST_PENDING external_writes=1 observed=200 STATUS_PENDING external_writes=1
+[PASS] 5b a second dispatch is refused (no resend): expected=409 observed=409
+[FAIL] 6a status tracked (read-only): expected=MANIFEST_PENDING observed=STATUS_PENDING
+[FAIL] 6b exact version reconciled with the upstream manifest (read-only): expected=INDETERMINATE (M12 pending) observed=MISSING NO_MANIFEST_ENTRY
+{
+  "steps": 10,
+  "failures": 2,
+  "statement": "TEST DOUBLE run: product logic only; not genuine BCBCTI evidence."
+}

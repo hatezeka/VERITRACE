@@ -5,7 +5,11 @@ Serves the TAXII 2.1 shapes recorded from the genuine patched laboratory in docs
 per-object outcome, and ``GET /api/collections/{id}/manifest`` lists accepted versions with the x_bcbcti_*
 extensions. Every response is simulated; the TAR IDs it reports are placeholders and never genuine.
 
-    python lab/bcbcti_double.py --port 18081 [--mode accept|duplicate|reject|timeout]
+    python lab/bcbcti_double.py --port 18081 [--mode accept|duplicate|reject|timeout] [--reconcile-after SECONDS]
+
+``--reconcile-after`` imitates the genuine BCBCTI reconciliation cycle observed in AUTH-05 (11 December 2026): an
+accepted object stays ``pending`` in its status (with a registry receipt id) and is absent from the manifest, which
+is served as ``{}``, until that many seconds after the POST. The genuine Production default is 5 minutes.
 """
 
 from __future__ import annotations
@@ -25,6 +29,15 @@ class WriteDouble:
 
     def __init__(self, port: int = 0):
         self.posts, self.status, self.manifest, self.mode, self.port = [], {}, {}, "accept", port
+        self.reconcile_after, self.deferred = 0.0, []   # (due, status id, final status, collection, entries)
+
+    def _due(self):
+        now = time.monotonic()
+        for item in [x for x in self.deferred if x[0] <= now]:
+            self.deferred.remove(item)
+            _, sid, final, collection, entries = item
+            self.status[sid] = final
+            self.manifest.setdefault(collection, []).extend(entries)
 
     def serve(self):
         d = self
@@ -64,24 +77,35 @@ class WriteDouble:
                            "failures": [{**i, "message": "duplicate object"} for i in items]}
                     d.status[sid] = doc
                     return self._send(202, doc)
-                d.status[sid] = {"id": sid, "status": "complete", "total_count": len(items),
-                                 "success_count": len(items), "failure_count": 0, "pending_count": 0,
-                                 "successes": [{**i, "x_bcbcti_registry_receipt_id": f"rcpt-{sid[:8]}"}
-                                               for i in items], "failures": [], "pendings": []}
-                d.manifest.setdefault(parts[2], []).extend(
-                    {**i, "date_added": i["version"], "x_bcbcti_registry_tar_id": "urn:tar:eip155.31337:0xabc",
-                     "x_bcbcti_registry_receipt_id": f"rcpt-{sid[:8]}", "x_bcbcti_registry_version_id": 1}
-                    for i in items)
+                final = {"id": sid, "status": "complete", "total_count": len(items),
+                         "success_count": len(items), "failure_count": 0, "pending_count": 0,
+                         "successes": [{**i, "x_bcbcti_registry_receipt_id": f"rcpt-{sid[:8]}"}
+                                       for i in items], "failures": [], "pendings": []}
+                entries = [{**i, "date_added": i["version"], "x_bcbcti_registry_tar_id": "urn:tar:eip155.31337:0xabc",
+                            "x_bcbcti_registry_receipt_id": f"rcpt-{sid[:8]}", "x_bcbcti_registry_version_id": 1}
+                           for i in items]
+                if d.reconcile_after > 0:
+                    d.status[sid] = {"id": sid, "status": "pending", "total_count": len(items), "success_count": 0,
+                                     "failure_count": 0, "pending_count": len(items),
+                                     "pendings": [{**i, "x_bcbcti_registry_receipt_id": f"rcpt-{sid[:8]}"}
+                                                  for i in items]}
+                    d.deferred.append((time.monotonic() + d.reconcile_after, sid, final, parts[2], entries))
+                else:
+                    d.status[sid] = final
+                    d.manifest.setdefault(parts[2], []).extend(entries)
                 return self._send(202, {"id": sid, "status": "pending", "total_count": len(items),
                                         "success_count": 0, "failure_count": 0, "pending_count": len(items),
                                         "pendings": items})
 
             def do_GET(self):  # noqa: N802
                 parts = urlsplit(self.path).path.strip("/").split("/")
+                d._due()
                 if parts[:2] == ["api", "status"] and len(parts) == 3 and parts[2] in d.status:
                     return self._send(200, d.status[parts[2]])
                 if parts[:2] == ["api", "collections"] and len(parts) == 4 and parts[3] == "manifest":
-                    return self._send(200, {"more": False, "objects": d.manifest.get(parts[2], [])})
+                    if not d.manifest.get(parts[2]):
+                        return self._send(200, {})          # the genuine empty manifest of AUTH-05
+                    return self._send(200, {"more": False, "objects": d.manifest[parts[2]]})
                 return self._send(404)
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", self.port), H)
@@ -95,8 +119,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="BCBCTI TEST DOUBLE (not genuine BCBCTI)")
     ap.add_argument("--port", type=int, default=18081)
     ap.add_argument("--mode", choices=("accept", "duplicate", "reject", "timeout"), default="accept")
+    ap.add_argument("--reconcile-after", type=float, default=0.0,
+                    help="seconds an accepted object stays pending and out of the manifest (genuine default 300)")
     a = ap.parse_args()
     d = WriteDouble(port=a.port)
-    d.mode = a.mode
+    d.mode, d.reconcile_after = a.mode, a.reconcile_after
     print(json.dumps({"TEST_DOUBLE": "NOT-GENUINE-BCBCTI", "base_url": d.serve()}), flush=True)
     threading.Event().wait()
