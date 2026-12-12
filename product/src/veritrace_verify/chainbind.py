@@ -25,6 +25,43 @@ class ChainUnavailable(RuntimeError):
     pass
 
 
+# Public nodes cap eth_getLogs by block range: the Etherlink nodes answer -32062 "Block range is too large" above
+# 500 blocks (AUTH-04, Etherlink Shadownet, 12 December 2026, head 7,800,786). A query from block 0 can never succeed
+# there, so the Updated logs of one TAR contract are read backwards from the head in windows of at most LOG_SPAN
+# blocks, down to the window that holds the contract's creation event (Updated index 0): a contract has no logs
+# before it exists. LOG_MAX_QUERIES bounds the scan; reaching it is INDETERMINATE, never an absence.
+LOG_SPAN = 500
+LOG_MAX_QUERIES = 2000
+
+
+class LogScanBound(RuntimeError):
+    pass
+
+
+def _updated_logs(call: Callable, address: str, head: int, span: int = LOG_SPAN,
+                  max_queries: int = LOG_MAX_QUERIES) -> list:
+    logs, seen, hi, queries = [], set(), head, 0
+    while hi >= 0:
+        if queries == max_queries:
+            raise LogScanBound(f"no creation event within {queries} windows of {span} blocks below {head}")
+        lo, queries = max(0, hi - span + 1), queries + 1
+        batch = call("eth_getLogs", [{"address": address, "topics": [UPDATED], "fromBlock": hex(lo),
+                                      "toBlock": hex(hi)}]) or []
+        created = False
+        for lg in batch:
+            key = ((lg.get("transactionHash") or "").lower(), (lg.get("blockHash") or "").lower(), lg.get("logIndex"))
+            if key not in seen:
+                seen.add(key)
+                logs.append(lg)
+            topics = lg.get("topics") or []
+            if (lg.get("address") or "").lower() == address and len(topics) > 1 and _int(topics[1]) == 0:
+                created = True
+        if created:
+            break
+        hi = lo - 1
+    return sorted(logs, key=lambda lg: (_int(lg.get("blockNumber")) or 0, _int(lg.get("logIndex")) or 0))
+
+
 def _int(v):
     try:
         return int(v, 16)
@@ -64,8 +101,10 @@ def derive(call: Callable, net: dict, address: str, commitment: str) -> tuple[st
         if not code or obs["code_sha256"] != net["expected_code_sha256"].lower():
             return "INVALID", "WRONG_CONTRACT", obs
         obs["stage"] = "event"
-        logs = call("eth_getLogs", [{"address": address, "topics": [UPDATED], "fromBlock": "0x0",
-                                     "toBlock": hex(head)}]) or []
+        try:
+            logs = _updated_logs(call, address, head)
+        except LogScanBound as e:
+            return "INDETERMINATE", "LOG_SCAN_BOUND_REACHED", dict(obs, error=str(e)[:200])
         want = "0x" + commitment
         if any((lg.get("address") or "").lower() != address or (lg.get("topics") or [""])[0].lower() != UPDATED
                for lg in logs):

@@ -1,0 +1,90 @@
+FFFF.                                                                    [100%]
+=================================== FAILURES ===================================
+________________ test_gateway_binds_a_tar_created_above_the_cap ________________
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '1e09f6e9-b035-43f9-982b-86192d1315cb', 'orgadmin': '5c7d51e9-7485-47d1-b9f8-7ea70a75df8b', ...}}, ...}
+services = <veritrace.api.Services object at 0x7f119a49bb60>
+capped = <registry_double.RegistryDouble object at 0x7f119c8e4980>
+
+    def test_gateway_binds_a_tar_created_above_the_cap(lab_env, services, capped):
+        c, eid, iid = commit(services)
+        d = intent_state(services, c, iid)
+>       assert (d["state"], d.get("reason")) == ("VERIFIED", "VERIFIED_AGAINST_TEST_DOUBLE_SIMULATED"), \
+            (d["state"], d.get("reason"))
+E       AssertionError: ('SUBMITTED', 'BLOCKCHAIN_UNAVAILABLE')
+E       assert ('SUBMITTED',..._UNAVAILABLE') == ('VERIFIED', ...LE_SIMULATED')
+E         
+E         At index 0 diff: 'SUBMITTED' != 'VERIFIED'
+E         Use -v to get more diff
+
+tests/test_log_range_cap.py:39: AssertionError
+______ test_verifier_binds_a_tar_created_above_the_cap_after_more_blocks _______
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '1e09f6e9-b035-43f9-982b-86192d1315cb', 'orgadmin': '5c7d51e9-7485-47d1-b9f8-7ea70a75df8b', ...}}, ...}
+services = <veritrace.api.Services object at 0x7f119a326210>
+capped = <registry_double.RegistryDouble object at 0x7f119c8e4980>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-238/test_verifier_binds_a_tar_crea0')
+
+    def test_verifier_binds_a_tar_created_above_the_cap_after_more_blocks(lab_env, services, capped, tmp_path):
+        c, eid, iid = commit(services)
+        drain(services)
+        pkg = services.packages.create(c, eid, correlation_id="t")
+        services.packages.approve(login(services, "t-alpha", "orgadmin"), pkg["package_id"], correlation_id="t")
+        data, _ = services.packages.download(c, pkg["package_id"], correlation_id="t")
+        path = tmp_path / "capped.zip"
+        path.write_bytes(data)
+        capped.advance(CAP * 3)                # the recipient verifies later: the creation is several windows down
+        code, rep = run_verifier(path, trust_doc(lab_env, capped), tmp_path, "--profile", "simulated-anchor")
+        ck = checks(rep)
+>       assert (code, rep["disposition"]) == (4, "VERIFIED_SIMULATED"), [v for v in ck.items() if v[1][0] != "VALID"]
+E       AssertionError: [('chain_predecessor_history', ('NOT_APPLICABLE', 'MATCH')), ('commitment_1_evidence_manifest_event_binding', ('UNAVAI...MISSING', 'MISSING_EVIDENCE')), ('commitment_1_evidence_manifest_profile_reference', ('NOT_APPLICABLE', 'MATCH')), ...]
+E       assert (2, 'INCONCLUSIVE') == (4, 'VERIFIED_SIMULATED')
+E         
+E         At index 0 diff: 2 != 4
+E         Use -v to get more diff
+
+tests/test_log_range_cap.py:56: AssertionError
+____________ test_verifier_scan_bound_is_indeterminate_not_missing _____________
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '1e09f6e9-b035-43f9-982b-86192d1315cb', 'orgadmin': '5c7d51e9-7485-47d1-b9f8-7ea70a75df8b', ...}}, ...}
+services = <veritrace.api.Services object at 0x7f119a3279d0>
+capped = <registry_double.RegistryDouble object at 0x7f119c8e4980>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-238/test_verifier_scan_bound_is_in0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f119a449480>
+
+    def test_verifier_scan_bound_is_indeterminate_not_missing(lab_env, services, capped, tmp_path, monkeypatch):
+        from veritrace_verify import chainbind
+    
+        calls = []
+    
+        def call(method, params):
+            calls.append(method)
+            if method == "eth_getLogs":
+                return []                       # no event in any window: the bound must stop the scan
+            raise AssertionError(method)
+    
+>       with pytest.raises(chainbind.LogScanBound):
+                           ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'veritrace_verify.chainbind' has no attribute 'LogScanBound'
+
+tests/test_log_range_cap.py:71: AttributeError
+______________ test_gateway_scan_bound_is_unavailable_not_missing ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f119a44b6f0>
+
+    def test_gateway_scan_bound_is_unavailable_not_missing(monkeypatch):
+        from veritrace.registry import transport
+    
+        rpc = transport.Rpc("http://127.0.0.1:9")
+        seen = []
+        monkeypatch.setattr(rpc, "call", lambda m, p: seen.append(p[0]) or [])
+>       monkeypatch.setattr(rpc, "LOG_MAX_QUERIES", 4)
+E       AttributeError: <veritrace.registry.transport.Rpc object at 0x7f119a2ccf50> has no attribute 'LOG_MAX_QUERIES'
+
+tests/test_log_range_cap.py:82: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_log_range_cap.py::test_gateway_binds_a_tar_created_above_the_cap
+FAILED tests/test_log_range_cap.py::test_verifier_binds_a_tar_created_above_the_cap_after_more_blocks
+FAILED tests/test_log_range_cap.py::test_verifier_scan_bound_is_indeterminate_not_missing
+FAILED tests/test_log_range_cap.py::test_gateway_scan_bound_is_unavailable_not_missing
+4 failed, 1 passed in 4.19s
