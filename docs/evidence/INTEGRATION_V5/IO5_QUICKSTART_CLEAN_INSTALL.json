@@ -1,0 +1,90 @@
+{
+  "branch": "local/io5",
+  "bundle": {
+    "bytes": 26073989,
+    "refs": [
+      "refs/heads/local/io5"
+    ],
+    "sha256": "d97b8ae47f6afb07ee0ab43f1b37817b24efeeae2b1e59c5b8abae490c88a630"
+  },
+  "campaign": "VSCODE.INTEGRATION_V5",
+  "candidateCommit": "977323389c7cadf07d1385c05e4f1d05eb5eb1fe",
+  "command": "sudo product/scripts/reviewer-quickstart.sh --with-tests",
+  "completedUtc": "2026-12-12T12:18:51.062931+00:00",
+  "exitCode": 0,
+  "files": {
+    "clone.txt": "",
+    "console.txt": "\n== Creating product/.venv with Python 3.12.3\n\n== Installing the hash-locked dependencies (wheels only)\n\n== Python: Python 3.12.3\n\n== Starting the isolated laboratory with the labelled Registry TEST DOUBLE (LAB_DIR=<RUN>/tmp/tmp.otK2mpR0oX)\n\n== Running the 42-step workflow (includes tamper -> FAILED and chain unavailable -> INCONCLUSIVE)\n\n== Running the product regression suite against the laboratory\n\n== Verifier outputs of the workflow\n  verify_original_simulated    disposition=VERIFIED_SIMULATED exit_code=4\n  verify_tampered_evidence     disposition=FAILED exit_code=1\n  verify_rpc_unavailable       disposition=INCONCLUSIVE exit_code=2\n  (VERIFIED_SIMULATED: every check passed against the TEST DOUBLE; one changed byte gives FAILED;\n   an unreachable chain gives INCONCLUSIVE)\n\nREVIEWER QUICKSTART SUMMARY\n  workflow steps:   42   failures: 0   (expected 42 and 0)\n  regression suite: 740 passed, 3 skipped in 260.86s (0:04:20)\n  upstream:         labelled Registry TEST DOUBLE (genuine_compellio: false), synthetic data, 127.0.0.1 only\n  outputs:          <RUN>/tmp/tmp.otK2mpR0oX/e2e (package, manifest, verifier reports)\nREVIEWER QUICKSTART: PASSED\n",
+    "e2e-console.txt": "[PASS] 1 application ready: expected=200 observed=200\n[PASS] 2a unauthenticated product API refused: expected=401 observed=401\n[PASS] login lab-alpha/forensic: expected=200 observed=200\n[PASS] login lab-alpha/custodian: expected=200 observed=200\n[PASS] login lab-alpha/orgadmin: expected=200 observed=200\n[PASS] login lab-alpha/auditor: expected=200 observed=200\n[PASS] login lab-bravo/custodian: expected=200 observed=200\n[PASS] 3 submit unknown synthetic evidence: expected=201 observed=201\n[PASS] 3b custodian lacks CAP-06-01 submit: expected=403 observed=403\n[PASS] 4-5 persisted, sealed, chained: expected=PUBLISHED observed=PUBLISHED\n[PASS] 4b exact bytes retrievable: expected=f57cfd25c4ddd03c35589d1cbb27edb0d1c6e0982a415c02a685599bd25ff9ff observed=f57cfd25c4ddd03c35589d1cbb27edb0d1c6e0982a415c02a685599bd25ff9ff\n[PASS] 6 commitment requested through gateway: expected=202 observed=202\n[PASS] 7 commitment independently verified on chain [TEST DOUBLE]: expected=VERIFIED observed=VERIFIED\n[PASS] 7b assurance dimensions reported separately [TEST DOUBLE]: expected=local VALID, signature VALID, external SIMULATED, final SIMULATED observed={'local_evidence_integrity': 'VALID', 'signature_validity': 'VALID', 'registry_submission': 'SIMULATED', 'registry_receipt': 'SIMULATED', 'event_binding': 'SIMULATED', 'network_identity': 'SIMULATED', 'confirmation': 'SIMULATED', 'final_disposition': 'SIMULATED'}\n[PASS] 7c receipt, event and confirmation evidence recorded: expected=MEC04_V1/SUCCESS/index 0/confirmed observed=MEC04_V1/SUCCESS/index 0/CONFIRMED_LAB_POLICY\n[PASS] 8 durable record retrieved: expected=SIMULATED_COMMITMENT_TEST_DOUBLE observed=SIMULATED_COMMITMENT_TEST_DOUBLE\n[PASS] T1 other tenant cannot see evidence: expected=404 observed=404\n[PASS] T2 other tenant cannot see intent: expected=404 observed=404\n[PASS] 9a package prepared: expected=201 observed=201\n[PASS] 9b download refused before approval: expected=409 observed=409\n[PASS] 9c requester cannot approve (CAP-23-02 approve not granted): expected=404 observed=404\n[PASS] 9d distinct organization administrator approves: expected=200 observed=200\n[PASS] 9e package released: expected=200 observed=200\n[PASS] 9f package v1 carries producer chain evidence (re-derived, not trusted, by the verifier): expected=v1 + 2 chain-evidence files observed=veritrace-lab.verification-package/v1 + 2\n[PASS] 10a [TEST DOUBLE] default profile cannot claim genuine anchoring: expected=INCONCLUSIVE/2 observed=INCONCLUSIVE/2\n[PASS] 10b [TEST DOUBLE] simulated-anchor profile: expected=VERIFIED_SIMULATED/4 observed=VERIFIED_SIMULATED/4\n[PASS] 10c [TEST DOUBLE] network falsely declared GENUINE is rejected: expected=FAILED/1 observed=FAILED/1\n[PASS] 11 verification outcome available to frontend: expected=VERIFIED_SIMULATED observed=VERIFIED_SIMULATED\n[PASS] 12a modified evidence rejected: expected=FAILED/1 observed=FAILED/1\n[PASS] 12b modified evidence with consistent length rejected: expected=FAILED/1 observed=FAILED/1\n[PASS] 12c unknown signer is UNTRUSTED not VERIFIED: expected=FAILED/1 observed=FAILED/1\n[PASS] 12d path traversal package rejected before extraction: expected=FAILED/1 observed=FAILED/1\n[PASS] 12e trust scoped to another tenant cannot authorize this tenant's signer: expected=FAILED/1 observed=FAILED/1\n[PASS] 12f trust without tenant scope authorizes no signer: expected=INCONCLUSIVE/2 observed=INCONCLUSIVE/2\n[PASS] 13a chain unavailable -> INCONCLUSIVE: expected=INCONCLUSIVE/2 observed=INCONCLUSIVE/2\n[PASS] 13b [TEST DOUBLE] Registry 201 without chain commitment is never VERIFIED: expected=AMBIGUOUS|MANUAL_REVIEW observed=AMBIGUOUS\n[PASS] 13c [TEST DOUBLE] reverted receipt is never VERIFIED: expected=INVALID (TRANSACTION_REVERTED\u2026) observed=INVALID (TRANSACTION_REVERTED)\n[PASS] 13d [TEST DOUBLE] missing receipt is never VERIFIED: expected=MANUAL_REVIEW (RECEIPT_UNAVAILABLE\u2026) observed=MANUAL_REVIEW (RECEIPT_UNAVAILABLE)\n[PASS] 13e [TEST DOUBLE] event for another version index is never VERIFIED: expected=INVALID (WRONG_VERSION\u2026) observed=INVALID (WRONG_VERSION)\n[PASS] 13f [TEST DOUBLE] contradictory Registry receipt route is never VERIFIED: expected=INVALID (REGISTRY_MISMATCH\u2026) observed=INVALID (REGISTRY_MISMATCH)\n[PASS] 13g [TEST DOUBLE] quoted raw bytes are an exact-byte mismatch (historical INVALID reproduced): expected=INVALID (REGISTRY_MISMATCH) observed=INVALID (REGISTRY_MISMATCH)\n[PASS] 13h [TEST DOUBLE] read-only requalification: new record, original INVALID retained, zero writes: expected=404/201 REQUALIFIED_SIMULATED INVALID genuine=False writes=0 observed=404/201 REQUALIFIED_SIMULATED INVALID genuine=False writes=0\n{\n  \"steps\": 42,\n  \"failures\": 0,\n  \"registry_upstream\": \"UP_TEST_DOUBLE\",\n  \"genuine_compellio\": false,\n  \"evidence_id\": \"c4ce386a-96e2-4f8f-ab12-567bd9ca3746\",\n  \"intent_id\": \"f2e02698-22dc-40a7-932d-302ced029951\",\n  \"package_id\": \"b8819c5e-91d2-42c8-947d-c4af76c1552c\",\n  \"statement\": \"TEST DOUBLE run: demonstrates product logic only; not genuine Compellio evidence.\"\n}\n",
+    "e2e-summary.json": "{\n  \"steps\": 42,\n  \"failures\": 0,\n  \"registry_upstream\": \"UP_TEST_DOUBLE\",\n  \"genuine_compellio\": false,\n  \"evidence_id\": \"c4ce386a-96e2-4f8f-ab12-567bd9ca3746\",\n  \"intent_id\": \"f2e02698-22dc-40a7-932d-302ced029951\",\n  \"package_id\": \"b8819c5e-91d2-42c8-947d-c4af76c1552c\",\n  \"statement\": \"TEST DOUBLE run: demonstrates product logic only; not genuine Compellio evidence.\"\n}",
+    "egress.txt": "151.101.128.223:443 python\n151.101.64.223:443 python\n",
+    "environment.txt": "git=git version 2.43.0\npython3.12=Python 3.12.3\npostgres=postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)\nsudo=/usr/bin/sudo\nuname=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64\nos=Ubuntu 24.04.5 LTS\n",
+    "pytest-tail.txt": "........................................................................ [  9%]\n........................................................................ [ 19%]\n.................................................ss............s........ [ 29%]\n........................................................................ [ 38%]\n........................................................................ [ 48%]\n........................................................................ [ 58%]\n........................................................................ [ 67%]\n........................................................................ [ 77%]\n........................................................................ [ 87%]\n........................................................................ [ 96%]\n.......................                                                  [100%]\n740 passed, 3 skipped in 260.86s (0:04:20)\n",
+    "result.txt": "head=977323389c7cadf07d1385c05e4f1d05eb5eb1fe\ndirty=0\nrc=0\nelapsed=315\nhow=sudo product/scripts/reviewer-quickstart.sh --with-tests\nleftoverListeners=\npipFreezeLines=19\nvenvPython=Python 3.12.3\nhome=<HOME>\nrunDir=<RUN>\n"
+  },
+  "genuineOperations": 0,
+  "harnessDigests": {
+    "F04_02_SOURCE_INTAKE.json": "6f84dee42f18ea8a4fe67650e450f33f17b2436b63fe004139ee914c5e010ef6",
+    "MEC06_SOURCE_INTAKE.json": "b6e2757e4586f0528cf517a973cb605d358744d7b38439a0d0e6176d251bf544",
+    "SOC_REFERENCE_TEST_INTAKE.json": "6c0510c6eef365dd2625e02ab5c2391ba1f6528dc62b73a127c342ab1aefd376",
+    "codex_backend_qa.reference.py": "d42b81bbe739330bc8869d3aa20ab27ca8380c0be764b1818c035b51e2f5ab4c",
+    "publish_evidence.py": "6f0fc472ec796d8fdd3d6c1b98246ebfaabb01f7a711bf6d903988a4870cf864",
+    "publish_evidence.v1.py.bak": "58088d2e086e4ed046d793d42a0ed06b28f0141e0a3a48444d20a7b52b47e534",
+    "publish_evidence.wp9.py.bak": "6d5bb1161ec8b86ccfb80d5e331abfdb2f2f42cd4e4a4a29364d7c374e8fa492",
+    "run_fixture.py": "4f126b1f89601b9428dea51646da31bf9a239128e41390b114f83292a2ba92be",
+    "vscode_run.chain1.py.bak": "dea1e00c234085caa0210e2ec490d2ee424d6f3f43732a9b46016833df11a155",
+    "vscode_run.chain2.py.bak": "959f54e73728cb816559dea19e99f049bc2189f0eef39070288224df2713590f",
+    "vscode_run.io4.py.bak": "2f3d0df74d34bdb8de99e25df19306549c5c7fff1309f6b7269a7695da884439",
+    "vscode_run.py": "9b7178e2f31b1971a44841de7fe946698dd19af3ba5821241b346dcbc454d0db",
+    "vscode_run.wp7.py.bak": "22b5ee09d0ec4bf8e7a8afcbcc223465f624d716b6e20c2599bd2f953649e6d7"
+  },
+  "label": "IO5_QUICKSTART_CLEAN_INSTALL",
+  "memoryWaitSeconds": 0,
+  "passedLine": true,
+  "productTree": "c7abf8c3a03fa63374d283c0a229e90ad6d77201",
+  "resourcesAfter": {
+    "availablePhysicalBytes": 12617216000,
+    "diskCFreeBytes": 41684512768
+  },
+  "resourcesAfterStartup": {
+    "availablePhysicalBytes": 12708540416,
+    "diskCFreeBytes": 41682980864
+  },
+  "resourcesBefore": {
+    "availablePhysicalBytes": 12744286208,
+    "diskCFreeBytes": 41683492864
+  },
+  "result": {
+    "dirty": "0",
+    "elapsed": "315",
+    "head": "977323389c7cadf07d1385c05e4f1d05eb5eb1fe",
+    "home": "<HOME>",
+    "how": "sudo product/scripts/reviewer-quickstart.sh --with-tests",
+    "leftoverListeners": "",
+    "pipFreezeLines": "19",
+    "rc": "0",
+    "runDir": "<RUN>",
+    "venvPython": "Python 3.12.3"
+  },
+  "sanitization": "tmpfs HOME -> <HOME>, tmpfs run directory -> <RUN>",
+  "scope": "OUTBOUND_VARIANT_PYPI_ONLY_LOOPBACK_TEST_DOUBLE_LAB",
+  "startedUtc": "2026-12-12T12:13:28.487032+00:00",
+  "status": "PASS",
+  "suite": "reviewer-quickstart-clean-install",
+  "toolDigests": {
+    "io5_quickstart.py": "46d5a236a28ac0b6616157aa1486813f389009feea3de82ab674deb1e37e3032",
+    "outbound.py": "4939b08bb57a24cbff765074e01dac686db99c52d5e972d653167637f9b9df4e"
+  },
+  "wslAfter": [
+    "NAME STATE VERSION",
+    "* docker-desktop Stopped 2",
+    "VERITRACE-LAB Stopped 2",
+    "VERITRACE-MEC06-TEST Stopped 2"
+  ],
+  "wslBefore": [
+    "NAME STATE VERSION",
+    "* docker-desktop Stopped 2",
+    "VERITRACE-LAB Stopped 2",
+    "VERITRACE-MEC06-TEST Stopped 2"
+  ]
+}
