@@ -1,6 +1,7 @@
 # INTEGRATION_OPTIONAL: VS Code regression of the `cloud/optional-completion` merge
 
 Third run set (`IO3_*`): the regression of the v3 candidate, see [IO3](#io3-the-v3-candidate-a186498) below.
+Fourth run set (`IO4_*`): the regression of the v4 candidate, see [IO4](#io4-the-v4-candidate-45ffd95) below.
 
 This folder holds the VS Code re-verification of the local integration merge of `cloud/optional-completion`. It
 covers the TAR Profiles, the public-testnet path and the BCBCTI product submission. It records both candidates,
@@ -190,6 +191,92 @@ The backend count rises from 717 (`IO2_*`) by 6 record tests (`a095912`; 723) an
 (`3da9309`; 729). Nothing was deselected. All three records have `genuineOperations: 0` and
 `externalOperations: 0`.
 
+## IO4: the v4 candidate `45ffd95`
+
+`45ffd95` is the local integration head after four `--no-ff` merges into `f06cf3f`, in this order:
+- `5a0e076` merges `56327a3` (`cloud/bounded-getlogs`): bounded `eth_getLogs` scans in the gateway
+  (`src/veritrace/registry/transport.py`) and the independent verifier (`src/veritrace_verify/chainbind.py`),
+  `--log-range-cap` and `--premine` for `lab/registry_double.py`, and `tests/test_log_range_cap.py`;
+- `d86c9ef` merges `9d1f815` (`cloud/bcbcti-reconcile-wait`): `--track-timeout` (default 420 s) in
+  `scripts/bcbcti_submission_run.py`, `INDETERMINATE` / `UPSTREAM_SUBMISSION_PENDING` in
+  `src/veritrace/bcbcti_observation.py`, `--reconcile-after` for `lab/bcbcti_double.py`, and the frontend pin of
+  `bcbcti_observation.py`;
+- `ff6318d` merges `e4a49a8` (`cloud/video-kit`): end-card contact; scene 4 shows every record and labels PARTIAL;
+- `45ffd95` merges `22c2e11` (`cloud/owner-fields`): report owner fields and `docs/competition/ORGANIZER_NOTICES.md`.
+
+No merge had a conflict, and no migration changed. The product tree is `7f7398a`. Against `f06cf3f`, `product/`
+differs in 11 files:
+- the frontend incidents manifest;
+- `lab/bcbcti_double.py`, `lab/registry_double.py`;
+- `scripts/bcbcti_submission_run.py`, `scripts/video_demo.py`;
+- `src/veritrace/bcbcti_observation.py`, `src/veritrace/registry/transport.py`, `src/veritrace_verify/chainbind.py`;
+- `tests/test_bcbcti_submission.py`, `tests/test_log_range_cap.py` (new), `tests/test_video_demo.py`.
+
+A frontend pin changed, so the frontend gates were rerun.
+
+The runs used the same harness (`harness/vscode_run.py`, `2f3d0df7`) and fixture as `IO3_*`, in the order of
+`harness/chain8_io4.sh`. Each fixture run starts a fresh PostgreSQL cluster, so the cluster role
+`vt_ml_qualification_worker`, which `test_durable_ai_execution.py` leaves behind, cannot affect the second vault
+profile. The two rehearsals use `harness/io4_rehearsals.py` in the same network-isolated fixture
+(`unshare --net`, loopback only), with TEST DOUBLEs only.
+
+| Check | Expected | `IO4_*` on `45ffd95` |
+|---|---|---|
+| Backend, plain vault (`IO4_BACKEND_DEFAULT`) | 737/737 | 737/737 |
+| Backend, `VT_TEST_VAULT_ENCRYPTION=1` (`IO4_BACKEND_ENCRYPTED`) | 737/737 | 737/737 |
+| e2e `lab-up.sh fresh --double` (`IO4_E2E_BUNDLED_DOUBLE`) | 42/0 | 42 steps, 0 failures |
+| e2e `--tar-profile` (`IO4_E2E_TAR_PROFILE`) | 46/0 | 46 steps, 0 failures |
+| BCBCTI TEST DOUBLE (`IO4_BCBCTI_DOUBLE`) | 10/0 | 10 steps, 0 failures (plus the e2e, 42/0) |
+| Testnet helper (`IO4_TESTNET_HELPER`) | 6/6 | 6/6 |
+| Frontend (`IO4_FRONTEND`) | all gates | ESLint: 208 files, 0 errors, 0 warnings. Build: exit 0. Vitest: 663/663. Playwright incidents: 4/4. Playwright standard: 461 passed, 279 skipped, 0 unexpected, 0 flaky. |
+| Capped simulated Shadownet (`IO4_REHEARSAL_CAPPED_SHADOWNET`) | 39/0, 5d VERIFIED | 39 steps, 0 failures; 5d `VERIFIED`; 7 `VERIFIED` |
+| Delayed BCBCTI double (`IO4_REHEARSAL_BCBCTI_DELAYED`) | 10/0, 6a after about 300 s | 10 steps, 0 failures. 6a `MANIFEST_PENDING` after 32 rounds, 300.0 s. 6b `INDETERMINATE` / `OBSERVED_PENDING_M12_REGISTRY_AND_CHAIN_VERIFICATION`. |
+
+The backend count rises from 729 (`IO3_*`) to 737:
+- 5 tests in `tests/test_log_range_cap.py` (734);
+- 2 BCBCTI tests (736);
+- 1 presenter test (737).
+
+All five `test_log_range_cap` tests pass in both profiles. Nothing was deselected. Every record has
+`genuineOperations: 0` and `externalOperations: 0`. The frontend counts equal those of `IO2_FRONTEND_R2`.
+
+**Capped simulated Shadownet.**
+- **Steps.**
+  1. `lab/registry_double.py --chain-id 127823 --block-interval 1 --log-range-cap 500 --premine 1200` runs as the
+     external upstream.
+  2. `lab-up.sh fresh --registry … --rpc … --testnet --single-tar`.
+  3. `e2e_workflow.py --tar-profile`.
+
+  `lab-up.sh` labels the network "Etherlink Shadownet … [PUBLIC_TESTNET_DEPTH, min 3]" and the upstream
+  "TEST_DOUBLE".
+- **What it shows.** No query from block 0 is sent, and a node that refuses ranges wider than 500 blocks is served.
+  Both TARs are created near the head (about block 1,200). Each binding therefore finds the contract's creation
+  event in the first window, `[head-499, head]`: one bounded `eth_getLogs` call per binding.
+- **What it does not show.** The multi-window path, where the creation event lies several windows below the head.
+  `tests/test_log_range_cap.py::test_verifier_binds_a_tar_created_above_the_cap_after_more_blocks` covers that path:
+  the head advances by 3 × 500 blocks after the creation. The test passes in both `IO4_BACKEND_*` records.
+- **Cap probe.** After the procedure, the tool queries the double directly. Two defects in the probe itself meant it
+  took three runs. The product results were the same in all three: 39/0, with 5d and 7 `VERIFIED`.
+  - `IO4_REHEARSAL_CAPPED_SHADOWNET` (tool `be736995`, `harness/history/io4_rehearsals.r1.py`): the probe sent
+    `toBlock: "latest"`, which the double does not parse. It shows nothing about the cap.
+  - `IO4_REHEARSAL_CAPPED_SHADOWNET_R2` (tool `4b5311c6`, `harness/history/io4_rehearsals.r2.py`): explicit block
+    numbers, but no `address` in the filter. The double dropped the connection on the second query, and the
+    probe's output was lost (`capProbe: null`).
+  - `IO4_REHEARSAL_CAPPED_SHADOWNET_R3` (tool `4b006307`, `harness/io4_rehearsals.py`): the manifest TAR's address,
+    with each query recorded on its own. The head was at block 1,212.
+    - Range `0x0`–`0x4bc`: refused with `-32062 Block range is too large`.
+    - Range `0x2c9`–`0x4bc` (500 blocks): accepted. It returns the TAR's creation event at block 1,204.
+
+  R2 and R3 were run by hand after `chain8_io4.sh`; they are not in the run list.
+
+**Delayed BCBCTI double.**
+- `lab/bcbcti_double.py --port 18081 --reconcile-after 300` keeps an accepted object pending, and the manifest `{}`,
+  for 300 s. The genuine BCBCTI Production instance did the same in AUTH-05.
+- The driver (`bcbcti_submission_run.py`, default `--track-timeout 420`) tracks read-only, every 5 s, until the
+  status leaves `STATUS_PENDING`.
+- The fixture measured 300 s from the driver's start to its return.
+- There was exactly one dispatch. The second was refused (409).
+
 ## Differences from the Cloud evidence (`../CLOUD_OPTIONAL/REGRESSION/README.md`)
 
 1. **Candidate.**
@@ -218,15 +305,33 @@ The backend count rises from 717 (`IO2_*`) by 6 record tests (`a095912`; 723) an
 7. **Environment.** Cloud ran in its own workspace. VS Code ran in the network-isolated WSL fixture (backend, e2e,
    F04, BCBCTI and testnet helper) and on the Windows host (frontend).
 
+### IO4 against the Cloud evidence
+
+Compared with `../CLOUD_OPTIONAL/BOUNDED_GETLOGS/README.md` and `../CLOUD_OPTIONAL/BCBCTI_RECONCILE_WAIT/README.md`:
+
+| Check | Cloud | VS Code `IO4_*` |
+|---|---|---|
+| Backend, each vault profile | 734 (bounded scans only) and 731 (reconcile wait only). 736 on Cloud's scratch merge, before the scene-4 commit. | 737/737 on the four-branch merge (736 + 1 presenter test) |
+| Simulated Shadownet, cap 500, `--tar-profile` | 39/0 | 39/0, 5d `VERIFIED` (three runs) |
+| Bundled double, `--registry-control` | 42/0 | 42/0 |
+| Driver, 300 s upstream cycle | 10/0; 6a after 32 rounds, 300 s | 10/0; 6a after 32 rounds, 300.0 s |
+| Frontend pins | 12 of 12 match (Cloud's digest check) | Vitest 663/663, which includes the pin assertion of `inventory.test.ts`; Playwright also run |
+
+Every count that both sides ran is identical.
+- **Cluster role.** Cloud had to drop the leftover cluster role between its two backend runs. The VS Code fixture
+  starts a fresh cluster for each run, so it needed no such step.
+- **Frontend.** Cloud ran no Vitest or Playwright for these branches. VS Code ran both.
+
 ## Files
 
 | Path | Content |
 |---|---|
-| `IO_*.json`, `IO2_*.json`, `IO3_*.json` | Fixture records, copied byte-for-byte. Each names its candidate, product tree, inputs and harness digests, and holds every case result. |
-| `IO_FRONTEND/`, `IO2_FRONTEND/`, `IO2_FRONTEND_R2/` | Frontend gate outputs: `environment.txt`, `steps.txt`, the ESLint, Vitest and Playwright JSON reports, `build.log`, and `frontend-summary.json`. Host home prefix replaced; see each `SANITIZATION.json`. |
+| `IO_*.json`, `IO2_*.json`, `IO3_*.json`, `IO4_*.json` | Fixture records, copied byte-for-byte. Each names its candidate, product tree, inputs and harness digests, and holds every case result. |
+| `IO_FRONTEND/`, `IO2_FRONTEND/`, `IO2_FRONTEND_R2/`, `IO4_FRONTEND/` | Frontend gate outputs: `environment.txt`, `steps.txt`, the ESLint, Vitest and Playwright JSON reports, `build.log`, and `frontend-summary.json`. Host home prefix replaced; see each `SANITIZATION.json`. |
 | `IO2_FRONTEND_playwright-test-results/` | Playwright's `error-context.md` and `.last-run.json` (saved as `last-run.json`) for the failed `IO2_FRONTEND` test |
 | `harness/vscode_run.py` | Fixture harness, `2f3d0df7` (the previous version is `../VSCODE/HARNESS/vscode_run.py`, `22b5ee09`) |
 | `harness/publish_evidence.py` | Publisher, `6f0fc472`. It adds `--out-rel` to `6d5bb116` (`../VSCODE/HARNESS/publish_evidence.py`), which the records list in `harnessDigests`. |
-| `harness/chain6_optional.sh`, `harness/history/chain6_optional.r1.sh`, `harness/chain7_io3.sh` | Run lists, with the host home prefix replaced; see `harness/SANITIZATION.json` |
+| `harness/chain6_optional.sh`, `harness/history/chain6_optional.r1.sh`, `harness/chain7_io3.sh`, `harness/chain8_io4.sh` | Run lists, with the host home prefix replaced; see `harness/SANITIZATION.json` |
+| `harness/io4_rehearsals.py`, `harness/history/io4_rehearsals.r1.py`, `harness/history/io4_rehearsals.r2.py` | IO4 rehearsal tool, `4b006307` (used by `_R3`), and its earlier versions `be736995` (the chain's two rehearsals) and `4b5311c6` (`_R2`). They hold no host paths. |
 | `SUMMARY.json` | Per-record summary derived from the records |
 | `SHA256SUMS` | SHA-256 of every file in this folder |
