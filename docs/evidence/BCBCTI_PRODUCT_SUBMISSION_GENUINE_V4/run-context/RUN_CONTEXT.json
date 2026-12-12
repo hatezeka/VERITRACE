@@ -1,0 +1,215 @@
+{
+  "schema": "veritrace.vscode.auth06-run-context/1",
+  "statement": "Genuine result, 10 steps, 0 failures. Genuine BCBCTI (pinned image, option (b), ReconciliationFrequency 00:00:05) accepted one VERITRACE CAP-17-01 submission (HTTP 202, external_writes=1; a second dispatch was refused with 409); the local chain shows exactly 1 contract creation; status tracking reached MANIFEST_PENDING and BCBCTI's manifest lists the exact version with its TAR ID. The binding is INDETERMINATE (OBSERVED_PENDING_M12_REGISTRY_AND_CHAIN_VERIFICATION): the TAR is not yet verified.",
+  "result": "PASS_10_OF_10_BINDING_INDETERMINATE_M12_PENDING",
+  "authorization": {
+    "id": "AUTH-06",
+    "file": "AUTHORIZATION.txt",
+    "sha256": "260a72bfe9ef30f3d9cf31c1100b0bd6dec9b0b77e34df367161b8869cc04f68",
+    "ownerDecision": "Owner decision (Hata Zeka, 12 December 2026, 09:44 CET): \"mire opsioni 1\".",
+    "productSetting": "AUTH-06 (owner Hata Zeka, 2026-12-12): one genuine BCBCTI product submission (CAP-17-01, write-once), exactly ONE, no retry, --track-timeout 420, on tag veritrace-challenge3-submission-v4; verbatim text sha256 260a72bfe9ef30f3d9cf31c1100b0bd6dec9b0b77e34df367161b8869cc04f68 = run-context/AUTHORIZATION.txt",
+    "productSettingNote": "VERITRACE_BCBCTI_WRITE_AUTHORIZATION is capped at 500 characters (product/src/veritrace/config.py); the setting carries the AUTH-06 heading, scope and the SHA-256 of AUTHORIZATION.txt."
+  },
+  "submissionTag": {
+    "tag": "veritrace-challenge3-submission-v4",
+    "tagObject": "2479f8d62b7694b78ad5392132f856162c4c9ba2",
+    "commit": "ae97db9c98094c4f6dabc9945940d943d66050f7",
+    "productTree": "7f7398a26fe663cdd526a3c17b481db8268e1761",
+    "provenanceClone": {
+      "bytes": 24699829,
+      "depth": 1,
+      "files": 9,
+      "head": "ae97db9c98094c4f6dabc9945940d943d66050f7",
+      "productTree": "7f7398a26fe663cdd526a3c17b481db8268e1761",
+      "ref": "veritrace-challenge3-submission-v4",
+      "remoteConfigRemoved": true
+    }
+  },
+  "bcbcti": {
+    "image": "ghcr.io/compellio/bcbcti@sha256:8c486b99d43bd9d27e0ee69d47a02c1eb8b9a6c72e05387f488ae5fb5d00e03d",
+    "revision": "44f6ecc767deba471d34d3a71d273debb033c4b2",
+    "environment": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "APP_UID=1654",
+      "DOTNET_RUNNING_IN_CONTAINER=true",
+      "DOTNET_VERSION=10.0.12",
+      "ASPNET_VERSION=10.0.12",
+      "BCBCTI__Storage__Provider=FileSystem",
+      "BCBCTI__Storage__FileSystem__BasePath=/data",
+      "HOME=/tmp",
+      "RegistryAPI__ServiceUrl=http://127.0.0.1:26060",
+      "BCBCTI__Ingestion__MaxConcurrentIngestions=1",
+      "BCBCTI__Storage__FileSystem__PublicBaseUrl=https://cti-storage.example.invalid/",
+      "BCBCTI__Ingestion__ReconciliationFrequency=00:00:05"
+    ],
+    "launch": "image rootfs, user 1654, ASPNETCORE_ENVIRONMENT Production, Kestrel http://127.0.0.1:18080, storage FileSystem /data on the run's tmpfs; the compose `bcbcti` service settings with the in-fixture Registry as RegistryAPI__ServiceUrl, plus BCBCTI__Ingestion__ReconciliationFrequency=00:00:05 (AUTH-06; the value of the P04.02.01 laboratory).",
+    "baseUrl": "http://127.0.0.1:18080",
+    "collection": "1e9a75e0-0a6b-412f-a445-fb050f3523b7"
+  },
+  "registry": {
+    "image": "ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+    "launch": "image rootfs, user 1654, Production, 127.0.0.1:26060, chain 31337 at 127.0.0.1:28545"
+  },
+  "chain": {
+    "anvil": "anvil Version: 1.5.1-v1.5.1",
+    "anvilSha256": "b47362d2159aa0f2f575320e5e529bb5a91093cb62dc6bd30c0022018aa9f738",
+    "chainId": 31337,
+    "genesis": "0xbc439e48f2f817e99363618a51442e14cabb2a554a51447e3529098264fca121",
+    "before": {
+      "contractCreations": 0,
+      "head": 0,
+      "transactions": 0
+    },
+    "after": {
+      "contractCreations": 1,
+      "head": 1,
+      "transactions": 1
+    }
+  },
+  "isolation": "VERITRACE-MEC06-TEST fixture: unshared network, PID and mount namespaces, loopback only, tmpfs. VERITRACE-LAB was Stopped before and after.",
+  "contractCheck": {
+    "when": "before any write, in the same run",
+    "openapiSource": "development-probe instance (Production returns 404 for /openapi/v1.json; the probe's Registry URL was a closed port; stopped before lab-up)",
+    "ctiRoutesMatch": true,
+    "routes": {
+      "CTI01": true,
+      "CTI02": true,
+      "CTI03": true
+    },
+    "liveSha256": "bd0d8bae9e44094a4e9657a5454c091a6a41e8812829246d87b231f1b819d1f7",
+    "referenceSha256": "f2ea043be22d00649f5caa3e9ebae6bc9fa468365fc3ad79bbaf16c417d57e54",
+    "collectionsHttp": 200
+  },
+  "submission": {
+    "intent_id": "653462e2-25eb-4752-96ba-7c18ffa0d5bd",
+    "stix_id": "indicator--96b271db-dd98-498a-b590-4a2d4edcab5c",
+    "version": "2026-12-12T09:23:42.000Z",
+    "envelope_digest": "sha256:8ec977939f4aa3040bc493da8bdda632474c79db17a159cdb753e82f2e6f0fce",
+    "dispatched_at": "2026-12-12T09:23:42.151900Z",
+    "http_status": 202,
+    "external_writes": 1,
+    "status_id": "82e7e955-c930-49ed-8f09-ed9c882bd61a",
+    "final_state": "MANIFEST_PENDING",
+    "second_dispatch_http": 409
+  },
+  "tracking": {
+    "rounds": 1,
+    "seconds": 0.5,
+    "timeout_seconds": 420.0
+  },
+  "reconciliation": {
+    "binding": "INDETERMINATE",
+    "reason": "OBSERVED_PENDING_M12_REGISTRY_AND_CHAIN_VERIFICATION",
+    "manifest_completeness": "COMPLETE",
+    "pages": 1,
+    "manifestEntry": {
+      "id": "indicator--96b271db-dd98-498a-b590-4a2d4edcab5c",
+      "version": "2026-12-12T09:23:42.000Z",
+      "date_added": "2026-12-12T09:23:46.726688Z",
+      "x_bcbcti_registry_tar_id": "urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "x_bcbcti_registry_receipt_id": "7d6a7212-e8e8-4d10-ab4b-2923ef083379",
+      "x_bcbcti_registry_version_id": 1
+    },
+    "tar_id": "urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "tar_version": 1,
+    "receipt_id": "7d6a7212-e8e8-4d10-ab4b-2923ef083379",
+    "artifact": {
+      "result": "UNAVAILABLE",
+      "reason": "NOT_FOUND_EMPTY_BODY",
+      "scope": "OBJECT_ARTIFACT_ONLY_OUTER_TAR_AND_CHAIN_NOT_VERIFIED",
+      "url": "http://127.0.0.1:18080/objects/yn0-AktAKZdDWC7pOCODKL_Ovj_h7rds14fZtCvXvR8.json",
+      "status": 404
+    }
+  },
+  "afterRunReadOnly": {
+    "bcbctiStatusHttp": 200,
+    "bcbctiStatus": {
+      "failure_count": 0,
+      "id": "82e7e955-c930-49ed-8f09-ed9c882bd61a",
+      "pending_count": 0,
+      "request_timestamp": "2026-12-12T09:23:42.199409Z",
+      "status": "complete",
+      "success_count": 1,
+      "successes": [
+        {
+          "id": "indicator--96b271db-dd98-498a-b590-4a2d4edcab5c",
+          "version": "2026-12-12T09:23:42.000Z",
+          "x_bcbcti_registry_receipt_id": "7d6a7212-e8e8-4d10-ab4b-2923ef083379"
+        }
+      ],
+      "total_count": 1
+    },
+    "bcbctiManifestHttp": 200,
+    "bcbctiManifest": {
+      "objects": [
+        {
+          "date_added": "2026-12-12T09:23:46.726688Z",
+          "id": "indicator--96b271db-dd98-498a-b590-4a2d4edcab5c",
+          "version": "2026-12-12T09:23:42.000Z",
+          "x_bcbcti_registry_receipt_id": "7d6a7212-e8e8-4d10-ab4b-2923ef083379",
+          "x_bcbcti_registry_tar_id": "urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+          "x_bcbcti_registry_version_id": 1
+        }
+      ]
+    },
+    "registryStorageFiles": 2,
+    "bcbctiStorageFiles": 5
+  },
+  "steps": {
+    "total": 10,
+    "failures": 0
+  },
+  "writeLinesRemoved": {
+    "bcbctiEnv": 0,
+    "appEnv": 0,
+    "bcbctiEnvAfter": [
+      "VERITRACE_BCBCTI_BASE_URL=http://127.0.0.1:18080",
+      "VERITRACE_BCBCTI_UPSTREAM_KIND=GENUINE_LAB",
+      "VERITRACE_BCBCTI_COLLECTIONS=1e9a75e0-0a6b-412f-a445-fb050f3523b7"
+    ]
+  },
+  "auth06Balance": "Allowance: exactly ONE BCBCTI submission and the one TAR BCBCTI creates. One submission was dispatched; the chain shows 1 transaction and 1 contract creation. 0 remain. No retry.",
+  "rehearsal": {
+    "label": "AUTH06_REHEARSAL",
+    "steps": [
+      "provenance git_version_2.43.0 head=ae97db9c98094c4f6dabc9945940d943d66050f7 tree=7f7398a26fe663cdd526a3c17b481db8268e1761",
+      "static_checks code=0",
+      "anvil_started genesis=0xb7cfa90c6a3a0aa1d4fb7c1b92615c801493f3dfc0aa9a43355d5a608b24f58c code=0",
+      "registry_started code=0",
+      "bcbcti_started code=0",
+      "openapi_production http=404",
+      "openapi_development_probe http=200 probe_stopped",
+      "contract_check source=development-probe code=0",
+      "collections http=200 id=1e9a75e0-0a6b-412f-a445-fb050f3523b7",
+      "lab_up code=0",
+      "require_genuine_guard_against_double exit=1 guard=ok last_step=3b_genuine_upstream_required",
+      "rehearsal_procedure exit=0 code=0"
+    ],
+    "chainAfter": {
+      "contractCreations": 0,
+      "head": 0,
+      "transactions": 0
+    },
+    "recordSummary": "10 steps, 0 failures (TEST DOUBLE)",
+    "harnessSha256": "2659418d21bf47e4207e4fd6173b692b69147f8b150299ddf6d0350730741aae"
+  },
+  "harness": {
+    "record": "docs/evidence/VSCODE/AUTH06/AUTH06_BCBCTI_GENUINE.json",
+    "auth06_run.py": "2659418d21bf47e4207e4fd6173b692b69147f8b150299ddf6d0350730741aae",
+    "bprobe.py": "f5dc5c633b5153640ce44a24999fbbf720c5837203649e784992066b11ac54b9",
+    "privateArchiveSha256": "c2f04e0e29fe9a0b5c9f135573f82395e94df4fcd417ea9e7facff8b7eed7bf5",
+    "startedUtc": "2026-12-12T09:22:33.962829+00:00",
+    "completedUtc": "2026-12-12T09:23:48.913619+00:00"
+  },
+  "protectedState": {
+    "wp8Auth03Auth04Auth05RecordsAndMarkersUnchanged": true
+  },
+  "limitations": [
+    "The binding is INDETERMINATE (OBSERVED_PENDING_M12_REGISTRY_AND_CHAIN_VERIFICATION): the TAR named in BCBCTI's manifest was not read back from the Registry or verified on chain (no M12 verification).",
+    "The object artifact read (GET of the content address on BCBCTI) returned 404 with an empty body: UNAVAILABLE, scope object artifact only.",
+    "Local Anvil chain 31337 with the laboratory policy; not a testnet, not production finality.",
+    "ReconciliationFrequency was set to 00:00:05 for the run (AUTH-06); the image's Production default is 00:05:00.",
+    "OpenAPI read from a probe-only Development instance of the same image; the run instance was Production.",
+    "Laboratory evidence only; not formal acceptance, and no gate is set."
+  ]
+}
