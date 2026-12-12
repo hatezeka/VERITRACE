@@ -98,8 +98,51 @@ reports the chain unavailable and the verifier `INDETERMINATE` / `LOG_SCAN_BOUND
 Rehearse with the node's cap: `lab/registry_double.py --chain-id 127823 --block-interval 1 --log-range-cap 500
 --premine 1200`. Evidence: [CLOUD_OPTIONAL/BOUNDED_GETLOGS](../evidence/CLOUD_OPTIONAL/BOUNDED_GETLOGS/README.md).
 
+## Registry receipt race (learned from AUTH-07, 12 Dec)
+
+**What happened.** The genuine Registry created the profile contract on Shadownet (block 7,801,841), then answered
+HTTP 500 after 6.0 s and kept no record.
+
+**Cause.** The cause is in the pinned Registry, compellio/DCAP.Web@341ddd7a, `Contracts/TARContract.cs`
+`DeployAsync`. It sends the deployment (line 116), sleeps 2 s, reads the transaction (line 119) and sleeps 2 s.
+Then it reads the receipt once (line 129) and dereferences it (line 130). If the transaction is not mined after
+those 4 s, the node returns `null`, and line 130 throws `NullReferenceException`.
+
+On Anvil the receipt exists at once, so no laboratory run showed it. In AUTH-04 the transaction happened to be
+mined in time.
+
+**Workaround.** VERITRACE cannot change the Registry, so the Registry's chain URL can point at a loopback relay,
+`infrastructure/compellio/testnet/receipt_relay.py`.
+
+- The relay forwards every request to the Shadownet node once and returns the node's bytes unchanged.
+- It has one exception. When the node answers `eth_getTransactionReceipt` with `null`, the relay asks again, as a
+  read only, every second for up to 120 s, and returns the first non-null answer.
+- It never sends, signs, changes or resends a transaction.
+- It logs one line per request (method, seconds held, polls) and never logs parameters other than a receipt's
+  transaction hash.
+- VERITRACE's gateway and verifier do not use the relay: they read the node directly, so the relay cannot change
+  what VERITRACE verifies.
+
+Start it, then start the Registry with `--via-relay`:
+
+```bash
+python3 infrastructure/compellio/testnet/receipt_relay.py --port 26545 --log "$RUN/relay.jsonl" &
+python3 infrastructure/compellio/testnet/registry_testnet.py start --key-file <outside the repo> \
+  --via-relay http://127.0.0.1:26545/
+```
+
+`registry_environment(..., blockchain_url=...)` accepts only `127.0.0.1` for the relay.
+
+**Evidence.** Offline, with a slow-mining loopback chain and the Registry's call sequence followed line by line:
+[CLOUD_OPTIONAL/V5_BCB03_TESTNET](../evidence/CLOUD_OPTIONAL/V5_BCB03_TESTNET/README.md).
+
+The defect should be reported to Compellio. A genuine run through the relay is a deployment workaround, and its
+record says so.
+
 ## Limits
 
+- With the relay, the Registry waits for its receipt. Any other upstream defect can still stop a run: one write and
+  no retry still applies, so such a run stays PARTIAL.
 - `PUBLIC_TESTNET_DEPTH` is a minimum depth on a testnet. It is not finality, and it does not approve any
   mainnet.
 - A testnet run does not replace the laboratory genuine evidence. It adds a public-network observation of the

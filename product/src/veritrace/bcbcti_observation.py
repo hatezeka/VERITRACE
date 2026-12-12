@@ -7,7 +7,7 @@ never executed, and the product had no BCBCTI configuration. Here it runs throug
 ``vt.bcbcti_status_observation`` with the configured upstream kind, and a local CTI version can be reconciled
 with the upstream manifest by exact (id, version). This module never sends anything upstream; the only write path is the separately authorized, approved and
 write-once CAP-17-01 submission in ``veritrace.bcbcti_submission``.
-A manifest entry is never a verified TAR binding; that remains M12 Registry and chain verification.
+A manifest entry is never a verified TAR binding; the entry's TAR is resolved and bound by ``bcbcti_m12`` (BCB-03).
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import uuid
 from veritrace_soc import authz
 from veritrace_soc import bcbcti as B
 
+from . import bcbcti_m12
 from .cti_records import CtiTransaction
 from .cti_access import collection_scope
 from .errors import BadRequest, DependencyUnavailable, NotVisible
@@ -81,6 +82,9 @@ def reconcile(db, settings, actor, key, upstream_collection, cid, *, transport=N
                                        "object_digest": record["digest"]}])[0]
     if binding["binding"] == "MISSING" and binding["reason"] in ("NO_MANIFEST_ENTRY", "EXACT_VERSION_ABSENT"):
         binding = _pending_submission(db, actor, key, record, upstream_collection, binding)
+    if binding["binding"] == "INDETERMINATE" and \
+            binding["reason"] == "OBSERVED_PENDING_M12_REGISTRY_AND_CHAIN_VERIFICATION":
+        binding = bcbcti_m12.bind(db, settings, binding, record["digest"], profile.kind)  # BCB-03 / BCB-04
     artifact = None
     if manifest["completeness"] != "BLOCKED":
         artifact = _artifact(transport, profile, record)
@@ -91,6 +95,11 @@ def reconcile(db, settings, actor, key, upstream_collection, cid, *, transport=N
                            resource_type="cti_object", resource_id=key, outcome="SUCCESS", correlation_id=cid,
                            detail={"upstream_collection": upstream_collection, "upstream_kind": profile.kind,
                                    "completeness": manifest["completeness"], "binding": binding["binding"],
+                                   "binding_reason": binding.get("reason"),
+                                   "m12": None if "m12" not in binding else {
+                                       k: binding["m12"].get(k) for k in ("tar_id", "registry_version", "result",
+                                                                          "reason", "classification",
+                                                                          "payload_sha256", "upstream_kind")},
                                    "artifact": None if artifact is None else {k: artifact.get(k) for k in
                                                                               ("token", "result", "reason")},
                                    "pages": [p["response_sha256"] for p in manifest["pages"]]})

@@ -126,11 +126,16 @@ def preflight(key: str, rpc_url: str = SHADOWNET_RPC) -> dict:
             "observedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
-def registry_environment(base: dict, key: str, storage: Path) -> dict:
+def registry_environment(base: dict, key: str, storage: Path, blockchain_url: str | None = None) -> dict:
+    """``blockchain_url``: the loopback receipt relay (receipt_relay.py) in front of the Shadownet node, or None for
+    the node itself. The chain ID stays 127823 either way; VERITRACE's own reads never use the relay."""
+    if blockchain_url is not None and urlsplit(blockchain_url).hostname not in ("127.0.0.1",):
+        raise Refused("the Registry's blockchain URL may only be the Shadownet node or a 127.0.0.1 relay")
     env = {k: v for k, v in base.items() if not k.upper().startswith("DCAP__")}
     env.update({"ASPNETCORE_ENVIRONMENT": "Development", "DOTNET_ENVIRONMENT": "Development",
                 "ASPNETCORE_URLS": f"http://{REGISTRY_HOST}:{REGISTRY_PORT}",
-                "DCAP__StoragePath": str(storage) + os.sep, "DCAP__BlockchainUrl": SHADOWNET_RPC + "/",
+                "DCAP__StoragePath": str(storage) + os.sep,
+                "DCAP__BlockchainUrl": blockchain_url or SHADOWNET_RPC + "/",
                 "DCAP__BlockchainId": str(SHADOWNET_CHAIN_ID),
                 "DCAP__UriPrefix": f"http://{REGISTRY_HOST}:{REGISTRY_PORT}/", "DCAP__PrivateKey": key,
                 "DOTNET_CLI_TELEMETRY_OPTOUT": "1"})
@@ -141,7 +146,7 @@ def log_leaks_key(log: Path, key: str) -> bool:
     return log.is_file() and key.removeprefix("0x") in log.read_text(encoding="utf-8", errors="replace").lower()
 
 
-def start(key: str, dotnet: Path, assembly: Path, run_dir: Path) -> dict:
+def start(key: str, dotnet: Path, assembly: Path, run_dir: Path, blockchain_url: str | None = None) -> dict:
     for f in (dotnet, assembly):
         if not f.is_file():
             raise Refused(f"not found: {f} (build the pinned Registry with the native lab first)")
@@ -150,7 +155,7 @@ def start(key: str, dotnet: Path, assembly: Path, run_dir: Path) -> dict:
     log = run_dir / "registry.log"
     with open(log, "wb") as out:
         proc = subprocess.Popen([str(dotnet), str(assembly)], cwd=str(assembly.parent),
-                                env=registry_environment(dict(os.environ), key, storage), stdout=out,
+                                env=registry_environment(dict(os.environ), key, storage, blockchain_url), stdout=out,
                                 stderr=subprocess.STDOUT)
     for _ in range(60):
         time.sleep(1)
@@ -170,7 +175,8 @@ def start(key: str, dotnet: Path, assembly: Path, run_dir: Path) -> dict:
         proc.terminate()
         raise Refused("the Registry log contained the private key; stopped, rotate the key")
     record = {"registry": f"http://{REGISTRY_HOST}:{REGISTRY_PORT}", "pid": proc.pid, "log": str(log),
-              "storage": str(storage), "blockchainUrl": SHADOWNET_RPC, "blockchainId": SHADOWNET_CHAIN_ID}
+              "storage": str(storage), "blockchainUrl": blockchain_url or SHADOWNET_RPC,
+              "blockchainId": SHADOWNET_CHAIN_ID}
     (run_dir / "registry-testnet.json").write_text(json.dumps(record, indent=2))
     return record
 
@@ -181,6 +187,7 @@ def main(argv=None) -> int:
     ap.add_argument("--key-file", required=True, type=Path, help="file OUTSIDE the repository holding the key")
     ap.add_argument("--dotnet", type=Path, default=DEFAULT_DOTNET)
     ap.add_argument("--assembly", type=Path, default=DEFAULT_ASSEMBLY)
+    ap.add_argument("--via-relay", help="Registry chain URL = this 127.0.0.1 receipt relay (receipt_relay.py)")
     ap.add_argument("--run-dir", type=Path, default=NATIVE_WORK / "testnet-runs" / time.strftime("%Y%m%d-%H%M%S"))
     a = ap.parse_args(argv)
     try:
@@ -188,7 +195,7 @@ def main(argv=None) -> int:
         info = preflight(key)
         print(json.dumps(info, indent=2))
         if a.action == "start":
-            print(json.dumps(start(key, a.dotnet, a.assembly, a.run_dir), indent=2))
+            print(json.dumps(start(key, a.dotnet, a.assembly, a.run_dir, a.via_relay), indent=2))
     except Refused as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 65

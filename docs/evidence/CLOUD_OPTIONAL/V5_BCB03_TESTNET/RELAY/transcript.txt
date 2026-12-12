@@ -1,0 +1,5 @@
+before: Registry call sequence straight to the slow chain
+  -> ERROR NullReferenceException at TARContract.cs:line 130 (receipt is null) after 2.0 s; eth_sendRawTransaction sent 1 time(s)
+after:  the same sequence through the loopback receipt relay
+  -> contract 0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd after 5.0 s; eth_sendRawTransaction sent 1 time(s)
+  relay log: [{'method': 'eth_sendRawTransaction', 'held_seconds': 0.0, 'polls': 0, 'upstream_status': 200}, {'method': 'eth_getTransactionByHash', 'held_seconds': 0.0, 'polls': 0, 'upstream_status': 200}, {'method': 'eth_getTransactionReceipt', 'held_seconds': 3.0, 'polls': 6, 'upstream_status': 200, 'tx_hash': '0xabababababababababababababababababababababababababababababababab', 'final_null': False}]

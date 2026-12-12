@@ -11,7 +11,7 @@ machine, against the patched BCBCTI laboratory used in P04.02.02, after the owne
 | Approve | `POST /api/v1/bcbcti/submissions/{id}/approval` `{reason, expected_revision}` | ACT-CUSTODIAN or ACT-ORG-ADMIN (`approve`); never the requester | `QUEUED`, carrying the recorded owner authorization, when writes are enabled. Otherwise `BLOCKED GENUINE_WRITE_NOT_AUTHORIZED`. |
 | Dispatch | `POST /api/v1/bcbcti/submissions/{id}/dispatch` | ACT-WORKER or ACT-INTEGRATION (`execute`); never the requester or the approver | Exactly one write: `POST /api/collections/{id}/objects` with the TAXII 2.1 media type, on loopback only. The write is counted and committed before it is sent. A timeout gives `AMBIGUOUS DISPATCH_OUTCOME_UNKNOWN_NO_RESEND`. A second dispatch returns 409. The database refuses a second write. |
 | Track | `POST /api/v1/bcbcti/submissions/{id}/status-tracking` | `bcbcti.status.execute` | Read-only status polling. A success gives `MANIFEST_PENDING`. |
-| Reconcile | `POST /api/v1/cti/objects/{key}/bcbcti-reconciliation` | ACT-CTI | Read-only check of the manifest and the content-addressed artifact. Never `VERIFIED`: a verified TAR binding needs M12. |
+| Reconcile | `POST /api/v1/cti/objects/{key}/bcbcti-reconciliation` | ACT-CTI | Read-only check of the manifest, the content-addressed artifact and (BCB-03) the manifest entry's TAR via the Registry and the chain. `VERIFIED` only on a genuine BCBCTI, Registry and chain; `VERIFIED_SIMULATED` against a TEST DOUBLE. |
 | Read | `GET /api/v1/bcbcti/submissions/{id}` | `CAP-17-02 read` (ACT-CTI, ACT-AUDITOR) | Tenant- and collection-scoped. |
 
 Writes are off by default. Turning them on needs both `VERITRACE_BCBCTI_WRITE_ENABLED=true` and
@@ -74,8 +74,46 @@ choose one of these:
 
 In both cases BCBCTI writes its own TAR through its own Registry and chain. Count that TAR in the authorization.
 
+## TAR binding (BCB-03 and BCB-04, added for v5)
+
+**Before.** Up to v4, reconciliation stopped at `INDETERMINATE` / `OBSERVED_PENDING_M12_REGISTRY_AND_CHAIN_VERIFICATION`.
+It did so even when the manifest named a real TAR (AUTH-06).
+
+**Now.** `veritrace/bcbcti_m12.py` takes the manifest entry's TAR identifier, version and receipt and checks them,
+read-only:
+
+1. The TAR must be on the configured chain at version 1. Other chains and later versions are not judged.
+2. It reads `GET /api/v1/TAR/version/raw/{tar}:1`. Genuine BCBCTI stores a `stixBundle` wrapper whose one STIX
+   `artifact` carries Base64(SHA-256(RFC 8785 object)). That value must be this tenant's stored object digest.
+3. It runs the gateway's own MEC04 observation on those raw bytes:
+   - Registry version raw, receipt and receipt raw, against the manifest's TAR id, version and receipt;
+   - chain: pinned genesis, runtime and creation code, `Updated(0, SHA-256(raw bytes))`, `getChecksum(0)`,
+     receipt and transaction.
+
+| Result | When |
+|---|---|
+| `VERIFIED` | Every check passed, and BCBCTI, the Registry and the chain are genuine |
+| `VERIFIED_SIMULATED` | Every check passed against a TEST DOUBLE |
+| `FAILED` | The TAR does not reference the object, is not a `stixBundle`, or the Registry or chain contradicts the manifest |
+| `INDETERMINATE` | The evidence cannot be completed, with the reason in `binding.m12.reason` |
+
+Both assumptions in step 2 were checked on the genuine P04.02 recording:
+
+- the stored wrapper's SHA-256 is the on-chain checksum `0x4499fa0c…dfe6`;
+- the wrapper's artifact hash `62Ecdhc6…` is VERITRACE's RFC 8785 digest of the submitted object.
+
+Step 6b of `bcbcti_submission_run.py` now requires `VERIFIED` on a genuine laboratory, or `VERIFIED_SIMULATED`
+against a TEST DOUBLE.
+
+**Rehearsal.** `python3 lab/bcbcti_double.py --port 18091 --reconcile-after 5 --registry http://127.0.0.1:26061`.
+With `--registry`, the BCBCTI TEST DOUBLE creates each TAR in the lab's Registry TEST DOUBLE in the genuine wrapper
+shape.
+
+Evidence: [CLOUD_OPTIONAL/V5_BCB03_TESTNET](../evidence/CLOUD_OPTIONAL/V5_BCB03_TESTNET/README.md).
+
 ## Limits
 
-- The status, manifest and artifact checks are BCBCTI-level evidence. The TAR named in the manifest is a separate
-  M12 binding, and it is not verified by this path.
+- The status, manifest and artifact checks are BCBCTI-level evidence. The TAR binding (above) covers version 1 (the
+  CREATE) on the configured chain. A later TAR version (BCB-05) is reported `INDETERMINATE`, not judged.
+- The genuine laboratory chain is the local Anvil chain 31337 under `LAB_ANVIL_INCLUSION`, not production finality.
 - TLP:RED stays `BLOCKED`. No other classification but TLP:CLEAR can be submitted.

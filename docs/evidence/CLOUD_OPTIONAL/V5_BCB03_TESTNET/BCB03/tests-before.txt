@@ -1,0 +1,113 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+______ test_bcb03_tar_of_the_exact_object_is_bound_to_registry_and_chain _______
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '073da433-14ef-4012-af39-79d4cbb98971', 'orgadmin': '22f9c31b-072d-463d-9d70-6c9462abbc27', ...}}, ...}
+bcbcti = {'base': 'http://127.0.0.1:54945', 'up': <test_cloud_p28_bcbcti.Double object at 0x7f8f93f8b0e0>}
+double = <registry_double.RegistryDouble object at 0x7f8f93f8acf0>
+
+    def test_bcb03_tar_of_the_exact_object_is_bound_to_registry_and_chain(lab_env, bcbcti, double):
+        base, up = bcbcti["base"], bcbcti["up"]
+        tok = _users(lab_env, base)
+        stix, key, digest_hex = _ingest(base, tok)
+        env = _create_tar(double, _wrapper(digest_hex))
+        up.manifest[COLLECTION] = [_entry(stix, env["id"], env["receipt"])]
+        data = _reconcile(base, tok, key)
+        b = data["binding"]
+>       assert b["binding"] == "VERIFIED_SIMULATED", b          # TEST DOUBLE Registry: never VERIFIED
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {'stix_id': 'indicator--4003d2bb-69bd-4b8c-96ea-c685784a2a29', 'version': '2026-12-12T00:00:00.000Z', 'object_digest': 'sha256:e9b3cf4db98ede5501f6f333f6cc202bbf8fa46a799158dc4973af0c2ac9d08c', 'binding': 'INDETERMINATE', ...}
+E       assert 'INDETERMINATE' == 'VERIFIED_SIMULATED'
+E         
+E         - VERIFIED_SIMULATED
+E         + INDETERMINATE
+
+tests/test_bcb03_m12_binding.py:89: AssertionError
+___________ test_bcb03_tar_that_does_not_reference_the_object_fails ____________
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '073da433-14ef-4012-af39-79d4cbb98971', 'orgadmin': '22f9c31b-072d-463d-9d70-6c9462abbc27', ...}}, ...}
+bcbcti = {'base': 'http://127.0.0.1:54945', 'up': <test_cloud_p28_bcbcti.Double object at 0x7f8f93f8b0e0>}
+double = <registry_double.RegistryDouble object at 0x7f8f93f8acf0>
+
+    def test_bcb03_tar_that_does_not_reference_the_object_fails(lab_env, bcbcti, double):
+        base, up = bcbcti["base"], bcbcti["up"]
+        tok = _users(lab_env, base)
+        stix, key, _digest = _ingest(base, tok)
+        env = _create_tar(double, _wrapper("ab" * 32))           # a genuine TAR, but for some other object
+        up.manifest[COLLECTION] = [_entry(stix, env["id"], env["receipt"])]
+        b = _reconcile(base, tok, key)["binding"]
+>       assert b["binding"] == "FAILED" and b["reason"] == "TAR_DOES_NOT_REFERENCE_OBJECT", b
+E       AssertionError: {'stix_id': 'indicator--c45d6476-3792-4a47-a121-59d6686312e7', 'version': '2026-12-12T00:00:00.000Z', 'object_digest': 'sha256:ec3c6bec75842af32b5bca98ff839527256545b43c098bd5022569ba3da9cc2d', 'binding': 'INDETERMINATE', ...}
+E       assert ('INDETERMINATE' == 'FAILED'
+E         
+E         - FAILED
+E         + INDETERMINATE)
+
+tests/test_bcb03_m12_binding.py:107: AssertionError
+_____ test_bcb03_manifest_receipt_that_the_registry_does_not_confirm_fails _____
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '073da433-14ef-4012-af39-79d4cbb98971', 'orgadmin': '22f9c31b-072d-463d-9d70-6c9462abbc27', ...}}, ...}
+bcbcti = {'base': 'http://127.0.0.1:54945', 'up': <test_cloud_p28_bcbcti.Double object at 0x7f8f93f8b0e0>}
+double = <registry_double.RegistryDouble object at 0x7f8f93f8acf0>
+
+    def test_bcb03_manifest_receipt_that_the_registry_does_not_confirm_fails(lab_env, bcbcti, double):
+        base, up = bcbcti["base"], bcbcti["up"]
+        tok = _users(lab_env, base)
+        stix, key, digest_hex = _ingest(base, tok)
+        env = _create_tar(double, _wrapper(digest_hex))
+        up.manifest[COLLECTION] = [_entry(stix, env["id"], str(uuid.uuid4()))]   # receipt not issued for this TAR
+        b = _reconcile(base, tok, key)["binding"]
+>       assert b["binding"] == "FAILED" and b["reason"] == "REGISTRY_MISMATCH", b
+E       AssertionError: {'stix_id': 'indicator--1acbc0a0-e9e7-417c-b8aa-1058ee611af2', 'version': '2026-12-12T00:00:00.000Z', 'object_digest': 'sha256:e5ae68142782150e63e5f150da82c645b80e45fac7ed773c133e0c939155d17a', 'binding': 'INDETERMINATE', ...}
+E       assert ('INDETERMINATE' == 'FAILED'
+E         
+E         - FAILED
+E         + INDETERMINATE)
+
+tests/test_bcb03_m12_binding.py:118: AssertionError
+__________ test_bcb03_unknown_tar_stays_indeterminate_never_verified ___________
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '073da433-14ef-4012-af39-79d4cbb98971', 'orgadmin': '22f9c31b-072d-463d-9d70-6c9462abbc27', ...}}, ...}
+bcbcti = {'base': 'http://127.0.0.1:54945', 'up': <test_cloud_p28_bcbcti.Double object at 0x7f8f93f8b0e0>}
+double = <registry_double.RegistryDouble object at 0x7f8f93f8acf0>
+
+    def test_bcb03_unknown_tar_stays_indeterminate_never_verified(lab_env, bcbcti, double):
+        base, up = bcbcti["base"], bcbcti["up"]
+        tok = _users(lab_env, base)
+        stix, key, _digest = _ingest(base, tok)
+        unknown = "urn:tar:eip155.31337:0x" + "12" * 20
+        up.manifest[COLLECTION] = [_entry(stix, unknown, str(uuid.uuid4()))]
+        b = _reconcile(base, tok, key)["binding"]
+        assert b["binding"] == "INDETERMINATE" and b["reason"] == "OBSERVED_PENDING_M12_REGISTRY_AND_CHAIN_VERIFICATION"
+>       assert b["m12"]["result"] == "INDETERMINATE" and b["m12"]["reason"] == "REGISTRY_TAR_NOT_FOUND"
+               ^^^^^^^^
+E       KeyError: 'm12'
+
+tests/test_bcb03_m12_binding.py:129: KeyError
+________ test_bcb03_tar_on_another_chain_or_later_version_is_not_judged ________
+
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '073da433-14ef-4012-af39-79d4cbb98971', 'orgadmin': '22f9c31b-072d-463d-9d70-6c9462abbc27', ...}}, ...}
+bcbcti = {'base': 'http://127.0.0.1:54945', 'up': <test_cloud_p28_bcbcti.Double object at 0x7f8f93f8b0e0>}
+double = <registry_double.RegistryDouble object at 0x7f8f93f8acf0>
+
+    def test_bcb03_tar_on_another_chain_or_later_version_is_not_judged(lab_env, bcbcti, double):
+        base, up = bcbcti["base"], bcbcti["up"]
+        tok = _users(lab_env, base)
+        stix, key, digest_hex = _ingest(base, tok)
+        env = _create_tar(double, _wrapper(digest_hex))
+        other_chain = env["id"].replace("eip155.31337:", "eip155.127823:")
+        up.manifest[COLLECTION] = [_entry(stix, other_chain, env["receipt"])]
+        b = _reconcile(base, tok, key)["binding"]
+>       assert b["binding"] == "INDETERMINATE" and b["m12"]["reason"] == "TAR_CHAIN_NOT_CONFIGURED"
+                                                   ^^^^^^^^
+E       KeyError: 'm12'
+
+tests/test_bcb03_m12_binding.py:140: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_bcb03_m12_binding.py::test_bcb03_tar_of_the_exact_object_is_bound_to_registry_and_chain
+FAILED tests/test_bcb03_m12_binding.py::test_bcb03_tar_that_does_not_reference_the_object_fails
+FAILED tests/test_bcb03_m12_binding.py::test_bcb03_manifest_receipt_that_the_registry_does_not_confirm_fails
+FAILED tests/test_bcb03_m12_binding.py::test_bcb03_unknown_tar_stays_indeterminate_never_verified
+FAILED tests/test_bcb03_m12_binding.py::test_bcb03_tar_on_another_chain_or_later_version_is_not_judged
+5 failed in 5.64s
+rc=1

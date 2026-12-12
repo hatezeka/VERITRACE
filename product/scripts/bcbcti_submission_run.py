@@ -13,6 +13,8 @@ Steps (each recorded in DIR/steps.jsonl, summary in DIR/summary.json):
   5. dispatch (executor) -> exactly ONE POST to the upstream; a timeout is AMBIGUOUS and never resent;
   6. status tracking (executor) and manifest reconciliation (requester), both read-only. Tracking continues for up
      to ``--track-timeout`` seconds (default 420), because BCBCTI reconciles on a cycle (Production: 5 minutes).
+     Reconciliation resolves the manifest entry's TAR via the Registry and binds it to the chain (BCB-03): VERIFIED
+     on a genuine laboratory, VERIFIED_SIMULATED against a TEST DOUBLE.
 
 ``--require-genuine`` refuses to dispatch unless the intent records upstream_kind GENUINE_LAB. Every external
 write needs the owner's authorization (exactly ONE BCBCTI submission, which also creates its TAR through the
@@ -181,8 +183,14 @@ def main(argv=None) -> int:
                         {"upstream_collection": a.upstream_collection})
     rec = body.get("data") or {}
     binding = (rec.get("binding") or {})
-    run.record("6b exact version reconciled with the upstream manifest (read-only)", "INDETERMINATE (M12 pending)",
-               f"{binding.get('binding')} {binding.get('reason')}", binding.get("binding") == "INDETERMINATE",
+    # BCB-03 / BCB-04: the manifest entry's TAR is resolved via the Registry and bound to the chain (read-only).
+    # VERIFIED needs a genuine BCBCTI, Registry and chain; against any TEST DOUBLE the best result is VERIFIED_SIMULATED.
+    want = "VERIFIED" if sub.get("upstream_kind") == "GENUINE_LAB" else "VERIFIED_SIMULATED"
+    m12 = binding.get("m12") or {}
+    run.record("6b exact version reconciled with the upstream manifest; its TAR resolved via the Registry and bound "
+               "to the chain (read-only)", f"{want} M12_REGISTRY_AND_CHAIN_VERIFIED",
+               f"{binding.get('binding')} {binding.get('reason')} (M12 {m12.get('result')} {m12.get('reason')})",
+               binding.get("binding") == want and binding.get("reason") == "M12_REGISTRY_AND_CHAIN_VERIFIED",
                reconciliation=rec)
     return finish(run, sub, rec)
 

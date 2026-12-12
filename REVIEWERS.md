@@ -58,6 +58,12 @@ cd ..
 
 ## 1. Synthetic path (TEST DOUBLE)
 
+**One command (from tag v5).** `sudo product/scripts/reviewer-quickstart.sh --with-tests` does everything in this
+section: install, lab, the 42-step workflow, the regression suite, a summary and the stop. It ends with
+`REVIEWER QUICKSTART: PASSED` or says what failed. Without `--with-tests` it takes about two minutes after the install.
+
+The same steps, one by one:
+
 ```bash
 cd product
 export LAB_DIR="$(mktemp -d)"
