@@ -199,8 +199,9 @@ class NLPService:
         return parts[0], parts, True
 
     def extract(self, ctx: authz.AIRequestContext, *, evidence: Mapping, content: bytes,
-                protected_checks: list[Mapping] = ()) -> dict:
-        """``evidence``: {evidenceId, evidenceVersion, tenantId, sha256, classification} from the evidence vault."""
+                protected_checks: list[Mapping] = (), job_id: str | None = None) -> dict:
+        """``evidence``: {evidenceId, evidenceVersion, tenantId, sha256, classification} from the evidence vault.
+        ``job_id``: the durable product job this run belongs to (a fresh identity when omitted)."""
         t0 = time.perf_counter()
         authz.require(ctx, "ai.nlp.extract")
         eid, ever, etenant = str(evidence["evidenceId"]), str(evidence["evidenceVersion"]), str(evidence["tenantId"])
@@ -211,7 +212,8 @@ class NLPService:
         blocked = any(c.get("outcome") in BLOCKING_OUTCOMES for c in checks)
         ref = {"evidenceId": eid, "evidenceVersion": ever, "tenantId": etenant, "sha256": evidence.get("sha256")}
         digest = hashlib.sha256(content).hexdigest() if isinstance(content, (bytes, bytearray)) else None
-        job = AnalysisJob(ctx.tenant_id, "NLP", "ai.nlp.extract", ctx.principal_id, digest or "-", SERVICE_VERSION)
+        job = AnalysisJob(ctx.tenant_id, "NLP", "ai.nlp.extract", ctx.principal_id, digest or "-", SERVICE_VERSION,
+                          job_id=job_id or "")
         job.start()
         reasons: list[str] = []
         if digest is None or digest != evidence.get("sha256"):

@@ -6,6 +6,8 @@
     python -m veritrace principal create --tenant SLUG --username U --display D --roles ACT-X[,ACT-Y] [--service]
     python -m veritrace principal set-state --tenant SLUG --username U --state SUSPENDED|ACTIVE|REVOKED
     python -m veritrace lab bootstrap --credentials-out FILE   (demo tenant + principals, generated passwords)
+    python -m veritrace admission configure-lab --tenant SLUG [--tenant SLUG]   (laboratory admission budgets)
+    python -m veritrace ai register-synthetic-model --tenant SLUG --submitted-by USER   (SYNTHETIC ML candidate)
     python -m veritrace verifier export-trust --tenant-id UUID --out FILE   (keys scoped to that tenant only)
     python -m veritrace registry pin-code --tar-id URN       (observe and print the contract code hash)
     python -m veritrace registry observe-network             (read-only: chain ID and genesis for operator review)
@@ -48,6 +50,10 @@ DEMO_PRINCIPALS = [
     # reviewer) can be exercised with distinct identities.
     ("forensic-2", "Second forensic examiner (lab)", ["ACT-FORENSIC"], "HUMAN"),
     ("custodian-2", "Second evidence custodian (lab)", ["ACT-CUSTODIAN"], "HUMAN"),
+    # v6: ML inference and model lifecycle (CAP-18-01..03) with distinct submitter, validator and approver.
+    ("analyst", "Security analyst (lab)", ["ACT-ANALYST"], "HUMAN"),
+    ("analyst-2", "Second security analyst (lab, model validation)", ["ACT-ANALYST"], "HUMAN"),
+    ("soc-manager", "SOC manager (lab, model approval)", ["ACT-SOC-MANAGER"], "HUMAN"),
 ]
 
 
@@ -131,6 +137,17 @@ def main(argv: list[str] | None = None) -> int:
     lab.add_argument("--credentials-out", required=True)
     lab.add_argument("--tenant", default="lab-alpha")
     lab.add_argument("--second-tenant", default="lab-bravo")
+    ai = sub.add_parser("ai").add_subparsers(dest="sub", required=True).add_parser("register-synthetic-model")
+    ai.add_argument("--tenant", required=True)
+    ai.add_argument("--submitted-by", required=True, help="username holding ai.ml.candidate.train")
+    ai.add_argument("--model-id", default="b01-synthetic")
+    ai.add_argument("--version", default="1")
+    ai.add_argument("--algorithm", default="RANDOM_FOREST",
+                    choices=("ISOLATION_FOREST", "LOGISTIC_REGRESSION", "RANDOM_FOREST"))
+    ai.add_argument("--units", type=int, default=3000)
+    ai.add_argument("--seed", type=int, default=20261208)
+    adm = sub.add_parser("admission").add_subparsers(dest="sub", required=True).add_parser("configure-lab")
+    adm.add_argument("--tenant", action="append", required=True, help="tenant slug; repeat for several")
     ve = sub.add_parser("verifier").add_subparsers(dest="sub", required=True).add_parser("export-trust")
     ve.add_argument("--out", required=True)
     ve.add_argument("--tenant-id", required=True,
@@ -181,6 +198,37 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             conn.close()
         print(json.dumps({"tenant_id": tenant_id}))
+        return 0
+    if args.cmd == "admission":
+        # Laboratory budgets for the shared admission queue (analysis jobs). Not approved production budgets.
+        from vt_admission.client import AdmissionStore
+        conn = owner_conn(s)
+        store = AdmissionStore()
+        try:
+            tids = [_tenant_id(conn, slug) for slug in args.tenant]
+            _tx(conn)
+            conn.execute("SET LOCAL ROLE veritrace_definer")
+            store.set_global_config(Tx(conn), max_running=2, max_queued=50, lease_seconds=120, max_attempts=2,
+                                    actor="lab-configure")
+            for tid in tids:
+                store.set_tenant_quota(Tx(conn), tenant_id=tid, max_running=1, max_queued=10,
+                                       byte_budget=8 * 1024 * 1024, window_seconds=600, max_job_bytes=256 * 1024,
+                                       max_run_seconds=90, actor="lab-configure")
+            conn.execute("COMMIT")
+        finally:
+            conn.close()
+        print(json.dumps({"configured": args.tenant, "profile": "LAB_PROVISIONAL"}))
+        return 0
+    if args.cmd == "ai":
+        from .ai_models import register_synthetic_model
+        conn = owner_conn(s)
+        try:
+            out = register_synthetic_model(conn, s.data_dir, _tenant_id(conn, args.tenant), args.submitted_by,
+                                           model_id=args.model_id, version=args.version, algorithm=args.algorithm,
+                                           units=args.units, seed=args.seed)
+        finally:
+            conn.close()
+        print(json.dumps(out, indent=2))
         return 0
     if args.cmd == "principal":
         conn = owner_conn(s)

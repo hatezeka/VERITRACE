@@ -1,7 +1,12 @@
-"""Persist ML availability requests and outcomes through shared admission.
+"""Persist ML inference requests and outcomes through shared admission (CAP-18-02, laboratory).
 
-The worker resolves availability inside its lease transaction. It loads no
-model and carries out no processing outside PostgreSQL after taking the lease.
+The worker resolves each leased job inside its lease transaction. When the
+model is APPROVED, its identity still matches the request and its bundle is
+present under ``<data_dir>/ai-models/<tenant>/<model>/<version>``, the F02
+engine is loaded against the trusted manifest and policy digests and runs on
+the exact unit re-read from the vault (mandatory evidence binding). Any other
+case stores an explicit MODEL_UNAVAILABLE result with its reason; no score is
+ever produced without a verified model.
 """
 
 import hashlib
@@ -9,6 +14,7 @@ import os
 import re
 import socket
 import uuid
+from pathlib import Path
 
 from veritrace_ai import authz, contracts
 from veritrace_ai.audit import ProductAuditSink
@@ -25,7 +31,29 @@ CAPABILITY = authz.capability_of(OPERATION)
 KIND = "ML_AVAILABILITY"
 UNIT_SCHEMA = "veritrace.b01.unit.v1"
 MODEL_COMPONENT = re.compile(r"[A-Za-z0-9._:-]{1,128}")
+MODEL_REASON = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
 REFUSALS = {409: Conflict, 413: PayloadTooLarge, 429: RateLimited, 503: DependencyUnavailable}
+
+
+_AUDIT_OUTCOME = {"RESULT_READY": "SUCCESS", "REVIEWED": "SUCCESS", "ABSTAINED": "SUCCESS", "UNAVAILABLE": "FAILED",
+                  "FAILED": "FAILED", "CANCELLED": "FAILED"}
+
+
+class JobStateAudit:
+    """Forward analysis-service audit events to the product log. The services report the SM-12 job state as the
+    outcome; the product log keeps its own outcome vocabulary and records the job state in the detail."""
+
+    def __init__(self, target=None):
+        self.target = target
+
+    def emit(self, *, tenant_id, principal_id, action, outcome, detail):
+        if self.target is None:
+            raise RuntimeError("analysis audit used outside a job transaction")
+        detail = dict(detail or {})
+        if outcome in _AUDIT_OUTCOME:
+            detail.setdefault("jobState", outcome)
+            outcome = _AUDIT_OUTCOME[outcome]
+        self.target.emit(tenant_id=tenant_id, principal_id=principal_id, action=action, outcome=outcome, detail=detail)
 
 
 def digest_json(value):
@@ -65,8 +93,9 @@ def record_state(t, job, *, correlation_id, reason=None):
 
 
 class MLExecution:
-    def __init__(self, db, inputs, admission, worker_db):
+    def __init__(self, db, inputs, admission, worker_db, *, models_dir=None):
         self.db, self.inputs, self.admission, self.worker_db = db, inputs, admission, worker_db
+        self.models_dir = Path(models_dir) if models_dir is not None else None
         self.host = socket.gethostname()
         self.worker_id = f"ml-availability:{os.getpid()}:{uuid.uuid4().hex}"
 
@@ -224,21 +253,75 @@ class MLExecution:
             reason, disposition = "AUTHORIZATION_REVOKED", "FAILED"
             record_state(t, job.to("CANCELLED", reason), correlation_id=cid, reason=reason)
         else:
+            bundle = self._bundle(tenant, row)
             if not row["model_identity_matches"]:
                 reason = "MODEL_IDENTITY_CHANGED"
             elif row["model_state"] != "APPROVED":
                 reason = "MODEL_NOT_APPROVED"
-            else:
+            elif bundle is None:
                 reason = "MODEL_RUNTIME_UNAVAILABLE"
-            disposition = "UNAVAILABLE"
+            else:
+                reason = None
             record_state(t, job.to("RUNNING"), correlation_id=cid)
-            record_state(t, job.to("UNAVAILABLE", reason), correlation_id=cid, reason=reason)
-            result_digest = self._store_unavailable(t, job, row, reason, cid)
+            if reason is None:
+                disposition, reason, result_digest = self._execute(t, job, row, current, bundle, cid)
+            else:
+                disposition = "UNAVAILABLE"
+                record_state(t, job.to("UNAVAILABLE", reason), correlation_id=cid, reason=reason)
+                result_digest = self._store_unavailable(t, job, row, reason, cid)
         t.run("RESET ROLE")
         completed = self.admission.complete(t, lease, worker_id=self.worker_id, outcome=disposition,
                                             outcome_reason=reason, result_sha256=result_digest)
         if not completed.accepted:
             raise RuntimeError("Shared admission refused the ML completion fence")
+
+    def _bundle(self, tenant, row):
+        if self.models_dir is None:
+            return None
+        d = self.models_dir / tenant / row["model_id"] / row["model_version"]
+        return d if (d / "manifest.json").is_file() else None
+
+    def _execute(self, t, job, row, current, bundle, cid):
+        """Run the approved model on the exact vault unit. Returns (admission outcome, reason, result digest)."""
+        from veritrace_ai.ml.service import MLService, ModelRegistry, RegisteredModel
+
+        tenant, actor, evidence_id = job.tenant_id, job.requested_by, str(row["evidence_id"])
+        ctx = authz.AIRequestContext(
+            tenant_id=tenant, principal_id=actor, roles=tuple(current["roles"]), purpose=OPERATION,
+            case_id=evidence_id, grant_version=str(current["version"]), granted_evidence_ids=frozenset({evidence_id}))
+        prepared = self.inputs.prepare(ctx, evidence_id, version=row["evidence_version"],
+                                       claimed_sha256=row["evidence_sha256"].hex(), tx=t)
+        if digest_json(prepared["unit"]) != bytes(row["unit_sha256"]):
+            raise RuntimeError("the vault unit differs from the admitted unit")
+        model = RegisteredModel(tenant, row["model_id"], row["model_version"], bundle,
+                                row["model_manifest_sha256"].hex(), row["policy_version"], actor,
+                                row["training_data_class"], state="APPROVED")
+        registry = ModelRegistry(audit=JobStateAudit(ProductAuditSink(t, cid)))
+        registry._m[(tenant, model.model_id, model.version)] = model  # the durable vt.ai_model row is the authority
+        service = MLService(registry, require_evidence_binding=True)
+        envelope = service.infer(ctx, model_id=model.model_id, version=model.version, unit=prepared["unit"],
+                                 input_refs=prepared["input_refs"], evidence_records=prepared["evidence_records"],
+                                 evidence_contents=prepared["evidence_contents"],
+                                 unit_derivation=prepared["unit_derivation"], job_id=job.job_id)
+        native = envelope["native"]["result"]
+        native_state = native.get("state")
+        state = envelope["jobState"]
+        reasons = [r for r in (envelope.get("reasonCodes") or []) if MODEL_REASON.fullmatch(str(r))]
+        reason = None if state == "RESULT_READY" else (reasons[0] if reasons else f"ML_{state}")
+        record_state(t, job.to(state, reason or ""), correlation_id=cid, reason=reason)
+        result_digest = bytes.fromhex(envelope["resultDigest"])
+        t.run(
+            "INSERT INTO vt.ml_result (tenant_id,job_id,result_version,state,result_digest,native_digest,input_digest,envelope)"
+            " VALUES ($1,$2,1,$3,$4,$5,$6,$7)",
+            tenant, job.job_id, native_state, result_digest, bytes.fromhex(envelope["native"]["digest"]),
+            row["input_digest"], envelope,
+        )
+        ProductAuditSink(t, cid).emit(tenant_id=tenant, principal_id=actor, action="ai.result.published",
+                                      outcome="SUCCESS", detail={"jobId": job.job_id, "resultDigest": envelope["resultDigest"],
+                                                                 "discipline": "ML", "runtime": "GENUINE_MODEL",
+                                                                 "state": native_state})
+        outcome = {"RESULT_READY": "COMPLETED", "ABSTAINED": "COMPLETED", "UNAVAILABLE": "UNAVAILABLE"}.get(state, "FAILED")
+        return outcome, reason, result_digest
 
     @staticmethod
     def _store_unavailable(t, job, row, reason, cid):

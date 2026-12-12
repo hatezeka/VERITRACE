@@ -28,11 +28,12 @@ MAX_ATTEMPTS = 12
 
 class Worker:
     def __init__(self, db: Database, evidence: EvidenceService, gateway: RegistryGateway, *, lease_seconds: int,
-                 poll_seconds: float, registry_auto_anchor_batches: bool, ml_execution=None):
+                 poll_seconds: float, registry_auto_anchor_batches: bool, ml_execution=None, nlp_execution=None):
         self.db, self.evidence, self.gateway = db, evidence, gateway
         self.lease_seconds, self.poll_seconds = lease_seconds, poll_seconds
         self.auto_anchor = registry_auto_anchor_batches
         self.ml_execution = ml_execution
+        self.nlp_execution = nlp_execution
         self.worker_id = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
         self._stop = threading.Event()
         self._kick = threading.Event()
@@ -71,7 +72,8 @@ class Worker:
     def run_once(self) -> bool:
         job = self.claim()
         if job is None:
-            return self.ml_execution is not None and self.ml_execution.run_once()
+            # Analysis jobs come from the shared admission queue, after the product's own work items.
+            return any(e is not None and e.run_once() for e in (self.ml_execution, self.nlp_execution))
         cid = f"work-{job['work_id']}-{job['fence']}"
         token = logs.correlation_id.set(cid)
         try:

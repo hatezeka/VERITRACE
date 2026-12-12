@@ -115,6 +115,10 @@ PY
       done
       cat "$LAB_DIR/upstream.env"
     fi
+    # v6 analysis worker (ML inference, NLP extraction) through the shared admission queue.
+    if [ -f "$LAB_DIR/ai-worker.env" ]; then
+      grep -E '^VERITRACE_AI_ADMISSION_WORKER_(USER|PASSWORD)=' "$LAB_DIR/ai-worker.env"
+    fi
     if [ -f "$LAB_DIR/bcbcti.env" ]; then
       # Operator-provisioned BCBCTI settings (loopback TAXII base URL, upstream kind, collection profile and, only
       # with a recorded owner authorization, VERITRACE_BCBCTI_WRITE_ENABLED/_WRITE_AUTHORIZATION). Nothing else.
@@ -158,11 +162,13 @@ case "$MODE" in
          -c "'CREATE DATABASE veritrace OWNER veritrace_owner TEMPLATE template0'" \
          -c "'REVOKE ALL ON DATABASE veritrace FROM PUBLIC'" -c "'GRANT CONNECT ON DATABASE veritrace TO veritrace_app'"
     PSQL -d veritrace -c "'REVOKE CREATE ON SCHEMA public FROM PUBLIC'"
+    "$HERE/scripts/lab-postgres.sh" ai-worker
     rm -rf "$LAB_DIR/data" "$LAB_DIR/credentials.json" "$LAB_DIR/vault.require-encrypted"
     start_double
     write_env
     python3 -m veritrace db migrate
     python3 -m veritrace lab bootstrap --credentials-out "$LAB_DIR/credentials.json"
+    python3 -m veritrace admission configure-lab --tenant lab-alpha --tenant lab-bravo
     start
     [ -z "$REGISTRY" ] || echo "Laboratory pins and their provenance: $LAB_DIR/upstream-pins.json" ;;
   start) "$HERE/scripts/lab-postgres.sh" start; stop; start_double; write_env; start ;;

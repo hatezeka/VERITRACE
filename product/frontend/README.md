@@ -55,7 +55,10 @@ Some product routes are callable through the API but are not yet bound in the co
 event query (`POST /api/v1/soc/events:query`), the CTI collection browse, version-history and observable-search
 routes, the TAR Profile registration (`POST /api/v1/registry/profiles/{name}`) and the BCBCTI submission routes
 (`POST /api/v1/cti/objects/{key}/bcbcti-submissions`, `GET /api/v1/bcbcti/submissions/{id}`, and its
-`approval`, `dispatch` and `status-tracking` actions).
+`approval`, `dispatch` and `status-tracking` actions), and the v6 analysis routes: NLP extraction
+(`POST /api/v1/ai/nlp/evidence/{id}/extract`, `GET /api/v1/ai/nlp/jobs/{job}`) and the ML model lifecycle and
+inference (`GET /api/v1/ai/ml/models`, `POST /api/v1/ai/ml/models/{id}/{ver}/transitions`, `.../infer`,
+`GET /api/v1/ai/results/{job}`). DASH-08 Artificial Intelligence therefore still shows `BACKEND_UNAVAILABLE`.
 
 ## Security properties of the live console
 

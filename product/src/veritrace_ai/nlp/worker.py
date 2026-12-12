@@ -191,7 +191,7 @@ def _worker_main(argv: list[str]) -> int:
         sink = MemoryAuditSink()
         result = NLPService(audit=sink, limits=lim).extract(
             ctx, evidence=req["evidence"], content=base64.b64decode(req["content"]),
-            protected_checks=req["protectedChecks"])
+            protected_checks=req["protectedChecks"], job_id=req.get("jobId"))
         payload = json.dumps({"result": result, "audit": sink.events}, ensure_ascii=False,
                              separators=(",", ":")).encode("utf-8")
         result = None
@@ -263,6 +263,7 @@ class NLPWorkerGateway:
         self._probe: dict | None = None
         self._probe_lock = threading.Lock()
         self._svc = None
+        self._job = threading.local()  # the durable product job of the extraction running on this thread
         self._metric_lock = threading.Lock()
         self._refusals: collections.Counter = collections.Counter()  # R8 metric: refusals by reason code
 
@@ -324,7 +325,8 @@ class NLPWorkerGateway:
         ref = {"evidenceId": eid, "evidenceVersion": ever, "tenantId": str(evidence["tenantId"]),
                "sha256": evidence.get("sha256")}
         digest = hashlib.sha256(content).hexdigest() if isinstance(content, (bytes, bytearray)) else "-"
-        job = AnalysisJob(ctx.tenant_id, "NLP", "ai.nlp.extract", ctx.principal_id, digest, SERVICE_VERSION)
+        job = AnalysisJob(ctx.tenant_id, "NLP", "ai.nlp.extract", ctx.principal_id, digest, SERVICE_VERSION,
+                          job_id=getattr(self._job, "id", None) or "")
         job.start()
         t0 = time.perf_counter()
         if cancelled:
@@ -338,7 +340,15 @@ class NLPWorkerGateway:
 
     def extract(self, ctx: authz.AIRequestContext, *, evidence: Mapping, content: bytes,
                 protected_checks: list[Mapping] = (), cancel: threading.Event | None = None,
-                authorize_child: Callable[[int], bool] | None = None) -> dict:
+                authorize_child: Callable[[int], bool] | None = None, job_id: str | None = None) -> dict:
+        self._job.id = job_id
+        try:
+            return self._extract(ctx, evidence=evidence, content=content, protected_checks=protected_checks,
+                                 cancel=cancel, authorize_child=authorize_child)
+        finally:
+            self._job.id = None
+
+    def _extract(self, ctx, *, evidence, content, protected_checks, cancel, authorize_child) -> dict:
         # Authorization and scope are checked in the parent first: a refused principal never consumes a worker.
         authz.require(ctx, "ai.nlp.extract")
         authz.require_evidence_granted(ctx, str(evidence["evidenceId"]), str(evidence["tenantId"]))
@@ -383,7 +393,7 @@ class NLPWorkerGateway:
                                    if ctx.granted_evidence_ids is not None else None,
                                    "allowedClassifications": sorted(ctx.allowed_classifications)},
                        "evidence": dict(evidence), "content": base64.b64encode(bytes(content)).decode("ascii"),
-                       "protectedChecks": checks}
+                       "protectedChecks": checks, "jobId": getattr(self._job, "id", None)}
                 request.write(json.dumps(req).encode())
                 request.seek(0)
                 req = None

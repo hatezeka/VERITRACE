@@ -1,0 +1,45 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____ test_nlp_extraction_runs_in_the_product_with_grants_and_digest_checks _____
+
+v6 = {'s': <veritrace.api.Services object at 0x7f41c18fb0e0>, 'base': 'http://127.0.0.1:36605', 'slug': 'v6-ai-64be08', 'tenant': '33681af3-d94d-4e32-90e8-96a5ca596505', ...}
+
+    def test_nlp_extraction_runs_in_the_product_with_grants_and_digest_checks(v6):
+        f, s = v6, v6["s"]
+        eid = _evidence(f, TEXT, "text/plain")
+        route = f"/api/v1/ai/nlp/evidence/{eid}/extract"
+        req = {"evidenceVersion": 1, "sha256": hashlib.sha256(TEXT).hexdigest(), "purpose": "triage", "caseId": "CASE-1"}
+>       assert call(f["base"], "POST", route, f["tok"]["auditor"], req)[0] == 403        # no CAP-19-01
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 405 == 403
+
+tests/test_v6_ai_product.py:106: AssertionError
+______ test_nlp_job_is_cancelled_when_the_grant_changes_before_execution _______
+
+v6 = {'s': <veritrace.api.Services object at 0x7f41c18fb0e0>, 'base': 'http://127.0.0.1:36605', 'slug': 'v6-ai-64be08', 'tenant': '33681af3-d94d-4e32-90e8-96a5ca596505', ...}
+
+    def test_nlp_job_is_cancelled_when_the_grant_changes_before_execution(v6):
+        f, s = v6, v6["s"]
+        eid = _evidence(f, b"Synthetic note: host 198.51.100.20 beaconed.\n", "text/plain")
+        raw = b"Synthetic note: host 198.51.100.20 beaconed.\n"
+        st, body, _ = call(f["base"], "POST", f"/api/v1/ai/nlp/evidence/{eid}/extract", f["tok"]["forensic"],
+                           {"evidenceVersion": 1, "sha256": hashlib.sha256(raw).hexdigest(), "purpose": "p",
+                            "caseId": "CASE-2"})
+>       assert st == 202
+E       assert 405 == 202
+
+tests/test_v6_ai_product.py:150: AssertionError
+_________ test_ml_model_lifecycle_and_inference_with_a_synthetic_model _________
+
+v6 = {'s': <veritrace.api.Services object at 0x7f41c18fb0e0>, 'base': 'http://127.0.0.1:36605', 'slug': 'v6-ai-64be08', 'tenant': '33681af3-d94d-4e32-90e8-96a5ca596505', ...}
+
+    def test_ml_model_lifecycle_and_inference_with_a_synthetic_model(v6):
+>       from veritrace.ai_models import bundle_dir, register_synthetic_model
+E       ModuleNotFoundError: No module named 'veritrace.ai_models'
+
+tests/test_v6_ai_product.py:169: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_v6_ai_product.py::test_nlp_extraction_runs_in_the_product_with_grants_and_digest_checks
+FAILED tests/test_v6_ai_product.py::test_nlp_job_is_cancelled_when_the_grant_changes_before_execution
+FAILED tests/test_v6_ai_product.py::test_ml_model_lifecycle_and_inference_with_a_synthetic_model
+3 failed in 3.04s
