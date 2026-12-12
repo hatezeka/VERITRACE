@@ -9,9 +9,10 @@ IDENTITY = {
     "Members and roles": "Hata Zeka (sole member)",
     "Contact email": "hata.zeka@umib.net",
     "Code repository": "VERITRACE (github.com/hatezeka/VERITRACE) — tag veritrace-challenge3-submission (the first "
-                       "genuine run, commit c4bc920) and tag "
-                       "veritrace-challenge3-submission-v5 (the current build, with the genuine BCBCTI and testnet runs "
-                       "below; commit 6ed1c4e1411846271fe24874f62095b020c2d3a1), both on branch integration/veritrace-total-remediation; "
+                       "genuine run, commit c4bc920), tag "
+                       "veritrace-challenge3-submission-v5 (the genuine BCBCTI and testnet runs below; commit "
+                       "6ed1c4e1411846271fe24874f62095b020c2d3a1) and tag veritrace-challenge3-submission-v6 (the current "
+                       "build: v5 plus NLP and ML run by the product), all on branch integration/veritrace-total-remediation; "
                        "reviewer guide REVIEWERS.md. Private GitHub repository; the Compellio reviewer account "
                        "oic2026-compellio was invited as a collaborator on 12 December 2026.",
     "Demo video": "[[OWNER: URL of the 2-minute video]]",
@@ -87,12 +88,19 @@ S1 = [
           "of claiming success: on v3 our unbounded log query (fixed in v4), on v4 a Registry defect that reads the "
           "deployment receipt only once (HTTP 500). The v5 run used a loopback relay that only delays that receipt "
           "answer; in this run it did not need to."),
+    ("b", "**NLP and ML inside the product (tag v6, laboratory):** an examiner's request extracts indicators from a "
+          "sealed text item in a resource-limited worker, with exact byte spans, as unverified textual assertions "
+          "(a denied CVE is marked negated). A Random Forest trained only on synthetic data is run on the exact "
+          "vault unit after a second analyst validates it and a SOC manager approves it; the submitter cannot "
+          "approve, and a tampered model file is never run. Results are advisory. 748/748 tests, 42/42 and 46/46 "
+          "end-to-end steps (docs/evidence/CLOUD_OPTIONAL/V6_AI_PRODUCT)."),
     ("h", "Partial or planned"),
     ("p", "Laboratory deployment with synthetic data on a local chain and the public Shadownet testnet; no mainnet. Not yet done: production key management "
-          "(laboratory keys only; custody records are not yet signed), SOC event and alert views in the console, the "
-          "ML/NLP/LLM research prototypes inside the product, the Asset Explorer inside the product workflow, "
+          "(laboratory keys only; custody records are not yet signed), SOC event and alert views in the console, an "
+          "LLM inside the product (no authorized model), console views and real-data training for NLP and ML, "
+          "the Asset Explorer inside the product workflow, "
           "containers and TLS, and later TAR versions of a BCBCTI submission. No legal-admissibility claim."),
-    ("p", "**Run it.** REVIEWERS.md on the default branch: check out tag v5 and run "
+    ("p", "**Run it.** REVIEWERS.md on the default branch: check out tag v6 and run "
           "sudo product/scripts/reviewer-quickstart.sh, which installs the locks, starts the PostgreSQL 16 lab, "
           "verifies a package and a tampered copy and prints PASSED. With your own Registry and Anvil from the "
           "pinned image, use scripts/lab-up.sh fresh --registry --rpc instead."),

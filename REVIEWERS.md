@@ -4,8 +4,10 @@ This guide is for BlockJump Challenge 3 reviewers who want to run VERITRACE (git
 themselves.
 
 **Code under review:** annotated tags on branch `integration/veritrace-total-remediation`.
-- `veritrace-challenge3-submission-v5` (commit `6ed1c4e`) is the current code. Over the first tag it adds three
-  optional paths, each with a genuine run:
+- `veritrace-challenge3-submission-v6` is the current code: v5 plus NLP extraction and ML inference run by the
+  product in the laboratory (section 1b). It changes no genuine-run path.
+- `veritrace-challenge3-submission-v5` (commit `6ed1c4e`) is the build of the genuine runs. Over the first tag it
+  adds three optional paths, each with a genuine run:
   - **A TAR Profile named in `@context`.** Its genuine run (AUTH-03, on v2) is recorded in
     `docs/evidence/COMPETITION_GENUINE_PROFILE/`.
   - **BCBCTI submission from the product.** The genuine run on v5 (AUTH-08) passed 10 steps with 0 failures. BCBCTI
@@ -47,7 +49,7 @@ Check out the code under review first:
 
 ```bash
 git clone https://github.com/hatezeka/VERITRACE.git && cd VERITRACE
-git checkout veritrace-challenge3-submission-v5        # commit 6ed1c4e1411846271fe24874f62095b020c2d3a1
+git checkout veritrace-challenge3-submission-v6        # v5 (6ed1c4e, genuine runs) plus NLP and ML in the product
 ```
 
 Then install the locked dependencies once, from the repository root. Every package is hash-checked and only wheels
@@ -66,9 +68,9 @@ cd ..
 **One command.** `sudo product/scripts/reviewer-quickstart.sh --with-tests` does everything in this
 section: install, lab, the 42-step workflow, the regression suite, a summary and the stop. It ends with
 `REVIEWER QUICKSTART: PASSED` or says what failed. Without `--with-tests` it takes about two minutes after the install.
-Expected suite result on tag v5: **743 passed**. Without Node.js and Go on `PATH` it is **740 passed, 3 skipped**: the
+Expected suite result on tag v6: **748 passed** (743 on v5). Without Node.js and Go on `PATH` it is **745 passed, 3 skipped**: the
 skipped tests are the optional independent oracles (two RFC 8785 checks against Node.js, one Keccak check against Go),
-and a skip is not a failure. That second result is what the clean install on Ubuntu 24.04 with CPython 3.12.3 gave.
+and a skip is not a failure. On v5 the clean install on Ubuntu 24.04 with CPython 3.12.3 gave 740 passed, 3 skipped.
 
 The same steps, one by one:
 
