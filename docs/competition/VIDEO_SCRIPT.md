@@ -2,7 +2,7 @@
 
 **Status: script only. The owner records, exports and uploads the video (D-04); nothing has been recorded.** The
 script updates the [storyboard](../commercialization/DEMO_STORYBOARD.md) for VERITRACE
-(github.com/hatezeka/VERITRACE), tag `veritrace-challenge3-submission-v2`. It uses two recorded genuine runs: the
+(github.com/hatezeka/VERITRACE), tag `veritrace-challenge3-submission-v4`. It uses two recorded genuine runs: the
 AUTH-02 run of 10 December 2026 on the first tag (`c4bc920`) and the AUTH-03 TAR Profile run of 11 December 2026
 on v2. It targets 1:58. The narration is about 210 words, roughly 1:37 at 130 words per minute, which leaves room
 for pauses.
@@ -33,11 +33,11 @@ the owner.
 | 1:12–1:28 | 5. Independent verification | (a) The recorded verifier report from the genuine run: `disposition: VERIFIED`, `exit_code: 0`, `genuine_anchoring: true`. (b) Live: `veritrace_verify` on a TEST DOUBLE package in a separate terminal → `VERIFIED_SIMULATED`, exit 4 | "The recipient runs our standalone verifier. It re-reads the Registry and the chain itself, and for the genuine run it returned VERIFIED. Against our test double it says VERIFIED_SIMULATED, never VERIFIED." | (a) `RECORDED EVIDENCE · 10 DEC 2026`; (b) `LABORATORY · TEST DOUBLE` | VC-L03, VC-G06 |
 | 1:28–1:43 | 6. Tamper and honesty | Live: one changed byte → `FAILED`, exit 1. Chain unreachable → `INCONCLUSIVE`, exit 2 | "Change one byte and verification fails. If the chain cannot be reached, it says inconclusive instead of guessing." | `LABORATORY · TEST DOUBLE` | VC-L03 |
 | 1:43–1:53 | 7. Limits and next steps | Card: "Laboratory build · local chain · laboratory keys · custody records unsigned · BCBCTI submission tested on a test double". Next: managed keys, genuine BCBCTI, an MSSP pilot | "This is a laboratory build: a local chain, laboratory keys and unsigned custody records. Next come managed keys and an MSSP pilot." | `LABORATORY` | VC-P02, VC-P03 |
-| 1:53–1:58 | 8. End card | VERITRACE (github.com/hatezeka/VERITRACE), tag `veritrace-challenge3-submission-v2`, `[OWNER: contact]` | none | none | none |
+| 1:53–1:58 | 8. End card | VERITRACE (github.com/hatezeka/VERITRACE), tag `veritrace-challenge3-submission-v4`, `[OWNER: contact]` | none | none | none |
 
 ## Preparing the live shots
 
-All live shots come from one laboratory on the v2 tag, following [REVIEWERS.md](../../REVIEWERS.md) section 1.
+All live shots come from one laboratory on the v4 tag, following [REVIEWERS.md](../../REVIEWERS.md) section 1.
 
 ```bash
 cd product

@@ -3,16 +3,24 @@
 This guide is for BlockJump Challenge 3 reviewers who want to run VERITRACE (github.com/hatezeka/VERITRACE)
 themselves.
 
-**Code under review:** two annotated tags on branch `integration/veritrace-total-remediation`.
-- `veritrace-challenge3-submission-v2` is the current code. It adds three optional paths:
-  - a TAR Profile named in `@context`. Its genuine run (AUTH-03) is recorded in
-    `docs/evidence/COMPETITION_GENUINE_PROFILE/`;
-  - BCBCTI submission from the product, tested only against a labelled TEST DOUBLE;
-  - a Shadownet testnet configuration, tested only against a labelled TEST DOUBLE.
+**Code under review:** annotated tags on branch `integration/veritrace-total-remediation`.
+- `veritrace-challenge3-submission-v4` (commit `ae97db9`) is the current code. Over the first tag it adds three
+  optional paths, each with a genuine run:
+  - **A TAR Profile named in `@context`.** Its genuine run (AUTH-03, on v2) is recorded in
+    `docs/evidence/COMPETITION_GENUINE_PROFILE/`.
+  - **BCBCTI submission from the product.** The genuine run on v4 (AUTH-06) passed 10 steps with 0 failures. BCBCTI
+    created one TAR and lists it in its manifest; the TAR is not yet verified against the Registry and chain. See
+    `docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4/`. The run on v3 (AUTH-05) is partial.
+  - **The Etherlink Shadownet testnet path.** Both genuine runs are partial: each created one TAR contract on
+    Shadownet, and neither completed the binding.
+    - The v3 run (AUTH-04) stopped on an unbounded log query, a product defect fixed in v4. See
+      `docs/evidence/COMPETITION_TESTNET/`.
+    - The v4 run (AUTH-07) stopped because the genuine Registry answered HTTP 500 after creating the contract and
+      kept no record. See `docs/evidence/COMPETITION_TESTNET_V4/`.
 - `veritrace-challenge3-submission` (commit `c4bc920`) is the commit on which the genuine Registry run in
-  `docs/evidence/COMPETITION_GENUINE/` was made.
+  `docs/evidence/COMPETITION_GENUINE/` was made. Tags v2 and v3 are intermediate builds.
 
-Unless a tenant registers a TAR profile, both tags build the same evidence-manifest payload.
+Unless a tenant registers a TAR profile, every tag builds the same evidence-manifest payload.
 
 The guide has two paths.
 
@@ -132,6 +140,8 @@ are not run on this path. The 42-step count applies to the synthetic path.
 - Without `--expect-genesis`, the genesis hash is trusted on first use.
 - The genuine runs use the local laboratory chain 31337 under the `LAB_ANVIL_INCLUSION` policy. That policy is not
   production finality.
-- The Shadownet testnet path (`lab-up.sh fresh --testnet`, chain 127823) is tested only against a TEST DOUBLE.
+- The Shadownet testnet path (`lab-up.sh fresh --testnet`, chain 127823) has two genuine runs, and neither completed
+  its binding (`docs/evidence/COMPETITION_TESTNET/`, `docs/evidence/COMPETITION_TESTNET_V4/`). It passes end to end
+  only against a TEST DOUBLE, including one that caps `eth_getLogs` at 500 blocks like the public node.
 - The maintainers' own genuine runs and their records are listed in [the README](README.md) and
   `docs/evidence/`. The commands in section 2 describe how to repeat such a run; they are not a record of one.
