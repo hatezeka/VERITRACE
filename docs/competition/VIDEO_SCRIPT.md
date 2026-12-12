@@ -52,7 +52,7 @@ python3 scripts/e2e_workflow.py --credentials "$LAB_DIR/credentials.json" --trus
   `veritrace_verify` on camera rather than only showing the files.
 - **Console shots.** The product console is in `product/frontend`; see its README for running it against the
   laboratory.
-- **Afterwards:** `scripts/lab-up.sh stop`.
+- **Afterwards:** `scripts/lab-up.sh stop`, then `scripts/lab-postgres.sh stop` (the first leaves PostgreSQL running).
 
 ## Recording rules
 

@@ -1,0 +1,20 @@
+$ scripts/lab-postgres.sh stop   # same LAB_DIR as section 1
+stopped
+rc=0
+# postgres clusters still running: 0
+# after: corrected REVIEWERS.md section 1 stop sequence, then a second lab in a new LAB_DIR (as section 2.2)
+$ scripts/lab-up.sh fresh --double
+rc=0
+$ python3 scripts/e2e_workflow.py ...
+  "steps": 42,
+  "failures": 0,
+$ scripts/lab-up.sh stop
+rc=0
+$ scripts/lab-postgres.sh stop
+stopped
+rc=0
+# postgres clusters running: 0
+$ export LAB_DIR="$(mktemp -d)"; scripts/lab-up.sh fresh --double   # second lab
+{"ready":true,"profile":"isolated-laboratory","version":"0.4.0.dev0+mec04","dependencies":{"database":{"status":"UP"},"m
+rc=0
+# cleaned up; postgres clusters running: 0

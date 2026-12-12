@@ -31,7 +31,30 @@ The guide has two paths.
    Registry as genuine only if no TEST DOUBLE signal is observed.
 
 Both paths run on one Linux x86-64 host, on loopback addresses only, with synthetic data. Requirements:
-PostgreSQL 16, Python 3.12 or later, and root (the lab script switches to the `postgres` user).
+
+- PostgreSQL 16 server binaries in `/usr/lib/postgresql/16/bin` (for example the Debian or Ubuntu package
+  `postgresql-16`) and root, because the lab script switches to the `postgres` user;
+- CPython 3.12 with `venv`. The dependency locks are qualified for 3.12; other versions may lack a locked wheel;
+- network access to PyPI once, for the hash-checked install below;
+- for path 2 only: Docker and Foundry (`anvil`, `cast`).
+
+Check out the code under review first:
+
+```bash
+git clone https://github.com/hatezeka/VERITRACE.git && cd VERITRACE
+git checkout veritrace-challenge3-submission-v4        # commit ae97db9c98094c4f6dabc9945940d943d66050f7
+```
+
+Then install the locked dependencies once, from the repository root. Every package is hash-checked and only wheels
+are accepted. Keep the environment active for both paths:
+
+```bash
+cd product
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --require-hashes --only-binary :all: -r requirements.lock -r requirements-test.lock
+cd ..
+```
 
 ## 1. Synthetic path (TEST DOUBLE)
 
@@ -42,7 +65,9 @@ scripts/lab-up.sh fresh --double
 python3 scripts/e2e_workflow.py --credentials "$LAB_DIR/credentials.json" --trust "$LAB_DIR/trust.json" \
   --out "$LAB_DIR/e2e" --registry-control http://127.0.0.1:26061      # 42 checked steps, incl. tamper -> FAILED
 PYTHONPATH=src python3 -m pytest -q tests                             # product regression against the lab
-scripts/lab-up.sh stop
+scripts/lab-up.sh stop                                               # stops the app and the TEST DOUBLE
+scripts/lab-postgres.sh stop                                         # stops this lab's PostgreSQL (port 55432)
+cd ..
 ```
 
 Adding `--tar-profile` to the workflow (on a fresh lab) first registers the VERITRACE evidence-manifest TAR
@@ -59,7 +84,8 @@ Use a fresh working directory. Nothing here needs network access beyond pulling 
 
 ```bash
 W="$(mktemp -d)"
-# Local laboratory chain. VERITRACE accepts chain 31337 only; public networks are refused.
+# Local laboratory chain. On this path (the default --network lab) VERITRACE accepts chain 31337 only and
+# refuses public networks. The Shadownet testnet is a separate, opt-in path (see Limitations).
 anvil --host 127.0.0.1 --port 28545 --chain-id 31337 --config-out "$W/anvil-config.json" --silent & ANVIL_PID=$!
 # Record the genesis hash now, as your provisioning record (Foundry's cast):
 GENESIS="$(cast block 0 --field hash --rpc-url http://127.0.0.1:28545)"; echo "$GENESIS"
@@ -124,6 +150,7 @@ Registry does not identify as the TEST DOUBLE. Readiness re-checks this on every
 python3 scripts/e2e_workflow.py --credentials "$LAB_DIR/credentials.json" --trust "$LAB_DIR/trust.json" \
   --out "$LAB_DIR/e2e-genuine" --require-genuine
 scripts/lab-up.sh stop
+scripts/lab-postgres.sh stop
 docker stop vt-reviewer-registry; kill "$ANVIL_PID"     # your Registry and Anvil
 ```
 

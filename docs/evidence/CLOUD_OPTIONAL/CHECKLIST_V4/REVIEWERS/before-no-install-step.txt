@@ -1,0 +1,9 @@
+# before: REVIEWERS.md section 1 as written, in a clean Python environment (no pip install step in the guide)
+$ Python 3.13.18
+$ PYTHONPATH=src python3 -m veritrace db migrate   # what lab-up.sh fresh runs after the cluster starts
+  File "/tmp/tmp.n0IwFAYcfb/product/src/veritrace/config.py", line 15, in <module>
+    from pydantic import BaseModel, Field, SecretStr, field_validator, model_validator
+ModuleNotFoundError: No module named 'pydantic'
+rc=1
+$ PYTHONPATH=src python3 -m pytest -q tests
+/home/claude/vc/rev/cleanvenv/bin/python3: No module named pytest

@@ -1,0 +1,26 @@
+$ git clone <repo> VERITRACE && cd VERITRACE && git checkout veritrace-challenge3-submission-v4
+HEAD ae97db9c98094c4f6dabc9945940d943d66050f7  product tree 7f7398a26fe663cdd526a3c17b481db8268e1761
+# pip step: PyPI is not reachable from this workspace; the interpreter's preinstalled packages were used (see README)
+$ python3 --version: Python 3.13.18
+$ scripts/lab-up.sh fresh --double
+started on 127.0.0.1:55432
+initialized; credentials in /tmp/tmp.gXvGlU6oad/secrets.env
+already running
+{"applied": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "status": {"applied": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "pending": [], "drift": [], "unknown_applied": [], "head": 19, "current": true}}
+{"tenants": ["lab-alpha", "lab-bravo"], "credentials_file": "/tmp/tmp.gXvGlU6oad/credentials.json"}
+{"ready":true,"profile":"isolated-laboratory","version":"0.4.0.dev0+mec04","dependencies":{"database":{"status":"UP"},"migrations":{"status":"CURRENT"},"signing_keys":{"status":"TENANT_SCOPED","policy":"LAB_ONLY_NOT_PD04"},"vault_encryption":{"status":"LAB_AES256GCM_NOT_PD04","policy":"LAB_ONLY_NOT_PD04"},"jcs_backend":{"status":"UP","backend":"veritrace_math._jcs_serializer/1 (MEC03 substitute for rfc8785==0.1.4)"},"registry":{"status":"UP_TEST_DOUBLE","declared_upstream_kind":"TEST_DOUBLE","test_double_observed":true,"genuine_compellio":false,"observed":"RESPONDED","http_status":200,"batch_anchoring":true},"chain_rpc":{"status":"UP","chain_id":31337},"contract_identity_pin":{"status":"PINNED"},"chain_trust":{"status":"PINNED","pins":{"genesis_hash":true,"runtime_code_sha256":true,"creation_code_sha256":true},"confirmation_policy":"LAB_ANVIL_INCLUSION","min_confirmations":1,"policy_scope":"isolated laboratory Anvil only; not production finality","network":"local laboratory chain (Anvil)","genesis_observed":"MATCHES_PIN"}}}
+rc=0
+$ python3 scripts/e2e_workflow.py ... --registry-control http://127.0.0.1:26061
+rc=0
+  "package_id": "993419c3-df88-4e82-b35b-aa2649b5ca12",
+  "statement": "TEST DOUBLE run: demonstrates product logic only; not genuine Compellio evidence."
+}
+$ PYTHONPATH=src python3 -m pytest -q tests
+rc=0
+.................                                                        [100%]
+737 passed in 286.35s (0:04:46)
+$ scripts/lab-up.sh stop
+rc=0
+$ cd .. && ls product >/dev/null  (section 2.2 starts with cd product)
+product
+DONE

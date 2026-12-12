@@ -9,8 +9,9 @@ IDENTITY = {
     "Members and roles": "Hata Zeka (sole member)",
     "Contact email": "hata.zeka@umib.net",
     "Code repository": "VERITRACE (github.com/hatezeka/VERITRACE) — tag veritrace-challenge3-submission (the first "
-                       "genuine run) and tag veritrace-challenge3-submission-v4 (the current build, with the genuine "
-                       "BCBCTI and testnet runs below), both on branch integration/veritrace-total-remediation; "
+                       "genuine run, commit c4bc920) and tag "
+                       "veritrace-challenge3-submission-v4 (the current build, with the genuine BCBCTI and testnet runs "
+                       "below; commit ae97db9c98094c4f6dabc9945940d943d66050f7), both on branch integration/veritrace-total-remediation; "
                        "reviewer guide REVIEWERS.md. Private GitHub repository; the Compellio reviewer account "
                        "oic2026-compellio was invited as a collaborator on 12 December 2026.",
     "Demo video": "[[OWNER: URL of the 2-minute video]]",
@@ -38,8 +39,9 @@ S1 = [
     ("b", "**Package and approval.** A deterministic signed package is released only after a second person "
           "approves it; self-approval is refused and audited."),
     ("b", "**Independent verification.** veritrace_verify re-derives every check from the package, the Registry and "
-          "the chain. One changed byte gives FAILED; an unreachable chain gives INCONCLUSIVE; a test-network "
-          "commitment gives VERIFIED_SIMULATED, never VERIFIED."),
+          "the chain. One changed byte gives FAILED; an unreachable chain gives INCONCLUSIVE; a commitment made "
+          "through the labelled Registry TEST DOUBLE gives VERIFIED_SIMULATED, never VERIFIED; a public testnet is "
+          "not a simulation and has its own policy."),
     ("b", "**Investigation records.** Forensic examinations, a provenance graph and a custody state machine with "
           "independent approval record who did what to which version. STIX threat intelligence can be prepared "
           "for BCBCTI and its status observations retained."),
@@ -67,10 +69,10 @@ S1 = [
           "passed and the standalone verifier returned VERIFIED (docs/evidence/COMPETITION_GENUINE_PROFILE)."),
     ("b", "**Integrated build:** on tag v4, 737/737 automated tests pass with vault encryption off and on, 42/42 "
           "end-to-end steps pass against a labelled Registry test double (46/46 with a TAR profile), and the console "
-          "passes 663/663 unit tests and 461 browser tests with none failing. On an earlier integration candidate, a "
-          "separately written evaluation harness ran [[F05_CASES]] sealed black-box, scientific and security cases "
-          "with [[F05_PASS]] passing and none failing; the rest need genuine services, approved policies or human "
-          "adjudicators (docs/evidence/F05_INTEGRATED_RUN). The same harness gave the same result on the v2 backend."),
+          "passes 663/663 unit tests and 461 browser tests with none failing. On tag v4 itself, a separately "
+          "written evaluation harness ran [[F05_CASES]] sealed black-box, scientific and security cases with "
+          "[[F05_PASS]] passing and none failing, the F04 security suite included (44/44); the rest need genuine "
+          "services, policies or human adjudicators (docs/evidence/CLOUD_OPTIONAL/CHECKLIST_V4)."),
     ("b", "**BCBCTI submission from the product, genuine:** on tag v4, one synthetic STIX indicator went through "
           "preparation, second-person approval and a single dispatch to the pinned BCBCTI on a local chain. BCBCTI "
           "accepted it, refused a second dispatch, created exactly one TAR and listed the exact version with that TAR "
@@ -88,10 +90,10 @@ S1 = [
           "ML/NLP/LLM research prototypes inside the product, the Asset Explorer inside the product workflow, "
           "containers and TLS. A BCBCTI submission is not yet verified end to end against the Registry and chain, and "
           "no Shadownet run has completed its binding. No legal-admissibility claim."),
-    ("p", "**Run it.** REVIEWERS.md on the submission tag gives the commands: start the isolated PostgreSQL 16 lab "
-          "(scripts/lab-up.sh fresh --double), run scripts/e2e_workflow.py (--tar-profile adds the profile), then veritrace_verify on the exported "
-          "package. With a Registry and Anvil you start from the pinned image, scripts/lab-up.sh fresh --registry "
-          "--rpc records labelled laboratory pins and scripts/competition_genuine_run.sh repeats the workflow."),
+    ("p", "**Run it.** REVIEWERS.md on the default branch: check out tag v4, install the locks, start the "
+          "PostgreSQL 16 lab (scripts/lab-up.sh fresh --double) and run scripts/e2e_workflow.py, which verifies "
+          "the package and a tampered copy. With your own Registry and Anvil from the pinned image, use "
+          "scripts/lab-up.sh fresh --registry --rpc instead."),
 ]
 
 S2 = [
