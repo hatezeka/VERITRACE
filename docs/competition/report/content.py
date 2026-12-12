@@ -5,9 +5,9 @@ PROJECT = "VERITRACE — independently verifiable security evidence"
 
 IDENTITY = {
     "Challenge": "3 Cybersecurity",
-    "Team or applicant": "[[OWNER: team name, or applicant name if applying alone]]",
-    "Members and roles": "[[OWNER: name (role), name (role) …]]",
-    "Contact email": "[[OWNER: one contact address]]",
+    "Team or applicant": "VERITRACE (applicant: Hata Zeka)",
+    "Members and roles": "Hata Zeka (sole member)",
+    "Contact email": "hata.zeka@umib.net",
     "Code repository": "VERITRACE (github.com/hatezeka/VERITRACE) — tag veritrace-challenge3-submission (the genuine "
                        "run) and tag veritrace-challenge3-submission-v2 (adds the optional paths below), both on "
                        "branch integration/veritrace-total-remediation; reviewer guide REVIEWERS.md. "
