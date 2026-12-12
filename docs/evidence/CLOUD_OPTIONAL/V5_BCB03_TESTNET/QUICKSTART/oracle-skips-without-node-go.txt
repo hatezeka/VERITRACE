@@ -1,0 +1,8 @@
+# Which tests skip without Node.js and Go (the VS Code clean install reported 740 passed, 3 skipped; names not printed by -q)
+$ env PATH=/usr/bin:/bin PYTHONPATH=src python3 -m pytest -q -rs tests/engines
+=========================== short test summary info ============================
+SKIPPED [2] tests/engines/test_jcs_serializer.py:29: node not available for the independent JCS oracle
+SKIPPED [1] tests/engines/test_keccak_qualification.py:124: Go toolchain not available (frozen GO_STDLIB values used)
+205 passed, 3 skipped in 2.91s
+$ PYTHONPATH=src python3 -m pytest -q tests/engines   # node and go on PATH
+208 passed in 2.88s

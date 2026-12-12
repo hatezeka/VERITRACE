@@ -61,6 +61,9 @@ cd ..
 **One command (from tag v5).** `sudo product/scripts/reviewer-quickstart.sh --with-tests` does everything in this
 section: install, lab, the 42-step workflow, the regression suite, a summary and the stop. It ends with
 `REVIEWER QUICKSTART: PASSED` or says what failed. Without `--with-tests` it takes about two minutes after the install.
+Expected suite result on tag v5: **743 passed**. Without Node.js and Go on `PATH` it is **740 passed, 3 skipped**: the
+skipped tests are the optional independent oracles (two RFC 8785 checks against Node.js, one Keccak check against Go),
+and a skip is not a failure. That second result is what the clean install on Ubuntu 24.04 with CPython 3.12.3 gave.
 
 The same steps, one by one:
 
