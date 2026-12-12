@@ -79,6 +79,8 @@ def reconcile(db, settings, actor, key, upstream_collection, cid, *, transport=N
     manifest = B.read_manifest(transport, profile, upstream_collection)
     binding = B.bind_items(manifest, [{"stix_id": record["stix_id"], "version": record["version"],
                                        "object_digest": record["digest"]}])[0]
+    if binding["binding"] == "MISSING" and binding["reason"] in ("NO_MANIFEST_ENTRY", "EXACT_VERSION_ABSENT"):
+        binding = _pending_submission(db, actor, key, record, upstream_collection, binding)
     artifact = None
     if manifest["completeness"] != "BLOCKED":
         artifact = _artifact(transport, profile, record)
@@ -96,6 +98,25 @@ def reconcile(db, settings, actor, key, upstream_collection, cid, *, transport=N
             "upstream_kind": profile.kind, "manifest_completeness": manifest["completeness"],
             "manifest_reason": manifest["reason"], "pages": len(manifest["pages"]), "binding": binding,
             "artifact": artifact}
+
+
+def _pending_submission(db, actor, key, record, upstream_collection, binding):
+    """AUTH-05 (genuine BCBCTI, 11 December 2026): after an accepted submission the upstream keeps the object
+    ``pending`` and out of its manifest until its reconciliation pass (Production default 5 minutes). Absence is
+    then not evidence of loss: when this tenant's own write-once submission of this exact version to this upstream
+    collection is still STATUS_PENDING, the binding is INDETERMINATE, never MISSING. Nothing else changes: a version
+    never submitted, or one whose submission has any other state, stays MISSING."""
+    with db.tenant_tx(actor.tenant_id) as t:
+        row = t.one("SELECT s.intent_id, i.state FROM vt.cti_share_item i JOIN vt.cti_share s "
+                    "ON s.tenant_id = i.tenant_id AND s.intent_id = i.intent_id "
+                    "WHERE i.collection_id = $1 AND i.stix_id = $2 AND i.version = $3 AND s.target_collection = $4 "
+                    "AND s.external_writes = 1 AND i.state = 'STATUS_PENDING' "
+                    "ORDER BY s.created_at DESC LIMIT 1",
+                    key.split("|", 1)[0], record["stix_id"], record["version"], upstream_collection)
+    if row is None:
+        return binding
+    return {**binding, "binding": "INDETERMINATE", "reason": "UPSTREAM_SUBMISSION_PENDING",
+            "submission": {"intent_id": str(row["intent_id"]), "state": row["state"]}}
 
 
 def _artifact(transport, profile, record):

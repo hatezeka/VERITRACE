@@ -1,0 +1,14 @@
+            rec = _data(call(base, "POST", f["obj"] + "/bcbcti-reconciliation", f["tok"]["cti"],
+                             {"upstream_collection": UPCOL})[1])
+>           assert (rec["binding"]["binding"], rec["binding"]["reason"]) == ("INDETERMINATE",
+                                                                             "UPSTREAM_SUBMISSION_PENDING"), rec
+E                                                                            AssertionError: {'entity': 'BCBCTI_RECONCILIATION', 'key': 'sub-col-99788591|indicator--265b9e60-0aea-49b3-ba7b-33dceb428ca2|2026-12-01T00:00:00.000Z', 'upstream_collection': 'shared-intel', 'upstream_kind': 'TEST_DOUBLE', ...}
+E                                                                            assert ('MISSING', '...NIFEST_ENTRY') == ('INDETERMINA...SION_PENDING')
+E                                                                              
+E                                                                              At index 0 diff: 'MISSING' != 'INDETERMINATE'
+E                                                                              Use -v to get more diff
+
+tests/test_bcbcti_submission.py:295: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_bcbcti_submission.py::test_upstream_reconciliation_cycle_is_pending_not_missing
+1 failed, 2 passed, 10 deselected in 9.60s

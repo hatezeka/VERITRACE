@@ -1,0 +1,121 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+................................................F....................... [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 68%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+........................................................................ [ 98%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+_______ test_ml_availability_persists_bound_results_in_shared_admission ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f93583c0750>
+lab_env = {'secrets': {'VERITRACE_DB_HOST': '127.0.0.1', 'VERITRACE_DB_PORT': '55432', 'VERITRACE_DB_NAME': 'veritrace', 'VERITR...', 'custodian': '0aea6cd3-07d4-48cc-94f6-b992fba92ebb', 'orgadmin': 'c306587e-7405-4e29-a602-71278c02e076', ...}}, ...}
+
+    def test_ml_availability_persists_bound_results_in_shared_admission(monkeypatch, lab_env):
+        root = lab_env["owner"]
+        tenant_slug = "ai-remediation"
+        tenant = cli.create_tenant(root, tenant_slug, "Isolated ML fixture")
+        cli.provision_lab_keys(root, lab_env["data"], tenant)
+        for user, roles in (("analyst", ["ACT-ANALYST"]), ("other-analyst", ["ACT-ANALYST"]),
+                            ("forensic", ["ACT-FORENSIC", "ACT-COLLECTOR"])):
+            cli.create_principal(root, tenant, user, user, roles, PW.format(t=tenant_slug, u=user))
+        owner_guid = cli.create_principal(root, tenant, "model-owner", "Fixture model custodian", ["ACT-CUSTODIAN"],
+                                         PW.format(t=tenant_slug, u="model-owner"))
+        foreign_slug = "ai-other-tenant"
+        foreign_tenant = cli.create_tenant(root, foreign_slug, "Foreign synthetic tenant")
+        cli.create_principal(root, foreign_tenant, "analyst", "Foreign analyst", ["ACT-ANALYST"],
+                             PW.format(t=foreign_slug, u="analyst"))
+        worker_password = uuid.uuid4().hex
+        role = "vt_ml_qualification_worker"
+>       _psql(TEST_DB, f"CREATE ROLE {role} LOGIN PASSWORD $pw${worker_password}$pw$",
+              f"GRANT CONNECT ON DATABASE {TEST_DB} TO {role}",
+              f"GRANT veritrace_app, veritrace_admission_worker TO {role}")
+
+tests/test_durable_ai_execution.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:40: in _psql
+    subprocess.run(["su", "-s", "/bin/bash", "postgres", "-c", " ".join(f"'{a}'" if " " in a else a for a in args)],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['su', '-s', '/bin/bash', 'postgres', '-c', "/usr/lib/postgresql/16/bin/psql -h /var/tmp/veritrace-lab/pgsock -p 5543...t TO vt_ml_qualification_worker' -c 'GRANT veritrace_app, veritrace_admission_worker TO vt_ml_qualification_worker'"],)
+kwargs = {'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['su', '-s', '/bin/bash', 'postgres', '-c', "/usr/lib/postgresql/16/bin/psql -h /var/tmp/veritrace-lab/pgsock -p 55432 -U postgres -q -v ON_ERROR_STOP=1 -d veritrace_test -c 'CREATE ROLE vt_ml_qualification_worker LOGIN PASSWORD $pw$<redacted>$pw$' -c 'GRANT CONNECT ON DATABASE veritrace_test TO vt_ml_qualification_worker' -c 'GRANT veritrace_app, veritrace_admission_worker TO vt_ml_qualification_worker'"]' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError
+=========================== short test summary info ============================
+FAILED tests/test_durable_ai_execution.py::test_ml_availability_persists_bound_results_in_shared_admission
+1 failed, 730 passed in 266.72s (0:04:26)
+enc exit 1

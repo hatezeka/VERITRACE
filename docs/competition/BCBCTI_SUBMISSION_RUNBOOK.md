@@ -22,7 +22,9 @@ Writes are off by default. Turning them on needs both `VERITRACE_BCBCTI_WRITE_EN
 1. **Write the authorization first.** It covers exactly **one** BCBCTI submission of one synthetic TLP:CLEAR
    indicator. That submission creates one TAR through the BCBCTI laboratory's own Registry and chain.
 2. Start the patched BCBCTI laboratory exactly as for P04.02.02. In that run it was at `http://127.0.0.1:18080`
-   with collection `1e9a75e0-0a6b-412f-a445-fb050f3523b7`.
+   with collection `1e9a75e0-0a6b-412f-a445-fb050f3523b7`. Set its reconciliation cycle as P04.02.01 did
+   (`BCBCTI__Ingestion__ReconciliationFrequency=00:00:05`, [LAB_RUNBOOK](../integrations/runtime/LAB_RUNBOOK.md)).
+   See "Reconciliation cycle" below.
 3. Create `$LAB_DIR/bcbcti.env`. `lab-up.sh` accepts only `VERITRACE_BCBCTI_*` keys:
    ```
    VERITRACE_BCBCTI_BASE_URL=http://127.0.0.1:18080
@@ -34,8 +36,30 @@ Writes are off by default. Turning them on needs both `VERITRACE_BCBCTI_WRITE_EN
 4. Run `scripts/lab-up.sh start`, or `fresh` with the usual Registry arguments, so that `app.env` picks the file up.
 5. Run the submission:
    `PYTHONPATH=src VERITRACE_ENV_FILE=$LAB_DIR/app.env python3 scripts/bcbcti_submission_run.py --credentials $LAB_DIR/credentials.json --upstream-collection 1e9a75e0-0a6b-412f-a445-fb050f3523b7 --out ../docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE --require-genuine`
-   The script never retries a write. If a step fails, report `steps.jsonl` as it is.
+   The script never retries a write. If a step fails, report `steps.jsonl` as it is. Keep BCBCTI, its Registry
+   and chain running until the script has returned: it tracks status for up to `--track-timeout` seconds
+   (default 420).
 6. Afterwards, remove the two `WRITE_*` lines from `bcbcti.env` and restart.
+
+## Reconciliation cycle (learned from AUTH-05, 11 Dec)
+
+BCBCTI answers the submission with 202 and a status that stays `pending` (with an
+`x_bcbcti_registry_receipt_id`) until its reconciliation pass. Only that pass completes the status and lists the
+object in the collection manifest; before it, the manifest can be `{}`. In AUTH-05 BCBCTI ran in Production, whose
+`appsettings.json` sets the pass to every 5 minutes (as read by VS Code from the image). The product tracked for
+about 70 s and the laboratory was then stopped, so steps 6a and 6b failed without a defect in BCBCTI.
+
+Now:
+- `bcbcti_submission_run.py` tracks, read-only, until the status leaves `STATUS_PENDING` or `--track-timeout`
+  (default 420 s, longer than the 300 s Production cycle), every `--track-interval` (5 s). Step 6a records the
+  rounds and seconds.
+- A reconciliation that finds no manifest entry while this tenant's own write-once submission of that exact
+  version is still `STATUS_PENDING` reports `INDETERMINATE` / `UPSTREAM_SUBMISSION_PENDING` with the submission's
+  intent id, not `MISSING`. Absence from a complete manifest without such a pending submission stays `MISSING`.
+- Prefer the 5-second cycle of step 2; the longer timeout covers a BCBCTI left at its Production default.
+
+Rehearse with the TEST DOUBLE's cycle: `python3 lab/bcbcti_double.py --port 18081 --reconcile-after 300`.
+Evidence: [CLOUD_OPTIONAL/BCBCTI_RECONCILE_WAIT](../evidence/CLOUD_OPTIONAL/BCBCTI_RECONCILE_WAIT/README.md).
 
 ## Where it can run (learned from the WP8 genuine run, 10 Dec)
 
