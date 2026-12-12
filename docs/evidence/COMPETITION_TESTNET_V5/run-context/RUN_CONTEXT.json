@@ -1,0 +1,369 @@
+{
+  "schema": "veritrace.vscode.auth09-run-context/1",
+  "statement": "Genuine complete result. The genuine pinned Compellio Registry, with its chain URL on the loopback receipt relay, created VERITRACE's profile TAR and manifest TAR on Etherlink Shadownet (2 contract creations, wallet nonce 2 -> 4); both Registry calls answered HTTP 201. The product bound both: VERIFIED, INDEPENDENTLY_VERIFIED_ON_CHAIN, 3 confirmations under PUBLIC_TESTNET_DEPTH; the independent verifier returned VERIFIED (exit 0, genuine anchoring); workflow 38 steps, 0 failures; genuine_label_supported true. The relay forwarded the Registry's 12 requests once each and held nothing: both receipts were non-null on the Registry's first read, so the AUTH-07 receipt race did not occur in this run.",
+  "result": "PASS_COMPLETE_BINDING_VERIFIED_PUBLIC_TESTNET_DEPTH",
+  "authorization": {
+    "id": "AUTH-09",
+    "file": "AUTHORIZATION.txt",
+    "sha256": "f58e9d6710d4adff30fd43c7540151049d7dcd8b5387a77d156e4aee95848ade",
+    "ownerReply": "Owner reply (Hata Zeka, 12 December 2026, 15:53 CET): \"po\", typed in the VS Code chat in answer to the AUTH-09 text above."
+  },
+  "submissionTag": {
+    "tag": "veritrace-challenge3-submission-v5",
+    "tagObject": "7563b6e26a86361a8e0aa9becfe7bc80516617a3",
+    "commit": "6ed1c4e1411846271fe24874f62095b020c2d3a1",
+    "productTree": "c7abf8c3a03fa63374d283c0a229e90ad6d77201",
+    "provenanceClone": {
+      "bytes": 25126875,
+      "depth": 1,
+      "files": 9,
+      "head": "6ed1c4e1411846271fe24874f62095b020c2d3a1",
+      "productTree": "c7abf8c3a03fa63374d283c0a229e90ad6d77201",
+      "ref": "veritrace-challenge3-submission-v5",
+      "remoteConfigRemoved": true
+    }
+  },
+  "network": {
+    "name": "Etherlink Shadownet",
+    "chainId": 127823,
+    "rpc": "https://node.shadownet.etherlink.com",
+    "basis": "BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3",
+    "policy": "PUBLIC_TESTNET_DEPTH, min 3 confirmations (not finality, not mainnet)",
+    "genesis": "0x65709dcc615e0b4de1a0534d3975974b0db7f66c77e20db7ecdaf537ac8c5f3c",
+    "genesisTrust": "trust on first use: lab-up.sh ran without --expect-genesis; preflight genesis MATCHES_PIN"
+  },
+  "registry": {
+    "image": "ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+    "launch": "digest-verified image rootfs, image user 1654, 127.0.0.1:26060, environment of infrastructure/compellio/testnet/registry_testnet.py registry_environment(..., blockchain_url=\"http://127.0.0.1:26545/\") (Development, DCAP__BlockchainUrl = the relay, DCAP__BlockchainId 127823); the distro's /etc/resolv.conf copied into the rootfs",
+    "keyHandling": "key file outside the repository; staged into the run's tmpfs without a digest entry, read by a launcher and passed to the Registry only through its process environment, then deleted",
+    "logLeaksKey": false
+  },
+  "receiptRelay": {
+    "port": 26545,
+    "registryBlockchainUrl": "http://127.0.0.1:26545/",
+    "sha256": "60945295cf3c4dcb0cb3536f8bbd785e5d527c21a683d6486d315cb1b9add02b",
+    "source": "infrastructure/compellio/testnet/receipt_relay.py",
+    "veritraceRpc": "https://node.shadownet.etherlink.com (direct, not through the relay)",
+    "log": "relay.jsonl (this directory), unmodified",
+    "summary": {
+      "byMethod": {
+        "eth_estimateGas": 2,
+        "eth_gasPrice": 2,
+        "eth_getTransactionByHash": 2,
+        "eth_getTransactionCount": 2,
+        "eth_getTransactionReceipt": 2,
+        "eth_sendRawTransaction": 2
+      },
+      "errors": [],
+      "heldReceipts": [],
+      "maxHeldSeconds": 0.0,
+      "receiptCalls": 2,
+      "requests": 12,
+      "sendRawTransaction": 2
+    },
+    "observation": "12 requests, all upstream 200, each forwarded once; eth_sendRawTransaction 2 (one per TAR); eth_getTransactionReceipt 2, both non-null at once (0 polls, 0.0 s held). The relay's hold was not exercised in this run."
+  },
+  "isolation": {
+    "variant": "outbound: VERITRACE-MEC06-TEST, unshare --pid --fork --mount and tmpfs, WITHOUT --net",
+    "netLinks": [
+      "lo",
+      "eth0"
+    ],
+    "listenersBaseline": [
+      "10.255.255.254:53"
+    ],
+    "shadownetResolved": [
+      "152.236.9.75"
+    ],
+    "egressObserved": [
+      "152.236.9.75:443 python",
+      "152.236.9.75:443 python3"
+    ],
+    "egressNote": "lower bound: a 0.5 s sampler of established TCP connections of the run's own processes; short connections can be missed. No non-Shadownet peer was observed.",
+    "veritraceLab": "Stopped before and after"
+  },
+  "labUp": {
+    "command": "lab-up.sh fresh --registry http://127.0.0.1:26060 --rpc https://node.shadownet.etherlink.com --testnet --single-tar",
+    "veritraceReads": "direct to https://node.shadownet.etherlink.com, not through the relay",
+    "lines": [
+      "Network   Etherlink Shadownet (BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3) [PUBLIC_TESTNET_DEPTH, min 3]",
+      "Upstream  GENUINE_LAB declared - no TEST DOUBLE signal observed (setup does not establish genuineness)"
+    ]
+  },
+  "profileTar": {
+    "tar_id": "urn:tar:eip155.127823:0xcb987799801a06ef91e7fc51577d357b10680555",
+    "intent_id": "c4ed458e-023d-4482-b4f6-8c4483869fbd",
+    "payload_sha256": "7aa574014051d42efad9a4ad3ec58954fe82fbe652edc168b3125407cb002ecf",
+    "state": "VERIFIED",
+    "reason": "INDEPENDENTLY_VERIFIED_ON_CHAIN",
+    "binding": {
+      "block_hash": "0xf138a48aa5cd82fe1143405d4cc570cfd93416372f26b43cd24c8721289d707b",
+      "block_number": 7805125,
+      "chain_id": 127823,
+      "chain_index": 0,
+      "code_sha256": "20f41f90c9e8ce400f6a70943af2d304f4ce209772729c8e3ea41df238255d29",
+      "confirmation_status": "CONFIRMED_LAB_POLICY",
+      "confirmations": 3,
+      "contract_address": "0xcb987799801a06ef91e7fc51577d357b10680555",
+      "evidence_profile": "MEC04_V1",
+      "genesis_hash": "0x65709dcc615e0b4de1a0534d3975974b0db7f66c77e20db7ecdaf537ac8c5f3c",
+      "log_index": 0,
+      "observed_at": "2026-12-12T14:54:25.733756+00:00",
+      "receipt_status": "SUCCESS",
+      "registry_version": 1,
+      "status": "VERIFIED",
+      "tar_id": "urn:tar:eip155.127823:0xcb987799801a06ef91e7fc51577d357b10680555",
+      "tx_hash": "0xf96c48f79ff52061e8ebb446702eb390115f7dad39946fae570272e8cac7c484",
+      "upstream_kind": "GENUINE_LAB"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "kind": "DISPATCH",
+        "httpStatus": 201,
+        "state": "RESPONDED",
+        "startedAt": "2026-12-12T14:54:08.994790+00:00",
+        "completedAt": "2026-12-12T14:54:16.039387+00:00",
+        "elapsedMs": 7041.8
+      },
+      {
+        "attempt": 2,
+        "kind": "OBSERVE",
+        "httpStatus": null,
+        "state": "INDETERMINATE",
+        "startedAt": "2026-12-12T14:54:20.008990+00:00",
+        "completedAt": "2026-12-12T14:54:20.009591+00:00",
+        "elapsedMs": null
+      },
+      {
+        "attempt": 3,
+        "kind": "OBSERVE",
+        "httpStatus": null,
+        "state": "RESOLVED_MATCHED_EFFECT",
+        "startedAt": "2026-12-12T14:54:25.733756+00:00",
+        "completedAt": "2026-12-12T14:54:25.734371+00:00",
+        "elapsedMs": null
+      }
+    ]
+  },
+  "manifestTar": {
+    "tar_id": "urn:tar:eip155.127823:0x0c365ef360374f6649b7695e1efd7f069e085b59",
+    "intent_id": "509151c6-9816-46d0-a773-ed8f8adc0a0e",
+    "payload_sha256": "b9966cf19c010826b870714ad415dc27dd554d7fce1aafe67195c74e1c3eb335",
+    "state": "VERIFIED",
+    "reason": "INDEPENDENTLY_VERIFIED_ON_CHAIN",
+    "binding": {
+      "block_hash": "0xb5bb9462fe94385ba4390d6e4324bdf00bdd854de69e36d0249634537160f37c",
+      "block_number": 7805128,
+      "chain_id": 127823,
+      "chain_index": 0,
+      "code_sha256": "20f41f90c9e8ce400f6a70943af2d304f4ce209772729c8e3ea41df238255d29",
+      "confirmation_status": "CONFIRMED_LAB_POLICY",
+      "confirmations": 3,
+      "contract_address": "0x0c365ef360374f6649b7695e1efd7f069e085b59",
+      "evidence_profile": "MEC04_V1",
+      "genesis_hash": "0x65709dcc615e0b4de1a0534d3975974b0db7f66c77e20db7ecdaf537ac8c5f3c",
+      "log_index": 0,
+      "observed_at": "2026-12-12T14:54:43.317139+00:00",
+      "receipt_status": "SUCCESS",
+      "registry_version": 1,
+      "status": "VERIFIED",
+      "tar_id": "urn:tar:eip155.127823:0x0c365ef360374f6649b7695e1efd7f069e085b59",
+      "tx_hash": "0x007edaf1d7cd5d22d174aff7e27bf6cb6cda2b49cc33d5a3919e067f0b4971d9",
+      "upstream_kind": "GENUINE_LAB"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "kind": "DISPATCH",
+        "httpStatus": 201,
+        "state": "RESPONDED",
+        "startedAt": "2026-12-12T14:54:26.208883+00:00",
+        "completedAt": "2026-12-12T14:54:32.891213+00:00",
+        "elapsedMs": 6680.6
+      },
+      {
+        "attempt": 2,
+        "kind": "OBSERVE",
+        "httpStatus": null,
+        "state": "INDETERMINATE",
+        "startedAt": "2026-12-12T14:54:37.199798+00:00",
+        "completedAt": "2026-12-12T14:54:37.200412+00:00",
+        "elapsedMs": null
+      },
+      {
+        "attempt": 3,
+        "kind": "OBSERVE",
+        "httpStatus": null,
+        "state": "RESOLVED_MATCHED_EFFECT",
+        "startedAt": "2026-12-12T14:54:43.317139+00:00",
+        "completedAt": "2026-12-12T14:54:43.320111+00:00",
+        "elapsedMs": null
+      }
+    ],
+    "assurance": [
+      {
+        "dimension": "local_evidence_integrity",
+        "status": "VALID"
+      },
+      {
+        "dimension": "signature_validity",
+        "status": "VALID"
+      },
+      {
+        "dimension": "registry_submission",
+        "status": "VALID"
+      },
+      {
+        "dimension": "registry_receipt",
+        "status": "VALID"
+      },
+      {
+        "dimension": "event_binding",
+        "status": "VALID"
+      },
+      {
+        "dimension": "network_identity",
+        "status": "VALID"
+      },
+      {
+        "dimension": "confirmation",
+        "status": "VALID"
+      },
+      {
+        "dimension": "final_disposition",
+        "status": "VALID"
+      }
+    ],
+    "disposition": {
+      "genuine": false,
+      "intent_reason": "INDEPENDENTLY_VERIFIED_ON_CHAIN",
+      "intent_state": "VERIFIED",
+      "latest_requalification": null,
+      "product_disposition": "VERIFIED"
+    },
+    "dispositionGenuineNote": "disposition.genuine is true only when the latest requalification is REQUALIFIED_BOUND (registry/gateway.py); this intent has no requalification (latest_requalification null), as in AUTH-03. It is not the genuine-anchor flag: genuine_anchor is true"
+  },
+  "independentVerifier": {
+    "disposition": "VERIFIED",
+    "exit_code": 0,
+    "genuine_anchoring": true,
+    "profile": "anchored",
+    "report_sha256": "ebe96311bc6518489fbe48fd9c1d44890884090346d0efe3fb5e01013e4ab853",
+    "reported_exit": 0
+  },
+  "acceptance": {
+    "genuine_label_supported": true,
+    "problems": []
+  },
+  "readiness": {
+    "chain_rpc": {
+      "chain_id": 127823,
+      "status": "UP"
+    },
+    "chain_trust": {
+      "confirmation_policy": "PUBLIC_TESTNET_DEPTH",
+      "genesis_observed": "MATCHES_PIN",
+      "min_confirmations": 3,
+      "network": "Etherlink Shadownet (BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3)",
+      "pins": {
+        "creation_code_sha256": true,
+        "genesis_hash": true,
+        "runtime_code_sha256": true
+      },
+      "status": "PINNED"
+    },
+    "registry": {
+      "batch_anchoring": false,
+      "declared_upstream_kind": "GENUINE_LAB",
+      "genuine_compellio": true,
+      "status": "UP",
+      "test_double_observed": false
+    }
+  },
+  "workflow": {
+    "steps": 38,
+    "failures": 0
+  },
+  "onChainReadAfter": {
+    "file": "ONCHAIN.json",
+    "getChecksum0EqualsPayload": {
+      "profile": true,
+      "manifest": true
+    }
+  },
+  "wallet": {
+    "address": "0x6a974aa27ffb3979649d6dae3534ce42d5585a3f",
+    "before": {
+      "balanceWei": "4824841464000000000",
+      "head": 7805115,
+      "nonceLatest": 2,
+      "noncePending": 2,
+      "observedUtc": "2026-12-12T14:53:16.775251+00:00"
+    },
+    "after": {
+      "balanceWei": "4749682940000000000",
+      "head": 7805141,
+      "nonceLatest": 4,
+      "noncePending": 4,
+      "observedUtc": "2026-12-12T14:55:47.390002+00:00"
+    },
+    "nonceDelta": 2
+  },
+  "auth09Balance": "At most 2 contract creations; 2 used (profile at nonce 2, manifest at nonce 3). 0 remain. No retry.",
+  "keyLeakScan": "no occurrence of the key in the fixture output or the private archive",
+  "rehearsal": {
+    "label": "AUTH09_REHEARSAL",
+    "steps": [
+      "provenance git_version_2.43.0 head=6ed1c4e1411846271fe24874f62095b020c2d3a1 tree=c7abf8c3a03fa63374d283c0a229e90ad6d77201",
+      "static_checks code=0",
+      "shadownet_resolved ips=152.236.9.75,",
+      "relay_started port=26545 listening=1 pid_alive=1",
+      "public_node_read_only eth_chainId=127823",
+      "relay_read_only_probes code=0 {\"chainIdViaRelay\":{\"result\":\"0x1f34f\",\"seconds\":0.3},\"auth07ReceiptViaRelay\":{\"status\":\"0x1\",\"blockNumber\":\"0x770bf1\",\"contractAddress\":\"0xaf3b6b9b41c13c1c39028e6d7a4843451e2ad908\",\"seconds\":0.3},\"unknownReceiptHold3\":{\"result\":null,\"hasResultKey\":true,\"seconds\":4.5}}",
+      "registry_throwaway_probe code=0 log_leaks_key=False stopped",
+      "lab_up code=0",
+      "guarded_preflight_against_double exit=2 tar_posts_before=0 after=0",
+      "rehearsal_procedure code=0 verify_exit=4 tar_posts_after_workflow=2",
+      "relay_stopped alive_after=0"
+    ],
+    "relayProbes": {
+      "auth07ReceiptViaRelay": {
+        "blockNumber": "0x770bf1",
+        "contractAddress": "0xaf3b6b9b41c13c1c39028e6d7a4843451e2ad908",
+        "seconds": 0.3,
+        "status": "0x1"
+      },
+      "chainIdViaRelay": {
+        "result": "0x1f34f",
+        "seconds": 0.3
+      },
+      "unknownReceiptHold3": {
+        "hasResultKey": true,
+        "result": null,
+        "seconds": 4.5
+      }
+    },
+    "procedure": "39 steps, 0 failures, against lab/registry_double.py --chain-id 127823 --block-interval 1 --log-range-cap 500 --premine 1200"
+  },
+  "harness": {
+    "record": "docs/evidence/VSCODE/AUTH09/AUTH09_SHADOWNET_GENUINE.json",
+    "auth09_run.py": "fe17517c18f89189dc66d48443bd95b02fe73f1995ffd907a01ea1e957c66185",
+    "outbound.py": "4939b08bb57a24cbff765074e01dac686db99c52d5e972d653167637f9b9df4e",
+    "privateArchiveSha256": "5d447606733220f3db325d062fd06c4f37132c6e97e66dba2aca31d39d586615",
+    "startedUtc": "2026-12-12T14:53:22.199809+00:00",
+    "completedUtc": "2026-12-12T14:55:47.390016+00:00"
+  },
+  "protectedState": {
+    "wp8AndAuth03ToAuth08RecordsAndMarkersUnchanged": true
+  },
+  "limitations": [
+    "The receipt relay's hold was not exercised: both receipts were mined before the Registry's single read, so this run does not show the relay curing the race; it shows a complete run with the relay in the path.",
+    "PUBLIC_TESTNET_DEPTH is a minimum confirmation depth on a testnet, not finality, and approves no mainnet.",
+    "Genesis pinned by trust on first use.",
+    "The runtime and creation code pins are reference pins from DCAP.Web 341ddd7a; the observed TAR code matches them.",
+    "The egress list is a lower bound.",
+    "Raw outputs stay in a private archive (privateArchiveSha256) and are not published.",
+    "Laboratory evidence only; not formal acceptance, and no gate is set."
+  ]
+}
