@@ -22,15 +22,15 @@ VS Code changed no repository setting and contacted nobody outside the project.
 
 | Required | State | Where | Remaining |
 |---|---|---|---|
-| Report, ≤ 4 pages, official template, PDF | Rebuilt on 12 December from `content.py`. It covers the v4 tag, the genuine BCBCTI submission (AUTH-06, 10/0) and the two PARTIAL Shadownet runs, and states the repository access. **One highlighted field remains: the demo video URL.** **Not rendered:** this host has no LibreOffice, Word or pandoc. By a count of the document text, it has 1,518 words in 50 paragraphs and one figure, against 1,397 words for the v3-era build by the same count. The last rendered build had 1,162 words and was 3 pages, so the page count must be checked. | [report/VERITRACE_PoC_Report.docx](report/VERITRACE_PoC_Report.docx); text in [report/content.py](report/content.py); [traceability](TRACEABILITY.md) | OWNER: add the video URL, rebuild, export the PDF and confirm it is at most 4 pages. If it runs over, shorten `content.py`, not the evidence. |
-| Code repository, Compellio access if private | Four tags on `integration/veritrace-total-remediation` (see [Tags](#tags)): `veritrace-challenge3-submission` (`c4bc920`), `-v2` (`3ff008c`), `-v3` (`afda8e2`) and `-v4` (`ae97db9`), all pushed. Private repository; `oic2026-compellio` invited on 12 December 2026 (owner); default branch `integration/veritrace-total-remediation` (owner). Reviewer guide [REVIEWERS.md](../../REVIEWERS.md) | [Access note draft](COMPELLIO_INVITATION.md) | OWNER: confirm that `oic2026-compellio` accepted the invitation (D-03) |
-| Demo video, ≤ 2:00, working PoC | Script for tag v4 and the recorded genuine runs. Cards regenerated for v4 with `--bcbcti-recorded` only | [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [video/cards/](video/cards/) | OWNER: record, export, upload and test the link (D-04) |
-| Registry API integration (no score without it) | **Genuine product run done on the first tag, `c4bc920` (D-05, AUTH-02).** v2 did not repeat it. **Genuine run A (TAR Profile) done on v2 (AUTH-03).** **Genuine BCBCTI product submission done on v4 (AUTH-06): 10 steps, 0 failures**; the TAR it names is not yet verified (M12). **Shadownet: two genuine writes (AUTH-04 on v3, AUTH-07 on v4), PARTIAL**; neither completed the binding. Earlier genuine Registry and BCBCTI laboratory runs: P04.01–P04.02.02 | [COMPETITION_GENUINE](../evidence/COMPETITION_GENUINE/README.md), [P04.01](../reports/P04.01_ENGINEERING_REPORT.md), [P04.02.02](../reports/P04.02.02_ENGINEERING_REPORT.md) | OWNER: ask whether a local chain is enough ([support-channel draft](SUPPORT_CHANNEL_QUESTION.md), Q11) |
+| Report, ≤ 4 pages, official template, PDF | Rebuilt on 12 December from `content.py` for tag v5: the BCBCTI submission with its TAR binding VERIFIED (AUTH-08), the complete Shadownet run (AUTH-09) and the two earlier PARTIAL Shadownet runs, the market "Why now" paragraph, and F05 on v5. **One highlighted field remains: the demo video URL.** Rendered with LibreOffice in Cloud: 4 pages | [report/VERITRACE_PoC_Report.docx](report/VERITRACE_PoC_Report.docx), evidence [CLOUD_OPTIONAL/CHECKLIST_V5](../evidence/CLOUD_OPTIONAL/CHECKLIST_V5/README.md) | OWNER: video URL, then export the PDF |
+| Code repository, Compellio access if private | Five tags on `integration/veritrace-total-remediation` (see [Tags](#tags)): `veritrace-challenge3-submission` (`c4bc920`), `-v2` (`3ff008c`), `-v3` (`afda8e2`), `-v4` (`ae97db9`) and `-v5` (`6ed1c4e`), all pushed. Private repository; `oic2026-compellio` invited on 12 December 2026 (owner); default branch `integration/veritrace-total-remediation` (owner). Reviewer guide [REVIEWERS.md](../../REVIEWERS.md) | [Access note draft](COMPELLIO_INVITATION.md) | OWNER: confirm that `oic2026-compellio` accepted the invitation (D-03) |
+| Demo video, ≤ 2:00, working PoC | Script for tag v5 and the recorded genuine runs, including AUTH-08 and AUTH-09. Cards regenerated for v5 with `--testnet-recorded --bcbcti-recorded`; the presenter's scene 4 shows the v5 records | [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [video/cards/](video/cards/) | OWNER: record, export, upload and test the link (D-04) |
+| Registry API integration (no score without it) | **Genuine product run done on the first tag, `c4bc920` (D-05, AUTH-02).** **Genuine run A (TAR Profile) done on v2 (AUTH-03).** **Genuine BCBCTI product submission on v5 (AUTH-08): 10 steps, 0 failures, TAR binding `VERIFIED`** (Registry MATCH, chain BOUND); on v4 (AUTH-06) 10/0 with the binding pending. **Shadownet on v5 (AUTH-09): complete, 38/0, verifier VERIFIED**; earlier AUTH-04 (v3) and AUTH-07 (v4) PARTIAL. Earlier genuine Registry and BCBCTI laboratory runs: P04.01–P04.02.02 | [COMPETITION_GENUINE](../evidence/COMPETITION_GENUINE/README.md), [BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5](../evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5/README.md), [COMPETITION_TESTNET_V5](../evidence/COMPETITION_TESTNET_V5/README.md) | none |
 
 Rebuild the report after editing `content.py`. The official template is not in Git; see
 [docs/official/README.md](../official/README.md) and the [source register](../governance/SOURCE_REGISTER.md).
-`build.py` refuses any file other than SHA-256 `E822DE6B…1B54`. The F05 figures are from run E in
-[F05_INTEGRATED_RUN](../evidence/F05_INTEGRATED_RUN/README.md).
+`build.py` refuses any file other than SHA-256 `E822DE6B…1B54`. The F05 figures are from the run on tag v5 in
+[CLOUD_OPTIONAL/CHECKLIST_V5](../evidence/CLOUD_OPTIONAL/CHECKLIST_V5/README.md).
 
 ```bash
 python3 docs/competition/report/build.py <official template v1.2>.docx docs/competition/report/VERITRACE_PoC_Report.docx \
@@ -45,6 +45,7 @@ python3 docs/competition/report/build.py <official template v1.2>.docx docs/comp
 | `veritrace-challenge3-submission-v2` | annotated tag `d99f0b4` → commit `3ff008c`, product tree `d05f4a4` (pushed 11 December) | Everything in the first tag, plus the merged `cloud/optional-completion` (up to `bec436d`), the INTEGRATION_OPTIONAL regression evidence and this document update. The additions are: TAR Profile `@context` (CMP-06), BCBCTI product submission (CAP-17-01; BCB-01, BCB-02), the Shadownet testnet path (BLK-04, BLK-05), migrations 0018–0019, and six new backend routes bound in the console route table (API-only; no console section calls them) | Genuine run A (AUTH-03, TAR Profile) was made on this commit; see below. BCBCTI submission and the Shadownet path were tested only against TEST DOUBLEs. Unless a tenant registers a TAR profile, the evidence-manifest payload is built exactly as on `c4bc920` |
 | `veritrace-challenge3-submission-v3` | annotated tag `445c5ba` → commit `afda8e2`, product tree `4d2a7ba` (pushed 11 December) | v2 plus the record network label, the wider rehearsal guard and the demo-video presenter (IO3: 729/729, 42/0) | Runs B (AUTH-05) and C (AUTH-04) were made on this commit; both are PARTIAL |
 | `veritrace-challenge3-submission-v4` | annotated tag `2479f8d` → commit `ae97db9`, product tree `7f7398a` (pushed 12 December) | v3 plus bounded `eth_getLogs` scans (gateway and verifier), BCBCTI tracking through the upstream reconciliation cycle, the video-kit and report owner-field updates (IO4: 737/737 in both vault profiles, 42/0, 46/0, BCBCTI double 10/0, frontend gates, capped simulated Shadownet 39/0) | Run B again (AUTH-06): 10/0. Run C again (AUTH-07): PARTIAL, upstream Registry error |
+| `veritrace-challenge3-submission-v5` | annotated tag `7563b6e` → commit `6ed1c4e`, product tree `c7abf8c` (pushed 12 December) | v4 plus the BCBCTI TAR binding through the Registry and chain (BCB-03), the loopback receipt relay for the Registry's single receipt read, the one-command reviewer quickstart and the checklist fixes (IO5: 743/743 in both vault profiles, 42/0, 46/0, BCBCTI double 10/0 with VERIFIED_SIMULATED, relay 11/11, capped simulated Shadownet 39/0, frontend gates, clean install PASSED) | Run B (AUTH-08): 10/0, binding VERIFIED. Run C (AUTH-09): complete, 38/0, verifier VERIFIED |
 
 v2 results on the integrated build ([INTEGRATION_OPTIONAL](../evidence/INTEGRATION_OPTIONAL/README.md)):
 - backend 717/717 with vault encryption off and on;
@@ -67,11 +68,19 @@ was made once, with no retry:
 - **AUTH-06** and **AUTH-07** (owner decision of 12 December 2026, 09:44 CET): runs B and C again on v4.
   - AUTH-06: 10/0; the one submission was used.
   - AUTH-07: PARTIAL; 1 of 2 creations used.
+- **AUTH-08** (owner, 12 December 2026, 15:45 CET): run B on v5. 10/0, binding VERIFIED; the one submission was used.
+- **AUTH-09** (owner, 12 December 2026, 15:53 CET): run C on v5. Complete, 38/0; 2 of 2 creations used.
 - No further genuine write is authorized.
 
-The `GENUINE_RUN_ATTEMPTED` markers of WP8 and AUTH-03 to AUTH-07, the AUTH-02 records and `COMPETITION_GENUINE/` stay unchanged.
+The `GENUINE_RUN_ATTEMPTED` markers of WP8 and AUTH-03 to AUTH-09, the AUTH-02 records and `COMPETITION_GENUINE/` stay unchanged.
 
-## Genuine run B (BCBCTI product submission): 10/0 on v4 under AUTH-06; PARTIAL on v3 under AUTH-05
+## Genuine run B (BCBCTI product submission): VERIFIED on v5 (AUTH-08); 10/0 on v4 (AUTH-06); PARTIAL on v3 (AUTH-05)
+
+**AUTH-08, 12 December 2026, on v5** (`6ed1c4e`, product tree `c7abf8c`). Same set-up as AUTH-06. 10 steps, 0
+failures; HTTP 202, `external_writes=1`, a second dispatch refused with 409, exactly 1 contract creation. 6b is
+**`VERIFIED` / `M12_REGISTRY_AND_CHAIN_VERIFIED`**: the stored `stixBundle` wrapper references this tenant's object
+digest, the Registry is `MATCH`, the chain is `BOUND` with `MATCHES_PINNED_CODE`, upstream kind `GENUINE_LAB`.
+Evidence: [BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5](../evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5/README.md).
 
 **AUTH-06, 12 December 2026, on v4** (`ae97db9`, product tree `7f7398a`). The run used option (b): the pinned
 `compellio/bcbcti` image in the network-isolated fixture, with its own Registry and Anvil, and
@@ -94,10 +103,20 @@ Status and manifest were not reconciled within the run: BCBCTI Production reconc
 laboratory stopped about 70 s after the dispatch. Evidence:
 [BCBCTI_PRODUCT_SUBMISSION_GENUINE](../evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE/README.md).
 
-## Genuine run C (Etherlink Shadownet testnet): PARTIAL on v3 (AUTH-04) and on v4 (AUTH-07)
+## Genuine run C (Etherlink Shadownet testnet): complete on v5 (AUTH-09); PARTIAL on v3 (AUTH-04) and v4 (AUTH-07)
 
-Both runs used wallet `0x6a974aa27ffb3979649d6dae3534ce42d5585a3f`, the pinned Registry and the outbound fixture
+**AUTH-09, 12 December 2026, on v5: complete.** Profile TAR `urn:tar:eip155.127823:0xcb987799…0555` (block
+7805125) and manifest TAR `urn:tar:eip155.127823:0x0c365ef3…5b59` (block 7805128); the Registry answered 201 for
+both. 38 steps, 0 failures; the standalone verifier returned `VERIFIED` (exit 0, `genuine_anchoring` true) under
+`PUBLIC_TESTNET_DEPTH` (3 confirmations, not finality). The Registry's chain URL pointed at the loopback receipt
+relay (`infrastructure/compellio/testnet/receipt_relay.py`), which only delays a null receipt answer; it held
+nothing in this run. The key stayed outside the repository. Evidence:
+[COMPETITION_TESTNET_V5](../evidence/COMPETITION_TESTNET_V5/README.md) and [VSCODE/AUTH09](../evidence/VSCODE/AUTH09/README.md).
+
+The two earlier runs below used wallet `0x6a974aa27ffb3979649d6dae3534ce42d5585a3f`, the pinned Registry and the outbound fixture
 variant. Each created one genuine TAR contract on Shadownet (chain 127823), and neither completed the binding.
+The AUTH-07 cause is now located: the pinned Registry reads the deployment receipt once, 4 s after sending
+(`TARContract.DeployAsync`, lines 116–130), and dereferences a null receipt on a slow chain.
 
 **AUTH-07, 12 December 2026, on v4: PARTIAL.**
 - **What the Registry did.** The genuine Compellio Registry sent the deployment transaction, which succeeded on

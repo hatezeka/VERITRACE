@@ -14,7 +14,7 @@ What to film is in [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md). This folder makes film
 | 1 | 2. Intake and seal | `LABORATORY · TEST DOUBLE` | Real API: synthetic evidence submitted, SHA-256, PUBLISHED, audit chain, other tenant 404, wrong role 403 |
 | 2 | 4 (live part) | `LABORATORY · TEST DOUBLE` | Real API: commitment through the gateway, TAR, block, transaction, receipt, 8 assurance dimensions, `genuine_anchor=False` |
 | 3 | 3. Package and approval | `LABORATORY · TEST DOUBLE` | Real API: 409 before approval, self-approval refused, second administrator approves |
-| 4 | 4, 4b. Registry commitment and TAR Profile | `RECORDED EVIDENCE · <date> · <record label>`, `· PARTIAL` when the run was partial | Reads every committed genuine run, oldest first: `COMPETITION_GENUINE` (AUTH-02), `COMPETITION_GENUINE_PROFILE` (AUTH-03), the public testnet run (`COMPETITION_TESTNET_V4`, else `COMPETITION_TESTNET`) and the BCBCTI submission (`…_V4`, else the AUTH-05 one). It understands the three record formats (`RECORD.json`, `summary.json`, `run-context/RUN_CONTEXT.json`) and re-checks every `SHA256SUMS`. `--records NAME …` limits it to some |
+| 4 | 4, 4b. Registry commitment and TAR Profile | `RECORDED EVIDENCE · <date> · <record label>`, `· PARTIAL` when the run was partial | Reads every committed genuine run, oldest first: `COMPETITION_GENUINE` (AUTH-02), `COMPETITION_GENUINE_PROFILE` (AUTH-03), the public testnet run (`COMPETITION_TESTNET_V5`, else `_V4`, else `COMPETITION_TESTNET`) and the BCBCTI submission (`…_V5`, else `…_V4`, else the AUTH-05 one); a BCBCTI binding VERIFIED by the Registry-and-chain check (v5) is shown with its Registry / chain outcome. It understands the three record formats (`RECORD.json`, `summary.json`, `run-context/RUN_CONTEXT.json`) and re-checks every `SHA256SUMS`. `--records NAME …` limits it to some |
 | 5 | 5. Independent verification | `LABORATORY · TEST DOUBLE` | Real standalone verifier: default profile INCONCLUSIVE (exit 2), simulated-anchor VERIFIED_SIMULATED (exit 4) |
 | 6 | 6. Tamper and honesty | `LABORATORY · TEST DOUBLE` | Real verifier: one changed byte FAILED (exit 1), unreachable chain INCONCLUSIVE (exit 2) |
 
@@ -46,12 +46,11 @@ path, and clips lines to the terminal width (at most 110 columns).
    open the link in a private window to test it, and put it in the report's "Demo video" field.
 7. `scripts/lab-up.sh stop`.
 
-Regenerate the cards with the owner's contact, `--tag` set to the v3 tag once it is pushed, and each run flag only once that run is committed:
+The committed cards are for tag v5 with both runs recorded (AUTH-08, AUTH-09). To regenerate them:
 
 ```bash
-python3 docs/competition/video/cards.py --out docs/competition/video/cards --contact "<contact>" \
-  --tag veritrace-challenge3-submission-v3 \
-  [--testnet-recorded] [--bcbcti-recorded]
+python3 docs/competition/video/cards.py --out docs/competition/video/cards --contact hata.zeka@umib.net \
+  --tag veritrace-challenge3-submission-v5 --testnet-recorded --bcbcti-recorded
 ```
 
 Evidence for this kit: [docs/evidence/CLOUD_OPTIONAL/VIDEO_KIT](../../evidence/CLOUD_OPTIONAL/VIDEO_KIT/README.md).

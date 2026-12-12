@@ -1,0 +1,12 @@
+        monkeypatch.setattr(demo, "EVIDENCE", ev)
+        d = demo.Demo.__new__(demo.Demo)
+        d.a = type("A", (), {"auto": 0, "records": None})()
+        d.s4_recorded()
+        out = re.sub(r"\033\[[0-9;]*m", "", capsys.readouterr().out)
+>       assert "BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5" in out and "GENUINE_V4\n" not in out
+E       AssertionError: assert ('BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5' in '\n════════════════════════════════════════════════════════════════════════════════════════════════════\n  4. Recorded...256sum -c docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4/SHA256SUMS\n  ✔ checksums                        1/1 OK\n')
+
+tests/test_video_demo.py:187: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_video_demo.py::test_scene4_prefers_the_v5_records_and_shows_a_verified_bcbcti_binding
+1 failed, 7 passed in 3.03s

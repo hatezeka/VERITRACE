@@ -1,0 +1,39 @@
+{
+  "auditTamper": {
+    "after": "{\"valid\": false, \"entries\": 745, \"first_invalid_seq\": 742}",
+    "after_rc": 1,
+    "before": "{\"valid\": true, \"entries\": 745, \"head\": \"d22537529546f6aa5b07b3cc8748d1017d199cad361392dc1ddef6e1a924d69c\"}",
+    "before_rc": 0,
+    "tamper": "applied (superuser on the isolated restored copy)"
+  },
+  "backupNegative": {
+    "stderr_tail": "pg_restore: error: could not read from input file: end of file\n",
+    "truncated_restore_rc": 1
+  },
+  "recovery": {
+    "backup_restore": {
+      "app_start_on_restored_state_s": 0.64,
+      "audit_chain_verify": "{\"valid\": true, \"entries\": 745, \"head\": \"d22537529546f6aa5b07b3cc8748d1017d199cad361392dc1ddef6e1a924d69c\"}",
+      "audit_chain_verify_rc": 0,
+      "backup_bytes": 8382569,
+      "backup_seconds": 0.251,
+      "method": "pg_dump -Fc of the lab database (logical, single-database) plus a copy of the vault data directory taken after the dump; not application-quiesced",
+      "migration_status": "{\"applied\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], \"pending\": [], \"drift\": [], \"unknown_applied\": [], \"head\": 19, \"current\": true}",
+      "note": "RPO/RTO are not defined by any approved source; the restore point is the backup instant by construction and evidence accepted after it is absent, as observed.",
+      "pg_dump_rc": 0,
+      "pg_restore_rc": 0,
+      "pg_restore_stderr_tail": "",
+      "post_backup_evidence_absent": "2/2",
+      "pre_backup_evidence_exact": "3/3",
+      "restore_seconds_to_ready": 3.017
+    },
+    "restart": {
+      "SIGKILL": {
+        "seconds_to_ready": 0.64
+      },
+      "SIGTERM": {
+        "seconds_to_ready": 0.53
+      }
+    }
+  }
+}

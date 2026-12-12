@@ -45,8 +45,9 @@ EVIDENCE = REPO / "docs" / "evidence"
 RECORD_GROUPS = (
     ("COMPETITION_GENUINE",),                                                   # AUTH-02, 10 Dec, local chain
     ("COMPETITION_GENUINE_PROFILE",),                                           # AUTH-03, TAR Profile
-    ("COMPETITION_TESTNET_V4", "COMPETITION_TESTNET"),                          # public testnet (AUTH-07 / AUTH-04)
-    ("BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4", "BCBCTI_PRODUCT_SUBMISSION_GENUINE"),  # BCBCTI (AUTH-06 / AUTH-05)
+    ("COMPETITION_TESTNET_V5", "COMPETITION_TESTNET_V4", "COMPETITION_TESTNET"),  # testnet (AUTH-09 / -07 / -04)
+    ("BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5", "BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4",
+     "BCBCTI_PRODUCT_SUBMISSION_GENUINE"),                                      # BCBCTI (AUTH-08 / -06 / -05)
 )
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 BOLD, DIM, GREEN, RED, YELLOW, CYAN, RESET = "\033[1m", "\033[2m", "\033[32m", "\033[31m", "\033[33m", "\033[36m", "\033[0m"
@@ -259,7 +260,8 @@ class Demo:
             row("explorer", link)
 
     def _bcbcti_record(self, name: str, d: Path) -> None:
-        """bcbcti_submission_run.py output (steps.jsonl, summary.json); PARTIAL when any step failed."""
+        """bcbcti_submission_run.py output (steps.jsonl, summary.json); PARTIAL when any step failed. From v5 the
+        binding may be VERIFIED by the M12 Registry-and-chain check."""
         summ = json.loads((d / "summary.json").read_text())
         sub, rec = summ.get("submission") or {}, summ.get("reconciliation") or {}
         failures, steps = summ.get("failures"), summ.get("steps")
@@ -274,8 +276,17 @@ class Demo:
             dispatch.get("http_status") == 202 and sub.get("external_writes") == 1)
         row("submission state", sub.get("state"), sub.get("state") == "MANIFEST_PENDING")
         b = rec.get("binding") or {}
-        row("manifest reconciliation", f"{b.get('binding')} {b.get('reason')}  (never VERIFIED without M12)",
-            b.get("binding") == "INDETERMINATE")
+        if b.get("reason") == "M12_REGISTRY_AND_CHAIN_VERIFIED":
+            # v5: the TAR was read back from the Registry, references the object and is bound on chain.
+            m12 = b.get("m12") or {}
+            row("manifest TAR binding", f"{b.get('binding')} {b.get('reason')}", b.get("binding") == "VERIFIED")
+            reg, chain = m12.get("registry") or {}, m12.get("chain") or {}
+            if reg or chain:
+                row("Registry / chain", f"{reg.get('outcome')} / {chain.get('classification')}",
+                    reg.get("outcome") == "MATCH" and chain.get("classification") == "BOUND")
+        else:
+            row("manifest reconciliation", f"{b.get('binding')} {b.get('reason')}  (never VERIFIED without M12)",
+                b.get("binding") == "INDETERMINATE")
 
     def _context_only_record(self, name: str, d: Path) -> None:
         """A genuine run that stopped before the record tool ran: only run-context/RUN_CONTEXT.json exists."""

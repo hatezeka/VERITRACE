@@ -10,8 +10,8 @@ IDENTITY = {
     "Contact email": "hata.zeka@umib.net",
     "Code repository": "VERITRACE (github.com/hatezeka/VERITRACE) — tag veritrace-challenge3-submission (the first "
                        "genuine run, commit c4bc920) and tag "
-                       "veritrace-challenge3-submission-v4 (the current build, with the genuine BCBCTI and testnet runs "
-                       "below; commit ae97db9c98094c4f6dabc9945940d943d66050f7), both on branch integration/veritrace-total-remediation; "
+                       "veritrace-challenge3-submission-v5 (the current build, with the genuine BCBCTI and testnet runs "
+                       "below; commit 6ed1c4e1411846271fe24874f62095b020c2d3a1), both on branch integration/veritrace-total-remediation; "
                        "reviewer guide REVIEWERS.md. Private GitHub repository; the Compellio reviewer account "
                        "oic2026-compellio was invited as a collaborator on 12 December 2026.",
     "Demo video": "[[OWNER: URL of the 2-minute video]]",
@@ -67,33 +67,35 @@ S1 = [
           "the VERITRACE evidence-manifest profile as TAR urn:tar:eip155.31337:0x5fbdb231…0aa3 and then the manifest "
           "TAR urn:tar:eip155.31337:0xe7f1725e…0512, whose @context points to that profile. All 38 workflow steps "
           "passed and the standalone verifier returned VERIFIED (docs/evidence/COMPETITION_GENUINE_PROFILE)."),
-    ("b", "**Integrated build:** on tag v4, 737/737 automated tests pass with vault encryption off and on, 42/42 "
+    ("b", "**Integrated build:** on tag v5, 743/743 automated tests pass with vault encryption off and on, 42/42 "
           "end-to-end steps pass against a labelled Registry test double (46/46 with a TAR profile), and the console "
-          "passes 663/663 unit tests and 461 browser tests with none failing. On tag v4 itself, a separately "
+          "passes 663/663 unit tests and 461 browser tests with none failing. A clean install from the hash-locked "
+          "dependencies on a fresh clone passes the one-command reviewer check. On tag v5 itself, a separately "
           "written evaluation harness ran [[F05_CASES]] sealed black-box, scientific and security cases with "
           "[[F05_PASS]] passing and none failing, the F04 security suite included (44/44); the rest need genuine "
-          "services, policies or human adjudicators (docs/evidence/CLOUD_OPTIONAL/CHECKLIST_V4)."),
-    ("b", "**BCBCTI submission from the product, genuine:** on tag v4, one synthetic STIX indicator went through "
-          "preparation, second-person approval and a single dispatch to the pinned BCBCTI on a local chain. BCBCTI "
-          "accepted it, refused a second dispatch, created exactly one TAR and listed the exact version with that TAR "
-          "in its manifest; all 10 steps passed. The TAR is not yet verified against the Registry and chain "
-          "(docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4). An earlier run on v3 was partial: BCBCTI had not yet "
-          "reconciled."),
-    ("b", "**Public Shadownet testnet (chain 127823), partial:** two authorized runs each created one genuine TAR "
-          "contract, and neither completed the binding. On v3 the public node refused our unbounded log query, a "
-          "product defect fixed in v4. On v4 the genuine Registry created the contract, whose checksum equals our "
-          "profile payload, then answered HTTP 500 and kept no record, so VERITRACE stopped in manual review instead "
-          "of claiming success (docs/evidence/COMPETITION_TESTNET_V4)."),
+          "services, policies or human adjudicators (docs/evidence/INTEGRATION_V5, docs/evidence/CLOUD_OPTIONAL/CHECKLIST_V5)."),
+    ("b", "**BCBCTI submission from the product, genuine and verified:** on tag v5, one synthetic STIX indicator "
+          "went through preparation, second-person approval and a single dispatch to the pinned BCBCTI on a local "
+          "chain. BCBCTI accepted it, refused a second dispatch and listed the exact version with its TAR. VERITRACE "
+          "then read that TAR back from the Registry, found our object's digest inside it and bound it to the chain: "
+          "VERIFIED, all 10 steps passed (docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5). On v3 and v4 the same "
+          "path stopped earlier."),
+    ("b", "**Public Shadownet testnet (chain 127823), complete:** on tag v5 the genuine Registry registered the "
+          "profile and the manifest TAR on Shadownet (blocks 7,805,125 and 7,805,128); all 38 steps passed and the "
+          "standalone verifier returned VERIFIED under the testnet’s 3-confirmation policy "
+          "(docs/evidence/COMPETITION_TESTNET_V5). Two earlier runs were partial and stopped in manual review instead "
+          "of claiming success: on v3 our unbounded log query (fixed in v4), on v4 a Registry defect that reads the "
+          "deployment receipt only once (HTTP 500). The v5 run used a loopback relay that only delays that receipt "
+          "answer; in this run it did not need to."),
     ("h", "Partial or planned"),
-    ("p", "Laboratory deployment with synthetic data on a local chain. Not yet done: production key management "
+    ("p", "Laboratory deployment with synthetic data on a local chain and the public Shadownet testnet; no mainnet. Not yet done: production key management "
           "(laboratory keys only; custody records are not yet signed), SOC event and alert views in the console, the "
           "ML/NLP/LLM research prototypes inside the product, the Asset Explorer inside the product workflow, "
-          "containers and TLS. A BCBCTI submission is not yet verified end to end against the Registry and chain, and "
-          "no Shadownet run has completed its binding. No legal-admissibility claim."),
-    ("p", "**Run it.** REVIEWERS.md on the default branch: check out tag v4, install the locks, start the "
-          "PostgreSQL 16 lab (scripts/lab-up.sh fresh --double) and run scripts/e2e_workflow.py, which verifies "
-          "the package and a tampered copy. With your own Registry and Anvil from the pinned image, use "
-          "scripts/lab-up.sh fresh --registry --rpc instead."),
+          "containers and TLS, and later TAR versions of a BCBCTI submission. No legal-admissibility claim."),
+    ("p", "**Run it.** REVIEWERS.md on the default branch: check out tag v5 and run "
+          "sudo product/scripts/reviewer-quickstart.sh, which installs the locks, starts the PostgreSQL 16 lab, "
+          "verifies a package and a tampered copy and prints PASSED. With your own Registry and Anvil from the "
+          "pinned image, use scripts/lab-up.sh fresh --registry --rpc instead."),
 ]
 
 S2 = [
@@ -135,6 +137,6 @@ S3 = [
           "disclosures; share of recipients who complete verification without vendor help; and analyst time to "
           "prepare a releasable package."),
     ("p", "**Next steps.** Decide production key management so custody records are signed and evidence is "
-          "encrypted under managed keys, complete the verified binding of a BCBCTI submission and of a Shadownet run, "
+          "encrypted under managed keys, report the receipt defect to Compellio, "
           "bring the Asset Explorer into the product workflow, then run customer discovery and one pilot."),
 ]

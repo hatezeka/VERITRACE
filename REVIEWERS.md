@@ -4,21 +4,26 @@ This guide is for BlockJump Challenge 3 reviewers who want to run VERITRACE (git
 themselves.
 
 **Code under review:** annotated tags on branch `integration/veritrace-total-remediation`.
-- `veritrace-challenge3-submission-v4` (commit `ae97db9`) is the current code. Over the first tag it adds three
+- `veritrace-challenge3-submission-v5` (commit `6ed1c4e`) is the current code. Over the first tag it adds three
   optional paths, each with a genuine run:
   - **A TAR Profile named in `@context`.** Its genuine run (AUTH-03, on v2) is recorded in
     `docs/evidence/COMPETITION_GENUINE_PROFILE/`.
-  - **BCBCTI submission from the product.** The genuine run on v4 (AUTH-06) passed 10 steps with 0 failures. BCBCTI
-    created one TAR and lists it in its manifest; the TAR is not yet verified against the Registry and chain. See
-    `docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4/`. The run on v3 (AUTH-05) is partial.
-  - **The Etherlink Shadownet testnet path.** Both genuine runs are partial: each created one TAR contract on
-    Shadownet, and neither completed the binding.
-    - The v3 run (AUTH-04) stopped on an unbounded log query, a product defect fixed in v4. See
-      `docs/evidence/COMPETITION_TESTNET/`.
-    - The v4 run (AUTH-07) stopped because the genuine Registry answered HTTP 500 after creating the contract and
-      kept no record. See `docs/evidence/COMPETITION_TESTNET_V4/`.
+  - **BCBCTI submission from the product.** The genuine run on v5 (AUTH-08) passed 10 steps with 0 failures. BCBCTI
+    created one TAR and listed it in its manifest; VERITRACE read that TAR back from the Registry, found the
+    object's digest in it and bound it to the chain: `VERIFIED`. See
+    `docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5/`. Earlier runs: v3 (AUTH-05) partial, v4 (AUTH-06) 10/0
+    with the TAR not yet verified.
+  - **The Etherlink Shadownet testnet path.** The genuine run on v5 (AUTH-09) is complete: profile and manifest TAR
+    on Shadownet, 38 steps with 0 failures, and the standalone verifier returned `VERIFIED` (3 confirmations,
+    `PUBLIC_TESTNET_DEPTH`). See `docs/evidence/COMPETITION_TESTNET_V5/`. The Registry's chain URL pointed at a
+    loopback relay that only delays a missing deployment receipt (see `docs/competition/PUBLIC_TESTNET_RUNBOOK.md`);
+    in this run it held nothing. Earlier runs are partial:
+    - v3 (AUTH-04) stopped on an unbounded log query, a product defect fixed in v4
+      (`docs/evidence/COMPETITION_TESTNET/`);
+    - v4 (AUTH-07) stopped because the genuine Registry answered HTTP 500 after creating the contract
+      (`docs/evidence/COMPETITION_TESTNET_V4/`).
 - `veritrace-challenge3-submission` (commit `c4bc920`) is the commit on which the genuine Registry run in
-  `docs/evidence/COMPETITION_GENUINE/` was made. Tags v2 and v3 are intermediate builds.
+  `docs/evidence/COMPETITION_GENUINE/` was made. Tags v2 to v4 are intermediate builds.
 
 Unless a tenant registers a TAR profile, every tag builds the same evidence-manifest payload.
 
@@ -42,7 +47,7 @@ Check out the code under review first:
 
 ```bash
 git clone https://github.com/hatezeka/VERITRACE.git && cd VERITRACE
-git checkout veritrace-challenge3-submission-v4        # commit ae97db9c98094c4f6dabc9945940d943d66050f7
+git checkout veritrace-challenge3-submission-v5        # commit 6ed1c4e1411846271fe24874f62095b020c2d3a1
 ```
 
 Then install the locked dependencies once, from the repository root. Every package is hash-checked and only wheels
@@ -58,7 +63,7 @@ cd ..
 
 ## 1. Synthetic path (TEST DOUBLE)
 
-**One command (from tag v5).** `sudo product/scripts/reviewer-quickstart.sh --with-tests` does everything in this
+**One command.** `sudo product/scripts/reviewer-quickstart.sh --with-tests` does everything in this
 section: install, lab, the 42-step workflow, the regression suite, a summary and the stop. It ends with
 `REVIEWER QUICKSTART: PASSED` or says what failed. Without `--with-tests` it takes about two minutes after the install.
 Expected suite result on tag v5: **743 passed**. Without Node.js and Go on `PATH` it is **740 passed, 3 skipped**: the
@@ -176,8 +181,11 @@ are not run on this path. The 42-step count applies to the synthetic path.
 - Without `--expect-genesis`, the genesis hash is trusted on first use.
 - The genuine runs use the local laboratory chain 31337 under the `LAB_ANVIL_INCLUSION` policy. That policy is not
   production finality.
-- The Shadownet testnet path (`lab-up.sh fresh --testnet`, chain 127823) has two genuine runs, and neither completed
-  its binding (`docs/evidence/COMPETITION_TESTNET/`, `docs/evidence/COMPETITION_TESTNET_V4/`). It passes end to end
-  only against a TEST DOUBLE, including one that caps `eth_getLogs` at 500 blocks like the public node.
+- The Shadownet testnet path (`lab-up.sh fresh --testnet`, chain 127823) has one complete genuine run, on v5
+  (`docs/evidence/COMPETITION_TESTNET_V5/`), and two earlier partial ones (`docs/evidence/COMPETITION_TESTNET/`,
+  `docs/evidence/COMPETITION_TESTNET_V4/`). `PUBLIC_TESTNET_DEPTH` (3 confirmations) is a testnet policy, not
+  finality. The v5 run's Registry used the loopback receipt relay; the defect it works around is in the pinned
+  Registry, not in VERITRACE.
+- A BCBCTI submission's TAR is bound for version 1 only; later TAR versions are reported `INDETERMINATE`.
 - The maintainers' own genuine runs and their records are listed in [the README](README.md) and
   `docs/evidence/`. The commands in section 2 describe how to repeat such a run; they are not a record of one.

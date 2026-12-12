@@ -150,3 +150,42 @@ def test_scene4_shows_every_genuine_record_format_and_prefers_the_later_run(tmp_
     assert "BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4" in out and "GENUINE_V4\n" in out
     assert "docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE\n" not in out    # the later complete run replaces it
     assert "LOCAL LAB CHAIN]" in out and "✘ checksums" not in out
+
+
+def test_scene4_prefers_the_v5_records_and_shows_a_verified_bcbcti_binding(tmp_path, monkeypatch, capsys):
+    """After AUTH-08 and AUTH-09 (12 Dec 2026) the v5 records exist next to the v4 ones. Scene 4 must show the v5
+    runs, and a BCBCTI binding VERIFIED by M12 must be shown as a pass, not as a failure of the old INDETERMINATE
+    expectation."""
+    demo = _load()
+    ev = tmp_path / "docs" / "evidence"
+    for n in ("BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4", "BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5",
+              "COMPETITION_TESTNET_V4", "COMPETITION_TESTNET_V5"):
+        (ev / n).mkdir(parents=True)
+    for n, b in (("BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4", {"binding": "INDETERMINATE", "reason": "R"}),
+                 ("BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5",
+                  {"binding": "VERIFIED", "reason": "M12_REGISTRY_AND_CHAIN_VERIFIED",
+                   "m12": {"registry": {"outcome": "MATCH"}, "chain": {"classification": "BOUND", "block_number": 1}}})):
+        _write(ev / n, "summary.json", json.dumps(
+            {"steps": 10, "failures": 0, "statement": n,
+             "submission": {"created_at": "2026-12-12T14:46:29Z", "state": "MANIFEST_PENDING", "external_writes": 1,
+                            "dispatch": {"http_status": 202}},
+             "reconciliation": {"binding": b}}))
+    rc = ev / "COMPETITION_TESTNET_V4" / "run-context"
+    rc.mkdir()
+    _write(rc, "RUN_CONTEXT.json", json.dumps({"result": "PARTIAL", "statement": "p", "network": {"name": "x"}}))
+    _write(ev / "COMPETITION_TESTNET_V5", "RECORD.json", json.dumps(
+        {"label": "GENUINE_COMPELLIO_REGISTRY_PUBLIC_TESTNET", "statement": "complete",
+         "intent": {"created_at": "2026-12-12T14:53:00Z", "tar_id": "urn:tar:eip155.127823:0x0c", "state": "VERIFIED",
+                    "bindings": [{"block_number": 7805128, "tx_hash": "0x2"}]},
+         "independent_verifier": {"disposition": "VERIFIED", "exit_code": 0, "genuine_anchoring": True}}))
+    monkeypatch.setattr(demo, "REPO", tmp_path)
+    monkeypatch.setattr(demo, "EVIDENCE", ev)
+    d = demo.Demo.__new__(demo.Demo)
+    d.a = type("A", (), {"auto": 0, "records": None})()
+    d.s4_recorded()
+    out = re.sub(r"\033\[[0-9;]*m", "", capsys.readouterr().out)
+    assert "BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5" in out and "GENUINE_V4\n" not in out
+    assert "COMPETITION_TESTNET_V5" in out and "COMPETITION_TESTNET_V4" not in out
+    assert "GENUINE_COMPELLIO_REGISTRY_PUBLIC_TESTNET" in out
+    line = next(ln for ln in out.splitlines() if "manifest TAR binding" in ln or "manifest reconciliation" in ln)
+    assert "VERIFIED M12_REGISTRY_AND_CHAIN_VERIFIED" in line and "✔" in line, line
