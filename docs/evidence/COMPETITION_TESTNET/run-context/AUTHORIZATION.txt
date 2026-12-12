@@ -1,0 +1,12 @@
+AUTH-04 (owner Hata Zeka, 2026-12-11): one genuine product run on the public Etherlink Shadownet testnet (chain
+127823, RPC https://node.shadownet.etherlink.com, BlockJump Getting Started Guide v1.1 p.1 step 6 and p.3). The
+Registry is ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7,
+configured with DCAP__BlockchainUrl https://node.shadownet.etherlink.com/ and DCAP__BlockchainId 127823, on
+127.0.0.1:26060. It signs with a NEW wallet created for this run only; its key file stays outside the
+repository and is never printed, logged or committed, and the wallet holds faucet testnet funds only.
+product/scripts/competition_genuine_run.sh runs once on tag veritrace-challenge3-submission-v3, with
+VERITRACE_GENUINE_TAR_PROFILE=1 and RECORD_DIR=../docs/evidence/COMPETITION_TESTNET. At most 2 TAR creations
+(profile + manifest), i.e. 2 contract-creation transactions on Shadownet. The run uses the testnet profile
+(lab-up.sh --testnet, PUBLIC_TESTNET_DEPTH, minimum 3 confirmations). Outbound network: HTTPS to
+node.shadownet.etherlink.com only. No mainnet, no retry, no BCBCTI write. Earlier records and markers stay
+untouched.
