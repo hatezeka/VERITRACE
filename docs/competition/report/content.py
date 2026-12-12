@@ -104,6 +104,12 @@ S2 = [
     ("p", "**Where we start.** MSSPs and mature SOCs that hand evidence to other organisations, then regulated "
           "finance: in Kosovo, 10 commercial banks and 12 insurers (Central Bank of Kosovo, 2026). Independent "
           "auditors are a channel: a free verifier for recipients creates pull on producers."),
+    ("p", "**Why now.** Incident evidence now has to stand up on a regulator’s clock. Kosovo’s central bank requires "
+          "financial institutions to notify it within 4 hours, report within 72 hours and 30 days, keep detailed "
+          "incident-handling records and have independent audits (CBK Regulation on Information Systems and Cyber Risk "
+          "Management, August 2025); Law No. 08/L-173 (2023) created a national Cyber Security Agency. In the EU, NIS2 "
+          "(24 hours, 72 hours, one month) and DORA (since 17 January 2025) impose the same staged reports. Every report "
+          "is evidence that a supervisor or auditor may later check."),
     ("p", "**What people use today.** SIEM case exports (Splunk, Microsoft Sentinel, QRadar, Elastic), forensic suites "
           "(AXIOM, FTK, Autopsy), evidence platforms such as Axon Evidence, CTI platforms (MISP, OpenCTI) and trust "
           "primitives (Sigstore, immudb, OpenTimestamps). VERITRACE consumes their exports rather than replacing them."),
