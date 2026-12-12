@@ -1,0 +1,289 @@
+{
+  "schema": "veritrace.vscode.auth07-run-context/1",
+  "statement": "PARTIAL genuine result. The genuine Compellio Registry sent the deployment transaction for VERITRACE's profile TAR, which succeeded on chain (one contract creation on Etherlink Shadownet), then failed with NullReferenceException in TARContract.DeployAsync (line 130) and answered HTTP 500 'Contract deployment failed ... enough funds'; the wallet had 4.86 XTZ. Cause inside the Registry not confirmed; the same call succeeded in AUTH-04. The orphan TAR commits exactly VERITRACE's profile payload; the Registry did not record it. VERITRACE did not resend and stopped at MANUAL_REVIEW / EFFECT_NOT_LOCATED_NONEXECUTION_UNPROVEN, because the Registry holds no record to bind: the designed fail-closed path. No manifest TAR, no record, no verifier run.",
+  "result": "PARTIAL",
+  "authorization": {
+    "id": "AUTH-07",
+    "file": "AUTHORIZATION.txt",
+    "sha256": "fd7c079d07ce744f4c0fd5b445563e149be8711ca5996fb58b0aca9084a2f0be",
+    "ownerDecision": "Owner decision (Hata Zeka, 12 December 2026, 09:44 CET): \"mire opsioni 1\".",
+    "publicationDecision": "Publication as a PARTIAL result decided by the owner after the run (12 December 2026)."
+  },
+  "submissionTag": {
+    "tag": "veritrace-challenge3-submission-v4",
+    "tagObject": "2479f8d62b7694b78ad5392132f856162c4c9ba2",
+    "commit": "ae97db9c98094c4f6dabc9945940d943d66050f7",
+    "productTree": "7f7398a26fe663cdd526a3c17b481db8268e1761",
+    "provenanceClone": {
+      "bytes": 24699537,
+      "depth": 1,
+      "files": 9,
+      "head": "ae97db9c98094c4f6dabc9945940d943d66050f7",
+      "productTree": "7f7398a26fe663cdd526a3c17b481db8268e1761",
+      "ref": "veritrace-challenge3-submission-v4",
+      "remoteConfigRemoved": true
+    }
+  },
+  "network": {
+    "name": "Etherlink Shadownet",
+    "chainId": 127823,
+    "rpc": "https://node.shadownet.etherlink.com",
+    "basis": "BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3",
+    "policy": "PUBLIC_TESTNET_DEPTH, min 3 confirmations (not finality, not mainnet)",
+    "genesis": "0x65709dcc615e0b4de1a0534d3975974b0db7f66c77e20db7ecdaf537ac8c5f3c",
+    "genesisTrust": "trust on first use: lab-up.sh ran without --expect-genesis; preflight genesis MATCHES_PIN"
+  },
+  "registry": {
+    "image": "ghcr.io/compellio/dcap-web@sha256:3784b77cf3e416f0d289b357ecd01be08916c66d6479be13a7e87927ed2569b7",
+    "launch": "digest-verified image rootfs, image user 1654, 127.0.0.1:26060, environment of infrastructure/compellio/testnet/registry_testnet.py registry_environment (Development, DCAP__BlockchainUrl https://node.shadownet.etherlink.com/, DCAP__BlockchainId 127823); the distro's /etc/resolv.conf copied into the rootfs (the image has none)",
+    "keyHandling": "key file outside the repository; staged into the run's tmpfs without a digest entry, read by a launcher and passed to the Registry only through its process environment, then deleted",
+    "logLeaksKey": false
+  },
+  "isolation": {
+    "variant": "outbound: VERITRACE-MEC06-TEST, unshare --pid --fork --mount and tmpfs, WITHOUT --net",
+    "why": "AUTH-07 is a public-testnet run: the Registry writes to, and the product reads, https://node.shadownet.etherlink.com, which a loopback-only namespace cannot reach",
+    "netLinks": [
+      "lo",
+      "eth0"
+    ],
+    "listenersBaseline": [
+      "10.255.255.254:53"
+    ],
+    "shadownetResolved": [
+      "152.236.9.75"
+    ],
+    "egressObserved": [
+      "152.236.9.75:443 python3",
+      "[::ffff:152.236.9.75]:443 dotnet"
+    ],
+    "egressNote": "lower bound: a 0.5 s sampler of established TCP connections of the run's own processes; short connections can be missed. No non-Shadownet peer was observed.",
+    "veritraceLab": "Stopped before and after"
+  },
+  "labUp": {
+    "command": "lab-up.sh fresh --registry http://127.0.0.1:26060 --rpc https://node.shadownet.etherlink.com --testnet --single-tar",
+    "lines": [
+      "Network   Etherlink Shadownet (BlockJump Getting Started Guide v1.1, p.1 step 6 and p.3) [PUBLIC_TESTNET_DEPTH, min 3]",
+      "Upstream  GENUINE_LAB declared - no TEST DOUBLE signal observed (setup does not establish genuineness)"
+    ]
+  },
+  "preflight": "registry UP, genuine_compellio true, batch_anchoring false, migrations CURRENT, chain_trust PINNED, genesis MATCHES_PIN: all OK",
+  "registryCall": {
+    "step": "5c TAR profile registration requested",
+    "productStatus": 202,
+    "requestedAt": "2026-12-12T09:28:24.909716+00:00",
+    "intent_id": "fa4a3c37-c5d5-47b9-80c2-09742ea4177b",
+    "payload_sha256": "feb4947a77bb1962ce18320a77ede9c411ad86212eb9c7f83f8852a43da08f95",
+    "upstreamHttpStatus": 500,
+    "upstreamElapsedMs": 6012.3,
+    "upstreamResponseSha256": "57967a851bb68756e1afa9715509e34b74f89680a0527817d494b7d275bd7ab0",
+    "registryLog": "fail: DeveloperExceptionPageMiddleware: System.Exception: Contract deployment failed, please check that there are enough funds in the wallet corresponding to the provided private key in the configuration. ---> System.NullReferenceException: Object reference not set to an instance of an object. at Compellio.DCAP.SmartContracts.DCAPv2.TARContract.DeployAsync(String uriPrefix, Byte[] checksum, String chainUrl, Int64 chainId) in /source/Contracts/TARContract.cs:line 130 ... at Compellio.DCAP.Web.RestApi.Controllers.V1.TARController.Post(JsonDocument tarPayload) in /source/RestApi/Controllers/V1/TARController.cs:line 64",
+    "walletBalanceAtCallXtz": "4.862420732"
+  },
+  "orphanTar": {
+    "contract": "0xaf3b6b9b41c13c1c39028e6d7a4843451e2ad908",
+    "transaction": "0x192689dd47259bc87f4469b0b2258d38aab2a52afcc30d6407947f1bce5b943d",
+    "block": 7801841,
+    "receiptStatus": 1,
+    "from": "0x6a974aa27ffb3979649d6dae3534ce42d5585a3f",
+    "nonce": 1,
+    "gasUsed": 37579268,
+    "effectiveGasPriceWei": 1000000000,
+    "feeWei": "37579268000000000",
+    "codeBytes": 5727,
+    "codeSha256": "20f41f90c9e8ce400f6a70943af2d304f4ce209772729c8e3ea41df238255d29",
+    "codeIdentityEqualsAuth04ProfileTar": true,
+    "lookupSource": "read-only JSON-RPC from the Windows host to https://node.shadownet.etherlink.com (eth_getBlockByNumber 7801830..7801846, eth_getTransactionReceipt, eth_getCode)",
+    "lookupAt": "2026-12-12T09:30:17.888577+00:00",
+    "getChecksum0": "0xfeb4947a77bb1962ce18320a77ede9c411ad86212eb9c7f83f8852a43da08f95",
+    "getChecksum0ReadAt": "2026-12-12T09:38:20.479281+00:00",
+    "getChecksum0HeadAtRead": 7801938,
+    "profilePayloadSha256": "feb4947a77bb1962ce18320a77ede9c411ad86212eb9c7f83f8852a43da08f95",
+    "equal": true,
+    "statement": "the orphan TAR commits exactly VERITRACE's profile payload; the Registry did not record it"
+  },
+  "productBehaviour": {
+    "resend": false,
+    "reconcileLookups": [
+      {
+        "attempt": 2,
+        "httpStatus": 404,
+        "matches": 0,
+        "state": "INDETERMINATE"
+      },
+      {
+        "attempt": 3,
+        "httpStatus": 404,
+        "matches": 0,
+        "state": "INDETERMINATE"
+      },
+      {
+        "attempt": 4,
+        "httpStatus": 404,
+        "matches": 0,
+        "state": "INDETERMINATE"
+      },
+      {
+        "attempt": 5,
+        "httpStatus": 404,
+        "matches": 0,
+        "state": "INDETERMINATE"
+      },
+      {
+        "attempt": 6,
+        "httpStatus": 404,
+        "matches": 0,
+        "state": "MANUAL_REVIEW"
+      }
+    ],
+    "final": {
+      "state": "MANUAL_REVIEW",
+      "reason": "EFFECT_NOT_LOCATED_NONEXECUTION_UNPROVEN",
+      "tar_id": null
+    },
+    "meaning": "the Registry holds no record to bind, so the product cannot show whether its write took effect; it does not claim success or absence. This is the designed fail-closed path."
+  },
+  "stop": {
+    "step": "5d TAR profile anchored",
+    "expected": "VERIFIED",
+    "observed": "MANUAL_REVIEW",
+    "reason": "EFFECT_NOT_LOCATED_NONEXECUTION_UNPROVEN",
+    "consequence": "competition_genuine_run.sh stopped: no manifest TAR, no record, no independent verifier run"
+  },
+  "cause": {
+    "kind": "upstream Registry error",
+    "confirmed": false,
+    "text": "the genuine Compellio Registry sent the deployment transaction, which succeeded on chain, then failed with NullReferenceException in TARContract.DeployAsync (line 130) and answered HTTP 500 'Contract deployment failed ... enough funds'; the wallet had 4.86 XTZ. Cause inside the Registry not confirmed; the same call succeeded in AUTH-04.",
+    "notAVeritraceDefect": true,
+    "boundedLogScan": "not reached: the run stopped before any log scan, so it neither confirms nor refutes the v4 bounded eth_getLogs fix on the public node"
+  },
+  "workflowSteps": [
+    {
+      "step": "1 application ready",
+      "result": "PASS"
+    },
+    {
+      "step": "1b genuine preflight",
+      "result": "PASS"
+    },
+    {
+      "step": "2a unauthenticated product API refused",
+      "result": "PASS"
+    },
+    {
+      "step": "login lab-alpha/forensic",
+      "result": "PASS"
+    },
+    {
+      "step": "login lab-alpha/custodian",
+      "result": "PASS"
+    },
+    {
+      "step": "login lab-alpha/orgadmin",
+      "result": "PASS"
+    },
+    {
+      "step": "login lab-alpha/auditor",
+      "result": "PASS"
+    },
+    {
+      "step": "login lab-bravo/custodian",
+      "result": "PASS"
+    },
+    {
+      "step": "3 submit unknown synthetic evidence",
+      "result": "PASS"
+    },
+    {
+      "step": "3b custodian lacks CAP-06-01 submit",
+      "result": "PASS"
+    },
+    {
+      "step": "4-5 persisted, sealed, chained",
+      "result": "PASS"
+    },
+    {
+      "step": "4b exact bytes retrievable",
+      "result": "PASS"
+    },
+    {
+      "step": "5c TAR profile registration requested",
+      "result": "PASS"
+    },
+    {
+      "step": "5d TAR profile anchored",
+      "result": "FAIL"
+    }
+  ],
+  "wallet": {
+    "address": "0x6a974aa27ffb3979649d6dae3534ce42d5585a3f",
+    "before": {
+      "balanceWei": "4862420732000000000",
+      "head": 7801830,
+      "nonceLatest": 1,
+      "noncePending": 1,
+      "observedUtc": "2026-12-12T09:27:35.350150+00:00"
+    },
+    "after": {
+      "balanceWei": "4824841464000000000",
+      "head": 7801846,
+      "nonceLatest": 2,
+      "noncePending": 2,
+      "observedUtc": "2026-12-12T09:29:06.745765+00:00"
+    },
+    "nonceDelta": 1
+  },
+  "auth07Balance": "At most 2 contract creations; 1 used (the orphan profile TAR). No retry.",
+  "explorer": [
+    {
+      "url": "https://shadownet.explorer.etherlink.com/tx/0x192689dd47259bc87f4469b0b2258d38aab2a52afcc30d6407947f1bce5b943d",
+      "http": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 90760,
+      "at": "2026-12-12T09:38:28Z"
+    },
+    {
+      "url": "https://shadownet.explorer.etherlink.com/address/0xaf3b6b9b41c13c1c39028e6d7a4843451e2ad908",
+      "http": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 93358,
+      "at": "2026-12-12T09:38:28Z"
+    }
+  ],
+  "keyLeakScan": "no occurrence of the key in the fixture output or the private archive",
+  "rehearsal": {
+    "label": "AUTH07_REHEARSAL",
+    "steps": [
+      "provenance git_version_2.43.0 head=ae97db9c98094c4f6dabc9945940d943d66050f7 tree=7f7398a26fe663cdd526a3c17b481db8268e1761",
+      "static_checks code=0",
+      "shadownet_resolved ips=152.236.9.75,",
+      "public_node_read_only eth_chainId=127823",
+      "registry_throwaway_probe code=0 log_leaks_key=False stopped",
+      "lab_up code=0",
+      "guarded_preflight_against_double exit=2 tar_posts_before=0 after=0",
+      "rehearsal_procedure code=0 verify_exit=4 tar_posts_after_workflow=2"
+    ],
+    "procedure": "39 steps, 0 failures, 5d and 7 VERIFIED, against lab/registry_double.py --chain-id 127823 --block-interval 1 --log-range-cap 500 --premine 1200"
+  },
+  "harness": {
+    "record": "docs/evidence/VSCODE/AUTH07/AUTH07_SHADOWNET_GENUINE.json",
+    "auth07_run.py": "517d9d08c582dab3621afa25e616d9f59dcea66a773194e8043f96f97262fa7d",
+    "outbound.py": "4939b08bb57a24cbff765074e01dac686db99c52d5e972d653167637f9b9df4e",
+    "privateArchiveSha256": "13caef2e727f31794386532bfc72e9a5faea4e8a70129782f1b4ab16460a6dd0",
+    "startedUtc": "2026-12-12T09:27:40.524532+00:00",
+    "completedUtc": "2026-12-12T09:29:06.745787+00:00"
+  },
+  "protectedState": {
+    "wp8Auth03Auth04Auth05Auth06RecordsAndMarkersUnchanged": true
+  },
+  "limitations": [
+    "No binding: the orphan TAR is not bound by the product and not verified by the independent verifier; the Registry has no record of it.",
+    "No manifest TAR and no genuine_run_record.py record for this run.",
+    "The cause inside the Registry is not confirmed; only its log and HTTP 500 are observed.",
+    "The v4 bounded log scan was not exercised on the public node in this run.",
+    "Genesis pinned by trust on first use.",
+    "PUBLIC_TESTNET_DEPTH is a minimum confirmation depth on a testnet, not finality.",
+    "The egress list is a lower bound.",
+    "Raw outputs stay in a private archive (privateArchiveSha256) and are not published.",
+    "Laboratory evidence only; not formal acceptance, and no gate is set."
+  ]
+}
