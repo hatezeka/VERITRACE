@@ -1,30 +1,23 @@
 
 == Python: Python 3.13.18
 
-== Starting the isolated laboratory with the labelled Registry TEST DOUBLE (LAB_DIR=/tmp/tmp.ukDq0OdBqg)
+== Starting the isolated laboratory with the labelled Registry TEST DOUBLE (LAB_DIR=/tmp/tmp.gZ80NEQLEj)
 
 == Running the 42-step workflow (includes tamper -> FAILED and chain unavailable -> INCONCLUSIVE)
 
 == Running the product regression suite against the laboratory
 
 == Verifier outputs of the workflow
-  File "<string>", line 2
-    print(f"  {sys.argv[2]:28} disposition={d.get(\"disposition\")} exit_code={d.get(\"exit_code\")}")
-                                                   ^
-SyntaxError: unexpected character after line continuation character
-  File "<string>", line 2
-    print(f"  {sys.argv[2]:28} disposition={d.get(\"disposition\")} exit_code={d.get(\"exit_code\")}")
-                                                   ^
-SyntaxError: unexpected character after line continuation character
-  File "<string>", line 2
-    print(f"  {sys.argv[2]:28} disposition={d.get(\"disposition\")} exit_code={d.get(\"exit_code\")}")
-                                                   ^
-SyntaxError: unexpected character after line continuation character
+  verify_original_simulated    disposition=VERIFIED_SIMULATED exit_code=4
+  verify_tampered_evidence     disposition=FAILED exit_code=1
+  verify_rpc_unavailable       disposition=INCONCLUSIVE exit_code=2
+  (VERIFIED_SIMULATED: every check passed against the TEST DOUBLE; one changed byte gives FAILED;
+   an unreachable chain gives INCONCLUSIVE)
 
 REVIEWER QUICKSTART SUMMARY
   workflow steps:   42   failures: 0   (expected 42 and 0)
-  regression suite: 743 passed in 297.54s (0:04:57)
+  regression suite: 743 passed in 285.61s (0:04:45)
   upstream:         labelled Registry TEST DOUBLE (genuine_compellio: false), synthetic data, 127.0.0.1 only
-  outputs:          /tmp/tmp.ukDq0OdBqg/e2e (package, manifest, verifier reports)
+  outputs:          /tmp/tmp.gZ80NEQLEj/e2e (package, manifest, verifier reports)
 REVIEWER QUICKSTART: PASSED
 rc=0
