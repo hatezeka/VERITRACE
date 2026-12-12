@@ -14,7 +14,7 @@ What to film is in [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md). This folder makes film
 | 1 | 2. Intake and seal | `LABORATORY · TEST DOUBLE` | Real API: synthetic evidence submitted, SHA-256, PUBLISHED, audit chain, other tenant 404, wrong role 403 |
 | 2 | 4 (live part) | `LABORATORY · TEST DOUBLE` | Real API: commitment through the gateway, TAR, block, transaction, receipt, 8 assurance dimensions, `genuine_anchor=False` |
 | 3 | 3. Package and approval | `LABORATORY · TEST DOUBLE` | Real API: 409 before approval, self-approval refused, second administrator approves |
-| 4 | 4. Registry commitment | `RECORDED EVIDENCE · <date> · <record label>` | Reads every committed genuine record (`COMPETITION_GENUINE_PROFILE`, and `COMPETITION_TESTNET` and `BCBCTI_PRODUCT_SUBMISSION_GENUINE` once they exist) and re-checks its `SHA256SUMS` |
+| 4 | 4, 4b. Registry commitment and TAR Profile | `RECORDED EVIDENCE · <date> · <record label>`, `· PARTIAL` when the run was partial | Reads every committed genuine run, oldest first: `COMPETITION_GENUINE` (AUTH-02), `COMPETITION_GENUINE_PROFILE` (AUTH-03), the public testnet run (`COMPETITION_TESTNET_V4`, else `COMPETITION_TESTNET`) and the BCBCTI submission (`…_V4`, else the AUTH-05 one). It understands the three record formats (`RECORD.json`, `summary.json`, `run-context/RUN_CONTEXT.json`) and re-checks every `SHA256SUMS`. `--records NAME …` limits it to some |
 | 5 | 5. Independent verification | `LABORATORY · TEST DOUBLE` | Real standalone verifier: default profile INCONCLUSIVE (exit 2), simulated-anchor VERIFIED_SIMULATED (exit 4) |
 | 6 | 6. Tamper and honesty | `LABORATORY · TEST DOUBLE` | Real verifier: one changed byte FAILED (exit 1), unreachable chain INCONCLUSIVE (exit 2) |
 

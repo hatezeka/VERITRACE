@@ -102,3 +102,51 @@ def test_clip_counts_visible_columns_only(monkeypatch):
     long = coloured + "y" * 10
     visible = re.sub(r"\033\[[0-9;]*m", "", demo.clip(long))
     assert len(visible) == 80 and visible.endswith("…")
+
+
+def _write(d, name, text):
+    import hashlib as h
+    (d / name).write_text(text)
+    with open(d / "SHA256SUMS", "a") as f:
+        f.write(f"{h.sha256(text.encode()).hexdigest()}  {name}\n")
+
+
+def test_scene4_shows_every_genuine_record_format_and_prefers_the_later_run(tmp_path, monkeypatch, capsys):
+    """Scene 4 on c862971 showed only COMPETITION_GENUINE_PROFILE: the AUTH-02 record (COMPETITION_GENUINE), the
+    BCBCTI submission output (summary.json) and a run that stopped before its record (run-context only) were
+    skipped. A later complete run (``*_V4``) must replace the earlier PARTIAL one of the same kind."""
+    demo = _load()
+    ev = tmp_path / "docs" / "evidence"
+    for n in ("COMPETITION_GENUINE", "BCBCTI_PRODUCT_SUBMISSION_GENUINE", "BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4",
+              "COMPETITION_TESTNET"):
+        (ev / n).mkdir(parents=True)
+    _write(ev / "COMPETITION_GENUINE", "RECORD.json", json.dumps(
+        {"label": "GENUINE_COMPELLIO_REGISTRY_LOCAL_LAB_CHAIN", "statement": "s",
+         "intent": {"created_at": "2026-12-10T02:08:22Z", "tar_id": "urn:tar:x", "state": "VERIFIED",
+                    "bindings": [{"block_number": 1, "tx_hash": "0x1"}]}}))
+    for n, failures, state in (("BCBCTI_PRODUCT_SUBMISSION_GENUINE", 2, "STATUS_PENDING"),
+                               ("BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4", 0, "MANIFEST_PENDING")):
+        _write(ev / n, "summary.json", json.dumps(
+            {"steps": 10, "failures": failures, "statement": n,
+             "submission": {"created_at": "2026-12-12T10:00:00Z", "state": state, "external_writes": 1,
+                            "dispatch": {"http_status": 202}},
+             "reconciliation": {"binding": {"binding": "INDETERMINATE", "reason": "R"}}}))
+    rc = ev / "COMPETITION_TESTNET" / "run-context"
+    rc.mkdir()
+    _write(rc, "RUN_CONTEXT.json", json.dumps(
+        {"result": "PARTIAL", "statement": "p", "network": {"name": "Etherlink Shadownet"},
+         "profileTar": {"tar_id": "urn:tar:eip155.127823:0xf2", "block": 7800786, "transaction": "0x18",
+                        "receiptStatus": 1, "requestedAt": "2026-12-12T07:44:13Z"},
+         "stop": {"step": "5d", "observed": "MANUAL_REVIEW", "reason": "BLOCKCHAIN_UNAVAILABLE"}}))
+    monkeypatch.setattr(demo, "REPO", tmp_path)
+    monkeypatch.setattr(demo, "EVIDENCE", ev)
+    fake = type("A", (), {"auto": 0, "records": None})()
+    d = demo.Demo.__new__(demo.Demo)
+    d.a = fake
+    d.s4_recorded()
+    out = re.sub(r"\033\[[0-9;]*m", "", capsys.readouterr().out)
+    assert "docs/evidence/COMPETITION_GENUINE\n" in out and "2026-12-10" in out
+    assert "COMPETITION_TESTNET" in out and "ETHERLINK SHADOWNET · PARTIAL" in out
+    assert "BCBCTI_PRODUCT_SUBMISSION_GENUINE_V4" in out and "GENUINE_V4\n" in out
+    assert "docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE\n" not in out    # the later complete run replaces it
+    assert "LOCAL LAB CHAIN]" in out and "✘ checksums" not in out
