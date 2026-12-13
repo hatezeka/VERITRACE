@@ -88,6 +88,7 @@ and the official requirement IDs. Paths are relative to the repository root.
 | Report statement | Evidence | IDs | Status |
 |---|---|---|---|
 | Users, buyers; no customer interviews yet | [E01 market analysis](../commercialization/E01_MARKET_ANALYSIS.md), [E02 strategy](../commercialization/E02_COMMERCIALIZATION_STRATEGY.md) | EVAL-02 | Hypothesis |
+| Outreach started: questions sent to three organisations in Kosovo (national CERT, a commercial bank, a security company); no reply when the report was finalised | Owner statement, 13 December 2026. The emails are not published and the organisations are not named: they were asked for permission to be quoted and have not answered | EVAL-02 | Owner statement; not evidence of demand |
 | 10 commercial banks and 12 insurers in Kosovo | [E01_SOURCE_REGISTER.json](../commercialization/E01_SOURCE_REGISTER.json) (E01-S09, Central Bank of Kosovo) | EVAL-02 | Sourced count, not market size |
 | Tools in use today; VERITRACE consumes their exports | [E01 market analysis](../commercialization/E01_MARKET_ANALYSIS.md) | EVAL-02 | Desk research |
 | 90-day pilot, about 15 person-days, barriers | [E02 strategy](../commercialization/E02_COMMERCIALIZATION_STRATEGY.md) | EVAL-02 | Plan |

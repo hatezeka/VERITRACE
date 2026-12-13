@@ -102,7 +102,9 @@ S2 = [
     ("p", "**Users and buyers.** Users are SOC analysts and evidence custodians who prepare handoffs, and the "
           "recipients who check them. The buyer is the SOC director or MSSP service owner who pays for disputed, slow "
           "or repeated evidence checks. These roles come from desk research; we have **not yet interviewed "
-          "customers**, so demand is a hypothesis to test."),
+          "customers**, so demand is a hypothesis to test. Outreach has started: we sent short interview questions and a "
+          "pilot question to three organisations in Kosovo (the national CERT, a commercial bank and a security "
+          "company) and asked permission to quote them; none had replied when this report was finalised."),
     ("p", "**Where we start.** MSSPs and mature SOCs that hand evidence to other organisations, then regulated "
           "finance: in Kosovo, 10 commercial banks and 12 insurers (Central Bank of Kosovo, 2026). Independent "
           "auditors are a channel: a free verifier for recipients creates pull on producers."),
