@@ -105,6 +105,12 @@ for marker in ("Before you submit", "The report is 4 pages", "The repository lin
     replace_block_containing(marker, "w:p", "")
 
 doc_path.write_text(s, encoding="utf-8")
+# 5b. footer: drop the template's author reminder; the page number stays
+footer = OUT / "word" / "footer1.xml"
+ft = footer.read_text(encoding="utf-8")
+reminder = '<w:t xml:space="preserve">Maximum 4 pages. Export to PDF before you submit.</w:t>'
+assert ft.count(reminder) == 1, "footer reminder not found exactly once"
+footer.write_text(ft.replace(reminder, '<w:t xml:space="preserve"></w:t>'), encoding="utf-8")
 with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(OUT.rglob("*")):
         if f.is_file():
