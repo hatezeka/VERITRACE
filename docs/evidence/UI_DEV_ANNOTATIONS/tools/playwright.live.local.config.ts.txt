@@ -1,0 +1,10 @@
+// LOCAL RUN WRAPPER, NOT COMMITTED (ui/remove-dev-annotations evidence): the live suite exactly as
+// playwright.live.config.ts, with host Chrome (F03_CHROME) as the other two configs use, because the bundled
+// headless shell this Playwright version expects (1243) is not installed on this host.
+import base from './playwright.live.config';
+const launchOptions = { executablePath: process.env.F03_CHROME };
+export default {
+  ...base,
+  use: { ...base.use, launchOptions },
+  projects: (base.projects ?? []).map((p) => ({ ...p, use: { ...p.use, launchOptions } })),
+};

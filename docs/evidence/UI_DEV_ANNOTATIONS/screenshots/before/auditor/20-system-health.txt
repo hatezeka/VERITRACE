@@ -1,0 +1,197 @@
+Skip to main content
+VERITRACE
+Intelligence You Can Verify
+OVERVIEW
+Command
+PARTIAL
+DASH-01, integration Partially integrated
+EVIDENCE
+Evidence Vault
+PARTIAL
+DASH-02, integration Partially integrated
+Evidence Provenance
+PARTIAL
+DASH-03, integration Partially integrated
+Chain of Custody
+PARTIAL
+DASH-04, integration Partially integrated
+OPERATIONS
+Incident Management
+PARTIAL
+DASH-05, integration Partially integrated
+SOC
+PARTIAL
+DASH-06, integration Partially integrated
+Threat Intelligence
+PARTIAL
+DASH-07, integration Partially integrated
+TRUST & VERIFICATION
+Registry
+LIVE
+DASH-09, integration Live — laboratory
+Independent Verification
+LIVE
+DASH-10, integration Live — laboratory
+Reports
+PARTIAL
+DASH-11, integration Partially integrated
+Audit
+PARTIAL
+DASH-12, integration Partially integrated
+ADMINISTRATION
+Users and Roles
+PARTIAL
+DASH-15, integration Partially integrated
+System Health
+PARTIAL
+DASH-16, integration Partially integrated
+NOT CONNECTED
+Artificial Intelligence
+DASH-08, backend unavailable
+Assets
+DASH-13, backend unavailable
+Organizations
+DASH-14, backend unavailable
+
+Master Architecture V3.0 · P33 live console (F03.01) · MEC04.02 + MEC05 (mec05.v1) API
+
+VERITRACE
+/
+System Health
+Tenant:
+lab-alpha
+Signed in as
+Security auditor (lab)
+ACT-AUDITOR
+Sign out
+System Health
+DASH-16
+Live product API
+
+Integration: Partially integrated · DASH-16
+
+Live dependency and queue state only.
+
+CAP-24-01 not available: Environment preparation is not a runtime view.
+CAP-24-04 not available: Backup/restore status is not exposed by the API.
+
+Ready
+
+Profile isolated-laboratory, version 0.4.0.dev0+mec04. Counts are live database aggregates; no synthetic metrics are shown.
+
+TEST DOUBLE results present
+
+Some results on this page were produced against the labelled Registry/RPC test double. They demonstrate product logic only and are not genuine Compellio or blockchain evidence.
+Dependencies
+
+Live readiness probe. Each dependency is reported on its own.
+
+Dependencies
+DEPENDENCY	STATUS	DETAILS
+PostgreSQL	
+PostgreSQL:
+Up
+	
+
+Schema migrations	
+Schema migrations:
+Current
+	
+
+Signing keys	
+Signing keys:
+Provisioned (laboratory keys)
+	
+policy: LAB_ONLY_NOT_PD04
+
+vault_encryption	
+vault_encryption:
+Unrecognised value (LAB_AES256GCM_NOT_PD04)
+	
+policy: LAB_ONLY_NOT_PD04
+
+RFC 8785 canonicalization	
+RFC 8785 canonicalization:
+Up
+	
+backend: veritrace_math._jcs_serializer/1 (MEC03 substitute for rfc8785==0.1.4)
+
+Registry upstream	
+Registry upstream:
+Up — TEST DOUBLE
+	
+declared_upstream_kind: TEST_DOUBLE
+test_double_observed: true
+genuine_compellio: false
+observed: RESPONDED
+http_status: 200
+batch_anchoring: true
+
+Chain RPC	
+Chain RPC:
+Up
+	
+chain_id: 31337
+
+Contract identity pin	
+Contract identity pin:
+Pinned
+	
+
+Chain trust pins	
+Chain trust pins:
+Pinned
+	
+pins: {"genesis_hash":true,"runtime_code_sha256":true,"creation_code_sha256":true}
+confirmation_policy: LAB_ANVIL_INCLUSION
+min_confirmations: 1
+policy_scope: isolated laboratory Anvil only; not production finality
+network: local laboratory chain (Anvil)
+genesis_observed: MATCHES_PIN
+Queues and lifecycle counts
+Counts by category and state
+CATEGORY	STATE	COUNT
+work	HOLD	4
+work	COMPLETED	18
+work	RECONCILE	2
+registry_intent	INVALID	8
+registry_intent	VERIFIED	2
+registry_intent	MANUAL_REVIEW	4
+evidence	PUBLISHED	7
+Audit chain
+Audit chain:
+Current
+
+81 entries; head 
+a2356c8a59…d7b2758c
+
+Recent work
+
+Newest 25 background jobs.
+
+Recent work items
+KIND	STATE	ATTEMPTS	LAST ERROR	UPDATED
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:46 UTC
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:45 UTC
+SEAL_BATCH	COMPLETED	7	—	2026-12-13 17:35:45 UTC
+SEAL_EVIDENCE	COMPLETED	1	—	2026-12-13 17:35:45 UTC
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:45 UTC
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:44 UTC
+SEAL_EVIDENCE	COMPLETED	1	—	2026-12-13 17:35:44 UTC
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:44 UTC
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:43 UTC
+SEAL_EVIDENCE	COMPLETED	1	—	2026-12-13 17:35:43 UTC
+REGISTRY_COMMIT	HOLD	5	RECEIPT_UNAVAILABLE	2026-12-13 17:35:43 UTC
+REGISTRY_COMMIT	HOLD	5	RECEIPT_UNAVAILABLE	2026-12-13 17:35:43 UTC
+REGISTRY_RECONCILE	HOLD	4	REGISTRY_ACK_WITHOUT_CHAIN_COMMITMENT	2026-12-13 17:35:27 UTC
+REGISTRY_RECONCILE	HOLD	4	REGISTRY_ACK_WITHOUT_CHAIN_COMMITMENT	2026-12-13 17:35:27 UTC
+SEAL_EVIDENCE	COMPLETED	1	—	2026-12-13 17:35:12 UTC
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:12 UTC
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:11 UTC
+SEAL_EVIDENCE	COMPLETED	1	—	2026-12-13 17:35:11 UTC
+REGISTRY_COMMIT	RECONCILE	1	REGISTRY_ACK_WITHOUT_CHAIN_COMMITMENT	2026-12-13 17:35:11 UTC
+REGISTRY_COMMIT	RECONCILE	1	REGISTRY_ACK_WITHOUT_CHAIN_COMMITMENT	2026-12-13 17:35:10 UTC
+SEAL_EVIDENCE	COMPLETED	1	—	2026-12-13 17:35:10 UTC
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:09 UTC
+REGISTRY_COMMIT	COMPLETED	1	—	2026-12-13 17:35:04 UTC
+SEAL_EVIDENCE	COMPLETED	1	—	2026-12-13 17:35:04 UTC

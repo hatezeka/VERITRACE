@@ -1,0 +1,189 @@
+Command
+PARTLY AVAILABLE
+Live counts of evidence, commitments, packages and verification outcomes. Trust scores and risk levels are not available in this version.
+Evidence Vault
+PARTLY AVAILABLE
+Evidence intake and storage with read-back verification, and Digital Forensics examinations. The list shows the 100 most recent items. Retention, legal holds and production encryption at rest are not available in this version.
+Evidence Provenance
+PARTLY AVAILABLE
+The provenance graph of one evidence item at a time, beside its integrity lineage. Graph edges are recorded assertions, not proven facts. Time-scoped and snapshot views are not available in this version.
+Chain of Custody
+PARTLY AVAILABLE
+Custody actions with distinct approval, decline, challenge and correction. Custody records are not signed, and receipt attestation is not available in this version.
+Incident Management
+PARTLY AVAILABLE
+Case lists, details, lifecycle steps, evidence references, findings and custody handoff requests. Creating a case is not available in the console.
+SOC
+PARTLY AVAILABLE
+Events and alerts with their permitted lifecycle actions. Rule preparation, time windows and coverage review are not available in the console.
+Threat Intelligence
+PARTLY AVAILABLE
+Exact threat-intelligence versions, activation, revocation and matches, with read-only BCBCTI status. Source assessment is not available in the console.
+Artificial Intelligence
+COMING SOON
+Not connected to the console in this version.
+Registry
+AVAILABLE
+Registry commitments and their verification. In this laboratory the Registry is a labelled TEST DOUBLE, so its results are simulated, not genuine.
+Independent Verification
+AVAILABLE
+Verification packages and in-console diagnostic runs. A recipient verifies a downloaded package independently with the command-line verifier.
+Reports
+PARTLY AVAILABLE
+Verification packages are the only reports in this version. Incident, trust and audit reports are not available.
+Audit
+PARTLY AVAILABLE
+The security and custody audit trail, with server-side filters and hash-chain verification. Purpose and policy version are not recorded in audit entries.
+Assets
+COMING SOON
+Asset inventory and collector enrolment are not available in this version.
+Organizations
+COMING SOON
+Only the current tenant is shown (in the header). Organization management is not available in this version.
+Users and Roles
+PARTLY AVAILABLE
+A read-only list of users and your own permissions. Enrolling, suspending or revoking users is not available in this version.
+System Health
+PARTLY AVAILABLE
+Live dependency and queue status. Backup and restore status is not available in this version.
+Technical details
+
+Master Architecture V3.0 · P33 live console (F03.01) · MEC04.02 + MEC05 (mec05.v1) API
+
+DASH-01 Command · Partially integrated
+
+Shows only counts the caller may read. No trust score, risk level or incident summary is shown because none is exposed.
+
+CAP-21-01 not available: Engine I multidimensional trust outcomes are not exposed by the product API.
+CAP-21-02 not available: Independent risk representation is not exposed by the product API.
+CAP-23-03 partial: Live counts of evidence, commitment classes, packages and verification dispositions only.
+F01 / Master Engineering: Engine I trust-outcome projection (per-dimension, no aggregate score).
+SOC-CTI.01: Incident and alert summaries for the command overview.
+DASH-02 Evidence Vault · Partially integrated
+
+The list returns at most the 100 most recent items; filtering and paging happen in the browser over that window. Derived forensic objects are stored by MEC05 (laboratory); vault encryption at rest, retention and holds are still absent.
+
+CAP-08-01 partial: Original objects are published with read-back verification; encryption at rest and derived objects are not implemented (MEC03 known limitation).
+CAP-08-02 connected: Exact-version metadata, digests and audited original retrieval.
+CAP-08-03 not available: Retention and holds are blocked by PD-02.
+CAP-09-01 partial (AD-F03-01): Examination registration, assignments, fixed-digest scope, reproducible runs with tool observations, derived artifacts with lineage, independent review and export are connected (laboratory). Incident linkage waits for P25; unsupported-examination stop/resume is server-only.
+CAP-09-02 partial (AD-F03-01): Timeline preview and published revisions order only what intervals permit; findings are unsigned examiner assertions (PD-04), so "signed/reviewed findings" is not met.
+Master Engineering: Server-side pagination and filtering for GET /api/v1/evidence (currently fixed LIMIT 100).
+MEC06: Encrypted vault objects, retention and holds (PD-02).
+DASH-03 Evidence Provenance · Partially integrated
+
+Engine G projection from the MEC05 laboratory: edges are attributed assertions, not facts. PARTIAL is not proof of absence. The MEC04.02 integrity lineage remains available beside it and is computed only from stored identifiers.
+
+CAP-10-01 connected: Typed append with Engine G validation: APPENDED, DUPLICATE, CONFLICT or a 422 rejection with reason and witness; disputes create conflicts without rewriting the graph; conflict review with raiser separation (laboratory).
+CAP-10-02 partial: Bounded projection with depth, node and fan-out budgets, direction and edge types, PARTIAL completeness with truncation reasons, unavailable nodes, conflicts and projection digest. Missing: time scope, and a snapshot/checkpoint token for authorized continuation of a PARTIAL projection (BR-F0301-01). No list-projections route.
+MEC05 / F01 (Engine G): Snapshot or checkpoint continuation of PARTIAL projections and a time-scope filter (BR-F0301-01).
+MEC05: A list-projections route; until it exists the console shows "unavailable — no list route" (BR-F0301-02).
+DASH-04 Chain of Custody · Partially integrated
+
+Custody records are unsigned application assertions (PD-04). Receipt attestation is BLOCKED (PD-02). The open-actions list is not a per-evidence summary. Holders come only from the custody timeline, never from the audit log.
+
+CAP-11-01 partial: Attributable custody actions against the expected predecessor with idempotency, distinct approval, named executor, decline, challenge and correction are connected (laboratory). Records are UNSIGNED (PD-04) and the independent custody check is INCONCLUSIVE at best, so "verify" is not met.
+CAP-11-02 partial: Distinct approval with optional expiry is connected. Receipt attestation is BLOCKED (PD-02); package-transfer binding and observed receipt are not implemented.
+PD-04 (P16/P24): Per-record custody signatures; until then every record is UNSIGNED and custody-check is INCONCLUSIVE at best.
+PD-02 (P18/P21/P35): Receipt attestation of external disclosure (CC-3 BLOCKED).
+MEC05: Per-evidence custody summary route; GET /custody/actions lists open actions only (BR-F0301-04).
+DASH-05 Incident Management · Partially integrated
+
+Incident results use the current tenant and server-issued permissions.
+
+CAP-15-01 partial: Case listing, details and lifecycle transitions. Case creation remains API-only.
+CAP-15-02 partial: Exact evidence references, findings, review and custody handoff requests. Custody transfer stays in its own workflow.
+DASH-06 SOC · Partially integrated
+
+Event and alert results use server-enforced tenant scope. Window evaluation and coverage controls remain API-only.
+
+CAP-13-01 partial: Current events are listed by source with links to exact revisions.
+CAP-13-02 not available: Rule preparation and window controls remain available through the product API.
+CAP-14-01 partial: State-filtered alerts and permitted lifecycle actions.
+CAP-14-02 not available: Coverage adjudication remains available through the product API.
+DASH-07 Threat Intelligence · Partially integrated
+
+TLP:RED activation requires approved source authority. External TAR verification requires independent Registry and chain evidence.
+
+CAP-16-01 partial: Read exact STIX versions and carry out independent activation and revocation.
+CAP-16-02 not available: Source assessment remains available through the product API.
+CAP-16-03 partial: Read matches filtered by the server for the active principal.
+CAP-17-02 partial: Observe read-only BCBCTI status and reconcile exact manifest and artifact versions.
+DASH-08 Artificial Intelligence · Backend unavailable
+
+The live console has yet to connect to this product area.
+
+CAP-18-02 not available: This capability is unavailable in the live Artificial Intelligence view.
+CAP-18-03 not available: This capability is unavailable in the live Artificial Intelligence view.
+CAP-19-01 not available: This capability is unavailable in the live Artificial Intelligence view.
+CAP-19-02 not available: This capability is unavailable in the live Artificial Intelligence view.
+CAP-20-01 not available: This capability is unavailable in the live Artificial Intelligence view.
+CAP-20-02 not available: This capability is unavailable in the live Artificial Intelligence view.
+F02: Live result views and qualified inference. The product API can record evidence-bound ML availability.
+DASH-09 Registry · Live — laboratory
+
+Live laboratory integration. In this session the upstream is the labelled TEST DOUBLE; genuine results appear only when the deployment declares GENUINE_LAB.
+
+CAP-12-01 connected: Commitment request with durable intent (laboratory; genuine writes are not authorized in F03).
+CAP-12-02 connected: TAR id, version, receipt id and transaction references from stored bindings.
+CAP-12-03 connected: Attempts timeline, ambiguous outcomes, read-only reconciliation.
+CAP-12-04 connected: Per-dimension assurance, chain bindings, read-only requalification with original INVALID retained.
+Codex Local: Publication of the genuine MEC04.02 laboratory evidence (block 2 transaction, REQUALIFIED_BOUND record) for a recorded-evidence view.
+DASH-10 Independent Verification · Live — laboratory
+
+The in-console run is producer-hosted and labelled as a diagnostic. Recipient-side verification uses the CLI on the downloaded package.
+
+CAP-22-01 connected: Producer-hosted diagnostic run of the independent verifier with per-check results.
+CAP-22-02 connected: Anchored/simulated-anchor profiles; genuine anchoring only with a declared GENUINE network.
+CAP-22-03 connected: Released package download with server-declared SHA-256 checked in the browser, verifier identity and CLI reproduction command.
+F01 / Master Engineering: Package format alignment for in-browser (A04) verification of laboratory v0 packages.
+DASH-11 Reports · Partially integrated
+
+Only verification packages are reports in MEC04.02.
+
+CAP-23-02 connected: Scoped evidence package preparation and release review.
+CAP-23-03 not available: Incident, trust and audit reports are not exposed.
+CAP-23-05 not available: Competition/adoption dossier is not exposed.
+Master Engineering: Report entity API (ENT-REPORT lifecycle) for incident, trust and audit reports.
+DASH-12 Audit · Partially integrated
+
+Server-filtered pages of at most 200 entries with a cursor. Holders are never derived from audit entries.
+
+CAP-23-01 partial: Security and custody audit trail with server-side filters (action prefix, outcome, resource) and a before_seq cursor, committed denials, and server hash-chain verification. Purpose and policy-version fields are not in the audit entry contract (BR-F0301-05).
+CAP-11-01 partial: Custody actions appear in the audit trail. The custody capability itself stays PARTIAL: records are unsigned (PD-04) and custody verification is INCONCLUSIVE at best.
+Master Engineering: Purpose and policy-version fields in audit entries (BR-F0301-05).
+DASH-13 Assets · Backend unavailable
+
+No backend is published.
+
+CAP-04-01 not available: No asset API.
+CAP-04-02 not available: No asset alias API.
+CAP-05-01 not available: Collector enrolment is MEC06 scope.
+MEC06 / Master Engineering: Asset registry and collector enrolment API.
+DASH-14 Organizations · Backend unavailable
+
+Only the current tenant context is shown (in the header). No organization data exists to display.
+
+CAP-02-01 partial: Only the signed-in tenant slug is known (from /auth/me).
+CAP-02-02 not available: No membership management API.
+CAP-03-02 not available: No policy API.
+Master Engineering: Organization/tenant metadata and membership API.
+DASH-15 Users and Roles · Partially integrated
+
+Read-only principal list and the signed-in principal’s effective operations.
+
+CAP-01-01 connected: Authentication and session scoping (login, logout, expiry, revocation).
+CAP-01-02 not available: No identity lifecycle (enrol, suspend, revoke) API.
+CAP-02-02 not available: No membership management API.
+CAP-03-01 connected: Server-issued effective operations for the signed-in principal.
+CAP-03-02 partial: Separation of duties is enforced on package approval; no general SoD view.
+Master Engineering: Identity lifecycle and membership API.
+DASH-16 System Health · Partially integrated
+
+Live dependency and queue state only.
+
+CAP-24-01 not available: Environment preparation is not a runtime view.
+CAP-24-02 connected: Live readiness, work queue states and recent jobs.
+CAP-24-03 connected: Registry/RPC upstream kind, pins and genesis observation.
+CAP-24-04 not available: Backup/restore status is not exposed by the API.
+Codex Local / Master Engineering: Backup and restore status projection.
