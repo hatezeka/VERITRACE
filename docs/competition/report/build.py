@@ -111,6 +111,16 @@ ft = footer.read_text(encoding="utf-8")
 reminder = '<w:t xml:space="preserve">Maximum 4 pages. Export to PDF before you submit.</w:t>'
 assert ft.count(reminder) == 1, "footer reminder not found exactly once"
 footer.write_text(ft.replace(reminder, '<w:t xml:space="preserve"></w:t>'), encoding="utf-8")
+# 5c. document properties: the template's own title and author must not appear in the exported PDF
+core = OUT / "docProps" / "core.xml"
+cx = core.read_text(encoding="utf-8")
+for old, new in (("<dc:title>PoC report template - BlockJump Open Innovation Challenges</dc:title>",
+                  "<dc:title>VERITRACE - PoC report (BlockJump Challenge 3)</dc:title>"),
+                 ("<dc:creator>Compellio</dc:creator>", "<dc:creator>Hata Zeka</dc:creator>"),
+                 ("<cp:lastModifiedBy>Un-named</cp:lastModifiedBy>", "<cp:lastModifiedBy>Hata Zeka</cp:lastModifiedBy>")):
+    assert cx.count(old) == 1, f"core.xml: {old} not found exactly once"
+    cx = cx.replace(old, new)
+core.write_text(cx, encoding="utf-8")
 with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(OUT.rglob("*")):
         if f.is_file():

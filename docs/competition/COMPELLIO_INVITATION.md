@@ -26,7 +26,7 @@ the review needs read access only.
     Registry and chain, the Shadownet testnet path and a one-command reviewer quickstart.
   - Unless a tenant registers a TAR profile, the evidence-manifest payload is the same as on the first tag.
   - The first tag, `veritrace-challenge3-submission` (commit `c4bc920`), is where the AUTH-02 genuine run below
-    was made. Tags v2 to v4 are intermediate builds. Later commits on the branch add documents and evidence only.
+    was made. Tags v2 to v4 are intermediate builds. Later commits on the branch add documents, evidence and the demo-video presenter only.
 - **Run it yourself:** follow `REVIEWERS.md` in the repository root.
   - The synthetic path takes about five minutes and uses a bundled, clearly labelled Registry test double.
   - The second path runs VERITRACE against a Compellio Registry and Anvil chain that you start from the pinned

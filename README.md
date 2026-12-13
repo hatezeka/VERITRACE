@@ -9,7 +9,7 @@ The five pillars are cryptography, digital forensics, SOC/SIEM, cyber threat int
 ## For BlockJump Challenge 3 reviewers
 
 **Code under review:** tag `veritrace-challenge3-submission-v5` (commit `6ed1c4e`) on the default branch
-`integration/veritrace-total-remediation`. Later commits on the branch add documents and evidence only.
+`integration/veritrace-total-remediation`. Later commits on the branch add documents, evidence and the demo-video presenter only (`product/scripts/video_demo.py` and its test); the product code under review (`product/src`) is unchanged.
 The runnable PoC is in [product/](product/README.md); the step-by-step guide is [REVIEWERS.md](REVIEWERS.md).
 
 VERITRACE makes a security-evidence handoff checkable by the recipient: evidence is sealed, committed to the
@@ -32,7 +32,10 @@ trusts nothing from the producer.
 | BCBCTI submission from the product (AUTH-08, v5) | 10 steps, 0 failures; TAR read back from the Registry and bound to the chain: `VERIFIED` | [BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5](docs/evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5/README.md) |
 | Public testnet Etherlink Shadownet, chain 127823 (AUTH-09, v5) | 38 steps, 0 failures; TARs at blocks 7,805,125 and 7,805,128; verifier `VERIFIED` (3 confirmations; not mainnet) | [COMPETITION_TESTNET_V5](docs/evidence/COMPETITION_TESTNET_V5/README.md) |
 
-Earlier partial runs (AUTH-04 to AUTH-07) are kept unchanged and listed in [REVIEWERS.md](REVIEWERS.md).
+Earlier partial runs (AUTH-04 to AUTH-07) are kept unchanged and listed in [REVIEWERS.md](REVIEWERS.md). In each
+`RECORD.json`, the field `intent.disposition.genuine` refers only to a later read-only requalification
+(`latest_requalification == REQUALIFIED_BOUND`) and is `false` because none was needed; the genuine status of a run
+is `acceptance.genuine_label_supported` and `intent.genuine_anchor`, both `true`.
 
 **Run it (Linux x86-64, PostgreSQL 16 server binaries, CPython 3.12, root; synthetic data, loopback only).**
 One command does the install, lab, 42-step workflow, regression suite and stop:

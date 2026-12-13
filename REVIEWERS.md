@@ -3,6 +3,9 @@
 This guide is for BlockJump Challenge 3 reviewers who want to run VERITRACE (github.com/hatezeka/VERITRACE)
 themselves.
 
+> Use this copy of the guide, on the default branch. The copy inside tag `veritrace-challenge3-submission-v5`
+> was written before the v5 genuine runs and still names v4 as the current code; check out **v5** as shown below.
+
 **Code under review:** annotated tags on branch `integration/veritrace-total-remediation`.
 - `veritrace-challenge3-submission-v5` (commit `6ed1c4e`) is the current code. Over the first tag it adds three
   optional paths, each with a genuine run:

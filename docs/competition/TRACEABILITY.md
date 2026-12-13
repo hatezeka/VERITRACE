@@ -40,12 +40,16 @@ and the official requirement IDs. Paths are relative to the repository root.
   - Run B again, under AUTH-08: 10 steps, 0 failures, TAR binding `VERIFIED`.
   - Run C again, under AUTH-09 (Etherlink Shadownet): complete, 38 steps, 0 failures, verifier `VERIFIED`.
 - branch `integration/veritrace-total-remediation` (the default branch), which carries all five tags. Its later
-  commits add documents and evidence only.
+  commits add documents, evidence and the demo-video presenter only (`product/scripts/video_demo.py` and its test); the product code under review (`product/src`) is unchanged.
 
 **Status labels:**
 - **Genuine**: the genuine Compellio Registry or BCBCTI on a local laboratory chain or, for run C on v5, the public
   Shadownet testnet.
 - **Laboratory**: the product against the labelled TEST DOUBLE or in the synthetic fixture.
+
+In the genuine `RECORD.json` files, `intent.disposition.genuine` is `false` by design: it is `true` only after a
+read-only requalification ends `REQUALIFIED_BOUND` (`product/src/veritrace/registry/gateway.py`, `intent_detail`), and
+these runs needed none. A run's genuine status is `acceptance.genuine_label_supported` and `intent.genuine_anchor`.
 - **Implemented, TEST DOUBLE only**: the code path exists and passes its tests and end-to-end runs against a labelled
   TEST DOUBLE, but no genuine run has used it.
 - **Hypothesis**: market or commercial assumptions with no customer evidence.
@@ -57,7 +61,7 @@ and the official requirement IDs. Paths are relative to the repository root.
 |---|---|---|---|
 | Team or applicant, members and roles, contact email | Filled in `IDENTITY`: VERITRACE (applicant Hata Zeka), sole member, hata.zeka@umib.net | SUB-03, Q01, Q09 | Filled (owner, D-01) |
 | Code repository | Tags and branch above; tag v5 is the current build. [REVIEWERS.md](../../REVIEWERS.md) is the reviewer guide | SUB-04, Q02 | All five tags pushed; public repository since 13 December 2026 (owner); `oic2026-compellio` also invited on 12 December (D-03 closed) |
-| Demo video | https://youtu.be/1SrrTTBZKvs; script [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) | SUB-05 | Recorded and uploaded by the owner (D-04); owner-reported length 1:52 |
+| Demo video | https://youtu.be/1SrrTTBZKvs; script [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) | SUB-05 | Recorded and uploaded by the owner (D-04); unlisted, opens without sign-in, 113 s (1:53) on YouTube |
 | Template, at most 4 pages, PDF | `build.py` checks the template digest `E822DE6B…1B54`. Rebuilt on 13 December with the video URL (`3f80f68`), then with the outreach sentence, the public-repository line and without the footer reminder: no placeholder left, 4 pages in a LibreOffice render (see [SUBMISSION_STATUS.md](SUBMISSION_STATUS.md)) | SUB-02, SUB-06 | Docx and PDF ready; OWNER shares the PDF as a link |
 | Submission channel and deadline | [SUPPORT_CHANNEL_QUESTION.md](SUPPORT_CHANNEL_QUESTION.md) | SUB-07, Q02 | OWNER |
 
