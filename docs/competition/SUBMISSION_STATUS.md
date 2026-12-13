@@ -1,10 +1,11 @@
 # BlockJump Challenge 3 — submission status
 
-Deadline: **Sunday 13 December 2026, 23:59 CET** (Challenge v1.2). Plan to submit by midday on the 13th.
+Deadline: **Sunday 13 December 2026, 23:59 CET** (Challenge v1.2).
 Official files re-verified on 9 December 2026: Challenge v1.2 `9335B52C…F9DF`, Template v1.2 `E822DE6B…1B54`,
 Guide v1.1 `A19211EA…F742` all match [the source register](../governance/SOURCE_REGISTER.md) (closes D-06).
 
-Nothing has been submitted.
+Submission is the owner's step: the organizers' Google Form takes three links (report PDF, repository, video).
+This document does not record whether the form has been sent.
 - **Repository access** (owner, 12 December 2026): the repository stays private. The owner invited the Compellio
   reviewer account `oic2026-compellio` as a collaborator, as the organizer notice of 2 December asks
   ([ORGANIZER_NOTICES.md](ORGANIZER_NOTICES.md)). The permission is `write`, the only collaborator permission GitHub
@@ -14,7 +15,8 @@ Nothing has been submitted.
   - the repository is private;
   - the default branch is `integration/veritrace-total-remediation`;
   - the invitation exists (created 08:59:56 UTC);
-  - `oic2026-compellio` is not yet in the collaborators list.
+  - `oic2026-compellio` was not yet in the collaborators list on 12 December. Acceptance is for the owner to
+    confirm in Settings → Collaborators; Cloud cannot read that list.
 
 VS Code changed no repository setting and contacted nobody outside the project.
 
@@ -22,9 +24,9 @@ VS Code changed no repository setting and contacted nobody outside the project.
 
 | Required | State | Where | Remaining |
 |---|---|---|---|
-| Report, ≤ 4 pages, official template, PDF | Rebuilt on 12 December from `content.py` for tag v5: the BCBCTI submission with its TAR binding VERIFIED (AUTH-08), the complete Shadownet run (AUTH-09) and the two earlier PARTIAL Shadownet runs, the market "Why now" paragraph, and F05 on v5. **One highlighted field remains: the demo video URL.** Rendered with LibreOffice in Cloud: 4 pages | [report/VERITRACE_PoC_Report.docx](report/VERITRACE_PoC_Report.docx), evidence [CLOUD_OPTIONAL/CHECKLIST_V5](../evidence/CLOUD_OPTIONAL/CHECKLIST_V5/README.md) | OWNER: video URL, then export the PDF |
+| Report, ≤ 4 pages, official template, PDF | Rebuilt on 12 December from `content.py` for tag v5: the BCBCTI submission with its TAR binding VERIFIED (AUTH-08), the complete Shadownet run (AUTH-09) and the two earlier PARTIAL Shadownet runs, the market "Why now" paragraph, and F05 on v5. Rebuilt on 13 December with the demo video URL: **no placeholder left**, 4 pages (LibreOffice, Cloud), commit `3f80f68` | [report/VERITRACE_PoC_Report.docx](report/VERITRACE_PoC_Report.docx), evidence [CLOUD_OPTIONAL/CHECKLIST_V5](../evidence/CLOUD_OPTIONAL/CHECKLIST_V5/README.md) | OWNER: upload the PDF, share it as a link and test the link |
 | Code repository, Compellio access if private | Five tags on `integration/veritrace-total-remediation` (see [Tags](#tags)): `veritrace-challenge3-submission` (`c4bc920`), `-v2` (`3ff008c`), `-v3` (`afda8e2`), `-v4` (`ae97db9`) and `-v5` (`6ed1c4e`), all pushed. Private repository; `oic2026-compellio` invited on 12 December 2026 (owner); default branch `integration/veritrace-total-remediation` (owner). Reviewer guide [REVIEWERS.md](../../REVIEWERS.md) | [Access note draft](COMPELLIO_INVITATION.md) | OWNER: confirm that `oic2026-compellio` accepted the invitation (D-03) |
-| Demo video, ≤ 2:00, working PoC | Script for tag v5 and the recorded genuine runs, including AUTH-08 and AUTH-09. Cards regenerated for v5 with `--testnet-recorded --bcbcti-recorded`; the presenter's scene 4 shows the v5 records | [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [video/cards/](video/cards/) | OWNER: record, export, upload and test the link (D-04) |
+| Demo video, ≤ 2:00, working PoC | Script for tag v5 and the recorded genuine runs, including AUTH-08 and AUTH-09. Cards regenerated for v5 with `--testnet-recorded --bcbcti-recorded`; the presenter's scene 4 shows the v5 records | [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md), [video/cards/](video/cards/) | Recorded and uploaded by the owner: https://youtu.be/1SrrTTBZKvs (owner-reported length 1:52). OWNER: confirm it opens without sign-in (D-04) |
 | Registry API integration (no score without it) | **Genuine product run done on the first tag, `c4bc920` (D-05, AUTH-02).** **Genuine run A (TAR Profile) done on v2 (AUTH-03).** **Genuine BCBCTI product submission on v5 (AUTH-08): 10 steps, 0 failures, TAR binding `VERIFIED`** (Registry MATCH, chain BOUND); on v4 (AUTH-06) 10/0 with the binding pending. **Shadownet on v5 (AUTH-09): complete, 38/0, verifier VERIFIED**; earlier AUTH-04 (v3) and AUTH-07 (v4) PARTIAL. Earlier genuine Registry and BCBCTI laboratory runs: P04.01–P04.02.02 | [COMPETITION_GENUINE](../evidence/COMPETITION_GENUINE/README.md), [BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5](../evidence/BCBCTI_PRODUCT_SUBMISSION_GENUINE_V5/README.md), [COMPETITION_TESTNET_V5](../evidence/COMPETITION_TESTNET_V5/README.md) | none |
 
 Rebuild the report after editing `content.py`. The official template is not in Git; see
