@@ -14,7 +14,7 @@ IDENTITY = {
                        "below; commit 6ed1c4e1411846271fe24874f62095b020c2d3a1), both on branch integration/veritrace-total-remediation; "
                        "reviewer guide REVIEWERS.md. Private GitHub repository; the Compellio reviewer account "
                        "oic2026-compellio was invited as a collaborator on 12 December 2026.",
-    "Demo video": "[[OWNER: URL of the 2-minute video]]",
+    "Demo video": "https://youtu.be/1SrrTTBZKvs",
 }
 
 S1 = [
