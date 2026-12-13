@@ -1,13 +1,15 @@
 /**
  * Shared live-console building blocks (F03). Reuses the A01–A04 design system; adds only what the live
  * integration needs: session context, an epoch-scoped data hook with cancellation, typed error states,
- * integration banners and safe binary handling.
+ * section availability notes and safe binary handling.
  */
 import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Copy, Database, FlaskConical, ShieldAlert } from 'lucide-react';
+import { Copy, FlaskConical, Info, ShieldAlert } from 'lucide-react';
 import { ApiError } from '../api/client';
 import type { SessionState, SessionStore } from '../session';
-import { INTEGRATION_LABEL, type Integration, type SectionInventory } from '../domain/inventory';
+import type { SectionInventory } from '../domain/inventory';
+import { useOpenAboutVersion } from './aboutContext';
+import { AVAILABILITY } from './presentation';
 import type { Headline } from '../domain/assurance';
 import { meaning, type Vocabulary } from '../domain/vocabulary';
 import { DeniedState, EmptyState, ErrorState, Skeleton, UnavailableState } from '../../components/ui/States';
@@ -126,24 +128,23 @@ export function HeadlinePill({ h, context }: { h: Headline; context?: string }) 
   );
 }
 
-/** Integration status of a section (engineering inventory, never a verification outcome). */
+/**
+ * Availability of a section in plain language (from the inventory, never a verification outcome). A fully available
+ * section shows nothing; otherwise one short note says so and opens "About this version", the one place that lists
+ * what is available, partial or coming soon (internal identifiers only under its "Technical details").
+ */
 export function IntegrationBanner({ inv }: { inv: SectionInventory }) {
-  const tone: Record<Integration, 'info' | 'warning' | 'error'> = {
-    LIVE_GENUINE: 'info', LIVE_LABORATORY: 'info', PARTIALLY_INTEGRATED: 'warning', CONTROLLED_FIXTURE: 'warning', BACKEND_UNAVAILABLE: 'warning', NOT_IMPLEMENTED: 'error',
-  };
+  const openAbout = useOpenAboutVersion();
+  const availability = AVAILABILITY[inv.integration];
+  if (availability === 'AVAILABLE') return null;
   return (
-    <div data-integration={inv.integration}>
-      <Alert tone={tone[inv.integration]} title={`Integration: ${INTEGRATION_LABEL[inv.integration]} · ${inv.id}`}>
-        <p>{inv.limitation}</p>
-        {inv.capabilities.some((c) => c.status !== 'CONNECTED') && (
-          <ul className="mt-1 list-disc pl-5 text-[12px]">
-            {inv.capabilities.filter((c) => c.status !== 'CONNECTED').map((c) => (
-              <li key={c.id}><span className="font-mono">{c.id}</span> {c.status === 'PARTIAL' ? 'partial' : 'not available'}: {c.note}</li>
-            ))}
-          </ul>
-        )}
-      </Alert>
-    </div>
+    <p data-integration={inv.integration} data-availability={availability} className="inline-flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-3">
+      <Info aria-hidden="true" size={14} />
+      {availability === 'COMING_SOON'
+        ? 'Coming soon: this section is not available in this version.'
+        : 'Some functions of this section are not available in this version.'}
+      <button type="button" onClick={openAbout} className="text-accent underline-offset-2 hover:underline">About this version</button>
+    </p>
   );
 }
 
@@ -171,8 +172,6 @@ export function SectionHeader({ inv, children }: { inv: SectionInventory; childr
     <header className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <h1 id="page-title" tabIndex={-1} className="text-xl font-semibold text-ink-1 outline-none">{inv.name}</h1>
-        <span className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-ink-3">{inv.id}</span>
-        <span className="inline-flex items-center gap-1 rounded border border-line px-1.5 py-0.5 text-[11px] text-ink-2"><Database aria-hidden="true" size={12} /> Live product API</span>
       </div>
       {children}
       <IntegrationBanner inv={inv} />

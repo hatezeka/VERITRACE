@@ -21,8 +21,8 @@ export function ProvenanceLive({ detail, params }: { detail: string | null; para
       <SectionHeader inv={INV}>
         {detail && graph && (
           <nav aria-label="Provenance views" className="flex flex-wrap gap-1 border-b border-line" data-testid="provenance-subnav">
-            <a href={href('evidence-provenance', detail)} aria-current={view === 'graph' ? 'page' : undefined} className={`px-3 py-1.5 text-[13px] ${view === 'graph' ? 'border-b-2 border-accent text-ink-1' : 'text-ink-3 hover:text-ink-1'}`}>Engine G provenance graph (MEC05)</a>
-            <a href={href('evidence-provenance', detail, { view: 'lineage' })} aria-current={view === 'lineage' ? 'page' : undefined} className={`px-3 py-1.5 text-[13px] ${view === 'lineage' ? 'border-b-2 border-accent text-ink-1' : 'text-ink-3 hover:text-ink-1'}`}>Integrity lineage (MEC04.02)</a>
+            <a href={href('evidence-provenance', detail)} aria-current={view === 'graph' ? 'page' : undefined} className={`px-3 py-1.5 text-[13px] ${view === 'graph' ? 'border-b-2 border-accent text-ink-1' : 'text-ink-3 hover:text-ink-1'}`}>Provenance graph</a>
+            <a href={href('evidence-provenance', detail, { view: 'lineage' })} aria-current={view === 'lineage' ? 'page' : undefined} className={`px-3 py-1.5 text-[13px] ${view === 'lineage' ? 'border-b-2 border-accent text-ink-1' : 'text-ink-3 hover:text-ink-1'}`}>Integrity lineage</a>
           </nav>
         )}
       </SectionHeader>

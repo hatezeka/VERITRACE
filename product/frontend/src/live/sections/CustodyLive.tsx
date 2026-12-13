@@ -45,8 +45,8 @@ export function CustodyLive({ detail }: { detail: string | null }) {
 function FixedAssurance() {
   return (
     <div data-testid="custody-assurance-fixed" className="flex flex-wrap gap-2">
-      <TonePill tone="neutral" label="Records UNSIGNED (PD-04)" testValue="UNSIGNED" />
-      <TonePill tone="unavailable" label="Receipt attestation BLOCKED (PD-02) — receipt UNKNOWN" testValue="RECEIPT_UNKNOWN" />
+      <TonePill tone="neutral" label="Records UNSIGNED" testValue="UNSIGNED" />
+      <TonePill tone="unavailable" label="Receipt attestation BLOCKED — receipt UNKNOWN" testValue="RECEIPT_UNKNOWN" />
       <TonePill tone="uncertain" label="Custody verification: INCONCLUSIVE at best" testValue="INCONCLUSIVE" />
     </div>
   );
@@ -64,8 +64,8 @@ function ActionsTable({ rows, caption, onPick }: { rows: readonly CustodyAction[
         { key: 'to', header: 'Recipient / location', render: (a) => a.recipient?.username ?? a.storage_location ?? '—' },
         { key: 'ap', header: 'Approval', render: (a) => (a.approval ? <span className="text-[12px]">{a.approval.decision} by {a.approval.approver.username}{a.approval.valid_until ? `, until ${fmtTime(a.approval.valid_until)}` : ''}</span> : '—') },
         { key: 'rec', header: 'Recorded', render: (a) => (a.recorded_at ? <span className="text-[12px]">{fmtTime(a.recorded_at)} by {a.recorded_by?.username ?? '—'} · unsigned</span> : '—') },
-        { key: 'sig', header: 'Signature', render: () => <span className="text-[12px]" data-signature="UNSIGNED">UNSIGNED (PD-04)</span> },
-        { key: 'rcpt', header: 'Receipt', render: () => <span className="text-[12px]" data-receipt="UNKNOWN">UNKNOWN (PD-02)</span> },
+        { key: 'sig', header: 'Signature', render: () => <span className="text-[12px]" data-signature="UNSIGNED">UNSIGNED</span> },
+        { key: 'rcpt', header: 'Receipt', render: () => <span className="text-[12px]" data-receipt="UNKNOWN">UNKNOWN</span> },
       ]} />
   );
 }
@@ -75,7 +75,7 @@ function OpenActions() {
   const load = useLive('custody:open', (signal) => store.endpoints.openCustodyActions({ signal }), { cache: false });
   const [selected, setSelected] = useState<CustodyAction | null>(null);
   return (
-    <Card title="Open custody actions" subtitle="PROPOSED and AUTHORIZED actions in your scope. This is not a per-evidence custody summary: coverage is partial until a summary route exists (BR-F0301-04).">
+    <Card title="Open custody actions" subtitle="PROPOSED and AUTHORIZED actions in your scope. This is not a per-evidence custody summary.">
       <LiveView uniformDenial load={load} what="open custody actions">
         {(items) => (
           <div className="flex flex-col gap-3">

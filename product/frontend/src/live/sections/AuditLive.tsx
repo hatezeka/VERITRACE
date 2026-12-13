@@ -71,7 +71,7 @@ export function AuditLive() {
                   <Button size="sm" disabled={next_before_seq === null} onClick={() => next_before_seq !== null && setCursors([...cursors, next_before_seq])}>Older</Button>
                   <span className="text-[12px] text-ink-3">{next_before_seq === null ? 'End of the filtered trail.' : `Next page starts before sequence ${next_before_seq}.`}</span>
                 </nav>
-                <p className="text-[12px] text-ink-3">Custody actions are listed here as audit entries (action prefix <span className="font-mono">custody.</span>). Custody holders come only from the custody timeline (DASH-04). Purpose and policy version are not part of the audit entry contract (BR-F0301-05).</p>
+                <p className="text-[12px] text-ink-3">Custody actions are listed here as audit entries (action prefix <span className="font-mono">custody.</span>). Custody holders come only from the custody timeline (Chain of Custody). Purpose and policy version are not recorded in audit entries.</p>
               </div>
             </Card>
           </>

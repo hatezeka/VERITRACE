@@ -1,14 +1,17 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ComponentType } from 'react';
-import { Building2, LogOut, Menu, ShieldCheck, Unplug, X } from 'lucide-react';
+import { Building2, Info, LogOut, Menu, ShieldCheck, Unplug, X } from 'lucide-react';
 import { useRoute, href } from '../../app/router';
 import { SECTIONS, SECTION_GROUPS } from '../../app/sections';
-import { INVENTORY, INTEGRATION_LABEL, inventoryFor, type SectionInventory } from '../domain/inventory';
+import { INVENTORY, inventoryFor, type SectionInventory } from '../domain/inventory';
 import { useSession, useStore } from './core';
 import { cn } from '../../components/ui/cn';
 import { Skeleton } from '../../components/ui/States';
 import { ErrorBoundary } from '../../app/ErrorBoundary';
 import { UnconnectedSection } from '../sections/UnconnectedSection';
 import { NotAuthorized } from '../sections/NotAuthorized';
+import { AboutVersionDialog } from './AboutVersion';
+import { AboutVersionContext, useOpenAboutVersion } from './aboutContext';
+import { roleLabels } from './presentation';
 
 const CommandLive = lazy(() => import('../sections/CommandLive').then((m) => ({ default: m.CommandLive })));
 const EvidenceLive = lazy(() => import('../sections/EvidenceLive').then((m) => ({ default: m.EvidenceLive })));
@@ -40,6 +43,7 @@ export function visibleConnected(operations: readonly string[]): SectionInventor
 
 function Nav({ active, onNavigate }: { active: string; onNavigate?: () => void }) {
   const session = useSession();
+  const openAbout = useOpenAboutVersion();
   const ops = session.principal?.operations ?? [];
   const visible = new Set(visibleConnected(ops).map((s) => s.id));
   const unconnected = INVENTORY.filter((s) => s.visibleWith.length === 0);
@@ -53,10 +57,6 @@ function Nav({ active, onNavigate }: { active: string; onNavigate?: () => void }
           className={cn('group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px]', isActive ? 'bg-accent/12 text-ink-1 shadow-[inset_2px_0_0_var(--accent)]' : 'text-ink-2 hover:bg-surface-3 hover:text-ink-1')}>
           <Icon aria-hidden="true" size={16} className={isActive ? 'text-accent' : 'text-ink-3 group-hover:text-ink-2'} />
           <span className="flex-1 truncate">{inv.name}</span>
-          {inv.integration === 'LIVE_LABORATORY' || inv.integration === 'LIVE_GENUINE'
-            ? <span className="rounded border border-st-info/50 px-1 text-[9.5px] font-semibold uppercase tracking-wide text-st-info">Live</span>
-            : <span className="rounded border border-st-missing/50 px-1 text-[9.5px] font-semibold uppercase tracking-wide text-st-missing">Partial</span>}
-          <span className="sr-only">{inv.id}, integration {INTEGRATION_LABEL[inv.integration]}</span>
         </a>
       </li>
     );
@@ -82,7 +82,7 @@ function Nav({ active, onNavigate }: { active: string; onNavigate?: () => void }
           );
         })}
         <div className="mb-3" data-testid="nav-unconnected">
-          <h2 className="px-2 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-3">Not connected</h2>
+          <h2 className="px-2 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-3">Coming soon</h2>
           <ul className="flex flex-col gap-px">
             {unconnected.map((inv) => {
               const def = SECTIONS.find((s) => s.id === inv.id)!;
@@ -95,7 +95,7 @@ function Nav({ active, onNavigate }: { active: string; onNavigate?: () => void }
                     <Icon aria-hidden="true" size={16} />
                     <span className="flex-1 truncate">{inv.name}</span>
                     <Unplug aria-hidden="true" size={12} />
-                    <span className="sr-only">{inv.id}, backend unavailable</span>
+                    <span className="sr-only">, coming soon, not available in this version</span>
                   </a>
                 </li>
               );
@@ -103,7 +103,10 @@ function Nav({ active, onNavigate }: { active: string; onNavigate?: () => void }
           </ul>
         </div>
       </div>
-      <p className="border-t border-line px-4 py-2.5 text-[10.5px] text-ink-3">Master Architecture V3.0 · P33 live console (F03.01) · MEC04.02 + MEC05 (mec05.v1) API</p>
+      <div className="border-t border-line px-4 py-2.5">
+        <button type="button" onClick={() => { onNavigate?.(); openAbout(); }} data-testid="about-version-open"
+          className="inline-flex items-center gap-1.5 rounded text-[11.5px] text-ink-3 hover:text-ink-1"><Info aria-hidden="true" size={13} /> About this version</button>
+      </div>
     </nav>
   );
 }
@@ -113,6 +116,7 @@ export function LiveShell() {
   const session = useSession();
   const route = useRoute();
   const [navOpen, setNavOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const principal = session.principal!;
   const inv = INVENTORY.find((s) => s.slug === route.slug) ?? inventoryFor('DASH-01');
@@ -147,6 +151,7 @@ export function LiveShell() {
   else content = <View detail={route.detail} params={route.params} />;
 
   return (
+    <AboutVersionContext.Provider value={() => setAboutOpen(true)}>
     <div className="flex min-h-screen flex-col">
       <a href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus(); }}
         className="sr-only-focusable fixed left-2 top-2 z-[60] rounded bg-accent px-3 py-2 text-sm font-semibold text-accent-ink">Skip to main content</a>
@@ -169,8 +174,7 @@ export function LiveShell() {
             </nav>
             <div className="flex items-center gap-2 text-[12px]" data-testid="session-context">
               <span className="inline-flex items-center gap-1 rounded border border-line px-1.5 py-0.5 text-ink-2" title="Tenant context (server-scoped)"><Building2 aria-hidden="true" size={12} /><span className="sr-only">Tenant: </span><span data-testid="tenant">{principal.tenant}</span></span>
-              <span className="hidden text-ink-2 sm:inline" title={principal.roles.join(', ')}><span className="sr-only">Signed in as </span>{principal.display_name ?? principal.username}</span>
-              <span className="hidden rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-ink-3 md:inline" data-testid="roles">{principal.roles.join(' · ')}</span>
+              <span className="hidden text-ink-2 sm:inline" title={roleLabels(principal.roles)}><span className="sr-only">Signed in as </span>{principal.display_name ?? principal.username}</span>
               <button type="button" onClick={() => void store.logout()} className="inline-flex items-center gap-1 rounded border border-line px-2 py-1 text-ink-2 hover:bg-surface-3 hover:text-ink-1"><LogOut aria-hidden="true" size={13} /> Sign out</button>
             </div>
           </header>
@@ -182,5 +186,7 @@ export function LiveShell() {
         </div>
       </div>
     </div>
+    <AboutVersionDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
+    </AboutVersionContext.Provider>
   );
 }

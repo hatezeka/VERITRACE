@@ -271,7 +271,7 @@ function EvidenceBody({ ev, reload }: { ev: EvidenceDetail; reload: () => void }
               <KeyValue label="Manifest ID"><Mono value={ev.manifest.manifest_id} label="manifest ID" /></KeyValue>
               <KeyValue label="Manifest schema">{ev.manifest.schema}</KeyValue>
               <KeyValue label="Canonical manifest SHA-256 (H_M)"><Mono value={ev.manifest.sha256} label="manifest SHA-256" /></KeyValue>
-              <KeyValue label="Signing key (laboratory policy, PD-04 unresolved)"><span className="font-mono text-[12px]">{ev.manifest.key_id}</span></KeyValue>
+              <KeyValue label="Signing key"><span className="font-mono text-[12px]">{ev.manifest.key_id}</span></KeyValue>
               <KeyValue label="Signed at">{fmtTime(ev.manifest.signed_at)}</KeyValue>
               <KeyValue label="Ed25519 signature"><Mono value={ev.manifest.signature_hex} short label="signature" /></KeyValue>
             </>
@@ -343,8 +343,8 @@ function EvidenceBody({ ev, reload }: { ev: EvidenceDetail; reload: () => void }
 function RelatedMec05({ evidenceId }: { evidenceId: string }) {
   const store = useStore();
   const links = [
-    store.can('custody.read') ? { to: href('chain-of-custody', evidenceId), label: 'Chain of custody (unsigned records, PD-04)' } : null,
-    store.can('provenance.read') ? { to: href('evidence-provenance', evidenceId), label: 'Engine G provenance graph' } : null,
+    store.can('custody.read') ? { to: href('chain-of-custody', evidenceId), label: 'Chain of custody (unsigned records)' } : null,
+    store.can('provenance.read') ? { to: href('evidence-provenance', evidenceId), label: 'Provenance graph' } : null,
   ].filter((x): x is { to: string; label: string } => x !== null);
   return (
     <>

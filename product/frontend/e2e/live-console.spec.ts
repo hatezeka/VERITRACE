@@ -306,7 +306,10 @@ test.describe('live-console', () => {
   test('reports lists packages only and labels missing report types', async ({ page, problems }) => {
     await login(page, 'orgadmin');
     await go(page, '#/reports');
-    await expect(page.locator('main [data-integration=PARTIALLY_INTEGRATED]')).toContainText('CAP-23-03');
+    await expect(page.locator('main [data-integration=PARTIALLY_INTEGRATED]')).toContainText('Some functions of this section are not available in this version.');
+    await page.locator('main [data-integration=PARTIALLY_INTEGRATED]').getByRole('button', { name: 'About this version' }).click();
+    await expect(page.getByTestId('about-version').locator('[data-section="DASH-11"]')).toContainText('Incident, trust and audit reports are not available.');
+    await page.getByRole('button', { name: 'Close dialog' }).click();
     await expect(page.getByRole('table', { name: 'Verification packages' })).toBeVisible();
     expect(problems).toEqual([]);
   });
@@ -318,7 +321,7 @@ test.describe('live-console', () => {
       await expect(page.getByTestId('unconnected-section')).toBeVisible();
       await expect(page.locator('main [data-integration=BACKEND_UNAVAILABLE]')).toBeVisible();
       expect(await page.locator('main table').count(), slug).toBe(0);
-      const link = page.getByRole('link', { name: /controlled-fixture reference console/ });
+      const link = page.getByRole('link', { name: /design preview \(synthetic data\)/ });
       await expect(link).toHaveAttribute('href', `/fixture.html#/${slug}`);
       await expect(link).toHaveAttribute('target', '_blank');
     }

@@ -9,7 +9,7 @@
 import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { ArrowLeft, Download, FilePlus2, FlaskConical, Play, RefreshCw, Send, UserPlus } from 'lucide-react';
 import { href } from '../../app/router';
-import { AD_F03_01, inventoryFor } from '../domain/inventory';
+import { inventoryFor } from '../domain/inventory';
 import {
   EXAMINATION_STATUS, OBSERVATION_OUTCOME, REPRODUCTION, RUN_STATUS, TRANSITIONS, examinationPendingReview, findingPresentation, mec05ErrorView,
   parseSupportingRefs, transitionNoteProblem, transitionOperation,
@@ -72,7 +72,7 @@ function PlacementNote() {
   return (
     <p className="text-[12px] text-ink-3" data-testid="placement-note">
       <FlaskConical aria-hidden="true" size={12} className="mr-1 inline" />
-      {AD_F03_01} Supporting capabilities: {INV.supporting?.map((c) => `${c.id} (${c.status === 'PARTIAL' ? 'partial' : c.status.toLowerCase()})`).join(', ')}.
+      Digital Forensics is part of the Evidence Vault. Examinations are separate from incident cases.
     </p>
   );
 }
@@ -559,7 +559,7 @@ export function ExaminationsForEvidence({ evidenceId }: { evidenceId: string }) 
   });
   if (!can) return null;
   return (
-    <Card title="Examinations using this evidence" subtitle="Digital Forensics (nested Evidence Vault view, AD-F03-01).">
+    <Card title="Examinations using this evidence" subtitle="Digital Forensics examinations that include this evidence item.">
       <LiveView uniformDenial load={load} what="examinations">
         {(r) => (
           <div className="flex flex-col gap-2 text-[13px]" data-testid="exams-for-evidence">

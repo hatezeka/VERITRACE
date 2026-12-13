@@ -46,7 +46,7 @@ test.describe('mec05-console', () => {
     await login(page, 'forensic');
     await go(page, '#/evidence-vault?view=examinations');
     await expect(page.getByTestId('vault-subnav')).toBeVisible();
-    await expect(page.getByTestId('placement-note')).toContainText('AD-F03-01');
+    await expect(page.getByTestId('placement-note')).toContainText('Examinations are separate from incident cases.');
     // create → 201; same form (same key) again → 200 replay; same key, different body → 409
     const title = `F03.01 browser exam ${uid().slice(0, 8)}`;
     await page.getByLabel('Title').fill(title);
@@ -195,7 +195,7 @@ test.describe('mec05-console', () => {
     await expect(page.getByTestId('projection-truncated')).not.toContainText('Unrecognised');
     // tenant landing: no list route is "unavailable", not "empty"
     await go(page, '#/evidence-provenance');
-    await expect(page.getByTestId('projection-list-unavailable')).toContainText('Unavailable — no list route');
+    await expect(page.getByTestId('projection-list-unavailable')).toContainText('Unavailable — there is no overall list');
     await expect(page.getByTestId('consistency')).toBeVisible();
     expect(problems).toEqual([]);
   });
@@ -348,8 +348,8 @@ test.describe('mec05-console', () => {
   test('UNSIGNED and PD-02 labels; custody check never verified', async ({ page, problems }) => {
     await login(page, 'auditor');
     await go(page, '#/chain-of-custody');
-    await expect(page.getByTestId('custody-assurance-fixed')).toContainText('Records UNSIGNED (PD-04)');
-    await expect(page.getByTestId('custody-assurance-fixed')).toContainText('Receipt attestation BLOCKED (PD-02) — receipt UNKNOWN');
+    await expect(page.getByTestId('custody-assurance-fixed')).toContainText('Records UNSIGNED');
+    await expect(page.getByTestId('custody-assurance-fixed')).toContainText('Receipt attestation BLOCKED — receipt UNKNOWN');
     await expect(page.getByTestId('custody-assurance-fixed')).toContainText('INCONCLUSIVE at best');
     const input = page.getByLabel('custody-check JSON report');
     await input.setInputFiles(path.join(CONTRACT, 'custody_check.json'));

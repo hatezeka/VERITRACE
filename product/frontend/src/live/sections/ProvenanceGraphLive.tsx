@@ -37,7 +37,7 @@ export function ProvenanceTenantPanels() {
   return (
     <>
       <Card title="Provenance projections" subtitle="Saved projections are not listed by the API.">
-        <p className="text-[13px] text-ink-2" data-testid="projection-list-unavailable"><ShieldQuestion aria-hidden="true" size={14} className="mr-1 inline" />Unavailable — no list route. MEC05 exposes projections per start node only (BR-F0301-02). Choose an evidence item to compute its projection.</p>
+        <p className="text-[13px] text-ink-2" data-testid="projection-list-unavailable"><ShieldQuestion aria-hidden="true" size={14} className="mr-1 inline" />Unavailable — there is no overall list. A projection is computed for one evidence item at a time: choose an evidence item to compute its projection.</p>
       </Card>
       <ConflictsPanel refFilter={null} />
       <ConsistencyPanel />
@@ -99,7 +99,7 @@ function ProjectionBody({ p, evidenceId, onChanged }: { p: Projection; evidenceI
   const node = selected ? byId.get(selected) ?? null : null;
   return (
     <>
-      <Card title="Engine G projection" subtitle={`${p.nodes.length} node(s), ${p.edges.length} edge(s); direction ${p.direction}; budget depth ${p.budget.max_depth}, nodes ${p.budget.max_nodes}, fan-out ${p.budget.max_fanout}.`}>
+      <Card title="Provenance projection" subtitle={`${p.nodes.length} node(s), ${p.edges.length} edge(s); direction ${p.direction}; budget depth ${p.budget.max_depth}, nodes ${p.budget.max_nodes}, fan-out ${p.budget.max_fanout}.`}>
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2" data-testid="projection-completeness"><Badge vocab={COMPLETENESS} value={p.completeness} context="Completeness" /></div>
           {p.truncated.length > 0 && (
@@ -126,7 +126,7 @@ function ProjectionBody({ p, evidenceId, onChanged }: { p: Projection; evidenceI
                 <Suspense fallback={<p className="text-xs text-ink-3" role="status">Loading graph renderer…</p>}>
                   <GraphCanvas nodes={vm.nodes as GraphNodeVM[]} edges={vm.edges as GraphEdgeVM[]} positions={positions} selectedId={selected} selectedEdgeId={selectedEdge}
                     highlight={null} hiddenNodeTypes={EMPTY} hiddenEdgeTypes={EMPTY} hiddenSupport={EMPTY} theme="dark" reduceMotion={reduceMotion}
-                    label={`Engine G provenance projection: ${p.nodes.length} nodes, ${p.edges.length} edges, completeness ${p.completeness}. The Table tab offers the same content as text.`}
+                    label={`Provenance projection: ${p.nodes.length} nodes, ${p.edges.length} edges, completeness ${p.completeness}. The Table tab offers the same content as text.`}
                     onSelect={(id) => { setSelected(id); setSelectedEdge(null); }} onSelectEdge={(id) => { setSelectedEdge(id); setSelected(null); }} />
                 </Suspense>
               </div>
@@ -232,7 +232,7 @@ function AppendEdge({ nodes, label, onChanged }: { nodes: readonly ProvenanceNod
     } catch (x) { setResult(errorResult(x)); }
   };
   return (
-    <Card title="Assert a typed edge" subtitle="Engine G validates the endpoints and the DAG rules; a rejection returns its reason and, for cycles, the witness path. custody_successor is appended only by the chain-of-custody service and is not offered.">
+    <Card title="Assert a typed edge" subtitle="The server validates the endpoints and the DAG rules; a rejection returns its reason and, for cycles, the witness path. custody_successor is appended only by the chain-of-custody service and is not offered.">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-[12rem_1fr_1fr_auto] md:items-end">
         <FormField label="Edge type"><Select value={type} onChange={(e) => setType(e.target.value)} options={APPENDABLE_EDGE_TYPES.map((t) => ({ value: t, label: t }))} /></FormField>
         <FormField label="Source node"><Select value={src} onChange={(e) => setSrc(e.target.value)} options={[{ value: '', label: 'Choose…' }, ...opts]} /></FormField>
@@ -294,7 +294,7 @@ function ConsistencyPanel() {
   const store = useStore();
   const load = useLive('prov:consistency', (signal) => store.endpoints.consistency({ signal }), { cache: false });
   return (
-    <Card title="Engine G snapshot consistency" subtitle="Server-side check of the tenant provenance graph against the Engine G invariants.">
+    <Card title="Snapshot consistency" subtitle="Server-side check of the tenant provenance graph against the provenance invariants.">
       <LiveView uniformDenial load={load} what="the consistency check">
         {(c) => (
           <div className="flex flex-col gap-2 text-[13px]" data-testid="consistency">

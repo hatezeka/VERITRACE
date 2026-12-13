@@ -133,7 +133,7 @@ export const EDGE_DISPOSITION: Vocabulary = {
 };
 
 export const CONSISTENCY_STATUS: Vocabulary = {
-  VALID: m('No invariant violation found (Engine G snapshot)', 'neutral', 'The server-side snapshot check found no violation of the provenance invariants. Incomplete provenance is listed separately.'),
+  VALID: m('No invariant violation found (snapshot)', 'neutral', 'The server-side snapshot check found no violation of the provenance invariants. Incomplete provenance is listed separately.'),
   INVALID: m('Invariant violations found', 'invalid', 'The snapshot check found violations; see the list.'),
   INDETERMINATE: m('Indeterminate', 'uncertain', 'The graph exceeds the verification bound; nothing is inferred.'),
 };

@@ -22,9 +22,9 @@ export function CommandLive() {
       </div>
       <Card title="Not available in this product version">
         <ul className="list-disc pl-5 text-[13px] text-ink-2" data-testid="command-missing">
-          <li>Multidimensional trust outcomes (Engine I, CAP-21-01): no API. No aggregate or per-dimension trust value is shown.</li>
-          <li>Operational risk (CAP-21-02): no API. Risk is not inferred from verification results.</li>
-          <li>Incident, alert and threat summaries (SOC-CTI.01): no API.</li>
+          <li>Trust outcomes: not available in this version. No aggregate or per-dimension trust value is shown.</li>
+          <li>Operational risk: not available in this version. Risk is not inferred from verification results.</li>
+          <li>Incident, alert and threat summaries: not available on this page in this version.</li>
         </ul>
       </Card>
     </div>
