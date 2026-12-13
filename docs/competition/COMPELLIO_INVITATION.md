@@ -1,6 +1,7 @@
 # Repository access note for Compellio reviewers (draft for the owner)
 
-**Status: draft. Only the owner grants repository access and contacts Compellio.**
+**Status: superseded on 13 December 2026.** The owner made the repository public, so reviewers need no
+invitation and this access email is not needed. The draft is kept as a record.
 - On 12 December 2026 the owner invited the Compellio reviewer account `oic2026-compellio`, named in the organizer
   notice of 2 December ([ORGANIZER_NOTICES.md](ORGANIZER_NOTICES.md)), as a collaborator on the private repository.
 - The repository's invitations list showed the invitation (created 08:59:56 UTC). On 12 December the account was

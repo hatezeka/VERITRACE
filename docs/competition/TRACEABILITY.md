@@ -56,7 +56,7 @@ and the official requirement IDs. Paths are relative to the repository root.
 | Report item | Evidence or action | IDs | Status |
 |---|---|---|---|
 | Team or applicant, members and roles, contact email | Filled in `IDENTITY`: VERITRACE (applicant Hata Zeka), sole member, hata.zeka@umib.net | SUB-03, Q01, Q09 | Filled (owner, D-01) |
-| Code repository | Tags and branch above; tag v5 is the current build. [REVIEWERS.md](../../REVIEWERS.md) is the reviewer guide | SUB-04, Q02 | All five tags pushed; private repository; `oic2026-compellio` invited on 12 December. Acceptance: OWNER confirms (D-03); see [COMPELLIO_INVITATION.md](COMPELLIO_INVITATION.md) |
+| Code repository | Tags and branch above; tag v5 is the current build. [REVIEWERS.md](../../REVIEWERS.md) is the reviewer guide | SUB-04, Q02 | All five tags pushed; public repository since 13 December 2026 (owner); `oic2026-compellio` also invited on 12 December (D-03 closed) |
 | Demo video | https://youtu.be/1SrrTTBZKvs; script [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) | SUB-05 | Recorded and uploaded by the owner (D-04); owner-reported length 1:52 |
 | Template, at most 4 pages, PDF | `build.py` checks the template digest `E822DE6B…1B54`. Rebuilt on 13 December with the video URL (commit `3f80f68`): no placeholder left, 4 pages in a LibreOffice render (see [SUBMISSION_STATUS.md](SUBMISSION_STATUS.md)) | SUB-02, SUB-06 | Docx and PDF ready; OWNER shares the PDF as a link |
 | Submission channel and deadline | [SUPPORT_CHANNEL_QUESTION.md](SUPPORT_CHANNEL_QUESTION.md) | SUB-07, Q02 | OWNER |

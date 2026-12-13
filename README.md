@@ -2,7 +2,7 @@
 
 **Intelligence You Can Verify.**
 
-VERITRACE is a Cyber Trust & Intelligence Platform for preserving digital evidence, verifying its provenance and integrity, and linking it to security operations and threat intelligence. It is a V0.0 foundation and research project for BlockJump Challenge 3. [Master Architecture V3.0](docs/architecture/MASTER_ARCHITECTURE_V3.0.md)
+VERITRACE is a Cyber Trust & Intelligence Platform for preserving digital evidence, verifying its provenance and integrity, and linking it to security operations and threat intelligence. Its proof of concept for BlockJump Challenge 3 is the code under review below; the wider platform is a V0.0 foundation and research roadmap. [Master Architecture V3.0](docs/architecture/MASTER_ARCHITECTURE_V3.0.md)
 
 The five pillars are cryptography, digital forensics, SOC/SIEM, cyber threat intelligence and artificial intelligence. Machine learning, natural language processing and LLM/RAG have separate contracts. The six innovation mechanisms are the Cyber Trust Intelligence Engine, Evidence Provenance Graph, Missing Evidence Detection, Independent Verification Toolkit, Adaptive Merkle Batching and Evidence-grounded Explainable AI. [Architecture and requirement trace](docs/architecture/MASTER_ARCHITECTURE_V3.0.json)
 

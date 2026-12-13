@@ -12,8 +12,8 @@ IDENTITY = {
                        "genuine run, commit c4bc920) and tag "
                        "veritrace-challenge3-submission-v5 (the current build, with the genuine BCBCTI and testnet runs "
                        "below; commit 6ed1c4e1411846271fe24874f62095b020c2d3a1), both on branch integration/veritrace-total-remediation; "
-                       "reviewer guide REVIEWERS.md. Private GitHub repository; the Compellio reviewer account "
-                       "oic2026-compellio was invited as a collaborator on 12 December 2026.",
+                       "reviewer guide REVIEWERS.md. Public GitHub repository (made public on 13 December 2026); the "
+                       "Compellio reviewer account oic2026-compellio was also invited as a collaborator.",
     "Demo video": "https://youtu.be/1SrrTTBZKvs",
 }
 
